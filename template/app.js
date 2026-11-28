@@ -216,13 +216,13 @@ function tourView(k){
 function vEvent(k){
   const e = D.events.find(x=>x[0]===k); if(!e) return notFound();
   if((D.meta.amateur||[]).includes(e[2])&&/選手権|トーナメント|大会/.test(e[3])&&(D.bouts[k]||[]).length>=12) return `<main class="wrap"><p class="crumb"><a class="lnk" href="#top">トップ</a>　›　<a class="lnk" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a>　›　${esc(e[1].slice(0,4))}年</p>
-    <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${e[4]?'　'+esc(e[4]):''}</p></div></div>
+    <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${(D.meta.ld||{})[e[0]]?esc('（日本時間。現地時間 '+dlong((D.meta.ld||{})[e[0]])+'）'):''}${e[4]?'　'+esc(e[4]):''}</p></div></div>
     ${tourView(k)}<p class="src">出典：${[...new Set(e[5])].map(u=>/^https?:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').slice(0,70))}</a>`:esc(u)).join('　')}</p></main>`;
   if(((D.meta.teams||{})[k]||[]).length) return `<main class="wrap"><p class="crumb"><a class="lnk" href="#top">トップ</a>　›　<a class="lnk" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a>　›　${esc(e[1].slice(0,4))}年</p>
-    <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${e[4]?'　'+esc(e[4]):''}</p></div></div>
+    <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${(D.meta.ld||{})[e[0]]?esc('（日本時間。現地時間 '+dlong((D.meta.ld||{})[e[0]])+'）'):''}${e[4]?'　'+esc(e[4]):''}</p></div></div>
     ${teamView(k)}<p class="src">出典：${[...new Set(e[5])].map(u=>/^https?:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').slice(0,70))}</a>`:esc(u)).join('　')}</p></main>`;
   if((D.meta.bjj||[]).includes(e[2])) return `<main class="wrap"><p class="crumb"><a class="lnk" href="#top">トップ</a>　›　<a class="lnk" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a>　›　${esc(e[1].slice(0,4))}年</p>
-    <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${e[4]?'　'+esc(e[4]):''}</p></div></div>
+    <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${(D.meta.ld||{})[e[0]]?esc('（日本時間。現地時間 '+dlong((D.meta.ld||{})[e[0]])+'）'):''}${e[4]?'　'+esc(e[4]):''}</p></div></div>
     <div id="bjjbox"><p class="sub">読み込み中…</p></div><p class="src">出典：${[...new Set(e[5])].map(u=>/^https?:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').slice(0,70))}</a>`:esc(u)).join('　')}</p></main>`;
   const bs = D.bouts[k] || [];
   const su=[...(D.meta.standup||[]),...(D.meta.grappling||[])].includes(e[2]); const mb = su ? bs : bs.filter(b=>!b[11]); const ko = mb.filter(b=>/^T?KO/.test(b[6])).length, sub = mb.filter(b=>/^一本|^Submission/.test(b[6])).length, dec = mb.filter(b=>/^判定|^レフェリー判定|^ポイント/.test(b[6])).length;
@@ -233,7 +233,7 @@ function vEvent(k){
     const gA = b[5]===2 ? b[17] : b[16], gB = b[5]===2 ? b[16] : b[17]; const gy = x => x ? `<br><small style="color:var(--fg3);font-size:12px">${esc(x)}</small>` : '';
     return `<tr><td class="num">${b[0]||''}</td><td>${r}</td><td>${flink(A[0],A[1])}${gy(gA)}</td><td><span class="def">${(b[5]===1||b[5]===2)?'def.':'vs'}</span> ${flink(B[0],B[1])}${gy(gB)}${b[10]?'<span class="unc">未確定</span>':''}</td><td>${esc(b[6])}${rtag(b,e)}</td><td class="num">${esc(rt(b))}</td><td>${ttag(b)}${esc(b[9])}</td></tr>`; }).join('');
   return `<main class="wrap"><p class="crumb"><a class="lnk" href="#top">トップ</a>　›　<a class="lnk" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a>　›　${esc(e[1].slice(0,4))}年</p>
-    <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${e[4]?'　'+esc(e[4]):''}</p></div>
+    <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${(D.meta.ld||{})[e[0]]?esc('（日本時間。現地時間 '+dlong((D.meta.ld||{})[e[0]])+'）'):''}${e[4]?'　'+esc(e[4]):''}</p></div>
     <div class="kpis"><div><p class="k">試合</p><p class="v">${mb.length}</p></div><div><p class="k">KO・TKO</p><p class="v r">${ko}</p></div><div><p class="k">一本</p><p class="v">${sub}</p></div><div><p class="k">判定</p><p class="v">${dec}</p></div></div></div>
     <div class="tbl"><table><thead><tr><th class="num">No.</th><th>結果</th><th>勝者</th><th>対戦相手</th><th>決まり手</th><th class="num">R・時間</th><th>階級・ルール</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${teamTbl(k)}<div id="pdbox"></div><p class="src">出典：${e[5].length?e[5].map(u=>/^https?:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc((()=>{try{return decodeURIComponent(u)}catch(e){return u}})().replace(/^https?:\/\//,'').slice(0,70))}</a>`:esc(u)).join('　'):''}</p></main>`;
@@ -416,6 +416,7 @@ function vAbout(){
     <p>日本MMA戦績録は、1989年の修斗から現在まで、日本で行われた総合格闘技（MMA）の大会と試合の記録をまとめたデータベースです。無料で誰でも見ることができます。</p>
     <h2>記録の決め方</h2>
     <p>記録の元にしているのは、各団体の公式記録（パンクラス公式サイトの試合結果データベース、修斗の公式記録など）と、当時の報道（ゴング格闘技、BOUT REVIEW、eFight など）です。どの大会も、ページの下に出典を載せています。</p>
+    <h2>日付</h2><p>日付はすべて日本時間です。海外で開かれた大会は、MMAなどの大会は現地の夜（19時ごろ）、柔術の大会は現地の朝（9時ごろ）に始まるものとして日本時間に直し、大会のページに現地時間の日付をカッコで書いています。開催地が分からない大会は、現地の日付のままです。</p>
     <p>推測では埋めません。勝敗がはっきり書かれた資料がない試合は「勝敗不明」のままにしています。資料の書き方があいまいな試合には「未確定」の印をつけています。</p>
     <p>日本の資料がまだ見つかっていない試合は、海外の記録サイトの記録を日本語に直して載せています。出典欄に「海外の記録サイト」とある大会がそれです。日本の資料で確かめられたものから、順に置き換えていきます。</p>
     <h2>選手名</h2>

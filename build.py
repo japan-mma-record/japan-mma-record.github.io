@@ -14,6 +14,7 @@ Pythonの標準機能だけで動きます（追加のインストールは不�
 """
 import csv, json, os, re, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
 import methods
+import tzlocal
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, 'data')
@@ -490,6 +491,7 @@ def load():
 
 PODIUM = {}
 PAID = {}
+LD = {}
 MERGED = {}   # 消えた選手番号 → まとめ先の選手番号（Wikipediaの記録の付け替えに使う）
 
 
@@ -636,6 +638,25 @@ def main():
 
     # 団体戦の結果（data/teams.tsv）だけがある大会も載せる
     team_keys = {(r.get('date', ''), methods.event_name(r.get('event_name_ja'))) for r in read_tsv(os.path.join(DATA, 'teams.tsv'))}
+    # 海外で開かれた大会の日付は日本時間にする（現地の日付は LD に残し、カッコで出す）。開催地の決め方と始まる時刻の目安は tzlocal.py
+    global LD
+    LD = {}
+    from zoneinfo import ZoneInfo
+    abroad0 = set(site.get('world_promotions') or []) | set(site.get('grappling_promotions') or []) | set(site.get('bjj_promotions') or [])
+    bjj0 = set(site.get('bjj_promotions') or [])
+    for e in events.values():
+        if e.get('promotion') not in abroad0 or not re.match(r'\d{4}-\d{2}-\d{2}$', e.get('date') or ''):
+            continue
+        z = tzlocal.zone_of(e.get('venue'), e.get('name'))
+        if not z:
+            continue
+        y, m, d = map(int, e['date'].split('-'))
+        loc = datetime.datetime(y, m, d, 9 if e['promotion'] in bjj0 else 19, 0, tzinfo=ZoneInfo(z))
+        jst = loc.astimezone(ZoneInfo('Asia/Tokyo')).date().isoformat()
+        if jst != e['date']:
+            LD[e['event_id']] = e['date']
+            e['date'] = jst
+    print(f'日付を日本時間にした海外の大会: {len(LD):,}')
     ev = sorted((e for e in events.values() if bouts.get(e['event_id']) or PODIUM.get(e['event_id'])
                  or (e['date'], methods.event_name(e['name'])) in team_keys), key=lambda e: (e['date'], e['event_id']))
     for e in ev:
@@ -892,6 +913,7 @@ def main():
         other[MERGED.get(r['fighter_id'], r['fighter_id'])].append([r.get('date', ''), r.get('event', ''), r.get('opponent', ''), r.get('result', ''), r.get('method', ''), r.get('round', ''), r.get('time', ''), r.get('rule', ''), r.get('source_url', '')])
     meta['other'] = {k: sorted(v, reverse=True) for k, v in other.items() if k in fout}
     write_json('fighters.json', fout)
+    meta['ld'] = {k: v for k, v in LD.items() if k in ev_by_id}   # 海外の大会の現地の日付（日付は日本時間）
     meta['pd'] = sorted(k for k in PODIUM if k in {e['event_id'] for e in ev})
     pdn = collections.Counter()
     for k in meta['pd']:
@@ -977,7 +999,7 @@ def main():
         p_ev[e['promotion']].append(e)
         page = (head(site, title, f'{pn} {e["name"]} {e["date"]} の全試合結果（{len(bouts[eid])}試合）', f'e/{eid}.html', '../', ld) + static_header('../') +
                 f'<main class="wrap"><p class="crumb"><a class="lnk" href="../index.html">トップ</a>　›　<a class="lnk" href="../p/{e["promotion"]}.html">{html.escape(pn)}</a></p>'
-                f'<div class="ph"><div><span class="badge">{html.escape(pn)}</span><h1>{html.escape(e["name"])}</h1><p class="sub">{html.escape(e["date"])}　{html.escape(e.get("venue") or "")}</p></div></div>'
+                f'<div class="ph"><div><span class="badge">{html.escape(pn)}</span><h1>{html.escape(e["name"])}</h1><p class="sub">{html.escape(e["date"])}{"（日本時間。現地時間 " + LD[e["event_id"]] + "）" if e["event_id"] in LD else ""}　{html.escape(e.get("venue") or "")}</p></div></div>'
                 f'<div class="tbl"><table><thead><tr><th class="num">No.</th><th>結果</th><th>勝者</th><th>対戦相手</th><th>決まり手</th><th class="num">R・時間</th><th>階級・ルール</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
                 + team_html(teams.get(eid)) + podium_html(PODIUM.get(eid)) +
                 f'<p class="src">出典：{src_html}</p></main>' + foot(site, len(ev_list), n_b))
