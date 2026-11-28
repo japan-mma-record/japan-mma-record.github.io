@@ -1,4 +1,4 @@
-"""BJJ MATCH LOG で日付が空の大会（海外の IBJJF の大会など）の日付を、IBJJF の公式サイトから補う。
+"""BJJ MATCH LOG で日付が空の大会（海外の IBJJF の大会・ASJJF の一部の大会）の日付を、公式サイトから補う。
 
 公式ページが「ChampionshipResults/番号」の大会は、IBJJF の大会カレンダー（開始日）を使い、
 カレンダーにない古い大会は、IBJJF の結果ページ（ibjjf.com/events/番号/results）の「結果の確定日」を使う。
@@ -40,6 +40,15 @@ def main():
     out = dict(old)
     for r in rows:
         if r.get('date') or r['tid'] in out:
+            continue
+        a = re.search(r'asjjf\.org/main/eventResults/(\d+)', r.get('official_url') or '')
+        if a:
+            # ASJJF：大会の案内ページ（eventInfo）の「大会日：2019年9月29日」
+            t = get(f'https://www.asjjf.org/main/eventInfo/{a.group(1)}')
+            d = re.search(r'大会日\s*[：:]\s*(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日', t)
+            if d:
+                out[r['tid']] = {'tid': r['tid'], 'date': f'{int(d.group(1)):04d}-{int(d.group(2)):02d}-{int(d.group(3)):02d}', 'source': f'https://www.asjjf.org/main/eventInfo/{a.group(1)}'}
+            time.sleep(1)
             continue
         m = re.search(r'ChampionshipResults/(\d+)', r.get('official_url') or '') or re.search(r'ibjjf\.com/events/(\d+)', r.get('official_url') or '')
         if not m:
