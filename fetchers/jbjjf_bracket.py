@@ -25,7 +25,7 @@ def jname(s):
         toks = s.split()
         out = []
         for t in toks:
-            if re.fullmatch(r"[A-Za-z.'\-]+", t):
+            if re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ɏ.'\-]+", t):   # 「Flávio」などアクセント付きのローマ字も
                 break
             out.append(t)
         return ''.join(out) if out else s
