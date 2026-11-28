@@ -200,7 +200,10 @@ def buffer_x_channel():
 
 def post_buffer(text):
     """Buffer（無料プランでも API が使える）経由で X に投稿する。X の API 料金はかからない"""
-    due = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=2)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+    # 毎朝 日本時間 8:00 に出す（GitHub の起動が遅れて 8:00 を過ぎたときは2分後）
+    now = datetime.datetime.now(datetime.timezone.utc)
+    at8 = datetime.datetime.now(JST).replace(hour=8, minute=0, second=0, microsecond=0).astimezone(datetime.timezone.utc)
+    due = (at8 if at8 > now + datetime.timedelta(minutes=2) else now + datetime.timedelta(minutes=2)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
     q = ('mutation($text: String!, $ch: ChannelId!, $due: DateTime!) { createPost(input: { text: $text, channelId: $ch, '
          'schedulingType: automatic, mode: customScheduled, dueAt: $due }) { __typename } }')
     return buffer_call(q, {'text': text, 'ch': buffer_x_channel(), 'due': due})['createPost']

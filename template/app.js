@@ -123,9 +123,36 @@ function promoStats(){
 /* 柔術の大会：トーナメント（カテゴリー・階級）ごとにまとめて見せる */
 const BELTS=['白','灰','黄','オレンジ','緑','青','紫','茶','黒'];
 const WTS=['ルースター','ライトフェザー','フェザー','ライト','ミドル','ミディアムヘビー','ヘビー','スーパーヘビー','ウルトラヘビー','オープンクラス','オープン','無差別','アブソルート'];
-function bjjSplit(s){ s=(s||'').trim(); const m=s.match(new RegExp('^(.*?)((?:'+WTS.join('|')+')(?:級)?)$')); return m?[m[1].trim(),m[2]]:[s,'']; }
+function bjjSplit(s){ s=(s||'').trim(); const ws=[...WTS,...Object.keys(WALIAS)].sort((a,b)=>b.length-a.length); const m=s.match(new RegExp('^(.*?)((?:'+ws.join('|')+')(?:級)?)$')); return m?[m[1].trim(),m[2]]:[s,'']; }
 function bjjKey(cat,w){ return (cat+' '+w).trim(); }
-function bjjOrd(cat,w){ const bi=BELTS.findIndex(x=>cat.includes(x+'帯')); const wi=WTS.findIndex(x=>w.startsWith(x)); return [/女子|女性|ウィメン/.test(cat)?1:0, bi<0?99:bi, cat, wi<0?99:wi]; }
+// 英語・ポルトガル語の区分名（IBJJF・ASJJF など）を JBJJF と同じ日本語の書き方に直す。どの団体の大会も同じ並び順・同じ帯の絞り込みにするため
+const EBELT=[['白',/\b(white|branca)\b/i],['灰',/\b(gr[ae]y|cinza)\b/i],['黄',/\b(yellow|amarela)\b/i],['オレンジ',/\b(orange|laranja)\b/i],['緑',/\b(green|verde)\b/i],['青',/\b(blue|azul)\b/i],['紫',/\b(purple|roxa)\b/i],['茶',/\b(brown|marrom)\b/i],['黒',/\b(black|preta)\b/i]];
+const EWT=[['ライトフェザー級',/light[\s-]*feather|pluma/i],['ミディアムヘビー級',/medium[\s-]*heavy|meio[\s-]*pesado/i],['スーパーヘビー級',/super[\s-]*heavy|super[\s-]*pesado/i],['ウルトラヘビー級',/ultra[\s-]*heavy|pesad[ií]ssimo/i],['オープンクラス',/open|absolut/i],['ルースター級',/rooster|\bgalo\b/i],['フェザー級',/feather|\bpena\b/i],['ライト級',/\blight\b|\bleve\b/i],['ミドル級',/middle|m[eé]dio/i],['ヘビー級',/heavy|pesado/i]];
+const MAGE={30:1,35:2,36:2,40:3,41:3,45:4,46:4,50:5,51:5,55:6,56:6,60:7,61:7};
+function divNorm(raw){ let s=String(raw||'').trim(); if(!s) return ['','',''];
+  if(/[ぁ-んァ-ヶ一-龥]/.test(s)) { const kg=(s.match(/[（(]([^）)]*(?:kg|lb)[^）)]*)[）)]/i)||[])[1]||''; const [c,w]=bjjSplit(s.replace(/（[^）]*）|\([^)]*\)/g,'').trim()); return [c,w,kg]; }
+  const kg=(s.match(/\(([^)]*(?:kg|lb)[^)]*)\)/i)||[])[1]||''; s=s.replace(/\([^)]*\)/g,' ');
+  const fem=/\b(female|feminino|women)\b/i.test(s);
+  const belt=(EBELT.find(([,r])=>r.test(s))||[''])[0];
+  const wt=(EWT.find(([,r])=>r.test(s))||[''])[0];
+  let age='';
+  let m;
+  if((m=s.match(/\bmaster\s*(\d+)/i))) age='マスター'+(MAGE[+m[1]]||+m[1]);
+  else if(/\bmaster\b/i.test(s)) age='マスター';
+  else if((m=s.match(/\bsenior\s*(\d+)/i))) age='シニア'+m[1];
+  else if((m=s.match(/\bjuvenil(?:e)?\s*(\d)?/i))) age='ジュブナイル'+(m[1]||'');
+  else if(/\b(adult|adulto)\b/i.test(s)) age='アダルト';
+  else if((m=s.match(/\bteen\s*(\d)?/i))) age='ティーン'+(m[1]||'');
+  else if((m=s.match(/\bjunior\s*(\d)?/i))) age='ジュニア'+(m[1]||'');
+  else if((m=s.match(/\bpee[\s-]*wee\s*(\d)?/i))) age='ピーウィー'+(m[1]||'');
+  else if((m=s.match(/\b(infant|kids?|mirim|infantil)\s*(\d)?/i))) age='キッズ'+(m[2]||'');
+  if(!belt&&!wt&&!age) return [s.trim(),'',kg];
+  return [(fem?'女子':'')+age+(belt?belt+'帯':''), wt, kg]; }
+const AGES=['キッズ','ピーウィー','ジュニア','ティーン','ジュベニウ','ジュブナイル','アダルト','マスター','シニア'];
+const WALIAS={'ガロ':'ルースター','プルーマ':'ライトフェザー','ペナ':'フェザー','レーヴィ':'ライト','レービ':'ライト','メジオ':'ミドル','メイオペサード':'ミディアムヘビー','ペサード':'ヘビー','スーペルペサード':'スーパーヘビー','ペサディシモ':'ウルトラヘビー','アブソルート':'オープンクラス','無差別':'オープンクラス','オープン':'オープンクラス'};
+function bjjOrd(cat,w){ const bi=BELTS.findIndex(x=>cat.includes(x+'帯')||cat.includes(x+'/')); let w2=w.replace(/級$/,''); for(const [a,b] of Object.entries(WALIAS)) if(w2.startsWith(a)&&!WTS.some(x=>w2.startsWith(x)&&x.length>a.length)) { w2=b; break; }
+  const wi=WTS.findIndex(x=>w2.startsWith(x)); const ai=AGES.findIndex(x=>cat.includes(x)); const an=+((cat.match(/(?:マスター|シニア|ジュブナイル|ジュベニウ|ティーン|ジュニア|ピーウィー|キッズ)(\d)/)||[])[1]||0);
+  return [/女子|女性|ウィメン/.test(cat)?1:0, bi<0?99:bi, ai<0?99:ai, an, cat, wi<0?99:wi]; }
 function cmpArr(a,b){ for(let i=0;i<a.length;i++){ if(a[i]<b[i]) return -1; if(a[i]>b[i]) return 1; } return 0; }
 function bjjView(k){
   const box=document.getElementById('bjjbox'); if(!box) return;
@@ -133,12 +160,12 @@ function bjjView(k){
   const go=ps=>{
     const div=new Map(); const known=new Set();
     const get=(cat,w)=>{ const key=bjjKey(cat,w); if(!div.has(key)) div.set(key,{cat,w,pd:[],bo:[]}); return div.get(key); };
-    bs.forEach(b=>{ const raw=(b[9]||'').split('・')[0]; const kg=(raw.match(/（([^）]*kg[^）]*)）/)||[])[1]||''; const [cat,w]=bjjSplit(raw.replace(/（[^）]*）/g,'')); const d=get(cat,w); if(kg&&!d.kg) d.kg=kg; d.bo.push(b); });
-    (ps||[]).forEach(p=>{ let cat,w; [cat,w]=bjjSplit((p[0]||'').replace(/（[^）]*）/g,'')); get(cat,w).pd.push(p); });
+    bs.forEach(b=>{ const raw=(b[9]||'').split('・')[0]; const [cat,w,kg]=divNorm(raw); const d=get(cat,w); if(kg&&!d.kg) d.kg=kg; d.bo.push(b); });
+    (ps||[]).forEach(p=>{ const [cat,w,kg]=divNorm(p[0]); const d=get(cat,w); if(kg&&!d.kg) d.kg=kg; d.pd.push(p); });
     const list=[...div.values()].sort((a,b)=>cmpArr(bjjOrd(a.cat,a.w),bjjOrd(b.cat,b.w)));
-    const belts=[...new Set(list.map(d=>{const x=BELTS.find(x=>d.cat.includes(x+'帯'));return x||'その他';}))];
+    const belts=[...new Set(list.map(d=>{const x=BELTS.find(x=>d.cat.includes(x+'帯')||d.cat.includes(x+'/'));return x||'その他';}))].sort((a,b)=>(BELTS.indexOf(a)<0?99:BELTS.indexOf(a))-(BELTS.indexOf(b)<0?99:BELTS.indexOf(b)));
     const PL={'1':'優勝','2':'準優勝','3':'3位'};
-    const card=d=>{ const b=BELTS.find(x=>d.cat.includes(x+'帯'))||'その他';
+    const card=d=>{ const b=BELTS.find(x=>d.cat.includes(x+'帯')||d.cat.includes(x+'/'))||'その他';
       const top=d.pd.filter(p=>p[1]==='1').map(p=>p[2]).join('・');
       const pod=d.pd.length?`<ol class="pod">${d.pd.map(p=>`<li><span class="pl p${esc(p[1])}">${PL[p[1]]||esc(p[1])}</span>${flink(p[5],p[2])}<span class="tm">${esc(p[3]||'')}</span></li>`).join('')}</ol>`:'';
       const mk=x=>{const m=(x[15]||'').match(/MAT(\d+)-(\d+)/);return m?[+m[1],+m[2]]:[99,x[0]||0];}; d.bo.sort((a,b)=>cmpArr(mk(a),mk(b)));

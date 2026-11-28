@@ -1,7 +1,7 @@
 name: 毎日のSNS投稿（本日の大会・過去のこの日の大会）
 on:
   schedule:
-    - cron: '31 22 * * *'   # 毎日 日本時間 7:31（GitHub の混み具合で遅れることがある）
+    - cron: '7 22 * * *'   # 毎日 日本時間 7:07 に起動し、投稿は Buffer で 8:00 ちょうどに予約する（GitHub の起動は混み具合で遅れることがあるので早めに起動）
   workflow_dispatch:
     inputs:
       token_only:
