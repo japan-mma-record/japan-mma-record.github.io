@@ -827,6 +827,14 @@ def main():
         if k in PODIUM and i < len(PODIUM[k]):
             acnt[aid][PODIUM[k][i][2].strip()] += 1
     ACAN = {aid: max(c.items(), key=lambda x: (bool(re.search(r'[ぁ-んァ-ヶ一-龥]', x[0])), x[1]))[0] for aid, c in acnt.items()}
+    # 同じ選手番号のどれかの入賞が日本語名につながったら、その選手番号の入賞はぜんぶその日本語名にする（1つに決まるときだけ）
+    aja = collections.defaultdict(set)
+    for (k, i), aid in PAID.items():
+        if k in ev_by_id and k in PODIUM and i < len(PODIUM[k]):
+            j = ENJA.get((ev_by_id[k].get('promotion'), re.sub(r'\s+', ' ', PODIUM[k][i][2].strip()).lower(), (PODIUM[k][i][3] or '').strip()))
+            if j:
+                aja[aid].add(j)
+    AJA = {aid: next(iter(v)) for aid, v in aja.items() if len(v) == 1}
     PF = collections.defaultdict(list)
     for k, ps in PODIUM.items():
         if k not in ev_ids:
@@ -837,10 +845,13 @@ def main():
                 if b.get(f'fighter{n}_id') and b.get(f'fighter{n}_id') in fout:
                     here.setdefault(norm(b[f'fighter{n}']).lower(), b[f'fighter{n}_id'])
         for pi, p in enumerate(ps):
-            nm = (p[2] or '').strip()
-            if (k, pi) in PAID:
-                nm = ACAN.get(PAID[(k, pi)], nm)
-            ja = ENJA.get((ev_by_id[k].get('promotion'), re.sub(r'\s+', ' ', nm).lower(), (p[3] or '').strip())) if k in ev_by_id else None
+            raw = (p[2] or '').strip()
+            nm = raw
+            aid = PAID.get((k, pi))
+            if aid:
+                nm = ACAN.get(aid, nm)
+            ja = ENJA.get((ev_by_id[k].get('promotion'), re.sub(r'\s+', ' ', raw).lower(), (p[3] or '').strip())) if k in ev_by_id else None
+            ja = ja or (AJA.get(aid) if aid else None)
             if ja:
                 nm = ja
             key = norm(nm).lower()
