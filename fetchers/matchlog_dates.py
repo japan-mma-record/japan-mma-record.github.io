@@ -13,12 +13,12 @@ MON = {m: i for i, m in enumerate(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Ju
 
 
 def get(url, hdr=None):
-    for i in range(3):
+    for i in range(2):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=hdr or {'User-Agent': 'Mozilla/5.0'}), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=hdr or {'User-Agent': 'Mozilla/5.0'}), timeout=20) as r:
                 return r.read().decode('utf-8', 'replace')
         except Exception:
-            time.sleep(5)
+            time.sleep(3)
     return ''
 
 

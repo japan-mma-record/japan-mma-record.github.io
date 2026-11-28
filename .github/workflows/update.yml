@@ -5,6 +5,8 @@ name: 毎日の更新と公開
 on:
   schedule:
     - cron: '15 20 * * *'   # 毎日 日本時間 5:15
+    - cron: '47 22 * * *'   # 日本時間 7:47（GitHub の起動が何時間も遅れることがあるので、念のため1日に3回）
+    - cron: '23 3 * * *'    # 日本時間 12:23
   push:
     branches: [main]
   workflow_dispatch:

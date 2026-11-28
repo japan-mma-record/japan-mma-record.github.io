@@ -209,12 +209,37 @@ def post_buffer(text):
     return buffer_call(q, {'text': text, 'ch': buffer_x_channel(), 'due': due})['createPost']
 
 
+def mark_done(path, day):
+    """今日の投稿を予約したしるしを残して GitHub に送る（次の起動で同じ投稿を入れないように）"""
+    with open(path, 'w') as f:
+        f.write(day.isoformat() + '\n')
+    if os.environ.get('GITHUB_ACTIONS') != 'true':
+        return
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    g = lambda *a: subprocess.run(['git', '-C', here, *a], capture_output=True, text=True)
+    g('config', 'user.name', 'github-actions[bot]')
+    g('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com')
+    g('add', 'data/xpost_done.txt')
+    g('commit', '-m', f'X の投稿を予約した（{day.isoformat()}、自動）')
+    for i in range(5):
+        g('pull', '--rebase', '-X', 'theirs', 'origin', 'main')
+        if g('push', 'origin', 'HEAD:main').returncode == 0:
+            return
+        time.sleep(5 + i * 5)
+
+
 def main():
     day = datetime.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else datetime.datetime.now(JST).date()
     long_post = os.environ.get('X_LONG_POST', '0') == '1'
     with_url = os.environ.get('X_INCLUDE_URL', '0') == '1'
     if os.environ.get('BUFFER_PRIVATE_KEY'):
         buffer_auth()   # 投稿がない日も、Buffer の鍵を毎日新しくしておく（使われない鍵が切れないように）
+    # 同じ日に2回投稿しない（朝のうちに何回か起動して、GitHub の起動の遅れに備えている）
+    done_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'xpost_done.txt')
+    if len(sys.argv) <= 1 and os.path.exists(done_p) and open(done_p).read().strip() == day.isoformat():
+        print('今日の分はもう投稿の予約が済んでいる')
+        return
     text = build_text(day, long_post, with_url)
     if not text:
         print('この日の大会がないので投稿しない')
@@ -233,6 +258,8 @@ def main():
         bt = build_text(day, long_post, True)   # Buffer 経由なら URL を付けても無料
         try:
             print('Buffer 経由で X に投稿を入れました:', post_buffer(bt))
+            if len(sys.argv) <= 1:
+                mark_done(done_p, day)
         except Exception as ex:
             print('Buffer 経由の X 投稿に失敗:', ex); failed = True
     else:

@@ -174,3 +174,8 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - `fetchers/matchlog.py` が全大会（/tournament/番号）を読み、`data/matchlog/tournaments.tsv`・`podium.tsv`（選手番号つき）に書く。`.github/workflows/matchlog.yml` で毎週月曜に自動で動く。日付が空の大会（海外の IBJJF）は `fetchers/matchlog_dates.py` が IBJJF の公式サイトから補う（`data/matchlog/dates.tsv`）。
 - build.py は、公式ページが同じ大会、または同じ団体で日付が35日以内・名前がよく似ている大会（大会の回数が同じもの）にまとめる。同じ区分・同じ順位・同じ名前の入賞は重ねない。選手番号が同じ入賞は1人の選手にまとめる（名前は日本語の名前を優先）。
 - 「ASJJF/SJJJF」「ASJJF アジア」は ASJJF として扱う。
+
+## 自動の仕組みの起動時刻（GitHub の起動の遅れ対策）
+- GitHub Actions の定時起動は、混み具合で数時間遅れることがある（2026年11月に「毎日の更新と公開」が6時間遅れた）。
+- 「毎日の更新と公開」は 5:15・7:47・12:23（日本時間）の3回起動する（何回動いても結果は同じ）。
+- X の投稿は 3:07・5:37・7:07 に起動し、最初に動いた回が Buffer で 8:00 に予約する。予約した日は data/xpost_done.txt に書き、2回目からは何もしない。
