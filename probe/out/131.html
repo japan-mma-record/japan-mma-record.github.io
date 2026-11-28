@@ -1,0 +1,264 @@
+<!DOCTYPE html><html prefix="http://ogp.me/ns#"><head><meta charset="UTF-8">
+<title>大会日程 - ゴング格闘技</title>
+<link rel="apple-touch-icon" type="image/png" href="/favicon/apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="/favicon/favicon-192x192.png?v=1" sizes="192x192">
+<link rel="icon" type="image/png" href="/favicon/favicon-96x96.png?v=1" sizes="96x96">
+<link rel="icon" type="image/png" href="/favicon/favicon-48x48.png?v=1" sizes="48x48">
+<link rel="icon" type="image/png" href="/favicon/favicon-32x32.png?v=1" sizes="32x32">
+<link rel="icon" type="image/png" href="/favicon/favicon-16x16.png?v=1" sizes="16x16">
+<meta name="description" content="格闘技イベントのデータベース。大会スケジュールや試合結果の検索、アマチュア大会へのエントリー情報も掲載中です。">
+<link rel="canonical" href="https://gonkaku.jp/events?event%5Bmonth%5D=6&amp;event%5Byear%5D=2024">
+<link rel="alternate" href="https://gonkaku.jp/feed" type="application/rss+xml" title="RSS">
+<meta property="fb:app_id" content="605712313279317">
+<meta property="og:title" content="大会日程">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://gonkaku.jp/packs/static/images/og_image-15894cead874a0e992cf.jpg">
+<meta property="og:url" content="https://gonkaku.jp/events?event%5Bmonth%5D=6&amp;event%5Byear%5D=2024">
+<meta property="og:site_name" content="ゴング格闘技 - GONKAKU">
+<meta property="og:locale" content="ja_JP">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="X-UA-Compatible" content="IE=edge"><link href="/manifest.json" rel="manifest" /><link rel="stylesheet" href="https://gonkaku.jp/packs/css/web-73aebef6.css" /><meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="cEvQKn6YgczgARZk-LKmMaS53f_LQMdfsRBaYhw14XWF0ByPkvTyOpITbayYrslcbduhCuLk234dlv5dYrOvsA" /><script async src="https://www.googletagmanager.com/gtag/js?id=G-2V329YSCT0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-2V329YSCT0');
+</script>
+<script>window.pbjs = window.pbjs || {};
+window.pbjs.que = window.pbjs.que || [];</script><script async="async" src="https://flux-cdn.com/client/00637/gonkaku_00714.min.js"></script><script>window.googletag = window.googletag || {};
+window.googletag.cmd = window.googletag.cmd || [];</script><script async="async" src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"></script><script>googletag.cmd.push(function () {
+  var interstitial = googletag.defineOutOfPageSlot("/22614819838,22669671226/00637/00714/PC/interstitial", googletag.enums.OutOfPageFormat.INTERSTITIAL).addService(googletag.pubads());
+  googletag.setConfig({singleRequest: true});
+  googletag.enableServices();
+  googletag.display(interstitial);
+});</script><script>window.fluxtag = {
+  failSafeTimeout: 3000,
+  isFn: function (object) {
+    var _t = 'Function';
+    var toString = Object.prototype.toString;
+    return toString.call(object) === '[object ' + _t + ']';
+  },
+  renderAds: function (lines, failSafeTimeout) {
+    googletag.cmd.push(function () {
+      var failSafeTimeout = failSafeTimeout || window.fluxtag.failSafeTimeout;
+      var bidRequestTimeout = (failSafeTimeout - 500) > 0 ? failSafeTimeout - 500 : failSafeTimeout;
+      var refreshLines = [];
+      var params = (function () {
+        // GAMを呼び出したかを確認にするフラグ
+        var readyBids = {
+          google: false,
+          prebid: false,
+        };
+        var definedSlots = [];
+        var adsInfo = {
+          gpt: {
+            slots: [],
+            displayDivIds: [],
+          },
+          pb: {
+            divIds: []
+          }
+        };
+
+        googletag.pubads().getSlots().forEach(function (slot) {
+          // 既にdefineSlotされていた場合
+          definedSlots[slot.getSlotElementId()] = slot;
+        });
+
+        lines.forEach(function (line) {
+          var divId = line.divId;
+
+          adsInfo.pb.divIds.push(divId);
+
+          refreshLines.push({
+            code: line.gpt.unitPath,
+            id: divId
+          });
+
+          if (definedSlots[divId]) {
+            adsInfo.gpt.slots.push(definedSlots[divId]);
+          } else {
+            var slot = googletag.defineSlot(line.gpt.unitPath, line.gpt.sizes, divId)
+                .addService(googletag.pubads());
+
+            if (line.gpt.sizeMapping && line.gpt.sizeMapping.length > 0) {
+              var sizeMapping = googletag.sizeMapping();
+              line.gpt.sizeMapping.forEach(function (size) {
+                sizeMapping.addSize(size[0], size[1]);
+              });
+              slot.defineSizeMapping(sizeMapping.build());
+            }
+            if (line.gpt.keyValues && line.gpt.keyValues.length > 0) {
+              line.gpt.keyValues.forEach(function (param) {
+                slot.setTargeting(param.key, param.value);
+              });
+            }
+            adsInfo.gpt.slots.push(slot);
+            adsInfo.gpt.displayDivIds.push(divId);
+          }
+        });
+        // Prebid、APSでオークション後に起動する関数 (GAMコール、広告Display)
+        var adServerSend = function () {
+          if (!readyBids.prebid) {
+            return;
+          }
+          if (!readyBids.google) {
+            readyBids.google = true;
+            adsInfo.gpt.displayDivIds.forEach(function (divId) {
+              googletag.display(divId);
+            });
+            if (!!(pbjs.setTargetingForGPTAsync) && fluxtag.isFn(pbjs.setTargetingForGPTAsync)) {
+              pbjs.que.push(function () {
+                pbjs.setTargetingForGPTAsync(adsInfo.pb.divIds);
+              });
+            }
+            googletag.pubads().refresh(adsInfo.gpt.slots);
+          }
+        };
+        // Prebidオークション後に起動する関数
+        var pbCallback = function () {
+          readyBids.prebid = true;
+          adServerSend();
+        };
+        // もしtimeout以内にPrebidが動作できなかった場合、最終的にGAMをコール
+        setTimeout(function () {
+          readyBids.prebid = true;
+          adServerSend();
+        }, failSafeTimeout);
+
+        return {
+          prebid: {
+            callback: pbCallback,
+          }
+        };
+      })();
+
+      if (!!(window.pbFlux) && window.pbFlux.refresh && fluxtag.isFn(window.pbFlux.refresh)) {
+        // Prebid呼び出し
+        pbjs.que.push(function () {
+          window.pbFlux.refresh({
+            lines: refreshLines,
+            callback: params.prebid.callback,
+            timeout: bidRequestTimeout
+          });
+        });
+      } else {
+        params.prebid.callback();
+      }
+    });
+  }
+};
+
+// Prebid のオークション後に fluxtag.renderAds が refresh するまで、GPT 自身には読み込ませない
+googletag.cmd.push(function () {
+  googletag.setConfig({singleRequest: true});
+  googletag.setConfig({disableInitialLoad: true});
+  googletag.enableServices();
+});</script><script async="" src="https://cdn.gmossp-sp.jp/js/async/g947154/gc.js"></script><div class="gmossp_core_g947154"><script>window.Gmossp=window.Gmossp||{};window.Gmossp.events=window.Gmossp.events||[];
+window.Gmossp.events.push({
+  sid: "g947154",
+});</script></div></head><body><div id="main-view"><header id="global-header"><a class="logo-area" href="/"><img alt="ゴング格闘技" src="https://gonkaku.jp/packs/static/images/logo/header_logo-5ed6511181423990d525.png" /></a><nav class="menu-items"><ul><li><a href="/news">NEWS</a></li><li><a><a href="/special">SPECIAL</a></a></li><li><a><a href="/events">SCHEDULE &amp; RESULT</a></a></li><li><a><a href="/movies">MOVIE</a></a></li></ul></nav><div class="menu-buttons"><ul><li><a class="instagram" target="_blank" href="https://www.instagram.com/gongkakutogi/"><i class="fab fa-instagram"></i></a></li><li><a class="youtube" target="_blank" href="https://www.youtube.com/@gonkaku"><i class="fab fa-youtube"></i></a></li><li><a class="twitter" target="_blank" href="https://twitter.com/gong_kakutogi"><i class="fab fa-x-twitter"></i></a></li><li><button id="header-search-button"><i class="fas fa-search"></i></button></li></ul></div></header><div id="mobile-navigation"><ul><li><a href="/news">ニュース</a></li><li><a href="/special">スペシャル</a></li><li class="current"><a href="/events">大会日程 &amp; 試合結果</a></li><li><a href="/movies">ムービー</a></li></ul></div><div id="wrapper"><div id="page-heading"><div class="module-page-title"><h1>大会日程</h1><div class="sub-title">EVENT</div></div><nav class="module-horizontal-list scrollable"><ul><li><a class="selected" href="/events">ALL</a></li><li><a href="/events?category=mma">MMA</a></li><li><a href="/events?category=striking">ストライキング</a></li><li><a href="/events?category=grappling">グラップリング</a></li><li><a href="/events?type=amateur">アマチュア大会</a></li><li><a href="/events?category=other">その他</a></li></ul></nav></div><div class="two-column" id="content"><div class="wide" id="main"><div id="/00637/00714/PC/big_01" class="flux-ad"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/big_01",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/big_01",
+      sizes: [[300,250],[336,280],[320,180],[728,90]],
+      sizemapping: [[[767,0],[[300,250],[336,280],[320,180],[728,90]]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div><div class="event-list-container"><header class="list-heading"><form action="/events" accept-charset="UTF-8" method="get"><input autocomplete="off" type="hidden" name="category" id="category" /><input autocomplete="off" type="hidden" name="type" id="type" /><div class="text-area">日程で検索</div><div class="select-area"><select name="event[year]" id="event_year"><option value="2025">2025年</option>
+<option selected="selected" value="2024">2024年</option>
+<option value="2023">2023年</option>
+<option value="2022">2022年</option>
+<option value="2021">2021年</option>
+<option value="2020">2020年</option>
+<option value="2019">2019年</option>
+<option value="2018">2018年</option>
+<option value="2017">2017年</option>
+<option value="2016">2016年</option></select><select name="event[month]" id="event_month"><option value="1">1月</option>
+<option value="2">2月</option>
+<option value="3">3月</option>
+<option value="4">4月</option>
+<option value="5">5月</option>
+<option selected="selected" value="6">6月</option>
+<option value="7">7月</option>
+<option value="8">8月</option>
+<option value="9">9月</option>
+<option value="10">10月</option>
+<option value="11">11月</option>
+<option value="12">12月</option></select></div><button type="submit"><i class="fas fa-search"></i></button></form></header><ul><li class="event-list-item category-striking"><a href="/events/AdNbNCWneJ"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/252/large/%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg?1715149221"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">キックボクシング</div><div class="event-name">NJKF CHALLENGER 2024 3rd</div></div><div class="event-date">2024年6月2日(日)</div><div class="event-venue">東京・後楽園ホール</div></div></a></li><li class="event-list-item category-other"><a href="/events/fhgoAZoGFW"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/239/large/90289-113-cda82c007ec1f9d1e5e35318c78fa3df-1920x1080.jpg?1715061675"></span></div><div class="event-content"><div class="event-title typeother"><div class="event-category">その他</div><div class="event-name">BreakingDown 12</div></div><div class="event-date">2024年6月2日(日)</div><div class="event-venue">東京・アリーナ立川立飛</div></div></a></li><li class="event-list-item category-mma"><a href="/events/lszkzPVrHS"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/222/large/GLTTXVVaAAAezox.jpg?1714012741"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">UFC 302: Makhachev vs. Poirier</div></div><div class="event-date">2024年6月2日(日)</div><div class="event-venue">プルデンシャル・センター</div></div></a></li><li class="event-list-item category-striking"><a href="/events/mfbPIxXQSm"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/269/large/DEEP%E2%98%86KICK_70_%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.jpg?1716966909"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">キックボクシング</div><div class="event-name">DEEP☆KICK 70</div></div><div class="event-date">2024年6月2日(日)</div><div class="event-venue">泉大津市・テクスピア大阪</div></div></a></li><li class="event-list-item category-mma"><a href="/events/USwBcKZCjP"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/223/large/DEEP_OSAKA_2024_2nd_%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC%E7%94%BB%E5%83%8F.jpg?1716878372"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">DEEP OSAKA IMPACT 2024 2nd ROUND </div></div><div class="event-date">2024年6月2日(日)</div><div class="event-venue">錦秀会 住吉区民センター大ホール</div></div></a></li><li class="event-list-item category-mma"><a href="/events/aJfjLHctel"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/274/large/dauble.jpg?1717554147"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">Double G FC 17：岩倉優輝 出場</div></div><div class="event-date">2024年6月6日(木)</div><div class="event-venue">ソウル繊維イベントセンター</div></div></a></li></ul><div id="/00637/00714/PC/big_02" class="flux-ad"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/big_02",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/big_02",
+      sizes: [[300,250],[336,280],[320,180],[728,90]],
+      sizemapping: [[[767,0],[[300,250],[336,280],[320,180],[728,90]]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div><ul><li class="event-list-item category-striking"><a href="/events/hPZGxoPyhe"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/275/large/GPY5mHwaAAAocwJ.jpg?1717739551"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">ムエタイ</div><div class="event-name">ONE Friday Fights 66</div></div><div class="event-date">2024年6月7日(金)</div><div class="event-venue">タイ・ルンピニースタジアム</div></div></a></li><li class="event-list-item category-mma"><a href="/events/xKwmJIUxsl"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/213/large/GOJEqN8awAAOPdN.jpg?1716345673"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">ONE 167：野杁正明、平田樹 出場</div></div><div class="event-date">2024年6月8日(土)</div><div class="event-venue">タイ・インパクトアリーナ</div></div></a></li><li class="event-list-item category-mma"><a href="/events/TgbDuRKjae"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/263/large/RIZIN%E8%A9%A6%E5%90%88%E5%BE%8C1.jpg?1715910773"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">Eternal MMA 85：伊藤空也 王座戦、松本光史 出場</div></div><div class="event-date">2024年6月8日(土)</div><div class="event-venue">パース HBF Stadium</div></div></a></li><li class="event-list-item category-striking"><a href="/events/zMpdRmfluQ"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/255/large/16x9_10_0.jpg?1715161075"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">ムエタイ</div><div class="event-name">Shimizu presents BOM46</div></div><div class="event-date">2024年6月9日(日)</div><div class="event-venue">神奈川・横浜大さん橋ホール</div></div></a></li><li class="event-list-item category-striking"><a href="/events/foYurNhGvF"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/224/large/eye-catch-1715388325.jpg?1715393838"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">キックボクシング</div><div class="event-name">GLORY Light Heavyweight Grand Prix </div></div><div class="event-date">2024年6月9日(日)</div><div class="event-venue">アホイ・ロッテルダム</div></div></a></li><li class="event-list-item category-mma"><a href="/events/BqPritnkzC"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/215/large/unnamed.jpg?1713872770"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">PFL Europe 2: 2024 Regular Season</div></div><div class="event-date">2024年6月9日(日)</div><div class="event-venue">ニューキャッスル・Utilita Arena</div></div></a></li></ul><div id="/00637/00714/PC/big_03" class="flux-ad"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/big_03",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/big_03",
+      sizes: [[300,250],[336,280],[320,180],[728,90]],
+      sizemapping: [[[767,0],[[300,250],[336,280],[320,180],[728,90]]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div><ul><li class="event-list-item category-mma"><a href="/events/kfZUJfqtRX"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/193/large/GLY9HD8WUAEhIsv.jpg?1715082512"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">UFC Fight Night: Cannonier vs. Imavov</div></div><div class="event-date">2024年6月9日(日)</div><div class="event-venue">KFC Yum! Center, Louisville, Kentucky</div></div></a></li><li class="event-list-item category-mma"><a href="/events/ihEXPiYwXb"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/011/large/GMttdV0aYAEkhc4.jpg?1715054172"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">Fighting NEXUS “SUBLIME GUYS FIGHT in KAWAGOE 2024”</div></div><div class="event-date">2024年6月9日(日)</div><div class="event-venue">ウェスタ川越</div></div></a></li><li class="event-list-item category-mma"><a href="/events/aDYSHJJxwq"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/177/large/e2ec45cd0ad1500df809fdf6a77178ba27d142b8_xlarge.jpg?1715061271"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">Yogibo presents RIZIN.47</div></div><div class="event-date">2024年6月9日(日)</div><div class="event-venue">東京・国立代々木競技場 第一体育館</div></div></a></li><li class="event-list-item category-striking"><a href="/events/RyECJbyPQE"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/277/large/image-1718080219.jpg?1718086463"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">K-1</div><div class="event-name">K-1 FIGHTING NETWORK ROMANIA 2024</div></div><div class="event-date">2024年6月14日(金)</div><div class="event-venue">ルーマニア・スティールスタジアム</div></div></a></li><li class="event-list-item category-mma"><a href="/events/OjHkvSWbeh"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/225/large/202404_all_%281%29.jpg?1714115138"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">PFL 4: 2024 Regular Season：渡辺華奈vs.リズ・カモーシェ</div></div><div class="event-date">2024年6月14日(金)</div><div class="event-venue">モヒガンサンアリーナ</div></div></a></li><li class="event-list-item category-striking"><a href="/events/pcuQaTNgMv"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/276/large/GPsdXVHaEAAOpc0.jpg?1718073448"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">ムエタイ</div><div class="event-name">ONE Friday Fights 67：山岸和樹、谷津晴之、小田魁斗、小原ここ 出場</div></div><div class="event-date">2024年6月14日(金)</div><div class="event-venue">ルンピニースタジアム</div></div></a></li><li class="event-list-item category-striking"><a href="/events/eezNqskOKw"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/231/large/SB2024act3.jpg?1718277191"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">シュートボクシング</div><div class="event-name">SHOOT BOXING 2024 act.3</div></div><div class="event-date">2024年6月15日(土)</div><div class="event-venue">東京・後楽園ホール</div></div></a></li><li class="event-list-item category-striking"><a href="/events/XIHNAZEmYa"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/208/large/WS2024_OSAKIvsMANDOKORO.jpg?1713168382"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">キックボクシング</div><div class="event-name">RISE WORLD SERIES 2024 OSAKA</div></div><div class="event-date">2024年6月15日(土)</div><div class="event-venue">エディオンアリーナ大阪</div></div></a></li><li class="event-list-item category-striking"><a href="/events/LSPOrzJbXn"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/228/large/B49-12-%E5%AF%BE%E6%88%A6%E5%BA%83%E5%91%8A%E3%83%90%E3%83%8A%E3%83%BC-2-768x432.jpg?1714539553"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">キックボクシング</div><div class="event-name">ビッグバン・統一への道 其の49</div></div><div class="event-date">2024年6月16日(日)</div><div class="event-venue">東京・後楽園ホール</div></div></a></li><li class="event-list-item category-mma"><a href="/events/krMOZmkTPP"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/194/large/GOzIyGZbAAARGI5.jpg?1717202953"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">UFC Fight Night: Perez vs. Taira 平良達郎 メイン出場</div></div><div class="event-date">2024年6月16日(日)</div><div class="event-venue">UFC APEX</div></div></a></li><li class="event-list-item category-grappling"><a href="/events/BkERhqwdrp"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/211/large/S__7250017.jpg?1716978774"></span></div><div class="event-content"><div class="event-title typegrappling"><div class="event-category">グラップリング</div><div class="event-name">Level-G</div></div><div class="event-date">2024年6月16日(日)</div><div class="event-venue">GENスポーツパレス</div></div></a></li><li class="event-list-item category-striking"><a href="/events/MrtyWBzGmp"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/116/large/S__7250016_0.jpg?1716978625"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">キックボクシング</div><div class="event-name">KROSS×OVER -CAGE.3-／LEVEL-G PRO</div></div><div class="event-date">2024年6月16日(日)</div><div class="event-venue">GENスポーツパレス</div></div></a></li><li class="event-list-item category-striking"><a href="/events/BIWGDLQkNk"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/292/large/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89.jpg?1718975234"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">ムエタイ</div><div class="event-name">RWS 24 TOURNAMENT</div></div><div class="event-date">2024年6月22日(土)</div><div class="event-venue">タイ・ラジャダムナンスタジアム</div></div></a></li><li class="event-list-item category-mma"><a href="/events/OeUXEWulVt"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/247/large/GOse9QHbcAAZ8s8.jpg?1716947634"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">PFL 5: 2024 Regular Season</div></div><div class="event-date">2024年6月22日(土)</div><div class="event-venue">Huntsman Center, Salt Lake City, Utah</div></div></a></li><li class="event-list-item category-mma"><a href="/events/qHcjnVJjqb"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/195/large/448306555_1023085262519124_1183850279944562043_n.jpg?1718355049"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">UFC Fight Night: Whittaker vs. Aliskerov</div></div><div class="event-date">2024年6月23日(日)</div><div class="event-venue">リヤド: Kingdom Arena</div></div></a></li><li class="event-list-item category-mma"><a href="/events/qilsnzmcTb"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/176/large/2024BCSDUBLIN_KEYART!6X9.jpg?1711136055"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">BELLATOR CHAMPIONS SERIES DUBLIN：太田忍 出場</div></div><div class="event-date">2024年6月23日(日)</div><div class="event-venue">3Arena Dublin</div></div></a></li><li class="event-list-item category-striking"><a href="/events/OvxwUltcfv"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/062/large/GNIQfYSasAA0doI.jpg?1715869360"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">キックボクシング</div><div class="event-name">KNOCK OUT CARNIVAL 2024 SUPER BOUT “BLAZE”</div></div><div class="event-date">2024年6月23日(日)</div><div class="event-venue">東京・国立代々木競技場第二体育館</div></div></a></li><li class="event-list-item category-striking"><a href="/events/wauwrGQFau"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/034/large/image.jpg?1718975765"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">K-1</div><div class="event-name">Krush.162</div></div><div class="event-date">2024年6月23日(日)</div><div class="event-venue">東京・後楽園ホール</div></div></a></li><li class="event-list-item category-other"><a href="/events/vgQetgQcUS"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/285/large/GQLwA9WbgAAzy0G.jpg?1718630541"></span></div><div class="event-content"><div class="event-title typeother"><div class="event-category">その他</div><div class="event-name">BreakingDown12.5</div></div><div class="event-date">2024年6月28日(金)</div><div class="event-venue">都内某所</div></div></a></li><li class="event-list-item category-striking"><a href="/events/dXepJscnWz"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/291/large/240628-BKK-OFF68-1800x1200px.jpg?1718955009"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">キックボクシング</div><div class="event-name">ONE Friday Fights 68：若林耕平 坂口魁斗 上野優翔 橋本亮汰出場</div></div><div class="event-date">2024年6月28日(金)</div><div class="event-venue">ルンピニースタジアム</div></div></a></li><li class="event-list-item category-mma"><a href="/events/uFDcIRkctq"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/273/large/eye-catch-1717130561.jpg?1717202133"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">Invicta FC 55: Bernardo vs. Rubin 大島沙緒里、東よう子 出場</div></div><div class="event-date">2024年6月29日(土)</div><div class="event-venue">カンザスシティ・メモリアルホール</div></div></a></li><li class="event-list-item category-mma"><a href="/events/BBMWGnJAox"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/234/large/image1.jpg?1714898755"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">PFL 6: 2024 Regular Season</div></div><div class="event-date">2024年6月29日(土)</div><div class="event-venue">Sanford Pentagon, Sioux Falls, South Dakota, </div></div></a></li><li class="event-list-item category-mma"><a href="/events/EkYRilytCs"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/288/large/news-p.v1.20240514.fecb65a34f4841ce8e06e864ec0948af_P1.jpg?1718944800"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">Z-Fight Night 1：佐々木信治 出場</div></div><div class="event-date">2024年6月29日(土)</div><div class="event-venue">ソウル・高麗大学ファジョン体育館</div></div></a></li><li class="event-list-item category-striking"><a href="/events/IXPAQTMvrX"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/226/large/GMan4YhaAAAbYan.jpg?1714537567"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">ムエタイ</div><div class="event-name">SukWanchai MuayThai Super Fight vol.10</div></div><div class="event-date">2024年6月30日(日)</div><div class="event-venue">名古屋国際会議場イベントホール</div></div></a></li><li class="event-list-item category-striking"><a href="/events/wcxudRvPLN"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/140/large/S__39297263.jpg?1708318027"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">K-1</div><div class="event-name">K-1 WORLD GP 2024 in Sarajevo東欧ラウンド</div></div><div class="event-date">2024年6月30日(日)</div><div class="event-venue">ボスニア・サラエボ</div></div></a></li><li class="event-list-item category-mma"><a href="/events/KjSjUqmqyo"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/094/large/GQEnOOebsAAa4Vl.jpg?1718433697"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">UFC 303: Pereira vs. Procházka 2：鶴屋怜 出場</div></div><div class="event-date">2024年6月30日(日)</div><div class="event-venue">T-Mobile Arena</div></div></a></li><li class="event-list-item category-striking"><a href="/events/uJBPDfPAxn"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/053/large/eye-catch-1717504166.jpg?1717568027"></span></div><div class="event-content"><div class="event-title typestriking"><div class="event-category">キックボクシング</div><div class="event-name">RISE 179</div></div><div class="event-date">2024年6月30日(日)</div><div class="event-venue">東京・後楽園ホール</div></div></a></li><li class="event-list-item category-mma"><a href="/events/aPRoGoHVGW"><div class="event-eye-catch"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/001/976/large/RIZIN%E8%A9%A6%E5%90%88%E5%BE%8C1_%281%29.jpg?1717472564"></span></div><div class="event-content"><div class="event-title typemma"><div class="event-category">MMA</div><div class="event-name">PANCRASE 344／345</div></div><div class="event-date">2024年6月30日(日)</div><div class="event-venue">ニューピアホール</div></div></a></li></ul></div><div class="event-navigate-sibling"><ul class="months" data-auto-centralize="true"><li><a href="/events?event%5Bmonth%5D=3&amp;event%5Byear%5D=2024"><div class="month">3月</div><div class="year">2024</div></a></li><li><a href="/events?event%5Bmonth%5D=4&amp;event%5Byear%5D=2024"><div class="month">4月</div><div class="year">2024</div></a></li><li><a href="/events?event%5Bmonth%5D=5&amp;event%5Byear%5D=2024"><div class="month">5月</div><div class="year">2024</div></a></li><li><a class="current" href="/events?event%5Bmonth%5D=6&amp;event%5Byear%5D=2024"><div class="month">6月</div><div class="year">2024</div></a></li><li><a href="/events?event%5Bmonth%5D=7&amp;event%5Byear%5D=2024"><div class="month">7月</div><div class="year">2024</div></a></li><li><a href="/events?event%5Bmonth%5D=8&amp;event%5Byear%5D=2024"><div class="month">8月</div><div class="year">2024</div></a></li><li><a href="/events?event%5Bmonth%5D=9&amp;event%5Byear%5D=2024"><div class="month">9月</div><div class="year">2024</div></a></li></ul></div></div><div id="side"><div id="/00637/00714/PC/side_01" class="flux-ad"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/side_01",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/side_01",
+      sizes: [[300,250]],
+      sizemapping: [[[767,0],[300,250]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div><div class="sidebar-contents"><h2>UPCOMING</h2><div class="content-list"><section class="sidebar-event category-striking"><a href="/events/cmHTLRktbo"><div class="event-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/003/324/small/imageF.jpg?1786697567"></span></div><div class="event-content"><div class="category-label">ストライキング</div><div class="event-date">11.29 (日)</div><div class="event-title">K-1アマチュア～THE MASTERS vol.4～</div></div></a></section><section class="sidebar-event category-striking"><a href="/events/ZtYOBsxQvT"><div class="event-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/003/441/small/HXzJdNAWoAAB_aJ.jpg?1795592055"></span></div><div class="event-content"><div class="category-label">ストライキング</div><div class="event-date">11.29 (日)</div><div class="event-title">GLORY RIVALS</div></div></a></section><section class="sidebar-event category-striking"><a href="/events/kVeBTvJJCh"><div class="event-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/003/423/small/HU6iJ0mbwAAEQY6.jpg?1793338472"></span></div><div class="event-content"><div class="category-label">ストライキング</div><div class="event-date">11.29 (日)</div><div class="event-title">Suk Wanchai MuayThai Super Fight vol.13 〜PREMIUM〜</div></div></a></section><section class="sidebar-event category-mma"><a href="/events/pUEpCiorGe"><div class="event-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/002/992/small/11.29POSTER-1_%E3%81%AE%E3%82%B3%E3%83%92%E3%82%9A%E3%83%BCs.jpg?1795700756"></span></div><div class="event-content"><div class="category-label">MMA</div><div class="event-date">11.29 (日)</div><div class="event-title">プロ修斗公式戦 2026 Vol.7</div></div></a></section><section class="sidebar-event category-mma"><a href="/events/HTkGsfWoNH"><div class="event-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/003/371/small/OS-generic-1800x1200px.jpg?1789723151"></span></div><div class="event-content"><div class="category-label">MMA</div><div class="event-date">12.2 (水)</div><div class="event-title">ONE SAMURAI 6</div></div></a></section><section class="sidebar-event category-striking"><a href="/events/rArVnIsfwn"><div class="event-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/003/432/small/LINE_ALBUM_REBELS16%E8%BF%BD%E5%8A%A0%E4%BF%AE%E6%AD%A3%E3%82%AB%E3%83%BC%E3%83%89%EF%BC%86Instagram_261111_4.jpg?1794501877"></span></div><div class="event-content"><div class="category-label">ストライキング</div><div class="event-date">12.5 (土)</div><div class="event-title">KNOCK OUT REBELS SERIES.16</div></div></a></section><section class="sidebar-event category-striking"><a href="/events/QuunvUNgPh"><div class="event-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/003/433/small/907168431_1165380419153199_7226450887380631242_n.jpg?1794709234"></span></div><div class="event-content"><div class="category-label">ストライキング</div><div class="event-date">12.5 (土)</div><div class="event-title">RWS</div></div></a></section><section class="sidebar-event category-mma"><a href="/events/jUMFoaajrZ"><div class="event-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/003/414/small/HXdFsEzXQAACkt6.jpg?1795150419"></span></div><div class="event-content"><div class="category-label">MMA</div><div class="event-date">12.6 (日)</div><div class="event-title">UFC Fight Night: Adesanya vs. Magomedov</div></div></a></section><section class="sidebar-event category-mma"><a href="/events/aehuIklEJV"><div class="event-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/003/006/small/gonkakuGRACHAN87.jpg?1794050391"></span></div><div class="event-content"><div class="category-label">MMA</div><div class="event-date">12.6 (日)</div><div class="event-title">GRACHAN87</div></div></a></section><section class="sidebar-event category-mma"><a href="/events/zBrHWusJRB"><div class="event-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/events/eye_catches/000/003/123/small/TORAO41_title_-_%E3%82%B3%E3%83%94%E3%83%BC.jpg?1790899643"></span></div><div class="event-content"><div class="category-label">MMA</div><div class="event-date">12.6 (日)</div><div class="event-title">プロ修斗 公式戦山口大会『TORAO41』</div></div></a></section></div></div><div class="sidebar-contents"><h2>LATEST</h2><div class="content-list"><article class="sidebar-article type-report"><a href="/articles/25535/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/535/small/eye-catch-1795863590.jpg?1795863590"></span></div><div class="article-content"><div class="category-label">レポート</div><div class="article-title">【Eternal】伊藤空也が身長差21cmの無敗アサン・サールの跳びヒザ蹴りに初回TKO負け、初防衛ならず</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25534/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/534/small/eye-catch-1795852117.jpg?1795852117"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【RAF】シュルツの「誰も彼が持っているベルトなんて全く気にしていない」に、RIZINフーディーのダニー・サバテロが激怒「俺はこいつと戦うために20ポンドも体重を増やしたんだ」</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25533/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/533/small/eye-catch-1795834804.jpg?1795834804"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【IMMAF】IMMAFがスポーツアコードの承認を取得。将来的なオリンピック競技採用への土台が整う</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25532/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/532/small/eye-catch-1795809225.jpg?1795809225"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【GLORY】タイフン・オズカンが8勝（5KO）無敗の有望株アファキルとラストマッチ、新進気鋭の才能ある選手発掘大会「Rivals」が復活</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25531/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/531/small/eye-catch-1795806457.jpg?1795806457"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【RISE】伊藤隆代表、KNOCK OUTとの関係について「絶縁とかではない。ただ接点がないだけ」「こっちに出たらあっちに出てはいけないっていうのは、RISEもない」ペットパノムルンについても</div></div></a></article></div></div><div id="/00637/00714/PC/side_02" class="flux-ad"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/side_02",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/side_02",
+      sizes: [[300,250],[300,600]],
+      sizemapping: [[[767,0],[300,250]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div></div></div></div><footer id="global-footer"><button id="scroll-top-button"><div class="text"><span>トップへ戻る</span><div class="icon"><i class="fa fa-angle-up"></i></div></div></button><div class="footer-main"><div class="footer-inner"><div class="footer-logo"><img alt="ゴング格闘技" src="https://gonkaku.jp/packs/static/images/logo/footer_logo-e7375d0cdca0d60eab9a.png" /></div><ul class="sns-links"><li><a class="x" target="_blank" href="https://twitter.com/gong_kakutogi"><i class="fab fa-x-twitter"></i></a></li><li><a class="instagram" target="_blank" href="https://www.instagram.com/gongkakutogi/"><i class="fab fa-instagram"></i></a></li><li><a class="youtube" target="_blank" href="https://www.youtube.com/@gonkaku"><i class="fab fa-youtube"></i></a></li><li><a class="facebook" target="_blank" href="https://www.facebook.com/gong.kakutogi/"><i class="fab fa-facebook-f"></i></a></li></ul><ul class="footer-links"><li><a href="/about">ABOUT</a></li><li><a href="/contacts">お問い合わせ</a></li><li><a href="/policy/terms">利用規約</a></li><li><a href="/policy/privacy">プライバシーポリシー</a></li></ul><div class="copyright">© 2026 GONG KAKUTOGI. All Rights Reserved.</div></div></div></footer></div><div class="modal" id="search-modal"><div class="modal-inner"><div class="close-button" id="close-search-modal-button"><span>✕</span></div><div class="modal-content"><h2>どんな情報をお探しですか？</h2><form action="/search" accept-charset="UTF-8" method="get"><div class="select-wrapper"><div class="custom-select"><select name="search[type]" id="search_type"><option value="article">ニュース・インタビュー</option>
+<option selected="selected" value="event">格闘技イベント</option></select></div></div><div class="input-wrapper"><input placeholder="キーワードを入力..." type="text" name="search[word]" id="search_word" /><button type="submit"><i class="fas fa-search"></i></button></div></form></div></div></div><div id="drawer-overlay"></div><script src="https://gonkaku.jp/packs/js/runtime-0fe523daf1eefb208515.js" defer="defer"></script>
+<script src="https://gonkaku.jp/packs/js/457-94e4ee5d100544804fad.js" defer="defer"></script>
+<script src="https://gonkaku.jp/packs/js/279-ac13d8c56b4ccc513f7a.js" defer="defer"></script>
+<script src="https://gonkaku.jp/packs/js/web-c9ade425642b4c792a7f.js" defer="defer"></script><div class="ad_overlay"><div id="/00637/00714/PC/all_foot_overlay_01" class="flux-ad ad_overlay__inner"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/all_foot_overlay_01",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/all_foot_overlay_01",
+      sizes: [[728,90],[970,90]],
+      sizemapping: [[[767,0],[[728,90],[970,90]]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div></div><script async="" src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script></body></html>
