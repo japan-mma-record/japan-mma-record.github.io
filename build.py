@@ -138,6 +138,25 @@ def load():
                     if fid and not b.get(f'fighter{n}_id'):
                         b[f'fighter{n}_id'] = fid
                         fighters.setdefault(fid, b[f'fighter{n}'].replace('　', '').replace(' ', ''))   # 記録のない選手は新しく作る
+    # 名前が変わった同じ人（data/same_person.tsv：name, to, note）。試合での名前はそのまま残し、選手ページを1つにする（ページの名前は to）
+    global SAMEID
+    SAMEID = {}
+    grp = collections.defaultdict(set)
+    for r in read_tsv(os.path.join(DATA, 'same_person.tsv')):
+        if r.get('name') and r.get('to'):
+            grp[r['to'].strip()].update({norm(r['name']).lower(), norm(r['to']).lower()})
+    for to, names in grp.items():
+        ids = {b.get(f'fighter{k}_id') for bl in bouts.values() for b in bl for k in ('1', '2')
+               if norm(b.get(f'fighter{k}')).lower() in names and (b.get(f'fighter{k}_id') or '').startswith('f')}
+        tid = next(iter(ids)) if len(ids) == 1 else 'n' + hashlib.md5(norm(to).encode()).hexdigest()[:9]
+        for bl in bouts.values():
+            for b in bl:
+                for k in ('1', '2'):
+                    if norm(b.get(f'fighter{k}')).lower() in names and not (b.get(f'fighter{k}_id') or '').startswith('f'):
+                        b[f'fighter{k}_id'] = tid
+        fighters[tid] = to
+        for n in names:
+            SAMEID[n] = tid
     # 柔術の試合番号（マット番号つき、data/bjj_mats.tsv：date, fighter1, fighter2, label 例「MAT2-33・準々決勝」）
     mats = {}
     for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')):
@@ -492,6 +511,7 @@ def load():
 PODIUM = {}
 PAID = {}
 LD = {}
+SAMEID = {}
 MERGED = {}   # 消えた選手番号 → まとめ先の選手番号（Wikipediaの記録の付け替えに使う）
 
 
@@ -855,6 +875,18 @@ def main():
             if ja:
                 nm = ja
             key = norm(nm).lower()
+            if not key:
+                continue
+            if key in SAMEID or norm(raw).lower() in SAMEID:
+                fid = SAMEID.get(key) or SAMEID[norm(raw).lower()]
+                if fid not in fout:
+                    fout[fid] = [fighters.get(fid, nm), '', 1]
+                while len(p) < 5:
+                    p.append('')
+                p[5:] = [fid]
+                e = ev_by_id[k]
+                PF[fid].append([e['date'], k, p[0], str(p[1]), p[3]])
+                continue
             if not key:
                 continue
             fid = here.get(key) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
