@@ -184,6 +184,10 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 修斗の古い結果ページ（hirashima-igs.com/shooto/、Shift_JIS で charset の書き方が無い）は1試合ごとの表に「所属」の行がある（1990年代〜2000年代前半の76ページ）。`python3 fetchers/gym_table.py DIR` で読む（2026年11月28日に、出典の207ページから272件入れた。「無」は所属にしない）。BOUTREVIEW の古いレポート（report/…/index.html）の <!--所属--> の印の付いた欄（リングスの「リングスジャパン」など）も同じプログラムで読める（21ページから29件）。
 - GBR（gbring.com）の速報の結果ページ（sokuho/result/resultYYYY_MM/…）は2012年10月まで。それより後の大会は eFight・BOUTREVIEW・団体公式で確かめてください。
 - 会場の表記を `data/event_fixes.tsv` で変えると、同じ日・同じ団体の大会をまとめる処理（会場が違うものは別の大会として扱う）の結果が変わり、試合が減ることがあります（SWAT！10 では2試合が消えた）。会場を変えたら、変える前と後で `_site/data/bouts.json` の試合数が変わっていないか確かめてください。
+- **古い BOUTREVIEW の2005年1月〜2008年5月のレポートと対戦カードの記事**は https://www.boutreview.com/data/reports05/YYMMDD名前.html（レポート）・data/news05/YYMMDD名前.html（対戦カード。YYMMDD は大会の日）にある。一覧のページは無い（index.html は 404、フォルダは 403、cgi-bin/news/a-column.cgi も 404）。2026年11月29日（11回目）に、所属の抜けた国内大会の日付と団体の名前（deep・shooto・zst・smackgirl・powergate・heros・pride・pride-bushido・mars・tribelate・realrhythm・shootboxing・cageforce・dog3・heat・tenkaichi・sengoku・dream・zst-swat・shooto-amateur・shooto-kakumei・w-capsule・oyazi-battle など）から住所を作って取り、取れたページの中のリンク（レポート⇔対戦カード、関連記事）もたどって、合わせて約1,000ページから所属を約1,600件入れた（`gym_paren.py --near 1 --dates`、日付は住所の YYMMDD）。「（日本／久我山ラスカルジム／PRIDEライト級王者／72.8kg）」の形。日本語版 Wikipedia の PRIDE の大会記事の外部リンクにもこの住所がある（記事そのものには所属は無い）。
+  - 2008年6月以降の BOUTREVIEW のレポートの住所は分からない（reports05 は 404。www.boutreview.com/3/reports/item_番号.html は2018年以降の WordPress のもの）。
+  - 住所を作って取れなかった大会（2005〜2008年の K-1・リングス・リアルジャパンプロレス・クシマズファイト・アクセル・ソウルファイトなど）は、`deep2`・`pride29` のような別の書き方も約400件試したが、ほとんど 404 だった（7件だけ取れた）。
+  - DEEP 公式（deep2001.com）の WordPress の API（/wp-json/wp/v2/posts?per_page=100&page=N&_fields=date,link,content、N=1〜14、2015年12月より前はほぼ無い）の対戦カード・結果の記事も読んだが、新しく入る所属は無かった。MMA通信（mma.blog.jp）の2005〜2009年（約800記事）は海外の試合のニュースばかりで、入る所属は無かった。
 - 海外の記録サイトの英字の選手名のまま残っている国内大会（THE OUTSIDER 第44戦・第49戦・第53戦、THE OUTSIDER Experiment League、DEEPフューチャーキングトーナメント2015 など）は、当時の日本の結果が見つかれば日本語の表記に直します（2026年11月の時点では見つかっていない）。
 
 ## 問い合わせ先
