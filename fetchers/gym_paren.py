@@ -118,16 +118,21 @@ def page_text(path):
 NAMECH = re.compile(r'[\w぀-ヿ一-鿿・ー"”“’\'.＝=]')
 
 
-# 異体字（髙・﨑・郞・邊 など）を同じ字とみなして名前を探す（1字を1字に置きかえるので、位置は元の文と同じ）
+# 異体字（髙・﨑・郞・邊 など）を同じ字とみなし、名前の中の「・」「＝」は空白と同じに扱って名前を探す（1字を1字に置きかえるので、位置は元の文と同じ）
 VARIANT = str.maketrans({'髙': '高', '﨑': '崎', '嵜': '崎', '郞': '郎', '德': '徳', '濵': '浜', '濱': '浜', '瀨': '瀬',
                          '𠮷': '吉', '⻫': '斉', '齊': '斉', '齋': '斎', '邉': '辺', '邊': '辺', '栁': '柳', '惠': '恵',
                          '眞': '真', '澤': '沢', '櫻': '桜', '龍': '竜', '彌': '弥', '廣': '広', '國': '国', '亞': '亜',
-                         '冨': '富', '槇': '槙', '藪': '薮', '嶋': '島', '條': '条', '戶': '戸', '黑': '黒', '淸': '清'})
+                         '冨': '富', '槇': '槙', '藪': '薮', '嶋': '島', '條': '条', '戶': '戸', '黑': '黒', '淸': '清',
+                         '・': ' ', '･': ' ', '＝': ' ', '=': ' ', '\u3000': ' '})
 VARIANT_ONLY = False
 
 
 def vfold(s):
     return s.translate(VARIANT)
+
+
+def vname(s):
+    return re.sub(r'\s', '', vfold(s))
 
 
 def paren_map(text, name, orig=None):
@@ -251,8 +256,8 @@ def run(dirs):
                             raw = paren_map(text, nm)
                             if raw:
                                 plain += 1
-                            elif vfold(nm) != nm or vtext != text:
-                                raw = paren_map(vtext, vfold(nm), text)
+                            elif vname(nm) != nm or vtext != text:
+                                raw = paren_map(vtext, vname(nm), text)
                             if raw:
                                 got[nm] = raw
                         if len(got) < 2:
