@@ -390,6 +390,47 @@ def merge(old, new_lists):
     return list(out.values())
 
 
+# ---------- 配信・放送（大会の公式ページなど、出典のページに書かれているものだけ） ----------
+# (表示名, ページ内のリンク先に含まれる文字, 本文の言葉, 公式サイト)
+TV = [
+    ('U-NEXT', r'unext\.jp', r'U-?NEXT', 'https://video.unext.jp/'),
+    ('ABEMA', r'abema\.tv|abema\.app', r'ABEMA|アベマ', 'https://abema.tv/'),
+    ('Lemino', r'lemino\.docomo', r'Lemino|レミノ', 'https://lemino.docomo.ne.jp/'),
+    ('RIZIN LIVE', r'rizinlive|live\.rizinff', r'RIZIN ?LIVE', 'https://rizinlive.com/'),
+    ('DAZN', r'dazn\.com', r'DAZN', 'https://www.dazn.com/ja-JP/'),
+    ('Prime Video', r'primevideo|amazon\.co\.jp/[^"]*(?:video|gp/video)', r'Prime ?Video|プライム・?ビデオ', 'https://www.amazon.co.jp/primevideo'),
+    ('ニコニコ生放送', r'live\.nicovideo|nicochannel|ch\.nicovideo', r'ニコニコ生放送|ニコ生|ニコニコチャンネル', 'https://live.nicovideo.jp/'),
+    ('SPWN', r'spwn\.jp', r'SPWN', 'https://spwn.jp/'),
+    ('サムライTV', r'samurai-tv|samuraitv', r'サムライTV|サムライ ?TV', 'https://www.samurai-tv.com/'),
+    ('FIGHTING TV サムライ', r'', r'FIGHTING ?TVサムライ', 'https://www.samurai-tv.com/'),
+    ('TRILLER TV', r'trillertv|fite\.tv', r'TRILLER ?TV|FITE', 'https://www.trillertv.com/'),
+    ('WOWOW', r'wowow\.co\.jp', r'WOWOW', 'https://www.wowow.co.jp/'),
+    ('スカパー！', r'skyperfectv', r'スカパー', 'https://www.skyperfectv.co.jp/'),
+    ('フジテレビ', r'fujitv\.co\.jp', r'フジテレビ', 'https://www.fujitv.co.jp/'),
+    ('TBS', r'tbs\.co\.jp', r'TBS(?:テレビ)?', 'https://www.tbs.co.jp/'),
+    ('YouTube', r'', r'YouTube(?:で|にて|ライブ|LIVE|生配信|生中継|無料配信|で無料)', 'https://www.youtube.com/'),
+]
+
+
+def find_tv(pages):
+    """出典のページの中で「配信・中継・放送」と一緒に書かれた配信サービスを、書かれていた順に返す"""
+    out = []
+    for t in pages:
+        if not t:
+            continue
+        body = re.sub(r'<script.*?</script>|<style.*?</style>', ' ', t, flags=re.S | re.I)
+        txt = re.sub(r'<[^>]+>', ' ', body)
+        hrefs = re.findall(r'href=["\']([^"\']+)["\']', body)
+        for name, dom, word, home in TV:
+            if any(x['n'] == name for x in out):
+                continue
+            link = next((h for h in hrefs if dom and re.search(dom, h, re.I)), '')
+            near = re.search(rf'(?:{word})[^。\n]{{0,40}}(?:配信|中継|放送|LIVE|ライブ|PPV|視聴)|(?:配信|中継|放送|視聴)[^。\n]{{0,40}}(?:{word})', txt, re.I)
+            if link and near or near:
+                out.append({'n': name, 'u': link if link.startswith('http') else home})
+    return out
+
+
 def run(dry=False):
     now = datetime.datetime.now(JST)
     today = now.strftime('%Y-%m-%d')
@@ -427,6 +468,22 @@ def run(dry=False):
             seen.setdefault(nk, []).append(dd)
         keep.append(e)
     merged = keep
+    # 配信・放送：MMA の大会は出典のページを読み、配信・放送の書かれたサービスを tv に入れる（読めなければ前回のまま）
+    cache = {}
+    for e in merged:
+        if e.get('g') == 'bjj':
+            continue
+        pages = []
+        for u in (e.get('src') or [])[:4]:
+            if u not in cache:
+                try:
+                    cache[u] = fetch(u if u.startswith('http') else 'https://' + u)
+                except Exception:
+                    cache[u] = ''
+            pages.append(cache[u])
+        tv = find_tv(pages)
+        if tv:
+            e['tv'] = tv
     merged.sort(key=lambda e: (e['d'], e.get('p') or '', e.get('n') or ''))
     if not dry:
         with open(UP, 'w', encoding='utf-8') as fp:

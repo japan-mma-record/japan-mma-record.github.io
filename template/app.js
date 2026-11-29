@@ -85,7 +85,7 @@ function vTop(){
       <div><p class="v">${fmt(Object.keys(D.fighters).length)}</p><p class="l">選手</p></div>
     </div></div></section>
   ${nf ? `<section class="band"><div class="wrap">
-    <div class="nf-head"><p class="nf-tag"><span class="live"></span>NEXT FIGHT</p><p style="color:var(--fg2);font-size:14px">${esc(dlong(nf.d))}　${esc(nf.n)}　${esc(nf.v)}</p></div>
+    <div class="nf-head"><p class="nf-tag"><span class="live"></span>NEXT FIGHT</p><p style="color:var(--fg2);font-size:14px">${esc(dlong(nf.d))}　${esc(nf.n)}　${esc(nf.v)}${(nf.tv||[]).length?'　配信・放送：'+nf.tv.map(t=>`<a class="u" href="${esc(t.u)}" target="_blank" rel="noopener">${esc(t.n)}</a>`).join('・'):''}</p></div>
     ${nf.m.l?`<p class="nf-title">${esc(nf.m.l)}</p>`:''}
     <div class="vs"><div class="s"><p class="nm">${esc(nf.m.f1)}</p><p class="gy">${esc(nf.m.g1)}</p></div><p class="x">VS</p><div class="s"><p class="nm">${esc(nf.m.f2)}</p><p class="gy">${esc(nf.m.g2)}</p></div></div>
     ${upc.length?`<div class="cards">${upc.map(u=>`<a href="#upcoming"><p class="d">${esc(dshort(u.d))}</p><p class="n">${esc(u.n)}</p><p class="m">${u.m?esc(u.m.f1+' vs '+u.m.f2):esc(u.v)}</p></a>`).join('')}</div>`:''}
@@ -424,7 +424,7 @@ function vUpcoming(){
   const today = new Date().toISOString().slice(0,10);
   const up = D.upcoming.filter(u=>u.d>=today);
   return `<main class="wrap"><div class="sh"><h1>今後の予定</h1><span class="aside" style="font-weight:500">${up.length}大会　毎日更新</span></div>
-    ${up.map(u=>`<section class="ucard"><div class="h"><span class="d">${esc(u.d.replace(/-/g,'.'))}</span><b>${esc(u.n)}</b><small>${u.g==='bjj'?esc('柔術・'+(u.p||'')+'　'):''}${esc(u.v)}</small></div>
+    ${up.map(u=>`<section class="ucard"><div class="h"><span class="d">${esc(u.d.replace(/-/g,'.'))}</span><b>${esc(u.n)}</b><small>${u.g==='bjj'?esc('柔術・'+(u.p||'')+'　'):''}${esc(u.v)}</small>${(u.tv||[]).length?`<small class="tv">配信・放送：${u.tv.map(t=>`<a class="u" href="${esc(t.u)}" target="_blank" rel="noopener">${esc(t.n)}</a>`).join('・')}</small>`:''}</div>
       ${u.g==='bjj'?'':u.c.length?`<ol>${u.c.map(c=>`<li><strong>${esc(c[0])}</strong><span>vs</span><strong>${esc(c[1])}</strong>${c[2]?`<span>${esc(c[2])}</span>`:''}</li>`).join('')}</ol>`:'<p class="note" style="padding:0 18px 14px;margin:12px 0 0">対戦カードは未発表です。</p>'}
       ${u.src&&u.src.length?`<p class="src" style="margin:0;padding:0 18px 14px">出典：${u.src.slice(0,3).map(s=>`<a href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace(/^https?:\/\//,'').slice(0,60))}</a>`).join('　')}</p>`:''}</section>`).join('')}</main>`;
 }
