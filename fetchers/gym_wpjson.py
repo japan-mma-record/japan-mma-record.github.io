@@ -9,6 +9,7 @@ data/gyms.tsv に足す行を作る（BOUTREVIEW のレポート https://www.bou
   ・出典は記事の URL（link）。
   ・JSON でない普通の記事のページ（battle-news.com/?p=… など）も、ページの中の公開日
     （<meta property="article:published_time"> か itemprop="datePublished"）が読めれば同じように読む。
+  ・--one-side-days N を付けると、片方だけ「名前（所属）」の試合も、記事の日付が大会の N 日後までなら入れる。
   ・--ahead N を付けると、記事の日付の N 日後までの大会とも照らし合わせる（大会前の対戦カード・計量の記事。
     eFight のニュース（カテゴリ3）など）。1つの記事が複数の大会に当たるときは日付のいちばん近い大会だけにする。
 """
@@ -69,7 +70,11 @@ def main(dirs, ahead=0):
 if __name__ == '__main__':
     a = sys.argv[1:]
     ahead = 0
-    if a and a[0] == '--ahead':
-        ahead = int(a[1])
+    while a and a[0] in ('--ahead', '--one-side-days'):
+        if a[0] == '--ahead':
+            ahead = int(a[1])
+        else:   # 片方だけ「名前（所属）」の試合も、記事の日付が大会の N 日後までなら入れる（gym_paren.py の --one-side-days）
+            gp.ONE_SIDE = gp.ONE_SIDE_SAMEDAY = True
+            gp.ONE_SIDE_DAYS = int(a[1])
         a = a[2:]
     main(a, ahead)
