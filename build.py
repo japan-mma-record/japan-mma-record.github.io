@@ -373,6 +373,9 @@ def load():
                 b['weight'] = re.sub(r'\s*[・/]\s*柔術\s*[（(]ノーギ[）)]', '', w).strip()
             elif (events.get(k) or {}).get('promotion') in bjjp:   # 柔術はカテゴリー名をそのまま（ルール名は書かない）
                 b['weight'] = re.sub(r'\s*[・/]\s*柔術\s*[（(][^）)]*ルール[）)]|\s*[・/]\s*柔術ルール', '', b.get('weight') or '').strip()
+                if b['weight']:   # 区分名を日本語の同じ書き方にそろえる（divja.py）
+                    w0, _, rest = b['weight'].partition('・')
+                    b['weight'] = div_ja(w0) + ('・' + rest if rest else '')
             else:
                 b['weight'] = methods.weight(b.get('weight'))  # 階級の書き方をそろえる
         if any(str(b.get('match_no') or '').isdigit() and int(b['match_no']) > 0 for b in bouts[k]):
@@ -416,7 +419,7 @@ def load():
         u = r.get('source_url') or ''
         if u and u not in (e.get('sources') or '').split():
             e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
-        PODIUM[k].append([r.get('division', ''), r.get('place', ''), r.get('name_ja') or r.get('name_en', ''), r.get('team', ''), (r.get('entrants') or '').strip()])
+        PODIUM[k].append([div_ja(r.get('division', '')), r.get('place', ''), r.get('name_ja') or r.get('name_en', ''), r.get('team', ''), (r.get('entrants') or '').strip()])
     # 柔術の入賞記録（data/matchlog/：BJJ MATCH LOG の全大会。サイトの管理者の了解済みで、出典には各大会の公式ページを書く）
     # 同じ団体・同じ日の大会がすでにあればそこに足し（同じ区分・同じ順位・同じ名前の入賞は重ねない）、なければ新しい大会にする。
     # 選手番号（athlete_id）が同じ入賞は同じ選手としてまとめる（PAID）。
@@ -490,13 +493,14 @@ def load():
             name = alias(r.get('name') or '')
             if not name:
                 continue
+            dv = div_ja(r.get('division'))
             hit = [i for i in have.get((str(r.get('place')), norm(name).lower()), [])
-                   if dn(PODIUM[k][i][0]) == dn(r.get('division')) or difflib.SequenceMatcher(None, dn(PODIUM[k][i][0]), dn(r.get('division'))).ratio() >= 0.8]
+                   if dn(PODIUM[k][i][0]) == dn(dv) or difflib.SequenceMatcher(None, dn(PODIUM[k][i][0]), dn(dv)).ratio() >= 0.8]
             if hit:
                 if r.get('athlete_id'):
                     PAID[(k, hit[0])] = r['athlete_id']
                 continue
-            PODIUM[k].append([r.get('division', ''), r.get('place', ''), name, r.get('team', ''), ''])
+            PODIUM[k].append([div_ja(r.get('division', '')), r.get('place', ''), name, r.get('team', ''), ''])
             nml += 1
             if r.get('athlete_id'):
                 PAID[(k, len(PODIUM[k]) - 1)] = r['athlete_id']
@@ -1153,7 +1157,7 @@ def main():
             pod_html = (f'<h2 class="sec">入賞歴（{len(PF[fid])}）</h2><div class="tbl"><table><thead><tr><th>順位</th><th>階級</th><th>大会</th><th class="num">日付</th><th>所属</th></tr></thead><tbody>'
                         + ''.join(f'<tr><td>{PLB.get(x[3], html.escape(x[3]))}</td><td>{html.escape(div_ja(x[2]))}</td><td><a class="u" href="../e/{x[1]}.html">{html.escape(ev_by_id[x[1]]["name"])}</a></td><td class="num">{html.escape(x[0])}</td><td>{html.escape(x[4])}</td></tr>' for x in PF[fid])
                         + '</tbody></table></div>')
-        gym_html = gym_name + gym_html + pod_html + (('<h2 class="sec">試合の記録</h2><p class="sub" style="font-size:13px">勝ち負けまで分かる試合だけを載せています。柔術の大会は、トーナメント表が残っていない大会が多いため、入賞していても試合の記録がないことがあります（入賞は上の「入賞歴」にすべて載せています）。</p>' if pod_html else '<h2 class="sec">全試合</h2>') if (gym_name or gym_html or pod_html) else '')
+        gym_html = gym_name + gym_html + pod_html + (('<h2 class="sec">主な試合結果</h2><p class="sub" style="font-size:13px">勝ち負けまで分かる試合だけを載せています。柔術の大会は、トーナメント表が残っていない大会が多いため、入賞していても試合の記録がないことがあります（入賞は上の「入賞歴」にすべて載せています）。</p>' if pod_html else '<h2 class="sec">全試合</h2>') if (gym_name or gym_html or pod_html) else '')
         rec = f'{w}勝{l}敗{d}分' + (f'{nc}無効試合' if nc else '')
         note = '※日本で開かれた大会・日本の団体の大会と、世界の主要団体（UFC・ONE・PFL・Bellatorなど）での試合の戦績です。そのほかの海外の大会での試合は含みません'
         if fid in wrec:

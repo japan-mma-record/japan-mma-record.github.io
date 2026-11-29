@@ -149,11 +149,12 @@ function divNorm(raw){ let s=String(raw||'').trim(); if(!s) return ['','',''];
   else if((m=s.match(/\b(infant|kids?|mirim|infantil)\s*(\d)?/i))) age='キッズ'+(m[2]||'');
   if(!belt&&!wt&&!age) return [s.trim(),'',kg];
   return [(fem?'女子':'')+age+(belt?belt+'帯':''), wt, kg]; }
-const AGES=['キッズ','ピーウィー','ジュニア','ティーン','ジュベニウ','ジュブナイル','アダルト','マスター','シニア'];
+const AGES=['キッズ','マイティーマイト','ピーウィー','ジュニア','ティーン','ジュベニウ','ジュブナイル','アダルト','マスター','シニア'];
 const WALIAS={'ガロ':'ルースター','プルーマ':'ライトフェザー','ペナ':'フェザー','レーヴィ':'ライト','レービ':'ライト','メジオ':'ミドル','メイオペサード':'ミディアムヘビー','ペサード':'ヘビー','スーペルペサード':'スーパーヘビー','ペサディシモ':'ウルトラヘビー','アブソルート':'オープンクラス','無差別':'オープンクラス','オープン':'オープンクラス'};
 function bjjOrd(cat,w){ const bi=BELTS.findIndex(x=>cat.includes(x+'帯')||cat.includes(x+'/')); let w2=w.replace(/級$/,''); for(const [a,b] of Object.entries(WALIAS)) if(w2.startsWith(a)&&!WTS.some(x=>w2.startsWith(x)&&x.length>a.length)) { w2=b; break; }
   const wi=WTS.findIndex(x=>w2.startsWith(x)); const ai=AGES.findIndex(x=>cat.includes(x)); const an=+((cat.match(/(?:マスター|シニア|ジュブナイル|ジュベニウ|ティーン|ジュニア|ピーウィー|キッズ)(\d)/)||[])[1]||0);
-  return [/女子|女性|ウィメン/.test(cat)?1:0, bi<0?99:bi, ai<0?99:ai, an, cat, wi<0?99:wi]; }
+  // 並び順：年代の若い順 → 男子・女子 → 白帯から黒帯 → 階級の軽い順（年代が書かれていない昔の大会はアダルトとして並べる）
+  return [ai<0?AGES.indexOf('アダルト'):ai, an, /女子|女性|ウィメン/.test(cat)?1:0, bi<0?99:bi, wi<0?99:wi, cat]; }
 function cmpArr(a,b){ for(let i=0;i<a.length;i++){ if(a[i]<b[i]) return -1; if(a[i]>b[i]) return 1; } return 0; }
 function bjjView(k){
   const box=document.getElementById('bjjbox'); if(!box) return;
@@ -311,7 +312,7 @@ function vFighter(id){
     <div class="ph"><div>${f[0]?`<p class="sub" style="margin:0;letter-spacing:.08em">${esc(f[1])}</p>`:''}<h1>${esc(nm)}</h1><p class="sub">${esc([...pr].map(pl).join('・'))}${H.gym?`　所属：${esc(H.gym)}`:''}</p></div>
     <div class="kboxes">${kickBox(id,list)}<div class="kbox"${(w+l+d+nc===0&&!list.some(([e,b])=>!b[11]&&!(D.meta.amateur||[]).includes(e[2])))?' hidden':''}><p class="kh" id="fkh">MMA戦績</p><div class="kpis" id="fk"><div><p class="k">勝</p><p class="v r">${w}</p></div><div><p class="k">敗</p><p class="v">${l}</p></div><div><p class="k">分</p><p class="v">${d}</p></div>${nc?`<div><p class="k">無効</p><p class="v">${nc}</p></div>`:''}</div></div></div></div>
     <p class="sub" id="fnote" style="font-size:13px;color:var(--fg3)"${list.length?'':' hidden'}>収録${list.length}試合（${esc(span)}）　${esc(st)}　※日本で開かれた大会・日本の団体の大会と、世界の主要団体（UFC・ONE・PFL・Bellatorなど）での試合の戦績です。そのほかの海外の大会での試合は含みません</p>
-    ${nonly}${hx}<div id="fpod"></div>${(hx||f[3])&&!tbox&&list.length?(f[3]?`<h2 class="sec">試合の記録（${list.length}）</h2><p class="sub" style="font-size:13px;color:var(--fg3)">勝ち負けまで分かる試合だけを載せています。柔術の大会は、トーナメント表が残っていない大会が多いため、入賞していても試合の記録がないことがあります（入賞は上の「入賞歴」にすべて載せています）。</p>`:'<h2 class="sec">全試合</h2>'):''}${tbox}${kickTbl(id)}<div class="tbl"${list.length?'':' hidden'}><table><thead><tr><th>結果</th><th>対戦相手</th><th>大会</th><th class="num">日付</th><th>決まり手</th><th class="num">R・時間</th></tr></thead><tbody id="fb">${rows}</tbody></table></div></main>`;
+    ${nonly}${hx}<div id="fpod"></div>${(hx||f[3])&&!tbox&&list.length?(f[3]?`<h2 class="sec">主な試合結果（${list.length}）</h2><p class="sub" style="font-size:13px;color:var(--fg3)">勝ち負けまで分かる試合だけを載せています。柔術の大会は、トーナメント表が残っていない大会が多いため、入賞していても試合の記録がないことがあります（入賞は上の「入賞歴」にすべて載せています）。</p>`:'<h2 class="sec">全試合</h2>'):''}${tbox}${kickTbl(id)}<div class="tbl"${list.length?'':' hidden'}><table><thead><tr><th>結果</th><th>対戦相手</th><th>大会</th><th class="num">日付</th><th>決まり手</th><th class="num">R・時間</th></tr></thead><tbody id="fb">${rows}</tbody></table></div></main>`;
 }
 // 表彰台（柔術などの入賞）を選手ページに出す
 // 柔術などの入賞を選手ページに出す（入賞のまとめ・帯の変遷・年別・出場カテゴリ・同じ道場の選手・入賞歴）
