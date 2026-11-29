@@ -5,6 +5,10 @@
   index.txt の URL が _site/data/events.json の出典URLに入っている大会の試合だけを見る。
   --dates FILE で URL ごとの大会の日付（URL<TAB>YYYYMMDD）を渡せる（--near と一緒に使う）。
   --one-side を付けると、出典のページに試合の2人とも名前があり片方だけ「名前（所属）」の形のときも、その1人の所属を入れる（相手が外国の選手・フリーなど）。
+  --name-only を付けると、大会の出典に挙げた結果ページ（Wikipedia・選手紹介のページは除く）に、片方の選手だけ「名前（所属）」があり、
+    相手の名前がページに無いとき（相手がローマ字・別のリングネームで入っているなど）も、その1人の所属を入れる。
+    --name-only-sameday（--near 0 と一緒に使う）を付けると、出典に挙げていない、URL の日付が大会と同じ日の結果ページ（eFight・GBR の速報）でも同じようにする。
+    ただし、その選手がその大会の1試合だけに出ているとき（トーナメントで複数試合のときは同じ所属に決まるとき）だけ。
   --senshu を付けると、「名前選手（所属）」の形（ZST 公式ブログの読み物の記事など）も読む。
   --variant-only を付けると、異体字（髙・﨑・郞・邊 など）をそろえたときだけ見つかる試合だけを出す（読み直し用）。
   --near N を付けると、出典に挙げていないページ（URL に日付 YYYYMMDD が入っている eFight の結果ページなど）も、
@@ -135,6 +139,8 @@ VARIANT_ONLY = False
 ONE_SIDE = False   # --one-side（下の説明）
 ONE_SIDE_DAYS = 0   # --one-side-days N: 片方だけのときに許す日付の差（eFight の URL は記事を上げた日なので1日ずれることがある）
 ONE_SIDE_SAMEDAY = False   # --one-side-sameday: 出典に挙げていないページでも、URL の日付が大会と同じ日なら片方だけでも入れる
+NAME_ONLY = False   # --name-only（上の説明）
+NAME_ONLY_SAMEDAY = False   # --name-only-sameday
 SENSHU = False   # --senshu: 「名前選手（所属）」（ZST 公式ブログの記事など）も読む
 
 
@@ -260,6 +266,7 @@ def run(dirs):
                     if not n1 or not n2 or '＆' in n1 or '&' in n1:
                         continue
                     got = {}
+                    nameonly = False
                     if pairs:
                         for a, ga, c, gc in pairs:
                             if {nz(a), nz(c)} == {n1, n2}:
@@ -281,7 +288,10 @@ def run(dirs):
                                 continue
                             other = n2 if n1 in got else n1
                             if not (other in re.sub(r'\s', '', text) or vname(other) in re.sub(r'\s', '', vtext)):
-                                continue
+                                # --name-only: 相手の名前がページに無くても、出典の結果ページならその1人の所属を入れる
+                                if not (NAME_ONLY and (eid in url2ev.get(url, []) or NAME_ONLY_SAMEDAY and DIST.get((url, eid), 99) == 0) and not re.search(r'wikipedia\.org|/fighters?/|profile', url)):
+                                    continue
+                                nameonly = True
                         if VARIANT_ONLY and plain == 2:
                             continue
                         BEST[url] = min(BEST.get(url, 99), DIST.get((url, eid), 0))
@@ -306,10 +316,16 @@ def run(dirs):
                         cur = b[16] if nm == n1 else b[17]
                         if cur:
                             continue
-                        res.append((eid, no, orig, g, url))
+                        res.append((eid, no, orig, g, url) + (('name-only',) if nameonly else ()))
     # 1つのページが日付の違う複数の大会の試合に当たったときは、日付がいちばん近い大会の試合だけにする
     # （すでに所属が入っている試合も含めて、いちばん近い大会を決める）
     res = [r for r in res if DIST.get((r[4], r[0]), 0) == BEST.get(r[4], 0)]
+    # --name-only で入れた所属は、その選手がその大会の1試合だけに出ているか、同じ所属に決まるときだけ
+    many = collections.Counter((eid, nz(x)) for eid in {r[0] for r in res} for b in bouts.get(eid, []) for x in (b[2], b[4]))
+    gyms_of = collections.defaultdict(set)
+    for r in res:
+        gyms_of[(r[0], nz(r[2]))].add(r[3])
+    res = [r[:5] for r in res if len(r) == 5 or (many[(r[0], nz(r[2]))] == 1 or len(gyms_of[(r[0], nz(r[2]))]) == 1)]
     seen = set()
     for r in res:
         k = r[:3]
@@ -321,7 +337,13 @@ def run(dirs):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    while a and a[0] in ('--near', '--dates', '--variant-only', '--senshu', '--one-side', '--one-side-sameday', '--one-side-days'):
+    while a and a[0] in ('--near', '--dates', '--variant-only', '--senshu', '--one-side', '--one-side-sameday', '--one-side-days', '--name-only', '--name-only-sameday'):
+        if a[0] in ('--name-only', '--name-only-sameday'):
+            ONE_SIDE = NAME_ONLY = True
+            if a[0] == '--name-only-sameday':
+                NAME_ONLY_SAMEDAY = ONE_SIDE_SAMEDAY = True
+            a = a[1:]
+            continue
         if a[0] == '--one-side-days':
             ONE_SIDE = ONE_SIDE_SAMEDAY = True
             ONE_SIDE_DAYS = int(a[1])
