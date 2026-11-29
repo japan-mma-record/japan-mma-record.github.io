@@ -4,6 +4,7 @@
   DIR は probe-web ブランチの probe/ と同じ形（index.txt と out/N.html）のフォルダ。
   index.txt の URL が _site/data/events.json の出典URLに入っている大会の試合だけを見る。
   --dates FILE で URL ごとの大会の日付（URL<TAB>YYYYMMDD）を渡せる（--near と一緒に使う）。
+  --one-side を付けると、出典のページに試合の2人とも名前があり片方だけ「名前（所属）」の形のときも、その1人の所属を入れる（相手が外国の選手・フリーなど）。
   --senshu を付けると、「名前選手（所属）」の形（ZST 公式ブログの読み物の記事など）も読む。
   --variant-only を付けると、異体字（髙・﨑・郞・邊 など）をそろえたときだけ見つかる試合だけを出す（読み直し用）。
   --near N を付けると、出典に挙げていないページ（URL に日付 YYYYMMDD が入っている eFight の結果ページなど）も、
@@ -32,6 +33,8 @@ for line in open(f'{REPO}/data/gyms.tsv', encoding='utf-8').read().splitlines()[
 COUNTRIES = set('U.S.A. コートジボアール U.S.A スコットランド イングランド ウェールズ 北アイルランド コートジボワール ガボン マリ ギニア ベナン トーゴ ニジェール チャド マダガスカル モーリシャス ハイチ パナマ コスタリカ グアテマラ ホンジュラス エルサルバドル ニカラグア トリニダード・トバゴ アルジェリア チュニジア リビア スーダン エチオピア ソマリア コンゴ アンゴラ ジンバブエ ザンビア ウガンダ タンザニア イラク シリア ヨルダン レバノン サウジアラビア クウェート カタール バーレーン オマーン アフガニスタン ブータン マカオ 東ティモール ブルネイ パプアニューギニア スロバキア スロベニア ボスニア 北マケドニア マケドニア アルバニア コソボ モンテネグロ キプロス アイスランド ルクセンブルク モナコ アイルランド ポルトガル ベルギー スイス オーストリア チェコ ハンガリー ルーマニア ブルガリア セルビア クロアチア ギリシャ エジプト モロッコ ケニア ガーナ コロンビア ベネズエラ エクアドル ボリビア ウルグアイ パラグアイ プエルトリコ ドミニカ タジキスタン トルクメニスタン ダゲスタン チェチェン パキスタン バングラデシュ スリランカ サモア トンガ フィジー リトアニア ラトビア エストニア モルドバ イスラエル UAE 日本 アメリカ 米国 ブラジル 韓国 中国 タイ ロシア フランス イギリス 英国 オランダ カナダ モンゴル フィリピン オーストラリア ドイツ イタリア スペイン ポーランド ウクライナ カザフスタン キルギス ウズベキスタン 台湾 香港 シンガポール マレーシア インドネシア ベトナム インド ニュージーランド メキシコ ペルー アルゼンチン チリ グアム ハワイ スウェーデン ノルウェー フィンランド デンマーク ベラルーシ ジョージア グルジア アルメニア アゼルバイジャン トルコ イラン ネパール ミャンマー カンボジア ラオス 北朝鮮 南アフリカ ナイジェリア カメルーン セネガル ジャマイカ キューバ USA Japan Brazil Korea Thailand China Russia 中華台北 チャイニーズタイペイ カーボベルデ ベトナム JPN USA BRA KOR CHN TPE THA RUS FRA GBR NED CAN MGL PHI AUS GER ITA ESP POL UKR KAZ KGZ UZB HKG SGP MAS INA VIE IND NZL MEX PER ARG CHI GUM SWE NOR FIN DEN BLR GEO ARM AZE TUR IRN 豪 米 英 仏 独 伯 韓 露 蘭 加 スリナム イエメン ボスニア・ヘルツェゴビナ ヘルツェゴビナ セルビア・モンテネグロ ガイアナ スーダン 中華人民共和国 中華人民共和国香港特別行政区 香港特別行政区 マカオ特別行政区 アラブ首長国連邦 キュラソー オランダ領キュラソー タヒチ ニューカレドニア マーシャル諸島 ミクロネシア パラオ 豪州 大韓民国 台北 ラトヴィア 赤道ギニア アルバ キルギスタン ヴァージン諸島 内モンゴル自治区 内モンゴル ブラル ノルウェイ チェニジア 北マリアナ諸島 モルドヴァ アッシリア パレスチナ サイパン オランダ領キュラソー島 クルディスタン 横田飛行場 伊布格勒 wpy セネガル相撲プロ力士'.split())
 PREFS = set('北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群馬 埼玉 千葉 東京 神奈川 新潟 富山 石川 福井 山梨 長野 岐阜 静岡 愛知 三重 滋賀 京都 大阪 兵庫 奈良 和歌山 鳥取 島根 岡山 広島 山口 徳島 香川 愛媛 高知 福岡 佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄'.split())
 PREFS |= {p + s for p in list(PREFS) for s in '都道府県'}
+# 「LEGION TOP TEAM/名古屋」「TS GYM/名古屋」の地名（市の名前）も所属にしない
+PREFS |= set('名古屋 横浜 川崎 札幌 仙台 神戸 博多 北九州 浜松 堺 那覇 金沢 岐阜 熊谷 八王子 立川 町田 船橋 柏 姫路 倉敷 豊橋 豊田 岡崎 宇都宮 前橋 高崎 水戸 つくば 盛岡 郡山 いわき 函館 旭川 帯広 釧路 苫小牧 松本 沼津 富士 四日市 津 大津 和歌山 下関 久留米 佐世保 都城 宮古島 石垣 奄美 種子島'.split())
 BAD = re.compile(r'[｜|]\s*\d+-\d+|^国$|^[赤青黒白]$|Getty|Zuffa|^c$|失格|指導|勝ち点|^黒帯$|\d+(\.\d+)?\s*(kg|ｋｇ|Kg|KG|lb|cm|ｃｍ)|\d+\s*(勝|敗|分|戦|歳|才|年生|位)|戦績|王者|挑戦者|チャンピオン|優勝|ランキング|ランカー|位$|代表|選手|出身|高校|中学|小学|大学$|学年|職業|会社員|^[\d\s\-－:：.]+$|vs|ＶＳ|VS|反則|判定|一本|(?<![A-Za-z.])T?KO(?![A-Za-z.]|\s*(?:GYM|SHOOTO|シュート)|[一-龥ァ-ヶー]{1,6}(?:BJJ|MMA|柔術)?(?:クラブ|ジム|道場))|(?<!グ)ラウンド|^\d+R(?![A-Za-z])|^\d(?![\d’‘′`\x27A-Za-zｓ .]*(?:GYM|Gym|gym|ジム|道場|MMA|BJJ|TEAM|Team|ACADEMY|ボクシングクラブ))|第\d|招待|推薦枠|試合|ドクター|減点|イエローカード|計量|kg|延長|※|→|http|監督|コーチ$|^コーチ|芸人|タレント|俳優|アイドル|グラビア|YouTuber|ユーチューバー|^株式会社|会長$|格闘家$|空手家$|ラーメン屋')
 
 TITLE = re.compile(r'女王$|ベスト\s*[0-9０-９]+|覇者|推薦|メダリスト|連覇|冠王|冠$|制覇|王者|挑戦者|チャンピオン|優勝|代表|ランカー|ランキング|位$|招待|甲子園|世界一|日本一|^元|^現|MVP|賞$|デビュー|参戦|出場|復帰|引退|ラストファイト|キング・オブ|クイーン・オブ|級|外敵|軍$')
@@ -128,6 +131,8 @@ VARIANT = str.maketrans({'髙': '高', '﨑': '崎', '嵜': '崎', '郞': '郎',
                          '冨': '富', '槇': '槙', '藪': '薮', '嶋': '島', '條': '条', '戶': '戸', '黑': '黒', '淸': '清',
                          '・': ' ', '･': ' ', '＝': ' ', '=': ' ', '\u3000': ' '})
 VARIANT_ONLY = False
+ONE_SIDE = False   # --one-side（下の説明）
+ONE_SIDE_SAMEDAY = False   # --one-side-sameday: 出典に挙げていないページでも、URL の日付が大会と同じ日なら片方だけでも入れる
 SENSHU = False   # --senshu: 「名前選手（所属）」（ZST 公式ブログの記事など）も読む
 
 
@@ -151,7 +156,9 @@ def paren_map(text, name, orig=None):
         pre = re.sub(r'[ \t]', '', text[max(0, s - 6):s])
         if pre:
             pc = pre[-1]
-            if pc not in '〇○●◯×✕✖△▲☆★◎◇◆□■' and NAMECH.match(pc) and pre[-2:].lower() != 'vs' and pre[-2:] not in ('ＶＳ', 'ｖｓ'):
+            # 行の頭の半角の「o」「x」（BOUTREVIEW の LEGION など、勝ち・負けの印の代わり）も印とみなす
+            ox = pc in 'oxOX' and re.search(r'(?:^|\n)[ \t]*[oxOX][ \t]*$', text[max(0, s - 8):s])
+            if not ox and pc not in '〇○●◯×✕✖△▲☆★◎◇◆□■' and NAMECH.match(pc) and pre[-2:].lower() != 'vs' and pre[-2:] not in ('ＶＳ', 'ｖｓ'):
                 continue
         out.append(orig[m.start(1):m.end(1)] if orig is not None else m.group(1))
     return out
@@ -266,7 +273,13 @@ def run(dirs):
                             if raw:
                                 got[nm] = raw
                         if len(got) < 2:
-                            continue
+                            # --one-side: 出典のページ（日付の近い別のページではない）に2人とも名前があり、
+                            # 片方だけ「名前（所属）」の形のとき（相手は外国の選手・フリーなど）は、その1人の所属を入れる
+                            if not (ONE_SIDE and len(got) == 1 and DIST.get((url, eid), 0) == 0 and (eid in url2ev.get(url, []) or ONE_SIDE_SAMEDAY)):
+                                continue
+                            other = n2 if n1 in got else n1
+                            if not (other in re.sub(r'\s', '', text) or vname(other) in re.sub(r'\s', '', vtext)):
+                                continue
                         if VARIANT_ONLY and plain == 2:
                             continue
                         BEST[url] = min(BEST.get(url, 99), DIST.get((url, eid), 0))
@@ -306,7 +319,12 @@ def run(dirs):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    while a and a[0] in ('--near', '--dates', '--variant-only', '--senshu'):
+    while a and a[0] in ('--near', '--dates', '--variant-only', '--senshu', '--one-side', '--one-side-sameday'):
+        if a[0] in ('--one-side', '--one-side-sameday'):
+            ONE_SIDE = True
+            ONE_SIDE_SAMEDAY = a[0] == '--one-side-sameday'
+            a = a[1:]
+            continue
         if a[0] == '--senshu':
             SENSHU = True
             a = a[1:]
