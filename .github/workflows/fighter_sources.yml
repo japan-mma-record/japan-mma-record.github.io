@@ -1,0 +1,32 @@
+name: 選手名鑑の取り込み（FIGHT BASE・Mニュース）
+on:
+  schedule:
+    - cron: '50 18 * * 2'   # 毎週水曜 日本時間 3:50
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fighter-sources
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      max-parallel: 1
+      matrix:
+        site: [penlab, mnews]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/fighter_sources.py ${{ matrix.site }}
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/penlab data/mnews
+          git diff --cached --quiet && exit 0
+          git commit -m "選手名鑑を取り込んだ（${{ matrix.site }}、自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
