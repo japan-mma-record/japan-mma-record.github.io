@@ -129,6 +129,7 @@ function bjjKey(cat,w){ return (cat+' '+w).trim(); }
 const EBELT=[['白',/\b(white|branca)\b/i],['灰',/\b(gr[ae]y|cinza)\b/i],['黄',/\b(yellow|amarela)\b/i],['オレンジ',/\b(orange|laranja)\b/i],['緑',/\b(green|verde)\b/i],['青',/\b(blue|azul)\b/i],['紫',/\b(purple|roxa)\b/i],['茶',/\b(brown|marrom)\b/i],['黒',/\b(black|preta)\b/i]];
 const EWT=[['ライトフェザー級',/light[\s-]*feather|pluma/i],['ミディアムヘビー級',/medium[\s-]*heavy|meio[\s-]*pesado/i],['スーパーヘビー級',/super[\s-]*heavy|super[\s-]*pesado/i],['ウルトラヘビー級',/ultra[\s-]*heavy|pesad[ií]ssimo/i],['オープンクラス',/open|absolut/i],['ルースター級',/rooster|\bgalo\b/i],['フェザー級',/feather|\bpena\b/i],['ライト級',/\blight\b|\bleve\b/i],['ミドル級',/middle|m[eé]dio/i],['ヘビー級',/heavy|pesado/i]];
 const MAGE={30:1,35:2,36:2,40:3,41:3,45:4,46:4,50:5,51:5,55:6,56:6,60:7,61:7};
+function divJa(raw){ const [c,w,kg]=divNorm(raw); return (c+(w?' '+w:'')+(kg?'（'+kg+'）':'')).trim()||String(raw||''); }
 function divNorm(raw){ let s=String(raw||'').trim(); if(!s) return ['','',''];
   if(/[ぁ-んァ-ヶ一-龥]/.test(s)) { const kg=(s.match(/[（(]([^）)]*(?:kg|lb)[^）)]*)[）)]/i)||[])[1]||''; const [c,w]=bjjSplit(s.replace(/（[^）]*）|\([^)]*\)/g,'').trim()); return [c,w,kg]; }
   const kg=(s.match(/\(([^)]*(?:kg|lb)[^)]*)\)/i)||[])[1]||''; s=s.replace(/\([^)]*\)/g,' ');
@@ -344,7 +345,7 @@ function loadPF(id){ const f=D.fighters[id]; if(!f||!f[3]) return;
       ${yl.length>1?`<h3 class="sec" style="font-size:15px">年別の入賞</h3><div class="tbl"><table><tbody>${yl.map(([y,o])=>`<tr><td class="num" style="width:4em">${y}</td><td>${bar(o)}</td><td class="num" style="width:9em">優勝${o[0]}・準${o[1]}・3位${o[2]}</td></tr>`).join('')}</tbody></table></div>`:''}
       ${bc.length||wc.length?`<h3 class="sec" style="font-size:15px">出場した区分</h3><p class="sub" style="font-size:14px">${bc.length?'帯：'+bc.map(([k,v])=>`${esc(k)}帯 ${v}`).join('・'):''}${wc.length?'　階級：'+wc.map(([k,v])=>`${esc(k)} ${v}`).join('・'):''}</p>`:''}
       ${same.length?`<h3 class="sec" style="font-size:15px">同じ道場の選手${team?`（${esc(team)}）`:''}</h3><div class="pgrid">${same.filter(x=>D.fighters[x[0]]).map(x=>`<a href="#f-${esc(x[0])}"><b>${esc(x[1])}</b><span>優勝${x[2]}回・入賞${x[3]}回</span></a>`).join('')}</div>`:''}
-      <h2 class="sec">入賞歴（${ps.length}）</h2><div class="tbl"><table><thead><tr><th>順位</th><th>階級</th><th>大会</th><th class="num">日付</th><th>所属</th></tr></thead><tbody>${ps.map(x=>`<tr><td>${PL[x[3]]||esc(x[3])}</td><td>${esc(x[2])}</td><td>${en[x[1]]?`<a class="u" href="#e-${esc(x[1])}">${esc(evn(en[x[1]]))}</a>`:''}</td><td class="num">${esc(x[0].replace(/-/g,'.'))}</td><td>${esc(x[4]||'')}</td></tr>`).join('')}</tbody></table></div>`; }); }
+      <h2 class="sec">入賞歴（${ps.length}）</h2><div class="tbl"><table><thead><tr><th>順位</th><th>階級</th><th>大会</th><th class="num">日付</th><th>所属</th></tr></thead><tbody>${ps.map(x=>`<tr><td>${PL[x[3]]||esc(x[3])}</td><td>${esc(divJa(x[2]))}</td><td>${en[x[1]]?`<a class="u" href="#e-${esc(x[1])}">${esc(evn(en[x[1]]))}</a>`:''}</td><td class="num">${esc(x[0].replace(/-/g,'.'))}</td><td>${esc(x[4]||'')}</td></tr>`).join('')}</tbody></table></div>`; }); }
 function enhanceFighter(id){
   fetch('w/'+encodeURIComponent(id)+'.json').then(r=>r.ok?r.json():null).then(w=>{
     if(!w || location.hash!=='#f-'+id) return;
