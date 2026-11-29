@@ -153,8 +153,8 @@ const AGES=['キッズ','マイティーマイト','ピーウィー','ジュニ�
 const WALIAS={'ガロ':'ルースター','プルーマ':'ライトフェザー','ペナ':'フェザー','レーヴィ':'ライト','レービ':'ライト','メジオ':'ミドル','メイオペサード':'ミディアムヘビー','ペサード':'ヘビー','スーペルペサード':'スーパーヘビー','ペサディシモ':'ウルトラヘビー','アブソルート':'オープンクラス','無差別':'オープンクラス','オープン':'オープンクラス'};
 function bjjOrd(cat,w){ const bi=BELTS.findIndex(x=>cat.includes(x+'帯')||cat.includes(x+'/')); let w2=w.replace(/級$/,''); for(const [a,b] of Object.entries(WALIAS)) if(w2.startsWith(a)&&!WTS.some(x=>w2.startsWith(x)&&x.length>a.length)) { w2=b; break; }
   const wi=WTS.findIndex(x=>w2.startsWith(x)); const ai=AGES.findIndex(x=>cat.includes(x)); const an=+((cat.match(/(?:マスター|シニア|ジュブナイル|ジュベニウ|ティーン|ジュニア|ピーウィー|キッズ)(\d)/)||[])[1]||0);
-  // 並び順：年代の若い順 → 男子・女子 → 白帯から黒帯 → 階級の軽い順（年代が書かれていない昔の大会はアダルトとして並べる）
-  return [ai<0?AGES.indexOf('アダルト'):ai, an, /女子|女性|ウィメン/.test(cat)?1:0, bi<0?99:bi, wi<0?99:wi, cat]; }
+  // 並び順：男子の全区分のあとに女子 → 年代の若い順 → 白帯から黒帯 → 階級の軽い順（年代が書かれていない昔の大会はアダルトとして並べる）
+  return [/女子|女性|ウィメン/.test(cat)?1:0, ai<0?AGES.indexOf('アダルト'):ai, an, bi<0?99:bi, wi<0?99:wi, cat]; }
 function cmpArr(a,b){ for(let i=0;i<a.length;i++){ if(a[i]<b[i]) return -1; if(a[i]>b[i]) return 1; } return 0; }
 function bjjView(k){
   const box=document.getElementById('bjjbox'); if(!box) return;
