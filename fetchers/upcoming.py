@@ -474,7 +474,7 @@ def run(dry=False):
         if e.get('g') == 'bjj':
             continue
         pages = []
-        for u in (e.get('src') or [])[:4]:
+        for u in (e.get('src') or [])[:10]:
             if u not in cache:
                 try:
                     cache[u] = fetch(u if u.startswith('http') else 'https://' + u)
