@@ -4,6 +4,7 @@
   DIR は probe-web ブランチの probe/ と同じ形（index.txt と out/N.html）のフォルダ。
   index.txt の URL が _site/data/events.json の出典URLに入っている大会の試合だけを見る。
   --dates FILE で URL ごとの大会の日付（URL<TAB>YYYYMMDD）を渡せる（--near と一緒に使う）。
+  --senshu を付けると、「名前選手（所属）」の形（ZST 公式ブログの読み物の記事など）も読む。
   --variant-only を付けると、異体字（髙・﨑・郞・邊 など）をそろえたときだけ見つかる試合だけを出す（読み直し用）。
   --near N を付けると、出典に挙げていないページ（URL に日付 YYYYMMDD が入っている eFight の結果ページなど）も、
   その日付の前後 N 日の大会（柔術の団体は除く）の試合と照らし合わせる。
@@ -127,6 +128,7 @@ VARIANT = str.maketrans({'髙': '高', '﨑': '崎', '嵜': '崎', '郞': '郎',
                          '冨': '富', '槇': '槙', '藪': '薮', '嶋': '島', '條': '条', '戶': '戸', '黑': '黒', '淸': '清',
                          '・': ' ', '･': ' ', '＝': ' ', '=': ' ', '\u3000': ' '})
 VARIANT_ONLY = False
+SENSHU = False   # --senshu: 「名前選手（所属）」（ZST 公式ブログの記事など）も読む
 
 
 def vfold(s):
@@ -143,7 +145,7 @@ def paren_map(text, name, orig=None):
     out = []
     if not name or name[0] not in text or name[-1] not in text:
         return out
-    pat = r'[ \t]*'.join(re.escape(c) for c in name) + r'[ \t]*[○×〇●△▲◯]?(?:[ \t]*\n){0,4}[ \t]*[（(]([^（）()\n]{1,40})[)）]'
+    pat = r'[ \t]*'.join(re.escape(c) for c in name) + (r'(?:選手)?' if SENSHU else '') + r'[ \t]*[○×〇●△▲◯]?(?:[ \t]*\n){0,4}[ \t]*[（(]([^（）()\n]{1,40})[)）]'
     for m in re.finditer(pat, text):
         s = m.start()
         pre = re.sub(r'[ \t]', '', text[max(0, s - 6):s])
@@ -303,7 +305,11 @@ def run(dirs):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    while a and a[0] in ('--near', '--dates', '--variant-only'):
+    while a and a[0] in ('--near', '--dates', '--variant-only', '--senshu'):
+        if a[0] == '--senshu':
+            SENSHU = True
+            a = a[1:]
+            continue
         if a[0] == '--variant-only':
             VARIANT_ONLY = True
             a = a[1:]
