@@ -9,6 +9,8 @@ data/gyms.tsv に足す行を作る（BOUTREVIEW のレポート https://www.bou
   ・出典は記事の URL（link）。
   ・JSON でない普通の記事のページ（battle-news.com/?p=… など）も、ページの中の公開日
     （<meta property="article:published_time"> か itemprop="datePublished"）が読めれば同じように読む。
+  ・--ahead N を付けると、記事の日付の N 日後までの大会とも照らし合わせる（大会前の対戦カード・計量の記事。
+    eFight のニュース（カテゴリ3）など）。1つの記事が複数の大会に当たるときは日付のいちばん近い大会だけにする。
 """
 import json, os, re, sys, datetime, tempfile
 
@@ -16,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gym_paren as gp  # noqa: E402
 
 
-def main(dirs):
+def main(dirs, ahead=0):
     tmp = tempfile.mkdtemp()
     os.makedirs(os.path.join(tmp, 'out'))
     idx = []
@@ -48,16 +50,16 @@ def main(dirs):
                 open(os.path.join(tmp, 'out', f'{k}.html'), 'w', encoding='utf-8').write(
                     '<meta charset="utf-8">' + body)
                 idx.append(f'{k} 200 0 {link}')
-                for back in range(0, 4):
+                for back in list(range(0, 4)) + [-k for k in range(1, ahead + 1)]:
                     for eid in gp.date2ev.get((day - datetime.timedelta(back)).isoformat(), []):
                         if eid not in gp.url2ev[link]:
                             gp.url2ev[link].append(eid)
-                            gp.DIST[(link, eid)] = back
+                            gp.DIST[(link, eid)] = abs(back)
     open(os.path.join(tmp, 'index.txt'), 'w', encoding='utf-8').write('\n'.join(idx) + '\n')
     # events_for が url2ev を使い、DIST が上書きされないように NEAR は使わない
     orig = gp.events_for
 
-    def ev_for(url):
+    def ev_for(url, text=""):
         return list(gp.url2ev.get(url, []))
     gp.events_for = ev_for
     gp.run([tmp])
@@ -65,4 +67,9 @@ def main(dirs):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    a = sys.argv[1:]
+    ahead = 0
+    if a and a[0] == '--ahead':
+        ahead = int(a[1])
+        a = a[2:]
+    main(a, ahead)
