@@ -1,68 +1,169 @@
-<!DOCTYPE html>
-<html lang="ja">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-<meta charset="UTF-8">
-<title>404 Not Found | このページは存在しないか、すでに削除されています</title>
-<meta name="viewport" content="width=device-width,minimum-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100">
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/errors.css?v=20230919">
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/jquery-3.7.1.min.js"></script>
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/micro_template.js"></script>
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/errors/404.js?v=20240905"></script>
-<meta name="referrer" content="always">
-<meta name="referrer" content="unsafe-url">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>松涛企画 shooto planning</title>
+<style type="text/css">
+<!--
+html {
+overflow: auto;
+}
+
+body {
+	font: 100%/1.4 "ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro", "メイリオ", Meiryo, Osaka, "ＭＳ Ｐゴシック", "MS P Gothic", sans-serif;
+	background: #FFF;
+	margin: 0;
+	padding: 0;
+	color: #000;
+	overflow: hidden;
+}
+
+/* ~~ エレメント / タグセレクター ~~ */
+ul, ol, dl { /* ブラウザー間の相違により、リストの余白とマージンをゼロにすることをお勧めします。一貫性を保つために、量をここで指定するか、リストに含まれるリスト項目 (LI、DT、DD) で指定できます。より詳細なセレクターを記述しない限り、ここで指定する内容が .nav リストにも適用されることに注意してください。 */
+	padding: 0;
+	margin: 0;
+}
+h1, h2, h3, h4, h5, h6, p {
+	margin-top: 0;	 /* 上マージンを削除すると、マージンを含む div からマージンがはみ出す場合があるという問題を回避できます。残った下マージンにより、後続のエレメントからは離されます。 */
+	padding-right: 15px;
+	padding-left: 15px; /* div 自体ではなく div 内でエレメントの両側に余白を追加すると、ボックスモデル計算が不要になります。代わりに、両側に余白を指定した div をネストして使用することもできます。 */
+}
+a img { /* このセレクターは、一部のブラウザーでイメージをリンクで囲んだ場合にイメージの周囲に表示される初期設定の青いボーダーを削除します。 */
+	border: none;
+}
+/* ~~ サイトのリンクのスタイル付けは、ホバー効果を作成するセレクターグループも含め、この順序にする必要があります。~~ */
+a:link {
+	color: #42413C;
+	text-decoration: underline; /* 非常に特殊な表示方法でリンクをスタイル付けする場合を除き、一目で見分けられるように下線を指定することをお勧めします。 */
+}
+a:visited {
+	color: #6E6C64;
+	text-decoration: underline;
+}
+a:hover, a:active, a:focus { /* このセレクターグループは、キーボードを使用するユーザーに対し、マウスを使用するユーザーと同じホバー効果を提供します。 */
+	text-decoration: none;
+}
+
+/* ~~ この固定幅コンテナが他の div を囲みます。~~ */
+.container {
+	width: 1024px;
+	background: #FFF;
+	margin: 0 auto; /* 幅に加え、両側を自動値とすることで、レイアウトが中央に揃います。 */
+}
+
+/* ~~ ヘッダーには幅は指定されません。ヘッダーはレイアウトの幅全体まで広がります。ヘッダーには、ユーザー独自のリンクされたロゴに置き換えられるイメージプレースホルダーが含まれます。~~ */
+.header {
+	background: #333333;
+	margin: 0 -200%; /* マージンを追記 */
+	padding: 0 200%; /* マージンで横にはみ出した部分を戻す */
+}
+
+/* ~~ これはレイアウト情報です。~~ 
+
+1) 余白は、div の上部または下部にのみ配置されます。この div 内のエレメントには、それ自体に余白があるので、ボックスモデル計算を行う必要がありません。ただし、div 自体に両側の余白やボーダーを指定した場合、その値が加算されたものが合計幅になることに注意してください。div 内のエレメントの余白を削除し、さらにその div 内に、全体のデザインに必要な幅や余白を指定していない 2 つ目の div を追加することもできます。
+
+*/
+
+.content {
+
+	padding: 10px 0;
+}
+
+.content2 {
+
+	padding: 10px 0;
+	font: 80%/1.4 "ＭＳ Ｐ明朝", "MS PMincho", "ヒラギノ明朝 Pro W3", "Hiragino Mincho Pro", serif;
+	margin-left: 40px;
+}
+
+.content3 {
+
+	padding: 5px 0;
+	font: bold 120%/1.4 "ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro", "メイリオ", Meiryo, Osaka, "ＭＳ Ｐゴシック", "MS P Gothic", sans-serif;
+	margin-left: 35px;
+}
+
+/* ~~ フッター ~~ */
+.footer {
+	padding: 10px 0;
+	background: #333333;
+	font-size: 12px;
+	color: #FFF;
+	margin: 0 -200%; /* マージンを追記 */
+	padding: 0 200%; /* マージンで横にはみ出した部分を戻す */
+}
+
+/* ~~ その他の float/clear クラス ~~ */
+.fltrt {  /* このクラスを使用すると、ページ内でエレメントを右にフローティングさせることができます。フローティングさせるエレメントは、ページ内で横に並べて表示するエレメントの前に指定する必要があります。 */
+	float: right;
+	margin-left: 8px;
+}
+.fltlft { /* このクラスを使用すると、ページ内でエレメントを左にフローティングさせることができます。フローティングさせるエレメントは、ページ内で横に並べて表示するエレメントの前に指定する必要があります。 */
+	float: left;
+	margin-right: 8px;
+}
+.clearfloat { /* このクラスは、#footer が #container から削除されているか取り出されている場合に、<br /> または空の div で、フローティングさせる最後の div に続く最後のエレメントとして (#container 内に) 配置できます。 */
+	clear:both;
+	height:0;
+	font-size: 1px;
+	line-height: 0px;
+}
+-->
+</style>
+<script type="text/javascript">
+function MM_swapImgRestore() { //v3.0
+  var i,x,a=document.MM_sr; for(i=0;a&&i<a.length&&(x=a[i])&&x.oSrc;i++) x.src=x.oSrc;
+}
+function MM_preloadImages() { //v3.0
+  var d=document; if(d.images){ if(!d.MM_p) d.MM_p=new Array();
+    var i,j=d.MM_p.length,a=MM_preloadImages.arguments; for(i=0; i<a.length; i++)
+    if (a[i].indexOf("#")!=0){ d.MM_p[j]=new Image; d.MM_p[j++].src=a[i];}}
+}
+
+function MM_findObj(n, d) { //v4.01
+  var p,i,x;  if(!d) d=document; if((p=n.indexOf("?"))>0&&parent.frames.length) {
+    d=parent.frames[n.substring(p+1)].document; n=n.substring(0,p);}
+  if(!(x=d[n])&&d.all) x=d.all[n]; for (i=0;!x&&i<d.forms.length;i++) x=d.forms[i][n];
+  for(i=0;!x&&d.layers&&i<d.layers.length;i++) x=MM_findObj(n,d.layers[i].document);
+  if(!x && d.getElementById) x=d.getElementById(n); return x;
+}
+
+function MM_swapImage() { //v3.0
+  var i,j=0,x,a=MM_swapImage.arguments; document.MM_sr=new Array; for(i=0;i<(a.length-2);i+=3)
+   if ((x=MM_findObj(a[i]))!=null){document.MM_sr[j++]=x; if(!x.oSrc) x.oSrc=x.src; x.src=a[i+2];}
+}
+</script>
 </head>
-<body id="notFound" class="errors">
 
-<div id="globalContainer">
+<body onload="MM_preloadImages('images/header_ser02.gif','images/header_wor02.gif','images/header_pro02.gif','images/header_con02.gif','images/header_acc02.gif','images/footer_ser02.gif','images/footer_wor02.gif','images/footer_pro02.gif','images/footer_con02.gif','images/footer_acc02.gif','images/footer_top02.gif')">
 
-<div id="globalHeader">
-<div class="inner">
-  <ul>
-    <li class="logo logoLD"><a href="https://blog.livedoor.com/">livedoor Blog</a></li>
-  </ul>
-</div>
-</div>
-
-<div id="mainContainer">
-  <div id="message">
-    <div class="content">
-      <h1>404 Not Found</h1>
-      <p>このページは存在しないか、すでに削除されています。</p>
-      <ul class="navLink">
-        <li><a id="navLinkTop">トップページ</a></li>
-        <li><a href="javascript:void(0)" onclick="javascript:history.back()">戻る</a></li>
-      </ul>
+<div class="container">
+  <div class="header"><!-- end .header -->
+  <a href="index.html"><img src="images/shooto_logo_01.gif" width="276" height="180" alt="Shooto Planning" /></a><a href="service.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image2','','images/header_ser02.gif',1)"><img src="images/header_ser01.gif" alt="service" name="Image2" width="146" height="180" border="0" id="Image2" /></a><a href="works.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image3','','images/header_wor02.gif',1)"><img src="images/header_wor01.gif" alt="works" name="Image3" width="146" height="180" border="0" id="Image3" /></a><a href="profile.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image4','','images/header_pro02.gif',1)"><img src="images/header_pro01.gif" alt="profile" name="Image4" width="146" height="180" border="0" id="Image4" /></a><a href="contact.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image5','','images/header_con02.gif',1)"><img src="images/header_con01.gif" alt="contact" name="Image5" width="146" height="180" border="0" id="Image5" /></a><a href="access.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image6','','images/header_acc02.gif',1)"><img src="images/header_acc01.gif" alt="access" name="Image6" width="146" height="180" border="0" id="Image6" /></a></div>
+  <div class="content">
+<img src="images/top001-3.jpg" width="1006" height="558" />
+<table width="290" border="0">
+      <tr>
+      <td><img src="images/top_topics.gif" width="290" height="40" alt="Topics" /></td>
+      <td><img src="images/top_01.gif" width="716" height="40" alt="Topics" /></td>
+      </tr>
+      <tr><td><div class="content2">
+2025.12.10<br />
+本日セキュリティ対策サービスの不具合により、一時的にメールが受信できない状態になりましたが、現在は解消されております。<br />
+ご迷惑をおかけいたしましたこと深くお詫び申し上げます。</div></td></tr>
+    </table>
+    
+  </div>
+  <div class="footer">
+    <!-- end .footer --><img src="images/footer_01.gif" width="435" height="50" alt="株式会社松涛企画" /><a href="index.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image13','','images/footer_top02.gif',1)"><img src="images/footer_top01.gif" alt="top" name="Image13" width="70" height="50" border="0" id="Image13" /></a><a href="service.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image8','','images/footer_ser02.gif',1)"><img src="images/footer_ser01.gif" alt="service" name="Image8" width="98" height="50" border="0" id="Image8" /></a><a href="works.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image9','','images/footer_wor02.gif',1)"><img src="images/footer_wor01.gif" alt="works" name="Image9" width="98" height="50" border="0" id="Image9" /></a><a href="profile.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image10','','images/footer_pro02.gif',1)"><img src="images/footer_pro01.gif" alt="profile" name="Image10" width="98" height="50" border="0" id="Image10" /></a><a href="contact.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image11','','images/footer_con02.gif',1)"><img src="images/footer_con01.gif" alt="contact" name="Image11" width="98" height="50" border="0" id="Image11" /></a><a href="access.html" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image12','','images/footer_acc02.gif',1)"><img src="images/footer_acc01.gif" alt="access" name="Image12" width="109" height="50" border="0" id="Image12" /></a>
+<br />
+　　　〒152-0004　東京都東京都目黒区鷹番1-10-2<br />
+<table width="1006" height="40" border="0" cellspacing="0" cellpadding="0">
+  <tr>
+    <td align="right">Copylight(c)  SHOOTO PLANNING INC. All light Reserved.</td>
+  </tr>
+</table>
     </div>
-  </div>
-
-<!-- /#mainContainer --></div>
-
-<div class="sub" id="recent" style="display:none;">
-  <div class="sub-inner">
-    <h2 class="ttl">新着記事</h2>
-    <ul class="list">
-    </ul>
-    <!-- template -->
-    <script type="text/html" id="recentArticlesTmpl">
-      <li>
-        <a href="<%== url %>" class="track recent">
-        <div class="thumb"><%== image %></div>
-        <div class="text">
-          <p class="title"><%== title %></p>
-          <p class="date"><%== date %></p>
-        </div>
-        </a>
-      </li>
-    </script>
-    <!-- /template -->
-  </div>
-<!-- /.sub --></div>
-
-<div id="globalFooter">
-  <p class="copyright">&copy; livedoor</p>
-</div>
-
-<!-- /#globalContainer --></div>
+  <!-- end .container --></div>
 </body>
 </html>

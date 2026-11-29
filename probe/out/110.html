@@ -2,67 +2,38 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>404 Not Found | このページは存在しないか、すでに削除されています</title>
-<meta name="viewport" content="width=device-width,minimum-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100">
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/errors.css?v=20230919">
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/jquery-3.7.1.min.js"></script>
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/micro_template.js"></script>
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/errors/404.js?v=20240905"></script>
-<meta name="referrer" content="always">
-<meta name="referrer" content="unsafe-url">
+<title>404エラー｜レンタルサーバーのカゴヤ・ジャパン</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- [link stylesheet] -->
+<link href="https://fonts.googleapis.com/css?family=Noto+Serif+JP:400,500,600,700,900" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css?family=Open+Sans:700" rel="stylesheet">
+
+<link href="https://use.fontawesome.com/releases/v5.1.0/css/all.css" rel="stylesheet">
+<BASE href="https://err.kagoya.net/">
+<link href="./assets/css/style.css" rel="stylesheet" media="all" type="text/css">
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+<script type="text/javascript">
+$(document).ready(function () {
+  var windowHeight = $(window).height();
+  $("#container").height(windowHeight);
+});
+$(window).resize(function () {
+  var windowHeight = $(window).height();
+  $("#container").height(windowHeight);
+});
+</script>
 </head>
-<body id="notFound" class="errors">
-
-<div id="globalContainer">
-
-<div id="globalHeader">
-<div class="inner">
-  <ul>
-    <li class="logo logoLD"><a href="https://blog.livedoor.com/">livedoor Blog</a></li>
-  </ul>
-</div>
-</div>
-
-<div id="mainContainer">
-  <div id="message">
-    <div class="content">
-      <h1>404 Not Found</h1>
-      <p>このページは存在しないか、すでに削除されています。</p>
-      <ul class="navLink">
-        <li><a id="navLinkTop">トップページ</a></li>
-        <li><a href="javascript:void(0)" onclick="javascript:history.back()">戻る</a></li>
-      </ul>
+<body>
+  <section id="container">
+    <div class="container_inner">
+      <div class="error">
+        <h1><span>404</span>エラー</h1>
+        <p>ご希望のページが見つかりません。<br>アクセス先に間違いがないか、ご確認ください。</p>
+        <img src="./assets/img/logo.png" alt="カゴヤ・ジャパン">
+      </div>
     </div>
-  </div>
-
-<!-- /#mainContainer --></div>
-
-<div class="sub" id="recent" style="display:none;">
-  <div class="sub-inner">
-    <h2 class="ttl">新着記事</h2>
-    <ul class="list">
-    </ul>
-    <!-- template -->
-    <script type="text/html" id="recentArticlesTmpl">
-      <li>
-        <a href="<%== url %>" class="track recent">
-        <div class="thumb"><%== image %></div>
-        <div class="text">
-          <p class="title"><%== title %></p>
-          <p class="date"><%== date %></p>
-        </div>
-        </a>
-      </li>
-    </script>
-    <!-- /template -->
-  </div>
-<!-- /.sub --></div>
-
-<div id="globalFooter">
-  <p class="copyright">&copy; livedoor</p>
-</div>
-
-<!-- /#globalContainer --></div>
+  </section>
 </body>
 </html>
