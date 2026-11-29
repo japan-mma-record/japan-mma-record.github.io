@@ -325,7 +325,12 @@ def run(dirs):
     gyms_of = collections.defaultdict(set)
     for r in res:
         gyms_of[(r[0], nz(r[2]))].add(r[3])
-    res = [r[:5] for r in res if len(r) == 5 or (many[(r[0], nz(r[2]))] == 1 or len(gyms_of[(r[0], nz(r[2]))]) == 1)]
+    # 出典に挙げていない同じ日のページ（--name-only-sameday）では、かなだけ・英字だけの短い名前（同じ名前の別人のおそれ）は外す
+    def short(nm):
+        nm = nz(nm)
+        return len(nm) <= 2 or (len(nm) <= 4 and re.fullmatch(r'[ぁ-んァ-ヶー・]+', nm)) or re.fullmatch(r"[A-Za-z.'\- ]+", nm)
+    res = [r[:5] for r in res if len(r) == 5 or ((many[(r[0], nz(r[2]))] == 1 or len(gyms_of[(r[0], nz(r[2]))]) == 1)
+                                                  and (r[0] in url2ev.get(r[4], []) or not short(r[2])))]
     seen = set()
     for r in res:
         k = r[:3]
