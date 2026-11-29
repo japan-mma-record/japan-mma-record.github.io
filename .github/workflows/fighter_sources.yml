@@ -26,7 +26,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/penlab data/mnews
+          for d in data/penlab data/mnews; do [ -d "$d" ] && git add "$d"; done
           git diff --cached --quiet && exit 0
           git commit -m "選手名鑑を取り込んだ（${{ matrix.site }}、自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
