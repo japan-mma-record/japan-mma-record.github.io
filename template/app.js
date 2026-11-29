@@ -312,7 +312,7 @@ function vFighter(id){
     <div class="ph"><div>${f[0]?`<p class="sub" style="margin:0;letter-spacing:.08em">${esc(f[1])}</p>`:''}<h1>${esc(nm)}</h1><p class="sub">${esc([...pr].map(pl).join('・'))}${H.gym?`　所属：${esc(H.gym)}`:''}</p></div>
     <div class="kboxes">${kickBox(id,list)}<div class="kbox"${(w+l+d+nc===0&&!list.some(([e,b])=>!b[11]&&!(D.meta.amateur||[]).includes(e[2])))?' hidden':''}><p class="kh" id="fkh">MMA戦績</p><div class="kpis" id="fk"><div><p class="k">勝</p><p class="v r">${w}</p></div><div><p class="k">敗</p><p class="v">${l}</p></div><div><p class="k">分</p><p class="v">${d}</p></div>${nc?`<div><p class="k">無効</p><p class="v">${nc}</p></div>`:''}</div></div></div></div>
     <p class="sub" id="fnote" style="font-size:13px;color:var(--fg3)"${list.length?'':' hidden'}>収録${list.length}試合（${esc(span)}）　${esc(st)}　※日本で開かれた大会・日本の団体の大会と、世界の主要団体（UFC・ONE・PFL・Bellatorなど）での試合の戦績です。そのほかの海外の大会での試合は含みません</p>
-    ${nonly}${hx}<div id="fpod"></div>${(hx||f[3])&&!tbox&&list.length?(f[3]?`<h2 class="sec">主な試合結果（${list.length}）</h2><p class="sub" style="font-size:13px;color:var(--fg3)">勝ち負けまで分かる試合だけを載せています。柔術の大会は、トーナメント表が残っていない大会が多いため、入賞していても試合の記録がないことがあります（入賞は上の「入賞歴」にすべて載せています）。</p>`:'<h2 class="sec">全試合</h2>'):''}${tbox}${kickTbl(id)}<div class="tbl"${list.length?'':' hidden'}><table><thead><tr><th>結果</th><th>対戦相手</th><th>大会</th><th class="num">日付</th><th>決まり手</th><th class="num">R・時間</th></tr></thead><tbody id="fb">${rows}</tbody></table></div></main>`;
+    ${nonly}<div id="fpr"></div>${hx}<div id="fpod"></div>${(hx||f[3])&&!tbox&&list.length?(f[3]?`<h2 class="sec">主な試合結果（${list.length}）</h2><p class="sub" style="font-size:13px;color:var(--fg3)">勝ち負けまで分かる試合だけを載せています。柔術の大会は、トーナメント表が残っていない大会が多いため、入賞していても試合の記録がないことがあります（入賞は上の「入賞歴」にすべて載せています）。</p>`:'<h2 class="sec">全試合</h2>'):''}${tbox}${kickTbl(id)}<div class="tbl"${list.length?'':' hidden'}><table><thead><tr><th>結果</th><th>対戦相手</th><th>大会</th><th class="num">日付</th><th>決まり手</th><th class="num">R・時間</th></tr></thead><tbody id="fb">${rows}</tbody></table></div></main>`;
 }
 // 表彰台（柔術などの入賞）を選手ページに出す
 // 柔術などの入賞を選手ページに出す（入賞のまとめ・帯の変遷・年別・出場カテゴリ・同じ道場の選手・入賞歴）
@@ -347,6 +347,20 @@ function loadPF(id){ const f=D.fighters[id]; if(!f||!f[3]) return;
       ${bc.length||wc.length?`<h3 class="sec" style="font-size:15px">出場した区分</h3><p class="sub" style="font-size:14px">${bc.length?'帯：'+bc.map(([k,v])=>`${esc(k)}帯 ${v}`).join('・'):''}${wc.length?'　階級：'+wc.map(([k,v])=>`${esc(k)} ${v}`).join('・'):''}</p>`:''}
       ${same.length?`<h3 class="sec" style="font-size:15px">同じ道場の選手${team?`（${esc(team)}）`:''}</h3><div class="pgrid">${same.filter(x=>D.fighters[x[0]]).map(x=>`<a href="#f-${esc(x[0])}"><b>${esc(x[1])}</b><span>優勝${x[2]}回・入賞${x[3]}回</span></a>`).join('')}</div>`:''}
       <h2 class="sec">入賞歴（${ps.length}）</h2><div class="tbl"><table><thead><tr><th>順位</th><th>階級</th><th>大会</th><th class="num">日付</th><th>所属</th></tr></thead><tbody>${ps.map(x=>`<tr><td>${PL[x[3]]||esc(x[3])}</td><td>${esc(divJa(x[2]))}</td><td>${en[x[1]]?`<a class="u" href="#e-${esc(x[1])}">${esc(evn(en[x[1]]))}</a>`:''}</td><td class="num">${esc(x[0].replace(/-/g,'.'))}</td><td>${esc(x[4]||'')}</td></tr>`).join('')}</tbody></table></div>`; }); }
+// 選手名鑑（FIGHT BASE・Mニュース）のプロフィールと、このサイトにない試合
+function loadPR(id){
+  fetch('pr/'+encodeURIComponent(id)+'.json').then(r=>r.ok?r.json():null).then(J=>{
+    const box=document.getElementById('fpr'); if(!J||!box||location.hash!=='#f-'+id) return;
+    const p=J.p||{}; const it=[['英語表記',p.en],['国籍',p.nat],['生年月日',p.birth],['出身',p.bp],['身長',p.h],['所属',p.gym]].filter(x=>x[1]);
+    const src=(J.s||[]).map(u=>`<a class="u" href="${esc(u)}" target="_blank" rel="noopener">${/penlab/.test(u)?'FIGHT BASE':'Mニュース'}</a>`).join('・');
+    if(it.length) box.innerHTML=`<h2 class="sec">プロフィール</h2><div class="tbl"><table><tbody>${it.map(([k,v])=>`<tr><th style="width:7em;text-align:left">${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div><p class="sub" style="font-size:12px;color:var(--fg3)">出典：${src}の選手名鑑（所属・身長は名鑑に載っている今の情報です）</p>`;
+    const tb=document.getElementById('fb'); if(!tb||!(J.x||[]).length) return;
+    const rs={win:'<span class="rs w">勝</span>',loss:'<span class="rs l">負</span>',draw:'<span class="rs o">分</span>',nc:'<span class="rs o">無効</span>'};
+    tb.insertAdjacentHTML('beforeend',J.x.map(x=>`<tr data-d="${esc(x[0])}"><td>${rs[x[1]]||'—'}</td><td><span class="nb">${esc(x[2])}</span></td><td>${esc(x[4])}<span class="unc">${x[6]?esc(x[6])+'・':''}選手名鑑の記録</span></td><td class="num">${esc((x[0]||'').replace(/-/g,'.'))}</td><td>${esc(x[3])}</td><td class="num">${esc(x[5]||'')}</td></tr>`).join(''));
+    const t=tb.closest('.tbl'); if(t) t.hidden=false;
+    [...tb.querySelectorAll('tr')].sort((a,b)=>(b.dataset.d||'').localeCompare(a.dataset.d||'')).forEach(tr=>tb.appendChild(tr));
+  }).catch(()=>{});
+}
 function enhanceFighter(id){
   fetch('w/'+encodeURIComponent(id)+'.json').then(r=>r.ok?r.json():null).then(w=>{
     if(!w || location.hash!=='#f-'+id) return;
@@ -489,7 +503,7 @@ function route(){
   else html = notFound();
   if(h.startsWith('e-')) nav='events'; if(h.startsWith('f-')) nav='fighters';
   $('#view').innerHTML = html;
-  if(h.startsWith('f-')){ enhanceFighter(h.slice(2)); loadPF(h.slice(2)); }
+  if(h.startsWith('f-')){ enhanceFighter(h.slice(2)); loadPF(h.slice(2)); loadPR(h.slice(2)); }
   if(h.startsWith('e-')){ const ek=h.slice(2), ee=D.events.find(x=>x[0]===ek); if(ee&&(D.meta.bjj||[]).includes(ee[2])) bjjView(ek); else loadPodium(ek); }
   document.querySelectorAll('[data-nav]').forEach(a=>{ if(a.dataset.nav===nav) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   window.scrollTo(0,0);

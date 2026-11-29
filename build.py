@@ -16,6 +16,7 @@ import csv, json, os, re, shutil, html, datetime, collections, urllib.parse, uni
 import methods
 import tzlocal
 from divja import div_ja
+import profiles
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, 'data')
@@ -517,6 +518,7 @@ PODIUM = {}
 PAID = {}
 LD = {}
 SAMEID = {}
+PRO = {}
 MERGED = {}   # 消えた選手番号 → まとめ先の選手番号（Wikipediaの記録の付け替えに使う）
 
 
@@ -960,6 +962,18 @@ def main():
     for r in read_tsv(os.path.join(DATA, 'other_bouts.tsv')):
         other[MERGED.get(r['fighter_id'], r['fighter_id'])].append([r.get('date', ''), r.get('event', ''), r.get('opponent', ''), r.get('result', ''), r.get('method', ''), r.get('round', ''), r.get('time', ''), r.get('rule', ''), r.get('source_url', '')])
     meta['other'] = {k: sorted(v, reverse=True) for k, v in other.items() if k in fout}
+    # 選手名鑑（FIGHT BASE・Mニュース）の選手と結びつけ、英字の名前の選手に日本語の名前、日本語の名前の選手に英語表記を足す（profiles.py）
+    global PRO
+    PRO = profiles.match(ev, bouts, fout, alias)
+    JP = re.compile(r'[ぁ-んァ-ヶ一-龥]')
+    for fid, r in PRO.items():
+        ja, en = r['p'].get('ja') or '', r['p'].get('en') or ''
+        cur = fout[fid][0]
+        if not JP.search(cur) and JP.search(ja):
+            fout[fid][0], fout[fid][1] = re.sub(r'\s+', '', ja), cur
+        elif JP.search(cur) and en and not JP.search(en):
+            fout[fid][1] = en
+    print(f'選手名鑑と結びついた選手: {len(PRO)}')
     write_json('fighters.json', fout)
     meta['ld'] = {k: v for k, v in LD.items() if k in ev_by_id}   # 海外の大会の現地の日付（日付は日本時間）
     meta['pd'] = sorted(k for k in PODIUM if k in {e['event_id'] for e in ev})
@@ -1082,13 +1096,24 @@ def main():
         for e, b, side in e_by.get(fid, []):
             o = b['fighter2'] if side == 1 else b['fighter1']
             have.add((e['date'], norm(o)))
-        dates = {e['date'] for e, b, side in e_by.get(fid, [])}
+        dates = {d for e, b, side in e_by.get(fid, []) for d in profiles.near(e['date'])}   # 海外の大会は日本時間にしてあるので前後1日も同じ日とみなす
         x = [[w['date'], w['result'], w['opponent'], w['method'] if w.get('rt') is not None else methods.tidy(w['method']), w['event'], w.get('rt', '')] for w in wb.get(fid, [])
              if (w['date'], norm(w['opponent'])) not in have and w['date'] not in dates]
         wextra[fid] = x
         with open(os.path.join(OUT, 'w', f'{fid}.json'), 'w', encoding='utf-8') as fp:
             json.dump({'t': r['wiki_title'], 'u': r['source_url'],
                        'rec': [int(r['wins']), int(r['losses']), int(r['draws']), int(r['no_contests'])], 'x': x}, fp, ensure_ascii=False, separators=(',', ':'))
+
+    # 選手名鑑のプロフィールと、このサイトにない試合（pr/選手番号.json）
+    os.makedirs(os.path.join(OUT, 'pr'), exist_ok=True)
+    for fid, r in PRO.items():
+        have = set()
+        for e, b, side in e_by.get(fid, []):
+            have.update(profiles.near(e['date']))
+        have.update(x[0] for x in wextra.get(fid, []))
+        pr = {k: v for k, v in r['p'].items() if k not in ('ja',)}
+        with open(os.path.join(OUT, 'pr', f'{fid}.json'), 'w', encoding='utf-8') as fp:
+            json.dump({'p': pr, 's': sorted(set(r['src'])), 'x': profiles.extras(r, have)}, fp, ensure_ascii=False, separators=(',', ':'))
 
     # 選手ごとの静的ページ
     for fid, _v in fout.items():
