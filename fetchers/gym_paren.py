@@ -4,6 +4,7 @@
   DIR は probe-web ブランチの probe/ と同じ形（index.txt と out/N.html）のフォルダ。
   index.txt の URL が _site/data/events.json の出典URLに入っている大会の試合だけを見る。
   --dates FILE で URL ごとの大会の日付（URL<TAB>YYYYMMDD）を渡せる（--near と一緒に使う）。
+  --variant-only を付けると、異体字（髙・﨑・郞・邊 など）をそろえたときだけ見つかる試合だけを出す（読み直し用）。
   --near N を付けると、出典に挙げていないページ（URL に日付 YYYYMMDD が入っている eFight の結果ページなど）も、
   その日付の前後 N 日の大会（柔術の団体は除く）の試合と照らし合わせる。
 決まり:
@@ -117,9 +118,24 @@ def page_text(path):
 NAMECH = re.compile(r'[\w぀-ヿ一-鿿・ー"”“’\'.＝=]')
 
 
-def paren_map(text, name):
-    """name（空白は無視）の直後（空行をはさんでもよい）に（所属）が付いた箇所を全部拾う"""
+# 異体字（髙・﨑・郞・邊 など）を同じ字とみなして名前を探す（1字を1字に置きかえるので、位置は元の文と同じ）
+VARIANT = str.maketrans({'髙': '高', '﨑': '崎', '嵜': '崎', '郞': '郎', '德': '徳', '濵': '浜', '濱': '浜', '瀨': '瀬',
+                         '𠮷': '吉', '⻫': '斉', '齊': '斉', '齋': '斎', '邉': '辺', '邊': '辺', '栁': '柳', '惠': '恵',
+                         '眞': '真', '澤': '沢', '櫻': '桜', '龍': '竜', '彌': '弥', '廣': '広', '國': '国', '亞': '亜',
+                         '冨': '富', '槇': '槙', '藪': '薮', '嶋': '島', '條': '条', '戶': '戸', '黑': '黒', '淸': '清'})
+VARIANT_ONLY = False
+
+
+def vfold(s):
+    return s.translate(VARIANT)
+
+
+def paren_map(text, name, orig=None):
+    """name（空白は無視）の直後（空行をはさんでもよい）に（所属）が付いた箇所を全部拾う。
+    orig を渡したときは、text は異体字をそろえた文で、所属は元の文 orig から取る"""
     out = []
+    if not name or name[0] not in text or name[-1] not in text:
+        return out
     pat = r'[ \t]*'.join(re.escape(c) for c in name) + r'[ \t]*[○×〇●△▲◯]?(?:[ \t]*\n){0,4}[ \t]*[（(]([^（）()\n]{1,40})[)）]'
     for m in re.finditer(pat, text):
         s = m.start()
@@ -128,7 +144,7 @@ def paren_map(text, name):
             pc = pre[-1]
             if pc not in '〇○●◯×✕✖△▲☆★◎◇◆□■' and NAMECH.match(pc) and pre[-2:].lower() != 'vs' and pre[-2:] not in ('ＶＳ', 'ｖｓ'):
                 continue
-        out.append(m.group(1))
+        out.append(orig[m.start(1):m.end(1)] if orig is not None else m.group(1))
     return out
 
 
@@ -216,6 +232,7 @@ def run(dirs):
             nick = re.sub(r'\[[A-Za-z][A-Za-z ,.\'-]{1,40}\]', '', re.sub(r'[“"][^“”"\n]{1,20}[”"]', '', text))
             if nick != text:
                 text = text + '\n\n' + nick
+            vtext = vfold(text)
             pairs = vs_pairs(text) if 'fighting-nexus.net' in url else []
             for eid in events_for(url, text):
                 for b in bouts.get(eid, []):
@@ -229,12 +246,18 @@ def run(dirs):
                             if {nz(a), nz(c)} == {n1, n2}:
                                 got = {nz(a): ga, nz(c): gc}
                     else:
+                        plain = 0
                         for nm in (n1, n2):
-                            gs = {clean_gym(g) for g in paren_map(text, nm)}
                             raw = paren_map(text, nm)
+                            if raw:
+                                plain += 1
+                            elif vfold(nm) != nm or vtext != text:
+                                raw = paren_map(vtext, vfold(nm), text)
                             if raw:
                                 got[nm] = raw
                         if len(got) < 2:
+                            continue
+                        if VARIANT_ONLY and plain == 2:
                             continue
                         BEST[url] = min(BEST.get(url, 99), DIST.get((url, eid), 0))
                         g2 = {}
@@ -273,7 +296,11 @@ def run(dirs):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    while a and a[0] in ('--near', '--dates'):
+    while a and a[0] in ('--near', '--dates', '--variant-only'):
+        if a[0] == '--variant-only':
+            VARIANT_ONLY = True
+            a = a[1:]
+            continue
         if a[0] == '--near':
             NEAR = int(a[1])
         else:
