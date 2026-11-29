@@ -1153,7 +1153,7 @@ def main():
             pod_html = (f'<h2 class="sec">入賞歴（{len(PF[fid])}）</h2><div class="tbl"><table><thead><tr><th>順位</th><th>階級</th><th>大会</th><th class="num">日付</th><th>所属</th></tr></thead><tbody>'
                         + ''.join(f'<tr><td>{PLB.get(x[3], html.escape(x[3]))}</td><td>{html.escape(div_ja(x[2]))}</td><td><a class="u" href="../e/{x[1]}.html">{html.escape(ev_by_id[x[1]]["name"])}</a></td><td class="num">{html.escape(x[0])}</td><td>{html.escape(x[4])}</td></tr>' for x in PF[fid])
                         + '</tbody></table></div>')
-        gym_html = gym_name + gym_html + pod_html + ('<h2 class="sec">全試合</h2>' if (gym_name or gym_html or pod_html) else '')
+        gym_html = gym_name + gym_html + pod_html + (('<h2 class="sec">試合の記録</h2><p class="sub" style="font-size:13px">勝ち負けまで分かる試合だけを載せています。柔術の大会は、トーナメント表が残っていない大会が多いため、入賞していても試合の記録がないことがあります（入賞は上の「入賞歴」にすべて載せています）。</p>' if pod_html else '<h2 class="sec">全試合</h2>') if (gym_name or gym_html or pod_html) else '')
         rec = f'{w}勝{l}敗{d}分' + (f'{nc}無効試合' if nc else '')
         note = '※日本で開かれた大会・日本の団体の大会と、世界の主要団体（UFC・ONE・PFL・Bellatorなど）での試合の戦績です。そのほかの海外の大会での試合は含みません'
         if fid in wrec:
