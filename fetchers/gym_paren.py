@@ -206,7 +206,8 @@ def events_for(url, text=''):
     if NEAR is not None:
         du = url + ' ' + page_date(url, text)
         m = (re.search(r'result((?:19|20)\d{2})_(\d{2})/(\d{2})(\d{2})_', url)  # GBR の速報
-             or re.search(r'(?<!\d)(20\d{2})(\d{2})(\d{2})(?!\d)', du))
+             or re.search(r'(?<!\d)(20\d{2})(\d{2})(\d{2})(?!\d)', du)
+             or re.search(r' (19\d{2})(\d{2})(\d{2})$', du))   # --dates で渡した1990年代の日付
         if m:
             import datetime
             try:
