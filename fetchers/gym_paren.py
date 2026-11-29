@@ -133,6 +133,7 @@ VARIANT = str.maketrans({'髙': '高', '﨑': '崎', '嵜': '崎', '郞': '郎',
                          '“': '"', '”': '"', '″': '"', '〝': '"', '〟': '"', '’': "'", '‘': "'"})   # 異名の引用符の違い（関根“シュレック”秀樹・関根”シュレック”秀樹）
 VARIANT_ONLY = False
 ONE_SIDE = False   # --one-side（下の説明）
+ONE_SIDE_DAYS = 0   # --one-side-days N: 片方だけのときに許す日付の差（eFight の URL は記事を上げた日なので1日ずれることがある）
 ONE_SIDE_SAMEDAY = False   # --one-side-sameday: 出典に挙げていないページでも、URL の日付が大会と同じ日なら片方だけでも入れる
 SENSHU = False   # --senshu: 「名前選手（所属）」（ZST 公式ブログの記事など）も読む
 
@@ -276,7 +277,7 @@ def run(dirs):
                         if len(got) < 2:
                             # --one-side: 出典のページ（日付の近い別のページではない）に2人とも名前があり、
                             # 片方だけ「名前（所属）」の形のとき（相手は外国の選手・フリーなど）は、その1人の所属を入れる
-                            if not (ONE_SIDE and len(got) == 1 and DIST.get((url, eid), 0) == 0 and (eid in url2ev.get(url, []) or ONE_SIDE_SAMEDAY)):
+                            if not (ONE_SIDE and len(got) == 1 and DIST.get((url, eid), 0) <= ONE_SIDE_DAYS and (eid in url2ev.get(url, []) or ONE_SIDE_SAMEDAY)):
                                 continue
                             other = n2 if n1 in got else n1
                             if not (other in re.sub(r'\s', '', text) or vname(other) in re.sub(r'\s', '', vtext)):
@@ -320,7 +321,12 @@ def run(dirs):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    while a and a[0] in ('--near', '--dates', '--variant-only', '--senshu', '--one-side', '--one-side-sameday'):
+    while a and a[0] in ('--near', '--dates', '--variant-only', '--senshu', '--one-side', '--one-side-sameday', '--one-side-days'):
+        if a[0] == '--one-side-days':
+            ONE_SIDE = ONE_SIDE_SAMEDAY = True
+            ONE_SIDE_DAYS = int(a[1])
+            a = a[2:]
+            continue
         if a[0] in ('--one-side', '--one-side-sameday'):
             ONE_SIDE = True
             ONE_SIDE_SAMEDAY = a[0] == '--one-side-sameday'
