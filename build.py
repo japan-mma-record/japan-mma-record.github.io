@@ -821,6 +821,22 @@ def main():
     def nolink(e, name):
         sc = NOLINK.get(re.sub(r'\s', '', name or ''))
         return sc == 'all' or (sc == 'bjj' and e.get('promotion') in bjj_set)
+    # 同じ名前の別の人（data/split_person.tsv：name, gym, note）。その名前でその所属の試合・入賞は、別の人として名前だけのページにまとめる
+    SPLIT = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'split_person.tsv')):
+        if r.get('name') and r.get('gym'):
+            SPLIT[norm(r['name']).lower()].append(gkey(r['gym']))
+    def split_id(name, gym):
+        gs = SPLIT.get(norm(name).lower())
+        if not gs or not gym:
+            return ''
+        g = gkey(GNAME(gym))
+        hit = next((x for x in gs if x and x in g), None)
+        if not hit:
+            return ''
+        fid = 'n' + hashlib.md5((norm(name) + '|' + hit).encode()).hexdigest()[:9]
+        fighters[fid] = re.sub(r'[\s　]+', '', name)
+        return fid
     ngym = 0
     bout_out = {}
     used = set()
@@ -834,6 +850,10 @@ def main():
             if b.get('_oeid') and b['_oeid'] != e['event_id']:   # まとめられた大会の試合は、まとめる前の番号でも探す
                 g1 = g1 or gym_of(b['_oeid'], b.get('_ono'), b['fighter1'])
                 g2 = g2 or gym_of(b['_oeid'], b.get('_ono'), b['fighter2'])
+            for k, g in (('1', g1), ('2', g2)):
+                sid = split_id(b.get(f'fighter{k}'), g)
+                if sid:
+                    b[f'fighter{k}_id'] = sid
             ngym += bool(g1) + bool(g2)
             b['gym1'], b['gym2'] = g1, g2
             rows.append([int(b['match_no']) if str(b.get('match_no') or '').isdigit() else 0,
@@ -910,7 +930,9 @@ def main():
                 continue
             if not key:
                 continue
-            fid = here.get(key) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
+            fid = split_id(nm, p[3] or '') or here.get(key) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
+            if fid and fid not in fout:
+                fout[fid] = [fighters.get(fid, nm), '', 1]
             if not fid:
                 fid = 'n' + hashlib.md5(norm(nm).encode()).hexdigest()[:9]
                 if fid not in fout:
