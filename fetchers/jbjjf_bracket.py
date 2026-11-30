@@ -70,10 +70,12 @@ def parse(path):
                 continue
             i += 1
         # 2回戦以降の選手: 印(1/2)の右の名前
+        def mark_ok(v):
+            return bool(re.fullmatch(r'[^:：\s]{1,3}', v)) and v not in ('計量', '集合', '開始')
         def ents(col):
             if col == 0:
                 return entrants[0]
-            xs = [(i, cell(i, col)) for i in range(start, end) if re.fullmatch(r'[12]{1,2}', cell(i, col - 1)) and cell(i, col)]
+            xs = [(i, cell(i, col)) for i in range(start, end) if mark_ok(cell(i, col - 1)) and cell(i, col)]   # 印が1/2以外（「5」「w」「e」「２２」「2位」「2月」などの書き間違い）でも勝ち上がった選手として位置に使う（勝者には使わない）
             rowsx = {i for i, _ in xs}
             return [(i, v) for i, v in xs if (i - 1) not in rowsx]   # 名前の次の行（所属）に印が付いたものは除く
         bouts = []
