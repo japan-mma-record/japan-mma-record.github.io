@@ -262,8 +262,18 @@ def load():
             ama = bool(re.search(r'アマチュア|STC|Jr|ジュニア|キッズ|U-?1[0-9]', x['title'] or ''))
             wt = (x['title'] or '').split(' / ')[0] if re.search(r'kg|㎏|級', (x['title'] or '').split(' / ')[0]) else ''
             ob = have.get(frozenset((sbn(f1), sbn(f2))))
+            if not ob:   # 片方の名前が同じで、もう片方が「ピラポン」と「ピラポン・ノーナクシンジム」のように一方を含むなら同じ試合
+                a1, a2 = sbn(f1), sbn(f2)
+                for b in cur:
+                    c1, c2 = sbn(b.get('fighter1')), sbn(b.get('fighter2'))
+                    for p1, p2 in ((c1, c2), (c2, c1)):
+                        if (p1 == a1 and p2 and a2 and (p2.startswith(a2) or a2.startswith(p2))) or (p2 == a2 and p1 and a1 and (p1.startswith(a1) or a1.startswith(p1))):
+                            ob = b
+                    if ob:
+                        break
             if ob:
-                flip = sbn(ob.get('fighter1')) != sbn(f1)
+                c1 = sbn(ob.get('fighter1'))
+                flip = not (c1 == sbn(f1) or c1.startswith(sbn(f1)) or sbn(f1).startswith(c1))
                 w = x['winner']
                 if flip and w in ('1', '2'):
                     w = '2' if w == '1' else '1'
@@ -278,7 +288,7 @@ def load():
             nmax += 1
             b = {'event_id': eid, 'match_no': str(nmax), 'fighter1': f1, 'fighter2': f2, 'fighter1_id': '', 'fighter2_id': '',
                  'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'weight': wt, 'note': '',
-                 'rule': 'アマチュア' if ama else '', 'title': '', 'tnote': ''}
+                 'rule': 'キック', 'title': '', 'tnote': ''}   # シュートボクシングの試合はMMAの戦績に数えない
             for k in ('1', '2'):
                 hit = by_name.get(norm(b[f'fighter{k}']), [])
                 if len(hit) == 1:
@@ -293,7 +303,7 @@ def load():
     pn = lambda t: re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', t or '').strip()
     wk = {}
     for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
-        d, evn = r.get('date') or '', r.get('event') or ''
+        d, evn = r.get('date') or '', re.sub(r'\s*【[^】]*】\s*', ' ', r.get('event') or '').strip()   # 【1回戦】【シュートボクシングルール】などは大会名ではない
         if not d or d >= '2010-01-01' or not SBK.search(evn) or re.search(r'SHOOTO', evn, re.I) or re.search(r'総合|MMA|プロレス', r.get('section') or ''):
             continue
         a, b0 = pn(r['page']), pn(re.sub(r'^[\W_]*\s', '', r.get('opponent') or '').strip())
@@ -335,7 +345,7 @@ def load():
         w = '' if x['bad'] else {'w': '1', 'l': '2', 'd': 'draw'}.get(x['res'], '')
         nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
         b = {'event_id': eid, 'match_no': str(nmax + 1), 'fighter1': alias(x['a']), 'fighter2': alias(x['b']), 'fighter1_id': '', 'fighter2_id': '',
-             'winner': w, 'method': x['m'], 'round': x['r'], 'time': x['t'], 'weight': '', 'note': '', 'rule': '', 'title': '', 'tnote': ''}
+             'winner': w, 'method': x['m'], 'round': x['r'], 'time': x['t'], 'weight': '', 'note': '', 'rule': 'キック', 'title': '', 'tnote': ''}
         for k in ('1', '2'):
             hit = by_name.get(norm(b[f'fighter{k}']), [])
             if len(hit) == 1:
