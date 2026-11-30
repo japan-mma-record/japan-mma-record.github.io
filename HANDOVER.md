@@ -264,3 +264,13 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 毎週水曜 3:50 に fighter_sources.yml が data/penlab・data/mnews を取り直す（1時間半ほど）。
 - profiles.py が、名鑑の選手の試合（日付±1日＋対戦相手）とこのサイトの試合を突き合わせ、同じ試合が2つ以上、または1つ＋名前が同じで、ほかに同じだけ当てはまる選手がいないときだけ同じ人とする（2026年11月29日：2,745人）。
 - 出すもの：pr/選手番号.json（プロフィール・出典・このサイトにない試合）。英字だけの選手には名鑑の日本語の名前を、日本語の選手には英語表記を fighters.json の2番目に入れる。
+
+## シュートボクシングの2009年以前の大会（2026年11月30日・18回目）
+- 進み具合は data/sb_progress.tsv（event_id, date, name, 試合数, 出典, メモ）。2010年以降は公式（fetchers/shootboxing.py）から自動で入る。
+- 1999年10月〜2004年：BOUTREVIEW の古いページから全試合を入れた。どこにあるか：
+  - 1999年10月〜2001年4月のレポート：report/kick/YY/MMDDsb/index.html（一覧は report/1999b.html・2000.html・2001.html）。上の試合は「○／肩書き／名前／（所属）／結果／…／名前／（所属）／×」の縦並び、下の試合は「名前(所属) 対 名前(所属)」＋「勝者：名前 決まり手」。
+  - 1999年8月〜2001年6月のキックのニュース：news/kick/9909a.html〜0106b.html（一覧は news/kick/index.html）。1ページに記事が並ぶので「↑ Back to Headlines」で区切る。2000年4月7日の名古屋大会、2000年7月23日の姫路大会の結果はここにだけある。
+  - 2001年7月〜2002年7月：news/data/striking/UNIX時刻.html（一覧は news/data/striking/index.html）。2002年8月〜2004年：data/reports/YYMMDDshootboxing.html（一覧は data/reports/index.html、カードの一覧は data/news/index02〜04.html）。2005〜2008年：data/reports05/YYMMDDshootboxing.html（GBR の速報で入っていた大会と突き合わせ、抜けていた試合だけ足した）。
+- 1998年以前は、BOUTREVIEW にキックの記事が無く（news/kick は1999年8月から、report/1997〜1999a.html は 404）、後楽園ホールの格闘史のページ（tokyo-dome.co.jp/hall/archives/history/）もボクシングとプロレスだけ。S-cup '95・'97 は Wikipedia の大会記事のトーナメント表から（決まり手は無い）。そのほかは Wikipedia の選手の記事の戦績表から作る大会（sbw＋日付、会場は空）だけ。シュートボクシング公式の SBヒストリー・歴代チャンピオンのページは「準備中」。
+- Wikipedia の戦績表から作る大会は、大会名に GROUND ZERO・S-cup などが入っていても他団体のもの（マーシャルアーツ日本キックの「SHIMOKITA GROUND ZERO」、オーストラリアの XPLOSION、GCM の CONTENDERS、AOW など）は除く（build.py）。名前の書き方が少し違う（長音の有無、渡辺／渡邉 など）同じ日の同じ試合は重ねない。
+- 龍生塾主催の「SHOOT!! ザ・超合金」（1999年11月7日）・「THE FORCE」は主催が龍生塾。THE FORCE 2（2004年9月26日）は BOUTREVIEW が「シュートボクシング・プロ公式戦」としているので入れた。
