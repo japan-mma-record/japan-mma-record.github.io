@@ -163,6 +163,12 @@ def main():
         for u in (f['f1_url'], f['f2_url']):
             if u and u not in fr:
                 fr_q.append(u)
+    for x in fr.values():   # 前の回に読んだ選手の大会で、まだ読んでいないもの
+        if x.get('nationality') == 'Japan' or x['url'] in SEED_FIGHTERS:
+            for rr in (x.get('record') or '').split('¦'):
+                p_ = rr.split('|')
+                if len(p_) > 4 and p_[4] and p_[4] not in ev:
+                    ev_q.append(p_[4])
     n = 0
     def out_of_time():
         return time.time() - T0 > BUDGET
@@ -193,11 +199,12 @@ def main():
             if meta.get('org') and ('Japan' in meta.get('location', '')) and meta['org'] not in orgs:
                 orgs[meta['org']] = {'url': meta['org'], 'name': meta.get('orgname', ''), 'done': ''}
                 jp_slugs.add(re.sub(r'^/organizations/|-\d+$', '', meta['org']))
+            jp = 'Japan' in meta.get('location', '')
             for f in fl:
                 f['event_url'] = u
                 fights.append(f)
                 for x in (f['f1_url'], f['f2_url']):
-                    if x not in fr:
+                    if jp and x not in fr:   # 日本で開かれた大会に出た選手だけ広げる
                         fr_q.append(x)
             n += 1
             if n % 200 == 0:
@@ -211,8 +218,9 @@ def main():
             h = get(u)
             meta, evs = parse_fighter(h) if h else ({}, [])
             fr[u] = dict(meta, url=u) if meta else {'url': u}
-            for e in evs:   # その選手が出た、日本の団体らしい大会（大会のURLの頭が日本の団体の名前）
-                if e not in ev and any(re.sub(r'^/events/', '', e).startswith(s + '-') for s in jp_slugs if s):
+            jpn = (meta or {}).get('nationality') == 'Japan' or u in SEED_FIGHTERS
+            for e in evs:   # 日本の選手の全大会と、ほかの選手が出た日本の団体らしい大会（大会のURLの頭が日本の団体の名前）
+                if e not in ev and (jpn or any(re.sub(r'^/events/', '', e).startswith(s + '-') for s in jp_slugs if s)):
                     ev_q.append(e)
             n += 1
             if n % 200 == 0:
