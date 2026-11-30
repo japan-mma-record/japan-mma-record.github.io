@@ -10,7 +10,13 @@ function pkey(p){ return 'p-' + p.replace(/_/g,'-'); }
 function dshort(d){ return d ? d.slice(5).replace('-','.') : ''; }
 function dlong(d){ if(!d) return ''; if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return /^\d{4}$/.test(d) ? `${d}年（日付不明）` : d; const [y,m,dd]=d.split('-'); const w='日月火水木金土'[new Date(+y,+m-1,+dd).getDay()]; return `${y}年${+m}月${+dd}日（${w}）`; }
 function fname(id, fallback){ const f = id && D.fighters[id]; return f ? (f[0] || f[1]) : (fallback || ''); }
-function flink(id, name){ return id && D.fighters[id] ? `<a class="u nb" href="#f-${esc(id)}">${esc(name)}</a>` : `<span class="nb">${esc(name)}</span>`; }
+// 名前から選手ページへのリンク（同じ名前の選手が一人だけならその選手、見つからない・何人もいるときはその名前で検索）
+let NIDX=null;
+function nameLink(nm, cls){ nm=String(nm||''); if(!nm.trim()) return ''; cls=cls||'u';
+  if(!NIDX){ NIDX=new Map(); for(const [id,f] of Object.entries(D.fighters)){ for(const n of [f[0],f[1]]){ if(!n) continue; const k=norm(n); if(!k) continue; const a=NIDX.get(k)||[]; if(!a.includes(id)) a.push(id); NIDX.set(k,a); } } }
+  const ids=NIDX.get(norm(nm))||[], fs=ids.filter(i=>/^f/.test(i)), pick=fs.length===1?fs[0]:'';
+  return pick?`<a class="${cls}" href="#f-${esc(pick)}">${esc(nm)}</a>`:`<a class="${cls}" href="?q=${encodeURIComponent(nm)}">${esc(nm)}</a>`; }
+function flink(id, name){ return id && D.fighters[id] ? `<a class="u nb" href="#f-${esc(id)}">${esc(name)}</a>` : (String(name||'').trim()?`<a class="u nb" href="?q=${encodeURIComponent(name)}">${esc(name)}</a>`:''); }
 function mainBout(k){ const bs = D.bouts[k] || []; return bs.length ? bs[bs.length-1] : null; }
 function winnerLine(b){
   if(!b) return '';
@@ -87,7 +93,7 @@ function vTop(){
   ${nf ? `<section class="band"><div class="wrap">
     <div class="nf-head"><p class="nf-tag"><span class="live"></span>NEXT FIGHT</p><p style="color:var(--fg2);font-size:14px">${esc(dlong(nf.d))}　${esc(nf.n)}　${esc(nf.v)}${(nf.tv||[]).length?'　配信・放送：'+nf.tv.map(t=>`<a class="u" href="${esc(t.u)}" target="_blank" rel="noopener">${esc(t.n)}</a>`).join('・'):''}</p></div>
     ${nf.m.l?`<p class="nf-title">${esc(nf.m.l)}</p>`:''}
-    <div class="vs"><div class="s"><p class="nm">${esc(nf.m.f1)}</p><p class="gy">${esc(nf.m.g1)}</p></div><p class="x">VS</p><div class="s"><p class="nm">${esc(nf.m.f2)}</p><p class="gy">${esc(nf.m.g2)}</p></div></div>
+    <div class="vs"><div class="s"><p class="nm">${nameLink(nf.m.f1,"nb")}</p><p class="gy">${esc(nf.m.g1)}</p></div><p class="x">VS</p><div class="s"><p class="nm">${nameLink(nf.m.f2,"nb")}</p><p class="gy">${esc(nf.m.g2)}</p></div></div>
     ${upc.length?`<div class="cards">${upc.map(u=>`<a href="#upcoming"><p class="d">${esc(dshort(u.d))}</p><p class="n">${esc(u.n)}</p><p class="m">${u.m?esc(u.m.f1+' vs '+u.m.f2):esc(u.v)}</p></a>`).join('')}</div>`:''}
   </div></section>`:''}
   <main class="wrap">
@@ -274,7 +280,7 @@ function kickBox(id,list){ const {o,s}=kickRows(id,list); if(!o.length&&!s.lengt
   s.forEach(([e,b,side])=>{ if(b[5]===side)w++; else if(b[5]===1||b[5]===2)l++; else if(b[5]==='d')d++; });
   return `<div class="kbox"><p class="kh">キック戦績</p><div class="kpis"><div><p class="k">勝</p><p class="v r">${w}</p></div><div><p class="k">敗</p><p class="v">${l}</p></div><div><p class="k">分</p><p class="v">${d}</p></div></div></div>`; }
 function kickTbl(id){ const o=((D.meta.other||{})[id]||[]); if(!o.length) return '';
-  return `<h2 class="sec">キックの試合（このサイトの大会以外）</h2><div class="tbl"><table><thead><tr><th>結果</th><th>対戦相手</th><th>大会</th><th class="num">日付</th><th>決まり手</th></tr></thead><tbody>${o.map(r=>`<tr><td>${r[3]==='勝'?'<span class="rs w">勝</span>':r[3]==='敗'?'<span class="rs l">負</span>':`<span class="rs o">${esc(r[3])}</span>`}</td><td>${esc(r[2])}</td><td>${r[8]?`<a class="u" href="${esc(r[8])}" target="_blank" rel="noopener">${esc(r[1])}</a>`:esc(r[1])}</td><td class="num">${esc(r[0].replace(/-/g,'.'))}</td><td>${esc(r[4])}${r[5]?` ${esc(r[5])}R`:''}${r[6]?` ${esc(r[6])}`:''}</td></tr>`).join('')}</tbody></table></div><h2 class="sec">全試合</h2>`; }
+  return `<h2 class="sec">キックの試合（このサイトの大会以外）</h2><div class="tbl"><table><thead><tr><th>結果</th><th>対戦相手</th><th>大会</th><th class="num">日付</th><th>決まり手</th></tr></thead><tbody>${o.map(r=>`<tr><td>${r[3]==='勝'?'<span class="rs w">勝</span>':r[3]==='敗'?'<span class="rs l">負</span>':`<span class="rs o">${esc(r[3])}</span>`}</td><td>${nameLink(r[2])}</td><td>${r[8]?`<a class="u" href="${esc(r[8])}" target="_blank" rel="noopener">${esc(r[1])}</a>`:esc(r[1])}</td><td class="num">${esc(r[0].replace(/-/g,'.'))}</td><td>${esc(r[4])}${r[5]?` ${esc(r[5])}R`:''}${r[6]?` ${esc(r[6])}`:''}</td></tr>`).join('')}</tbody></table></div><h2 class="sec">全試合</h2>`; }
 /* 所属とリングネームの変遷（試合ごとの記録を古い順にたどり、変わったところで区切る） */
 function fHist(list, nm){
   const asc = list.slice().sort((a,b)=>a[0][1].localeCompare(b[0][1]));
@@ -356,7 +362,7 @@ function loadPR(id){
     if(it.length) box.innerHTML=`<h2 class="sec">プロフィール</h2><div class="tbl"><table><tbody>${it.map(([k,v])=>`<tr><th style="width:7em;text-align:left">${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
     const tb=document.getElementById('fb'); if(!tb||!(J.x||[]).length) return;
     const rs={win:'<span class="rs w">勝</span>',loss:'<span class="rs l">負</span>',draw:'<span class="rs o">分</span>',nc:'<span class="rs o">無効</span>'};
-    tb.insertAdjacentHTML('beforeend',J.x.map(x=>`<tr data-d="${esc(x[0])}"><td>${rs[x[1]]||'—'}</td><td><span class="nb">${esc(x[2])}</span></td><td>${esc(x[4])}<span class="unc">${x[6]?esc(x[6])+'・':''}選手名鑑の記録</span></td><td class="num">${esc((x[0]||'').replace(/-/g,'.'))}</td><td>${esc(x[3])}</td><td class="num">${esc(x[5]||'')}</td></tr>`).join(''));
+    tb.insertAdjacentHTML('beforeend',J.x.map(x=>`<tr data-d="${esc(x[0])}"><td>${rs[x[1]]||'—'}</td><td>${nameLink(x[2],"u nb")}</td><td>${esc(x[4])}<span class="unc">${x[6]?esc(x[6])+'・':''}選手名鑑の記録</span></td><td class="num">${esc((x[0]||'').replace(/-/g,'.'))}</td><td>${esc(x[3])}</td><td class="num">${esc(x[5]||'')}</td></tr>`).join(''));
     const t=tb.closest('.tbl'); if(t) t.hidden=false;
     [...tb.querySelectorAll('tr')].sort((a,b)=>(b.dataset.d||'').localeCompare(a.dataset.d||'')).forEach(tr=>tb.appendChild(tr));
   }).catch(()=>{});
@@ -370,7 +376,7 @@ function enhanceFighter(id){
     n.innerHTML= w.t ? `通算戦績はWikipedia「<a class="u" href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.t)}</a>」の戦績表によります（海外の試合を含む全${W+L+Dr+NC}試合）。印のついた試合はWikipediaからの記録です。` : `通算戦績は、海外の大会を含むプロの全${W+L+Dr+NC}試合です。印のついた試合は、このサイトに大会がない試合です。`;
     const rs={win:'<span class="rs w">勝</span>',loss:'<span class="rs l">負</span>',draw:'<span class="rs o">分</span>',nc:'<span class="rs o">無効</span>'};
     let h='';
-    w.x.forEach(x=>{ h+=`<tr data-d="${esc(x[0])}"><td>${rs[x[1]]||'—'}</td><td><span class="nb">${esc(x[2])}</span></td><td>${esc(x[4])}<span class="unc">${w.t?'Wikipedia':'海外の大会'}</span></td><td class="num">${esc((x[0]||'').replace(/-/g,'.'))}</td><td>${esc(x[3])}</td><td class="num">${esc(x[5]||'')}</td></tr>`; });
+    w.x.forEach(x=>{ h+=`<tr data-d="${esc(x[0])}"><td>${rs[x[1]]||'—'}</td><td>${nameLink(x[2],"u nb")}</td><td>${esc(x[4])}<span class="unc">${w.t?'Wikipedia':'海外の大会'}</span></td><td class="num">${esc((x[0]||'').replace(/-/g,'.'))}</td><td>${esc(x[3])}</td><td class="num">${esc(x[5]||'')}</td></tr>`; });
     tb.insertAdjacentHTML('beforeend',h);
     [...tb.querySelectorAll('tr')].sort((a,b)=>(b.dataset.d||'').localeCompare(a.dataset.d||'')).forEach(tr=>tb.appendChild(tr));
   }).catch(()=>{});
@@ -439,7 +445,7 @@ function vUpcoming(){
   const up = D.upcoming.filter(u=>u.d>=today);
   return `<main class="wrap"><div class="sh"><h1>今後の予定</h1><span class="aside" style="font-weight:500">${up.length}大会　毎日更新</span></div>
     ${up.map(u=>`<section class="ucard"><div class="h"><span class="d">${esc(u.d.replace(/-/g,'.'))}</span><b>${esc(u.n)}</b><small>${u.g==='bjj'?esc('柔術・'+(u.p||'')+'　'):''}${esc(u.v)}</small>${(u.tv||[]).length?`<small class="tv">配信・放送：${u.tv.map(t=>`<a class="u" href="${esc(t.u)}" target="_blank" rel="noopener">${esc(t.n)}</a>`).join('・')}</small>`:''}</div>
-      ${u.g==='bjj'?'':u.c.length?`<ol>${u.c.map(c=>`<li><strong>${esc(c[0])}</strong><span>vs</span><strong>${esc(c[1])}</strong>${c[2]?`<span>${esc(c[2])}</span>`:''}</li>`).join('')}</ol>`:'<p class="note" style="padding:0 18px 14px;margin:12px 0 0">対戦カードは未発表です。</p>'}
+      ${u.g==='bjj'?'':u.c.length?`<ol>${u.c.map(c=>`<li><strong>${nameLink(c[0])}</strong><span>vs</span><strong>${nameLink(c[1])}</strong>${c[2]?`<span>${esc(c[2])}</span>`:''}</li>`).join('')}</ol>`:'<p class="note" style="padding:0 18px 14px;margin:12px 0 0">対戦カードは未発表です。</p>'}
       ${u.src&&u.src.length?`<p class="src" style="margin:0;padding:0 18px 14px">出典：${u.src.slice(0,3).map(s=>`<a href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace(/^https?:\/\//,'').slice(0,60))}</a>`).join('　')}</p>`:''}</section>`).join('')}</main>`;
 }
 let CH=null;

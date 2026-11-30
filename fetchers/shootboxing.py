@@ -97,7 +97,7 @@ def run():
     ids = []
     for p in range(1, 40):
         h = get('https://shootboxing.org/result/' + (f'page/{p}/' if p > 1 else ''))
-        new = [i for i in re.findall(r'shootboxing\.org/result/(\d+)/', h) if i not in ids]
+        new = [i for i in dict.fromkeys(re.findall(r'shootboxing\.org/result/(\d+)/', h)) if i not in ids]
         if not new:
             break
         ids += new
