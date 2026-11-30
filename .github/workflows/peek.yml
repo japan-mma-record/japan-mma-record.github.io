@@ -1,0 +1,20 @@
+name: ページの中身をのぞく（手動・調べもの用）
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'URL（空白区切り）'
+        required: true
+      chars:
+        description: '表示する文字数'
+        default: '6000'
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          for u in ${{ github.event.inputs.urls }}; do
+            echo "== $u"
+            curl -sL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | head -c ${{ github.event.inputs.chars }}; echo
+          done
