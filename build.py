@@ -887,6 +887,8 @@ def main():
         if r['url'] in used:
             continue
         t = norm(r.get('title') or '')
+        if 'FIGHT PASS' in (r.get('channel') or '').upper() and r['promotion'].replace('_', ' ').upper() not in (r.get('title') or '').upper().replace('-', ' '):
+            continue   # いろいろな団体の動画が入るチャンネルは、題名に団体名があるものだけ
         hit = [b for n1, n2, b in byp.get(r['promotion'], []) if n1 in t and n2 in t]
         if len(hit) == 1 and not hit[0].get('video'):
             hit[0]['video'] = r['url']
