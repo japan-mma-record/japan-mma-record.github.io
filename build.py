@@ -286,6 +286,63 @@ def load():
             cur.append(b)
             SBGYM.append((eid, str(nmax), f1, x['gym1']))
             SBGYM.append((eid, str(nmax), f2, x['gym2']))
+    # Wikipedia（日本語）の選手の記事の戦績表から、シュートボクシングの2009年以前の試合（data/sb_wiki/rows.tsv、fetchers/sb_wiki.py）。
+    # 両方の選手の記事に載っていて勝敗が食い違う試合は勝者を空にする。その日のシュートボクシングの大会がなければ大会を作る
+    SBK = re.compile(r'SHOOT ?BOXING|SHOOTBOXING|シュートボクシング|S-?cup|GROUND ZERO|ヤングシーザー|INVADE|age of S|infinity|∞-S|ΟΡΘΡΟΖ|無双|MU-SO|火魂|武志道|BATTLE SUMMIT|Inspire-S|of the world|SB創立', re.I)
+    RES = {'○': 'w', '〇': 'w', '◯': 'w', '勝': 'w', '×': 'l', '✕': 'l', '●': 'l', '敗': 'l', '△': 'd', '分': 'd'}
+    pn = lambda t: re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', t or '').strip()
+    wk = {}
+    for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
+        d, evn = r.get('date') or '', r.get('event') or ''
+        if not d or d >= '2010-01-01' or not SBK.search(evn) or re.search(r'SHOOTO', evn, re.I) or re.search(r'総合|MMA|プロレス', r.get('section') or ''):
+            continue
+        a, b0 = pn(r['page']), pn(re.sub(r'^[\W_]*\s', '', r.get('opponent') or '').strip())
+        if not a or not b0:
+            continue
+        res = next((v for k, v in RES.items() if (r.get('result') or '').startswith(k)), '')
+        meth = r.get('method') or ''
+        rd = re.search(r'(\d+)R', meth)
+        tm = re.search(r'(\d+:\d{2})', meth)
+        m2 = re.sub(r'\d+分\s*\d+R\s*(終了)?\s*|\d+R\s*|\d+:\d{2}\s*', '', meth).strip()
+        k = (d, frozenset((sbn(a), sbn(b0))))
+        x = wk.setdefault(k, {'d': d, 'a': a, 'b': b0, 'res': res, 'm': m2, 'r': rd[1] if rd else '', 't': tm[1] if tm else '', 'ev': collections.Counter(), 'src': set(), 'bad': False})
+        x['ev'][evn] += 1
+        x['src'].add('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(r['page'].replace(' ', '_')))
+        if x['a'] != a:   # 相手の記事から見た結果
+            res = {'w': 'l', 'l': 'w'}.get(res, res)
+        if res and x['res'] and res != x['res']:
+            x['bad'] = True
+        x['res'] = x['res'] or res
+        for kk, vv in (('m', m2), ('r', rd[1] if rd else ''), ('t', tm[1] if tm else '')):
+            x[kk] = x[kk] or vv
+    sb_day = collections.defaultdict(list)
+    for eid, e in events.items():
+        if e.get('promotion') == 'shoot_boxing':
+            sb_day[e['date']].append(eid)
+    nwk = 0
+    for (d, _pair), x in sorted(wk.items(), key=lambda kv: kv[0][0]):
+        eid = sb_day[d][0] if sb_day.get(d) else ''
+        if not eid:
+            eid = 'sbw' + d.replace('-', '')
+            events[eid] = {'event_id': eid, 'promotion': 'shoot_boxing', 'date': d, 'name': methods.event_name(x['ev'].most_common(1)[0][0]), 'venue': '', 'sources': ''}
+            sb_day[d].append(eid)
+        for u in sorted(x['src']):
+            if u not in (events[eid].get('sources') or '').split():
+                events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + u).strip()
+        cur = bouts[eid]
+        if any(frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))) == _pair for b in cur):
+            continue
+        w = '' if x['bad'] else {'w': '1', 'l': '2', 'd': 'draw'}.get(x['res'], '')
+        nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
+        b = {'event_id': eid, 'match_no': str(nmax + 1), 'fighter1': alias(x['a']), 'fighter2': alias(x['b']), 'fighter1_id': '', 'fighter2_id': '',
+             'winner': w, 'method': x['m'], 'round': x['r'], 'time': x['t'], 'weight': '', 'note': '', 'rule': '', 'title': '', 'tnote': ''}
+        for k in ('1', '2'):
+            hit = by_name.get(norm(b[f'fighter{k}']), [])
+            if len(hit) == 1:
+                b[f'fighter{k}_id'] = hit[0]
+        cur.append(b)
+        nwk += 1
+    print(f'Wikipedia の戦績表から足したシュートボクシングの試合: {nwk}')
     # 個別の訂正
     for f in read_tsv(os.path.join(DATA, 'fixes.tsv')):
         for b in bouts.get(f['event_id'], []):
