@@ -181,6 +181,10 @@ def load():
         e = events.get(r.get('event_id'))
         if e and r.get('field') in ('name', 'date', 'venue', 'promotion') and (r.get('value') or '').strip():
             e[r['field']] = r['value'].strip()
+        elif e and r.get('field') == 'source':   # 手で足した試合の出典を大会の出典に足す
+            for u in (r.get('value') or '').split():
+                if u not in (e.get('sources') or '').split():
+                    e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
         elif e and r.get('field') == 'merge' and r.get('value') in events and r['value'] != r['event_id']:
             # 同じ大会が2つに分かれて登録されているとき、試合を1つの大会にまとめる
             tgt = r['value']
