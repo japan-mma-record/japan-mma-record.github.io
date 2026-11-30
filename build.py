@@ -1292,14 +1292,82 @@ def main():
 
     # 選手名鑑のプロフィールと、このサイトにない試合（pr/選手番号.json）
     os.makedirs(os.path.join(OUT, 'pr'), exist_ok=True)
+    # Wikipedia（日本語）の選手の記事の戦績表（data/sb_wiki/rows.tsv）。記事名と名前が同じ選手が一人だけなら、その選手の「このサイトにない試合」に足す
+    wpn = lambda t: re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', t or '').strip()
+    WROWS = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
+        if r.get('date'):
+            WROWS[norm(alias(wpn(r['page'])))].append(r)
+    nm2f = collections.defaultdict(set)
+    for fid, v in fout.items():
+        for n0 in (v[0], v[1] if len(v) > 1 else ''):
+            if n0:
+                nm2f[norm(n0)].add(fid)
+    WRES = {'○': 'win', '〇': 'win', '◯': 'win', '×': 'loss', '✕': 'loss', '●': 'loss', '△': 'draw'}
+    for k0, rows in WROWS.items():
+        ids = nm2f.get(k0, set())
+        fs = [i for i in ids if not i.startswith('n')]
+        fid = fs[0] if len(fs) == 1 else (next(iter(ids)) if len(ids) == 1 else '')
+        if not fid:
+            continue
+        x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
+        x['w'] = rows
+    fdates = collections.defaultdict(set)   # 選手ごとの、このサイトにある試合の日（名前だけの選手も）
+    for e in ev:
+        for b in bouts[e['event_id']]:
+            for k in ('1', '2'):
+                if b.get(f'fighter{k}_id'):
+                    fdates[b[f'fighter{k}_id']].update(profiles.near(e['date']))
     for fid, r in PRO.items():
-        have = set()
-        for e, b, side in e_by.get(fid, []):
-            have.update(profiles.near(e['date']))
+        have = set(fdates.get(fid, ()))
         have.update(x[0] for x in wextra.get(fid, []))
         pr = {k: (GNAME(v) if k == 'gym' else v) for k, v in r['p'].items() if k not in ('ja', 'h', 'u')}
         with open(os.path.join(OUT, 'pr', f'{fid}.json'), 'w', encoding='utf-8') as fp:
-            json.dump({'p': pr, 's': sorted(set(r['src'])), 'x': profiles.extras(r, have)}, fp, ensure_ascii=False, separators=(',', ':'))
+            xs = profiles.extras(r, have)
+            got = {x0[0] for x0 in xs} | have
+            for w in r.get('w', []):
+                if w['date'] in got:
+                    continue
+                meth = w.get('method') or ''
+                rd = re.search(r'(\d+)R\s*(\d+:\d{2})?', meth)
+                sec = w.get('section') or ''
+                kind = '総合' if re.search(r'総合|MMA', sec) else 'キック' if re.search(r'キック|シュート|ムエタイ', sec) else ''
+                xs.append([w['date'], WRES.get((w.get('result') or '')[:1], ''), re.sub(r'^[\W_]*\s', '', w.get('opponent') or '').strip(), meth, re.sub(r'\s*【[^】]*】', '', w.get('event') or '').strip(), '', kind, 'w'])
+            xs.sort(reverse=True)
+            json.dump({'p': pr, 's': sorted(set(r['src'])), 'x': xs}, fp, ensure_ascii=False, separators=(',', ':'))
+
+    # Wikipedia の戦績表との突き合わせ（_site/data/wiki_check.tsv）：同じ日・同じ相手の試合で、勝敗が食い違うもの・このサイトで勝者が空のもの
+    chk = []
+    ok_n = 0
+    for e in ev:
+        for b in bouts[e['event_id']]:
+            for k, o in (('1', '2'), ('2', '1')):
+                fid = b.get(f'fighter{k}_id')
+                ws = (PRO.get(fid) or {}).get('w') if fid else None
+                if not ws:
+                    continue
+                dd = set(profiles.near(e['date']))
+                on = norm(alias(b.get(f'fighter{o}') or ''))
+                for w in ws:
+                    if w['date'] not in dd:
+                        continue
+                    wo = norm(alias(re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', re.sub(r'^[\W_]*\s', '', w.get('opponent') or '')).strip()))
+                    if not wo or not (wo == on or wo in on or on in wo):
+                        continue
+                    wr = WRES.get((w.get('result') or '')[:1], '')
+                    ours = 'win' if b.get('winner') == k else 'loss' if b.get('winner') == o else 'draw' if b.get('winner') in ('d', 'draw') else ''
+                    if wr and ours and wr != ours:
+                        chk.append(['食い違い', e['event_id'], e['date'], b.get('match_no'), b.get(f'fighter{k}'), b.get(f'fighter{o}'), ours, wr, w['page']])
+                    elif wr and not ours and b.get('winner') not in ('nc',):
+                        chk.append(['勝者が空', e['event_id'], e['date'], b.get('match_no'), b.get(f'fighter{k}'), b.get(f'fighter{o}'), ours, wr, w['page']])
+                    else:
+                        ok_n += 1
+                    break
+    with open(os.path.join(OUT, 'data', 'wiki_check.tsv'), 'w', encoding='utf-8') as fp:
+        fp.write('kind\tevent_id\tdate\tmatch_no\tfighter\topponent\tours\twiki\tpage\n')
+        for c in chk:
+            fp.write('\t'.join(str(x or '') for x in c) + '\n')
+    print(f'Wikipedia の戦績表との突き合わせ: 一致 {ok_n}・食い違い {sum(c[0] == "食い違い" for c in chk)}・勝者が空 {sum(c[0] == "勝者が空" for c in chk)}')
 
     # 選手ごとの静的ページ
     for fid, _v in fout.items():

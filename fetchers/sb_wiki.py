@@ -1,8 +1,8 @@
-"""Wikipedia（日本語）の選手の記事にある戦績表を集める（シュートボクシングの1985〜2009年の試合を埋めるため）。
+"""Wikipedia（日本語）の選手の記事にある戦績表を集める（掲載している選手の戦績を Wikipedia で確かめ、足りない試合を埋めるため）。
 
 GitHub Actions で動かす（ja.wikipedia.org の API を使う）。
-読むページ：Category:シュートボクサー の選手、「シュートボクシング王者一覧」「シュートボクシング」「S-cup」から
-リンクされた記事、さらにそれらの戦績表に出てくる対戦相手の記事（1段だけ）。
+読むページ：Category:総合格闘家・Category:キックボクサー（下のカテゴリも2段まで）・Category:シュートボクサーの選手、
+「シュートボクシング王者一覧」「シュートボクシング」「S-cup」からリンクされた記事、さらにそれらの戦績表に出てくる対戦相手の記事（1段だけ）。
 戦績表（見出しに「対戦相手」「大会」「日」がある表）の行をそのまま
 data/sb_wiki/rows.tsv（page, section, result, opponent, method, event, date, date_raw）に書く。
 勝敗は表の「勝敗」欄（○・×・△など）をそのまま書く（推測しない）。どの試合を使うかは build.py で決める。
@@ -104,14 +104,39 @@ def tables(page_html):
     return out
 
 
+def subcats(cat, depth):
+    out, cont = [], {}
+    while True:
+        j = api(action='query', list='categorymembers', cmtitle=cat, cmlimit='max', cmtype='subcat', **cont)
+        out += [x['title'] for x in (j.get('query') or {}).get('categorymembers', [])]
+        if 'continue' not in j:
+            break
+        cont = {'cmcontinue': j['continue']['cmcontinue']}
+    res = list(out)
+    if depth > 1:
+        for c in out:
+            res += subcats(c, depth - 1)
+    return res
+
+
 def run():
+    t0 = time.time()
+    cats = set()
+    for root in ('Category:総合格闘家', 'Category:キックボクサー'):
+        cats |= {root} | set(subcats(root, 2))
+    people = set()
+    for c in sorted(cats):
+        if re.search(r'架空|フィクション|漫画|アニメ|ゲーム|映画|テレビ', c):
+            continue
+        people |= set(catmembers(c))
     seeds = set(catmembers('Category:シュートボクサー'))
     for t in ('シュートボクシング王者一覧', 'シュートボクシング', 'S-cup'):
         seeds |= set(links(t))
     seeds = {t for t in seeds if not re.match(r'(Category|Template|Wikipedia):', t)}
-    done, queue, rows = set(), sorted(seeds), []
-    first = set(queue)
-    while queue and len(done) < 4000:
+    done, queue, rows = set(), sorted(seeds) + sorted(people - seeds), []
+    first = set(seeds)
+    print(f'カテゴリ {len(cats)}・選手の記事 {len(people)}')
+    while queue and len(done) < 20000 and time.time() - t0 < 5 * 3600:
         t = queue.pop(0)
         if t in done:
             continue
@@ -129,7 +154,7 @@ def run():
                     for x in lk:
                         if x not in done:
                             queue.append(x)
-        time.sleep(0.3)
+        time.sleep(0.1)
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, 'rows.tsv'), 'w', encoding='utf-8', newline='') as fp:
         w = csv.writer(fp, delimiter='\t', lineterminator='\n')

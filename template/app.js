@@ -362,7 +362,7 @@ function loadPR(id){
     if(it.length) box.innerHTML=`<h2 class="sec">プロフィール</h2><div class="tbl"><table><tbody>${it.map(([k,v])=>`<tr><th style="width:7em;text-align:left">${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
     const tb=document.getElementById('fb'); if(!tb||!(J.x||[]).length) return;
     const rs={win:'<span class="rs w">勝</span>',loss:'<span class="rs l">負</span>',draw:'<span class="rs o">分</span>',nc:'<span class="rs o">無効</span>'};
-    tb.insertAdjacentHTML('beforeend',J.x.map(x=>`<tr data-d="${esc(x[0])}"><td>${rs[x[1]]||'—'}</td><td>${nameLink(x[2],"u nb")}</td><td>${esc(x[4])}<span class="unc">${x[6]?esc(x[6])+'・':''}選手名鑑の記録</span></td><td class="num">${esc((x[0]||'').replace(/-/g,'.'))}</td><td>${esc(x[3])}</td><td class="num">${esc(x[5]||'')}</td></tr>`).join(''));
+    tb.insertAdjacentHTML('beforeend',J.x.map(x=>`<tr data-d="${esc(x[0])}"><td>${rs[x[1]]||'—'}</td><td>${nameLink(x[2],"u nb")}</td><td>${esc(x[4])}<span class="unc">${x[6]?esc(x[6])+'・':''}${x[7]==='w'?'Wikipedia の戦績表':'選手名鑑の記録'}</span></td><td class="num">${esc((x[0]||'').replace(/-/g,'.'))}</td><td>${esc(x[3])}</td><td class="num">${esc(x[5]||'')}</td></tr>`).join(''));
     const t=tb.closest('.tbl'); if(t) t.hidden=false;
     [...tb.querySelectorAll('tr')].sort((a,b)=>(b.dataset.d||'').localeCompare(a.dataset.d||'')).forEach(tr=>tb.appendChild(tr));
   }).catch(()=>{});
