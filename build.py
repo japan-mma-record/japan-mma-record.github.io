@@ -229,6 +229,63 @@ def load():
             for u in {r['source'] for r in rows if r.get('source')}:
                 if u not in (events[eid].get('sources') or '').split():
                     events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + u).strip()
+    # シュートボクシング公式の試合結果（data/shootboxing/、fetchers/shootboxing.py が毎週取り込む）。
+    # 公式の大会ページの試合で、まだない試合を足し、ある試合は空いている勝敗・決まり手・R・時間・階級を埋める。所属は SBGYM に入れる
+    sbn = lambda x: re.sub(r'[\s　“”"・･]', '', x or '').lower()
+    sbb = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'shootboxing', 'bouts.tsv')):
+        sbb[r['sb_id']].append(r)
+    by_src = {}
+    for eid, e in events.items():
+        for u in (e.get('sources') or '').split():
+            m = re.search(r'shootboxing\.org/result/(\d+)', u)
+            if m:
+                by_src[m[1]] = eid
+    sb_day = collections.defaultdict(list)
+    for eid, e in events.items():
+        if e.get('promotion') == 'shoot_boxing':
+            sb_day[e['date']].append(eid)
+    for r in read_tsv(os.path.join(DATA, 'shootboxing', 'events.tsv')):
+        eid = by_src.get(r['sb_id']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 else '')
+        if not eid:
+            eid = 'sb' + r['sb_id']
+            events[eid] = {'event_id': eid, 'promotion': 'shoot_boxing', 'date': r['date'], 'name': methods.event_name(r['name']), 'venue': r['venue'], 'sources': r['url']}
+        elif r['url'] not in (events[eid].get('sources') or '').split():
+            events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + r['url']).strip()
+        if not events[eid].get('venue') and r.get('venue'):
+            events[eid]['venue'] = r['venue']
+        cur = bouts[eid]
+        have = {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))): b for b in cur}
+        nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
+        for x in sbb.get(r['sb_id'], []):
+            f1, f2 = alias(x['fighter1']), alias(x['fighter2'])
+            ama = bool(re.search(r'アマチュア|STC|Jr|ジュニア|キッズ|U-?1[0-9]', x['title'] or ''))
+            wt = (x['title'] or '').split(' / ')[0] if re.search(r'kg|㎏|級', (x['title'] or '').split(' / ')[0]) else ''
+            ob = have.get(frozenset((sbn(f1), sbn(f2))))
+            if ob:
+                flip = sbn(ob.get('fighter1')) != sbn(f1)
+                w = x['winner']
+                if flip and w in ('1', '2'):
+                    w = '2' if w == '1' else '1'
+                for k, v in (('winner', w), ('method', x['method']), ('round', x['round']), ('time', x['time']), ('weight', wt)):
+                    if v and not ob.get(k):
+                        ob[k] = v
+                mno = ob.get('match_no')
+                g1, g2 = (x['gym2'], x['gym1']) if flip else (x['gym1'], x['gym2'])
+                SBGYM.append((eid, str(mno or ''), ob.get('fighter1'), g1))
+                SBGYM.append((eid, str(mno or ''), ob.get('fighter2'), g2))
+                continue
+            nmax += 1
+            b = {'event_id': eid, 'match_no': str(nmax), 'fighter1': f1, 'fighter2': f2, 'fighter1_id': '', 'fighter2_id': '',
+                 'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'weight': wt, 'note': '',
+                 'rule': 'アマチュア' if ama else '', 'title': '', 'tnote': ''}
+            for k in ('1', '2'):
+                hit = by_name.get(norm(b[f'fighter{k}']), [])
+                if len(hit) == 1:
+                    b[f'fighter{k}_id'] = hit[0]
+            cur.append(b)
+            SBGYM.append((eid, str(nmax), f1, x['gym1']))
+            SBGYM.append((eid, str(nmax), f2, x['gym2']))
     # 個別の訂正
     for f in read_tsv(os.path.join(DATA, 'fixes.tsv')):
         for b in bouts.get(f['event_id'], []):
@@ -519,6 +576,7 @@ PAID = {}
 LD = {}
 SAMEID = {}
 PRO = {}
+SBGYM = []
 GNAME = lambda x: x
 MERGED = {}   # 消えた選手番号 → まとめ先の選手番号（Wikipediaの記録の付け替えに使う）
 
@@ -805,6 +863,11 @@ def main():
         k = re.sub(r'\s', '', alias(r['name']))
         GYM[(r['event_id'], str(r.get('match_no') or '').strip(), k)] = g
         GYM.setdefault((r['event_id'], '', k), g)
+    for eid0, mno0, nm0, g0 in SBGYM:
+        if g0 and nm0:
+            k0 = re.sub(r'\s', '', alias(nm0))
+            GYM.setdefault((eid0, mno0, k0), GNAME(g0))
+            GYM.setdefault((eid0, '', k0), GNAME(g0))
     # 柔術の大会は、公式の表彰台に書かれた所属をその大会の試合にも使う（同じ大会・同じ名前のときだけ）
     for k, ps in PODIUM.items():
         for p in ps:

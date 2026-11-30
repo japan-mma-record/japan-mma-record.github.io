@@ -1,0 +1,137 @@
+"""シュートボクシング公式（shootboxing.org）の試合結果を全部取り込む。
+
+試合結果一覧 https://shootboxing.org/result/ にある全大会（2010年以降）の結果ページを読み、
+data/shootboxing/events.tsv（sb_id, date, name, venue, url）と
+data/shootboxing/bouts.tsv（sb_id, match_no, label, title, fighter1, gym1, fighter2, gym2, winner, method, round, time）に書く。
+勝者は公式ページの印（勝・KO・負・引き分け・無効）だけで決める（推測しない）。
+使い方： python3 fetchers/shootboxing.py          … 取り込み（GitHub Actions で動かす）
+         python3 fetchers/shootboxing.py FILE...  … 保存した結果ページを読んで表示（確認用）
+"""
+import csv
+import html as H
+import os
+import re
+import sys
+import time
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'data', 'shootboxing')
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+
+
+def get(url):
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ja'})
+            return urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'replace')
+        except Exception:
+            time.sleep(5)
+    return ''
+
+
+def txt(s):
+    s = re.sub(r'<br\s*/?>', ' / ', s or '')
+    s = re.sub(r'<[^>]+>', '', s)
+    return re.sub(r'\s+', ' ', H.unescape(s)).strip()
+
+
+def jname(n):
+    n = txt(n)
+    if re.search(r'[ぁ-んァ-ヶ一-龥]', n):          # 日本語の名前は間の空白を取る（「鈴木 博昭」→「鈴木博昭」）
+        n = re.sub(r'(?<=[^\sA-Za-z])[\s　]+(?=[^\sA-Za-z])', '', n)
+    return n
+
+
+def gym(s):
+    s = txt(s).strip()
+    s = re.sub(r'^[（(]\s*|\s*[）)]$', '', s)
+    return s.strip()
+
+
+MARK = {'win': 'w', 'ko': 'w', 'tko': 'w', 'lose': 'l', 'draw': 'd', 'nocon': 'n'}
+
+
+def parse(h):
+    name = txt((re.search(r'<h2 class="title">(.*?)</h2>', h, re.S) or [None, ''])[1])
+    fd = txt((re.search(r'<h4 class="fight-data">(.*?)</h4>', h, re.S) or [None, ''])[1])
+    m = re.match(r'(\d{4})年(\d{1,2})月(\d{1,2})日[^）)]*[）)]?\s*(.*)', fd)
+    date = f'{int(m[1]):04d}-{int(m[2]):02d}-{int(m[3]):02d}' if m else ''
+    venue = m[4].strip() if m else ''
+    bouts = []
+    for blk in re.split(r'<div class="box">', h)[1:]:
+        if 'class="fighter"' not in blk:
+            continue
+        fs = re.findall(r'<h3 class="fighter"[^>]*>(.*?)</h3>', blk, re.S)
+        fs = [f for f in fs if txt(f).lower() != 'vs']
+        if len(fs) != 2:
+            continue
+        side = []
+        for f in fs:
+            mk = re.search(r'mark-(\w+)\.svg', f)
+            sp = re.search(r'<span>(.*?)</span>', f, re.S)
+            nm = re.sub(r'<span>.*?</span>', '', f, flags=re.S)
+            side.append((jname(nm), gym(sp[1]) if sp else '', MARK.get(mk[1], '') if mk else ''))
+        (n1, g1, m1), (n2, g2, m2) = side
+        if not n1 or not n2:
+            continue
+        win = '1' if m1 == 'w' and m2 in ('l', '') else '2' if m2 == 'w' and m1 in ('l', '') else 'draw' if m1 == m2 == 'd' else 'nc' if m1 == m2 == 'n' else ''
+        label = txt((re.search(r'<h5 class="bar">(.*?)</h5>', blk, re.S) or [None, ''])[1])
+        title = txt((re.search(r'<h4 class="title">(.*?)</h4>', blk, re.S) or [None, ''])[1]).strip(' /')
+        res = txt((re.search(r'</h3>\s*<h4>(.*?)</h4>', blk, re.S) or [None, ''])[1])
+        res = re.split(r'\s*[※＊]', res)[0].strip()
+        rnd = tm = ''
+        mr = re.search(r'(\d+)R\s*(\d+:\d+|\d+分\d+秒)?', res)
+        if mr:
+            rnd, tm = mr[1], (mr[2] or '')
+        ext = bool(re.search(r'延長\s*\d+R', res))
+        method = re.sub(r'\s*(延長)?\d+R\s*(\d+:\d+|\d+分\d+秒)?\s*', ' ', res).strip()
+        if ext and not method.startswith('延長'):
+            method = '延長' + method
+        bouts.append([label, title, n1, g1, n2, g2, win, method, rnd, tm])
+    bouts.reverse()   # ページはメインから順に並んでいるので、第1試合を1番にする
+    return {'name': name, 'date': date, 'venue': venue}, bouts
+
+
+def run():
+    ids = []
+    for p in range(1, 40):
+        h = get('https://shootboxing.org/result/' + (f'page/{p}/' if p > 1 else ''))
+        new = [i for i in re.findall(r'shootboxing\.org/result/(\d+)/', h) if i not in ids]
+        if not new:
+            break
+        ids += new
+    os.makedirs(OUT, exist_ok=True)
+    ev, bo = [], []
+    for i in ids:
+        url = f'https://shootboxing.org/result/{i}/'
+        h = get(url)
+        if not h:
+            continue
+        meta, bl = parse(h)
+        if not meta['date'] or not bl:
+            continue
+        ev.append([i, meta['date'], meta['name'], meta['venue'], url])
+        for n, b in enumerate(bl, 1):
+            bo.append([i, n] + b)
+        time.sleep(1)
+    with open(os.path.join(OUT, 'events.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.writer(fp, delimiter='\t', lineterminator='\n')
+        w.writerow(['sb_id', 'date', 'name', 'venue', 'url'])
+        w.writerows(sorted(ev, key=lambda r: r[1]))
+    with open(os.path.join(OUT, 'bouts.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.writer(fp, delimiter='\t', lineterminator='\n')
+        w.writerow(['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time'])
+        w.writerows(bo)
+    print(f'シュートボクシング公式：{len(ev)}大会・{len(bo)}試合')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1:
+        for f in sys.argv[1:]:
+            meta, bl = parse(open(f, encoding='utf-8', errors='replace').read())
+            print(meta)
+            for b in bl:
+                print(b)
+    else:
+        run()
