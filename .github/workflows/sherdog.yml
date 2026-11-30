@@ -1,0 +1,31 @@
+name: 海外の記録サイトの戦績の取り込み
+on:
+  schedule:
+    - cron: '10 */6 * * *'   # 6時間ごと（取り切ったら残り0で早く終わる）
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sherdog
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/sherdog.py
+        env:
+          SD_BUDGET_H: '5'
+      - name: 保存
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/sherdog
+          git diff --cached --quiet && exit 0
+          git commit -m "海外の記録サイトの戦績を取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
