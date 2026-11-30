@@ -288,7 +288,8 @@ function fHist(list, nm){
   const n = walk1((b,side)=>{ const v=(side===1?b[2]:b[4])||''; return (jp && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(v)) || (cnt[nk(v)]||0) < 2 ? '' : v; }, nk);
   const tbl = (t,h,c) => `<h2 class="sec">${t}</h2><div class="tbl"><table><thead><tr><th>${c}</th><th class="num">期間（試合の日付）</th></tr></thead><tbody>${h.slice().reverse().map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${span(r[1],r[2])}</td></tr>`).join('')}</tbody></table></div>`;
   const nOK = new Set(n.map(r=>nk(r[0]))).size >= 2;
-  return { gym: g.length ? g[g.length-1][0] : '', html: (nOK ? tbl('リングネームの変遷', n, '名前（試合での表記）') : '') + (g.length ? tbl('所属', g, '所属') : '') };
+  const gu = [...new Set(g.slice().reverse().map(r=>r[0]))];
+  return { gym: g.length ? g[g.length-1][0] : '', html: (nOK ? tbl('リングネームの変遷', n, '名前（試合での表記）') : '') + (gu.length ? `<h2 class="sec">所属</h2><div class="tbl"><table><tbody>${gu.map(x=>`<tr><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>` : '') };
 }
 function vFighter(id){
   const f = D.fighters[id]; if(!f) return notFound(); buildIndex();
@@ -351,9 +352,8 @@ function loadPF(id){ const f=D.fighters[id]; if(!f||!f[3]) return;
 function loadPR(id){
   fetch('pr/'+encodeURIComponent(id)+'.json').then(r=>r.ok?r.json():null).then(J=>{
     const box=document.getElementById('fpr'); if(!J||!box||location.hash!=='#f-'+id) return;
-    const p=J.p||{}; const it=[['英語表記',p.en],['国籍',p.nat],['生年月日',p.birth],['出身',p.bp],['身長',p.h],['所属',p.gym]].filter(x=>x[1]);
-    const src=(J.s||[]).map(u=>`<a class="u" href="${esc(u)}" target="_blank" rel="noopener">${/penlab/.test(u)?'FIGHT BASE':'Mニュース'}</a>`).join('・');
-    if(it.length) box.innerHTML=`<h2 class="sec">プロフィール</h2><div class="tbl"><table><tbody>${it.map(([k,v])=>`<tr><th style="width:7em;text-align:left">${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div><p class="sub" style="font-size:12px;color:var(--fg3)">出典：${src}の選手名鑑（所属・身長は名鑑に載っている今の情報です）</p>`;
+    const p=J.p||{}; const it=[['英語表記',p.en],['国籍',p.nat],['生年月日',p.birth],['出身',p.bp],['所属',p.gym]].filter(x=>x[1]);
+    if(it.length) box.innerHTML=`<h2 class="sec">プロフィール</h2><div class="tbl"><table><tbody>${it.map(([k,v])=>`<tr><th style="width:7em;text-align:left">${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
     const tb=document.getElementById('fb'); if(!tb||!(J.x||[]).length) return;
     const rs={win:'<span class="rs w">勝</span>',loss:'<span class="rs l">負</span>',draw:'<span class="rs o">分</span>',nc:'<span class="rs o">無効</span>'};
     tb.insertAdjacentHTML('beforeend',J.x.map(x=>`<tr data-d="${esc(x[0])}"><td>${rs[x[1]]||'—'}</td><td><span class="nb">${esc(x[2])}</span></td><td>${esc(x[4])}<span class="unc">${x[6]?esc(x[6])+'・':''}選手名鑑の記録</span></td><td class="num">${esc((x[0]||'').replace(/-/g,'.'))}</td><td>${esc(x[3])}</td><td class="num">${esc(x[5]||'')}</td></tr>`).join(''));

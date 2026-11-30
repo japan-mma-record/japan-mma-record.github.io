@@ -519,6 +519,7 @@ PAID = {}
 LD = {}
 SAMEID = {}
 PRO = {}
+GNAME = lambda x: x
 MERGED = {}   # 消えた選手番号 → まとめ先の選手番号（Wikipediaの記録の付け替えに使う）
 
 
@@ -784,8 +785,21 @@ def main():
     print(f'重複していた試合を1つにまとめた: {ndup}')
     # 所属（data/gyms.tsv：event_id, match_no, name, gym, source）。試合ごとの所属なので、移籍の流れもたどれる
     GYM = {}
+    # 所属の書き方をそろえる：点・空白・大文字小文字だけ違うもの（TRIBE TOKYO MMA と TRIBE TOKYO M.M.A など）は同じ所属とし、
+    # data/gym_aliases.tsv（name, to）に書いた書き方、なければいちばん多く使われている書き方にする
+    gkey = lambda x: re.sub(r'[\s.．・･\-‐]', '', unicodedata.normalize('NFKC', x or '')).lower()
+    gcnt = collections.Counter((r.get('gym') or '').strip() for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) if (r.get('gym') or '').strip())
+    GCANON = {}
+    for g0, _c in gcnt.most_common():
+        GCANON.setdefault(gkey(g0), g0)
+    for r in read_tsv(os.path.join(DATA, 'gym_aliases.tsv')):
+        if r.get('name') and r.get('to'):
+            GCANON[gkey(r['name'])] = r['to'].strip()
+            GCANON[gkey(r['to'])] = r['to'].strip()
+    global GNAME
+    GNAME = lambda x: GCANON.get(gkey(x), x) if x else x
     for r in read_tsv(os.path.join(DATA, 'gyms.tsv')):
-        g = (r.get('gym') or '').strip()
+        g = GNAME((r.get('gym') or '').strip())
         if not g or not r.get('event_id') or not r.get('name'):
             continue
         k = re.sub(r'\s', '', alias(r['name']))
@@ -795,7 +809,7 @@ def main():
     for k, ps in PODIUM.items():
         for p in ps:
             if p[2] and p[3] and p[3].strip() not in ('-', '－', '無所属', 'なし'):
-                GYM.setdefault((k, '', re.sub(r'\s', '', p[2])), p[3].strip())
+                GYM.setdefault((k, '', re.sub(r'\s', '', p[2])), GNAME(p[3].strip()))
     def gym_of(eid, no, name):
         k = re.sub(r'\s', '', name or '')
         return GYM.get((eid, str(no or '').strip(), k)) or GYM.get((eid, '', k)) or ''
@@ -1111,7 +1125,7 @@ def main():
         for e, b, side in e_by.get(fid, []):
             have.update(profiles.near(e['date']))
         have.update(x[0] for x in wextra.get(fid, []))
-        pr = {k: v for k, v in r['p'].items() if k not in ('ja',)}
+        pr = {k: (GNAME(v) if k == 'gym' else v) for k, v in r['p'].items() if k not in ('ja', 'h', 'u')}
         with open(os.path.join(OUT, 'pr', f'{fid}.json'), 'w', encoding='utf-8') as fp:
             json.dump({'p': pr, 's': sorted(set(r['src'])), 'x': profiles.extras(r, have)}, fp, ensure_ascii=False, separators=(',', ':'))
 
@@ -1173,8 +1187,12 @@ def main():
             gym_name = ''
         gym_html = ''
         if ghist:
-            gym_html = ('<h2 class="sec">所属</h2><div class="tbl"><table><thead><tr><th>所属</th><th class="num">期間（試合の日付）</th></tr></thead><tbody>'
-                        + ''.join(f'<tr><td>{html.escape(g)}</td><td class="num">{a[:7].replace("-", ".")}{"" if a[:7] == z[:7] else "〜" + z[:7].replace("-", ".")}</td></tr>' for g, a, z in reversed(ghist))
+            gseen = []
+            for g, a, z in reversed(ghist):
+                if g not in gseen:
+                    gseen.append(g)
+            gym_html = ('<h2 class="sec">所属</h2><div class="tbl"><table><tbody>'
+                        + ''.join(f'<tr><td>{html.escape(g)}</td></tr>' for g in gseen)
                         + '</tbody></table></div>')
         pod_html = ''
         if PF.get(fid):
