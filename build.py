@@ -179,7 +179,7 @@ def load():
     # 大会の名前・日付・会場の訂正（data/event_fixes.tsv：event_id, field, value, source）
     for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')):
         e = events.get(r.get('event_id'))
-        if e and r.get('field') in ('name', 'date', 'venue') and (r.get('value') or '').strip():
+        if e and r.get('field') in ('name', 'date', 'venue', 'promotion') and (r.get('value') or '').strip():
             e[r['field']] = r['value'].strip()
         elif e and r.get('field') == 'merge' and r.get('value') in events and r['value'] != r['event_id']:
             # 同じ大会が2つに分かれて登録されているとき、試合を1つの大会にまとめる
@@ -232,70 +232,72 @@ def load():
     # シュートボクシング公式の試合結果（data/shootboxing/、fetchers/shootboxing.py が毎週取り込む）。
     # 公式の大会ページの試合で、まだない試合を足し、ある試合は空いている勝敗・決まり手・R・時間・階級を埋める。所属は SBGYM に入れる
     sbn = lambda x: re.sub(r'[\s　“”"・･•.．]', '', x or '').lower()   # 「ポー．アビシット」と「ポー.アビシット」、「ソー．ウドムソン」と「ソーウドムソン」も同じ
-    sbb = collections.defaultdict(list)
-    for r in read_tsv(os.path.join(DATA, 'shootboxing', 'bouts.tsv')):
-        sbb[r['sb_id']].append(r)
-    by_src = {}
-    for eid, e in events.items():
-        for u in (e.get('sources') or '').split():
-            m = re.search(r'shootboxing\.org/result/(\d+)', u)
-            if m:
-                by_src[m[1]] = eid
-    sb_day = collections.defaultdict(list)
-    for eid, e in events.items():
-        if e.get('promotion') == 'shoot_boxing':
-            sb_day[e['date']].append(eid)
-    for r in read_tsv(os.path.join(DATA, 'shootboxing', 'events.tsv')):
-        eid = by_src.get(r['sb_id']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 else '')
-        if not eid:
-            eid = 'sb' + r['sb_id']
-            events[eid] = {'event_id': eid, 'promotion': 'shoot_boxing', 'date': r['date'], 'name': methods.event_name(r['name']), 'venue': r['venue'], 'sources': r['url']}
-        elif r['url'] not in (events[eid].get('sources') or '').split():
-            events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + r['url']).strip()
-        if not events[eid].get('venue') and r.get('venue'):
-            events[eid]['venue'] = r['venue']
-        cur = bouts[eid]
-        have = {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))): b for b in cur}
-        nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
-        for x in sbb.get(r['sb_id'], []):
-            f1, f2 = alias(x['fighter1']), alias(x['fighter2'])
-            ama = bool(re.search(r'アマチュア|STC|Jr|ジュニア|キッズ|U-?1[0-9]', x['title'] or ''))
-            wt = (x['title'] or '').split(' / ')[0] if re.search(r'kg|㎏|級', (x['title'] or '').split(' / ')[0]) else ''
-            ob = have.get(frozenset((sbn(f1), sbn(f2))))
-            if not ob:   # 片方の名前が同じで、もう片方が「ピラポン」と「ピラポン・ノーナクシンジム」のように一方を含むなら同じ試合
-                a1, a2 = sbn(f1), sbn(f2)
-                for b in cur:
-                    c1, c2 = sbn(b.get('fighter1')), sbn(b.get('fighter2'))
-                    for p1, p2 in ((c1, c2), (c2, c1)):
-                        if (p1 == a1 and p2 and a2 and (p2.startswith(a2) or a2.startswith(p2))) or (p2 == a2 and p1 and a1 and (p1.startswith(a1) or a1.startswith(p1))):
-                            ob = b
-                    if ob:
-                        break
-            if ob:
-                c1 = sbn(ob.get('fighter1'))
-                flip = not (c1 == sbn(f1) or c1.startswith(sbn(f1)) or sbn(f1).startswith(c1))
-                w = x['winner']
-                if flip and w in ('1', '2'):
-                    w = '2' if w == '1' else '1'
-                for k, v in (('winner', w), ('method', x['method']), ('round', x['round']), ('time', x['time']), ('weight', wt)):
-                    if v and not ob.get(k):
-                        ob[k] = v
-                mno = ob.get('match_no')
-                g1, g2 = (x['gym2'], x['gym1']) if flip else (x['gym1'], x['gym2'])
-                SBGYM.append((eid, str(mno or ''), ob.get('fighter1'), g1))
-                SBGYM.append((eid, str(mno or ''), ob.get('fighter2'), g2))
-                continue
-            nmax += 1
-            b = {'event_id': eid, 'match_no': str(nmax), 'fighter1': f1, 'fighter2': f2, 'fighter1_id': '', 'fighter2_id': '',
-                 'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'weight': wt, 'note': '',
-                 'rule': 'キック', 'title': '', 'tnote': ''}   # シュートボクシングの試合はMMAの戦績に数えない
-            for k in ('1', '2'):
-                hit = by_name.get(norm(b[f'fighter{k}']), [])
-                if len(hit) == 1:
-                    b[f'fighter{k}_id'] = hit[0]
-            cur.append(b)
-            SBGYM.append((eid, str(nmax), f1, x['gym1']))
-            SBGYM.append((eid, str(nmax), f2, x['gym2']))
+    # 公式サイトから取り込む団体（data/<フォルダ>/events.tsv・bouts.tsv）：フォルダ, 団体キー, 新しい大会の番号の頭, 試合のルール欄, 所属を使うか
+    for SRCDIR, PKEY, EPRE, RULE, GYMOK in (('shootboxing', 'shoot_boxing', 'sb', 'キック', True), ('ganryujima', 'ganryujima', 'gr', '', False)):
+        sbb = collections.defaultdict(list)
+        for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
+            sbb[r['sb_id']].append(r)
+        by_src = {}
+        for eid, e in events.items():
+            for u in (e.get('sources') or '').split():
+                by_src[u] = eid
+        sb_day = collections.defaultdict(list)
+        for eid, e in events.items():
+            if e.get('promotion') == PKEY:
+                sb_day[e['date']].append(eid)
+        for r in read_tsv(os.path.join(DATA, SRCDIR, 'events.tsv')):
+            eid = by_src.get(r['url']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 else '')
+            if not eid:
+                eid = EPRE + r['sb_id']
+                events[eid] = {'event_id': eid, 'promotion': PKEY, 'date': r['date'], 'name': methods.event_name(r['name']), 'venue': r['venue'], 'sources': r['url']}
+            elif r['url'] not in (events[eid].get('sources') or '').split():
+                events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + r['url']).strip()
+            if not events[eid].get('venue') and r.get('venue'):
+                events[eid]['venue'] = r['venue']
+            cur = bouts[eid]
+            have = {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))): b for b in cur}
+            nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
+            for x in sbb.get(r['sb_id'], []):
+                f1, f2 = alias(x['fighter1']), alias(x['fighter2'])
+                ama = bool(re.search(r'アマチュア|STC|Jr|ジュニア|キッズ|U-?1[0-9]', x['title'] or ''))
+                wt = (x['title'] or '').split(' / ')[0] if re.search(r'kg|㎏|級', (x['title'] or '').split(' / ')[0]) else ''
+                ob = have.get(frozenset((sbn(f1), sbn(f2))))
+                if not ob:   # 片方の名前が同じで、もう片方が「ピラポン」と「ピラポン・ノーナクシンジム」のように一方を含むなら同じ試合
+                    a1, a2 = sbn(f1), sbn(f2)
+                    for b in cur:
+                        c1, c2 = sbn(b.get('fighter1')), sbn(b.get('fighter2'))
+                        for p1, p2 in ((c1, c2), (c2, c1)):
+                            if (p1 == a1 and p2 and a2 and (p2.startswith(a2) or a2.startswith(p2))) or (p2 == a2 and p1 and a1 and (p1.startswith(a1) or a1.startswith(p1))):
+                                ob = b
+                        if ob:
+                            break
+                if ob:
+                    c1 = sbn(ob.get('fighter1'))
+                    flip = not (c1 == sbn(f1) or c1.startswith(sbn(f1)) or sbn(f1).startswith(c1))
+                    w = x['winner']
+                    if flip and w in ('1', '2'):
+                        w = '2' if w == '1' else '1'
+                    for k, v in (('winner', w), ('method', x['method']), ('round', x['round']), ('time', x['time']), ('weight', wt)):
+                        if v and not ob.get(k):
+                            ob[k] = v
+                    mno = ob.get('match_no')
+                    g1, g2 = (x['gym2'], x['gym1']) if flip else (x['gym1'], x['gym2'])
+                    if GYMOK:
+                        SBGYM.append((eid, str(mno or ''), ob.get('fighter1'), g1))
+                        SBGYM.append((eid, str(mno or ''), ob.get('fighter2'), g2))
+                    continue
+                nmax += 1
+                b = {'event_id': eid, 'match_no': str(nmax), 'fighter1': f1, 'fighter2': f2, 'fighter1_id': '', 'fighter2_id': '',
+                     'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'weight': wt, 'note': '',
+                     'rule': RULE, 'title': '', 'tnote': ''}   # シュートボクシングの試合はキック（MMAの戦績に数えない）
+                for k in ('1', '2'):
+                    hit = by_name.get(norm(b[f'fighter{k}']), [])
+                    if len(hit) == 1:
+                        b[f'fighter{k}_id'] = hit[0]
+                cur.append(b)
+                if GYMOK:
+                    SBGYM.append((eid, str(nmax), f1, x['gym1']))
+                    SBGYM.append((eid, str(nmax), f2, x['gym2']))
     # Wikipedia（日本語）の選手の記事の戦績表から、シュートボクシングの2009年以前の試合（data/sb_wiki/rows.tsv、fetchers/sb_wiki.py）。
     # 両方の選手の記事に載っていて勝敗が食い違う試合は勝者を空にする。その日のシュートボクシングの大会がなければ大会を作る
     SBK = re.compile(r'SHOOT ?BOXING|SHOOTBOXING|シュートボクシング|S-?cup|GROUND ZERO|ヤングシーザー|INVADE|age of S|infinity|∞-S|ΟΡΘΡΟΖ|無双|MU-SO|火魂|武志道|BATTLE SUMMIT|Inspire-S|of the world|SB創立', re.I)
