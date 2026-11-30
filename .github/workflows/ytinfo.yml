@@ -1,0 +1,18 @@
+name: 動画の題名を調べる（手動）
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'YouTube の動画ID（空白区切り）'
+        required: true
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for id in ${{ github.event.inputs.ids }}; do
+            echo "== $id"
+            curl -s "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$id"; echo
+            curl -s -A 'Mozilla/5.0' "https://www.youtube.com/watch?v=$id" | grep -o '"uploadDate":"[^"]*"\|"publishDate":"[^"]*"\|<meta name="description" content="[^"]*"' | head -3
+          done
