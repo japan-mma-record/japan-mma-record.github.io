@@ -1,0 +1,28 @@
+name: Wikipedia の戦績表の取り込み（シュートボクシングの古い試合）
+on:
+  schedule:
+    - cron: '40 19 1 * *'   # 毎月1日 日本時間 4:40
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sb-wiki
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/sb_wiki.py
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/sb_wiki
+          git diff --cached --quiet && exit 0
+          git commit -m "Wikipedia の戦績表を取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

@@ -1,0 +1,142 @@
+"""Wikipedia（日本語）の選手の記事にある戦績表を集める（シュートボクシングの1985〜2009年の試合を埋めるため）。
+
+GitHub Actions で動かす（ja.wikipedia.org の API を使う）。
+読むページ：Category:シュートボクサー の選手、「シュートボクシング王者一覧」「シュートボクシング」「S-cup」から
+リンクされた記事、さらにそれらの戦績表に出てくる対戦相手の記事（1段だけ）。
+戦績表（見出しに「対戦相手」「大会」「日」がある表）の行をそのまま
+data/sb_wiki/rows.tsv（page, section, result, opponent, method, event, date, date_raw）に書く。
+勝敗は表の「勝敗」欄（○・×・△など）をそのまま書く（推測しない）。どの試合を使うかは build.py で決める。
+"""
+import csv
+import html as H
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'data', 'sb_wiki')
+API = 'https://ja.wikipedia.org/w/api.php'
+UA = 'japan-mma-record/1.0 (https://japan-mma-record.github.io/; japan.mma.record@gmail.com)'
+
+
+def api(**p):
+    p.update(format='json', formatversion='2')
+    url = API + '?' + urllib.parse.urlencode(p)
+    for i in range(4):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA})
+            return json.loads(urllib.request.urlopen(req, timeout=60).read().decode('utf-8'))
+        except Exception:
+            time.sleep(3 + i * 5)
+    return {}
+
+
+def links(title):
+    out, cont = [], {}
+    while True:
+        j = api(action='query', prop='links', titles=title, pllimit='max', plnamespace=0, **cont)
+        for pg in (j.get('query') or {}).get('pages', []):
+            out += [x['title'] for x in pg.get('links', [])]
+        if 'continue' not in j:
+            return out
+        cont = {'plcontinue': j['continue']['plcontinue']}
+
+
+def catmembers(cat):
+    out, cont = [], {}
+    while True:
+        j = api(action='query', list='categorymembers', cmtitle=cat, cmlimit='max', cmnamespace=0, **cont)
+        out += [x['title'] for x in (j.get('query') or {}).get('categorymembers', [])]
+        if 'continue' not in j:
+            return out
+        cont = {'cmcontinue': j['continue']['cmcontinue']}
+
+
+def txt(s):
+    s = re.sub(r'<sup[^>]*>.*?</sup>', '', s or '', flags=re.S)
+    s = re.sub(r'<br\s*/?>', ' ', s)
+    s = re.sub(r'<[^>]+>', '', s)
+    return re.sub(r'\s+', ' ', H.unescape(s)).strip()
+
+
+def jdate(s):
+    m = re.search(r'(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日', s or '')
+    if m:
+        return f'{int(m[1]):04d}-{int(m[2]):02d}-{int(m[3]):02d}'
+    m = re.search(r'(\d{4})[./-](\d{1,2})[./-](\d{1,2})', s or '')
+    return f'{int(m[1]):04d}-{int(m[2]):02d}-{int(m[3]):02d}' if m else ''
+
+
+def tables(page_html):
+    """[(見出し, [行のセルの文字, ...], [対戦相手のリンク先])]"""
+    out = []
+    pos = 0
+    heads = [(m.start(), txt(m[2])) for m in re.finditer(r'<h([234])[^>]*>(.*?)</h\1>', page_html, re.S)]
+    for m in re.finditer(r'<table[^>]*>(.*?)</table>', page_html, re.S):
+        sec = ''
+        for p, h in heads:
+            if p < m.start():
+                sec = h
+        rows = re.findall(r'<tr[^>]*>(.*?)</tr>', m[1], re.S)
+        if not rows:
+            continue
+        hd = [txt(c) for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', rows[0], re.S)]
+        if not (any('対戦相手' in h for h in hd) and any('大会' in h for h in hd) and any('日' in h for h in hd)):
+            continue
+        idx = lambda *ks: next((i for i, h in enumerate(hd) if any(k in h for k in ks)), -1)
+        iR, iO, iM, iE, iD = idx('勝敗', '結果'), idx('対戦相手'), idx('試合結果', '決まり手', '内容'), idx('大会'), idx('日')
+        if iM == iR:
+            iM = idx('試合結果', '決まり手', '内容', '方法')
+        body = []
+        for r in rows[1:]:
+            cells = re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', r, re.S)
+            if len(cells) < len(hd):
+                continue
+            c = [txt(x) for x in cells]
+            lk = re.findall(r'href="/wiki/([^"#]+)"', cells[iO]) if iO >= 0 else []
+            body.append(([c[iR] if iR >= 0 else '', c[iO] if iO >= 0 else '', c[iM] if iM >= 0 else '', c[iE] if iE >= 0 else '', c[iD] if iD >= 0 else ''],
+                         [urllib.parse.unquote(x).replace('_', ' ') for x in lk]))
+        out.append((sec, body))
+    return out
+
+
+def run():
+    seeds = set(catmembers('Category:シュートボクサー'))
+    for t in ('シュートボクシング王者一覧', 'シュートボクシング', 'S-cup'):
+        seeds |= set(links(t))
+    seeds = {t for t in seeds if not re.match(r'(Category|Template|Wikipedia):', t)}
+    done, queue, rows = set(), sorted(seeds), []
+    first = set(queue)
+    while queue and len(done) < 4000:
+        t = queue.pop(0)
+        if t in done:
+            continue
+        done.add(t)
+        j = api(action='parse', page=t, prop='text', redirects=1)
+        h = ((j.get('parse') or {}).get('text')) or ''
+        if not h:
+            continue
+        title = (j.get('parse') or {}).get('title') or t
+        for sec, body in tables(h):
+            for (res, opp, meth, ev, dt), lk in body:
+                d = jdate(dt)
+                rows.append([title, sec, res, opp, meth, ev, d, dt])
+                if t in first:   # 1段目の選手の対戦相手の記事も読む
+                    for x in lk:
+                        if x not in done:
+                            queue.append(x)
+        time.sleep(0.3)
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, 'rows.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.writer(fp, delimiter='\t', lineterminator='\n')
+        w.writerow(['page', 'section', 'result', 'opponent', 'method', 'event', 'date', 'date_raw'])
+        w.writerows(rows)
+    print(f'Wikipedia の戦績表：{len(done)}ページ・{len(rows)}行')
+
+
+if __name__ == '__main__':
+    run()
