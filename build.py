@@ -873,6 +873,26 @@ def main():
     for e in ev:
         for b in bouts[e['event_id']]:
             b['video'] = vids.get((e['date'], frozenset((norm(b['fighter1']), norm(b['fighter2'])))), '')
+    # 団体公式チャンネルの動画の一覧（data/yt/list.tsv、fetchers/yt_videos.py）：題名に両方の選手名が入っていて、
+    # その団体の試合で当てはまるのが1試合だけのとき、その試合の公式動画にする
+    used = set(vids.values())
+    byp = collections.defaultdict(list)
+    for e in ev:
+        for b in bouts[e['event_id']]:
+            n1, n2 = norm(b['fighter1']), norm(b['fighter2'])
+            if len(n1) >= 2 and len(n2) >= 2:
+                byp[e.get('promotion')].append((n1, n2, b))
+    nyt = 0
+    for r in read_tsv(os.path.join(DATA, 'yt', 'list.tsv')):
+        if r['url'] in used:
+            continue
+        t = norm(r.get('title') or '')
+        hit = [b for n1, n2, b in byp.get(r['promotion'], []) if n1 in t and n2 in t]
+        if len(hit) == 1 and not hit[0].get('video'):
+            hit[0]['video'] = r['url']
+            used.add(r['url'])
+            nyt += 1
+    print(f'公式チャンネルの一覧から付けた動画: {nyt}')
     # 選手番号のない名前にも選手ページを作る（同じ名前の試合を名前だけでまとめる。番号は n＋名前から作る）
     for e in ev:
         for b in bouts[e['event_id']]:
