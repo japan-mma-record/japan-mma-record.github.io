@@ -300,7 +300,7 @@ def load():
                     SBGYM.append((eid, str(nmax), f2, x['gym2']))
     # Wikipedia（日本語）の選手の記事の戦績表から、シュートボクシングの2009年以前の試合（data/sb_wiki/rows.tsv、fetchers/sb_wiki.py）。
     # 両方の選手の記事に載っていて勝敗が食い違う試合は勝者を空にする。その日のシュートボクシングの大会がなければ大会を作る
-    SBK = re.compile(r'SHOOT ?BOXING|SHOOTBOXING|シュートボクシング|S-?cup|GROUND ZERO|ヤングシーザー|INVADE|age of S|infinity|∞-S|ΟΡΘΡΟΖ|無双|MU-SO|火魂|武志道|BATTLE SUMMIT|Inspire-S|of the world|SB創立', re.I)
+    SBK = re.compile(r'SHOOT ?BOXING|SHOOTBOXING|シュートボクシング|S-?cup|GROUND ZERO|ヤングシーザー|INVADE|age of S|infinity|∞-S|ΟΡΘΡΟΖ|無双|MU-SO|火魂|武志道|BATTLE SUMMIT|Inspire-S|of the world|SB創立|BATTLE GAME|^SB', re.I)   # BATTLE GAME!! は1990年ごろのシュートボクシングの大会
     RES = {'○': 'w', '〇': 'w', '◯': 'w', '勝': 'w', '×': 'l', '✕': 'l', '●': 'l', '敗': 'l', '△': 'd', '分': 'd'}
     pn = lambda t: re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', t or '').strip()
     wk = {}
@@ -1320,7 +1320,7 @@ def main():
     # Wikipedia（日本語）の選手の記事の戦績表（data/sb_wiki/rows.tsv）。記事名と名前が同じ選手が一人だけなら、その選手の「このサイトにない試合」に足す
     wpn = lambda t: re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', t or '').strip()
     WROWS = collections.defaultdict(list)
-    for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')) + read_tsv(os.path.join(DATA, 'wiki_manual.tsv')):   # wiki_manual.tsv：記事の本文（表でない所）に書かれた試合を手で書き写したもの
         if r.get('date'):
             WROWS[norm(alias(wpn(r['page'])))].append(r)
     nm2f = collections.defaultdict(set)
