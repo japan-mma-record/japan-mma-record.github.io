@@ -475,7 +475,10 @@ def load():
             events.pop(k, None)
         elif k in bouts:
             pair = frozenset((norm(x['fighter1']), norm(x['fighter2'])))
+            n0 = len(bouts[k])
             bouts[k] = [b for b in bouts[k] if frozenset((norm(b['fighter1']), norm(b['fighter2']))) != pair]
+            if n0 - len(bouts[k]) >= 2:   # 名前の書き方をそろえた（aliases.tsv）あとに、残すほうの試合まで消していないか
+                print(f'注意: data/exclude.tsv の {k} {x["fighter1"]} vs {x["fighter2"]} で {n0 - len(bouts[k])} 試合を消した（重複を外すつもりなら残すほうも消えている）')
     # タイトルマッチ・王座決定戦・次期挑戦者決定戦など（data/titles.tsv：promotion, date, fighter1_ja, fighter2_ja, label, source_url）
     titles = {}
     for t in read_tsv(os.path.join(DATA, 'titles.tsv')):
