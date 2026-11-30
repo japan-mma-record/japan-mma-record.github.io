@@ -3,6 +3,8 @@
 使い方: python3 build.py のあと、python3 fetchers/gym_pair.py [--dates FILE] DIR [DIR...] > 足す候補.tsv
   DIR は probe-web ブランチの probe/ と同じ形（index.txt と out/N.html）。
   --dates FILE で URL ごとの日付（URL<TAB>YYYYMMDD）を渡せる（URL に日付が無い記事など）。
+  環境変数 PAIR_NEAR=1 で、記事の日付が大会の前後1日の大会も見る（eFight の記事は大会の翌日の日付のことがある）。
+  このときは同じ短い名前の別人に当たることがある（ONE Friday Fights 89 の「力斗」）ので、出てきた行は特によく見ること。
 決まり（gym_paren.py の --name-only で入らなかった、相手の名前がページに無い試合のため）:
   ・ページで続けて並んだ2行（間に「vs」だけの行があってもよい。1行に「〇名前（所属）vs ×名前（所属）」の形も）が、片方が勝ち（〇○◯）、もう片方が負け（×✕✖●）の印で始まり、2人とも「名前（所属）」の形のときだけ。
   ・このサイトのその日の大会（出典の大会、または URL・--dates の日付と同じ日の大会）で、1人目の名前がちょうど1試合だけにあり、
@@ -50,7 +52,7 @@ def pairs(text):
 
 
 def main(args):
-    G.NEAR = 0
+    G.NEAR = int(os.environ.get("PAIR_NEAR", "0"))
     while args and args[0] == '--dates':
         for line in open(args[1], encoding='utf-8'):
             p = line.rstrip('\n').split('\t')
