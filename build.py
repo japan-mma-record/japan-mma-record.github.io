@@ -231,7 +231,7 @@ def load():
                     events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + u).strip()
     # シュートボクシング公式の試合結果（data/shootboxing/、fetchers/shootboxing.py が毎週取り込む）。
     # 公式の大会ページの試合で、まだない試合を足し、ある試合は空いている勝敗・決まり手・R・時間・階級を埋める。所属は SBGYM に入れる
-    sbn = lambda x: re.sub(r'[\s　“”"・･]', '', x or '').lower()
+    sbn = lambda x: re.sub(r'[\s　“”"・･•.．]', '', x or '').lower()   # 「ポー．アビシット」と「ポー.アビシット」、「ソー．ウドムソン」と「ソーウドムソン」も同じ
     sbb = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'shootboxing', 'bouts.tsv')):
         sbb[r['sb_id']].append(r)

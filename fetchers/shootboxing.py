@@ -37,7 +37,7 @@ def txt(s):
 
 
 def jname(n):
-    n = txt(n)
+    n = txt(n).replace('•', '・')   # 「ゲーオジャイ•ポームアンペット」の中黒の代わりの「•」
     if re.search(r'[ぁ-んァ-ヶ一-龥]', n):          # 日本語の名前は間の空白を取る（「鈴木 博昭」→「鈴木博昭」）
         n = re.sub(r'(?<=[^\sA-Za-z])[\s　]+(?=[^\sA-Za-z])', '', n)
     return n
