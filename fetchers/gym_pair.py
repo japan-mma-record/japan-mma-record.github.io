@@ -4,7 +4,7 @@
   DIR は probe-web ブランチの probe/ と同じ形（index.txt と out/N.html）。
   --dates FILE で URL ごとの日付（URL<TAB>YYYYMMDD）を渡せる（URL に日付が無い記事など）。
 決まり（gym_paren.py の --name-only で入らなかった、相手の名前がページに無い試合のため）:
-  ・ページで続けて並んだ2行（間に「vs」だけの行があってもよい）が、片方が勝ち（〇○◯）、もう片方が負け（×✕✖●）の印で始まり、2人とも「名前（所属）」の形のときだけ。
+  ・ページで続けて並んだ2行（間に「vs」だけの行があってもよい。1行に「〇名前（所属）vs ×名前（所属）」の形も）が、片方が勝ち（〇○◯）、もう片方が負け（×✕✖●）の印で始まり、2人とも「名前（所属）」の形のときだけ。
   ・このサイトのその日の大会（出典の大会、または URL・--dates の日付と同じ日の大会）で、1人目の名前がちょうど1試合だけにあり、
     その試合の相手の名前がページのどこにも無く、ページの2人目の名前もその大会のどの選手とも合わないとき、
     その試合の相手の所属を、ページの2人目の所属とする。
@@ -21,9 +21,20 @@ LOSE = '×✕✖●'
 LINE = re.compile(r'^([〇○◯×✕✖●])\s*([^（(\n]{1,30}?)\s*[（(]([^（）()\n]{1,40})[)）]\s*$')
 
 
+MK = '[〇○◯×✕✖●]'
+ONE = re.compile(r'^(' + MK + r')?\s*([^（(\n〇○◯×✕✖●]{1,30}?)\s*[（(]([^（）()\n]{1,40})[)）]\s*(' + MK + r')?\s*(?:vs|VS|Vs|ｖｓ|ＶＳ)\.?\s*(' + MK + r')?\s*([^（(\n〇○◯×✕✖●]{1,30}?)\s*[（(]([^（）()\n]{1,40})[)）]\s*(' + MK + r')?')
+
+
 def pairs(text):
     L = [x.strip() for x in text.split('\n') if x.strip()]
     out = []
+    for x in L:   # 1行に「〇名前（所属）vs ×名前（所属）」「名前（所属）〇 vs × 名前（所属）」
+        m = ONE.match(x)
+        if m:
+            ma = [c for c in (m.group(1), m.group(4)) if c]
+            mb = [c for c in (m.group(5), m.group(8)) if c]
+            if len(ma) == 1 and len(mb) == 1 and (ma[0] in WIN) != (mb[0] in WIN):
+                out.append(((m.group(2), m.group(3), ma[0] in WIN), (m.group(6), m.group(7), mb[0] in WIN)))
     i = 0
     while i + 1 < len(L):
         m1, m2 = LINE.match(L[i]), LINE.match(L[i + 1])
