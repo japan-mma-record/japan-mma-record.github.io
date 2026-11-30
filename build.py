@@ -395,6 +395,30 @@ def load():
             hit = (mn[5:] in (b.get('fighter1') or '') + ' ' + (b.get('fighter2') or '')) if mn.startswith('name:') else str(b.get('match_no')) == mn   # 「name:選手名」なら名前で試合を特定する
             if hit and f['field'] in b:
                 b[f['field']] = f['value']
+    # 海外の記録サイトの結果を一次情報として優先する（ユーザーの指示 2026-12-01）。fetchers/sherdog_match.py で同じ試合と分かったもの
+    # （data/sherdog/bout_map.tsv）は、勝敗・R・時間をあちらに合わせ、決まり手は種類（KO・TKO・一本・判定など）が違うときだけあちらにする。直した内容は _site/data/sherdog_changes.tsv
+    sdf = {(r['event_url'], r['f1_url'], r['f2_url']): r for r in read_tsv(os.path.join(DATA, 'sherdog', 'fights.tsv'))}
+    kind = lambda m: next((k for k, rx in (('無効', r'無効|ノーコンテスト|No Contest'), ('ドロー', r'ドロー|引き分け|Draw'), ('判定', r'判定|Decision'), ('一本', r'一本|Submission|タップ'), ('TKO', r'TKO|レフェリーストップ|ドクターストップ'), ('KO', r'KO')) if re.search(rx, m or '', re.I)), '')
+    SDCHG.clear()
+    for r in read_tsv(os.path.join(DATA, 'sherdog', 'bout_map.tsv')):
+        f = sdf.get((r['sd_event'], r['f1_url'], r['f2_url']))
+        if not f:
+            continue
+        for b in bouts.get(r['event_id'], []):
+            if str(b.get('match_no')) != str(r['match_no']):
+                continue
+            w = f['winner']
+            if r.get('flip') == '1' and w in ('1', '2'):
+                w = '2' if w == '1' else '1'
+            new = {'winner': w if w else b.get('winner'), 'round': f['round'] or b.get('round'), 'time': f['time'] or b.get('time')}
+            sm = methods.tidy(f['method']) if f.get('method') else ''
+            if sm and kind(sm) and kind(sm) != kind(b.get('method')):
+                new['method'] = sm
+            for k, v in new.items():
+                if v and str(v) != str(b.get(k) or ''):
+                    SDCHG.append([r['event_id'], b.get('match_no'), b.get('fighter1'), b.get('fighter2'), k, b.get(k) or '', v])
+                    b[k] = v
+            break
     # 同じ団体・同じ日の大会で、出典が同じもの、または「海外の記録サイト」だけが出典のものは、1つの大会にまとめる（同じ試合は重ねない）
     byday = collections.defaultdict(list)
     for e in events.values():
@@ -681,6 +705,8 @@ PAID = {}
 LD = {}
 SAMEID = {}
 PRO = {}
+SDCHG = []
+SDBIRTH = {}
 SBGYM = []
 GNAME = lambda x: x
 MERGED = {}   # 消えた選手番号 → まとめ先の選手番号（Wikipediaの記録の付け替えに使う）
@@ -1314,6 +1340,33 @@ def main():
         if wrec.get(f, {}).get('wiki_title') == '':
             wb[f].append({'date': r['date'], 'result': r['result'], 'opponent': r['opponent'], 'method': en_method(r['method']), 'event': r['event'],
                           'rt': (f"{r['round']}R {r['time']}" if r.get('round') else '')})
+    # 海外の記録サイトの選手ページの全試合（data/sherdog/fighters.tsv の record）。fighter_map で同じ人と分かった選手は、こちらで通算戦績を作り直す
+    sdmap = {r['fighter_id']: r['url'] for r in read_tsv(os.path.join(DATA, 'sherdog', 'fighter_map.tsv'))}
+    url2f = {u: f for f, u in sdmap.items()}
+    sdfr = {r['url']: r for r in read_tsv(os.path.join(DATA, 'sherdog', 'fighters.tsv'))}
+    sdev = {r['url']: r for r in read_tsv(os.path.join(DATA, 'sherdog', 'events.tsv'))}
+    SDBIRTH.clear()
+    for fid0, u in sdmap.items():
+        fid = MERGED.get(fid0, fid0)
+        x = sdfr.get(u) or {}
+        if x.get('birth'):
+            y, m_, d_ = x['birth'].split('-')
+            SDBIRTH[fid] = f'{int(y)}年{int(m_)}月{int(d_)}日'
+        if not x.get('record'):
+            continue
+        W = L_ = Dr = NC = 0
+        lst = []
+        for rr in x['record'].split('¦'):
+            p_ = rr.split('|')
+            if len(p_) < 8:
+                continue
+            dt, res, ou, on, eu, meth, rd, tm = p_[:8]
+            W += res == 'win'; L_ += res == 'loss'; Dr += res == 'draw'; NC += res == 'nc'
+            opp = fout[url2f[ou]][0] if url2f.get(ou) in fout else on
+            evn = (sdev.get(eu) or {}).get('name') or re.sub(r'-\d+$', '', eu.split('/')[-1]).replace('-', ' ')
+            lst.append({'date': dt, 'result': res, 'opponent': opp, 'method': en_method(meth), 'event': evn, 'rt': (f'{rd}R {tm}' if rd else '')})
+        wrec[fid] = {'wiki_title': '', 'source_url': '', 'wins': W, 'losses': L_, 'draws': Dr, 'no_contests': NC}
+        wb[fid] = lst
     wextra = {}
     for fid, r in wrec.items():
         if fid not in fout:
@@ -1358,9 +1411,14 @@ def main():
             for k in ('1', '2'):
                 if b.get(f'fighter{k}_id'):
                     fdates[b[f'fighter{k}_id']].update(profiles.near(e['date']))
+    for fid in SDBIRTH:
+        if fid in fout:
+            PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
     for fid, r in PRO.items():
         have = set(fdates.get(fid, ()))
         have.update(x[0] for x in wextra.get(fid, []))
+        if SDBIRTH.get(fid):   # 生年月日は海外の記録サイトを優先
+            r['p']['birth'] = SDBIRTH[fid]
         pr = {k: (GNAME(v) if k == 'gym' else v) for k, v in r['p'].items() if k not in ('ja', 'h', 'u')}
         with open(os.path.join(OUT, 'pr', f'{fid}.json'), 'w', encoding='utf-8') as fp:
             xs = profiles.extras(r, have)
@@ -1407,6 +1465,11 @@ def main():
         fp.write('kind\tevent_id\tdate\tmatch_no\tfighter\topponent\tours\twiki\tpage\n')
         for c in chk:
             fp.write('\t'.join(str(x or '') for x in c) + '\n')
+    with open(os.path.join(OUT, 'data', 'sherdog_changes.tsv'), 'w', encoding='utf-8') as fp:
+        fp.write('event_id\tmatch_no\tfighter1\tfighter2\tfield\tbefore\tafter\n')
+        for c in SDCHG:
+            fp.write('\t'.join(str(x or '') for x in c) + '\n')
+    print(f'海外の記録サイトに合わせて直した項目: {len(SDCHG)}（勝敗 {sum(c[4] == "winner" for c in SDCHG)}）')
     print(f'Wikipedia の戦績表との突き合わせ: 一致 {ok_n}・食い違い {sum(c[0] == "食い違い" for c in chk)}・勝者が空 {sum(c[0] == "勝者が空" for c in chk)}')
 
     # 選手ごとの静的ページ
