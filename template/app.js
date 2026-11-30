@@ -445,7 +445,7 @@ function vUpcoming(){
   const up = D.upcoming.filter(u=>u.d>=today);
   return `<main class="wrap"><div class="sh"><h1>今後の予定</h1><span class="aside" style="font-weight:500">${up.length}大会　毎日更新</span></div>
     ${up.map(u=>`<section class="ucard"><div class="h"><span class="d">${esc(u.d.replace(/-/g,'.'))}</span><b>${esc(u.n)}</b><small>${u.g==='bjj'?esc('柔術・'+(u.p||'')+'　'):''}${esc(u.v)}</small>${(u.tv||[]).length?`<small class="tv">配信・放送：${u.tv.map(t=>`<a class="u" href="${esc(t.u)}" target="_blank" rel="noopener">${esc(t.n)}</a>`).join('・')}</small>`:''}</div>
-      ${u.g==='bjj'?'':u.c.length?`<ol>${u.c.map(c=>`<li><strong>${nameLink(c[0])}</strong><span>vs</span><strong>${nameLink(c[1])}</strong>${c[2]?`<span>${esc(c[2])}</span>`:''}</li>`).join('')}</ol>`:'<p class="note" style="padding:0 18px 14px;margin:12px 0 0">対戦カードは未発表です。</p>'}
+      ${u.g==='bjj'?'':u.c.length?`<ol>${u.c.map(c=>`<li${/^【中止】/.test(c[2]||'')?' style="opacity:.5"':''}><strong>${nameLink(c[0])}</strong><span>vs</span><strong>${nameLink(c[1])}</strong>${c[2]?`<span>${esc(c[2])}</span>`:''}</li>`).join('')}</ol>`:'<p class="note" style="padding:0 18px 14px;margin:12px 0 0">対戦カードは未発表です。</p>'}
       ${u.src&&u.src.length?`<p class="src" style="margin:0;padding:0 18px 14px">出典：${u.src.slice(0,3).map(s=>`<a href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace(/^https?:\/\//,'').slice(0,60))}</a>`).join('　')}</p>`:''}</section>`).join('')}</main>`;
 }
 let CH=null;

@@ -431,6 +431,24 @@ def find_tv(pages):
     return out
 
 
+def cancel_cards(lst):
+    """中止になった試合（data/upcoming_cancel.tsv：date, fighter1, fighter2, note）に【中止】を付ける"""
+    p = os.path.join(os.path.dirname(UP), 'upcoming_cancel.tsv')
+    if not os.path.exists(p):
+        return
+    k = lambda x: re.sub(r'[\s・･]', '', x or '')
+    with open(p, encoding='utf-8') as fp:
+        rows = [l.rstrip('\n').split('\t') for l in fp][1:]
+    for e in lst:
+        for c in e.get('c') or []:
+            for r in rows:
+                if len(r) >= 3 and r[0] == e.get('d') and {k(r[1]), k(r[2])} == {k(c[0]), k(c[1])} and not str(c[2] if len(c) > 2 else '').startswith('【中止】'):
+                    if len(c) > 2:
+                        c[2] = '【中止】' + (c[2] or '')
+                    else:
+                        c.append('【中止】')
+
+
 def run(dry=False):
     now = datetime.datetime.now(JST)
     today = now.strftime('%Y-%m-%d')
@@ -485,6 +503,7 @@ def run(dry=False):
         if tv:
             e['tv'] = tv
     merged.sort(key=lambda e: (e['d'], e.get('p') or '', e.get('n') or ''))
+    cancel_cards(merged)
     if not dry:
         with open(UP, 'w', encoding='utf-8') as fp:
             json.dump(merged, fp, ensure_ascii=False, indent=1)
