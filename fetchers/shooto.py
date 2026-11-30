@@ -52,6 +52,12 @@ def parse(page, url):
             win = '2'
         elif g2 and not g1:
             win = '1'
+        if g1 and g2:
+            win = ''   # 両方の写真が薄いときは公式の印からは決められない
+        dm = re.search(r'判定\s*(\d)-(\d)', meth)
+        if dm:   # 判定の数字は「赤（左）-青（右）」の順。写真の濃さより判定の数字を優先する（2026-11-29 第7試合で写真の濃さが逆だった）
+            x, y = int(dm.group(1)), int(dm.group(2))
+            win = '1' if x >= 2 else '2' if y >= 2 else 'draw'
         if re.search(r'ドロー|引き分け|引分|DRAW|Draw', meth):
             win = 'draw'
         if re.search(r'ノーコンテスト|無効|NC', meth):

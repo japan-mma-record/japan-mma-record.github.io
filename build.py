@@ -366,6 +366,13 @@ def load():
         cur.append(b)
         nwk += 1
     print(f'Wikipedia の戦績表から足したシュートボクシングの試合: {nwk}')
+    # 判定の数字は勝った選手の側を先に書く（「判定0-3」で青の勝ちなら「判定3-0」）
+    for bl in bouts.values():
+        for b in bl:
+            m = re.match(r'^(.*?判定)\s*(\d+)\s*[-－]\s*(\d+)(.*)$', b.get('method') or '')
+            if m and b.get('winner') in ('1', '2'):
+                x, y = sorted((int(m[2]), int(m[3])), reverse=True)
+                b['method'] = f'{m[1]}{x}-{y}{m[4]}'
     # 個別の訂正
     for f in read_tsv(os.path.join(DATA, 'fixes.tsv')):
         for b in bouts.get(f['event_id'], []):
