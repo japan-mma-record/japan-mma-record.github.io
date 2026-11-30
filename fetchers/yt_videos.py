@@ -52,9 +52,11 @@ def main():
                 j = json.loads(p.stdout or '{}')
             except Exception:
                 continue
+            if not isinstance(j, dict):
+                continue
             name = j.get('channel') or j.get('uploader') or ch
             for e in j.get('entries') or []:
-                if e.get('id') and e.get('title'):
+                if isinstance(e, dict) and e.get('id') and e.get('title'):
                     out.append([promo, name, 'https://www.youtube.com/watch?v=' + e['id'], e['title']])
         print(promo, cu, sum(1 for o in out if o[0] == promo))
     os.makedirs(os.path.join(D, 'yt'), exist_ok=True)
