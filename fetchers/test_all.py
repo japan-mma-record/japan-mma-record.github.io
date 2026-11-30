@@ -42,4 +42,15 @@ assert (x['f1'], x['f2'], x['winner'], x['round']) == ('藤原靖典', '長屋�
 x = [b for b in bb if b['match_no'] == '12'][0]
 assert (x['f1'], x['f2'], x['winner'], x['round']) == ('中村圭太', 'Sergey Vedenev', '1', '決勝'), x
 assert not [b for b in bb if b['n'] <= 3]
+# 勝ち上がりの印の書き間違い（「5」）：第11回関西柔術オープン（2022年3月6日）アダルト白帯オープンクラス。試合46の勝者の印が「5」
+bb = jbjjf_bracket.parse(os.path.join(here, 'tests', 'jbjjf_bracket_20220306.csv'))
+x = {b['match_no']: b for b in bb if b['division'] == 'アダルト白帯オープンクラス'}
+assert (x['52']['f1'], x['52']['f2'], x['52']['winner']) == ('前薗渓', '近藤高寅', '1'), x['52']
+assert (x['53']['f1'], x['53']['f2'], x['53']['winner']) == ('越智柊一朗', '早川太喜', '2'), x['53']
+assert x['46']['winner'] == ''   # 印が「1」「2」でないので勝者は入れない
+# 両者欠場の枠：第9回全日本マスター（2026年9月20日）マスター3茶帯ライトフェザー級。試合84が両者欠場なので試合89（迫慶太の不戦）は作らない
+bb = jbjjf_bracket.parse(os.path.join(here, 'tests', 'jbjjf_bracket_20260920.csv'))
+x = {b['match_no']: b for b in bb if b['division'] == 'マスター3茶帯ライトフェザー級'}
+assert '89' not in x, x.get('89')
+assert (x['90']['f1'], x['90']['f2'], x['90']['winner']) == ('利根好明', '大石航輔', '2'), x['90']
 print('JBJJF のトーナメント表の読み取り: 正常')
