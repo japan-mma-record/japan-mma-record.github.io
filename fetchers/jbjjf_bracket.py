@@ -13,9 +13,12 @@
 注意: 3人の区分は総当たり・敗者復活で表の形が違うので使わない。「欠場」「棄権」「失格」の付いた試合も使わない。
 決勝の勝者は表彰台（data/podium.tsv）と照らし合わせてから入れる（2,860件中2件で食い違いがあった）。
 2026年11月から、キッズ・ジュブナイル（未成年）の区分も表彰台と試合を載せる。
+2026年11月30日: 勝ち上がりの印が「1」「2」以外（「5」「w」「e」「２２」「2位」「2月」などの書き間違い）でも、その選手を次の回戦の位置に使う（勝者には使わない）。
+  また、両者欠場などで片方の枠が空の試合番号では、下の山の選手を相手にしてしまう（存在しない試合ができる）ので、
+  同じ回戦のふつうの2人の間隔（行数）より広い組み合わせは作らない。
 所属は teams() で読める（選手名の次の行）。試合ごとの所属として data/gyms.tsv に入れる。
 """
-import csv, re, sys
+import collections, csv, re, sys
 
 
 def jname(s):
@@ -91,6 +94,14 @@ def parse(path):
                 break
             used = set()
             rb = []
+            # この回戦のふつうの2人の間隔（行数）。両者欠場などで片方の枠が空の試合番号では、隣の山の選手が下に見つかって間隔が広くなるので組ませない
+            spans = collections.Counter()
+            for r, no in ms:
+                up = [x for x in names if x[0] <= r]
+                dn = [x for x in names if x[0] > r]
+                if up and dn:
+                    spans[dn[0][0] - up[-1][0]] += 1
+            usual = (min(spans), 2) if sum(spans.values()) >= 2 else (None, 0)
             for r, no in ms:
                 up = [x for x in names if x[0] <= r]
                 dn = [x for x in names if x[0] > r]
@@ -98,6 +109,8 @@ def parse(path):
                     continue
                 a, b = up[-1], dn[0]
                 if a[0] in used or b[0] in used:
+                    continue
+                if usual[1] >= 2 and b[0] - a[0] > usual[0] + 1:
                     continue
                 # 勝者: 次の列の、この試合の行に近い名前
                 cand = sorted(nxt, key=lambda x: abs(x[0] - r))
