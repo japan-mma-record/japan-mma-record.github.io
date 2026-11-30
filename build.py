@@ -277,6 +277,15 @@ def load():
                     w = x['winner']
                     if flip and w in ('1', '2'):
                         w = '2' if w == '1' else '1'
+                    if ob.get('note') == 'uncertain' and w:
+                        # 「未確定」の印の試合（海外の記録サイトなどから入ったもの）は、公式の結果ページに勝敗があれば公式に合わせて印を外す
+                        if ob.get('winner') != w:
+                            ob['winner'] = w
+                            if x['method']:
+                                ob['method'] = x['method']
+                                if x['round']:
+                                    ob['round'], ob['time'] = x['round'], x['time']
+                        ob['note'] = ''
                     for k, v in (('winner', w), ('method', x['method']), ('round', x['round']), ('time', x['time']), ('weight', wt)):
                         if v and not ob.get(k):
                             ob[k] = v
