@@ -43,10 +43,38 @@ def jname(n):
     return n
 
 
+COUNTRY = set('タイ 韓国 中国 台湾 香港 マカオ 日本 アメリカ 米国 ブラジル ロシア フランス イギリス 英国 オランダ ベルギー ドイツ イタリア スペイン ポルトガル スイス '
+              'オーストリア スウェーデン ノルウェー デンマーク フィンランド ポーランド チェコ ハンガリー ルーマニア ブルガリア セルビア クロアチア ギリシャ トルコ '
+              'ウクライナ ベラルーシ リトアニア ラトビア エストニア ジョージア アルメニア アゼルバイジャン カザフスタン キルギス ウズベキスタン モンゴル '
+              'フィリピン インドネシア マレーシア シンガポール ベトナム カンボジア ミャンマー ラオス インド オーストラリア ニュージーランド カナダ メキシコ '
+              'アルゼンチン チリ ペルー コロンビア キューバ 南アフリカ モロッコ エジプト ナイジェリア イラン イスラエル アイルランド スコットランド '
+              'イングランド ウェールズ スリナム キュラソー アルジェリア チュニジア'.split())
+TITLE = re.compile(r'級|王者|王座|チャンピオン|優勝|世界|代表|推薦|挑戦者|ランカー|ランキング|位$|^同級|新人王|デビュー')
+
+
 def gym(s):
+    """所属。「シーザージム/SB日本ライト級1位」「タイ/WMC世界ウェルター級王者」の肩書き・国名、「＝読み」は外す。フリーは空"""
     s = txt(s).strip()
-    s = re.sub(r'^[（(]\s*|\s*[）)]$', '', s)
-    return s.strip()
+    s = re.sub(r'\s*[）)]?\s*※.*$', '', s)   # 「COMRADE）※プロデビュー戦」の注
+    s = re.sub(r'^[（(]\s*|\s*[）)]$', '', s).strip()
+    parts = [x.strip() for x in re.split(r'[/／]', s) if x.strip()]
+    if any(x in ('フリー', '無所属', 'FREE', 'Free') for x in parts):
+        return ''
+    keep = [x for x in parts if not (x[0] in '＝=' or x in COUNTRY or x in ('SB', 'シュートボクシング') or TITLE.search(x))]
+    return '/'.join(keep) if len(keep) < len(parts) else s
+
+
+def split_name(n, g):
+    """名前と所属を分ける。古い結果ページは所属の <span> が無く「菅原悠次（シーザージム/SB日本ライト級1位）」と名前に続く。
+    「（＝ジャスティン・ウォン・チーヒン）」の読み、「※松花征也から改名」の注、「(デビュー戦)」も名前から外す"""
+    n = re.sub(r'\s*※.*$', '', n).strip()
+    n = re.sub(r'\s*[（(]\s*[＝=][^）)]*[）)]', '', n).strip()
+    m = re.match(r'^(.+?)\s*[（(]([^（）()]+)[）)]$', n)
+    if m:
+        n = m[1].strip()
+        if not g:
+            g = gym(m[2])
+    return n, g
 
 
 MARK = {'win': 'w', 'ko': 'w', 'tko': 'w', 'lose': 'l', 'draw': 'd', 'nocon': 'n'}
@@ -71,7 +99,8 @@ def parse(h):
             mk = re.search(r'mark-(\w+)\.svg', f)
             sp = re.search(r'<span>(.*?)</span>', f, re.S)
             nm = re.sub(r'<span>.*?</span>', '', f, flags=re.S)
-            side.append((jname(nm), gym(sp[1]) if sp else '', MARK.get(mk[1], '') if mk else ''))
+            n0, g0 = split_name(jname(nm), gym(sp[1]) if sp else '')
+            side.append((n0, g0, MARK.get(mk[1], '') if mk else ''))
         (n1, g1, m1), (n2, g2, m2) = side
         if not n1 or not n2:
             continue

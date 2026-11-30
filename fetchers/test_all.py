@@ -34,6 +34,14 @@ assert any(r[1] == 'DEEP 135 IMPACT' and r[0] == '2026-12-13' for r in rows), ro
 assert upcoming.promo_of('DEEP 135 IMPACT') == 'DEEP' and upcoming.promo_of('DEEP☆KICK 81') == '' and upcoming.promo_of('PANCRASE 369') == 'パンクラス'
 v, c = upcoming.parse_efight_event(read('efight_event.html'))
 assert len(c) == 9 and c[0][0] == 'イリー・プロハースカ', c[:2]
+import shootboxing   # シュートボクシング公式の結果ページの名前・所属（古いページは所属が名前の（ ）の中。肩書き・国名は所属にしない）
+assert shootboxing.split_name('菅原悠次（シーザージム/SB日本ライト級1位）', '') == ('菅原悠次', 'シーザージム')
+assert shootboxing.split_name('MASAYA（シーザージム/SB日本スーパーライト級1位）※松花征也から改名', '') == ('MASAYA', 'シーザージム')
+assert shootboxing.split_name('郷野聡寛（フリー/PRIDEウェルター級GP2006第3位）', '') == ('郷野聡寛', '')
+assert shootboxing.split_name('黄智軒（＝ジャスティン・ウォン・チーヒン）', 'MCSF') == ('黄智軒', 'MCSF')
+assert shootboxing.gym('タイ/コーンパサージム/プロムエタイ協会南部王者') == 'コーンパサージム'
+assert shootboxing.gym('COMRADE）※プロデビュー戦') == 'COMRADE' and shootboxing.gym('タイ') == ''
+assert shootboxing.gym('Unit-K/バンゲリングベイ・スピリット') == 'Unit-K/バンゲリングベイ・スピリット'
 print('見本ページの読み取り: すべて正常')
 import jbjjf_bracket   # JBJJF のトーナメント表（第15回全日本マスター柔術選手権 2021年9月24日 1マット）
 bb = jbjjf_bracket.usable(jbjjf_bracket.parse(os.path.join(here, 'tests', 'jbjjf_bracket_20210924.csv')))
