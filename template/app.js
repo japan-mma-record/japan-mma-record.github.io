@@ -354,11 +354,15 @@ function loadPF(id){ const f=D.fighters[id]; if(!f||!f[3]) return;
       ${bc.length||wc.length?`<h3 class="sec" style="font-size:15px">出場した区分</h3><p class="sub" style="font-size:14px">${bc.length?'帯：'+bc.map(([k,v])=>`${esc(k)}帯 ${v}`).join('・'):''}${wc.length?'　階級：'+wc.map(([k,v])=>`${esc(k)} ${v}`).join('・'):''}</p>`:''}
       ${same.length?`<h3 class="sec" style="font-size:15px">同じ道場の選手${team?`（${esc(team)}）`:''}</h3><div class="pgrid">${same.filter(x=>D.fighters[x[0]]).map(x=>`<a href="#f-${esc(x[0])}"><b>${esc(x[1])}</b><span>優勝${x[2]}回・入賞${x[3]}回</span></a>`).join('')}</div>`:''}
       <h2 class="sec">入賞歴（${ps.length}）</h2><div class="tbl"><table><thead><tr><th>順位</th><th>階級</th><th>大会</th><th class="num">日付</th><th>所属</th></tr></thead><tbody>${ps.map(x=>`<tr><td>${PL[x[3]]||esc(x[3])}</td><td>${esc(divJa(x[2]))}</td><td>${en[x[1]]?`<a class="u" href="#e-${esc(x[1])}">${esc(evn(en[x[1]]))}</a>`:''}</td><td class="num">${esc(x[0].replace(/-/g,'.'))}</td><td>${esc(x[4]||'')}</td></tr>`).join('')}</tbody></table></div>`; }); }
+// 生年月日から今日の年齢（見るたびに計算するので、誕生日が来れば自動で1つ増える）
+function ageOf(b){ const m=String(b||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); if(!m) return '';
+  const t=new Date(), y=+m[1], mo=+m[2], d=+m[3]; let a=t.getFullYear()-y; if(t.getMonth()+1<mo||(t.getMonth()+1===mo&&t.getDate()<d)) a--;
+  return a>=0&&a<120?`（${a}歳）`:''; }
 // 選手名鑑（FIGHT BASE・Mニュース）のプロフィールと、このサイトにない試合
 function loadPR(id){
   fetch('pr/'+encodeURIComponent(id)+'.json').then(r=>r.ok?r.json():null).then(J=>{
     const box=document.getElementById('fpr'); if(!J||!box||location.hash!=='#f-'+id) return;
-    const p=J.p||{}; const it=[['英語表記',p.en],['国籍',p.nat],['生年月日',p.birth],['出身',p.bp],['所属',p.gym]].filter(x=>x[1]);
+    const p=J.p||{}; const it=[['英語表記',p.en],['国籍',p.nat],['生年月日',p.birth?p.birth+ageOf(p.birth):''],['出身',p.bp],['所属',p.gym]].filter(x=>x[1]);
     if(it.length) box.innerHTML=`<h2 class="sec">プロフィール</h2><div class="tbl"><table><tbody>${it.map(([k,v])=>`<tr><th style="width:7em;text-align:left">${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
     const tb=document.getElementById('fb'); if(!tb||!(J.x||[]).length) return;
     const rs={win:'<span class="rs w">勝</span>',loss:'<span class="rs l">負</span>',draw:'<span class="rs o">分</span>',nc:'<span class="rs o">無効</span>'};
