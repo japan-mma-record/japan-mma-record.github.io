@@ -80,6 +80,14 @@ def split_name(n, g):
 MARK = {'win': 'w', 'ko': 'w', 'tko': 'w', 'lose': 'l', 'draw': 'd', 'nocon': 'n'}
 
 
+def ext_round(rnd, title):
+    """「延長2R判定」の 2 は延長の何ラウンド目か。試合のルール（「3分3R延長無制限R」「２分×３Ｒ（ＥＸ２分×１Ｒ）」）から本戦のラウンド数が分かれば、
+    通しのラウンド（3R＋延長2R＝5）にする。分からなければ空にする（延長の1ラウンド目を「1R」と書かないため）。"""
+    import unicodedata
+    m = re.search(r'\d+\s*分\s*[×xX]?\s*(\d+)\s*(?:R|ラウンド)', unicodedata.normalize('NFKC', title or ''))
+    return str(int(m[1]) + int(rnd)) if m and str(rnd).isdigit() else ''
+
+
 def parse(h):
     name = txt((re.search(r'<h2 class="title">(.*?)</h2>', h, re.S) or [None, ''])[1])
     fd = txt((re.search(r'<h4 class="fight-data">(.*?)</h4>', h, re.S) or [None, ''])[1])
@@ -117,6 +125,8 @@ def parse(h):
         method = re.sub(r'\s*(延長)?\d+R\s*(\d+:\d+|\d+分\d+秒)?\s*', ' ', res).strip()
         if ext and not method.startswith('延長'):
             method = '延長' + method
+        if ext:
+            rnd = ext_round(rnd, title)
         bouts.append([label, title, n1, g1, n2, g2, win, method, rnd, tm])
     bouts.reverse()   # ページはメインから順に並んでいるので、第1試合を1番にする
     return {'name': name, 'date': date, 'venue': venue}, bouts

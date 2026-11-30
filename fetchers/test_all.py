@@ -42,6 +42,12 @@ assert shootboxing.split_name('黄智軒（＝ジャスティン・ウォン・�
 assert shootboxing.gym('タイ/コーンパサージム/プロムエタイ協会南部王者') == 'コーンパサージム'
 assert shootboxing.gym('COMRADE）※プロデビュー戦') == 'COMRADE' and shootboxing.gym('タイ') == ''
 assert shootboxing.gym('Unit-K/バンゲリングベイ・スピリット') == 'Unit-K/バンゲリングベイ・スピリット'
+# 「延長3R判定」の 3 は延長の何ラウンド目か：本戦のラウンド数が分かれば通しのラウンドにし、分からなければ空にする
+assert shootboxing.ext_round('3', 'エキスパートクラスルール3分3R延長無制限R') == '6'
+assert shootboxing.ext_round('3', 'エキスパートクラスルール 3分5R延長無制限R ※ヒジ打ちあり') == '8'
+assert shootboxing.ext_round('1', 'メインイベント ＳＢ日本Ｓ・バンタム級 / ２分×３Ｒ（ＥＸ２分×１Ｒ）') == '4'
+assert shootboxing.ext_round('1', 'SBエキスパートクラス特別ルール（3分×5ラウンド：延長無制限ラウンド）') == '6'
+assert shootboxing.ext_round('1', 'エキスパートクラス特別ルール') == ''
 print('見本ページの読み取り: すべて正常')
 import jbjjf_bracket   # JBJJF のトーナメント表（第15回全日本マスター柔術選手権 2021年9月24日 1マット）
 bb = jbjjf_bracket.usable(jbjjf_bracket.parse(os.path.join(here, 'tests', 'jbjjf_bracket_20210924.csv')))
