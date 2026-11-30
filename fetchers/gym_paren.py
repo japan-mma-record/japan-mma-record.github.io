@@ -11,6 +11,9 @@
     ただし、その選手がその大会の1試合だけに出ているとき（トーナメントで複数試合のときは同じ所属に決まるとき）だけ。
   --senshu を付けると、「名前選手（所属）」の形（ZST 公式ブログの読み物の記事など）も読む。
   --variant-only を付けると、異体字（髙・﨑・郞・邊 など）をそろえたときだけ見つかる試合だけを出す（読み直し用）。
+  --long N を付けると、（ ）の中が N 字まで（ふだんは40字）の所属も読む。GBR の速報のシュートボクシングの結果は
+    「（タイ/ポー.プラムック/K-1 WORLDMAX世界トーナメント2004・2006優勝）」のように国名・所属・肩書きが長く続くので、
+    肩書き・国名を外したあとの所属が40字までなら入れる。
   --near N を付けると、出典に挙げていないページ（URL に日付 YYYYMMDD が入っている eFight の結果ページなど）も、
   その日付の前後 N 日の大会（柔術の団体は除く）の試合と照らし合わせる。
 決まり:
@@ -66,7 +69,7 @@ def clean_gym(g):
             break
     if re.sub(r'^\S+\s+', '', g) in ('フリー', '無所属', 'FREE', 'Free', 'free'):
         return ''
-    if not g or len(g) > 40:
+    if not g or len(g) > LONG:
         return ''
     if '：' in g or re.search(r'\w:\s', g) or 'との' in g or g.startswith('以下'):
         return ''
@@ -89,6 +92,8 @@ def clean_gym(g):
     if not keep:
         return ''
     g = g if len(keep) == len(parts) else '/'.join(keep)
+    if len(g) > 40:
+        return ''
     if g in ('フリー', 'フリーランス', '無所属', 'なし', '-', '－', 'ー', '不明', '未定', 'FREE', 'Free', 'free'):
         return ''
     return g
@@ -136,6 +141,7 @@ VARIANT = str.maketrans({'髙': '高', '﨑': '崎', '嵜': '崎', '郞': '郎',
                          '・': ' ', '･': ' ', '＝': ' ', '=': ' ', '\u3000': ' ',
                          '“': '"', '”': '"', '″': '"', '〝': '"', '〟': '"', '’': "'", '‘': "'"})   # 異名の引用符の違い（関根“シュレック”秀樹・関根”シュレック”秀樹）
 VARIANT_ONLY = False
+LONG = 40   # --long N: （ ）の中の字数の上限
 ONE_SIDE = False   # --one-side（下の説明）
 ONE_SIDE_DAYS = 0   # --one-side-days N: 片方だけのときに許す日付の差（eFight の URL は記事を上げた日なので1日ずれることがある）
 ONE_SIDE_SAMEDAY = False   # --one-side-sameday: 出典に挙げていないページでも、URL の日付が大会と同じ日なら片方だけでも入れる
@@ -158,7 +164,7 @@ def paren_map(text, name, orig=None):
     out = []
     if not name or name[0] not in text or name[-1] not in text:
         return out
-    pat = r'[ \t]*'.join(re.escape(c) for c in name) + (r'(?:選手)?' if SENSHU else '') + r'[ \t]*[○×〇●△▲◯]?(?:[ \t]*\n){0,4}[ \t]*[（(]([^（）()\n]{1,40})[)）]'
+    pat = r'[ \t]*'.join(re.escape(c) for c in name) + (r'(?:選手)?' if SENSHU else '') + r'[ \t]*[○×〇●△▲◯]?(?:[ \t]*\n){0,4}[ \t]*[（(]([^（）()\n]{1,%d})[)）]' % LONG
     for m in re.finditer(pat, text):
         s = m.start()
         pre = re.sub(r'[ \t]', '', text[max(0, s - 6):s])
@@ -342,7 +348,7 @@ def run(dirs):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    while a and a[0] in ('--near', '--dates', '--variant-only', '--senshu', '--one-side', '--one-side-sameday', '--one-side-days', '--name-only', '--name-only-sameday'):
+    while a and a[0] in ('--near', '--dates', '--long', '--variant-only', '--senshu', '--one-side', '--one-side-sameday', '--one-side-days', '--name-only', '--name-only-sameday'):
         if a[0] in ('--name-only', '--name-only-sameday'):
             ONE_SIDE = NAME_ONLY = True
             if a[0] == '--name-only-sameday':
@@ -367,7 +373,9 @@ if __name__ == '__main__':
             VARIANT_ONLY = True
             a = a[1:]
             continue
-        if a[0] == '--near':
+        if a[0] == '--long':
+            LONG = int(a[1])
+        elif a[0] == '--near':
             NEAR = int(a[1])
         else:
             for line in open(a[1], encoding='utf-8'):
