@@ -21,6 +21,7 @@
   ・Fighting NEXUS 公式（fighting-nexus.net）は「名前／所属／VS／名前／所属」の並びが試合の2人と合うときだけ。
   ・肩書き（推薦・王者・デビュー戦・〇〇級など）、国名・都道府県、名前の読み、「監督：」、「フリー」は入れない。
   ・すでに所属が入っている試合（data/gyms.tsv・表彰台）は出さない。Shift_JIS・EUC-JP のページも読む。
+  ・「名前［読み・英字］（所属）」の［ ］は外して読む（BOUTREVIEW の結果記事。2026年12月1日・27回目）。
 """
 import json, re, html, sys, os, collections
 
@@ -127,6 +128,8 @@ def page_text(path):
     t = re.sub(r'(?i)<br\s*/?>|</(p|div|li|tr|td|th|h\d|dt|dd|span)>', '\n', t)
     t = re.sub(r'<[^>]+>', '', t)
     t = html.unescape(t).replace('　', ' ').replace('\xa0', ' ')
+    # 「ジェイク・ウィルキンス［Jake Wilkins］（所属）」「琥［こはく］（所属）」のように名前と（所属）の間にある［読み・英字］は外す（BOUTREVIEW の結果記事）
+    t = re.sub(r'[［\[][^］\]\n]{1,40}[］\]](?=[ \t]*[（(])', '', t)
     return t
 
 
