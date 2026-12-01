@@ -336,7 +336,7 @@ def load():
         k = (d, frozenset((sbn(a), sbn(b0))))
         x = wk.setdefault(k, {'d': d, 'a': a, 'b': b0, 'res': res, 'm': m2, 'r': rd[1] if rd else '', 't': tm[1] if tm else '', 'ev': collections.Counter(), 'src': set(), 'bad': False, 'venue': ''})
         if psb:
-            x['venue'] = x['venue'] or re.sub(r'^.*[(（]([^()（）]+)[)）]\s*$', r'\1', evn).strip()
+            x['venue'] = x['venue'] or re.sub(r'^東京(?=後楽園)', '東京・', re.sub(r'^.*[(（]([^()（）]+)[)）]\s*$', r'\1', evn).strip())   # 「東京後楽園ホール」は「東京・後楽園ホール」とそろえる
         else:
             x['ev'][evn] += 1
         x['src'].add('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(r['page'].replace(' ', '_')))
