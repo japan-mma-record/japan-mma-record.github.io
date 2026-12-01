@@ -354,3 +354,6 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - DEEPフューチャーキングトーナメント2020（2021年3月13日）の会場を BOUTREVIEW の結果記事（item_51033）で新宿FACE に直した（記事は各階級の優勝者だけ）。
   - **BOUTREVIEW の旧「DAGEKI」（キックのレポート）**：report/index.html の「1998年〜1999年7月 キックボクシング」のリンク先は ../Dageki/report/back.html（1998年5月〜12月）と Dageki/report/back1999.html（1999年1〜2月だけ）。B1999/ のフォルダは 403。シュートボクシングの大会は GROUND ZERO TOKYO（1998年11月14日、B1998/zero/zero.html、全試合と所属）だけで、抜けていた2試合と所属を入れた。1999年3〜7月のシュートボクシングのページは名前を推測して探したが見つからない。
   - 試して駄目だったもの：rssing.com（リングス公式の RSS の写し。THE OUTSIDER の結果があるかもしれない）は Cloudflare の確認画面で読めない。MMAPLANET・BOUTREVIEW のサイト内検索で THE OUTSIDER 第44・49・53戦、Grasp the future cage、DEEP フューチャーキング2015・2016 の結果は見つからない。
+  - ミルコ・タイガー（1996年の K-1 のリングネーム）はゴング格闘技の記事でミルコ・クロコップと同じ人と分かるので data/same_person.tsv でまとめた。
+  - eFight の WordPress の API は2006年より前の記事が無い（2002〜2005年の K-1 の日付で検索しても0件）。GBR の速報に K-1 WORLD GP 2006 in SAPPORO（7月30日）の結果ページは無い。
+  - 次の回に残したもの（25回目の終わり）：「未確定」の残り約308（K-1 の1996〜1999年の約60試合（GRAND PRIX '96 開幕戦・'97 開幕戦/決勝・'98 開幕戦/決勝・DREAM '97〜'99 など。ゴング格闘技の連載にも記事が無い）、THE OUTSIDER 第44・49・53戦・Experiment League（約66）、Grasp the future cage・MCCS（約44）、DEEP フューチャーキング2015・2016、P4P FC 2018 など）。シュートボクシングの未確定は0。シュートボクシングの1985〜1998年は、ゴング格闘技の連載・BOUTREVIEW の DAGEKI まで見たので、新しい出典が見つかるまで進められない。Wikipedia の戦績表との食い違い（wiki_check.tsv）は全部確かめ済み。JBJJF は11月22日の大会まで全部そろっている（12月1日昼の時点で新しい結果記事は無い。次は12月13日の全日本ノーギ）。
