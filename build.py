@@ -150,6 +150,8 @@ def load():
     for to, names in grp.items():
         ids = {b.get(f'fighter{k}_id') for bl in bouts.values() for b in bl for k in ('1', '2')
                if norm(b.get(f'fighter{k}')).lower() in names and (b.get(f'fighter{k}_id') or '').startswith('f')}
+        if len(ids) > 1:   # 番号の付け間違い（data/id_fixes.tsv で後から外すもの）で f… が2つあるときは、名前が to と同じ選手の番号にする
+            ids = {i for i in ids if norm(fighters.get(i) or '').lower() == norm(to).lower()} or ids
         tid = next(iter(ids)) if len(ids) == 1 else 'n' + hashlib.md5(norm(to).encode()).hexdigest()[:9]
         for bl in bouts.values():
             for b in bl:
@@ -1005,7 +1007,7 @@ def main():
                 if b.get(f'fighter{k}_id') == f['wrong_id'] and re.sub(r'[\s　]', '', b.get(f'fighter{k}') or '') == re.sub(r'[\s　]', '', f['name']):
                     # 同じ名前の選手がいればその選手に、いなければ名前だけの選手ページにつなぐ
                     same = [fid for fid, fn in fighters.items() if fid.startswith('f') and fid != f['wrong_id'] and norm(fn) == norm(b[f'fighter{k}'])]
-                    nid = same[0] if len(same) == 1 else 'n' + hashlib.md5(norm(b[f'fighter{k}']).encode()).hexdigest()[:9]
+                    nid = (SAMEID.get(norm(b[f'fighter{k}']).lower()) if SAMEID.get(norm(b[f'fighter{k}']).lower()) != f['wrong_id'] else None) or (same[0] if len(same) == 1 else 'n' + hashlib.md5(norm(b[f'fighter{k}']).encode()).hexdigest()[:9])   # data/same_person.tsv の名前ならその選手に
                     b[f'fighter{k}_id'] = nid
                     fighters.setdefault(nid, re.sub(r'[\s　]+', '', b[f'fighter{k}']))
     bjj_set = set(site.get('bjj_promotions') or []) | set(site.get('grappling_promotions') or [])
