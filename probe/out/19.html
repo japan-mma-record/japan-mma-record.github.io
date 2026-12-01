@@ -1,0 +1,298 @@
+<!DOCTYPE html><html prefix="http://ogp.me/ns#"><head><meta charset="UTF-8">
+<title>「S-cup」の記事 - ゴング格闘技</title>
+<link rel="apple-touch-icon" type="image/png" href="/favicon/apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="/favicon/favicon-192x192.png?v=1" sizes="192x192">
+<link rel="icon" type="image/png" href="/favicon/favicon-96x96.png?v=1" sizes="96x96">
+<link rel="icon" type="image/png" href="/favicon/favicon-48x48.png?v=1" sizes="48x48">
+<link rel="icon" type="image/png" href="/favicon/favicon-32x32.png?v=1" sizes="32x32">
+<link rel="icon" type="image/png" href="/favicon/favicon-16x16.png?v=1" sizes="16x16">
+<link rel="canonical" href="https://gonkaku.jp/search/articles">
+<link rel="alternate" href="https://gonkaku.jp/feed" type="application/rss+xml" title="RSS">
+<meta property="fb:app_id" content="605712313279317">
+<meta property="og:title" content="「S-cup」の記事">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://gonkaku.jp/packs/static/images/og_image-15894cead874a0e992cf.jpg">
+<meta property="og:url" content="https://gonkaku.jp/search/articles?word=S-cup">
+<meta property="og:site_name" content="ゴング格闘技 - GONKAKU">
+<meta property="og:locale" content="ja_JP">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="X-UA-Compatible" content="IE=edge"><link href="/manifest.json" rel="manifest" /><link rel="stylesheet" href="https://gonkaku.jp/packs/css/web-73aebef6.css" /><meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="yILUbWDTitnBCVIVGGki26ueGjYwn3zGMSZIqCMDmwYA8_alC5n7cw02c8s0CPhfDSwtUikVdzjWbU7BNEDPrQ" /><script async src="https://www.googletagmanager.com/gtag/js?id=G-2V329YSCT0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-2V329YSCT0');
+</script>
+<script>window.pbjs = window.pbjs || {};
+window.pbjs.que = window.pbjs.que || [];</script><script async="async" src="https://flux-cdn.com/client/00637/gonkaku_00714.min.js"></script><script>window.googletag = window.googletag || {};
+window.googletag.cmd = window.googletag.cmd || [];</script><script async="async" src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"></script><script>googletag.cmd.push(function () {
+  var interstitial = googletag.defineOutOfPageSlot("/22614819838,22669671226/00637/00714/PC/interstitial", googletag.enums.OutOfPageFormat.INTERSTITIAL).addService(googletag.pubads());
+  googletag.setConfig({singleRequest: true});
+  googletag.enableServices();
+  googletag.display(interstitial);
+});</script><script>window.fluxtag = {
+  failSafeTimeout: 3000,
+  isFn: function (object) {
+    var _t = 'Function';
+    var toString = Object.prototype.toString;
+    return toString.call(object) === '[object ' + _t + ']';
+  },
+  renderAds: function (lines, failSafeTimeout) {
+    googletag.cmd.push(function () {
+      var failSafeTimeout = failSafeTimeout || window.fluxtag.failSafeTimeout;
+      var bidRequestTimeout = (failSafeTimeout - 500) > 0 ? failSafeTimeout - 500 : failSafeTimeout;
+      var refreshLines = [];
+      var params = (function () {
+        // GAMを呼び出したかを確認にするフラグ
+        var readyBids = {
+          google: false,
+          prebid: false,
+        };
+        var definedSlots = [];
+        var adsInfo = {
+          gpt: {
+            slots: [],
+            displayDivIds: [],
+          },
+          pb: {
+            divIds: []
+          }
+        };
+
+        googletag.pubads().getSlots().forEach(function (slot) {
+          // 既にdefineSlotされていた場合
+          definedSlots[slot.getSlotElementId()] = slot;
+        });
+
+        lines.forEach(function (line) {
+          var divId = line.divId;
+
+          adsInfo.pb.divIds.push(divId);
+
+          refreshLines.push({
+            code: line.gpt.unitPath,
+            id: divId
+          });
+
+          if (definedSlots[divId]) {
+            adsInfo.gpt.slots.push(definedSlots[divId]);
+          } else {
+            var slot = googletag.defineSlot(line.gpt.unitPath, line.gpt.sizes, divId)
+                .addService(googletag.pubads());
+
+            if (line.gpt.sizeMapping && line.gpt.sizeMapping.length > 0) {
+              var sizeMapping = googletag.sizeMapping();
+              line.gpt.sizeMapping.forEach(function (size) {
+                sizeMapping.addSize(size[0], size[1]);
+              });
+              slot.defineSizeMapping(sizeMapping.build());
+            }
+            if (line.gpt.keyValues && line.gpt.keyValues.length > 0) {
+              line.gpt.keyValues.forEach(function (param) {
+                slot.setTargeting(param.key, param.value);
+              });
+            }
+            adsInfo.gpt.slots.push(slot);
+            adsInfo.gpt.displayDivIds.push(divId);
+          }
+        });
+        // Prebid、APSでオークション後に起動する関数 (GAMコール、広告Display)
+        var adServerSend = function () {
+          if (!readyBids.prebid) {
+            return;
+          }
+          if (!readyBids.google) {
+            readyBids.google = true;
+            adsInfo.gpt.displayDivIds.forEach(function (divId) {
+              googletag.display(divId);
+            });
+            if (!!(pbjs.setTargetingForGPTAsync) && fluxtag.isFn(pbjs.setTargetingForGPTAsync)) {
+              pbjs.que.push(function () {
+                pbjs.setTargetingForGPTAsync(adsInfo.pb.divIds);
+              });
+            }
+            googletag.pubads().refresh(adsInfo.gpt.slots);
+          }
+        };
+        // Prebidオークション後に起動する関数
+        var pbCallback = function () {
+          readyBids.prebid = true;
+          adServerSend();
+        };
+        // もしtimeout以内にPrebidが動作できなかった場合、最終的にGAMをコール
+        setTimeout(function () {
+          readyBids.prebid = true;
+          adServerSend();
+        }, failSafeTimeout);
+
+        return {
+          prebid: {
+            callback: pbCallback,
+          }
+        };
+      })();
+
+      if (!!(window.pbFlux) && window.pbFlux.refresh && fluxtag.isFn(window.pbFlux.refresh)) {
+        // Prebid呼び出し
+        pbjs.que.push(function () {
+          window.pbFlux.refresh({
+            lines: refreshLines,
+            callback: params.prebid.callback,
+            timeout: bidRequestTimeout
+          });
+        });
+      } else {
+        params.prebid.callback();
+      }
+    });
+  }
+};
+
+// Prebid のオークション後に fluxtag.renderAds が refresh するまで、GPT 自身には読み込ませない
+googletag.cmd.push(function () {
+  googletag.setConfig({singleRequest: true});
+  googletag.setConfig({disableInitialLoad: true});
+  googletag.enableServices();
+});</script><script async="" src="https://cdn.gmossp-sp.jp/js/async/g947154/gc.js"></script><div class="gmossp_core_g947154"><script>window.Gmossp=window.Gmossp||{};window.Gmossp.events=window.Gmossp.events||[];
+window.Gmossp.events.push({
+  sid: "g947154",
+});</script></div></head><body><div id="main-view"><header id="global-header"><a class="logo-area" href="/"><img alt="ゴング格闘技" src="https://gonkaku.jp/packs/static/images/logo/header_logo-5ed6511181423990d525.png" /></a><nav class="menu-items"><ul><li><a href="/news">NEWS</a></li><li><a><a href="/special">SPECIAL</a></a></li><li><a><a href="/events">SCHEDULE &amp; RESULT</a></a></li><li><a><a href="/movies">MOVIE</a></a></li></ul></nav><div class="menu-buttons"><ul><li><a class="instagram" target="_blank" href="https://www.instagram.com/gongkakutogi/"><i class="fab fa-instagram"></i></a></li><li><a class="youtube" target="_blank" href="https://www.youtube.com/@gonkaku"><i class="fab fa-youtube"></i></a></li><li><a class="twitter" target="_blank" href="https://twitter.com/gong_kakutogi"><i class="fab fa-x-twitter"></i></a></li><li><button id="header-search-button"><i class="fas fa-search"></i></button></li></ul></div></header><div id="mobile-navigation"><ul><li><a href="/news">ニュース</a></li><li><a href="/special">スペシャル</a></li><li><a href="/events">大会日程 &amp; 試合結果</a></li><li><a href="/movies">ムービー</a></li></ul></div><div id="wrapper"><div class="two-column" id="content"><div id="main"><div class="module-page-title"><h1>「S-cup」の記事一覧 (472件)</h1></div><nav class="module-horizontal-list"><ul><li><a href="/search/articles?word=S-cup">ARTICLE</a></li><li><a href="/search/events?word=S-cup">EVENT</a></li></ul></nav><div class="search-query-area"><form action="/search" accept-charset="UTF-8" method="get"><input value="articles" autocomplete="off" type="hidden" name="search[type]" id="search_type" /><input placeholder="キーワードを入力..." value="S-cup" type="text" name="search[word]" id="search_word" /><button type="submit"><i class="fas fa-search"></i></button></form></div><div id="/00637/00714/PC/big_01" class="flux-ad"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/big_01",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/big_01",
+      sizes: [[300,250],[336,280],[320,180],[728,90]],
+      sizemapping: [[[767,0],[[300,250],[336,280],[320,180],[728,90]]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div><div class="search-content-area"><ul class="news-article-list item-no-margin"><li><article class="article-news-item small type-news"><a href="/articles/25560/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/560/small/eye-catch-1796095357.jpg?1796095357"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">ムエタイ</div></div><div class="publish-date">約2時間前</div></div><div class="article-title">【ムエタイ】小林愛理奈と12月30日に対戦するパヤーフォンが5日にタイのビッグマッチ出場、相手はRENAやKANAとも対戦した強豪</div><div class="article-outline">　2026年12月5日（土）タイ・バンコクのアイコンサイアムにて開催される『KING&#39;S ＆ QUEEN&#39;S CUP』に、パヤーフォン・バンチャメーク（タイ/Banchamek Gym）の出場が発表された。
+『KING&#39;S ＆ QUEEN&#39;S CUP』は故プミポン国王（ラーマ9世）の生誕記念日である12月5日に開催され、タイの国民の祝日「父の日」にあたるため、毎年王室からの下賜杯（キングスカップ・</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/25463/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/463/small/eye-catch-1795166271.jpg?1795166271"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.11.20</div></div><div class="article-title">【AKC】「アマチュアキックボクシング全日本選手権大会」全国の予選を勝ち上がってきた精鋭255名が熱戦を展開、川原さくらら橋本道場は出場選手4名が全日本王者に</div><div class="article-outline">一般社団法人アマチュアキックボクシング協議会（AKC）「アマチュアキックボクシング全日本選手権大会」2026年11月15日（日）宮城・夢メッセみやぎ
+【写真】開会式　AKCでは「全国47都道府県での地方大会を開催し、都道府県対抗戦となる全日本大会」を目標に掲げており、今年は25の地方大会・イベントで予選を実施。勝ち抜いた255名（出場辞退者3名を除く）が全日本王者の称号を懸けて夢メッセみやぎに集結</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/25387/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/387/small/eye-catch-1794416424.jpg?1794416424"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.11.12</div></div><div class="article-title">【RISE】那須川天心が保持していた世界フェザー級王座獲得に挑む安本晴翔「価値を落とさないように最高の試合で世界ベルトを巻きたい」相手は元ラジャ王者</div><div class="article-outline">　2026年12月20日(日)東京・Kanadevia Hall（旧JBCホール）『RISE WORLD SERIES 2026 TOKYO Final』の対戦カード発表記者会見が、11月11日（水）都内にて行われた。
+　安本晴翔（橋本道場）が「第2代RISEフェザー級（-57.5kg）王座決定戦」3分5R延長1Rとして、元ラジャダムナンスタジアム認定フェザー級王者ナーラック・バンロンオートマック</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/25220/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/220/small/eye-catch-1792900041.jpg?1792900041"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">シュートボクシング</div></div><div class="publish-date">2026.10.25</div></div><div class="article-title">【シュートボクシング】アンディ・サワーと元リングスのリー・ハスデルがリングに登場「SBを背負って盛り上げたい」（サワー）「SBはサムライの魂を感じるルール」（ハスデル）</div><div class="article-outline">　2026年10月24日(土)東京・後楽園ホールにて開催された『SHOOT BOXING 2026 act.5』（U-NEXT配信）のリング上に、初代SB世界スーパーウェルター級王者・S-cup4度制覇・K-1 WORLD MAX世界一決定トーナメント2005・2007優勝のアンディ・サワー（オランダ）と、リングスで活躍したリー・ハスデル（イギリス）が登場した。
+　今大会に弟子のザウル・マメドフ（</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/25213/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/213/small/eye-catch-1792844494.jpg?1792844494"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">シュートボクシング</div></div><div class="publish-date">2026.10.24</div></div><div class="article-title">【シュートボクシング】アンディ・サワー弟子マメドフが笠原弘希を破る、手塚翔太がスーパーボンの甥に完勝、山田虎矢太が必殺ボディで悶絶KO担架送り、高橋幸光が大激闘で村田聖明を破る、咲夢が投げでKO勝ち、蓮實と熊澤がダウン応酬流血の激闘、第1試合から投げ応酬の好試合、令和の天才SB少女・川原さくらが快勝</div><div class="article-outline">SHOOT BOXING 2026 act.52026年10月24日(土)東京・後楽園ホール※U-NEXTにてLIVE配信
+▼メインイベント（第9試合）66.0kg契約　エキスパートクラスルール　3分3R延長無制限R×笠原弘希（シーザージム/SB日本スーパーライト級王者）判定1-2　※30-29、29-30×2〇ザウル・マメドフ（ウクライナ/アンディ・サワー推薦選手）　笠原は強打を武器に2018年</div></div></a></article></li><li><article class="article-news-item small type-interview"><a href="/articles/25198/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/198/small/eye-catch-1792672605.jpg?1792672605"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">インタビュー</div><div class="attribute-label category">シュートボクシング</div></div><div class="publish-date">2026.10.22</div></div><div class="article-title">【シュートボクシング】アンディ・サワーの弟子を迎え撃つ笠原弘希「僕が今のSBのトップを張っている。それを今回証明する時が来た」</div><div class="article-outline">　2026年10月24日（土）東京・後楽園ホール『SHOOT BOXING 2026 act.5』（U-NEXT配信）にて、アンディ・サワー推薦選手のザウル・マメドフ（ウクライナ）と対戦するSB日本スーパーライト級王者・笠原弘希（シーザージム）のインタビューが主催者を通じて届いた。
+「今のSBのトップを張っているという自負がある」と強い意識を持ち始めたSB史上初の4階級制覇者は、強豪マメドフ相手に</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/25114/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/114/small/eye-catch-1791942449.jpg?1791942449"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">MMA</div></div><div class="publish-date">2026.10.14</div></div><div class="article-title">【DWCS】LFA王者ヴィスコンジが元K-1ブライドをドミネートも契約ならず、元ONEムエタイ王者サンデルがポアタン妹ペレイラに首相撲ヒザで競り勝つ、ダ・ラパがTKOでブラジル対決制す、34歳のフォスターが本命アッシャーに初黒星つけて契約！「僕は低走行距離のカムリ」</div><div class="article-outline">　2026年10月13日（日本時間14日）米国ネヴァダ州ラスベガスのMETA APEXにて、UFCとの契約を賭けた『Dana White&#39;s Contender Series 2026: Season10 Week 10』（U-NEXT／UFC Fight Pass配信）が開催された。
+　DWCSシーズン10の最終週。ここまで42選手がUFCとの契約をかわしているが、今週はどうなるか。全試合後、ダ</div></div></a></article></li><li><article class="article-news-item small type-interview"><a href="/articles/25107/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/107/small/eye-catch-1791871997.jpg?1791871997"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">インタビュー</div><div class="attribute-label category">シュートボクシング</div></div><div class="publish-date">2026.10.13</div></div><div class="article-title">【シュートボクシング】山田虎矢太「小柄な僕が大きい相手をぶっ倒すところをぜひ楽しみにしてほしい」＝10・24スーパーボン推薦長身選手と激突</div><div class="article-outline">　2026年10月24日（土）東京・後楽園ホール『SHOOT BOXING 2026 act.5』（U-NEXT配信）にて、ジョムユン・シンハーアーチャーと対戦するSB日本フェザー級3位・山田虎矢太（シーザージム）のインタビューが主催者を通じて届いた。
+　スーパーボン推薦選手で180㎝の長身から繰り出されるヒザ蹴りを武器とする強敵を虎矢太はどう攻略するのか。
+明確に倒すパンチは定まっている
+――前</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/24920/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/920/small/eye-catch-1789812035.jpg?1789812035"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.09.19</div></div><div class="article-title">【RISE】那須川龍心が延長戦で大﨑一貴を振り切り世界王座奪取、兄の天心へエールも。YURAが白鳥大珠にKO勝ちで新王者に「次はOFGでYA-MAN選手と」、松本天志が塚本望夢をKO防衛してフライ級へ宣戦布告、安本晴翔は初回KO勝ち、セレクションマッチは花岡竜・鈴木真彦・玖村将史・大鹿統毅が勝利</div><div class="article-outline">RISE WORLD SERIES 20262026年9月19日(土)東京・EBARA WAVE ARENAおおた（大田区総合体育館）※ABEMA PPVにてLIVE配信
+▼メインイベント（第9試合）RISE世界スーパーフライ級（53kg）タイトルマッチ 3分5R延長1R×大﨑一貴（OISHI GYM/王者）延長R　判定1-2　※10-9、9-10×2〇那須川龍心（TEAM TEPPEN/RISE</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/24775/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/775/small/eye-catch-1788540262.jpg?1788540262"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">ムエタイ</div></div><div class="publish-date">2026.09.04</div></div><div class="article-title">【ONE FF】デンサヤームはモラディのヒザに悶絶KO負け、RISEの稲井良弥が持ち前の剛腕を爆発させダウン奪ってONE初陣で勝利、SB2階級制覇の川上叶が抜群の安定感で初参戦初勝利</div><div class="article-outline">The Inner Circle 29＆ONE Friday Fights 1692026年9月4日(金)タイ・ルンピニースタジアム※U-NEXTにてLIVE配信
+▼第12試合 フェザー級（-70.3kg）ムエタイ 3分3R×デンサヤーム・ウィラサクレック（タイ/ウィラサクレックフェアテックスジム)KO　2R 2分36秒　※左ヒザ蹴り〇アルマン・モラディ（イラン）　デンサヤームは85勝（10KO）</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/24732/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/732/small/eye-catch-1788149682.jpg?1788149682"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.08.31</div></div><div class="article-title">【ONE FF】シュートボクシング2階級制覇の川上叶とRISEの倒し屋・稲井良弥が初参戦＝9・4Friday Fights</div><div class="article-outline">　2026年9月4日（金）タイ・ルンピニースタジアム『The Inner Circle 29＆ONE Friday Fights 169』（U-NEXT配信）に、今週は日本人選手2名が出場する。
+「The Inner Circle 29」の第1試合で、シュートボクシング2階級制覇の川上叶（龍生塾）がイザヤ・バダト（オーストラリア）とONEフライ級キックボクシング3分3Rで対戦。
+　川上は2016年</div></div></a></article></li><li><article class="article-news-item small type-interview"><a href="/articles/24698/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/698/small/eye-catch-1787810866.jpg?1787810866"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">インタビュー</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.08.27</div></div><div class="article-title">【KNOCK OUT】他団体の元王者を迎え撃つ古木誠也「KNOCK OUTがナメられないようにしないと」vs.NKBから参戦・勇志「最後まで立っているのが目標」</div><div class="article-outline">　2026年9月5日(土)神奈川・横浜武道館『REMY presents KNOCK OUT.68 ～KNOCKIN&#39; on the WORLD～』（U-NEXT配信）にて、KNOCK OUT-BLACK -59.0kg契約3分3Rで対戦する古木誠也（REX GYM）と勇志（テツジム関西）のインタビューが主催者を通じて届いた。
+古木「今回もKOするのでそこを楽しみに」
+　古木はフルコンタクト空手で</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/24675/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/675/small/eye-catch-1787570654.jpg?1787570654"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.08.24</div></div><div class="article-title">【RISE】安本晴翔が世界前哨戦「強さを見せて圧倒的に勝ちたい」勝てば年内にも世界王座決定戦へ、その先にはラジャ王座も視野に</div><div class="article-outline">　2026年9月19日（土）東京・EBARA WAVE ARENAおおた『ABEMA presents RISE WORLD SERIES 2026 TOKYO.2』の対戦カードが、8月24日（月）東京・築地の老舗料亭つきじ治作にて行われた記者会見で発表された。
+　SuperFight!のフェザー級（-57.5kg）3分3R延長1Rで、RISEフェザー級王者・安本晴翔（橋本道場）とRWS推薦選手ペ</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/24671/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/671/small/eye-catch-1787555284.jpg?1787555284"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.08.24</div></div><div class="article-title">【RISE】9・19おおたで安本晴翔が“世界前哨戦”RWSからの刺客と対戦、10・17後楽園でテッサ・デ・コムvs.YAYAウィラサクレックと大森隆之介vs.中嶋愛樹斗のWタイトルマッチ</div><div class="article-outline">　2026年8月24日（月）都内にて記者会見が行われ、9月19日（土）東京・EBARA WAVE ARENAおおた『ABEMA presents RISE WORLD SERIES 2026 TOKYO.2』と10月17日（土）東京・後楽園ホール『RISE 202』の対戦カードが発表された。
+　9・19おおたでは、RISEフェザー級王者・安本晴翔（橋本道場）がRISE世界王座決定戦へ向けての最終関</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/24660/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/660/small/eye-catch-1787400420.jpg?1787400420"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">シュートボクシング</div></div><div class="publish-date">2026.08.22</div></div><div class="article-title">【シュートボクシング】山田彪太朗の“必殺”左ボディブローが爆発KO勝ち、笠原友希がロムイーサンにボディ攻めで勝利、高橋幸光がイモトからダウンを奪ってタイトルマッチをアピール、竜也が庄司啓馬を圧倒KO、デビュー戦の選手たちが大活躍</div><div class="article-outline">SHOOT BOXING 2026 act.42026年8月22日(土)東京・後楽園ホール※U-NEXTにてLIVE配信
+▼ダブルメインイベントII（第9試合）58.0kg契約 エキスパートクラスルール　3分3R延長無制限R〇山田彪太朗（シーザージム/SB日本フェザー級王者）KO　2R 1分04秒　※左ボディブロー×ファーモンコン・ジョウクリニック（タイ/ジョウジム/元ワンソンチャイバンタム王者）</div></div></a></article></li><li><article class="article-news-item small type-interview"><a href="/articles/24625/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/625/small/eye-catch-1787036309.jpg?1787036309"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">インタビュー</div><div class="attribute-label category">シュートボクシング</div></div><div class="publish-date">2026.08.18</div></div><div class="article-title">【シュートボクシング】8・22後楽園のトリを務める山田彪太朗「あえて相手の土俵で戦う。それが新・山田彪太朗」「今の山田彪太朗はどういう試合ができるんだろうと自分でも楽しくて仕方ない」</div><div class="article-outline">　2026年8月22日（土）東京・後楽園ホール『SHOOT BOXING 2026 act.4』（U-NEXT配信）のダブルメインイベントIIでファーモンコン・ジョウクリニック（タイ）と対戦するSB日本フェザー級王者・山田彪太朗（シーザージム）のインタビューが主催者を通じて届いた。
+　2026年の初陣となった今年4月のシリーズ第2戦では魁斗から3RTKO勝ちを収めた彪太朗は難敵ファーモンコンをどう</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/24611/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/611/small/eye-catch-1786867204.jpg?1786867204"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">シュートボクシング</div></div><div class="publish-date">2026.08.16</div></div><div class="article-title">【シュートボクシング】「まるで伊藤紗弥2世だ」の声もある“令和のツヨカワヒロイン”が育成マッチに登場</div><div class="article-outline">　2026年8月22日（土）東京・後楽園ホール『SHOOT BOXING 2026 act.4』（U-NEXT配信）の最終追加対戦カードが発表された。
+　今大会からアマチュアで優秀な成績を残す中学生以下の選手たちによるセミプロマッチがスタート。川原さくら（橋本道場）vs.花井快吏（TEAM FOREST）、菅谷陸眞（TEAM FOREST）vs横川純輝（シーザージム）の2カードが決定した。
+　川原</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/24610/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/610/small/eye-catch-1786862340.jpg?1786862340"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">ムエタイ</div></div><div class="publish-date">2026.08.16</div></div><div class="article-title">【ムエタイスーパーファイト】二冠王のベテラン一仁と新鋭の中島大翔はドロー、空道王者・鈴木浩佑はタムナンラックに敗れる、希析が接戦制して6戦無敗に</div><div class="article-outline">Suk Wanchai MuayThai Super Fight vol.12 ～Rising Sun～2026年8月8日（土）愛知・東別院テラスホール
+　2015年から毎年1回開催されてきた名古屋のムエタイ大会『Suk Wanchai MuayThai Super Fight』が、今年は8月と11月の2大会開催。その8月大会が8日(土)に開催された。
+　この大会は “Rising Sun” とサ</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/24534/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/534/small/eye-catch-1786189979.jpg?1786189979"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.08.08</div></div><div class="article-title">【ONE】日本最後の砦・野杁正明が左フックでKOリベンジ、海人がシアサラニのハイキックで衝撃失神KO負け、都木航佑がチャオに敗退、山北渓人が田上こゆるを必殺技ケルベロスチョークで極める！ 笠原弘希が塩川琉斗の“塩漬け”に強打不発のスプリット判定勝ち、礼司が本戦契約の奥村将真を破る、北野克樹がKO勝ち、森が佐藤に逆転一本勝ち</div><div class="article-outline">ONE SAMURAI 22026年8月8日(土)東京・EBARA WAVE アリーナおおた（大田区総合体育館）※U-NEXTにてLIVE配信
+
+
+▼メインイベント（第8試合）ONE SAMURAIフェザー級（※70.3kg）キックボクシングトーナメント 3分3R〇野杁正明（team VASILEUS）69.9kg　※選手名前から計量・記者会見記事[1R 2分59秒 KO] ※左フック×リウ・メン</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/24433/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/433/small/eye-catch-1785243732.jpg?1785243732"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">シュートボクシング</div></div><div class="publish-date">2026.07.28</div></div><div class="article-title">【シュートボクシング】山田彪太朗の相手は元ラジャダムナン＆ルンピニーランカーに決定</div><div class="article-outline">　2026年8月22日（土）東京・後楽園ホール『SHOOT BOXING 2026 act.4』（U-NEXT配信）の追加対戦カードが発表された。
+　出場が決定していたSB日本フェザー級王者・山田彪太朗（シーザージム）の対戦相手は、元ワンソンチャイバンタム王者のファーモンコン・ジョウクリニック（タイ/ジョウジム）に決定。
+【写真】4月の魁斗戦では衝撃的なダウンシーンを作り出した山田　山田ツインズの</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/24203/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/203/small/eye-catch-1782914986.jpg?1782914986"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.07.01</div></div><div class="article-title">【KNOCK OUT】3大会の追加対戦カードを一挙発表、7・20常葉のメインに古木誠也出場、8・8大阪で玖村修平vs.内藤凌太、戦闘員1号の再起戦も</div><div class="article-outline">　2026年7月20日（月・祝）福島・KNOCK OUT常葉アリーナ『KNOCK OUT REBELS SERIES.12』、8月2日（日）東京・後楽園ホール『MAROOMS presents KNOCK OUT.66』（U-NEXT配信）、8月8日（土）大阪・タケダハムはびきのコロセアム（U-NEXT配信）の対戦カードが一挙発表された。
+　まず、7・20常葉のメインイベントとして、KNOCK O</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/24160/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/160/small/eye-catch-1782534614.jpg?1782534614"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">MMA</div></div><div class="publish-date">2026.06.27</div></div><div class="article-title">【ONE】計量ミスのジャービスがルンラーウィーを2R KO、ガブリエウが2年ぶり復帰のオク・レユンに判定勝ち。約2kg体重超過のエストゥピニャンがグルザダに初黒星付ける、初参戦ゲストがTKO勝ち、ナックロップは判定勝ち、フェラーリが鈴木真治を首相撲で圧倒して完勝、江崎壽がガザリアンにTKO負けで初黒星。英国サッカー出身エリオットが6秒KO！ ホカゲが計量ミスのジョーンズに敗れる</div><div class="article-outline">ONE Fight Night 442026年6月27日(土)タイ・ルンピニースタジアム※U-NEXTにてLIVE配信
+▼第9試合 ONEライト級（-77.1kg）ムエタイ 3分3R〇ジョージ・ジャービス（英国/Lumpini Crawley）[2R 1分59秒 KO] ※左フック×ルンラーウィー・シッソンピーノン（タイ/Sitsongpeenong）※ジャービスは体重超過。
+　ジャービスは202</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/24157/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/157/small/eye-catch-1782470558.jpg?1782470558"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">MMA</div></div><div class="publish-date">2026.06.26</div></div><div class="article-title">【ONE】ジャービスvs.ルンラーウィーの再戦がメイン、無敗のグルザダvs.エストゥピニャン、鈴木真治がフェラーリと対戦。計量で3名が体重超過</div><div class="article-outline">　2026年6月27日(土)タイ・ルンピニースタジアムにて『ONE Fight Night 44』（U-NEXT配信）が開催される。今大会では、メインイベントを含めて5試合ムエタイの試合が組まれている。
+　メインイベントはONEライト級（-77.1kg）ムエタイ3分3Rで、ジョージ・ジャービス（英国/Lumpini Crawley）がルンラーウィー・シッソンピーノン（タイ/Sitsongpeeno</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/24103/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/103/small/eye-catch-1782038007.jpg?1782038007"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.06.21</div></div><div class="article-title">【KNOCK OUT】龍聖が初回KO勝ちで新王座に就きREDルール挑戦を宣言、晃貴が森岡悠樹とまたも大激闘で新王者に、久井大夢と3.1kg体重超過のデンサヤームはドロー、大沢文也は無敗パパヴァに敗れる、ポズドニアコフが松岡力に圧巻のKO勝ち、レオナ・ペタスが壮絶KO勝ち復活、木村ミノル“8秒”KO勝ち、大雅がサッカーキックから連打でTKO勝ち、神保克哉流血の無念ドクターストップで宮原穣がTKO勝ち</div><div class="article-outline">REMY presents KNOCK OUT.65～THE KNOCK OUT 2026～2026年6月21日(日)東京・国立代々木競技場第二体育館※U-NEXTにてLIVE配信
+▼メインイベント（第18試合）KNOCK OUT-BLACKスーパーフェザー級王座決定戦 3分3R延長1R〇龍聖（BRAID/TEAM SUERTE）KO　1R 2分25秒　※3ノックダウン×小森玲哉（ONE`S GO</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/24101/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/101/small/eye-catch-1781974692.jpg?1781974692"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">シュートボクシング</div></div><div class="publish-date">2026.06.21</div></div><div class="article-title">【シュートボクシング】「僕が獲らないとSBが先に進まない」史上最年少記録に注目が集まる片山魁に、王者・佐藤執斗は「このベルトはもう10年くらい持っていたいと思います」</div><div class="article-outline">　2026年6月21日(日)東京・後楽園ホール『SHOOT BOXING 2026 act.3』（U-NEXT配信）の前日計量が、20日（土）都内にて17：00より行われた。
+　トリプルメインイベント1（第8試合）のSB日本バンタム級（-52.5kg）タイトルマッチ 3分5Rで対戦する、王者・佐藤執斗（フリー）は52.25kg、挑戦者・同級1位の片山魁（TEAM FOREST）は52.45kgでそ</div></div></a></article></li><li><article class="article-news-item small type-interview"><a href="/articles/24086/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/086/small/eye-catch-1781870480.jpg?1781870480"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">インタビュー</div><div class="attribute-label category">シュートボクシング</div></div><div class="publish-date">2026.06.19</div></div><div class="article-title">【シュートボクシング】王者・佐藤執斗「パワーアップした姿を見せたいし、さらに尖ったスタイルになる」vs.挑戦者・片山魁「海人選手の位置まで必ず僕が行きたい」</div><div class="article-outline">　2026年6月21日（日）東京・後楽園ホール『SHOOT BOXING 2026 act.3』（U-NEXT通信）のトリプルメインイベントI、SB日本バンタム級タイトルマッチで対戦する王者・佐藤執斗（フリー）と挑戦者・片山魁（TEAM FOREST）のインタビューが主催者を通じて届いた。
+後半スタミナがなくなっても気合いです
+　17歳の新鋭を退けて、SBとMMAの二刀流を目指すという佐藤の第二章</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/24030/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/030/small/eye-catch-1781618831.jpg?1781618831"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">BreakingDown</div></div><div class="publish-date">2026.06.14</div></div><div class="article-title">【BreakingDown】宇佐美正パトリックが細川一颯にリベンジ許さず、井原良太郎が延長戦で鈴木博昭に判定勝ち、ヤマニハが“13秒”で虎之介に速攻勝利「ポペガー！」、ボクサー黒柳禅がリアネイキドチョークでメカ君を秒殺、TETSUは完勝、プロキックボクサーの今村流星がバンタム級王者・大野篤貴を延長戦で破る、佐々木大がヒールフックで復活勝利、大阪喧嘩自慢のダイスケが樋口武大にMMAで勝利</div><div class="article-outline">BreakingDown 202026年6月14日(日)福岡・マリンメッセ福岡A館※BreakingDown PPVにてLIVE配信
+▼第32試合 RIZIN×BreakingDown対抗戦 ライト級ワンマッチ キックルール1分3R〇宇佐美正パトリック（Battle-Box）判定4-0×細川一颯（BreakingDownライト級王者）　両者は2024年の大晦日に開催された『雷神番外地』にて、RIZ</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/24021/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/024/021/small/eye-catch-1781329665.jpg?1781329665"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">BreakingDown</div></div><div class="publish-date">2026.06.13</div></div><div class="article-title">【BreakingDown】RIZIN対抗戦のファン予想は井原良太郎の勝利予想65％、細川一颯と虎之介の勝利予想12％という結果に</div><div class="article-outline">　2026年6月14日(日)福岡・マリンメッセ福岡A館『BreakingDown 20』で行われる、「RIZIN×BreakingDown3vs.3対抗戦」のファン投票による勝敗予想の結果が発表された。
+　先鋒戦のアラン・ヒロ・ヤマニハ（ボンサイ柔術）vs.虎之介は、ヤマニハが88％、虎之介が12％と大きな差をつけてヤマニハの勝利予想が上回る。
+　中堅戦の鈴木博昭（BELLWOOD FIGHT T</div></div></a></article></li><li><article class="article-news-item small type-report"><a href="/articles/23956/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/023/956/small/eye-catch-1780740812.jpg?1780740812"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">レポート</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.06.06</div></div><div class="article-title">【RISE】原口健飛が日本人初のペットパノムルン超えを達成！4度目でリベンジ、LFS優勝。大﨑一貴が那須川龍心を延長戦で振り切る、RWS対抗戦はチャド･コリンズ勝利でRISEが全勝、メイソンが圧巻の秒殺KO、麻火佑太郎が先勝。安本晴翔は判定完勝、ペットパノムルンがトリンダーデを翻弄し決勝へ、原口健飛がYURAの強打を空転させる妙技で決勝進出！玖村将史が復活の秒殺KO</div><div class="article-outline">OURO presents RISE WORLD SERIES 2026 TOKYO GLORY×RISE LAST FEATHERWEIGHT STANDING TOURNAMENT Final2026年6月6日(土)東京・EBARA WAVE ARENAおおた
+▼メインイベント（第13試合）GLORY×RISE LAST FEATHERWEIGHT（-65kg）STANDING TOURNAM</div></div></a></article></li><li><article class="article-news-item small type-news"><a href="/articles/23955/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/023/955/small/eye-catch-1780670068.jpg?1780670068"></span></div><div class="article-body"><div class="attribute-area"><div class="attribute-labels"><div class="attribute-label type">ニュース</div><div class="attribute-label category">キックボクシング</div></div><div class="publish-date">2026.06.05</div></div><div class="article-title">【RISE】安本晴翔がフェザー級王座を返上「僕は世界に向けてやっていきたい」、伊藤代表「良い試合をしたら」那須川天心が保持していた世界フェザー級王座決定戦を約束</div><div class="article-outline">　2026年6月6日(土)東京・EBARA WAVE ARENAおおた（大田区総合体育館）『OURO presents RISE WORLD SERIES 2026 TOKYO GLORY×RISE LAST FEATHERWEIGHT STANDING TOURNAMENT Final』の前日公開計量が、5日（金）都内にて13:00より行われた。
+　第8試合のSuperFight! -58kg契</div></div></a></article></li></ul><div id="/00637/00714/PC/big_02" class="flux-ad"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/big_02",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/big_02",
+      sizes: [[300,250],[336,280],[320,180],[728,90]],
+      sizemapping: [[[767,0],[[300,250],[336,280],[320,180],[728,90]]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div><div class="module-paginate">  <nav class="pagination" role="navigation" aria-label="pager">
+    
+    
+        <span class="page current">
+  1
+</span>
+
+        <span class="page">
+  <a rel="next" href="/search/articles?page=2&amp;word=S-cup">2</a>
+</span>
+
+        <span class="page">
+  <a href="/search/articles?page=3&amp;word=S-cup">3</a>
+</span>
+
+        <span class="page gap">...</span>
+
+      <span class="next">
+  <a rel="next" href="/search/articles?page=2&amp;word=S-cup">></a>
+</span>
+
+      <span class="last">
+  <a href="/search/articles?page=16&amp;word=S-cup">最後</a>
+</span>
+
+  </nav>
+</div></div></div><div id="side"><div id="/00637/00714/PC/side_01" class="flux-ad"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/side_01",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/side_01",
+      sizes: [[300,250]],
+      sizemapping: [[[767,0],[300,250]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div><div class="sidebar-contents"><h2>RANKING</h2><div class="content-list"><article class="sidebar-article type-news"><a href="/articles/25556/outline"><div class="ranking rank-1">1</div><div class="article-image rank-1"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/556/small/eye-catch-1796039547.jpg?1796039547"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【RIZIN】シェイドゥラエフ「大晦日、ティレノフと2勝をキルギスに持ち帰らないといけない」「一番の目標はUFCに行くことではなく、UFCのチャンピオンになって、キルギスの国旗を掲げること」</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25558/outline"><div class="ranking rank-2">2</div><div class="article-image rank-2"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/558/small/eye-catch-1796089406.jpg?1796089406"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【ONE】『ONE SAMURAI 6』公式計量＆ハイドレーションテストでシアサラニが残り時間4分でパス。芝宏二郎が3度目もクリアならず、岩永勝亮と平山諒は再トライでもクリア出来ず。和島大海、白鳥大珠、手塚翔太、奥脇竜哉、箕輪ひろば、MISAKIらはパス＝速報中</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25504/outline"><div class="ranking rank-3">3</div><div class="article-image rank-3"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/504/small/eye-catch-1795608841.jpg?1795608841"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【KNOCK OUT】ぱんちゃん璃奈が年下彼氏に容赦ないヒザ蹴り連打、前蹴り、投げ。3度目のタイ人戦に「ここを落としたら次はないと思っている」＝公開練習</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25545/outline"><div class="ranking rank-4">4</div><div class="article-image rank-4"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/545/small/eye-catch-1795958620.jpg?1795958620"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【BreakingDown】韓国『BLACK COMBAT』との対抗戦メンバー決定＝ボク、TETSU、虎之介、ドラゴン、黒柳禅が迎え撃つ。BC側には河名マストに勝利した元GLADIATORフェザー級王者も</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25548/outline"><div class="ranking rank-5">5</div><div class="article-image rank-5"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/548/small/eye-catch-1796006385.jpg?1796006385"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【ONE】タイトルマッチ消滅で和島大海vs.シアサラニがメインに、白鳥大珠vs.手塚翔太がセミ＝12・2『ONE SAMURAI 6』全9試合</div></div></a></article></div></div><div class="sidebar-contents"><h2>LATEST</h2><div class="content-list"><article class="sidebar-article type-news"><a href="/articles/25560/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/560/small/eye-catch-1796095357.jpg?1796095357"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【ムエタイ】小林愛理奈と12月30日に対戦するパヤーフォンが5日にタイのビッグマッチ出場、相手はRENAやKANAとも対戦した強豪</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25559/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/559/small/eye-catch-1796091603.jpg?1796091603"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【修斗TORAO】メインはメイン結城大樹vs.KENZO、セミはフライ級・若宮龍斗vs.山本壮馬、全12試合の試合順発表＝12月6日（日）『TORAO41』</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25558/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/558/small/eye-catch-1796099381.jpg?1796099381"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【ONE】ハイドレーションテストを日本人4名がクリアならず…和島大海、白鳥大珠、手塚翔太、奥脇竜哉、箕輪ひろば、MISAKIらはパス＝『ONE SAMURAI 6』</div></div></a></article><article class="sidebar-article type-report"><a href="/articles/25557/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/557/small/eye-catch-1796042011.jpg?1796042011"></span></div><div class="article-content"><div class="category-label">レポート</div><div class="article-title">【NJKF】引退試合のTAKAYUKIが体重超過で減点2の国崇に大差の判定勝ちで有終の美、K-1カレッジ王者の安晟太は新日本キック王者の細川裕人に勝利</div></div></a></article><article class="sidebar-article type-news"><a href="/articles/25556/outline"><div class="article-image"><span class="image-bg lazyload" data-bg="https://r2.gonkaku.jp/articles/eye_catches/000/025/556/small/eye-catch-1796039547.jpg?1796039547"></span></div><div class="article-content"><div class="category-label">ニュース</div><div class="article-title">【RIZIN】シェイドゥラエフ「大晦日、ティレノフと2勝をキルギスに持ち帰らないといけない」「一番の目標はUFCに行くことではなく、UFCのチャンピオンになって、キルギスの国旗を掲げること」</div></div></a></article></div></div><div id="/00637/00714/PC/side_02" class="flux-ad"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/side_02",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/side_02",
+      sizes: [[300,250],[300,600]],
+      sizemapping: [[[767,0],[300,250]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div></div></div></div><footer id="global-footer"><button id="scroll-top-button"><div class="text"><span>トップへ戻る</span><div class="icon"><i class="fa fa-angle-up"></i></div></div></button><div class="footer-main"><div class="footer-inner"><div class="footer-logo"><img alt="ゴング格闘技" src="https://gonkaku.jp/packs/static/images/logo/footer_logo-e7375d0cdca0d60eab9a.png" /></div><ul class="sns-links"><li><a class="x" target="_blank" href="https://twitter.com/gong_kakutogi"><i class="fab fa-x-twitter"></i></a></li><li><a class="instagram" target="_blank" href="https://www.instagram.com/gongkakutogi/"><i class="fab fa-instagram"></i></a></li><li><a class="youtube" target="_blank" href="https://www.youtube.com/@gonkaku"><i class="fab fa-youtube"></i></a></li><li><a class="facebook" target="_blank" href="https://www.facebook.com/gong.kakutogi/"><i class="fab fa-facebook-f"></i></a></li></ul><ul class="footer-links"><li><a href="/about">ABOUT</a></li><li><a href="/contacts">お問い合わせ</a></li><li><a href="/policy/terms">利用規約</a></li><li><a href="/policy/privacy">プライバシーポリシー</a></li></ul><div class="copyright">© 2026 GONG KAKUTOGI. All Rights Reserved.</div></div></div></footer></div><div class="modal" id="search-modal"><div class="modal-inner"><div class="close-button" id="close-search-modal-button"><span>✕</span></div><div class="modal-content"><h2>どんな情報をお探しですか？</h2><form action="/search" accept-charset="UTF-8" method="get"><div class="select-wrapper"><div class="custom-select"><select name="search[type]" id="search_type"><option value="article">ニュース・インタビュー</option>
+<option value="event">格闘技イベント</option></select></div></div><div class="input-wrapper"><input placeholder="キーワードを入力..." type="text" name="search[word]" id="search_word" /><button type="submit"><i class="fas fa-search"></i></button></div></form></div></div></div><div id="drawer-overlay"></div><script src="https://gonkaku.jp/packs/js/runtime-0fe523daf1eefb208515.js" defer="defer"></script>
+<script src="https://gonkaku.jp/packs/js/457-94e4ee5d100544804fad.js" defer="defer"></script>
+<script src="https://gonkaku.jp/packs/js/279-ac13d8c56b4ccc513f7a.js" defer="defer"></script>
+<script src="https://gonkaku.jp/packs/js/web-c9ade425642b4c792a7f.js" defer="defer"></script><div class="ad_overlay"><div id="/00637/00714/PC/all_foot_overlay_01" class="flux-ad ad_overlay__inner"><script>
+(function () {
+  var lines = [{
+    divId: "/00637/00714/PC/all_foot_overlay_01",
+    gpt: {
+      unitPath: "/22614819838,22669671226/00637/00714/PC/all_foot_overlay_01",
+      sizes: [[728,90],[970,90]],
+      sizemapping: [[[767,0],[[728,90],[970,90]]],[[0,0],[]]]
+    }
+  }];
+  window.fluxtag.renderAds(lines, window.fluxtag.failSafeTimeout);
+})();
+</script>
+</div></div><script async="" src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script></body></html>
