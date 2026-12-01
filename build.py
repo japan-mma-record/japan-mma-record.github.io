@@ -1419,12 +1419,38 @@ def main():
                     bn2f[norm(alias(b[f'fighter{k}']))].add(i0)
     WRES = {'○': 'win', '〇': 'win', '◯': 'win', '×': 'loss', '✕': 'loss', '●': 'loss', '△': 'draw'}
     late = []
+    d2side = collections.defaultdict(list)   # 日 → (相手の名前, 選手番号)
+    for e in ev:
+        for b in bouts[e['event_id']]:
+            for k, o in (('1', '2'), ('2', '1')):
+                i0 = b.get(f'fighter{k}_id') or ''
+                if i0 and not i0.startswith('n'):
+                    d2side[e['date']].append((norm(alias(b.get(f'fighter{o}') or '')), i0))
+
+    def by_opp(rows):   # 記事の戦績表の「日・相手」がこのサイトの試合と合う選手番号を数え、はっきり一人に決まればその選手（新居すぐる＝新居卓、ミノワマン＝美濃輪育久 など、リングネームが違う選手）
+        cnt = collections.Counter()
+        for w in rows:
+            wo = norm(alias(re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', re.sub(r'^[\W_]*\s', '', w.get('opponent') or '')).strip()))
+            if len(wo) < 2:
+                continue
+            hit = {i0 for dd in profiles.near(w['date']) for on, i0 in d2side.get(dd, ()) if on and (on == wo or (len(on) >= 2 and (wo in on or on in wo)))}
+            for i0 in hit:
+                cnt[i0] += 1
+        top = cnt.most_common(2)
+        if top and top[0][1] >= 3 and (len(top) == 1 or top[0][1] >= 3 * top[1][1]):
+            return top[0][0]
+        return ''
     for k0, rows in WROWS.items():
         ids = nm2f.get(k0, set())
         fs = [i for i in ids if not i.startswith('n')]
         if not fs and len(bn2f.get(k0, ())) == 1:   # 名鑑の名前では選手番号の付いた選手が見つからないとき、試合の名前で一人に決まればその選手（あとで、ほかの記事が付いていなければ）
             late.append((next(iter(bn2f[k0])), rows))
             continue
+        if not fs:
+            f0 = by_opp(rows)
+            if f0:
+                late.append((f0, rows))
+                continue
         fid = fs[0] if len(fs) == 1 else (next(iter(ids)) if len(ids) == 1 else '')
         if not fid:
             continue
@@ -1471,6 +1497,8 @@ def main():
             for k, o in (('1', '2'), ('2', '1')):
                 fid = b.get(f'fighter{k}_id')
                 ws = (PRO.get(fid) or {}).get('w') if fid else None
+                if not ws:   # 記事が別の選手番号に付いたとき（同じ名前で総合は選手番号、キックは名前だけ など）は、試合の名前で記事の戦績表を引く
+                    ws = WROWS.get(norm(alias(b.get(f'fighter{k}') or '')))
                 if not ws:
                     continue
                 dd = set(profiles.near(e['date']))
@@ -1482,6 +1510,8 @@ def main():
                     if not wo or not (wo == on or wo in on or on in wo):
                         continue
                     wr = WRES.get((w.get('result') or '')[:1], '')
+                    if 'エキシビション' in (w.get('section') or '') + (b.get('method') or '') and not b.get('winner'):   # エキシビション（記事は△、このサイトは勝者なし）は一致とみなす
+                        wr = ''
                     ours = 'win' if b.get('winner') == k else 'loss' if b.get('winner') == o else 'draw' if b.get('winner') in ('d', 'draw') else ''
                     if wr and ours and wr != ours:
                         chk.append(['食い違い', e['event_id'], e['date'], b.get('match_no'), b.get(f'fighter{k}'), b.get(f'fighter{o}'), ours, wr, w['page']])
