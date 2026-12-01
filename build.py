@@ -451,6 +451,10 @@ def load():
             if o['promotion'] in (site.get('bjj_promotions') or []) and methods.event_name(o['name']) != methods.event_name(main['name']):
                 continue
             same_su =o['promotion'] in (site.get('standup_promotions') or []) and not (re.search(r'第\d部', o['name']) and re.search(r'第\d部', main['name']))   # 立ち技は同じ日の同じ団体を1大会にまとめる
+            # ただし片方が海外、片方が国内の会場の大会（2003年4月6日の K-1 山形とオランダの地区予選 など）はまとめない
+            FRX = r'^(オランダ|アメリカ|米国|韓国|フランス|イタリア|スウェーデン|ロシア|オーストラリア|ドイツ|スイス|ブラジル|中国|タイ|イギリス|ポーランド|スペイン|ベルギー|チェコ|ハンガリー|クロアチア|ニュージーランド|ルーマニア|トルコ)'
+            if same_su and o.get('venue') and main.get('venue') and bool(re.match(FRX, o['venue'])) != bool(re.match(FRX, main['venue'])):
+                continue
             if not same_su and not (src(o) & src(main)) and src(o) and ' - ' not in o['name'] + main['name'] and not methods.headline(o['name']) and len(o['name'].strip()) > 4:
                 continue
             main_id = main['event_id']
