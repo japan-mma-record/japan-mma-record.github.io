@@ -413,17 +413,42 @@ def load():
     sdf = {(r['event_url'], r['f1_url'], r['f2_url']): r for r in read_tsv(os.path.join(DATA, 'sherdog', 'fights.tsv'))}
     kind = lambda m: next((k for k, rx in (('無効', r'無効|ノーコンテスト|No Contest'), ('ドロー', r'ドロー|引き分け|Draw'), ('判定', r'判定|Decision'), ('一本', r'一本|Submission|タップ'), ('TKO', r'TKO|レフェリーストップ|ドクターストップ'), ('KO', r'KO')) if re.search(rx, m or '', re.I)), '')
     SDCHG.clear()
+    # 同じ大会に同じ試合番号が2つ以上あることがある（2日に分かれた大会をまとめたもの：PANCRASE 1997 NeoBlood など）。
+    # 試合番号だけで選ぶと別の試合を直してしまうので、data/sherdog/fighter_map.tsv で選手番号が合う試合を選ぶ（合わないものは直さない）
+    # また、bout_map の試合番号は「まとめた後の大会」のものなので、まとめる前のこの時点では別の試合を指すことがある（2026-12-02）。
+    # 選手番号（f…）か、名前から作る番号（n…、norm した名前の md5）か、f番号の登録名で、少なくとも1人が合い、合わない人がいない試合だけを直す
+    sd_ids = collections.defaultdict(set)
+    for r in read_tsv(os.path.join(DATA, 'sherdog', 'fighter_map.tsv')):
+        sd_ids[r['url']].add(r['fighter_id'])
+    fid_name = {r['fighter_id']: norm(alias(r['name'])) for r in read_tsv(os.path.join(DATA, 'core', 'fighters.tsv'))}
+    def sd_side(b, k, want):
+        if not want:
+            return None   # あちらの選手がこのサイトの誰か分からない
+        i = b.get(f'fighter{k}_id')
+        nm = norm(b.get(f'fighter{k}') or '')
+        if i:
+            return i in want
+        nid = 'n' + hashlib.md5(nm.encode()).hexdigest()[:9]
+        return nid in want or any(fid_name.get(w) == nm for w in want)
+    def sd_ok(b, r):
+        want = [sd_ids.get(r['f1_url'], set()), sd_ids.get(r['f2_url'], set())]
+        if r.get('flip') == '1':
+            want = want[::-1]
+        res = [sd_side(b, 1, want[0]), sd_side(b, 2, want[1])]
+        return False not in res and True in res
     for r in read_tsv(os.path.join(DATA, 'sherdog', 'bout_map.tsv')):
         f = sdf.get((r['sd_event'], r['f1_url'], r['f2_url']))
         if not f:
             continue
-        for b in bouts.get(r['event_id'], []):
-            if str(b.get('match_no')) != str(r['match_no']):
-                continue
+        cands = [b for b in bouts.get(r['event_id'], []) if str(b.get('match_no')) == str(r['match_no']) and sd_ok(b, r)]
+        if len(cands) != 1:
+            continue
+        for b in cands:
             w = f['winner']
             if r.get('flip') == '1' and w in ('1', '2'):
                 w = '2' if w == '1' else '1'
-            new = {'winner': w if w else b.get('winner'), 'round': f['round'] or b.get('round'), 'time': f['time'] or b.get('time')}
+            na = lambda v: '' if (v or '').strip().upper() in ('N/A', 'NA', '-') else v   # あちらの「N/A」（時間が書かれていない）は空とみなす
+            new = {'winner': w if w else b.get('winner'), 'round': na(f['round']) or b.get('round'), 'time': na(f['time']) or b.get('time')}
             sm = methods.tidy(f['method']) if f.get('method') else ''
             if sm and kind(sm) and kind(sm) != kind(b.get('method')):
                 new['method'] = sm
