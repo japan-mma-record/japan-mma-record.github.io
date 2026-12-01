@@ -992,7 +992,8 @@ def main():
         for b in bouts[e['event_id']]:
             for k in ('1', '2'):
                 if not b.get(f'fighter{k}_id') and norm(b[f'fighter{k}']):
-                    nid = 'n' + hashlib.md5(norm(b[f'fighter{k}']).encode()).hexdigest()[:9]
+                    # data/same_person.tsv の名前は、あとから入った試合（シュートボクシング公式の取り込みなど）もその選手ページにつなぐ
+                    nid = SAMEID.get(norm(b[f'fighter{k}']).lower()) or 'n' + hashlib.md5(norm(b[f'fighter{k}']).encode()).hexdigest()[:9]
                     b[f'fighter{k}_id'] = nid
                     fighters.setdefault(nid, re.sub(r'[\s　]+', '', b[f'fighter{k}']) if re.search(r'[ぁ-んァ-ヶ一-龥]', b[f'fighter{k}']) else b[f'fighter{k}'].strip())
     # 同じ大会の同じ試合が2回入っているもの（同じ試合番号・同じ2人・同じ勝者）は1つにする。
