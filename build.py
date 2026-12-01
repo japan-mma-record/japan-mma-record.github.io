@@ -1442,8 +1442,9 @@ def main():
                     hit |= {i0 for on, i0 in lst if len(on) >= 2 and (wo in on or on in wo)}
             for i0 in hit:
                 cnt[i0] += 1
-        for i0, c0 in cnt.items():   # 突き合わせ（wiki_check.tsv）だけに使う：記事の「日・相手」が3試合以上合う選手（名前だけの選手も）
-            if c0 >= 3:
+        top0 = max(cnt.values()) if cnt else 0
+        for i0, c0 in cnt.items():   # 突き合わせ（wiki_check.tsv）だけに使う：記事の「日・相手」が3試合以上合い、いちばん多く合う選手の6割以上合う選手（名前だけの選手も。トーナメントで同じ日に同じ相手と戦った別の選手を拾わないように）
+            if c0 >= 3 and c0 >= 0.6 * top0:
                 WCHK.setdefault(i0, rows)
         cnt = collections.Counter({i0: c0 for i0, c0 in cnt.items() if not i0.startswith('n')})
         top = cnt.most_common(2)
