@@ -315,6 +315,9 @@ def run(dirs):
                         if g is None:
                             continue
                         g = clean_gym(g)
+                        rp = re.split(r'[/／]', g)
+                        if len(rp) > 1 and re.fullmatch(r'[ぁ-んー・“”"\s]+', rp[0]):   # 「さきむら・あきと/グラップリングシュートボクサーズ」の読みを外す
+                            g = clean_gym('/'.join(rp[1:]))
                         if not g or is_reading(orig, g):
                             continue
                         if (eid, no, nm) in have or (eid, '', nm) in have:
