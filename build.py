@@ -313,13 +313,14 @@ def load():
                     SBGYM.append((eid, str(nmax), f2, x['gym2']))
     # Wikipedia（日本語）の選手の記事の戦績表から、シュートボクシングの2009年以前の試合（data/sb_wiki/rows.tsv、fetchers/sb_wiki.py）。
     # 両方の選手の記事に載っていて勝敗が食い違う試合は勝者を空にする。その日のシュートボクシングの大会がなければ大会を作る
-    SBK = re.compile(r'SHOOT ?BOXING|SHOOTBOXING|シュートボクシング|S-?cup|GROUND ZERO|ヤングシーザー|INVADE|age of S|infinity|∞-S|ΟΡΘΡΟΖ|無双|MU-SO|火魂|武志道|BATTLE SUMMIT|Inspire-S|of the world|SB創立|BATTLE GAME|^SB', re.I)   # BATTLE GAME!! は1990年ごろのシュートボクシングの大会
+    SBK = re.compile(r'SHOOT ?BOXING|SHOOTBOXING|シュートボクシング|S-?cup|GROUND ZERO|ヤングシーザー|INVADE|age of S|infinity|∞-S|ΟΡΘΡΟΖ|無双|MU-SO|火魂|武志道|BATTLE SUMMIT|Inspire-S|of the world|SB創立|BATTLE GAME|超合金|^SB', re.I)   # 超合金は龍生塾の「SHOOT!! ザ・超合金」（1999年）。BATTLE GAME!! は1990年ごろのシュートボクシングの大会
     RES = {'○': 'w', '〇': 'w', '◯': 'w', '勝': 'w', '×': 'l', '✕': 'l', '●': 'l', '敗': 'l', '△': 'd', '分': 'd'}
     pn = lambda t: re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', t or '').strip()
     wk = {}
     for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
         d, evn = r.get('date') or '', re.sub(r'\s*【[^】]*】\s*', ' ', r.get('event') or '').strip()   # 【1回戦】【シュートボクシングルール】などは大会名ではない
-        if not d or d >= '2010-01-01' or not SBK.search(evn) or re.search(r'SHOOTO|マーシャルアーツ|キックボクシング連盟|X-?\s?PLOSION|CONTENDERS|AOW|War of the Worlds', evn, re.I) or re.search(r'総合|MMA|プロレス', r.get('section') or ''):
+        psb = r.get('section') == 'プロシュートボクシング' and not SBK.search(evn)   # 松浦知希の記事のように、節がシュートボクシングの戦績で大会名の欄が会場名だけのもの
+        if not d or d >= '2010-01-01' or not (SBK.search(evn) or psb) or re.search(r'SHOOTO|マーシャルアーツ|キックボクシング連盟|X-?\s?PLOSION|CONTENDERS|AOW|War of the Worlds', evn, re.I) or re.search(r'総合|MMA|プロレス', r.get('section') or ''):
             continue
         a, b0 = pn(r['page']), pn(re.sub(r'^[\W_]*\s', '', r.get('opponent') or '').strip())
         if not a or not b0:
@@ -329,9 +330,15 @@ def load():
         rd = re.search(r'(\d+)R', meth)
         tm = re.search(r'(\d+:\d{2})', meth)
         m2 = re.sub(r'\d+分\s*\d+R\s*(終了)?\s*|\d+R\s*(終了後?)?\s*|\d+:\d{2}\s*', '', meth).strip()
+        if psb:   # 松浦知希の記事の書き方（「判定勝ち」「1R O'17 KO勝ち」「5R(延長2R) 判定勝ち」）
+            tm = tm or re.search(r"[O0]'(\d{2})", meth) and re.match(r'(.*)', '0:' + re.search(r"[O0]'(\d{2})", meth)[1])
+            m2 = re.sub(r"[O0]'\d{2}\s*|[（(]延長\d*R?[）)]\s*|勝ち|負け", '', m2).strip()
         k = (d, frozenset((sbn(a), sbn(b0))))
-        x = wk.setdefault(k, {'d': d, 'a': a, 'b': b0, 'res': res, 'm': m2, 'r': rd[1] if rd else '', 't': tm[1] if tm else '', 'ev': collections.Counter(), 'src': set(), 'bad': False})
-        x['ev'][evn] += 1
+        x = wk.setdefault(k, {'d': d, 'a': a, 'b': b0, 'res': res, 'm': m2, 'r': rd[1] if rd else '', 't': tm[1] if tm else '', 'ev': collections.Counter(), 'src': set(), 'bad': False, 'venue': ''})
+        if psb:
+            x['venue'] = x['venue'] or re.sub(r'^.*[(（]([^()（）]+)[)）]\s*$', r'\1', evn).strip()
+        else:
+            x['ev'][evn] += 1
         x['src'].add('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(r['page'].replace(' ', '_')))
         if x['a'] != a:   # 相手の記事から見た結果
             res = {'w': 'l', 'l': 'w'}.get(res, res)
@@ -345,12 +352,15 @@ def load():
         if e.get('promotion') == 'shoot_boxing':
             sb_day[e['date']].append(eid)
     nwk = 0
+    wk_added = {}
     for (d, _pair), x in sorted(wk.items(), key=lambda kv: kv[0][0]):
         eid = sb_day[d][0] if sb_day.get(d) else ''
         if not eid:
             eid = 'sbw' + d.replace('-', '')
-            events[eid] = {'event_id': eid, 'promotion': 'shoot_boxing', 'date': d, 'name': methods.event_name(x['ev'].most_common(1)[0][0]), 'venue': '', 'sources': ''}
+            events[eid] = {'event_id': eid, 'promotion': 'shoot_boxing', 'date': d, 'name': methods.event_name(x['ev'].most_common(1)[0][0]) if x['ev'] else 'シュートボクシング', 'venue': x['venue'], 'sources': ''}
             sb_day[d].append(eid)
+        if x['venue'] and not events[eid].get('venue'):
+            events[eid]['venue'] = x['venue']
         for u in sorted(x['src']):
             if u not in (events[eid].get('sources') or '').split():
                 events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + u).strip()
@@ -363,9 +373,11 @@ def load():
                 if (p1 == a1 and p2 and a2 and (p2.startswith(a2) or a2.startswith(p2))) or (p2 == a2 and p1 and a1 and (p1.startswith(a1) or a1.startswith(p1))):
                     return True
                 # 片方が同じで、もう片方が「北岡孝人」と「北岡考人」のように似ている（または同じラウンドで決着）なら同じ試合
-                if p1 == a1 and p2 and a2 and (difflib.SequenceMatcher(None, p2, a2).ratio() >= 0.4 or (x['r'] and str(b.get('round') or '') == x['r'])):
+                # （同じラウンドで決着、は同じ記事の表から足した2試合には使わない。1つの記事の表に同じ試合は2回載らず、トーナメントで同じ日に2試合した選手がいるため）
+                rr = x['r'] and str(b.get('round') or '') == x['r'] and not (x['src'] & wk_added.get(id(b), set()))
+                if p1 == a1 and p2 and a2 and (difflib.SequenceMatcher(None, p2, a2).ratio() >= 0.4 or rr):
                     return True
-                if p2 == a2 and p1 and a1 and (difflib.SequenceMatcher(None, p1, a1).ratio() >= 0.4 or (x['r'] and str(b.get('round') or '') == x['r'])):
+                if p2 == a2 and p1 and a1 and (difflib.SequenceMatcher(None, p1, a1).ratio() >= 0.4 or rr):
                     return True
             return False
         if any(frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))) == _pair or same(b) for b in cur):
@@ -379,6 +391,7 @@ def load():
             if len(hit) == 1:
                 b[f'fighter{k}_id'] = hit[0]
         cur.append(b)
+        wk_added[id(b)] = x['src']
         nwk += 1
     print(f'Wikipedia の戦績表から足したシュートボクシングの試合: {nwk}')
     # 判定の数字は勝った選手の側を先に書く（「判定0-3」で青の勝ちなら「判定3-0」）
