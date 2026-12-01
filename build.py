@@ -1409,15 +1409,31 @@ def main():
         for n0 in (v[0], v[1] if len(v) > 1 else ''):
             if n0:
                 nm2f[norm(n0)].add(fid)
+    # 試合ごとの名前（大原樹理／大原樹里 のように、選手番号の付いた選手の試合で書き方が違う名前）からも選手番号を引く
+    bn2f = collections.defaultdict(set)
+    for e in ev:
+        for b in bouts[e['event_id']]:
+            for k in ('1', '2'):
+                i0 = b.get(f'fighter{k}_id') or ''
+                if i0 and not i0.startswith('n') and b.get(f'fighter{k}'):
+                    bn2f[norm(alias(b[f'fighter{k}']))].add(i0)
     WRES = {'○': 'win', '〇': 'win', '◯': 'win', '×': 'loss', '✕': 'loss', '●': 'loss', '△': 'draw'}
+    late = []
     for k0, rows in WROWS.items():
         ids = nm2f.get(k0, set())
         fs = [i for i in ids if not i.startswith('n')]
+        if not fs and len(bn2f.get(k0, ())) == 1:   # 名鑑の名前では選手番号の付いた選手が見つからないとき、試合の名前で一人に決まればその選手（あとで、ほかの記事が付いていなければ）
+            late.append((next(iter(bn2f[k0])), rows))
+            continue
         fid = fs[0] if len(fs) == 1 else (next(iter(ids)) if len(ids) == 1 else '')
         if not fid:
             continue
         x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
         x['w'] = rows
+    for fid, rows in late:
+        x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
+        if not x.get('w'):
+            x['w'] = rows
     fdates = collections.defaultdict(set)   # 選手ごとの、このサイトにある試合の日（名前だけの選手も）
     for e in ev:
         for b in bouts[e['event_id']]:
