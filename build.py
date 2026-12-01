@@ -445,6 +445,11 @@ def load():
             continue
         for b in cands:
             w = f['winner']
+            # あちらの決まり手が「Draw …」「No Contest …」なのに勝者が1になっている行がある（取り込みの読み違い）。決まり手のほうを信じる
+            if re.match(r'\s*Draw', f.get('method') or '', re.I):
+                w = 'draw'
+            elif re.match(r'\s*No Contest', f.get('method') or '', re.I):
+                w = 'nc'
             if r.get('flip') == '1' and w in ('1', '2'):
                 w = '2' if w == '1' else '1'
             na = lambda v: '' if (v or '').strip().upper() in ('N/A', 'NA', '-') else v   # あちらの「N/A」（時間が書かれていない）は空とみなす
