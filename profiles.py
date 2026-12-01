@@ -104,7 +104,13 @@ def match(ev, bouts, fout, alias=lambda x: x):
         top = cnt.most_common(2)
         fid, c = top[0]
         if fid.startswith('n'):
-            continue
+            # キックの試合が名前だけの選手に付いていて数で負けるとき（ステファン・レコ など）、名前が同じ選手番号の付いた選手があればその選手
+            nm0 = {key(p.get('ja')), key(p.get('en'))} - {''}
+            fc = [(f, c2) for f, c2 in cnt.most_common() if not f.startswith('n') and nm0 & names[f]]
+            if len(fc) != 1:
+                continue
+            fid, c = fc[0]
+            top = [fc[0]]
         if len(top) > 1 and top[1][1] == c:
             continue
         nm = {key(p.get('ja')), key(p.get('en'))} - {''}
