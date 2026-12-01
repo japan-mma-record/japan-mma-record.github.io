@@ -1479,9 +1479,22 @@ def main():
     for fid in SDBIRTH:
         if fid in fout:
             PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
+    DOPP = collections.defaultdict(list)   # (日, 相手の名前) → (選手番号, 選手の名前)。記事の試合が別の選手番号・別の書き方でこのサイトにあるかを見る
+    for e in ev:
+        for b in bouts[e['event_id']]:
+            for k, o in (('1', '2'), ('2', '1')):
+                DOPP[(e['date'], norm(alias(b.get(f'fighter{o}') or '')))].append((b.get(f'fighter{k}_id') or '', norm(alias(b.get(f'fighter{k}') or ''))))
+    wopp = lambda w: norm(alias(re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', re.sub(r'^[\W_]*\s', '', w.get('opponent') or '')).strip()))
     for fid, r in PRO.items():
         have = set(fdates.get(fid, ()))
         have.update(x[0] for x in wextra.get(fid, []))
+        fnm = {norm(alias(x0)) for x0 in (fout.get(fid) or ['', ''])[:2] if x0}
+        if r.get('w'):
+            fnm.add(norm(alias(wpn(r['w'][0].get('page') or ''))))
+            for w in r['w']:   # 記事の試合が、同じ名前の別の選手番号（キックは名前だけの選手 など）でこのサイトにあれば「このサイトにない試合」に出さない
+                wo = wopp(w)
+                if wo and any(i0 == fid or nm0 in fnm or WCHK.get(i0) is r['w'] for dd in profiles.near(w['date']) for i0, nm0 in DOPP.get((dd, wo), ())):
+                    have.add(w['date'])
         if SDBIRTH.get(fid):   # 生年月日は海外の記録サイトを優先
             r['p']['birth'] = SDBIRTH[fid]
         pr = {k: (GNAME(v) if k == 'gym' else v) for k, v in r['p'].items() if k not in ('ja', 'h', 'u')}
