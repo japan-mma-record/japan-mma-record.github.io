@@ -101,6 +101,11 @@ def parse_event(h):
     for no, u1, n1, u2, n2, r1, r2, meth, rd, tm in fights:
         r1, r2 = r1.lower(), r2.lower()
         w = '1' if r1 == 'win' else '2' if r2 == 'win' else 'draw' if r1 == 'draw' else 'nc' if r1 in ('nc', 'no') or 'no contest' in meth.lower() else ''
+        # 決まり手が「Draw (Time Limit)」「No Contest …」なのに印が win になっているページがある（2026-12-02 に見つけた）。決まり手を優先する
+        if re.match(r'\s*draw', meth, re.I):
+            w = 'draw'
+        elif re.match(r'\s*no contest', meth, re.I):
+            w = 'nc'
         out.append({'match_no': no, 'f1_url': u1, 'f1_name': n1, 'f2_url': u2, 'f2_name': n2, 'winner': w, 'method': meth, 'round': rd, 'time': tm})
     return {'name': name, 'org': org, 'orgname': orgn, 'date': date, 'location': loc}, out
 
