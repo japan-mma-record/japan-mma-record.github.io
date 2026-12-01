@@ -1,599 +1,136 @@
-<!DOCTYPE html>
-<html lang="ja">
+<html>
 <head>
-<!-- Global site tag (gtag.js) - Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=UA-117744042-1"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'UA-117744042-1');
-</script>
-<meta charset="utf-8" />
-<title>ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ï¼šPANCRASE Official Site | PANCRASE 268</title>
-<meta name="keywords" content="PANCRASE,MMA,ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹,ç·åˆæ ¼é—˜æŠ€,ãƒã‚¤ãƒ–ãƒªãƒƒãƒ‰ãƒ»ãƒ¬ã‚¹ãƒªãƒ³ã‚°,P's LAB,ãƒ”ãƒ¼ã‚ºãƒ»ãƒ©ãƒœ,ä¸–ç•Œæ¨™æº–" />
-<meta name="description" content="ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ã¯ã€1993å¹´ã«ãƒ—ãƒ­ãƒ¬ã‚¹ãƒ©ãƒ¼ã®èˆ¹æœ¨èª å‹ã¨éˆ´æœ¨ã¿ã®ã‚‹ã«ã‚ˆã£ã¦è¨­ç«‹ã€ç·åˆæ ¼é—˜æŠ€ã®ç¤Žã‚’ç¯‰ãã€ç¾ä»£ã§ã‚‚å›½å†…å¤–ã§äººæ°—ã‚’èª‡ã‚‹ã€ä¼çµ±çš„ãªç·åˆæ ¼é—˜æŠ€å›£ä½“ã§ã™ã€‚ã€Œä¸–ç•Œæ¨™æº–ã€ã‚’ã‚¹ãƒ­ãƒ¼ã‚¬ãƒ³ã«æ¬§ç±³ã§ã‚¹ãƒãƒ¼ãƒ„åŒ–ãŒæ€¥é€Ÿã«ç¢ºç«‹ã•ã‚Œã¦ã„ã‚‹MMAãƒ«ãƒ¼ãƒ«ã‚’æŽ¡ç”¨ã—ã‚¹ãƒãƒ¼ãƒ„åŒ–ã‚’å®Ÿæ–½ã—ãŸãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ã‚’é–‹å§‹ã—ã¾ã—ãŸã€‚" />
-<meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
-<link rel="stylesheet" href="../../../css/p2020.css" type="text/css" />
-<link rel="shortcut icon" href="../../../images/favicon.ico" />
-<link href="https://use.fontawesome.com/releases/v5.0.6/css/all.css" rel="stylesheet">
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
-<meta property="og:title" content="ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ãƒ»ã‚ªãƒ•ã‚£ã‚·ãƒ£ãƒ«ã‚µã‚¤ãƒˆ | PANCRASE" />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://www.pancrase.co.jp/" />
-<meta property="og:image" content="https://www.pancrase.co.jp/images/ogp2020.png" />
-<meta property="og:site_name" content="ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ãƒ»ã‚ªãƒ•ã‚£ã‚·ãƒ£ãƒ«ã‚µã‚¤ãƒˆ | PANCRASE" />
-<meta property="og:description" content="ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ã¯ã€1993å¹´ã«ãƒ—ãƒ­ãƒ¬ã‚¹ãƒ©ãƒ¼ã®èˆ¹æœ¨èª å‹ã¨éˆ´æœ¨ã¿ã®ã‚‹ã«ã‚ˆã£ã¦è¨­ç«‹ã€ç·åˆæ ¼é—˜æŠ€ã®ç¤Žã‚’ç¯‰ãã€ç¾ä»£ã§ã‚‚å›½å†…å¤–ã§äººæ°—ã‚’èª‡ã‚‹ã€ä¼çµ±çš„ãªç·åˆæ ¼é—˜æŠ€å›£ä½“ã§ã™ã€‚ã€Œä¸–ç•Œæ¨™æº–ã€ã‚’ã‚¹ãƒ­ãƒ¼ã‚¬ãƒ³ã«æ¬§ç±³ã§ã‚¹ãƒãƒ¼ãƒ„åŒ–ãŒæ€¥é€Ÿã«ç¢ºç«‹ã•ã‚Œã¦ã„ã‚‹MMAãƒ«ãƒ¼ãƒ«ã‚’æŽ¡ç”¨ã—ã‚¹ãƒãƒ¼ãƒ„åŒ–ã‚’å®Ÿæ–½ã—ãŸãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ã‚’é–‹å§‹ã—ã¾ã—ãŸã€‚" />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ãƒ»ã‚ªãƒ•ã‚£ã‚·ãƒ£ãƒ«ã‚µã‚¤ãƒˆ | PANCRASE" />
-<meta name="twitter:description" content="ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ã¯ã€1993å¹´ã«ãƒ—ãƒ­ãƒ¬ã‚¹ãƒ©ãƒ¼ã®èˆ¹æœ¨èª å‹ã¨éˆ´æœ¨ã¿ã®ã‚‹ã«ã‚ˆã£ã¦è¨­ç«‹ã€ç·åˆæ ¼é—˜æŠ€ã®ç¤Žã‚’ç¯‰ãã€ç¾ä»£ã§ã‚‚å›½å†…å¤–ã§äººæ°—ã‚’èª‡ã‚‹ã€ä¼çµ±çš„ãªç·åˆæ ¼é—˜æŠ€å›£ä½“ã§ã™ã€‚ã€Œä¸–ç•Œæ¨™æº–ã€ã‚’ã‚¹ãƒ­ãƒ¼ã‚¬ãƒ³ã«æ¬§ç±³ã§ã‚¹ãƒãƒ¼ãƒ„åŒ–ãŒæ€¥é€Ÿã«ç¢ºç«‹ã•ã‚Œã¦ã„ã‚‹MMAãƒ«ãƒ¼ãƒ«ã‚’æŽ¡ç”¨ã—ã‚¹ãƒãƒ¼ãƒ„åŒ–ã‚’å®Ÿæ–½ã—ãŸãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ã‚’é–‹å§‹ã—ã¾ã—ãŸã€‚" />
-<meta name="twitter:image" content="https://www.pancrase.co.jp/images/ogp2020.png" />
-<meta itemprop="image" content="https://www.pancrase.co.jp/images/ogp2020.png" />
+<title>[ƒXƒ}ƒbƒNƒK[ƒ‹] 6.1 —L–¾ (ƒŒƒ|•ŽÊ^)F–÷‰ºAƒXƒ}ƒbƒN‰íBŽÂŒ´‚Ì•œ‹Aí‚ÍH</title>
+<meta http-equiv="Content-Type" content="text/html; charset=Shift_JIS">
+<META NAME="AUTHOR" CONTENT="Hideto IDA , Yoshinori IHARA">
+<LINK REV="made" HREF="mailto:ida@boutreview.com">
+<LINK REV="home" HREF="http://www.boutreview.com/">
+<link rel="stylesheet" href="/style.css">
+<meta name="update-time" content="1025666431">
 </head>
-<body>
-<div id="wrapper">
-<div id="container">
 
-<div class="pancrase_logo">
-<a href="../../../index.html"><img src="../../../images/pancrase.png" alt="PANCRASE -ä¸–ç•Œæ¨™æº–-" /></a>
-</div>
-
-
-<!-- navi -->
-<div class="navi">
-<ul>
-<li><i class="fas fa-times fa-fw rd"></i><a href="../../../index.html">PANCRASEãƒˆãƒƒãƒ—ãƒšãƒ¼ã‚¸</a></li>
-<li><a href="../../index.html">database</a></li>
-<li><a href="../index.html">è©¦åˆçµæžœ</a></li>
-<li><a href="index.html">2015</a></li>
-</ul>
-</div>
-</div>
-<!-- navi -->
-
-
-<!-- main -->
-<div id="main">
-
-<h1>PANCRASE 268</h1>
-
-
-<h4>7.05ã€€æ±äº¬ãƒ»ãƒ‡ã‚£ãƒ•ã‚¡æœ‰æ˜Žã€€ä¸»å‚¬è€…ç™ºè¡¨ï¼š1,876äºº(æº€å“¡)</h4>
-
-
-<div id="card">
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ãƒ¡ã‚¤ãƒ³ã‚¤ãƒ™ãƒ³ãƒˆ(ç¬¬10è©¦åˆ)ã€€ãƒãƒ³ã‚¿ãƒ ç´šã€€5åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ç¬¬5ä»£ä¿®æ–—ãƒ•ã‚§ã‚¶ãƒ¼ç´šçŽ‹è€…</div>
-â—‹<a href="../../../data/prfl2/uedamasakatsu.html">ä¸Šç”°å°†å‹</a>
-<div class="sm">(ãƒ‘ãƒ©ã‚¨ã‚¹ãƒˆãƒ©æ±äº¬)</div></td>
-<td class="icn"><img src="../../../icn/uedamasakatsu.jpg" alt="ä¸Šç”°å°†å‹" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/luisbetaonogueira.jpg" alt="ãƒ«ã‚¤ã‚¹â€œãƒ™ã‚¿ã‚ªâ€ãƒŽã‚²ã‚¤ãƒ©" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl-e/luisbetaonogueira.html">ãƒ«ã‚¤ã‚¹â€œãƒ™ã‚¿ã‚ªâ€ãƒŽã‚²ã‚¤ãƒ©</a>Ã—
-<div class="sm">(RENOVACAO FIGHT TEAM)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">3R 5:00ã€åˆ¤å®š/3-0</td></tr>
-<tr><td colspan="5" class="result">
-åˆ¤å®šï¼šJeff(30-27)å¤§è—ªå‰éƒ(29-28)é¶´å’Œ(30-27)
-<div class="wcube">ä¸Šç”°å°†å‹(61.1kg)</div>
-<div class="wcube">ãƒ«ã‚¤ã‚¹â€œãƒ™ã‚¿ã‚ªâ€ãƒŽã‚²ã‚¤ãƒ©(61.2kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šé«˜æœ¬è£•å’Œ
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ã‚»ãƒŸãƒ•ã‚¡ã‚¤ãƒŠãƒ«(ç¬¬9è©¦åˆ)ã€€ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ãƒ©ã‚¤ç´šã€€5åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ãƒ©ãƒ³ã‚­ãƒ³ã‚°8ä½</div>
-Ã—<a href="../../../data/prfl2/shian.html">ç…åºµ</a>
-<div class="sm">(ãƒ‘ãƒ©ã‚¨ã‚¹ãƒˆãƒ©å¤§é˜ª)</div></td>
-<td class="icn"><img src="../../../icn/shian.jpg" alt="ç…åºµ" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/rildecilimadias.jpg" alt="ãƒªãƒ«ãƒ‡ã‚·ãƒ»ãƒªãƒžãƒ»ãƒ‡ã‚£ã‚¢ã‚¹" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl-e/rildecilimadias.html">ãƒªãƒ«ãƒ‡ã‚·ãƒ»ãƒªãƒžãƒ»ãƒ‡ã‚£ã‚¢ã‚¹</a>â—‹
-<div class="sm">(NALDAO TEAM)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">3R 2:43ã€ã‚®ãƒ–ã‚¢ãƒƒãƒ—/ãƒãƒ§ãƒ¼ã‚¯ã‚¹ãƒªãƒ¼ãƒ‘ãƒ¼</td></tr>
-<tr><td colspan="5" class="result">
-<div class="wcube">ç…åºµ(56.7kg)</div>
-<div class="wcube">ãƒªãƒ«ãƒ‡ã‚·ãƒ»ãƒªãƒžãƒ»ãƒ‡ã‚£ã‚¢ã‚¹(56.3kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šç¦ç”°æ­£äºº
-</td></tr>
-<tr><td colspan="5" class="result"><a href="0705-9.html">è£å®šäº‹é …ã®è¨‚æ­£</a></td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬8è©¦åˆã€€ãƒŸãƒ‰ãƒ«ç´šã€€5åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ãƒ©ãƒ³ã‚­ãƒ³ã‚°1ä½</div>
-Ã—<a href="../../../data/prfl2/ikkei.html">ä¸€æ…¶</a>
-<div class="sm">(ãƒ•ãƒªãƒ¼)</div></td>
-<td class="icn"><img src="../../../icn/ikkei.jpg" alt="ä¸€æ…¶" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/givago.jpg" alt="ã‚¸ãƒã‚´ãƒ»ãƒ•ãƒ©ãƒ³ã‚·ã‚¹ã‚³" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl-e/givago.html">ã‚¸ãƒã‚´ãƒ»ãƒ•ãƒ©ãƒ³ã‚·ã‚¹ã‚³</a>â—‹
-<div class="sm">(X-GYM)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">1R 2:49ã€TKO(ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ã‚¹ãƒˆãƒƒãƒ—)/ã‚°ãƒ©ã‚¦ãƒ³ãƒ‰ãƒ‘ãƒ³ãƒ</td></tr>
-<tr><td colspan="5" class="result">
-<div class="wcube">ä¸€æ…¶(83.6kg)</div>
-<div class="wcube">ã‚¸ãƒã‚´ãƒ»ãƒ•ãƒ©ãƒ³ã‚·ã‚¹ã‚³(83.3kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šå’Œç”°è‰¯è¦š
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬7è©¦åˆã€€ãƒ©ã‚¤ãƒˆãƒ•ãƒ©ã‚¤ç´šã€€5åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl2/kitakata.html">åŒ—æ–¹å¤§åœ°</a>
-<div class="sm">(ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ å¤§é˜ªç¨²åž£çµ„)</div></td>
-<td class="icn"><img src="../../../icn/kitakata.jpg" alt="åŒ—æ–¹å¤§åœ°" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/raymison.jpg" alt="ãƒã‚¤ãƒŸã‚½ãƒ³ãƒ»ãƒ–ãƒ«ãƒ¼ãƒŽ" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl-e/raymison.html">ãƒã‚¤ãƒŸã‚½ãƒ³ãƒ»ãƒ–ãƒ«ãƒ¼ãƒŽ</a>
-<div class="sm">(CM SYSTEM)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">1R 0:49ã€ãƒŽãƒ¼ã‚³ãƒ³ãƒ†ã‚¹ãƒˆ</td></tr>
-<tr><td colspan="5" class="result">
-<div class="wcube">åŒ—æ–¹å¤§åœ°(52.1kg)</div>
-<div class="wcube">ãƒã‚¤ãƒŸã‚½ãƒ³ãƒ»ãƒ–ãƒ«ãƒ¼ãƒŽ(52.1kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šJeff
-</td></tr>
-<tr><td colspan="5" class="result"><a href="0705-9.html">è£å®šäº‹é …ã®è¨‚æ­£</a></td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬6è©¦åˆã€€ç„¡å·®åˆ¥ç´šã€€3åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ãƒ©ã‚¤ãƒˆç´š9ä½</div>
-Ã—<a href="../../../data/prfl/ito.html">ä¼Šè—¤å´‡æ–‡</a>
-<div class="sm">(ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ism)</div></td>
-<td class="icn"><img src="../../../icn/ito.jpg" alt="ä¼Šè—¤å´‡æ–‡" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/sunabe.jpg" alt="ç ‚è¾ºå…‰ä¹…" /></td>
-<td class="crdr">
-<div class="sm">åˆä»£ãƒ•ãƒ©ã‚¤ç´šK.O.P.</div>
-<a href="../../../data/prfl2/sunabe.html">ç ‚è¾ºå…‰ä¹…</a>â—‹
-<div class="sm">(reversaL Gym OKINAWA CROSSÃ—LINE)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">3R 0:27ã€ã‚®ãƒ–ã‚¢ãƒƒãƒ—/ãƒãƒ§ãƒ¼ã‚¯ã‚¹ãƒªãƒ¼ãƒ‘ãƒ¼</td></tr>
-<tr><td colspan="5" class="result">
-<div class="wcube">ä¼Šè—¤å´‡æ–‡(72.4kg)</div>
-<div class="wcube">ç ‚è¾ºå…‰ä¹…(55.2kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šæ¢…æœ¨è‰¯å‰‡
-</td></tr>
-<tr><td colspan="5" class="rdcube">ç ‚è¾ºå…‰ä¹…é¸æ‰‹ã«&yen;250,000-ã®WINãƒœãƒ¼ãƒŠã‚¹ã‚’æ”¯çµ¦ã—ã¾ã™ã€‚<br />
-<a href="../../../rls/2014/kop.html">ã€ŒWIN100&amp;40ã€åˆ¶åº¦å†…å®¹</a>
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬5è©¦åˆã€€ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ãƒ©ã‚¤ç´šã€€5åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ãƒ©ãƒ³ã‚­ãƒ³ã‚°2ä½</div>
-â—‹<a href="../../../data/prfl2/yasunaga.html">å®‰æ°¸æœ‰å¸Œ</a>
-<div class="sm">(æ±äº¬ã‚¤ã‚¨ãƒ­ãƒ¼ãƒžãƒ³ã‚º)</div></td>
-<td class="icn"><img src="../../../icn/yasunaga.jpg" alt="å®‰æ°¸æœ‰å¸Œ" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/yamamotokb.jpg" alt="å±±æœ¬ã‚ã¤ã—" /></td>
-<td class="crdr">
-<div class="sm">ãƒ©ãƒ³ã‚­ãƒ³ã‚°3ä½</div>
-<a href="../../../data/prfl2/yamamotokb.html">å±±æœ¬ã‚ã¤ã—</a>Ã—
-<div class="sm">(ãƒ•ãƒªãƒ¼)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">3R 5:00ã€åˆ¤å®š/2-1</td></tr>
-<tr><td colspan="5" class="result">
-åˆ¤å®šï¼šå¤ªç”°ç´”ä¸€(28-29)æ¢…æœ¨è‰¯å‰‡(29-28)è’ç‰§æ‹“(29-28)
-<div class="wcube">å®‰æ°¸æœ‰å¸Œ(56.5kg)</div>
-<div class="wcube">å±±æœ¬ã‚ã¤ã—(56.5kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šèŠ¹æ¾¤å¥å¸‚
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬4è©¦åˆã€€ãƒãƒ³ã‚¿ãƒ ç´šã€€3åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ãƒ©ãƒ³ã‚­ãƒ³ã‚°3ä½</div>
-Ã—<a href="../../../data/prfl2/fujiin.html">è—¤äº•ä¼¸æ¨¹</a>
-<div class="sm">(ALLIANCE)</div></td>
-<td class="icn"><img src="../../../icn/fujiin.jpg" alt="è—¤äº•ä¼¸æ¨¹" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/fukushima.jpg" alt="ç¦å³¶ç§€å’Œ" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl2/fukushima.html">ç¦å³¶ç§€å’Œ</a>â—‹
-<div class="sm">(BLOWS)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">3R 3:00ã€åˆ¤å®š/0-3</td></tr>
-<tr><td colspan="5" class="result">
-åˆ¤å®šï¼šJeff(28-29)æ¢…æœ¨è‰¯å‰‡(27-30)è’ç‰§æ‹“(28-29)
-<div class="wcube">è—¤äº•ä¼¸æ¨¹(60.9kg)</div>
-<div class="wcube">ç¦å³¶ç§€å’Œ(60.9kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šå¤ªç”°ç´”ä¸€
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬3è©¦åˆã€€ãƒãƒ³ã‚¿ãƒ ç´šã€€3åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ã€€</div>
-â—‹<a href="../../../data/prfl2/gojima.html">åˆå³¶å¤§æ¨¹</a>
-<div class="sm">(GUTSMAN)</div></td>
-<td class="icn"><img src="../../../icn/gojima.jpg" alt="åˆå³¶å¤§æ¨¹" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/onoh.jpg" alt="å°é‡Žâ€œåäººâ€æµ©" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl2/onoh.html">å°é‡Žâ€œåäºº"æµ©</a>Ã—
-<div class="sm">(DUROã‚¸ãƒ )</div>
-</td></tr>
-<tr><td colspan="5" class="result0">1R 2:38ã€ã‚®ãƒ–ã‚¢ãƒƒãƒ—/è…•ã²ã—ãŽåå­—å›ºã‚</td></tr>
-<tr><td colspan="5" class="result">
-<div class="wcube">åˆå³¶å¤§æ¨¹(61.0kg)</div>
-<div class="wcube">å°é‡Žâ€œåäººâ€æµ©(61.1kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šå°è…è³¢æ¬¡
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬2è©¦åˆã€€ãƒ•ã‚§ã‚¶ãƒ¼ç´šã€€3åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl2/nakamurak.html">ä¸­æ‘æ™ƒå¸</a>
-<div class="sm">(ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ å¤§é˜ªç¨²åž£çµ„)</div></td>
-<td class="icn"><img src="../../../icn/nakamurak.jpg" alt="ä¸­æ‘æ™ƒå¸" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/miyaji.jpg" alt="å®®è·¯æ™ºä¹‹" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl2/miyaji.html">å®®è·¯æ™ºä¹‹</a>
-<div class="sm">(ãƒ‘ãƒ©ã‚¨ã‚¹ãƒˆãƒ©æ¾æˆ¸)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">3R 3:00ã€ãƒŽãƒ¼ ã‚³ãƒ³ãƒ†ã‚¹ãƒˆ(ä¸­æ‘æ™ƒå¸è¨ˆé‡ã‚ªãƒ¼ãƒãƒ¼/åˆ¤å®š/2-1)</td></tr>
-<tr><td colspan="5" class="result">
-åˆ¤å®šï¼šJeff(30-27)å¤§è—ªå‰éƒ(29-28)é¶´å’Œ(30-27)
-<div class="wcube">ä¸­æ‘æ™ƒå¸(66.7kg)</div>
-<div class="wcube">å®®è·¯æ™ºä¹‹(65.6kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šèŠ¹æ¾¤å¥å¸‚
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬1è©¦åˆã€€ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ãƒ©ã‚¤ç´šã€€3åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ã€€</div>
-â—‹<a href="../../../data/prfl-a/raika.html">ãƒ©ã‚¤ã‚«</a>
-<div class="sm">(ãƒ•ãƒªãƒ¼)</div></td>
-<td class="icn"><img src="../../../icn/at/raika.jpg" alt="ãƒ©ã‚¤ã‚«" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/at/slavka.jpg" alt="ã‚ºãƒ©ãƒ–ã‚«ãƒ»ãƒ“ã‚¿ãƒªãƒ¼" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl-a/slavka.html">ã‚ºãƒ©ãƒ–ã‚«ãƒ»ãƒ“ã‚¿ãƒªãƒ¼</a>Ã—
-<div class="sm">(BULLDOG CLAN MMA)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">3R 3:00ã€åˆ¤å®š/2-1</td></tr>
-<tr><td colspan="5" class="result">
-åˆ¤å®šï¼šJeff(27-30)å¤§è—ªå‰éƒ(30-27)é¶´å’Œ(30-27)
-<div class="wcube">ãƒ©ã‚¤ã‚«(56.6kg)</div>
-<div class="wcube">ã‚ºãƒ©ãƒ–ã‚«ãƒ»ãƒ“ã‚¿ãƒªãƒ¼(56.7kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šæ¢…æœ¨è‰¯å‰‡
-</td></tr>
-</table>
-
-
-
-<h3 id="gate">æœ¬æˆ¦1éƒ¨</h3>
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬15è©¦åˆã€€ãƒ©ã‚¤ãƒˆç´šã€€3åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ã€€</div>
-â—‹<a href="../../../data/prfl2/tag.html">TAG</a>
-<div class="sm">(ERUPT)</div></td>
-<td class="icn"><img src="../../../icn/tag.jpg" alt="TAG" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/ishihara.jpg" alt="çŸ³åŽŸè£•åŸº" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl2/ishihara.html">çŸ³åŽŸè£•åŸº</a>Ã—
-<div class="sm">(ãƒãƒ¼ãƒ  ãƒ•ã‚©ãƒ«ã‚¶)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">1R 0:39ã€TKO(ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ã‚¹ãƒˆãƒƒãƒ—)/çŸ³åŽŸè£•åŸºã€è‚˜ã®è² å‚·</td></tr>
-<tr><td colspan="5" class="result">
-<div class="wcube">TAG(70.1kg)</div>
-<div class="wcube">çŸ³åŽŸè£•åŸº(70.2kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šå¤ªç”°ç´”ä¸€
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬14è©¦åˆã€€ãƒ•ã‚§ã‚¶ãƒ¼ç´šã€€3åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ã€€</div>
-Ã—<a href="../../../data/prfl-e/buchan.html">ãƒ™ãƒ³ãƒ»ãƒ–ãƒƒã‚«ãƒ³</a>
-<div class="sm">(ç·åˆæ ¼é—˜æŠ€æ´¥ç”°æ²¼é“å ´)</div></td>
-<td class="icn"><img src="../../../icn/buchan.jpg" alt="ãƒ™ãƒ³ãƒ»ãƒ–ãƒƒã‚«ãƒ³" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/kawamuray.jpg" alt="æ²³æ‘æ³°åš" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl2/kawamuray.html">æ²³æ‘æ³°åš</a>â—‹
-<div class="sm">(å’Œè¡“æ…§èˆŸæœƒAKZA)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">1R 1:39ã€ã‚®ãƒ–ã‚¢ãƒƒãƒ—/ä¸‰è§’çµžã‚</td></tr>
-<tr><td colspan="5" class="result">
-<div class="wcube">ãƒ™ãƒ³ãƒ»ãƒ–ãƒƒã‚«ãƒ³(65.4kg)</div>
-<div class="wcube">æ²³æ‘æ³°åš(65.5kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šå¤ªç”°ç´”ä¸€
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬13è©¦åˆã€€ãƒãƒ³ã‚¿ãƒ ç´šã€€3åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ã€€</div>
-â—‹<a href="../../../data/prfl2/komiya.html">å°å®®ç¨”å¤§</a>
-<div class="sm">(ãƒ‘ãƒ©ã‚¨ã‚¹ãƒˆãƒ©å…«çŽ‹å­)</div></td>
-<td class="icn"><img src="../../../icn/komiya.jpg" alt="å°å®®ç¨”å¤§" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/takano.jpg" alt="é«˜é‡Žæ•¦å¤§" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl2/takano.html">é«˜é‡Žæ•¦å¤§</a>Ã—
-<div class="sm">(æ¹˜å—æ ¼é—˜ã‚¯ãƒ©ãƒ–)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">3R 0:12ã€TKO(ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ã‚¹ãƒˆãƒƒãƒ—)ã‚°ãƒ©ã‚¦ãƒ³ãƒ‰ãƒ‘ãƒ³ãƒ</td></tr>
-<tr><td colspan="5" class="result">
-<div class="wcube">å°å®®ç¨”å¤§(60.9kg)</div>
-<div class="wcube">é«˜é‡Žæ•¦å¤§(61.0kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šå°è…è³¢æ¬¡
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬12è©¦åˆã€€ãƒãƒ³ã‚¿ãƒ ç´šã€€3åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ã€€</div>
-Ã—<a href="../../../data/prfl2/munetaka.html">çµ±å¥½</a>
-<div class="sm">(CRAZY ARMAMENT)</div></td>
-<td class="icn"><img src="../../../icn/munetaka.jpg" alt="çµ±å¥½" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/takizawak.jpg" alt="ç€§æ¾¤è¬™å¤ª" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl2/takizawak.html">ç€§æ¾¤è¬™å¤ª</a>â—‹
-<div class="sm">(ãƒªãƒãƒ¼ã‚µãƒ«ã‚¸ãƒ æ±äº¬ã‚¹ã‚¿ãƒ³ãƒ‰ã‚¢ã‚¦ãƒˆ)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">1R 1:20ã€TKO(ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ã‚¹ãƒˆãƒƒãƒ—)ã‚°ãƒ©ã‚¦ãƒ³ãƒ‰ãƒ‘ãƒ³ãƒ</td></tr>
-<tr><td colspan="5" class="result">
-<div class="wcube">çµ±å¥½(61.1kg)</div>
-<div class="wcube">ç€§æ¾¤è¬™å¤ª(61.1kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šå°è…è³¢æ¬¡
-</td></tr>
-</table>
-
-
-<table>
-<tr><td colspan="5" class="rdcube">ç¬¬11è©¦åˆã€€ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ãƒ©ã‚¤ç´šã€€3åˆ†3ãƒ©ã‚¦ãƒ³ãƒ‰</td></tr>
-<tr>
-<td class="crdl">
-<div class="sm">ã€€</div>
-Ã—<a href="../../../data/prfl2/miyagi.html">å®®åŸŽå‹ä¸€</a>
-<div class="sm">(ãƒ•ã‚£ãƒƒãƒˆ&amp;ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°Drop!!)</div></td>
-<td class="icn"><img src="../../../icn/miyagi.jpg" alt="å®®åŸŽå‹ä¸€" /></td>
-<td class="vs">vs</td>
-<td class="icn"><img src="../../../icn/nakamuratatsuyuki.jpg" alt="ä¸­æ‘é¾ä¹‹" /></td>
-<td class="crdr">
-<div class="sm">ã€€</div>
-<a href="../../../data/prfl2/nakamuratatsuyuki.html">ä¸­æ‘é¾ä¹‹</a>â—‹
-<div class="sm">(LOTUSä¸–ç”°è°·)</div>
-</td></tr>
-<tr><td colspan="5" class="result0">3R 3:00ã€åˆ¤å®š/0-3</td></tr>
-<tr><td colspan="5" class="result">
-åˆ¤å®šï¼šé«˜æœ¬è£•å’Œ(27-30)å¤§è—ªå‰éƒ(27-30)é¶´å’Œ(27-30)
-<div class="wcube">å®®åŸŽå‹ä¸€(56.2kg)</div>
-<div class="wcube">ä¸­æ‘é¾ä¹‹(56.5kg)</div>
-ãƒ¬ãƒ•ã‚§ãƒªãƒ¼ï¼šç¦ç”°æ­£äºº
-</td></tr>
-</table>
-
-
-
-<div id="ranking">
-<h2>PANCRASE OFFICIAL RANKING</h2>
-
-
-<div class="rdcube">ç„¡å·®åˆ¥ç´š</div>
-<div class="kop">KING OF PANCRASISTSï¼šã‚¸ãƒ§ã‚·ãƒ¥ãƒ»ãƒãƒ¼ãƒãƒƒãƒˆ</div>
-<ul>
-<li> </li>
-</ul>
-
-<div class="rdcube">ãƒ˜ãƒ“ãƒ¼ç´šï¼š93.0kgã€œ120.2kgæœªæº€</div>
-<div class="kop">KING OF PANCRASISTSï¼šç©ºä½</div>
-<ul>
-<li> </li>
-</ul>
-
-<div class="rdcube">ãƒ©ã‚¤ãƒˆãƒ˜ãƒ“ãƒ¼ç´šï¼š83.9kgã€œ93.0kgæœªæº€</div>
-<div class="kop">KING OF PANCRASISTSï¼šç©ºä½</div>
-<ul>
-<li> </li>
-</ul>
-
-
-<div class="rdcube">ãƒŸãƒ‰ãƒ«ç´šï¼š77.1kgã€œ83.9kgæœªæº€</div>
-<div class="kop">KING OF PANCRASISTSï¼šç©ºä½</div>
-<ol>
-<li>ä¸€æ…¶</li>
-<li>å·æ‘äº®</li>
-</ol>
-
-
-<div class="rdcube">ã‚¦ã‚§ãƒ«ã‚¿ãƒ¼ç´šï¼š70.3kgã€œ77.1kgæœªæº€</div>
-<div class="kop">KING OF PANCRASISTSï¼šãƒ¬ãƒƒãƒ„è±ªå¤ª</div>
-<ol>
-<li>éˆ´æœ¨æ§™å¾</li>
-<li>æ‘å±±æšæ´‹</li>
-<li>ä½è—¤æ´‹ä¸€éƒŽ</li>
-<li>é«˜æœ¨å¥å¤ª</li>
-<li>æœ‰å·±ç©º</li>
-<li>çŸ³å·è‹±å¸</li>
-<li>ä½è—¤å¤©</li>
-<li>çªªç”°å¹¸ç”Ÿ</li>
-</ol>
-
-
-<div class="rdcube">ãƒ©ã‚¤ãƒˆç´šï¼š65.8kgã€œ70.3kgæœªæº€</div>
-<div class="kop">KING OF PANCRASISTSï¼šç©ºä½</div>
-<ol>
-<li>åŒ—å²¡æ‚Ÿ</li>
-<li>å¾³ç•™ä¸€æ¨¹</li>
-<li>ã‚¢ã‚­ãƒ©</li>
-<li>ä¹…ç±³é·¹ä»‹</li>
-<li>å…å±±ä½³å®</li>
-<li>é•·å²¡å¼˜æ¨¹</li>
-<li>å±±å´Žæ‚ è¼</li>
-<li>ãƒªãƒƒãƒãƒ¼ãƒ»ã‚¦ã‚£ãƒƒãƒˆã‚½ãƒ³</li>
-<li>ä¼Šè—¤å´‡æ–‡</li>
-</ol>
-
-
-<div class="rdcube">ãƒ•ã‚§ã‚¶ãƒ¼ç´šï¼š61.2kgã€œ65.8kgæœªæº€</div>
-<div class="kop">KING OF PANCRASISTSï¼šãƒŠãƒ ãƒ»ãƒ•ã‚¡ãƒ³</div>
-<ol>
-<li>ã‚¢ãƒ³ãƒ‡ã‚£ãƒ»ãƒ¡ã‚¤ãƒ³</li>
-<li> é«˜è°·è£•ä¹‹</li>
-<li> ISAO</li>
-<li>ã‚¿ã‚¯ãƒŸ</li>
-<li>ã‚¬ã‚¤ãƒ»ãƒ‡ãƒ«ãƒ¢</li>
-<li>æœ´å…‰å“²</li>
-<li>ç”°æ‘å½°æ•</li>
-<li>ãƒ¬ãƒ‹ãƒ¼ãƒ»ã‚¦ã‚£ãƒ¼ãƒ©ãƒ¼</li>
-<li>ç‰›ä¹…çµ¢å¤ªéƒŽ</li>
-<li>ã‚¦ã‚£ãƒ«â€œã‚¶ ã‚­ãƒ«â€ãƒãƒ§ãƒ¼ãƒ—</li>
-</ol>
-
-
-
-<div class="rdcube">ãƒãƒ³ã‚¿ãƒ ç´šï¼š56.7kgä»¥ä¸Šã€œ61.2kgæœªæº€</div>
-<div class="kop">KING OF PANCRASISTSï¼šçŸ³æ¸¡ä¼¸å¤ªéƒŽ</div>
-<ol>
-<li>ã‚¸ãƒ§ãƒŠã‚µãƒ³ãƒ»ãƒ–ãƒ«ãƒƒã‚­ãƒ³</li>
-<li>ã‚³ãƒ³ãƒœã‚¤å‡æ°´</li>
-<li>è—¤äº•ä¼¸æ¨¹</li>
-<li>ãƒ“ã‚¯ã‚¿ãƒ¼ãƒ»ãƒ˜ãƒ³ãƒªãƒ¼</li>
-<li>ä½è—¤å°†å…‰</li>
-<li>é½Šè—¤æ›œ</li>
-<li>ãªãŠKING</li>
-<li>CORO</li>
-</ol>
-
-
-<div class="rdcube">ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ãƒ©ã‚¤ç´šï¼š56.7kgä»¥ä¸‹ã€œ54.4kgä»¥ä¸Š</div>
-<div class="kop">KING OF PANCRASISTSï¼šæ¸…æ°´æ¸…éš†</div>
-<ol>
-<li>å¤è³€é–éš†</li>
-<li>å®‰æ°¸æœ‰å¸Œ</li>
-<li>å±±æœ¬ã‚ã¤ã—</li>
-<li>ä¸Šç”°å°†ç«œ</li>
-<li>è»çªªç¥è¼”</li>
-<li>æ¸…æ°´ä¿Šä¸€</li>
-<li>ä»™ä¸‰</li>
-<li>ç…åºµ</li>
-<li>åŒ—éƒ·ç¥ä»‹</li>
-</ol>
-
-<div class="rdcube">ãƒ•ãƒ©ã‚¤ç´šï¼š54.4kgä»¥ä¸‹ã€œ52.2kgä»¥ä¸Š</div>
-<div class="kop">KING OF PANCRASISTSï¼šç ‚è¾ºå…‰ä¹…</div>
-<ol>
-<li>æ­¦è”µå¹¸å­</li>
-<li>ç¥žéƒ¨å»ºæ–—</li>
-<li>ä¸‹å·é›„ç”Ÿ</li>
-<li>å°å¡šèª å¸</li>
-</ol>
-
-
-<div class="rdcube">ãƒ©ã‚¤ãƒˆãƒ•ãƒ©ã‚¤ç´šï¼š52.2kgä»¥ä¸‹ã€œ49.9kgä»¥ä¸Š</div>
-<div class="kop">KING OF PANCRASISTSï¼šç©ºä½</div>
-<ol>
-<li>é˜¿éƒ¨åšä¹‹</li>
-<li>å®‡éƒ½æœ¨æ­£å’Œ</li>
-<li>æ±Ÿæ³‰å“å“‰</li>
-</ol>
-
-<div class="rdcube">ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ã‚¢ãƒ†ãƒŠã€€ãƒãƒ³ã‚¿ãƒ ç´š(61.2kgä»¥ä¸‹ã€œ56.7kgä»¥ä¸Š)</div>
-<div class="kop">KING OF PANCRASISTSï¼šä¸­äº•ã‚Šã‚“</div>
-
-</div>
-</div>
-
-
-<div class="back"><a href="../../../index.html">ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ toppage</a></div>
-</div>
-<div id="footer-space"></div>
-</div>
-<!-- main -->
-
-
-<!-- footer -->
-<div id="footer">
-<!-- navi -->
-<div class="navi">
-<ul>
-<li><i class="fas fa-times fa-fw rd"></i><a href="../../../index.html">PANCRASEãƒˆãƒƒãƒ—ãƒšãƒ¼ã‚¸</a></li>
-<li><a href="../../index.html">database</a></li>
-<li><a href="../index.html">è©¦åˆçµæžœ</a></li>
-<li><a href="index.html">2015</a></li>
-</ul>
-</div>
-<!-- navi -->
-</div>
-<!-- footer -->
-
-
-<div id="WATelements"></div> <script id="WAT" src="https://djnbrbrnw10mo.cloudfront.net/_js/wat.js?symbol=WTL&id=27&default_lang=ja"></script>
-</div>
-</body>
-</html>
+<BODY TEXT="#dddddd" BGCOLOR="#000000" LINK="#00aa00" VLINK="#669900" ALINK="#ff0000" topmargin="2" leftmargin="2">
+
+<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="3" ALIGN="center">
+
+  <TR>
+    <TD VALIGN="middle" ALIGN="right" BGCOLOR="#000000">
+<A HREF="/index.html">
+    <IMG SRC="/img/99/mainlogo.gif" WIDTH="220" HEIGHT="145" ALT="BoutReview" BORDER="0" ></A>
+	</TD>
+    <TD VALIGN="middle" ALIGN="left" BGCOLOR="#000000">
+	
+<form action="http://www.google.com/search">
+<B> ‹LŽ–ŒŸõ</B> 
+<input type="hidden" name="hl" value="ja">
+<input type="hidden" value="www.boutreview.com" name="as_sitesearch">
+<input type="text" name="q" size="22" maxlength="256" value="">
+<input type="submit" name="btnG" value="Search">
+<SMALL> by </SMALL><a href="http://www.google.com/" target="new"><IMG SRC = "/img/01/Logo_25blk.gif" WIDTH = "75" HEIGHT = "32" ALT = "google" ALIGN="middle" border="0"></a>
+</form>
+
+<!-- VC active -->
+<SCRIPT LANGUAGE="JavaScript"><!--
+// ValueParameters
+ValueHost = "hs0036457";
+ValueID = "news1";
+ValueLoaded = false;
+ValueVersion = "1.0";
+ValueWidth = 468;
+ValueHeight = 60;
+ValueNoText = true;
+ValueBgColor = "#000000";
+//--></SCRIPT><SCRIPT LANGUAGE="Javascript" SRC="http://oz.valueclick.ne.jp/jsmaster"></SCRIPT><SCRIPT LANGUAGE="JavaScript"><!--
+if (ValueLoaded) ValueShowAd();
+//--></SCRIPT><NOSCRIPT> <A HREF="http://kansas.valueclick.ne.jp/redirect?host=hs0036457&size=468x60&b=news1&v=0"
+TARGET="_top"><IMG SRC="http://kansas.valueclick.ne.jp/cycle?host=hs0036457&size=468x60&b=news1&noscript=1"
+BORDER="0" WIDTH="468" HEIGHT="60" ALT="Click here to visit our sponsor"
+NATURALSIZEFLAG="0" ALIGN="BOTTOM"></A> </NOSCRIPT>
+ <!-- vc active -->
+ 
+ </TD>
+</TR>
+  <TR>
+    <TD VALIGN="TOP" BGCOLOR="#222222" ALIGN="CENTER" COLSPAN="2"><IMG SRC = "/img/99/head_news.gif" WIDTH = "63" HEIGHT = "14" ALT = "news" VSPACE="3"></TD>
+  </TR>
+</TABLE>
+
+
+
+
+<P><CENTER>
+
+<table width="90%"><TR><TD>
+<!--from-->
+<h2 class=title>[ƒXƒ}ƒbƒNƒK[ƒ‹] 6.1 —L–¾ (ƒŒƒ|•ŽÊ^)F–÷‰ºAƒXƒ}ƒbƒN‰íBŽÂŒ´‚Ì•œ‹Aí‚ÍH</h2>
+<p class=column><B>Ši“¬ƒGƒ“ƒ^ƒeƒCƒ“ƒƒ“ƒgSMACK GIRL "SMACK LEGEND 2002"</B>@2002”N6ŒŽ1“úi“yj“Œ‹žEƒfƒBƒtƒ@—L–¾<br><br>@ƒŒƒ|[ƒg•ŽÊ^@ˆäŒ´–F“¿<br><br><center><a href="/news/data/grappling/1021717809.html" target="new">y¨‘å‰ï‘O‚ÌƒJ[ƒhÐ‰î‹LŽ–z</a>@<a href="/news/data/grappling/1025577731.html" target="new">y¨ŽŸ‰ñ7.6EÅ‹­ƒ^ƒbƒOƒg[ƒiƒƒ“ƒgî•ñz</a><br><br><a href="/cgi-bin/hyperbbs/hyperbbs.cgi?mode=view;Code=15" target="bbs">[¨ƒXƒ}ƒbƒNŽÂƒvƒƒfƒ…[ƒT[‚ào–vI@ŒfŽ¦”ÂE—ŽqŠi“¬‹ZƒXƒŒƒbƒh‚É“Še‚ð‚¨‘Ò‚¿‚µ‚Ä‚¢‚Ü‚·]</a></center></p>
+<p class=column><img src="http://www.boutreview.com/news/data/img/1025665388.jpg" align="left" name="a-column">‘æ7ŽŽ‡@SGSŒöŽ®ƒ‹[ƒ‹@60kgŒ_–ñ@5•ª3R<br>~–÷‰º‚ß‚®‚ÝiJd'/158cm/60kgj<br>›Ê‹uˆŸŽÑŽqiPALM/IPMTF•IPMTOƒ`ƒƒƒ“ƒsƒIƒ“/158cm/60kgj <br>”»’è0-3<br><br>@ƒLƒbƒNƒ{ƒNƒT[EÊ‹u‚É‘Î‚µAƒvƒƒŒƒXƒ‰[E–÷‰º‚Í‘ÅŒ‚‚Å^‚ÁŒüŸ•‰BŠë‚È‚¢ê–Ê‚à‚ ‚Á‚½‚ªAÊ‹u‚àu‹­‚¢ƒpƒ“ƒ`‚É‚Í–Ê‹ò‚ç‚Á‚½v‚Æ‚¢‚¢AŠ‚Éð”N‚ÌƒIƒ‰ƒ“ƒ_Cs‚Ì¬‰Ê‚ðŠ´‚¶‚³‚¹‚éB<br>@‚¾‚ªÊ‹u‚àƒOƒ‰ƒEƒ“ƒh‚Ì–hŒä‚É¬’·‚ðŒ©‚¹A_“¹og‚Ì–÷‰º‚É‹É‚ß‚Ìƒ`ƒƒƒ“ƒX‚ð—^‚¦‚È‚¢B‘«‰º‚É‘g‚Ý•t‚¢‚½–÷‰º‚ð‚ª‚Ô‚Á‚Äƒjƒ„ƒŠ‚ÆÎ‚¤‚ ‚½‚è—]—T‚ðŠ´‚¶‚³‚¹‚éBƒXƒ^ƒ“ƒh‚Å‚Íƒ[ƒLƒbƒN‚Å’…ŽÀ‚Éƒ_ƒ[ƒW‚ð—^‚¦AŽ‹v—Í‚Å‚à–÷‰º‚ðã‰ñ‚éB<br clear=all></p>
+<p class=column><img src="http://www.boutreview.com/news/data/img/1025665515.jpg" align="right" name="a-column">@‚Æ‚Í‚¢‚¦‚½‚¾‚ÌŽç¨‚ÅI‚ç‚È‚¢‚Ì‚ª–÷‰º‚ÌŽ‚¿–¡BÊ‹u‚Ì‰º‚Å‹T‚É‚È‚Á‚½ê–Ê‚Å‚Ìo—ˆŽ–‚¾‚ªAƒeƒŒƒr”Ô‘g‚ÌƒŠƒ|[ƒ^[‚Æ‚µ‚ÄÊ‹u‚ÌŽæÞ‚É—ˆ‚Ä‚¢‚½‰f‰æŠÄ“Â‚ÌŽR–{W–çŽ‚ªuƒvƒƒŒƒX‚È‚ñ‚©–Ú‚¶‚á‚Ë‚¦Iv‚ÆÊ‹u‚Éžú‚ð”ò‚Î‚·‚ÆA–÷‰º‚Íu‚¤‚é‚¹[Iv‚Æ‹©‚ñ‚ÅÊ‹u‚ðŽ‚¿ã‚°AƒvƒƒŒƒX—¬‚Ìu…ŽÔ—Ž‚Æ‚µv‚Å‚«”ò‚Î‚µ‚ÄŒ©‚¹‚½BŽŽ‡I—¹ŠÔÛ‚É‚Í’á‹óƒhƒƒbƒvƒLƒbƒN‚ðŒJ‚èo‚µA‰½‚Æ‚µ‚Ä‚àŸ‹@‚ðŒ©‚¢o‚µ‚½‚¢‚Æ‚¢‚¤ˆÓŽu‚ªŠ‚¦‚é‚±‚Æ‚Í‚È‚©‚Á‚½B<br>@”»’è‚ÌŒ‹‰ÊA–÷‰º‚Í1ŒŽ‚ÌƒN[ƒlƒ“í‚É‘±‚­˜A”s‚Æ‚È‚Á‚½B‚¾‚ªƒoƒbƒNƒXƒe[ƒW‚Å–÷‰º‚Í‚ ‚Á‚¯‚ç‚©‚ñ‚Æ‚µ‚½—lŽq‚Åu¡”N‚Í•‰‚¯‘±‚¯‚Ü‚·v‚ÆŒê‚Á‚Ä‚¢‚½B‚»‚Ì‚Ü‚Ü‰ðŽß‚·‚ê‚Î‚Ó‚´‚¯”¼•ª‚Ì”­Œ¾‚É‚à“Ç‚ß‚é‚ªAuŽ„‚Íí‚Éƒ`ƒƒƒŒƒ“ƒW‚·‚é—§êvuƒvƒƒŒƒX‚ÍŽdŽ–BŠi“¬‹Z‚ÍŽï–¡v‚Æ‚¢‚Â‚àŒê‚é–÷‰º‚Ì‚±‚ÆB‚±‚ê‚Í”Þ——¬‚Ìƒ|ƒWƒeƒBƒu‚³‚Ì— •Ô‚µ•\Œ»‚Æ‚¢‚¦‚éBuƒ[ƒLƒbƒN‚æ‚è‚¢‚Â‚à‚ÌƒvƒƒŒƒX‚ÌˆÖŽqUŒ‚‚Ì•û‚ª’É‚¢vu¡“ú‚ÌŽŽ‡‚ÍŽ©•ª‚Å‚ÍŸ‚Á‚½‚ÆŽv‚Á‚Ä‚¢‚év‚Æ‚àŒê‚é–÷‰º‚É‚Æ‚Á‚ÄA–{“–‚ÌˆÓ–¡‚Å‚Ìu•‰‚¯v‚Æ‚ÍAŽŽ‡‚Ì’†‚Å‘S—Í‚ðo‚µØ‚ê‚È‚¢‚±‚Æ‚È‚Ì‚©‚à‚µ‚ê‚È‚¢Bu•‰‚¯‘±‚¯‚Ü‚·v‚Æ‚¢‚¤”­Œ¾‚ÍA‹qŠÏ“I‚ÈŠî€‚Å‚Íu•‰‚¯v‘±‚¯‚Ä‚à‚¢‚¢‚©‚çAŠi“¬‹Z‚Å‚Í–ˆŽŽ‡‘S—Í‚ðs‚µ‚½‚¢‚Æ‚¢‚¤ˆÓ–¡‚¾‚ë‚¤B‚»‚¤‰ðŽß‚·‚ê‚ÎAÅŒã‚Ü‚Åo‚¹‚éŒÀ‚è‚Ì—Í‚ðo‚µØ‚Á‚½‚±‚Ì“ú‚Ì–÷‰º‚Í”ñí‚É–÷‰º‚ç‚µ‚©‚Á‚½‚ÆŽv‚¦‚Ä‚­‚éB<br clear=all></p>
+<p class=column><img src="http://www.boutreview.com/news/data/img/1025665609.jpg" align="left" name="a-column">@ˆê•û‚ÌÊ‹u‚ÍAŸ‚Á‚½ŒãƒŠƒ“ƒOã‚ÅuƒLƒbƒN‚Ì‹»s‚É‚à‘«‚ð‰^‚ñ‚Å‚¢‚½‚¾‚¯‚é‚Æcv‚Æ˜R‚µ‚½B–{E‚ÌƒLƒbƒN‚Å‚Í‚È‚­AMMAi‘‡j‚ÌŽŽ‡‚ª˜A‘±‚µ‚½‚±‚Æ‚É‘Î‚·‚éƒWƒŒƒ“ƒ}‚ª‚ ‚é‚Ì‚¾‚ë‚¤BŽÀÛ‘¼‚Ì‘IŽè‚Å‚àA‚µ‚È‚µ‚³‚Æ‚±‚ÍƒTƒ“ƒ{‚ªA‘T“¹‰ï‚Ì‘IŽè‚Í‘T“¹‰ï‹óŽè‚ªŠi“¬‹Z‚Ì–{‹Æ‚ÅA‚¢‚í‚ÎƒXƒ}ƒbƒN‚Í•›‹Æ‚Å‚ ‚éBMMA‚àD‚«‚¾‚Æ‚ÍŽv‚¤‚ªA‚â‚Í‚è–{‹Æ‚Å‚à‚Á‚ÆŠˆ–ô‚µ‚½‚¢‚Ì‚ª–{‰¹‚¾‚ë‚¤BƒXƒ}ƒbƒN‚Å”Þ—’B‚É‹»–¡‚ðŽ‚Á‚½ƒtƒ@ƒ“‚Ìl‚ÍA‚º‚Ð‚Æ‚à–{‹Æ‚Å‚ÌŠˆ–ô‚É‚à–Ú‚ðŒü‚¯‚Ä—~‚µ‚¢‚ÆŽv‚¤B‚»‚¤‚·‚ê‚ÎAƒXƒ}ƒbƒN‚Å‚ÌŽŽ‡‚ÌŒ©•û‚É‚à‚æ‚è[‚Ý‚ª‘‚·‚¾‚ë‚¤B‚à‚¿‚ë‚ñA–{Ž‚à‚Å‚«‚é”ÍˆÍ‚Å”Þ—’B‚Ì–{‹Æ‚Å‚ÌŠˆ–ô‚ð’Ç‚¢Š|‚¯‚Ä‚¢‚¯‚ê‚Î‚Æl‚¦‚Ä‚¢‚éB<br clear=all></p>
+<p class=column>‘æ6ŽŽ‡@SGSŒöŽ®ƒ‹[ƒ‹@ƒ‰ƒCƒg‹‰@5•ª3R<br>›“nç²‹v]iLIMIT/160cm/47kgj<br>~EIKAiŒŽmŠÙ/149cm/51kgj<br>1R 1'47" TKOi3ƒmƒbƒNƒ_ƒEƒ“j<br><br>@ŠJŽn‚©‚ç“nç²‚ª‘g‚ñ‚Å‚Ì•GR‚è‚Åƒ‰ƒbƒVƒ…BEIKA‚Í–híˆê•û‚Å3“x‚ÌƒXƒ^ƒ“ƒfƒBƒ“ƒOƒ_ƒEƒ“‚ðŽæ‚ç‚êŠ®”s‚µ‚½B‚Ü‚¾‚ ‚Ç‚¯‚È‚³‚ÌŽc‚é‚Z1”N¶‚ÌEIKA‚É‚ÍŒµ‚µ‚·‚¬‚éƒ}ƒbƒ`ƒƒCƒN‚Ì‚æ‚¤‚ÉŠ´‚¶‚½B<center><img src="http://www.boutreview.com/news/data/img/1025665651.jpg" align="center" name="a-column"></center></p>
+<p class=column>‘æ5ŽŽ‡@SGSŒöŽ®ƒ‹[ƒ‹@63kgŒ_–ñ@5•ª3R<br>›™–{—R”üŽq(‘T“¹‰ï/160cm/60kg)<br>~‹ÊˆäŒhŽq(ŽO°m/160cm/64kg)<br>”»’è2-1<br><br>@‚‹´—mŽq‚Æ“¯‚¶ŽO°mŠ‘®‚Ì‹Êˆä‚ÍAŠi“¬‹Z‚ÌƒLƒƒƒŠƒA‚í‚¸‚©”¼”NB™–{‚Ì“¾ˆÓ‚Ì‰EƒXƒgƒŒ[ƒg‚ð‚à‚ç‚¤ê–Ê‚à‚ ‚Á‚½‚ªA‹Êˆä‚àƒJƒEƒ“ƒ^[‚âƒoƒbƒNƒnƒ“ƒhƒuƒ[‚ð“–‚Ä‚½‚èA…–ÊR‚è‚â‘OR‚è‚ðŒJ‚èo‚µ‚½‚è‚ÆA•¨•|‚µ‚È‚¢‘ÅŒ‚í‚ðŒJ‚èL‚°‚éBŠˆ‚«Šˆ‚«‚µ‚½•\î‚Í‚Ç‚±‚©¯–ìˆçŽª‚ðŽv‚¢o‚³‚¹‚éBŽåÃŽÒ‚ª‹Êˆä‚Éu“V‘RŠi“¬°v‚Æ‚¢‚¤ƒLƒƒƒbƒ`ƒtƒŒ[ƒY‚ð•t‚¯‚½‚Ì‚à‚¤‚È‚¸‚¯‚éB<br>@Œ‹‰Ê‚ÍƒOƒ‰ƒEƒ“ƒh‚Å˜r\Žš‚ð‘_‚¤ê–Ê‚Ì‘½‚©‚Á‚½™–{‚ªŸ—˜B—¼ŽÒ‚Æ‚àI”Õ‚Íƒoƒe‹C–¡‚¾‚Á‚½‚ªAÅŒã‚Ü‚Åƒpƒ“ƒ`‡í‚È‚Ç‚ÅÏ‹É“I‚É“®‚«W’†—Í‚ª“rØ‚ê‚¸AƒXƒ}ƒbƒNƒK[ƒ‹‚ç‚µ‚¢DŸ•‰‚ÉI‚í‚èAƒSƒ“ƒO‚Æ“¯Žž‚É‹qÈ‚©‚ç‰·‚©‚¢”Žè‚ªŠª‚«‹N‚±‚Á‚½B<center><img src="http://www.boutreview.com/news/data/img/1025665757.jpg" align="center" name="a-column"></center></p>
+<p class=column><img src="http://www.boutreview.com/news/data/img/1025665941.jpg" align="left" name="a-column">‘æ3ŽŽ‡@SGGŒöŽ®ƒ‹[ƒ‹@–³·•Ê‹‰@5•ª3R<br>~’£‘Ö”ü‰ÀiGF2/156cm/61kgj<br>›^•˜aŒbi˜apŒdM˜ð/155cm/58kgj<br>2R 0'31" ˜r‚Ð‚µ‚¬\ŽšŒÅ‚ß<br><br>@‰ŽQí‚Ì^•‚Í_“¹ƒx[ƒX‚Ì—Ž‚¿’…‚¢‚½“®‚«‚Å’£‘Ö‚ðƒRƒ“ƒgƒ[ƒ‹BƒoƒbƒN‚ð“xX’D‚¢‘«ŠÖß‚ð‹É‚ß‚»‚¤‚É‚È‚éê–Ê‚à‚ ‚Á‚½‚ªA1R‚Å‚ÍŽd—¯‚ß‚ç‚ê‚¸B‚¾‚ª2R‚É“ü‚é‚Æ’£‘Ö‚ðƒeƒCƒNƒ_ƒEƒ“‚µƒoƒbƒN‚ðŽæ‚èA‘¬Œø‚Å˜r\Žš‚ð‹É‚ß‚½BQ‹Z‚Ì‹­‚³‚ð‘¶•ª‚É”­Šö‚Å‚«‚½^•B‘ÅŒ‚‚ ‚è‚Ìƒ‹[ƒ‹‚Å‚à¥”ñŽŽ‡‚ªŒ©‚½‚¢‘IŽè‚¾B<br clear=all></p>
+<p class=column>‘æ2ŽŽ‡@SGGŒöŽ®ƒ‹[ƒ‹@ƒ‰ƒCƒg‹‰@5•ª3R<br>~ƒiƒiƒ`ƒƒƒ“ƒ`ƒ“(ƒ`[ƒ€“ì•”/147cm/43kg)<br>›‚‹´ƒGƒŠ(KAIENTAI-DOJO/163cm/53kg)<br>1R 1'12" ˜r‚Ð‚µ‚¬\ŽšŒÅ‚ß<br><br>@ƒiƒiƒ`ƒƒƒ“ƒ`ƒ“‚Íl‹CƒvƒƒŒƒXƒ‰[‚Ì’±–ì³—m‚ð^Ž—‚½ƒpƒtƒH[ƒ}ƒ“ƒX‚Å“üêB‚‹´‚ÍŒ³ƒvƒƒŒƒXƒ‰[BŽŽ‡‚Íƒiƒiƒ`ƒƒƒ“ƒ`ƒ“‚ªƒ^ƒbƒNƒ‹‚É—ˆ‚½Š‚ð‚»‚Ì‚Ü‚Ü‚‹´‚ªˆø‚«ž‚ÝA˜r‚ð‘_‚¢‘±‚¯‚Äˆê–{B‚‹´‚ÍƒZƒNƒV[ƒ|[ƒY‚ÅŸ—˜Œã‚à‹qÈ‚ð–£—¹‚µ‚½B<center><img src="http://www.boutreview.com/news/data/img/1025666167.jpg" align="center" name="a-column"></center></p>
+<p class=column>‘æ1ŽŽ‡@SGGŒöŽ®ƒ‹[ƒ‹@–³·•Ê‹‰@5•ª3R<br>›ÎŒ´”ü˜aŽqi‘T“¹‰ï/155cm/74kgj<br>~ŽÂŒ´@Œõiƒ`[ƒ€“ì•”/170cm/65kgj<br>1R 1'09" ƒXƒŠ[ƒp[ƒz[ƒ‹ƒh<br><br>@•œ‹Aí‚Æ‚È‚Á‚½ŽÂŒ´‚¾‚ªA1TŠÔ‘O‚ÉuRiƒA[ƒ‹jv‚Æ‚¢‚¤‘å‰ï‚ÅˆŸ—˜–íf‚Æ‘‡ƒ‹[ƒ‹‚Å‘Îí‚µŠç‚ðŽî‚ç‚µ‚½‚½‚ßA‚±‚Ì“ú‚ÍSGGƒ‹[ƒ‹i‘ÅŒ‚‚È‚µƒ‹[ƒ‹j‚Å‚ÌŽŽ‡‚Æ‚È‚Á‚½B‚»‚Ì‚½‚ßŽÂŒ´‚Íu‘ÅŒ‚‚ðŽg‚¦‚È‚¢‚Ì‚Åí‚¢‚É‚­‚©‚Á‚½v‚Æ‚¢‚¢AÎŒ´‚ÌŽü‚è‚ðƒOƒ‹ƒOƒ‹‰ñ‚è‹êÎ‚¢‚ð•‚‚©‚×‚éB‚»‚µ‚ÄÎŒ´‚É‘g‚Ý•t‚©‚ê‚é‚Æ‚ ‚Á‚³‚è“|‚³‚êAŠÈ’P‚ÉƒoƒbƒN‚ðŽæ‚ç‚¹‚é‚ÆƒXƒŠ[ƒp[‚ð‹É‚ß‚ç‚êƒMƒuƒAƒbƒvBƒŠƒ“ƒOã‚ÅÎŒ´‚ÍuiŽŽ‡‚ðj‚â‚Á‚½‹C‚ª‚µ‚Ü‚¹‚ñBŽÂŒ´‚³‚ñ‚ÌƒKƒbƒc‚ðŒ©‚ê‚é‚ÆŽv‚Á‚Ä‚¢‚½‚©‚çŽc”O‚Å‚·v‚Æ˜b‚µ‚½‚ªAŠÏ‹q‚à‚Ý‚È“¯‚¶‹CŽ‚¿‚¾‚Á‚½‚¾‚ë‚¤BƒXƒ}ƒbƒN‚ÌŽÂƒvƒƒfƒ…[ƒT[‚àu¡“ú‚ÌŽŽ‡‚Í‚Ð‚Ç‚¢B‹CŽ‚¿‚ðž‚ß‚È‚¢‚Æv‚ÆŽÂŒ´‚É‚ÍŒµ‚µ‚¢•]‰¿‚¾‚Á‚½B<center><img src="http://www.boutreview.com/news/data/img/1025666307.jpg" align="center" name="a-column"></center></p>
+<p class=column><center><a href="/news/data/grappling/1025577731.html" target="new">y¨ŽŸ‰ñ7.6EÅ‹­ƒ^ƒbƒOƒg[ƒiƒƒ“ƒgî•ñz</a><br><br><a href="/cgi-bin/hyperbbs/hyperbbs.cgi?mode=view;Code=15" target="bbs">[¨ƒXƒ}ƒbƒNŽÂƒvƒƒfƒ…[ƒT[‚ào–vI@ŒfŽ¦”ÂE—ŽqŠi“¬‹ZƒXƒŒƒbƒh‚É“Še‚ð‚¨‘Ò‚¿‚µ‚Ä‚¢‚Ü‚·]</a></center></p>
+
+<!--to-->
+<p align="right"><!--writer_include--></p>
+<p align="right">Last Update : 07/03</p>
+</TD></TR></TABLE>
+
+
+[ <a href="javascript:history.back()">Back  (‘O‚Ì‰æ–Ê‚É–ß‚é)</a>] 
+<p>
+</center>
+
+
+
+<HR>
+
+<P><CENTER><!-- VC active --><SCRIPT LANGUAGE="JavaScript"><!--
+// ValueParameters
+ValueHost = "hs0036457";
+ValueID = "news2";
+ValueLoaded = false;
+ValueVersion = "1.0";
+ValueWidth = 468;
+ValueHeight = 60;
+ValueNoText = true;
+ValueBgColor = "#000000";
+//--></SCRIPT><SCRIPT LANGUAGE="Javascript" SRC="http://oz.valueclick.ne.jp/jsmaster"></SCRIPT><SCRIPT LANGUAGE="JavaScript"><!--
+if (ValueLoaded) ValueShowAd();
+//--></SCRIPT><NOSCRIPT> <A HREF="http://kansas.valueclick.ne.jp/redirect?host=hs0036457&size=468x60&b=news2&v=0"
+TARGET="_top"><IMG SRC="http://kansas.valueclick.ne.jp/cycle?host=hs0036457&size=468x60&b=news2&noscript=1"
+BORDER="0" WIDTH="468" HEIGHT="60" ALT="Click here to visit our sponsor"
+NATURALSIZEFLAG="0" ALIGN="BOTTOM"></A> </NOSCRIPT> <!-- vc active --></CENTER></P>
+
+<HR>
+
+<P><CENTER><A HREF="/index.html" TARGET="_top">TOPPAGE</A><FONT COLOR="#666666"> | </FONT><A HREF="/index.html#news" TARGET="_top">NEWS</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/report/index.html" TARGET="_top">REPORT</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/calendar.html" TARGET="_top">CALENDAR</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/review/index.html" TARGET="_top">REVIEW</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/XX/index.html" TARGET="_top">XX</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/express/index.html" TARGET="_top">EXpress</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/bbs/index.html"
+TARGET="_top">BBS</A><FONT COLOR="#666666"> | </FONT><A HREF="/poll/index.html"
+TARGET="_top">POLL</A><FONT COLOR="#666666"> | </FONT><A HREF="/mmamtop10/index.html"
+TARGET="_top">TOP10</A><FONT COLOR="#666666"> | </FONT><A HREF="/shop/index.html"
+TARGET="_top">SHOP</A><FONT COLOR="#666666"> | </FONT><A HREF="/staff/index.html"
+TARGET="_top">STAFF</A></CENTER></P>
+
+<P><CENTER><A NAME="copyright"></A><FONT COLOR="#ffff00" SIZE="-1">Copyright(c) 1997-2002 MuscleBrain's. All right reserved </FONT><FONT SIZE="-1"><BR>
+BoutReview‚ÉŒfÚ‚Ì‹LŽ–EŽÊ^E}•\‚È‚Ç‚Ì–³’f“]Ú‚ð‹ÖŽ~‚µ‚Ü‚·B<BR>
+’˜ìŒ ‚Íƒ}ƒbƒXƒ‹ƒuƒŒƒCƒ“ƒY‚É‘®‚µ‚Ü‚·B</FONT></CENTER></P>
+
+<P><CENTER>•ÒW•”ƒ[ƒ‹ƒAƒhƒŒƒX: <A HREF="mailto:ed@boutreview.com">ed@boutreview.com</A></CENTER></P>
+
+<!-- VC layer --><SCRIPT LANGUAGE="JavaScript"><!--
+document.write('<LAYER SRC="' + ValueBanner + '&t=html" WIDTH="' + IWidth + '" ');
+document.write('HEIGHT="' + IHeight + '" VISIBILITY="hide" onLoad=');
+document.write('"moveToAbsolute(VC.pageX,VC.pageY); clip.width=' + IWidth + '; ');
+document.write('clip.height=' + IHeight + '; visibility=\'show\'"></LAYER>');
+// --></SCRIPT><!-- vc layer -->
+
+</body></html>
