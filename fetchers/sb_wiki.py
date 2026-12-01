@@ -2,6 +2,7 @@
 
 GitHub Actions で動かす（ja.wikipedia.org の API を使う）。
 読むページ：Category:総合格闘家・Category:キックボクサー（下のカテゴリも2段まで）・Category:シュートボクサーの選手、
+戦績表のテンプレート（Fight-cont・MMA recordbox・Kickboxing recordbox）を使っている記事（全文検索）、
 「シュートボクシング王者一覧」「シュートボクシング」「S-cup」からリンクされた記事、さらにそれらの戦績表に出てくる対戦相手の記事（1段だけ）。
 戦績表（見出しに「対戦相手」「大会」「日」がある表）の行をそのまま
 data/sb_wiki/rows.tsv（page, section, result, opponent, method, event, date, date_raw）に書く。
@@ -54,6 +55,17 @@ def catmembers(cat):
         if 'continue' not in j:
             return out
         cont = {'cmcontinue': j['continue']['cmcontinue']}
+
+
+def search(q):
+    out, off = [], 0
+    while off < 10000:
+        j = api(action='query', list='search', srsearch=q, srnamespace=0, srlimit='max', srprop='', sroffset=off)
+        out += [x['title'] for x in (j.get('query') or {}).get('search', [])]
+        if 'continue' not in j:
+            return out
+        off = j['continue']['sroffset']
+    return out
 
 
 def txt(s):
@@ -129,6 +141,9 @@ def run():
         if re.search(r'架空|フィクション|漫画|アニメ|ゲーム|映画|テレビ', c):
             continue
         people |= set(catmembers(c))
+    # カテゴリに入っていない選手（柔道家・プロレスラー・ボクサーなどのカテゴリだけの記事）も、戦績表のテンプレートを使っている記事は全文検索で拾う
+    for q in ('insource:"Fight-cont"', 'insource:"MMA recordbox"', 'insource:"Kickboxing recordbox"'):
+        people |= set(search(q))
     seeds = set(catmembers('Category:シュートボクサー'))
     for t in ('シュートボクシング王者一覧', 'シュートボクシング', 'S-cup'):
         seeds |= set(links(t))
