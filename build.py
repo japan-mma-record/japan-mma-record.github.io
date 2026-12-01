@@ -436,11 +436,15 @@ def load():
             want = want[::-1]
         res = [sd_side(b, 1, want[0]), sd_side(b, 2, want[1])]
         return False not in res and True in res
+    # 公式の結果ページ・当時の結果記事で確かめて、あちらの結果（勝敗など）が違っていた試合は合わせない（data/sherdog_keep.tsv：event_id, match_no, fighter, note, source。2026-12-02）
+    sd_keep = [(k['event_id'], str(k['match_no']), norm(k['fighter'])) for k in read_tsv(os.path.join(DATA, 'sherdog_keep.tsv'))] if os.path.exists(os.path.join(DATA, 'sherdog_keep.tsv')) else []
+    def sd_kept(eid, b):
+        return any(e == eid and m == str(b.get('match_no')) and fn in (norm(b.get('fighter1') or ''), norm(b.get('fighter2') or '')) for e, m, fn in sd_keep)
     for r in read_tsv(os.path.join(DATA, 'sherdog', 'bout_map.tsv')):
         f = sdf.get((r['sd_event'], r['f1_url'], r['f2_url']))
         if not f:
             continue
-        cands = [b for b in bouts.get(r['event_id'], []) if str(b.get('match_no')) == str(r['match_no']) and sd_ok(b, r)]
+        cands = [b for b in bouts.get(r['event_id'], []) if str(b.get('match_no')) == str(r['match_no']) and sd_ok(b, r) and not sd_kept(r['event_id'], b)]
         if len(cands) != 1:
             continue
         for b in cands:
