@@ -413,6 +413,22 @@ def load():
             if hit and f['field'] in b:
                 b[f['field']] = f['value']
                 n_hit += 1
+        if not n_hit and str(f['match_no']).startswith('name:'):
+            # 名前の書き方違い（「マイティー・モー」と「マイティ・モー」など、aliases.tsv でそろえる前の名前）でも探す。
+            # 「name:選手A 選手B」の各部分が、表記をそろえた名前で試合の2人のどちらかとちょうど同じで、それが1試合だけのときに当てる
+            parts = [norm(alias(p)) for p in str(f['match_no'])[5:].split(' ') if p]
+            cand = [b for b in bouts.get(f['event_id'], [])
+                    if parts and all(p in (norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))) for p in parts)]
+            if not cand and parts and f['event_id'] in events:
+                # まとめる前は同じ日・同じ団体の別の大会番号に入っている試合（あとで1つの大会にまとめられるもの）も探す
+                e0 = events[f['event_id']]
+                for k2, e2 in events.items():
+                    if k2 != f['event_id'] and e2.get('date') == e0.get('date') and e2.get('promotion') == e0.get('promotion'):
+                        cand += [b for b in bouts.get(k2, [])
+                                 if all(p in (norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))) for p in parts)]
+            if len(cand) == 1 and f['field'] in cand[0]:
+                cand[0][f['field']] = f['value']
+                n_hit = 1
         if not n_hit:
             fix_miss.append(f)
     FIXMISS[:] = fix_miss
