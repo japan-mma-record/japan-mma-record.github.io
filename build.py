@@ -404,12 +404,20 @@ def load():
                 x, y = sorted((int(m[2]), int(m[3])), reverse=True)
                 b['method'] = f'{m[1]}{x}-{y}{m[4]}'
     # 個別の訂正
+    fix_miss = []   # どの試合にも当たらなかった訂正（まとめる前の別の大会番号の試合など）。_site/data/fixes_unmatched.tsv に書き出す
     for f in read_tsv(os.path.join(DATA, 'fixes.tsv')):
+        n_hit = 0
         for b in bouts.get(f['event_id'], []):
             mn = str(f['match_no'])
             hit = (mn[5:] in (b.get('fighter1') or '') + ' ' + (b.get('fighter2') or '')) if mn.startswith('name:') else str(b.get('match_no')) == mn   # 「name:選手名」なら名前で試合を特定する
             if hit and f['field'] in b:
                 b[f['field']] = f['value']
+                n_hit += 1
+        if not n_hit:
+            fix_miss.append(f)
+    FIXMISS[:] = fix_miss
+    if fix_miss:
+        print(f'注意: data/fixes.tsv のうち {len(fix_miss)} 行がどの試合にも当たらなかった（_site/data/fixes_unmatched.tsv）')
     # 海外の記録サイトの結果を一次情報として優先する（ユーザーの指示 2026-12-01）。fetchers/sherdog_match.py で同じ試合と分かったもの
     # （data/sherdog/bout_map.tsv）は、勝敗・R・時間をあちらに合わせ、決まり手は種類（KO・TKO・一本・判定など）が違うときだけあちらにする。直した内容は _site/data/sherdog_changes.tsv
     sdf = {(r['event_url'], r['f1_url'], r['f2_url']): r for r in read_tsv(os.path.join(DATA, 'sherdog', 'fights.tsv'))}
@@ -786,6 +794,7 @@ LD = {}
 SAMEID = {}
 PRO = {}
 SDCHG = []
+FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
 SDBIRTH = {}
 SBGYM = []
 GNAME = lambda x: x
@@ -1618,6 +1627,10 @@ def main():
         fp.write('kind\tevent_id\tdate\tmatch_no\tfighter\topponent\tours\twiki\tpage\n')
         for c in chk:
             fp.write('\t'.join(str(x or '') for x in c) + '\n')
+    with open(os.path.join(OUT, 'data', 'fixes_unmatched.tsv'), 'w', encoding='utf-8') as fp:
+        fp.write('event_id\tmatch_no\tfield\tvalue\n')
+        for f in FIXMISS:
+            fp.write(f"{f['event_id']}\t{f['match_no']}\t{f['field']}\t{f['value']}\n")
     with open(os.path.join(OUT, 'data', 'sherdog_changes.tsv'), 'w', encoding='utf-8') as fp:
         fp.write('event_id\tmatch_no\tfighter1\tfighter2\tfield\tbefore\tafter\n')
         for c in SDCHG:
