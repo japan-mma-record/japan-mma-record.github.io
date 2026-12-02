@@ -181,6 +181,8 @@ def load():
     # 大会の名前・日付・会場の訂正（data/event_fixes.tsv：event_id, field, value, source）
     for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')):
         e = events.get(r.get('event_id'))
+        if not e:
+            EVFIXMISS.append(r)
         if e and r.get('field') in ('name', 'date', 'venue', 'promotion') and (r.get('value') or '').strip():
             e[r['field']] = r['value'].strip()
         elif e and r.get('field') == 'source':   # 手で足した試合の出典を大会の出典に足す
@@ -810,6 +812,9 @@ LD = {}
 SAMEID = {}
 PRO = {}
 SDCHG = []
+GYM_USED = set()   # 所属を当てた（大会, 名前）。使われなかった data/gyms.tsv の行は _site/data/gyms_unmatched.tsv
+GYM_ROWS = []
+EVFIXMISS = []   # data/event_fixes.tsv で、大会番号が見つからなかった行（_site/data/fixes_unmatched.tsv の後ろに event_fixes として書く）
 FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
 SDBIRTH = {}
 SBGYM = []
@@ -1115,11 +1120,13 @@ def main():
             GCANON[gkey(r['to'])] = r['to'].strip()
     global GNAME
     GNAME = lambda x: GCANON.get(gkey(x), x) if x else x
+    GYM_ROWS[:] = []
     for r in read_tsv(os.path.join(DATA, 'gyms.tsv')):
         g = GNAME((r.get('gym') or '').strip())
         if not g or not r.get('event_id') or not r.get('name'):
             continue
         k = re.sub(r'\s', '', alias(r['name']))
+        GYM_ROWS.append((r['event_id'], str(r.get('match_no') or '').strip(), r['name'], k, g))
         GYM[(r['event_id'], str(r.get('match_no') or '').strip(), k)] = g
         GYM.setdefault((r['event_id'], '', k), g)
     for eid0, mno0, nm0, g0 in SBGYM:
@@ -1134,7 +1141,10 @@ def main():
                 GYM.setdefault((k, '', re.sub(r'\s', '', p[2])), GNAME(p[3].strip()))
     def gym_of(eid, no, name):
         k = re.sub(r'\s', '', name or '')
-        return GYM.get((eid, str(no or '').strip(), k)) or GYM.get((eid, '', k)) or ''
+        g = GYM.get((eid, str(no or '').strip(), k)) or GYM.get((eid, '', k)) or ''
+        if g:
+            GYM_USED.add((eid, k))
+        return g
     # 選手ページへのリンクを付けない選手（data/nolink.tsv：name, scope[bjj＝柔術・グラップリングの大会だけ／all], note）
     NOLINK = {}
     for r in read_tsv(os.path.join(DATA, 'nolink.tsv')):
@@ -1647,6 +1657,15 @@ def main():
         fp.write('event_id\tmatch_no\tfield\tvalue\n')
         for f in FIXMISS:
             fp.write(f"{f['event_id']}\t{f['match_no']}\t{f['field']}\t{f['value']}\n")
+        for f in EVFIXMISS:
+            fp.write(f"{f.get('event_id')}\tevent_fixes\t{f.get('field')}\t{f.get('value')}\n")
+    with open(os.path.join(OUT, 'data', 'gyms_unmatched.tsv'), 'w', encoding='utf-8') as fp:
+        fp.write('event_id\tmatch_no\tname\tgym\n')
+        nun = 0
+        for eid0, no0, nm0, k0, g0 in GYM_ROWS:
+            if (eid0, k0) not in GYM_USED:
+                fp.write(f'{eid0}\t{no0}\t{nm0}\t{g0}\n'); nun += 1
+    print(f'data/gyms.tsv で、どの試合の選手にも当たらなかった行: {nun}（_site/data/gyms_unmatched.tsv）')
     with open(os.path.join(OUT, 'data', 'sherdog_changes.tsv'), 'w', encoding='utf-8') as fp:
         fp.write('event_id\tmatch_no\tfighter1\tfighter2\tfield\tbefore\tafter\n')
         for c in SDCHG:
