@@ -701,6 +701,7 @@ def load():
             continue   # 年間ランキングのお知らせの記事（大会ではない。表彰式の案内の文が入賞者として読まれていた）
         pr = fedp(t.get('federation'))
         nm = methods.event_name(re.sub(r'^【公式結果】\s*', '', t.get('name') or ''))
+        nm = re.sub(r'\s{2,}', ' ', nm).strip()
         off = (t.get('official_url') or '').strip()
         # 名前に「[9/11開催分 青・紫帯]」のように開催日が書かれた分割の結果は、その日の大会として探す（名前の比べ方からもその部分を外す）
         nmc = nm
