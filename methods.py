@@ -51,7 +51,10 @@ _TECH = re.compile(r'^[ァ-ヶー一-龥々ぁ-んA-Z0-9・\s]*[ァ-ヶー一-�
 
 _EN = {'armbar': '腕ひしぎ十字固め', 'arm bar': '腕ひしぎ十字固め', 'sleeper choke': 'RNC', 'front neck lock': 'フロントネックロック',
        'front headlock': 'フロントヘッドロック', 'guillotine choke': 'ギロチンチョーク', 'ankle lock': 'アンクルホールド',
-       'kneebar': '膝十字固め', 'heel hook': 'ヒールホールド', 'kimura': 'アームロック', 'americana': 'アームロック'}
+       'kneebar': '膝十字固め', 'heel hook': 'ヒールホールド', 'kimura': 'アームロック', 'americana': 'アームロック',
+       'keylock': 'アームロック', 'arm-triangle choke': '肩固め', 'arm triangle choke': '肩固め', 'achilles tendon hold': 'アキレス腱固め',
+       'toe hold': 'トーホールド', 'omoplata': 'オモプラッタ', 'north-south choke': 'ノースサウスチョーク', 'anaconda choke': 'アナコンダチョーク',
+       'straight armbar': 'ストレートアームバー', 'rnc': 'RNC', 'rear-naked choke': 'RNC'}
 _SUB_HEAD = re.compile(r'^(?:一本|1本|ギブアップ|タップアウト|タップ|TO|SUB|S|TS|techsub|submission)(?=[\s(（:：=［\[]|$)\s*[:：=]?\s*(.*)$', re.I)
 
 
@@ -316,6 +319,8 @@ def _english(m):
 
 def tidy(m):
     m = re.sub(r'<!--.*?(?:-->|$)', '', m or '', flags=re.S)   # Wikipediaの注釈コメントは載せない
+    # 海外の記録サイトの「Technical Submission (技)」（レフェリーが止めた一本）は「一本（技）」と書く
+    m = re.sub(r'^\s*(?i:technical submission)\s*[(（](.+)[)）]\s*$', r'一本（\1）', m)
     e = _english(m or '') or _english_ko(m or '')
     if e:
         return e
@@ -491,6 +496,8 @@ def time(t):
 
 
 _RT = re.compile(r'(?:(\d)\s*R\s*)?(\d{1,2})\s*分\s*(\d{1,2})\s*秒|(\d)\s*R\s*(\d{1,2}):(\d\d)')
+_RT_S = re.compile(r'(?:(\d)\s*R\s*)?(?<![\d.])(\d{1,2})\s*秒')        # 秒だけ（「27秒」「1R26秒」）
+_RT_M = re.compile(r'(?:(\d)\s*R\s*)?(?<![\d.])(\d{1,2})\s*分(?!\s*\d)')   # 分だけ（「1分」「1R2分」）
 
 
 def split_rt(m, rnd, tm):
@@ -517,10 +524,22 @@ def split_rt(m, rnd, tm):
     if not re.match(r'^(?:KO|TKO|一本)(?![A-Za-z])', t):
         return m, rnd, tm
     found = list(_RT.finditer(t))
+    if not found and not re.search(r'延長|ラウンド', t):              # 「KO 27秒」「TKO（31秒）」「KO 1分」「TKO（2分）」（秒だけ・分だけ）
+        found = list(_RT_S.finditer(t)) if '分' not in t else list(_RT_M.finditer(t)) if '秒' not in t else []
+        if len(found) == 1:
+            f = found[0]
+            r, mm, ss = f.group(1), (f.group(2) if f.re is _RT_M else '0'), (f.group(2) if f.re is _RT_S else '0')
+            found = [f]
+        else:
+            found = []
+    else:
+        f = None
     if len(found) != 1:
         return m, rnd, tm
     f = found[0]
-    if f.group(2) is not None:
+    if f.re is _RT_S or f.re is _RT_M:
+        pass
+    elif f.group(2) is not None:
         r, mm, ss = f.group(1), f.group(2), f.group(3)
     else:
         r, mm, ss = f.group(4), f.group(5), f.group(6)
