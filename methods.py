@@ -484,7 +484,7 @@ def time(t):
         return f'{int(m.group(1))}:00'
     if re.fullmatch(r'\d{1,2}:\d\d', s):
         return re.sub(r'^0(?=\d:)', '', s)   # 「02:17」→「2:17」（修斗公式の書き方）
-    m = re.fullmatch(r'(\d{1,2})\.(\d\d)', s)            # 「3.03」→「3:03」（区切りがピリオドになっているもの）
+    m = re.fullmatch(r'(\d{1,2})[.;](\d\d)', s)            # 「3.03」「5;00」→「3:03」「5:00」（区切りがピリオド・セミコロンになっているもの）
     if m and int(m.group(2)) < 60:
         return f'{int(m.group(1))}:{m.group(2)}'
     return str(t or '').strip()
