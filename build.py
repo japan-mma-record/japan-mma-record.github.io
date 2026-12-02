@@ -700,6 +700,12 @@ def load():
         pr = fedp(t.get('federation'))
         nm = methods.event_name(re.sub(r'^【公式結果】\s*', '', t.get('name') or ''))
         off = (t.get('official_url') or '').strip()
+        # 名前に「[9/11開催分 青・紫帯]」のように開催日が書かれた分割の結果は、その日の大会として探す（名前の比べ方からもその部分を外す）
+        nmc = nm
+        mk = re.search(r'\[(\d{1,2})/(\d{1,2})開催分[^\]]*\]', nm)
+        if mk and d[8:] == '01' and int(mk.group(1)) == int(d[5:7]):
+            d = f'{d[:4]}-{int(mk.group(1)):02d}-{int(mk.group(2)):02d}'
+            nmc = nm.replace(mk.group(0), '').strip()
         # 同じ大会を探す：①公式ページが同じ ②同じ団体で日付が35日以内・名前がよく似ている ③同じ団体・同じ日で1つだけ
         # （BJJ MATCH LOG の日付は月の1日になっているものがあるので、日付は近いものまで見る）
         k = by_src.get(off) if off else None
@@ -713,9 +719,9 @@ def load():
                     gap = abs((datetime.date.fromisoformat(events[c]['date']) - dd).days)
                 except ValueError:
                     continue
-                n1 = re.findall(r'\d+', re.sub(r'(19|20)\d\d', '', dn(events[c]['name']))); n2 = re.findall(r'\d+', re.sub(r'(19|20)\d\d', '', dn(nm)))
+                n1 = re.findall(r'\d+', re.sub(r'(19|20)\d\d', '', dn(events[c]['name']))); n2 = re.findall(r'\d+', re.sub(r'(19|20)\d\d', '', dn(nmc)))
                 if gap <= 35 and (not n1 or not n2 or n1[0] == n2[0]):
-                    near.append((difflib.SequenceMatcher(None, dn(events[c]['name']), dn(nm)).ratio() - gap / 1000, gap, c))
+                    near.append((difflib.SequenceMatcher(None, dn(events[c]['name']), dn(nmc)).ratio() - gap / 1000, gap, c))
             near.sort(reverse=True)
             if near and near[0][0] >= 0.75:
                 k = near[0][2]
