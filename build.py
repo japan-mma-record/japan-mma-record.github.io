@@ -697,6 +697,8 @@ def load():
         d = t.get('date') or MLD.get(t['tid']) or ''
         if not rows or not re.match(r'\d{4}-\d{2}-\d{2}$', d):
             continue
+        if re.match(r'JBJJFランキング', t.get('name') or ''):
+            continue   # 年間ランキングのお知らせの記事（大会ではない。表彰式の案内の文が入賞者として読まれていた）
         pr = fedp(t.get('federation'))
         nm = methods.event_name(re.sub(r'^【公式結果】\s*', '', t.get('name') or ''))
         off = (t.get('official_url') or '').strip()
