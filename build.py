@@ -754,6 +754,14 @@ def load():
                 PAID[(k, len(PODIUM[k]) - 1)] = r['athlete_id']
     if mt:
         print(f'柔術の入賞記録（BJJ MATCH LOG）から足した入賞: {nml:,}件')
+    # 表彰台から作った大会（j…・m…）にも data/venues.tsv の会場を入れる（上の会場の補いはこれらの大会ができる前に動くため）
+    for r in read_tsv(os.path.join(DATA, 'venues.tsv')):
+        e = events.get(r.get('event_id'))
+        if e and not (e.get('venue') or '').strip() and (r.get('venue') or '').strip():
+            e['venue'] = r['venue'].strip()
+            u = (r.get('source_url') or '').strip()
+            if u and u not in (e.get('sources') or '').split():
+                e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
     # 公開を保留している団体（site.json の hidden_promotions）は載せない
     hide = set(site.get('hidden_promotions') or [])
     for k in [k for k, e in events.items() if e.get('promotion') in hide]:
