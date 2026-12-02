@@ -465,6 +465,12 @@ def load():
             sm = methods.tidy(f['method']) if f.get('method') else ''
             if sm and kind(sm) and kind(sm) != kind(b.get('method')):
                 new['method'] = sm
+                # あちらが引き分けで、このサイトの決まり手が公式の「判定1-0」「判定1-1（19-19・…）」のような採点つきの判定のときは、
+                # 「引き分け（判定・マジョリティ）」にせず、採点を残して「引き分け（判定1-0）」にする（2026-12-02）
+                if kind(sm) == 'ドロー' and kind(b.get('method')) == '判定' and new['winner'] in ('draw', 'd'):
+                    dm = methods.tidy('引き分け ' + (b.get('method') or ''))
+                    if dm.startswith('引き分け（判定') and re.search(r'\d', dm):
+                        new['method'] = dm
             for k, v in new.items():
                 if v and str(v) != str(b.get(k) or ''):
                     SDCHG.append([r['event_id'], b.get('match_no'), b.get('fighter1'), b.get('fighter2'), k, b.get(k) or '', v])
