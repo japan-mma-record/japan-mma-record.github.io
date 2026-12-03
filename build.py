@@ -716,10 +716,16 @@ def load():
     dn = lambda x: re.sub(r'[\s・･　()（）/]', '', unicodedata.normalize('NFKC', x or '')).lower()
     bypr = collections.defaultdict(list)
     by_src = {}
+    # IBJJF の大会番号（ibjjf.com/events/N/results と ibjjfdb.com/ChampionshipResults/N/PublicResults は同じ大会）
+    def ibk(u):
+        m = re.search(r'ibjjf(?:db)?\.com/(?:events|ChampionshipResults)/(\d+)', u or '')
+        return 'ibjjf#' + m.group(1) if m else None
     for k, e in events.items():
         bypr[e.get('promotion')].append(k)
         for u in (e.get('sources') or '').split():
             by_src.setdefault(u, k)
+            if ibk(u):
+                by_src.setdefault(ibk(u), k)
     MLD = {r['tid']: r['date'] for r in read_tsv(os.path.join(DATA, 'matchlog', 'dates.tsv')) if r.get('date')}
     nml = 0
     for t in mt:
@@ -742,12 +748,17 @@ def load():
         # 同じ大会を探す：①公式ページが同じ ②同じ団体で日付が35日以内・名前がよく似ている ③同じ団体・同じ日で1つだけ
         # （BJJ MATCH LOG の日付は月の1日になっているものがあるので、日付は近いものまで見る）
         k = by_src.get(off) if off else None
+        if not k and ibk(off):
+            k = by_src.get(ibk(off))
         if not k:
             dd = datetime.date.fromisoformat(d)
             near = []
             for c in bypr.get(pr, []):
                 if c not in events:
                     continue
+                cn = {ibk(u) for u in (events[c].get('sources') or '').split()} - {None}
+                if ibk(off) and cn and ibk(off) not in cn:
+                    continue   # IBJJF の大会番号が違う（別の大会）
                 try:
                     gap = abs((datetime.date.fromisoformat(events[c]['date']) - dd).days)
                 except ValueError:
@@ -770,6 +781,8 @@ def load():
             bypr[pr].append(k)
             if off:
                 by_src[off] = k
+                if ibk(off):
+                    by_src[ibk(off)] = k
         e = events[k]
         if off.startswith('http') and off not in (e.get('sources') or '').split():
             e['sources'] = ((e.get('sources') or '') + ' ' + off).strip()
@@ -801,6 +814,24 @@ def load():
             u = (r.get('source_url') or '').strip()
             if u and u not in (e.get('sources') or '').split():
                 e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
+    # 表彰台から作った大会（j…・m…）にも data/event_fixes.tsv の名前・日付・会場・出典を当てる（上の訂正はこれらの大会ができる前に動くため）
+    for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')):
+        k = r.get('event_id') or ''
+        e = events.get(k)
+        if not e or k[:1] not in ('j', 'm') or k in bouts:
+            continue
+        if r in EVFIXMISS:
+            EVFIXMISS.remove(r)
+        v = (r.get('value') or '').strip()
+        if r.get('field') in ('name', 'date', 'venue') and v:
+            e[r['field']] = v
+            u = (r.get('source') or '').strip()
+            if u.startswith('http') and u not in (e.get('sources') or '').split():
+                e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
+        elif r.get('field') == 'source':
+            for u in v.split():
+                if u not in (e.get('sources') or '').split():
+                    e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
     # 公開を保留している団体（site.json の hidden_promotions）は載せない
     hide = set(site.get('hidden_promotions') or [])
     for k in [k for k, e in events.items() if e.get('promotion') in hide]:
