@@ -509,4 +509,5 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 出典どうしで勝者が食い違うもの（このサイトはそのまま）：GRACHAN73×BRAVE FIGHT35 のアリアン・ナカハラ vs 望月貴史（BOUTREVIEW は ○ナカハラ、GRACHAN 公式・eFight は ○望月 判定0-3。公式のまま）、ZST 12（2007年2月12日）の清水俊裕 vs 高安敏郎（FIGHTS SPIRAL は ○高安、GBR の速報は ○清水。GBR のまま）、PRIDE.4 の小路晃 vs ヴァリッジ・イズマイウ（FIGHTS SPIRAL は ○イズマイウ、英語版 Wikipedia の「1998 in Pride FC」・両者の日本語版の記事は ○小路）、BLOOM FC 9.27 福岡の倫太朗 vs 髙島伸晃（BOUTREVIEW は両方×で判定0-3。勝者は空のまま）。
   - Fighting NEXUS の大会ページの所属は、結果の欄に所属が書かれている誤り（2024年10月20日 BAYSIDE の Dima vs 永井遊登「(AXIS YOKOHAMA)」、永井龍央 vs 原波月）がある。
   - シュートボクシングの1985〜2009年は、Web 検索で見つけた「レスラーノート」（kuro.pinoko.jp、Wikipedia の戦績表の写し）・quebrada.net の matches（プロレス・UWF 系）を見たが新しい試合は無かった。JBJJF は11月22日の公式結果のあと新しい【公式結果】は無い（次は第14回全日本ノーギ柔術選手権）。
+  - WARDOG 公式の大会ページ（https://wardog-cf.jp/event/wardog-NN）は、probe-web で 1〜58 を取ると 5 以外は 404（59 だけがこの形）。WARDOG.59 の判定2試合の R・時間はこのページ（「49kg契約 5分1R」など）で入れた。
   - 次の回に残したもの（38回目の終わり）：R・時間が空のまま残るのは、見出しに試合時間が無い結果記事（GBR の K-1・SMACKGIRL の多く、eFight の古い記事、THE OUTSIDER のブログ）、英語の出典（k-1sport.de）、延長判定の試合、FIGHTS SPIRAL の選手ごとのページ（akimoto_jin.html など、表の形が違う）。
