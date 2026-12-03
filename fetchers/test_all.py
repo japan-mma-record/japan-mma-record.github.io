@@ -53,6 +53,7 @@ assert shootboxing.ext_round('3', 'エキスパートクラスルール 3分5R�
 assert shootboxing.dec_round('判定3-0', '57.0kg契約 / STCJr ルール 2分2R延長なし', '判定3-0　※20-19、20-18、20-18') == ('2', '2:00')
 assert shootboxing.dec_round('判定3-0', 'STC チャンピオンカーニバル2026 1分30秒2R延長なし', '判定3-0') == ('2', '1:30')
 assert shootboxing.dec_round('判定3-0', 'エキスパートクラスルール 3分3R延長無制限R', '判定3-0') == ('', '')   # 延長ありで採点なし
+assert shootboxing.dec_round('判定3-0', 'エキスパートクラスルール 3分3R延長無制限R', '3R 判定3-0', '3') == ('3', '3:00')   # 本戦の最終ラウンドの判定と書かれている
 assert shootboxing.dec_round('判定2-0', 'MAX FCルール 2分3R延長1R', '判定2-0 ※30-29、30-30、30-27') == ('3', '2:00')
 assert shootboxing.dec_round('判定3-0', 'アマチュアS-2クラス特別ルール 2分3R延長1分1R', '判定3-0 ※三者とも20-18') == ('', '')   # 試合時間が2つ
 assert shootboxing.dec_round('延長判定3-0', '3分3R延長無制限R', '延長判定3-0 ※10-9') == ('', '')

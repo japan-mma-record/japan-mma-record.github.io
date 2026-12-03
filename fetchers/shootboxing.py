@@ -88,10 +88,11 @@ def ext_round(rnd, title):
     return str(int(m[1]) + int(rnd)) if m and str(rnd).isdigit() else ''
 
 
-def dec_round(method, title, full):
+def dec_round(method, title, full, rnd=''):
     """本戦の判定の試合の R・時間。ルール（「STC 2分2R延長なし」「3分3R延長無制限R」「1分30秒2R」）に試合時間が1つだけ書かれていて、
     結果が「判定」（延長判定・負傷判定・テクニカル判定でない）なら、本戦の最終ラウンドとその終了時間にする。
-    延長のあるルールは、採点（「※30-29、30-28…」）の一番大きい数が本戦のラウンド数×10 に合うときだけ入れる（採点が無ければ空）。"""
+    延長のあるルールは、採点（「※30-29、30-28…」）の一番大きい数が本戦のラウンド数×10 に合うとき、
+    または結果に「3R 判定3-0」と本戦の最終ラウンドが書かれているとき（rnd）だけ入れる。"""
     import unicodedata
     if not method.startswith('判定') or any(w in method for w in ('延長', '負傷', 'テクニカル')):
         return '', ''
@@ -105,7 +106,7 @@ def dec_round(method, title, full):
     ext = bool(re.search(r'延長(?!なし)|EX|[+＋]', t))
     sc = [int(x) for p in re.findall(r'(\d{1,2})\s*[-－–‐−ー]\s*(\d{1,2})', unicodedata.normalize('NFKC', full or '')) for x in p]
     big = [x for x in sc if x >= 10]
-    if ext and not big:
+    if ext and not big and str(rnd) != str(n):
         return '', ''
     if big and not (n - 1) * 10 < max(big) <= n * 10:
         return '', ''
@@ -152,7 +153,7 @@ def parse(h):
         if ext:
             rnd = ext_round(rnd, title)
         if not tm:   # 「5R 判定3-0」のようにラウンドだけ書かれているときも、ルールのラウンド数と同じなら時間を入れる
-            r2, t2 = dec_round(method, title, full)
+            r2, t2 = dec_round(method, title, full, rnd)
             if r2 and (not rnd or rnd == r2):
                 rnd, tm = r2, t2
         bouts.append([label, title, n1, g1, n2, g2, win, method, rnd, tm])
