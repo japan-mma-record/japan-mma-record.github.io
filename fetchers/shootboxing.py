@@ -88,6 +88,30 @@ def ext_round(rnd, title):
     return str(int(m[1]) + int(rnd)) if m and str(rnd).isdigit() else ''
 
 
+def dec_round(method, title, full):
+    """本戦の判定の試合の R・時間。ルール（「STC 2分2R延長なし」「3分3R延長無制限R」「1分30秒2R」）に試合時間が1つだけ書かれていて、
+    結果が「判定」（延長判定・負傷判定・テクニカル判定でない）なら、本戦の最終ラウンドとその終了時間にする。
+    延長のあるルールは、採点（「※30-29、30-28…」）の一番大きい数が本戦のラウンド数×10 に合うときだけ入れる（採点が無ければ空）。"""
+    import unicodedata
+    if not method.startswith('判定') or any(w in method for w in ('延長', '負傷', 'テクニカル')):
+        return '', ''
+    t = unicodedata.normalize('NFKC', title or '')
+    ms = list(re.finditer(r'(?:(\d+)分(?:(\d+)秒)?|(\d+)秒)\s*[×xX]?\s*(\d+)\s*R', t))
+    if len(ms) != 1:
+        return '', ''
+    m = ms[0]
+    n = int(m[4])
+    sec = int(m[1] or 0) * 60 + int(m[2] or 0) if m[1] else int(m[3])
+    ext = bool(re.search(r'延長(?!なし)|EX|[+＋]', t))
+    sc = [int(x) for p in re.findall(r'(\d{1,2})\s*[-－–‐−ー]\s*(\d{1,2})', unicodedata.normalize('NFKC', full or '')) for x in p]
+    big = [x for x in sc if x >= 10]
+    if ext and not big:
+        return '', ''
+    if big and not (n - 1) * 10 < max(big) <= n * 10:
+        return '', ''
+    return str(n), f'{sec // 60}:{sec % 60:02d}'
+
+
 def parse(h):
     name = txt((re.search(r'<h2 class="title">(.*?)</h2>', h, re.S) or [None, ''])[1])
     fd = txt((re.search(r'<h4 class="fight-data">(.*?)</h4>', h, re.S) or [None, ''])[1])
@@ -115,8 +139,8 @@ def parse(h):
         win = '1' if m1 == 'w' and m2 in ('l', '') else '2' if m2 == 'w' and m1 in ('l', '') else 'draw' if m1 == m2 == 'd' else 'nc' if m1 == m2 == 'n' else ''
         label = txt((re.search(r'<h5 class="bar">(.*?)</h5>', blk, re.S) or [None, ''])[1])
         title = txt((re.search(r'<h4 class="title">(.*?)</h4>', blk, re.S) or [None, ''])[1]).strip(' /')
-        res = txt((re.search(r'</h3>\s*<h4>(.*?)</h4>', blk, re.S) or [None, ''])[1])
-        res = re.split(r'\s*[※＊]', res)[0].strip()
+        full = txt((re.search(r'</h3>\s*<h4>(.*?)</h4>', blk, re.S) or [None, ''])[1])
+        res = re.split(r'\s*[※＊]', full)[0].strip()
         rnd = tm = ''
         mr = re.search(r'(\d+)R\s*(\d+:\d+|\d+分\d+秒)?', res)
         if mr:
@@ -127,6 +151,8 @@ def parse(h):
             method = '延長' + method
         if ext:
             rnd = ext_round(rnd, title)
+        if not rnd and not tm:
+            rnd, tm = dec_round(method, title, full)
         bouts.append([label, title, n1, g1, n2, g2, win, method, rnd, tm])
     bouts.reverse()   # ページはメインから順に並んでいるので、第1試合を1番にする
     return {'name': name, 'date': date, 'venue': venue}, bouts
