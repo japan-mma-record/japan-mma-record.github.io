@@ -125,7 +125,7 @@ def page_text(path):
             t = raw.decode('cp932', errors='replace')
     t = re.sub(r'(?is)<(script|style|noscript)\b.*?</\1>', '', t)
     t = re.sub(r'(?is)<!--.*?-->', '', t)
-    t = re.sub(r'(?i)<br\s*/?>|</(p|div|li|tr|td|th|h\d|dt|dd|span)>', '\n', t)
+    t = re.sub(r'(?i)<br\s*/?>|</(p|div|li|tr|td|th|h\d|dt|dd)>', '\n', t)
     t = re.sub(r'<[^>]+>', '', t)
     t = html.unescape(t).replace('　', ' ').replace('\xa0', ' ')
     # 「ジェイク・ウィルキンス［Jake Wilkins］（所属）」「琥［こはく］（所属）」のように名前と（所属）の間にある［読み・英字］は外す（BOUTREVIEW の結果記事）
