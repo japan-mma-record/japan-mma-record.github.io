@@ -317,7 +317,7 @@ def load():
                     SBGYM.append((eid, str(nmax), f2, x['gym2']))
     # Wikipedia（日本語）の選手の記事の戦績表から、シュートボクシングの2009年以前の試合（data/sb_wiki/rows.tsv、fetchers/sb_wiki.py）。
     # 両方の選手の記事に載っていて勝敗が食い違う試合は勝者を空にする。その日のシュートボクシングの大会がなければ大会を作る
-    SBK = re.compile(r'SHOOT ?BOXING|SHOOTBOXING|シュートボクシング|S-?cup|GROUND ZERO|ヤングシーザー|INVADE|age of S|infinity|∞-S|ΟΡΘΡΟΖ|無双|MU-SO|火魂|武志道|BATTLE SUMMIT|Inspire-S|of the world|SB創立|BATTLE GAME|超合金|^SB', re.I)   # 超合金は龍生塾の「SHOOT!! ザ・超合金」（1999年）。BATTLE GAME!! は1990年ごろのシュートボクシングの大会
+    SBK = re.compile(r'SHOOT ?BOXING|SHOOTBOXING|シュートボクシング|S-?cup|GROUND ZERO|ヤングシーザー|INVADE|age of S|infinity|∞-S|ΟΡΘΡΟΖ|無双|MU-SO|火魂|武志道|BATTLE SUMMIT|Inspire-S|of the world|SB創立|BATTLE GAME|超合金|^SB|(?:ホーク|イーグル|ファルコン|カーディナル)級', re.I)   # ホーク級・イーグル級などはシュートボクシングの昔の階級名（「全日本イーグル級王座決定戦」）。超合金は龍生塾の「SHOOT!! ザ・超合金」（1999年）。BATTLE GAME!! は1990年ごろのシュートボクシングの大会
     RES = {'○': 'w', '〇': 'w', '◯': 'w', '勝': 'w', '×': 'l', '✕': 'l', '●': 'l', '敗': 'l', '△': 'd', '分': 'd'}
     pn = lambda t: re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', t or '').strip()
     wk = {}
@@ -333,7 +333,7 @@ def load():
         meth = r.get('method') or ''
         rd = re.search(r'(\d+)R', meth)
         tm = re.search(r'(\d+:\d{2})', meth)
-        m2 = re.sub(r'\d+分\s*\d+R\s*(終了)?\s*|\d+R\s*(終了後?)?\s*|\d+:\d{2}\s*', '', meth).strip()
+        m2 = re.sub(r'\d+分\s*\d+R\s*(終了)?\s*|\d+R\s*(終了後?)?\s*|\d+:\d{2}秒?\s*', '', meth).strip()   # 「2R1:21秒　KO」の「秒」も外す
         if psb:   # 松浦知希の記事の書き方（「判定勝ち」「1R O'17 KO勝ち」「5R(延長2R) 判定勝ち」）
             tm = tm or re.search(r"[O0]'(\d{2})", meth) and re.match(r'(.*)', '0:' + re.search(r"[O0]'(\d{2})", meth)[1])
             m2 = re.sub(r"[O0]'\d{2}\s*|[（(]延長\d*R?[）)]\s*|勝ち|負け", '', m2).strip()
