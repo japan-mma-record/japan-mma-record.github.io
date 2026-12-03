@@ -93,8 +93,31 @@ def is_known(url, known):
     return url.rstrip('/').replace('://www.', '://') in known
 
 
+def dec_fill(b):
+    """判定の試合で R・時間が空のとき、その試合のルール（weight 欄の「DEEPフェザー級 5分2R」「RIZIN MMAルール：5分 3R」など）に
+    試合時間が1つだけ書かれていて延長が無ければ、本戦の最終ラウンドとその終了時間を入れる（R が書かれていてラウンド数と違うときは入れない）。
+    延長判定・負傷判定・テクニカル判定、「1R2分2R1分」のようにラウンドごとに時間が違うルールは入れない。"""
+    import unicodedata
+    meth = b.get('method') or ''
+    if b.get('time') or not meth.startswith('判定') or any(w in meth for w in ('延長', '負傷', 'テクニカル')):
+        return b
+    rule = unicodedata.normalize('NFKC', b.get('weight') or '')
+    if re.search(r'延長(?!なし|無し)|EX|[+＋]|インターバル|\dR\s*\d+分', rule):
+        return b
+    ms = re.findall(r'(?:(\d+)分(?:(\d+)秒)?|(\d+)秒)\s*[×xX]?\s*(\d)\s*R', rule)
+    if len(ms) != 1:
+        return b
+    mi, se, so, n = ms[0]
+    sec = int(mi) * 60 + int(se or 0) if mi else int(so)
+    if b.get('round') and str(b['round']) != n:
+        return b
+    b['round'], b['time'] = n, f'{sec // 60}:{sec % 60:02d}'
+    return b
+
+
 def append(event, bouts):
     """自動取り込みした大会を data/auto に書き足す。"""
+    bouts = [dec_fill(dict(b)) for b in bouts]
     os.makedirs(AUTO, exist_ok=True)
     for name, cols, rows in (('events.tsv', EV_COLS, [event]), ('bouts.tsv', B_COLS, bouts)):
         path = os.path.join(AUTO, name)

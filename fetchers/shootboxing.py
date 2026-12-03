@@ -151,8 +151,10 @@ def parse(h):
             method = '延長' + method
         if ext:
             rnd = ext_round(rnd, title)
-        if not rnd and not tm:
-            rnd, tm = dec_round(method, title, full)
+        if not tm:   # 「5R 判定3-0」のようにラウンドだけ書かれているときも、ルールのラウンド数と同じなら時間を入れる
+            r2, t2 = dec_round(method, title, full)
+            if r2 and (not rnd or rnd == r2):
+                rnd, tm = r2, t2
         bouts.append([label, title, n1, g1, n2, g2, win, method, rnd, tm])
     bouts.reverse()   # ページはメインから順に並んでいるので、第1試合を1番にする
     return {'name': name, 'date': date, 'venue': venue}, bouts

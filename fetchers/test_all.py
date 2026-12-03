@@ -21,6 +21,11 @@ assert ev['date'] == '2026-06-28' and len(b) == 10, (ev, len(b))
 assert b[0]['winner'] == '2' and b[1]['method'] == '一本（三角絞め）' and b[1]['time'] == '2:19'
 ev, b = rizin.parse(read('rizin_53.html'), 'x')
 assert ev['date'] == '2026-05-10' and ev['name'] == 'RIZIN.53' and len(b) >= 10, (ev, len(b))
+assert rizin.dec_time('判定3-0', 'RIZIN MMAルール：5分 3R（61.0kg）', '3') == '5:00'
+assert rizin.dec_time('判定2-1', 'RIZIN甲子園 MMA特別ルール 3分2R', '2') == '3:00'
+assert rizin.dec_time('判定3-0', 'RIZIN MMAルール：5分 3R（61.0kg）', '2') == ''   # ラウンド数が合わない
+assert rizin.dec_time('KO', 'RIZIN MMAルール：5分 3R', '3') == ''
+assert rizin.RES.match('3R 40秒 KO（スタンドパンチ）').group(4) == '40'
 assert b[0]['winner'] == '2' and b[0]['round'] == '1' and b[0]['time'] == '2:08'
 ev, b = grachan.parse(text_lines(read('grachan_86.html')), 'x')
 assert ev['name'] == 'GRACHAN86' and len(b) == 8, (ev, len(b))
@@ -74,3 +79,11 @@ x = {b['match_no']: b for b in bb if b['division'] == 'マスター3茶帯ライ
 assert '89' not in x, x.get('89')
 assert (x['90']['f1'], x['90']['f2'], x['90']['winner']) == ('利根好明', '大石航輔', '2'), x['90']
 print('JBJJF のトーナメント表の読み取り: 正常')
+import common   # 自動取り込みの判定の試合の R・時間（試合ごとのルールから）
+assert common.dec_fill({'method': '判定3-0', 'weight': 'DEEPフェザー級 5分2R'})['time'] == '5:00'
+assert not common.dec_fill({'method': '判定3-0', 'weight': '1MC 70kg 1R2分2R1分'}).get('time')
+assert not common.dec_fill({'method': '判定3-0', 'weight': 'フライ級 5分2R延長1R'}).get('time')
+assert not common.dec_fill({'method': '延長判定3-0', 'weight': 'フライ級 5分2R'}).get('time')
+assert not common.dec_fill({'method': '判定3-0', 'weight': 'フライ級 5分3R', 'round': '2'}).get('time')
+print('自動取り込みの判定の R・時間: 正常')
+
