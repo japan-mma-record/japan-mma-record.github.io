@@ -9,7 +9,7 @@
 import re
 import unicodedata
 
-_DASH = '-－ー−‐–—対'
+_DASH = '-－ー−‐–—対:：'
 _HEAD = re.compile(r'^\s*(延長|再延長|本戦|負傷|テクニカル)?\s*判定\s*[:：]?\s*'
                    r'[(（]?\s*(\d)\s*[' + _DASH + r']\s*(\d)\s*[)）]?\s*(.*)$')
 _SCORE = r'([^\d\s()（）・、,，/／]*?)\s*(\d{1,3})\s*[' + _DASH + r']\s*(\d{1,3})'
@@ -321,6 +321,14 @@ def tidy(m):
     m = re.sub(r'<!--.*?(?:-->|$)', '', m or '', flags=re.S)   # Wikipediaの注釈コメントは載せない
     # 海外の記録サイトの「Technical Submission (技)」（レフェリーが止めた一本）は「一本（技）」と書く
     m = re.sub(r'^\s*(?i:technical submission)\s*[(（](.+)[)）]\s*$', r'一本（\1）', m)
+    # 「テクニカルサブミッション（技）」「テクニカルサブミッション 技」「テクニカル一本（技）」→「テクニカル一本（技）」にそろえる
+    mt = re.match(r'^\s*(?:テクニカル[・ ]?サブミッション|テクニカル一本)\s*(?:[(（](.+)[)）]|\s(.+))?\s*$', m)
+    if mt:
+        body = (mt.group(1) or mt.group(2) or '').strip()
+        sub = tidy('一本（' + body + '）') if body else '一本'
+        if sub.startswith('一本'):
+            return 'テクニカル' + sub
+    m = re.sub(r'^ポイント\s+(\d+)\s*-\s*(\d+)', r'ポイント\1-\2', m)
     e = _english(m or '') or _english_ko(m or '')
     if e:
         return e
