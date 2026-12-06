@@ -698,6 +698,14 @@ def load():
     def _mins(t):
         m = re.match(r'(\d+):\d\d$', t or '')
         return int(m.group(1)) if m else 0
+    _nid = lambda b, j: b.get(f'fighter{j}_id') or ('n' + hashlib.md5(norm(b.get(f'fighter{j}') or '').encode()).hexdigest()[:9] if (b.get(f'fighter{j}') or '').strip() else '')
+    day_n = collections.Counter()   # 選手ごと・日ごとの、このサイトの試合の数
+    for eid, bl in bouts.items():
+        ed = (events.get(eid) or {}).get('date') or ''
+        for b in bl:
+            for j in (1, 2):
+                if _nid(b, j):
+                    day_n[(_nid(b, j), ed)] += 1
     for eid, bl in bouts.items():
         ed = (events.get(eid) or {}).get('date') or ''
         if not re.match(r'\d{4}-\d\d-\d\d$', ed):
@@ -709,21 +717,24 @@ def load():
                 continue
             got = set()
             for k in (1, 2):
-                mine, opp = b.get(f'fighter{k}_id'), b.get(f'fighter{3 - k}_id')
+                # 選手番号の無い選手は、名前から作る番号（n…、norm した名前の md5。サイトの選手ページと同じ）で探す
+                mine, opp = _nid(b, k), _nid(b, 3 - k)
                 for u in fid_sd.get(mine, ()) if mine else ():
                     es = [p for p in sd_rec.get(u, []) if _days(p[0], ed) <= 1]
                     ous = fid_sd.get(opp, set()) if opp else set()
+                    w = b['winner']
+                    res_ok = lambda p: (w in ('1', '2') and p[1].strip().lower() == ('win' if w == str(k) else 'loss')) or (w == 'draw' and p[1].strip().lower() == 'draw') or (w == 'nc' and p[1].strip().lower() in ('nc', 'no contest'))
+                    k1 = kind(b.get('method'))
+                    kind_ok = lambda p: not (k1 and kind(methods.tidy(p[5]) if p[5] else '') and k1 != kind(methods.tidy(p[5])) and {k1, kind(methods.tidy(p[5]))} != {'KO', 'TKO'})
                     if ous:
                         es = [p for p in es if p[2] in ous]
+                    elif len(es) > 1 and k1 and len(es) == day_n.get((mine, ed), 0):
+                        # 1日に何試合もした日（トーナメント）は、その日の試合の数がこのサイトと同じで、勝敗と決まり手の種類（同じ種類）で1つに決まるときだけ
+                        es = [p for p in es if res_ok(p) and kind(methods.tidy(p[5]) if p[5] else '') == k1]
                     if len(es) != 1:
                         continue
                     p = es[0]
-                    res = p[1].strip().lower()
-                    w = b['winner']
-                    if not ((w in ('1', '2') and res == ('win' if w == str(k) else 'loss')) or (w == 'draw' and res == 'draw') or (w == 'nc' and res in ('nc', 'no contest'))):
-                        continue
-                    k1, k2 = kind(b.get('method')), kind(methods.tidy(p[5]) if p[5] else '')
-                    if k1 and k2 and k1 != k2 and {k1, k2} != {'KO', 'TKO'}:
+                    if not res_ok(p) or not kind_ok(p):
                         continue
                     rd, tm = p[6].strip(), p[7].strip()
                     rd = '' if rd.upper() in ('N/A', 'NA', '-', '0') else rd
