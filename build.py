@@ -678,6 +678,70 @@ def load():
             for k in ('1', '2'):
                 if b.get(f'fighter{k}_id') in renamed:
                     b[f'fighter{k}'] = renamed[b[f'fighter{k}_id']]
+    # bout_map で結びつかなかった試合（海外の大会や、大会どうしの突き合わせに漏れた試合）の、空の R・時間だけを、
+    # 選手ページの全試合（data/sherdog/fighters.tsv の record）で埋める（2026-12-07）。ほかの資料・決まり手の欄からの R・時間を入れ、選手をまとめた後に行う。
+    # 選手番号が fighter_map であちらの選手と分かり、同じ日（前後1日）の試合が、相手もあちらの選手と分かるときはその相手との1試合、
+    # 相手が分からないときはその日の1試合だけのとき（トーナメントで1日に何試合もした日は使わない）。勝敗が同じで、決まり手の種類が食い違わないものだけ。
+    # このサイトにある R・時間は変えない。時間が5分を超える試合（初期の UFC・パンクラス・リングスのラウンド制でない試合）には R を入れない
+    sd_rec = {}
+    for x in read_tsv(os.path.join(DATA, 'sherdog', 'fighters.tsv')):
+        sd_rec[x['url']] = [p for p in (y.split('|') for y in (x.get('record') or '').split('¦')) if len(p) >= 8 and re.match(r'\d{4}-\d\d-\d\d$', p[0])]
+    fid_sd = collections.defaultdict(set)
+    for u, ids in sd_ids.items():
+        for i in ids:
+            fid_sd[i].add(u)
+    def _days(a, c):
+        try:
+            return abs((datetime.date.fromisoformat(a) - datetime.date.fromisoformat(c)).days)
+        except ValueError:
+            return 99
+    def _mins(t):
+        m = re.match(r'(\d+):\d\d$', t or '')
+        return int(m.group(1)) if m else 0
+    for eid, bl in bouts.items():
+        ed = (events.get(eid) or {}).get('date') or ''
+        if not re.match(r'\d{4}-\d\d-\d\d$', ed):
+            continue
+        for b in bl:
+            if (b.get('round') and b.get('time')) or b.get('winner') not in ('1', '2', 'draw', 'nc'):
+                continue
+            if sd_kept(eid, b):
+                continue
+            got = set()
+            for k in (1, 2):
+                mine, opp = b.get(f'fighter{k}_id'), b.get(f'fighter{3 - k}_id')
+                for u in fid_sd.get(mine, ()) if mine else ():
+                    es = [p for p in sd_rec.get(u, []) if _days(p[0], ed) <= 1]
+                    ous = fid_sd.get(opp, set()) if opp else set()
+                    if ous:
+                        es = [p for p in es if p[2] in ous]
+                    if len(es) != 1:
+                        continue
+                    p = es[0]
+                    res = p[1].strip().lower()
+                    w = b['winner']
+                    if not ((w in ('1', '2') and res == ('win' if w == str(k) else 'loss')) or (w == 'draw' and res == 'draw') or (w == 'nc' and res in ('nc', 'no contest'))):
+                        continue
+                    k1, k2 = kind(b.get('method')), kind(methods.tidy(p[5]) if p[5] else '')
+                    if k1 and k2 and k1 != k2 and {k1, k2} != {'KO', 'TKO'}:
+                        continue
+                    rd, tm = p[6].strip(), p[7].strip()
+                    rd = '' if rd.upper() in ('N/A', 'NA', '-', '0') else rd
+                    tm = '' if tm.upper() in ('N/A', 'NA', '-') or re.fullmatch(r'0?0:00', tm) else tm
+                    got.add((rd, tm))
+            if len(got) != 1:
+                continue
+            rd, tm = got.pop()
+            if b.get('round') and rd and str(b['round']) != rd:
+                continue
+            new = {}
+            if not b.get('time') and tm:
+                new['time'] = tm
+            if not b.get('round') and rd and _mins(b.get('time') or tm) < 6:
+                new['round'] = rd
+            for k, v in new.items():
+                SDCHG.append([eid, b.get('match_no'), b.get('fighter1'), b.get('fighter2'), k, '', v])
+                b[k] = v
     # 柔術などの表彰台（data/podium.tsv：promotion, date, event_name_ja, division, place, name_ja, name_en, team, source_url）
     global PODIUM
     PODIUM = collections.defaultdict(list)
