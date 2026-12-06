@@ -317,7 +317,7 @@ def _english(m):
     return f'{ext}判定' + (f'（{kind}）' if kind else '') + tag
 
 
-def tidy(m):
+def _tidy0(m):
     m = re.sub(r'<!--.*?(?:-->|$)', '', m or '', flags=re.S)   # Wikipediaの注釈コメントは載せない
     # 海外の記録サイトの「Technical Submission (技)」（レフェリーが止めた一本）は「一本（技）」と書く
     m = re.sub(r'^\s*(?i:technical submission)\s*[(（](.+)[)）]\s*$', r'一本（\1）', m)
@@ -325,7 +325,7 @@ def tidy(m):
     mt = re.match(r'^\s*(?:テクニカル[・ ]?サブミッション|テクニカル一本)\s*(?:[(（](.+)[)）]|\s(.+))?\s*$', m)
     if mt:
         body = (mt.group(1) or mt.group(2) or '').strip()
-        sub = tidy('一本（' + body + '）') if body else '一本'
+        sub = _tidy0('一本（' + body + '）') if body else '一本'
         if sub.startswith('一本'):
             return 'テクニカル' + sub
     m = re.sub(r'^ポイント\s+(\d+)\s*-\s*(\d+)', r'ポイント\1-\2', m)
@@ -566,3 +566,34 @@ def split_rt(m, rnd, tm):
     rest = re.sub(r'^(KO|TKO)\s*※\s*(.+)$', r'\1（\2）', rest)
     return rest, (r or rnd0), nt
 
+
+
+# 海外の記録サイトの決まり手の（ ）の中の英語（「TKO（Punches）」「KO（Head Kick and Punches）」など）を日本語にする。
+# 中身が全部この表の言葉（and・, でつないだもの）のときだけ直し、知らない言葉が1つでもあればそのまま（2026-12-07）
+_EN_BODY = {
+    'punches': 'パンチ', 'punch': 'パンチ', 'knee': '膝蹴り', 'knees': '膝蹴り', 'head kick': 'ハイキック', 'head kicks': 'ハイキック',
+    'body kick': 'ボディキック', 'body kicks': 'ボディキック', 'kick to the body': 'ボディキック', 'kicks to the body': 'ボディキック',
+    'knee to the body': 'ボディへの膝蹴り', 'knees to the body': 'ボディへの膝蹴り', 'punch to the body': 'ボディへのパンチ',
+    'punches to the body': 'ボディへのパンチ', 'elbow': 'ヒジ', 'elbows': 'ヒジ', 'slam': 'スラム', 'soccer kick': 'サッカーボールキック',
+    'soccer kicks': 'サッカーボールキック', 'flying knee': '飛び膝蹴り', 'leg kick': 'ローキック', 'leg kicks': 'ローキック',
+    'stomp': '踏みつけ', 'stomps': '踏みつけ', 'spinning backfist': 'バックハンドブロー', 'corner stoppage': 'コーナーストップ',
+    'doctor stoppage': 'ドクターストップ', 'retirement': '棄権', 'injury': '負傷', 'cut': 'カット',
+    'shoulder injury': '肩の負傷', 'foot injury': '足の負傷', 'knee injury': '膝の負傷', 'arm injury': '腕の負傷', 'leg injury': '脚の負傷',
+    'submission to punches': 'パンチでタップ', 'submission to elbows': 'ヒジでタップ', 'submission to strikes': '打撃でタップ',
+    'armbar': '腕ひしぎ十字固め', 'guillotine choke': 'ギロチンチョーク', 'kimura': 'キムラ', 'heel hook': 'ヒールホールド',
+    'kneebar': '膝十字固め', 'arm-triangle choke': '肩固め', 'arm triangle choke': '肩固め', 'keylock': 'キーロック',
+    'achilles lock': 'アキレス腱固め', 'ankle lock': 'アンクルホールド', 'toe hold': 'トーホールド', 'neck crank': 'ネッククランク',
+}
+
+
+def _en_body(m):
+    def rep(x):
+        parts = [p.strip().lower() for p in re.split(r'\s+and\s+|\s*,\s*', x.group(1).strip())]
+        if parts and all(p in _EN_BODY for p in parts):
+            return '（' + '&'.join(dict.fromkeys(_EN_BODY[p] for p in parts)) + '）'
+        return x.group(0)
+    return re.sub(r'（([A-Za-z][A-Za-z ,\-]*)）', rep, m or '')
+
+
+def tidy(m):
+    return _en_body(_tidy0(m))

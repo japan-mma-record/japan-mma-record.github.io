@@ -678,7 +678,7 @@ def load():
             for k in ('1', '2'):
                 if b.get(f'fighter{k}_id') in renamed:
                     b[f'fighter{k}'] = renamed[b[f'fighter{k}_id']]
-    # bout_map で結びつかなかった試合（海外の大会や、大会どうしの突き合わせに漏れた試合）の、空の R・時間だけを、
+    # bout_map で結びつかなかった試合（海外の大会や、大会どうしの突き合わせに漏れた試合）の、空の R・時間・決まり手だけを、
     # 選手ページの全試合（data/sherdog/fighters.tsv の record）で埋める（2026-12-07）。ほかの資料・決まり手の欄からの R・時間を入れ、選手をまとめた後に行う。
     # 選手番号が fighter_map であちらの選手と分かり、同じ日（前後1日）の試合が、相手もあちらの選手と分かるときはその相手との1試合、
     # 相手が分からないときはその日の1試合だけのとき（トーナメントで1日に何試合もした日は使わない）。勝敗が同じで、決まり手の種類が食い違わないものだけ。
@@ -703,9 +703,9 @@ def load():
         if not re.match(r'\d{4}-\d\d-\d\d$', ed):
             continue
         for b in bl:
-            if (b.get('round') and b.get('time')) or b.get('winner') not in ('1', '2', 'draw', 'nc'):
+            if (b.get('round') and b.get('time') and (b.get('method') or '').strip()) or b.get('winner') not in ('1', '2', 'draw', 'nc'):
                 continue
-            if sd_kept(eid, b):
+            if sd_kept(eid, b) or re.search(r'不戦|試合中止|欠場|棄権により', b.get('method') or ''):   # 不戦勝の試合には、その日の別の試合の R・時間を入れない
                 continue
             got = set()
             for k in (1, 2):
@@ -728,12 +728,15 @@ def load():
                     rd, tm = p[6].strip(), p[7].strip()
                     rd = '' if rd.upper() in ('N/A', 'NA', '-', '0') else rd
                     tm = '' if tm.upper() in ('N/A', 'NA', '-') or re.fullmatch(r'0?0:00', tm) else tm
-                    got.add((rd, tm))
+                    got.add((rd, tm, (p[5] or '').strip()))
             if len(got) != 1:
                 continue
-            rd, tm = got.pop()
+            rd, tm, sm = got.pop()
             if b.get('round') and rd and str(b['round']) != rd:
                 continue
+            if not (b.get('method') or '').strip() and sm and sm.upper() not in ('N/A', 'NA', '-'):   # 決まり手が空なら、あちらの決まり手を入れる
+                b['method'] = methods.tidy(sm)
+                SDCHG.append([eid, b.get('match_no'), b.get('fighter1'), b.get('fighter2'), 'method', '', b['method']])
             new = {}
             if not b.get('time') and tm:
                 new['time'] = tm
