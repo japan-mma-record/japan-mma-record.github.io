@@ -259,7 +259,7 @@ def _ko(t):
     return _strike('KO', mm.group(1))
 
 
-_EN_KIND = (('unanimous', '全員一致'), ('split', 'スプリット'), ('majority', 'マジョリティ'))
+_EN_KIND = (('unanimous', '全員一致'), ('split', 'スプリット'), ('majority', 'マジョリティ'), ('lost points', '減点'), ('points', 'ポイント'))
 
 
 _EN_TKO = {'punches': 'パンチ', 'knee to body and punches': 'ボディへの膝蹴り&パンチ', '2 knockdowns': '2ノックダウン', 'gnp': 'グラウンドのパンチ',
@@ -311,10 +311,10 @@ def _english(m):
         return out + tag
     if re.search(r'\d', low):
         return None
-    left = re.sub(r'2nd|second|unanimous|split|majority|decision|extra round|overtime|[\s,.:()（）]', '', low)
+    left = re.sub(r'2nd|second|unanimous|split|majority|lost points|points|technical|decision|extra round|overtime|[\s,.:()（）]', '', low)
     if left:
         return None
-    return f'{ext}判定' + (f'（{kind}）' if kind else '') + tag
+    return ('テクニカル' if low.startswith('technical decision') else '') + f'{ext}判定' + (f'（{kind}）' if kind else '') + tag
 
 
 def _tidy0(m):
@@ -588,6 +588,7 @@ _EN_BODY = {
     'suplex': 'スープレックス', 'palm strikes': '掌底', 'palm strike': '掌底', 'eye injury': '目の負傷', 'back injury': '背中の負傷',
     'rib injury': '肋骨の負傷', 'dislocated finger': '指の脱臼', 'exhaustion': '疲労', 'referee stoppage': 'レフェリーストップ',
     'corner threw in the towel': 'セコンドのタオル', 'low blow': 'ローブロー', 'rope escapes': 'ロープエスケープ', 'overturned': '裁定変更',
+    'slams': 'スラム', 'spinning back kick': 'バックスピンキック', 'spinning back elbow': 'バックスピンエルボー', 'neck injury': '首の負傷', 'broken hand': '手の骨折',
     'submission to knee to the body': 'ボディへの膝蹴りでタップ', 'submission to slam': 'スラムでタップ', 'submission to soccer kicks': 'サッカーボールキックでタップ',
 }
 

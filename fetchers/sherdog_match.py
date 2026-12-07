@@ -8,6 +8,10 @@
 日本語の名前をローマ字にしたものと英字の名前（このサイトの英語表記も使う）がよく似ている組だけ。
 2人とも似ている（合計1.5以上・どちらも0.6以上）か、片方がほぼ同じ（0.92以上）でもう片方も少し似ていて（0.4以上）、
 その日のほかの組み合わせより明らかに高い（0.25以上の差）ときだけ同じ試合とする。
+2回目：2人とも、ほかの試合（2試合以上）で同じ人と分かった選手で、その日にこの2人の試合が1つだけあるもの（score 列は id）。
+3回目：同じ大会と分かっている大会の中の、まだ結びついていない試合どうしで、勝敗・R・時間がすべて同じで、
+片方の名前がよく似ている（0.6以上）ものが1つだけのもの（score 列は same。外間＝Hokama のような読みの違い）。
+2回目・3回目は fighter_map.tsv の数には入れない（1回目で分かった選手だけ）。
 """
 import collections
 import csv
@@ -147,6 +151,87 @@ def main():
                 votes[b[1]][u1] += 1
             if b[3]:
                 votes[b[3]][u2] += 1
+    # 2回目：名前が似ていなくても（リングネーム・ひらがなの名前など）、2人とも「ほかの試合で同じ人と分かった選手」で、
+    # その日（前後1日）にこの2人の試合がこのサイトに1つだけあるときは同じ試合とする（2026-12-07・50回目）。
+    who = {}
+    for fid, c in votes.items():
+        (u, n), = c.most_common(1)
+        if n >= 2 and (len(c) == 1 or n > sum(c.values()) / 2):
+            who[fid] = u
+    done = {(r[2], frozenset((r[3], r[4]))) for r in out}
+    extra = 0
+    for d, sfs in sorted(sday.items()):
+        cands = []
+        for dd in near(d):
+            cands += ours.get(dd, [])
+        for f in sfs:
+            if (f['event_url'], frozenset((f['f1_url'], f['f2_url']))) in done or f['f1_url'] == f['f2_url']:
+                continue
+            hits = []
+            for eid, b in cands:
+                u1, u2 = who.get(b[1]), who.get(b[3])
+                if not u1 or not u2 or (eid, b[0], b[2], b[4]) in used:
+                    continue
+                if (u1, u2) == (f['f1_url'], f['f2_url']):
+                    hits.append((eid, b, False))
+                elif (u1, u2) == (f['f2_url'], f['f1_url']):
+                    hits.append((eid, b, True))
+            if len(hits) != 1:
+                continue
+            eid, b, flip = hits[0]
+            used.add((eid, b[0], b[2], b[4]))
+            out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', 'id'])
+            extra += 1
+    print(f'2回目（選手で突き合わせた試合） {extra}')
+    # 3回目：同じ大会と分かっている（ほかの試合で結びついた）大会の中で、まだ結びついていない試合どうしのうち、
+    # 勝敗・R・時間がすべて同じで、片方の選手の名前がよく似ている（0.6以上）試合が1つだけのときは同じ試合とする
+    # （外間＝Hokama・東風＝Azuma のように読み方の違う名前の試合。2026-12-07・50回目）
+    evmap = collections.defaultdict(collections.Counter)
+    for r in out:
+        evmap[r[2]][r[0]] += 1
+    byev = collections.defaultdict(list)
+    for e in E:
+        for b in B.get(e[0], []):
+            if not b[11]:
+                byev[e[0]].append(b)
+    tm = lambda v: re.sub(r'^0(\d:)', r'\1', (v or '').strip())
+    done = {(r[2], frozenset((r[3], r[4]))) for r in out}
+    extra = 0
+    for d, sfs in sorted(sday.items()):
+        for f in sfs:
+            if (f['event_url'], frozenset((f['f1_url'], f['f2_url']))) in done or not evmap.get(f['event_url']):
+                continue
+            if not f['round'] or not tm(f['time']) or f['winner'] not in ('1', '2', 'draw', 'nc'):
+                continue
+            eid = evmap[f['event_url']].most_common(1)[0][0]
+            s1, s2 = keys_en(f['f1_name']), keys_en(f['f2_name'])
+            hits = []
+            for b in byev.get(eid, []):
+                if (eid, b[0], b[2], b[4]) in used:
+                    continue
+                if str(b[7] or '').strip() != f['round'].strip() or tm(b[8]) != tm(f['time']):
+                    continue
+                k1, k2 = kj(b[1], b[2]), kj(b[3], b[4])
+                a = (sim(k1, s1), sim(k2, s2))
+                c = (sim(k1, s2), sim(k2, s1))
+                flip = max(c) > max(a)
+                p = c if flip else a
+                if max(p) < 0.6:
+                    continue
+                w = str(b[5] or '')
+                want = f['winner']
+                if flip and want in ('1', '2'):
+                    want = '2' if want == '1' else '1'
+                if w != want:
+                    continue
+                hits.append((b, flip))
+            if len(hits) != 1:
+                continue
+            b, flip = hits[0]
+            used.add((eid, b[0], b[2], b[4]))
+            out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', 'same'])
+            extra += 1
+    print(f'3回目（同じ大会の勝敗・R・時間で突き合わせた試合） {extra}')
     with open(os.path.join(D, 'bout_map.tsv'), 'w', encoding='utf-8', newline='') as fp:
         w = csv.writer(fp, delimiter='\t', lineterminator='\n')
         w.writerow(['event_id', 'match_no', 'sd_event', 'f1_url', 'f2_url', 'flip', 'score'])

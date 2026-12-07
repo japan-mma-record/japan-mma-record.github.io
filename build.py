@@ -486,7 +486,7 @@ def load():
                 w = '2' if w == '1' else '1'
             na = lambda v: '' if (v or '').strip().upper() in ('N/A', 'NA', '-') else v   # あちらの「N/A」（時間が書かれていない）は空とみなす
             # あちらの時間の「0:00」は、リングスの1995〜96年などで時間が分からない試合に入っている（公式の 14:19 などが 0:00 になっていた）。このサイトに時間があるときは合わせない（2026-12-02）
-            nt = lambda v: '' if re.fullmatch(r'0?0:00', (v or '').strip()) and (b.get('time') or '').strip() else na(v)
+            nt = lambda v: '' if (re.fullmatch(r'0?0:00', (v or '').strip()) and (b.get('time') or '').strip()) or ((v or '').strip() and not re.fullmatch(r'\d{1,2}:\d\d', (v or '').strip())) else na(v)   # 「10:0」のような形の崩れた時間は使わない（2026-12-07）
             # あちらのラウンドの「0」も、リングスの1995〜98年などでラウンドが分からない試合に入っている。このサイトにラウンドがあるときは合わせない（2026-12-03）
             nr = lambda v: '' if (v or '').strip() == '0' and str(b.get('round') or '').strip() else na(v)
             new = {'winner': w if w else b.get('winner'), 'round': nr(f['round']) or b.get('round'), 'time': nt(f['time']) or b.get('time')}
