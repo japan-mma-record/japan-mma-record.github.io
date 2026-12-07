@@ -14,6 +14,30 @@ def strip(s):
     return re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', s or ''))).strip()
 
 
+def text_mark(page, no, n1, n2):
+    """ページの下の文字の結果で、第 no 試合の勝者を印（〇○◯＝勝ち、×＝負け）から決める。名前が合わなければ空"""
+    if not no:
+        return ''
+    L = [l.strip() for l in text_lines(page) if l.strip()]
+    key = lambda x: re.sub(r'[\s　]', '', x)
+    for i, l in enumerate(L):
+        if re.match(r'^【第\s*' + no + r'\s*試合】', l):
+            marks = {}
+            for x in L[i + 1:i + 6]:
+                m = re.match(r'^([〇○◯×])\s*(.+)$', x)
+                if m:
+                    marks[key(m.group(2))] = m.group(1)
+            w1 = [v for k, v in marks.items() if key(n1) and k.startswith(key(n1))]
+            w2 = [v for k, v in marks.items() if key(n2) and k.startswith(key(n2))]
+            if len(w1) == 1 and len(w2) == 1:
+                if w1[0] in '〇○◯' and w2[0] == '×':
+                    return '1'
+                if w2[0] in '〇○◯' and w1[0] == '×':
+                    return '2'
+            return ''
+    return ''
+
+
 def parse(page, url):
     date = name = ''
     for l in text_lines(page):
@@ -62,6 +86,8 @@ def parse(page, url):
             win = 'draw'
         if re.search(r'ノーコンテスト|無効|NC', meth):
             win = 'nc'
+        if not win:   # 写真の濃さで決まらないときは、ページの下の文字の結果（「【第4試合】…」の次の行の「×名前」「〇名前」）の印を使う（52回目）
+            win = text_mark(page, no.group(1) if no else '', strip(n1), strip(n2))
         t = tm.group(1) if tm else ''
         if re.match(r'^0\d:', t):
             t = t[1:]

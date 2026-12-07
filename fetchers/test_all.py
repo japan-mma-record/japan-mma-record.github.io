@@ -144,3 +144,10 @@ assert t[0][1][0] == (['×', '太聖', '2R TKO', 'SHOOT BOXING 花やしき Extr
 assert t[0][1][-1][0] == ['○', '兵頭英樹', '2R終了 KO', 'SHOOTBOXING S・K－XX 2nd', '1998年6月4日'], t[0][1][-1]
 assert sb_wiki.jdate('1998年6月4日') == '1998-06-04', sb_wiki.jdate('1998年6月4日')
 print('Wikipedia の戦績表: 正常')
+
+# 修斗公式：両方の写真が薄い（勝者が写真から決まらない）試合は、ページの下の文字の結果の「×」「〇」で勝者を決める（2026年12月6日 山口大会 第4試合）
+ev, b = shooto.parse(read('shooto_272.html'), 'x')
+x = [y for y in b if y['fighter1'] == '赤木 紘平'][0]
+assert x['winner'] == '2' and x['method'] == 'TKO（グランドパンチ）' and x['round'] == '2' and x['time'] == '3:40', x
+assert [y['winner'] for y in b if y['fighter1'] == '水本 悠我'] == ['draw']
+print('修斗公式の文字の結果の印: 正常')
