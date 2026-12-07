@@ -470,11 +470,19 @@ def load():
     sd_keep = [(k['event_id'], str(k['match_no']), norm(k['fighter'])) for k in read_tsv(os.path.join(DATA, 'sherdog_keep.tsv'))] if os.path.exists(os.path.join(DATA, 'sherdog_keep.tsv')) else []
     def sd_kept(eid, b):
         return any(e == eid and m == str(b.get('match_no')) and fn in (norm(b.get('fighter1') or ''), norm(b.get('fighter2') or '')) for e, m, fn in sd_keep)
+    # 手で結んだ試合（data/sherdog_bout_links.tsv、bout_map の score が manual）は、選手番号が fighter_map に無くても（リングネームの選手など）、
+    # 表に書いた2人の名前で試合を選ぶ（55回目。試合番号の無い試合は、この時点では空、bout_map では 0）
+    sd_links = {(x['sd_event'], frozenset((x['f1_url'], x['f2_url']))): frozenset((norm(x['fighter1']), norm(x['fighter2'])))
+                for x in read_tsv(os.path.join(DATA, 'sherdog_bout_links.tsv'))} if os.path.exists(os.path.join(DATA, 'sherdog_bout_links.tsv')) else {}
     for r in read_tsv(os.path.join(DATA, 'sherdog', 'bout_map.tsv')):
         f = sdf.get((r['sd_event'], r['f1_url'], r['f2_url']))
         if not f:
             continue
-        cands = [b for b in bouts.get(r['event_id'], []) if str(b.get('match_no')) == str(r['match_no']) and sd_ok(b, r) and not sd_kept(r['event_id'], b)]
+        lk = sd_links.get((r['sd_event'], frozenset((r['f1_url'], r['f2_url'])))) if r.get('score') == 'manual' else None
+        if lk:
+            cands = [b for b in bouts.get(r['event_id'], []) if str(b.get('match_no') or 0) == str(r['match_no'] or 0) and frozenset((norm(b.get('fighter1') or ''), norm(b.get('fighter2') or ''))) == lk and not sd_kept(r['event_id'], b)]
+        else:
+            cands = [b for b in bouts.get(r['event_id'], []) if str(b.get('match_no')) == str(r['match_no']) and sd_ok(b, r) and not sd_kept(r['event_id'], b)]
         if len(cands) != 1:
             continue
         for b in cands:

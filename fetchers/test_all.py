@@ -177,6 +177,8 @@ if os.path.exists(_bj):
     for _r in _csv.DictReader(open(os.path.join(_root, 'data', 'sherdog_bout_links.tsv'), encoding='utf-8'), delimiter='\t'):
         assert _r['sd_event'].startswith('/events/') and _r['f1_url'].startswith('/fighter/') and _r['f2_url'].startswith('/fighter/'), _r
         assert any({_b[2], _b[4]} == {_r['fighter1'], _r['fighter2']} for _b in _B.get(_r['event_id'], [])), ('手で結んだ試合が見つからない', _r['event_id'], _r['fighter1'], _r['fighter2'])
+        # 突き合わせは MMA の試合（rule 列が空）だけなので、キック・空道などの試合を書いても結ばれない（55回目）
+        assert any({_b[2], _b[4]} == {_r['fighter1'], _r['fighter2']} and not _b[11] for _b in _B.get(_r['event_id'], [])), ('手で結んだ試合が MMA でない', _r['event_id'], _r['fighter1'], _r['fighter2'])
     for _r in _csv.DictReader(open(os.path.join(_root, 'data', 'sherdog_event_dates.tsv'), encoding='utf-8'), delimiter='\t'):
         assert _r['event_id'] in _B and re.match(r'^\d{4}-\d\d-\d\d$', _r['date']), _r
     print('手で結んだ試合の表: OK')

@@ -124,15 +124,20 @@ def main():
     for r in rows(os.path.join(ROOT, 'data', 'sherdog_event_dates.tsv')):
         if r.get('sd_event') in sev and r.get('date'):
             sev[r['sd_event']] = dict(sev[r['sd_event']], date=r['date'])
+    # 手で結んだ試合（data/sherdog_bout_links.tsv）のあちらの試合とこのサイトの試合は、1〜5回目の自動の突き合わせに使わない
+    # （55回目：GLADIATOR 035 の HIROTO vs Hiroto Sasatani が、同じ日の修斗の 當間 vs 田中 に名前で当たっていた）
+    links = rows(os.path.join(ROOT, 'data', 'sherdog_bout_links.tsv'))
+    lfights = {(r['sd_event'], frozenset((r['f1_url'], r['f2_url']))) for r in links}
+    lbouts = {(r['event_id'], frozenset((r['fighter1'], r['fighter2']))) for r in links}
     sday = collections.defaultdict(list)
     for f in rows(os.path.join(D, 'fights.tsv')):
         d = (sev.get(f['event_url']) or {}).get('date')
-        if d:
+        if d and (f['event_url'], frozenset((f['f1_url'], f['f2_url']))) not in lfights:
             sday[d].append(f)
     ours = collections.defaultdict(list)   # 日付 → (event_id, bout)
     for e in E:
         for b in B.get(e[0], []):
-            if not b[11]:   # MMA の試合だけ
+            if not b[11] and (e[0], frozenset((b[2], b[4]))) not in lbouts:   # MMA の試合だけ
                 ours[e[1]].append((e[0], b))
     kcache = {}
     # あちらの選手のニックネーム（「Bushimasa」＝武士正、「Tiger Jet Zen」＝タイガージェットゼン）もリングネームの選手の名前として比べる（52回目）
@@ -255,7 +260,7 @@ def main():
     byev = collections.defaultdict(list)
     for e in E:
         for b in B.get(e[0], []):
-            if not b[11]:
+            if not b[11] and (e[0], frozenset((b[2], b[4]))) not in lbouts:
                 byev[e[0]].append(b)
     tm = lambda v: re.sub(r'^0(\d:)', r'\1', (v or '').strip())
 
@@ -401,10 +406,10 @@ def main():
     # 同じ日・同じ大会で勝敗・R・時間・決まり手の種類が同じと確かめたもの（score 列は manual。54回目）
     done = {(r[2], frozenset((r[3], r[4]))) for r in out}
     extra = 0
-    for r in rows(os.path.join(ROOT, 'data', 'sherdog_bout_links.tsv')):
+    for r in links:
         if (r['sd_event'], frozenset((r['f1_url'], r['f2_url']))) in done:
             continue
-        hit = [b for b in byev.get(r['event_id'], []) if {b[2], b[4]} == {r['fighter1'], r['fighter2']} and (r['event_id'], b[0], b[2], b[4]) not in used]
+        hit = [b for b in B.get(r['event_id'], []) if not b[11] and {b[2], b[4]} == {r['fighter1'], r['fighter2']} and (r['event_id'], b[0], b[2], b[4]) not in used]
         if len(hit) != 1:
             print('手で結んだ試合が見つからない:', r['event_id'], r['fighter1'], r['fighter2'])
             continue
