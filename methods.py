@@ -583,6 +583,12 @@ _EN_BODY = {
     'armbar': '腕ひしぎ十字固め', 'guillotine choke': 'ギロチンチョーク', 'kimura': 'キムラ', 'heel hook': 'ヒールホールド',
     'kneebar': '膝十字固め', 'arm-triangle choke': '肩固め', 'arm triangle choke': '肩固め', 'keylock': 'キーロック',
     'achilles lock': 'アキレス腱固め', 'ankle lock': 'アンクルホールド', 'toe hold': 'トーホールド', 'neck crank': 'ネッククランク',
+    'leg scissor choke': 'レッグシザースチョーク', 'smother': 'スマザーチョーク', 'smother choke': 'スマザーチョーク', 'shoulder choke': 'ショルダーチョーク',
+    'banana split': 'バナナスプリット', 'right hook': '右フック', 'left hook': '左フック', 'upkick': 'アップキック', 'kicks': 'キック', 'kick': 'キック',
+    'suplex': 'スープレックス', 'palm strikes': '掌底', 'palm strike': '掌底', 'eye injury': '目の負傷', 'back injury': '背中の負傷',
+    'rib injury': '肋骨の負傷', 'dislocated finger': '指の脱臼', 'exhaustion': '疲労', 'referee stoppage': 'レフェリーストップ',
+    'corner threw in the towel': 'セコンドのタオル', 'low blow': 'ローブロー', 'rope escapes': 'ロープエスケープ', 'overturned': '裁定変更',
+    'submission to knee to the body': 'ボディへの膝蹴りでタップ', 'submission to slam': 'スラムでタップ', 'submission to soccer kicks': 'サッカーボールキックでタップ',
 }
 
 
