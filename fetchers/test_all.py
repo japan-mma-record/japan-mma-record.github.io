@@ -151,6 +151,15 @@ x = [y for y in b if y['fighter1'] == '赤木 紘平'][0]
 assert x['winner'] == '2' and x['method'] == 'TKO（グランドパンチ）' and x['round'] == '2' and x['time'] == '3:40', x
 assert [y['winner'] for y in b if y['fighter1'] == '水本 悠我'] == ['draw']
 print('修斗公式の文字の結果の印: 正常')
+# シュートボクシング公式（shootboxing.yml が毎週読む。55回目）：結果ページ（2026年11月8日 act.6 in AICHI）と、結果一覧から大会の番号を読めること
+import re, shootboxing
+_m, _b = shootboxing.parse(read('shootboxing_37434.html'))
+assert _m == {'name': 'SHOOT BOXING 2026 act.6 in AICHI', 'date': '2026-11-08', 'venue': '愛知・刈谷市産業振興センターあいおいホール'}, _m
+assert len(_b) == 26 and _b[0] == ['第1試合', '57.0kg契約 / STCJr ルール 2分2R延長なし', '相馬真翔', 'K-style', '川口櫻峨', 'G.O.S 草津', '1', '判定3-0', '2', '2:00'], _b[0]
+assert _b[-1][2:9] == ['片山魁', 'TEAM FOREST', 'コンティエット・コーンパサージム', 'コーンパサージム', '1', 'KO', '2'], _b[-1]
+_ids = list(dict.fromkeys(re.findall(r'shootboxing\.org/result/(\d+)/', read('shootboxing_result_list.html'))))
+assert len(_ids) >= 10 and '37434' in _ids, _ids[:12]
+print('シュートボクシング公式: 正常')
 # 自動の取り込みで、各団体の公式の結果ページから所属も読む（data/auto/gyms.tsv。53回目）
 from common import clean_gym
 ev, b = pancrase.parse(text_lines(read('pancrase_368.html')), 'x')
