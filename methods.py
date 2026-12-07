@@ -602,4 +602,6 @@ def _en_body(m):
 
 
 def tidy(m):
-    return _en_body(_tidy0(m))
+    m = _en_body(_tidy0(m))
+    # 「KO（2DOWN）」「TKO（2Down）」「KO（3D）」「KO（2ダウン）」「KO（2KO）」→「KO（2ノックダウン）」（ダウンの数による KO の書き方をそろえる。2026-12-07）
+    return re.sub(r'^((?:T)?KO)（([1-5])(?:DOWN|Down|down|ダウン|D|KO)）$', r'\1（\2ノックダウン）', m)
