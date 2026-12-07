@@ -20,11 +20,11 @@ jobs:
           python-version: '3.12'
       - run: python3 fetchers/sherdog.py
         env:
-          SD_BUDGET_H: '4.9'
+          SD_BUDGET_H: '4.5'   # 突き合わせ（下の手順、約30〜45分）の時間を残す（51回目に 4.9→4.5）
       - name: このサイトの試合と突き合わせる
         if: always()
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 60   # ビルド約10分＋突き合わせ約20〜30分。12月6日の回で28分かかり30分に近かったので60分に（51回目）
         run: |
           pip install pykakasi
           python3 build.py > /dev/null
