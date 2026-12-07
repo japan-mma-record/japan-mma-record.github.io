@@ -220,6 +220,10 @@ def main():
             if not b[11]:
                 byev[e[0]].append(b)
     tm = lambda v: re.sub(r'^0(\d:)', r'\1', (v or '').strip())
+
+    def secs(v):
+        m = re.match(r'^(\d+):(\d\d)$', v or '')
+        return int(m[1]) * 60 + int(m[2]) if m else -999
     done = {(r[2], frozenset((r[3], r[4]))) for r in out}
     extra = 0
     for d, sfs in sorted(sday.items()):
@@ -234,7 +238,7 @@ def main():
             for b in byev.get(eid, []):
                 if (eid, b[0], b[2], b[4]) in used:
                     continue
-                if str(b[7] or '').strip() != f['round'].strip() or (tm(b[8]) and tm(b[8]) != tm(f['time'])):   # このサイトの時間が空なら R だけで（51回目）
+                if str(b[7] or '').strip() != f['round'].strip() or (tm(b[8]) and abs(secs(tm(b[8])) - secs(tm(f['time']))) > 5):   # このサイトの時間が空なら R だけで。時間は5秒までの違いはよい（51回目）
                     continue
                 k1, k2 = kj(b[1], b[2]), kj(b[3], b[4])
                 a = (sim(k1, s1), sim(k2, s2))
