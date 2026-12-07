@@ -7,6 +7,7 @@ DATA = os.path.join(ROOT, 'data')
 AUTO = os.path.join(DATA, 'auto')
 EV_COLS = ['event_id', 'promotion', 'date', 'name', 'venue', 'sources']
 B_COLS = ['event_id', 'match_no', 'fighter1_id', 'fighter1', 'fighter2_id', 'fighter2', 'winner', 'method', 'round', 'time', 'weight', 'note']
+G_COLS = ['event_id', 'match_no', 'name', 'gym', 'source']   # data/auto/gyms.tsv（data/gyms.tsv と同じ形。取り込み元のページに書かれた所属）
 UA = 'Mozilla/5.0 (compatible; JapanMMARecordBot/1.0; +https://japan-mma-record.github.io/)'
 
 
@@ -128,6 +129,54 @@ def append(event, bouts):
                 w.writeheader()
             for r in rows:
                 w.writerow({k: (r.get(k) or '') for k in cols})
+    # 所属（試合の gym1・gym2）は data/auto/gyms.tsv に書く。手で直す data/gyms.tsv があればそちらが優先（build.py）
+    grows = []
+    for b in bouts:
+        for k in ('1', '2'):
+            g = clean_gym(b.get(f'gym{k}'))
+            if g and b.get(f'fighter{k}'):
+                grows.append({'event_id': b.get('event_id') or event.get('event_id'), 'match_no': b.get('match_no'),
+                              'name': b[f'fighter{k}'], 'gym': g, 'source': (event.get('sources') or '').split(' ')[0]})
+    if grows:
+        path = os.path.join(AUTO, 'gyms.tsv')
+        new = not os.path.exists(path)
+        with open(path, 'a', encoding='utf-8', newline='') as fp:
+            w = csv.DictWriter(fp, fieldnames=G_COLS, delimiter='\t', lineterminator='\n', extrasaction='ignore')
+            if new:
+                w.writeheader()
+            for r in grows:
+                w.writerow({k: str(r.get(k) or '') for k in G_COLS})
+
+
+def clean_gym(g):
+    """取り込み元のページの所属の書き方から、所属だけを取り出す（「BRAVE／同級4位」→「BRAVE」、「Brazilian Top Team/ブラジル」→「Brazilian Top Team」）。
+    所属でないもの（フリー・無所属・国名だけ・順位・肩書き）は空にする。"""
+    g = re.sub(r'\s+', ' ', html.unescape(g or '')).strip().strip('（）()［］[]').strip()
+    if not g:
+        return ''
+    parts = [x.strip() for x in re.split(r'[／/]', g) if x.strip()]
+    keep = []
+    for x in parts:
+        if re.search(r'(同級|ランキング|位$|王者|チャンピオン|級\d|推薦|デビュー|代表|^\d+(\.\d+)?kg$|kg$)', x):
+            continue
+        if x in COUNTRIES:
+            continue
+        keep.append(x)
+    if len(keep) != 1:   # 所属が2つ以上（「ジムA/ジムB」）のときも、1つに決められないので書いたまま残す（区切りが所属名の一部のことがある）
+        keep = keep if len(keep) > 1 else []
+    g = '/'.join(keep).strip()
+    if re.fullmatch(r'(フリー|無所属|なし|-|－|―|FREE|Free|free|個人|未定)', g):
+        return ''
+    return g
+
+
+COUNTRIES = {'日本', 'ブラジル', 'アメリカ', '米国', '韓国', '中国', 'タイ', 'ロシア', 'フランス', 'イギリス', '英国', 'オーストラリア', 'カナダ', 'メキシコ',
+             'フィリピン', 'モンゴル', 'カザフスタン', 'キルギス', 'ウズベキスタン', 'タジキスタン', 'ウクライナ', 'ベラルーシ', 'ジョージア', 'アルメニア',
+             'アゼルバイジャン', 'イラン', 'インド', 'インドネシア', 'マレーシア', 'シンガポール', 'ベトナム', 'ミャンマー', 'カンボジア', '台湾', '香港',
+             'ニュージーランド', 'アルゼンチン', 'ペルー', 'チリ', 'コロンビア', 'ベネズエラ', 'キューバ', 'ドイツ', 'オランダ', 'ベルギー', 'スイス',
+             'スペイン', 'ポルトガル', 'イタリア', 'ポーランド', 'チェコ', 'スウェーデン', 'ノルウェー', 'フィンランド', 'デンマーク', 'アイルランド',
+             'トルコ', 'エジプト', 'モロッコ', 'ナイジェリア', 'カメルーン', '南アフリカ', 'セネガル', 'ガーナ', 'ケニア', 'アフガニスタン', 'パキスタン',
+             'ネパール', 'スリランカ', 'バングラデシュ', 'グアム', 'ハワイ', 'USA', 'Japan', 'Brazil', 'Korea', 'Thailand', 'China', 'Russia'}
 
 
 def is_out_of_scope(text):

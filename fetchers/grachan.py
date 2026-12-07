@@ -12,6 +12,13 @@ LIST = 'https://grachan.jp/result/'
 WIN, LOSE, DRAW = '◯○〇', '✕×xX', '△'
 
 
+def gym_of(s):
+    """「◯ 手塚基伸（シークレットベースドミネート・コブラ会／同級5位）」の（ ）の中（順位は common.clean_gym で外す）"""
+    s = re.sub(r'[：:]\s*[\d.]+\s*kg.*$', '', s).strip()
+    m = re.search(r'[（(](.+)[）)]$', s)
+    return m.group(1).strip() if m else ''
+
+
 def clean(s):
     s = re.sub(r'^[◯○〇✕×△]\s*', '', s)
     s = re.split(r'\s*[（(]', s, maxsplit=1)[0]
@@ -52,7 +59,8 @@ def parse(lines, url):
             win = '1' if a[0] in WIN else '2' if b[0] in WIN else 'draw' if a[0] in DRAW and b[0] in DRAW else ''
             if not is_out_of_scope(h.group(2)) and win:
                 bouts.append({'match_no': int(h.group(1)), 'fighter1': clean(a), 'fighter2': clean(b), 'winner': win,
-                              'method': meth, 'round': rnd, 'time': tm, 'weight': h.group(2).strip()})
+                              'method': meth, 'round': rnd, 'time': tm, 'weight': h.group(2).strip(),
+                              'gym1': gym_of(a), 'gym2': gym_of(b)})
             i += 4
             continue
         i += 1

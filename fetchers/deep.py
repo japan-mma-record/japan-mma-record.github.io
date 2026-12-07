@@ -14,6 +14,12 @@ def clean_name(s):
     return re.split(r'[（(]', s, maxsplit=1)[0].strip()
 
 
+def gym_of(s):
+    """「○大成（Battle-Box）」の（ ）の中の所属"""
+    m = re.search(r'[（(](.+)[）)]\s*$', s)
+    return m.group(1).strip() if m else ''
+
+
 def norm_mark(l):
     # 勝ちの印は「○」のほかに「￮」（半角の丸）「〇」「◯」が使われることがある（DEEP 134 は「￮」）
     return '○' + l[1:] if l[:1] in '￮〇◯' else l
@@ -76,7 +82,8 @@ def parse(lines, url):
             win = 'nc'
         rule = h.group(2).strip()
         bouts.append({'match_no': int(h.group(1)), 'fighter1': clean_name(a[1:]), 'fighter2': clean_name(b[1:]),
-                      'winner': win, 'method': meth, 'round': rnd, 'time': tm, 'weight': rule})
+                      'winner': win, 'method': meth, 'round': rnd, 'time': tm, 'weight': rule,
+                      'gym1': gym_of(a[1:]), 'gym2': gym_of(b[1:])})
     return {'promotion': PROMO, 'date': date, 'name': name, 'venue': venue, 'sources': url}, bouts
 
 

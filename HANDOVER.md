@@ -12,6 +12,7 @@
 |---|---|---|
 | サイトの公開 | GitHub Pages（https://japan-mma-record.github.io/）で公開 | 無料 |
 | 毎日の更新 | 毎朝5時15分（日本時間）に、パンクラス・DEEP・修斗・RIZIN・GRACHAN・WARDOGの公式サイトから新しい結果を取り込み、サイトを作り直す | 無料 |
+| 所属の取り込み | 毎日の更新で、修斗・DEEP・パンクラス・GRACHAN・WARDOG の公式の結果ページに書かれた選手の所属も `data/auto/gyms.tsv` に書く（2026年12月7日から）。手で直す `data/gyms.tsv` に同じ大会・同じ選手の行があればそちらが優先。RIZIN の結果ページには所属が無いので入らない | 無料 |
 | 今後の予定 | 同じく毎朝、eFightのイベント日程と各団体の公式サイト（DEEP・修斗・パンクラス・GRACHAN・PFC・ROMAN・WARDOG）から大会予定と対戦カードを取り込み、`data/upcoming.json` を新しくする（`fetchers/upcoming.py`）。終わった大会は自動で消える | 無料 |
 | 年1回の保存 | 毎年1月1日に全データを「リリース」として固める。Zenodoと連携していれば永久保存される | 無料 |
 

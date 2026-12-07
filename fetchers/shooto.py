@@ -56,6 +56,7 @@ def parse(page, url):
             continue
         no = re.search(r'第\s*(\d+)\s*試合', head)
         fs = re.findall(r'class="matchmake col-xs-6[^"]*"[^>]*>\s*<div class="center-block" style="([^"]*)".*?<span class="fighter-name">(.*?)</span>', blk, re.S)
+        gs = re.findall(r'<span class="fighter-name">.*?</span>\s*(?:<span class="gym-name">(.*?)</span>)?', blk, re.S)
         if len(fs) != 2:
             continue
         (s1, n1), (s2, n2) = fs
@@ -93,7 +94,8 @@ def parse(page, url):
             t = t[1:]
         bouts.append({'match_no': int(no.group(1)) if no else len(bouts) + 1, 'fighter1': re.sub(r'\s+', ' ', strip(n1)),
                       'fighter2': re.sub(r'\s+', ' ', strip(n2)), 'winner': win, 'method': meth,
-                      'round': rnd.group(1) if rnd else '', 'time': t if rnd else '', 'weight': ' '.join(title[1:])})
+                      'round': rnd.group(1) if rnd else '', 'time': t if rnd else '', 'weight': ' '.join(title[1:]),
+                      'gym1': strip(gs[0]) if len(gs) == 2 else '', 'gym2': strip(gs[1]) if len(gs) == 2 else ''})
     return {'promotion': PROMO, 'date': date, 'name': name, 'venue': '', 'sources': url}, bouts
 
 

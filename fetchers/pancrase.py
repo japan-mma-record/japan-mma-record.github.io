@@ -71,8 +71,12 @@ def parse(lines, url):
             win = 'draw'
         if re.search(r'ノーコンテスト|無効試合', meth):
             win = 'nc'
+        def gym_after(line):   # 名前の行の次の行の「(所属)」（「(Brazilian Top Team/ブラジル)」のように国名が付くことがある）
+            k = ls.index(line)
+            nx = ls[k + 1] if k + 1 < len(ls) else ''
+            return nx if re.fullmatch(r'[（(].+[）)]', nx) else ''
         bouts.append({'match_no': no or n, 'fighter1': f1, 'fighter2': f2, 'winner': win, 'method': meth,
-                      'round': rnd, 'time': tm, 'weight': b['weight']})
+                      'round': rnd, 'time': tm, 'weight': b['weight'], 'gym1': gym_after(left), 'gym2': gym_after(right)})
     return {'promotion': PROMO, 'date': date, 'name': name, 'venue': venue, 'sources': url}, bouts
 
 

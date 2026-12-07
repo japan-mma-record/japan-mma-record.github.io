@@ -12,7 +12,7 @@ Pythonの標準機能だけで動きます（追加のインストールは不�
   data/promotions.tsv … 団体の表示名。
   data/site.json … サイトの住所など。
 """
-import csv, json, os, re, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
+import csv, json, os, re, sys, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
 import methods
 import tzlocal
 from divja import div_ja
@@ -1247,6 +1247,29 @@ def main():
         GYM_ROWS.append((r['event_id'], str(r.get('match_no') or '').strip(), r['name'], k, g))
         GYM[(r['event_id'], str(r.get('match_no') or '').strip(), k)] = g
         GYM.setdefault((r['event_id'], '', k), g)
+    # 自動の取り込み（fetchers/ の修斗・DEEP・パンクラス・GRACHAN・WARDOG）が公式の結果ページから読んだ所属（data/auto/gyms.tsv）。
+    # data/gyms.tsv に同じ大会・同じ選手の行があればそちらを使う。自動の大会が手で入れた大会（同じ団体・同じ日）に置きかわったときは、その大会の同じ名前の選手に当てる
+    sys.path.insert(0, os.path.join(ROOT, 'fetchers'))
+    from common import clean_gym
+    evids = {e0['event_id'] for e0 in ev}
+    ev_by_pd = {}
+    for e0 in ev:
+        ev_by_pd.setdefault((e0.get('promotion'), e0.get('date')), e0['event_id'])
+    auto_pd = {r['event_id']: (r.get('promotion'), r.get('date')) for r in read_tsv(os.path.join(DATA, 'auto', 'events.tsv'))}
+    for r in read_tsv(os.path.join(DATA, 'auto', 'gyms.tsv')):
+        g = GNAME(clean_gym(r.get('gym')))
+        eid, mno = r.get('event_id') or '', str(r.get('match_no') or '').strip()
+        if not g or not eid or not r.get('name'):
+            continue
+        if eid not in evids:
+            eid, mno = ev_by_pd.get(auto_pd.get(eid), ''), ''
+            if not eid:
+                continue
+        k = re.sub(r'\s', '', alias(r['name']))
+        if (eid, '', k) in GYM:
+            continue
+        GYM.setdefault((eid, mno, k), g)
+        GYM.setdefault((eid, '', k), g)
     for eid0, mno0, nm0, g0 in SBGYM:
         if g0 and nm0:
             k0 = re.sub(r'\s', '', alias(nm0))

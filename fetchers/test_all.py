@@ -151,3 +151,19 @@ x = [y for y in b if y['fighter1'] == '赤木 紘平'][0]
 assert x['winner'] == '2' and x['method'] == 'TKO（グランドパンチ）' and x['round'] == '2' and x['time'] == '3:40', x
 assert [y['winner'] for y in b if y['fighter1'] == '水本 悠我'] == ['draw']
 print('修斗公式の文字の結果の印: 正常')
+# 自動の取り込みで、各団体の公式の結果ページから所属も読む（data/auto/gyms.tsv。53回目）
+from common import clean_gym
+ev, b = pancrase.parse(text_lines(read('pancrase_368.html')), 'x')
+assert (b[0]['gym1'], b[0]['gym2']) == ('(NEVER QUIT)', '(綱島柔術/ZST)'), b[0]
+assert clean_gym([x for x in b if x['fighter1'] == '松井 涼'][0]['gym2']) == 'Brazilian Top Team'   # 「(Brazilian Top Team/ブラジル)」の国名を外す
+ev, b = deep.parse(text_lines(read('deep_133.html')), 'x')
+assert (b[0]['gym1'], b[0]['gym2']) == ('Battle-Box', 'チームセラヴィ') and b[1]['gym2'] == '和術慧舟會HEARTS', b[:2]
+ev, b = shooto.parse(read('shooto_272.html'), 'x')
+assert (b[0]['fighter1'], b[0]['gym1'], b[0]['gym2']) == ('森 秀翔', 'KTCMMA', '毛利道場'), b[0]
+ev, b = grachan.parse(text_lines(read('grachan_86.html')), 'x')
+assert (b[0]['gym1'], b[0]['gym2']) == ('パラエストラ大阪', '闇愚羅'), b[0]
+assert clean_gym('シークレットベースドミネート・コブラ会／同級5位') == 'シークレットベースドミネート・コブラ会'
+ev, b = wardog.parse(text_lines(read('wardog_59.html')), 'x')
+assert (b[0]['gym1'], b[0]['gym2']) == ('COMRADE', 'HYBRID'), b[0]
+assert clean_gym('フリー') == '' and clean_gym('タイ') == '' and clean_gym('BRAVE／同級4位') == 'BRAVE'
+print('所属の読み取り: OK')

@@ -26,6 +26,16 @@ def method_of(s):
     return rnd, tm, ''
 
 
+def gyms_of(blk):
+    """試合の並び「階級・名前・所属・VS・名前・所属・試合結果」の所属（並びが違うときは空）"""
+    try:
+        v = blk.index('VS')
+        r = blk.index('試合結果')
+    except ValueError:
+        return '', ''
+    return (blk[2] if v == 3 else ''), (blk[v + 2] if r == v + 3 else '')
+
+
 def parse(lines, url):
     L = [l for l in lines if l]
     name = date = venue = ''
@@ -64,7 +74,8 @@ def parse(lines, url):
         else:
             continue   # 勝者の名前が対戦カードと合わないときは推測せず取り込まない
         rnd, tm, mth = method_of(meth)
-        bouts.append({'match_no': int(h.group(1)), 'fighter1': a, 'fighter2': b, 'winner': w, 'method': mth, 'round': rnd, 'time': tm, 'weight': label})
+        bouts.append({'match_no': int(h.group(1)), 'fighter1': a, 'fighter2': b, 'winner': w, 'method': mth, 'round': rnd, 'time': tm, 'weight': label,
+                      'gym1': gyms_of(blk)[0], 'gym2': gyms_of(blk)[1]})
     # メインイベント・セミファイナルは「第N試合」の見出しがないので、ページの一番上の2試合として読む
     for title, no in (('メインイベント', 999), ('セミファイナル', 998)):
         if title in L:
@@ -79,7 +90,8 @@ def parse(lines, url):
                 w = '1' if win == a else '2' if win == b else ''
                 if w and not is_out_of_scope(label):
                     rnd, tm, mth = method_of(meth)
-                    bouts.append({'match_no': no, 'fighter1': a, 'fighter2': b, 'winner': w, 'method': mth, 'round': rnd, 'time': tm, 'weight': label})
+                    bouts.append({'match_no': no, 'fighter1': a, 'fighter2': b, 'winner': w, 'method': mth, 'round': rnd, 'time': tm, 'weight': label,
+                                  'gym1': gyms_of(blk)[0], 'gym2': gyms_of(blk)[1]})
     bouts.sort(key=lambda b: b['match_no'])
     n = max([b['match_no'] for b in bouts if b['match_no'] < 900] or [0])
     for b in bouts:
