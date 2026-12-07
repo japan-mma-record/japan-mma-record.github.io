@@ -697,6 +697,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **海外の記録サイトとの突き合わせに、手で書く2つのファイルを足した**（fetchers/sherdog_match.py が読む。data/sherdog/ の中は自動なので、手で書くものは data/ の直下に置く）：
     - `data/sherdog_event_dates.tsv`（sd_event, date, event_id, note）：あちらとこのサイトで日付だけ違う大会（同じ会場・同じ試合）。あちらの大会をこの日付として比べる。修斗 1989年7月19日（あちらは29日）、リングス RISE 1st 1999年3月22日（あちらは20日）、RED ZONE 8 2004年6月6日（あちらは4日）の3大会。
     - `data/sherdog_bout_links.tsv`（sd_event, f1_url, f2_url, event_id, fighter1, fighter2, note。fighter1 は f1_url の選手のこのサイトでの名前）：リングネームなどで名前が似ておらず、その大会のほかの試合も結びついていないために結びつかない試合を、同じ日・同じ大会で勝者・決まり手の種類・R・時間が同じと確かめたうえで結ぶ（score 列は `manual`）。27試合（ザット・ガイ＝Justin Morton、ケイヴマン＝Chase Owen、ザ・ローチ＝Nick Murrow、ソルト＝Haruka Hasegawa、武士正 vs タイガージェットゼン など）。結ぶと build.py はその試合の勝敗・R・時間をあちらに合わせるので、勝者が逆のもの（越後風神祭り3 の北田有 vs 勇星）は入れていない。
+    - fetchers/test_all.py に、この2つの表の大会・選手名が作ったサイト（_site/data/bouts.json）にあるかのテストを足した（大会や選手の名前を data/fixes.tsv などで直したとき、手で結んだ試合が黙って外れないように。テストが落ちたら表の fighter1・fighter2 をサイトの名前に合わせる）。
     - 結びついていなかった日本の大会の試合は約105→57（99.8%）。残りはメイウェザー・パッキャオのボクシングのエキシビション、THE OUTSIDER・Fighting NEXUS の名前も勝敗・時間も合うものが見つからない試合など。
   - **このサイトに無かった大会を足した**：YAMATO Presents DFC ～Fighting Nexus 広島初上陸～（2021年11月7日 広島・マリーナホップ、12試合、BOUTREVIEW の結果）。JAPAN MARTIAL ARTS EXPO PROLOGUE（2024年10月19日、e06023）に MMA の 阿部大治 vs ユン・テヨン（拳論・BOUTREVIEW）を足し、大会名の「（QUINTET提供試合）」を外した。
   - **シュートボクシングの1985〜2009年（Yahoo! JAPAN の検索で見つけた選手・ジムの公式サイト）**：

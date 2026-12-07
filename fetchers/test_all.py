@@ -167,3 +167,16 @@ ev, b = wardog.parse(text_lines(read('wardog_59.html')), 'x')
 assert (b[0]['gym1'], b[0]['gym2']) == ('COMRADE', 'HYBRID'), b[0]
 assert clean_gym('フリー') == '' and clean_gym('タイ') == '' and clean_gym('BRAVE／同級4位') == 'BRAVE'
 print('所属の読み取り: OK')
+# 海外の記録サイトとの突き合わせで手で書く表（54回目）：data/sherdog_bout_links.tsv の大会・選手名が作ったサイト（_site/data/bouts.json）の試合にあり、
+# data/sherdog_event_dates.tsv の大会番号があること（大会や選手の名前を直したときに、手で結んだ試合が黙って外れないように）。_site が無いときは見ない
+import csv as _csv, json as _json, re
+_root = os.path.dirname(here)
+_bj = os.path.join(_root, '_site', 'data', 'bouts.json')
+if os.path.exists(_bj):
+    _B = _json.load(open(_bj, encoding='utf-8'))
+    for _r in _csv.DictReader(open(os.path.join(_root, 'data', 'sherdog_bout_links.tsv'), encoding='utf-8'), delimiter='\t'):
+        assert _r['sd_event'].startswith('/events/') and _r['f1_url'].startswith('/fighter/') and _r['f2_url'].startswith('/fighter/'), _r
+        assert any({_b[2], _b[4]} == {_r['fighter1'], _r['fighter2']} for _b in _B.get(_r['event_id'], [])), ('手で結んだ試合が見つからない', _r['event_id'], _r['fighter1'], _r['fighter2'])
+    for _r in _csv.DictReader(open(os.path.join(_root, 'data', 'sherdog_event_dates.tsv'), encoding='utf-8'), delimiter='\t'):
+        assert _r['event_id'] in _B and re.match(r'^\d{4}-\d\d-\d\d$', _r['date']), _r
+    print('手で結んだ試合の表: OK')
