@@ -724,3 +724,15 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - KROSS×OVER 2023年12月17日の2つの大会（e03847 と、公式の王座決定トーナメントの記事から入った第25試合だけの e04948）を data/event_fixes.tsv の merge で1つにした。
   - **fetchers/test_all.py にシュートボクシング公式（fetchers/shootboxing.py、shootboxing.yml が毎週動かす）の読み取りのテストを足した**（見本は fetchers/tests/shootboxing_37434.html＝2026年11月8日 act.6 in AICHI の結果ページ、shootboxing_result_list.html＝結果一覧）。公式サイトの作りが変わってテストが落ちたら、新しいページを見本に入れ替えて parse を直す。
   - 次の回に残したもの（55回目の終わり）：海外の記録サイトの日本の大会でまだ結びついていない41試合（メイウェザー・パッキャオのボクシングのエキシビション、修斗・ZST・Fighting NEXUS で名前も勝敗・時間も合うものが見つからない試合、勝者が逆の POWERGATE 7・越後風神祭り、MMA でない扱いのカタナマンII世の試合）。年明けに向けて（12/28 以降）HANDOVER.md の最初の章を最新にする。
+- **56回目（2026年12月8日）**
+  - 最初に：GitHub Actions の自動の取り込み（update・sherdog・matchlog・fighter_sources・shootboxing・ganryujima・yt_videos・sb_wiki・xpost）はどれも直近の回が成功していた。JBJJF の結果一覧に新しい【公式結果】は無い（最新は11月22日）。
+  - **シュートボクシングの1985〜2009年**：
+    - 1988年8月13日 UWF「真夏の格闘技戦」（e09319）に抜けていた シーザー武志 vs パーヤップ・プレムチャイ（2分36秒 KO）を足した（報知新聞の連載【UWFとは何か】＜27＞と SAMEDASU の生観戦記 No.193）。INSPIRE.S のブログの「SBからは3試合」で抜けに気づいた。英語版 Wikipedia の Payap Premchai の戦績表にもある（大会名にシュートボクシングの名前が無いので、これまでの "Shoot Boxing" の検索で出なかった）。
+    - 1988年4月2日 両国国技館 WKA「'88格闘技の祭典」（新しい大会 e09376）の 大村勝巳 vs 大津亨一（10分1R 判定）を足した。SAMEDASU の生観戦記の年別のフォルダ（www4.point.ne.jp/~kirisame/battle/namakansenki/YYYY_kansenki/ はフォルダの一覧が読める）の「_sb」が付かないページ165件を全部見て見つけた。**団体 wka を data/promotions.tsv に足し、data/site.json の keep_promotions にも足した**（keep_promotions に無い団体の大会は、試合が全部キック・グラップリングなどだと build.py が載せない）。
+    - 1999年3月10日（e09149）に BOUTREVIEW の旧「DAGEKI」の sb フォルダの結果ページ（Dageki/sb/990310sb/990310sb.html）から大会名「AGAINST 1999 1st. ～SB vs DRAKA～」と判定の R などを入れた。ほかの日付の Dageki/sb/… は無かった。
+    - 竹本壽晴を竹本寿晴にそろえた（同じ龍生塾・同じ時期）。
+    - Yahoo! JAPAN の検索（地方の大会・年・2003年以前の選手でこれまで検索していなかった81人の名前）、K-1 MAX のファンサイトの選手名鑑、英語版 Wikipedia の本文検索（insource:"Takeshi Caesar" など）でほかに抜けは見つからなかった（出典ごとに data/sb_progress.tsv の56回目の行）。1989年11月4日の三宅秀和 vs 川上達弘はニコニコ動画の題名にあるが勝敗が書かれた出典が無いので入れていない。
+  - **海外の記録サイトとの突き合わせ**：手で結ぶ表（data/sherdog_bout_links.tsv）に5試合を足した（LEGEND 4 の エデルソン・ネゴ vs TAG（あちらの Toshihiro Taguchi。ニックネーム Tag が5文字より短いので自動では結ばれない）、DEEP 6th IMPACT の 岩間朝美 vs 月影忍（時間が 1:00／1:10 で違う）、SMACKGIRL-F 下北の 立分結 vs 渡邊加代子（2:02／2:22）、TFC5 の 西田操一 vs 中川達彦、Poundout 1 の 鈴木亜斗夢 vs 斎藤冬翔）。**TFC5 の 西田操一 vs 中川達彦（2:18）は、これまで同じ大会の SEIKEN vs 中川達彦（1:38）のあちらの記録に誤って結ばれていた**（中川達彦がほかの試合で結びつく選手だったため）。手で結んだので、SEIKEN の試合はニックネームの突き合わせで正しく結ばれた。「齊藤冬翔」を「斎藤冬翔」にそろえた（data/aliases.tsv、同じ EXFIGHT）。手で結ぶ表を変えたら、build.py → fetchers/sherdog_match.py（約20分）→ build.py の順に動かす（sherdog.yml も毎週同じことをする）。
+  - 結びつかないまま残したもの：CAGE FORCE 03 の 駒津純二 vs 山中剛（BOUTREVIEW は駒津の勝ち、あちらは山中の勝ちで逆）、TFC 2 の 野沢洋之 vs ミスターX（このサイトは両者失格、あちらはテクニカルドロー）、TFC 3 の 割田佳充 vs シン・イツィロフ（あちらは相手が Shinichiro Tanaka）、VTJ 1995 の エモンズの2試合（決まり手と時間が違う）など。
+  - 進み具合（data/completion.tsv の56回目の終わり）：海外の記録サイトの日本の大会の試合の突き合わせ 99.9%（31,747/31,783）、勝敗不明 118、会場が空の大会 25、所属の入っている割合 49.1%。
+  - 次の回に残したもの（56回目の終わり）：海外の記録サイトの日本の大会でまだ結びついていない36試合。シュートボクシングは、シュートボクシング以外の団体の大会（UWF・WKA の格闘技の祭典など）に提供した試合が抜けていることがある（大会名でなく選手名・日付で探す）。年明けに向けて（12/28 以降）HANDOVER.md の最初の章を最新にする。
