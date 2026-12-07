@@ -137,9 +137,10 @@ def main():
             tot, lo, hi, flip, eid, b = scored[0]
             second = scored[1][0] if len(scored) > 1 else 0
             ok = (tot >= 1.5 and lo >= 0.6) or (hi >= 0.92 and lo >= 0.4)
-            if not ok or tot - second < 0.25 or (eid, b[0]) in used:
+            # 試合番号の無い大会（全部 0）があるので、試合番号だけでなく2人の名前でも区別する（2026-12-07。前は2試合目から突き合わせられていなかった）
+            if not ok or tot - second < 0.25 or (eid, b[0], b[2], b[4]) in used:
                 continue
-            used.add((eid, b[0]))
+            used.add((eid, b[0], b[2], b[4]))
             out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', round(tot, 3)])
             u1, u2 = (f['f2_url'], f['f1_url']) if flip else (f['f1_url'], f['f2_url'])
             if b[1]:
