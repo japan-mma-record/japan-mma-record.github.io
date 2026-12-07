@@ -14,6 +14,9 @@
 1回目の続き：日本で開かれた大会で1回目に結びつかなかった試合だけ、あちらの選手ページのニックネーム（5文字以上。「Bushimasa」＝武士正、
 「Tiger Jet Zen」＝タイガージェットゼン、ニックネーム＋姓「Sonic Takayama」＝ソニック・タカヤマ）も名前として比べる（score 列は nick。52回目）。
 2回目・3回目・1回目の続きは fighter_map.tsv の数には入れない（1回目で分かった選手だけ）。
+あちらとこのサイトで日付の違う大会は data/sherdog_event_dates.tsv（手で書く。sd_event, date, event_id, note）の日付で比べる。
+名前では結びつかない試合（リングネームなど）は data/sherdog_bout_links.tsv（手で書く。sd_event, f1_url, f2_url, event_id, fighter1, fighter2, note。
+fighter1 は f1_url の選手のこのサイトの名前）で結ぶ（score 列は manual）。
 """
 import collections
 import csv
@@ -117,6 +120,10 @@ def main():
     B = json.load(open(os.path.join(S, 'bouts.json'), encoding='utf-8'))
     F = json.load(open(os.path.join(S, 'fighters.json'), encoding='utf-8'))
     sev = {r['url']: r for r in rows(os.path.join(D, 'events.tsv'))}
+    # あちらとこのサイトで日付の違う大会（同じ会場・同じ試合で、日付だけ違うもの）は、data/sherdog_event_dates.tsv（手で書く）の日付で比べる（54回目）
+    for r in rows(os.path.join(ROOT, 'data', 'sherdog_event_dates.tsv')):
+        if r.get('sd_event') in sev and r.get('date'):
+            sev[r['sd_event']] = dict(sev[r['sd_event']], date=r['date'])
     sday = collections.defaultdict(list)
     for f in rows(os.path.join(D, 'fights.tsv')):
         d = (sev.get(f['event_url']) or {}).get('date')
@@ -390,6 +397,22 @@ def main():
             out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', 'day'])
             extra += 1
     print(f'5回目（その日の片方の選手と勝敗で突き合わせた試合） {extra}')
+    # 手で結んだ試合（data/sherdog_bout_links.tsv）：リングネームなどで名前が似ておらず、その大会のほかの試合も結びついていないため上で結びつかない試合のうち、
+    # 同じ日・同じ大会で勝敗・R・時間・決まり手の種類が同じと確かめたもの（score 列は manual。54回目）
+    done = {(r[2], frozenset((r[3], r[4]))) for r in out}
+    extra = 0
+    for r in rows(os.path.join(ROOT, 'data', 'sherdog_bout_links.tsv')):
+        if (r['sd_event'], frozenset((r['f1_url'], r['f2_url']))) in done:
+            continue
+        hit = [b for b in byev.get(r['event_id'], []) if {b[2], b[4]} == {r['fighter1'], r['fighter2']} and (r['event_id'], b[0], b[2], b[4]) not in used]
+        if len(hit) != 1:
+            print('手で結んだ試合が見つからない:', r['event_id'], r['fighter1'], r['fighter2'])
+            continue
+        b = hit[0]
+        used.add((r['event_id'], b[0], b[2], b[4]))
+        out.append([r['event_id'], b[0], r['sd_event'], r['f1_url'], r['f2_url'], '' if b[2] == r['fighter1'] else '1', 'manual'])
+        extra += 1
+    print(f'手で結んだ試合 {extra}')
     with open(os.path.join(D, 'bout_map.tsv'), 'w', encoding='utf-8', newline='') as fp:
         w = csv.writer(fp, delimiter='\t', lineterminator='\n')
         w.writerow(['event_id', 'match_no', 'sd_event', 'f1_url', 'f2_url', 'flip', 'score'])
