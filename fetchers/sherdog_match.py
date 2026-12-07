@@ -89,6 +89,20 @@ def sim(ka, kb):
     return best
 
 
+
+def kind(method, winner=''):
+    """決まり手の種類（判定・一本・KO/TKO・反則・引き分け・無効）。英語・日本語のどちらでも。分からなければ空"""
+    m = (method or '').lower()
+    if winner in ('draw', 'd') or m.startswith(('draw', '引き分け', 'ドロー')):
+        return 'draw'
+    if winner == 'nc' or m.startswith(('no contest', 'nc', '無効', 'ノーコンテスト')):
+        return 'nc'
+    for k, pats in (('dq', ('disqualification', '反則', '失格')), ('dec', ('decision', '判定')),
+                    ('sub', ('submission', 'technical submission', '一本', 'タップ')), ('ko', ('ko', 'tko', 'ko', 'tko', 'レフェリーストップ', 'ドクターストップ', '棄権', 'retirement'))):
+        if m.startswith(pats) or any(m.startswith(x.upper()) for x in pats):
+            return k
+    return ''
+
 def near(d):
     x = datetime.date.fromisoformat(d)
     return [d, (x - datetime.timedelta(days=1)).isoformat(), (x + datetime.timedelta(days=1)).isoformat()]
@@ -209,7 +223,7 @@ def main():
             for b in byev.get(eid, []):
                 if (eid, b[0], b[2], b[4]) in used:
                     continue
-                if str(b[7] or '').strip() != f['round'].strip() or tm(b[8]) != tm(f['time']):
+                if str(b[7] or '').strip() != f['round'].strip() or (tm(b[8]) and tm(b[8]) != tm(f['time'])):   # このサイトの時間が空なら R だけで（51回目）
                     continue
                 k1, k2 = kj(b[1], b[2]), kj(b[3], b[4])
                 a = (sim(k1, s1), sim(k2, s2))
@@ -279,6 +293,56 @@ def main():
             out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', 'one'])
             extra += 1
     print(f'4回目（片方の選手と勝敗で突き合わせた試合） {extra}')
+    # 5回目：大会が結びついていなくても（同じ日にほかの団体の名前で載っている大会など）、片方の選手が「ほかの試合で同じ人と分かった選手」で、
+    # その日（前後1日）にその選手の結びついていない試合があちらに1つ・このサイトに1つ（MMA）だけあり、勝敗が同じなら同じ試合とする。
+    # このサイト側の相手がほかの人と分かっている選手なら使わない。決まり手の種類（判定・一本・KO/TKO など）と R も同じときだけ（score 列は day。2026-12-07・51回目）
+    done = {(r[2], frozenset((r[3], r[4]))) for r in out}
+    rest = collections.defaultdict(list)   # 日付 → まだ結びついていない試合
+    for d, sfs in sday.items():
+        for f in sfs:
+            if (f['event_url'], frozenset((f['f1_url'], f['f2_url']))) not in done and f['f1_url'] != f['f2_url']:
+                rest[d].append(f)
+    extra = 0
+    for d in sorted(rest):
+        days = near(d)
+        sf_near = [g for dd in days for g in rest.get(dd, [])]
+        cands = [(eid, b) for dd in days for eid, b in ours.get(dd, []) if (eid, b[0], b[2], b[4]) not in used]
+        for f in list(rest[d]):
+            if f['winner'] not in ('1', '2', 'draw', 'nc'):
+                continue
+            hits = []
+            for side, url in ((1, f['f1_url']), (2, f['f2_url'])):
+                other = f['f2_url'] if side == 1 else f['f1_url']
+                if sum(1 for g in sf_near if url in (g['f1_url'], g['f2_url'])) != 1:
+                    continue
+                mine = [(eid, b, pos) for eid, b in cands for pos, me in ((1, b[1]), (2, b[3])) if me and who.get(me) == url]
+                if len(mine) != 1:
+                    continue
+                eid, b, pos = mine[0]
+                opp = b[3] if pos == 1 else b[1]
+                ou = who.get(opp) if opp else None
+                if ou and ou != other and any(ou in (g['f1_url'], g['f2_url']) for g in sf_near):
+                    continue
+                flip = pos != side
+                want = f['winner']
+                if flip and want in ('1', '2'):
+                    want = '2' if want == '1' else '1'
+                w = {'d': 'draw'}.get(str(b[5] or ''), str(b[5] or ''))
+                if ou and ou != other:   # このサイト側の相手がほかの人と分かっている（同じ名前の別人の試合のおそれ）
+                    continue
+                k1, k2 = kind(f['method'], f['winner']), kind(b[6], str(b[5] or ''))
+                if not k1 or not k2 or k1 != k2 or (f['round'] and str(b[7] or '') and f['round'].strip() != str(b[7]).strip()):
+                    continue   # 決まり手の種類・R が違う（同じ名前の別人の試合のおそれ）
+                if w == want:
+                    hits.append((eid, b, flip))
+            if len({(h[0], h[1][0], h[1][2], h[1][4]) for h in hits}) != 1:
+                continue
+            eid, b, flip = hits[0]
+            used.add((eid, b[0], b[2], b[4]))
+            cands = [c for c in cands if c[1] is not b]
+            out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', 'day'])
+            extra += 1
+    print(f'5回目（その日の片方の選手と勝敗で突き合わせた試合） {extra}')
     with open(os.path.join(D, 'bout_map.tsv'), 'w', encoding='utf-8', newline='') as fp:
         w = csv.writer(fp, delimiter='\t', lineterminator='\n')
         w.writerow(['event_id', 'match_no', 'sd_event', 'f1_url', 'f2_url', 'flip', 'score'])
