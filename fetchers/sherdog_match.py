@@ -218,7 +218,7 @@ def main():
                 p = c if flip else a
                 if max(p) < 0.6:
                     continue
-                w = str(b[5] or '')
+                w = {'d': 'draw'}.get(str(b[5] or ''), str(b[5] or ''))   # このサイトの引き分けは d（2026-12-07・51回目。前は引き分けが結びつかなかった）
                 want = f['winner']
                 if flip and want in ('1', '2'):
                     want = '2' if want == '1' else '1'
@@ -232,6 +232,53 @@ def main():
             out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', 'same'])
             extra += 1
     print(f'3回目（同じ大会の勝敗・R・時間で突き合わせた試合） {extra}')
+    # 4回目：同じ大会と分かっている大会の中で、まだ結びついていない試合のうち、片方の選手が「ほかの試合で同じ人と分かった選手」で、
+    # その選手のこの大会の結びついていない試合が両方に1つずつしかなく、相手（このサイト側）がまだ誰とも分かっていない選手で、
+    # 勝敗が同じときは同じ試合とする（リングネーム・読みの違う相手。score 列は one。2026-12-07・51回目）
+    done = {(r[2], frozenset((r[3], r[4]))) for r in out}
+    known = set(who.values())
+    rest = collections.defaultdict(list)
+    for d, sfs in sorted(sday.items()):
+        for f in sfs:
+            if (f['event_url'], frozenset((f['f1_url'], f['f2_url']))) in done or not evmap.get(f['event_url']):
+                continue
+            rest[f['event_url']].append(f)
+    extra = 0
+    for su, fs in rest.items():
+        eid = evmap[su].most_common(1)[0][0]
+        free = [b for b in byev.get(eid, []) if (eid, b[0], b[2], b[4]) not in used]
+        for f in fs:
+            if f['winner'] not in ('1', '2', 'draw', 'nc'):
+                continue
+            hits = []
+            for side, url in ((1, f['f1_url']), (2, f['f2_url'])):
+                other = f['f2_url'] if side == 1 else f['f1_url']
+                if other in known:   # 相手があちらで分かっている選手なら 2回目の対象なので使わない
+                    continue
+                if sum(1 for g in fs if url in (g['f1_url'], g['f2_url'])) != 1:
+                    continue
+                for b in free:
+                    for pos, (me, opp) in ((1, (b[1], b[3])), (2, (b[3], b[1]))):
+                        if who.get(me) != url or (opp and opp in who):
+                            continue
+                        flip = pos != side
+                        want = f['winner']
+                        if flip and want in ('1', '2'):
+                            want = '2' if want == '1' else '1'
+                        w = {'d': 'draw'}.get(str(b[5] or ''), str(b[5] or ''))
+                        if w != want:
+                            continue
+                        hits.append((b, flip, url))
+            if len(hits) != 1:
+                continue
+            b, flip, url = hits[0]
+            if sum(1 for g in free if url in (who.get(g[1]), who.get(g[3]))) != 1:
+                continue
+            used.add((eid, b[0], b[2], b[4]))
+            free.remove(b)
+            out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', 'one'])
+            extra += 1
+    print(f'4回目（片方の選手と勝敗で突き合わせた試合） {extra}')
     with open(os.path.join(D, 'bout_map.tsv'), 'w', encoding='utf-8', newline='') as fp:
         w = csv.writer(fp, delimiter='\t', lineterminator='\n')
         w.writerow(['event_id', 'match_no', 'sd_event', 'f1_url', 'f2_url', 'flip', 'score'])

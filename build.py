@@ -307,6 +307,8 @@ def load():
                 b = {'event_id': eid, 'match_no': str(nmax), 'fighter1': f1, 'fighter2': f2, 'fighter1_id': '', 'fighter2_id': '',
                      'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'weight': wt, 'note': '',
                      'rule': RULE, 'title': '', 'tnote': ''}   # シュートボクシングの試合はキック（MMAの戦績に数えない）
+                if re.search(r'MMA|修斗公式戦|総合格闘技', x['title'] or ''):   # 公式の見出しが「MMAルール」「修斗公式戦」の試合は MMA（2026-12-07・51回目。前はキックにしていた）
+                    b['rule'] = ''
                 for k in ('1', '2'):
                     hit = by_name.get(norm(b[f'fighter{k}']), [])
                     if len(hit) == 1:

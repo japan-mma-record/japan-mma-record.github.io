@@ -1,0 +1,70 @@
+"""進み具合の数を data/completion.tsv に1行足す（python3 build.py の後に  python3 fetchers/completion.py "ラベル"）。
+
+数え方（2026-12-07・51回目に決めた。50回目までの行は手で数えたもので、少し数え方が違う）：
+  大会数・試合数 … 柔術の大会（番号が j・m で始まるもの）と予定の大会（a）を除き、柔術でない試合が1つ以上ある大会と、その柔術でない試合
+  会場が空 … 上の大会のうち会場が空のもの
+  勝敗不明・決まり手が空・R・時間が空 … 上の試合のうち、勝者が空・決まり手が空・R か時間が空のもの（中止の試合も含む）
+  所属の入っている割合 … 上の試合の選手（1試合2人）のうち、所属が入っている割合
+  柔術で試合0の大会 … 柔術の大会（j・m で始まる大会と、試合が全部柔術の大会）のうち、試合（トーナメント表）が1つもないもの
+  海外の記録サイトの日本の大会の突き合わせ率 … data/sherdog の日本で開かれた大会・試合のうち、bout_map.tsv で結びついたもの
+  シュートボクシングの2009年以前 … 団体が shoot_boxing で日付が2010年より前の大会と、その試合
+"""
+import csv
+import datetime
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+S = os.path.join(ROOT, '_site', 'data')
+D = os.path.join(ROOT, 'data')
+
+
+def rows(p):
+    with open(p, encoding='utf-8', newline='') as fp:
+        return list(csv.DictReader(fp, delimiter='\t'))
+
+
+def main():
+    label = sys.argv[1] if len(sys.argv) > 1 else ''
+    E = json.load(open(os.path.join(S, 'events.json'), encoding='utf-8'))
+    B = json.load(open(os.path.join(S, 'bouts.json'), encoding='utf-8'))
+    ev, bt = [], []
+    bjj0 = 0
+    sb_e = sb_b = 0
+    for e in E:
+        bs = B.get(e[0], [])
+        nb = [b for b in bs if b[11] != '柔術']
+        if e[0].startswith(('j', 'm')) or (bs and not nb) or (not bs and e[2] in ('jbjjf', 'asjjf', 'ibjjf')):
+            if not bs:
+                bjj0 += 1
+            continue
+        if e[0].startswith('a') or not nb:
+            continue
+        ev.append(e)
+        bt += nb
+        if e[2] == 'shoot_boxing' and e[1] < '2010':
+            sb_e += 1
+            sb_b += len(nb)
+    gyms = sum(1 for b in bt for k in (16, 17) if len(b) > k and b[k])
+    sev = {r['url']: r for r in rows(os.path.join(D, 'sherdog', 'events.tsv'))}
+    jp = {u for u, r in sev.items() if 'Japan' in (r.get('location') or '')}
+    bm = rows(os.path.join(D, 'sherdog', 'bout_map.tsv'))
+    mev = {r['sd_event'] for r in bm}
+    mb = {(r['sd_event'], frozenset((r['f1_url'], r['f2_url']))) for r in bm}
+    fj = [f for f in rows(os.path.join(D, 'sherdog', 'fights.tsv')) if f['event_url'] in jp]
+    ejp = {f['event_url'] for f in fj}
+    em = len(ejp & mev)
+    fm = sum(1 for f in fj if (f['event_url'], frozenset((f['f1_url'], f['f2_url']))) in mb)
+    now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y-%m-%d %H:%M')
+    line = [f'{now}（{label}）' if label else now, len(ev), len(bt), sum(1 for e in ev if not e[4]),
+            sum(1 for b in bt if b[5] == ''), sum(1 for b in bt if not b[6]), sum(1 for b in bt if not b[7] or not b[8]),
+            f'{gyms / (2 * len(bt)) * 100:.1f}%', bjj0,
+            f'{em / len(ejp) * 100:.1f}%（{em}/{len(ejp)}）・{fm / len(fj) * 100:.1f}%（{fm}/{len(fj)}）', f'{sb_e}・{sb_b}']
+    with open(os.path.join(D, 'completion.tsv'), 'a', encoding='utf-8') as fp:
+        fp.write('\t'.join(map(str, line)) + '\n')
+    print('\t'.join(map(str, line)))
+
+
+if __name__ == '__main__':
+    main()
