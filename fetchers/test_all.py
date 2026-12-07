@@ -88,3 +88,12 @@ assert not common.dec_fill({'method': '延長判定3-0', 'weight': 'フライ級
 assert not common.dec_fill({'method': '判定3-0', 'weight': 'フライ級 5分3R', 'round': '2'}).get('time')
 print('自動取り込みの判定の R・時間: 正常')
 
+import sherdog_match   # 海外の記録サイトとの突き合わせの部品（決まり手の種類・名前の似かた）
+for m, w, k in (('Decision (Unanimous)', '1', 'dec'), ('判定3-0', '1', 'dec'), ('一本（RNC）', '1', 'sub'), ('Technical Submission (Armbar)', '1', 'sub'),
+                ('TKO (Punches)', '1', 'ko'), ('KO（パンチ）', '2', 'ko'), ('Draw (Majority)', 'draw', 'draw'), ('引き分け（判定1-0）', 'd', 'draw'),
+                ('反則（消極姿勢）', '2', 'dq'), ('No Contest', 'nc', 'nc'), ('', '1', '')):
+    assert sherdog_match.kind(m, w) == k, (m, w, sherdog_match.kind(m, w))
+assert sherdog_match.sim(sherdog_match.keys_en('Kyoji Horiguchi'), sherdog_match.keys_en('Horiguchi Kyoji')) == 1.0
+assert 0.6 < sherdog_match.sim({'takayamakouki'}, sherdog_match.keys_en('Kouki Takayama')) <= 1.0
+assert sherdog_match.sim({'abcdefgh'}, {'xyzabcdefghq'}) >= 0.93   # 片方がもう片方を含む（6文字以上）
+print('海外の記録サイトとの突き合わせの部品: 正常')

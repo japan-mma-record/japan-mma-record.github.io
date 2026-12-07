@@ -157,6 +157,15 @@ def main():
             tot, lo, hi, flip, eid, b = scored[0]
             second = scored[1][0] if len(scored) > 1 else 0
             ok = (tot >= 1.5 and lo >= 0.6) or (hi >= 0.92 and lo >= 0.4)
+            if ok and lo < 0.7 and not (lo >= 0.6 and tot >= 1.6):
+                # 片方の名前だけがよく似ているとき、その選手がその日に2試合以上していれば（トーナメント）、相手の名前が少し似ているだけの別の試合に
+                # 当たることがある（パンクラス256 の平山学 vs 木村孔明 が 平山学 vs AQ♂？＝中村 の試合に当たっていた）。決まり手の種類と R も同じときだけにする（51回目）
+                q1 = sim(kj(b[1], b[2]), s2 if flip else s1)   # このサイトの左の選手の似かた
+                q2 = sim(kj(b[3], b[4]), s1 if flip else s2)
+                hn = b[2] if q1 >= q2 else b[4]   # よく似ているほうの選手の名前
+                twice = sum(1 for x in scored if hn in (x[5][2], x[5][4])) >= 2
+                if twice and (kind(f['method'], f['winner']) != kind(b[6], str(b[5] or '')) or (f['round'] and str(b[7] or '') and f['round'].strip() != str(b[7]).strip())):
+                    ok = False
             # 試合番号の無い大会（全部 0）があるので、試合番号だけでなく2人の名前でも区別する（2026-12-07。前は2試合目から突き合わせられていなかった）
             if not ok or tot - second < 0.25 or (eid, b[0], b[2], b[4]) in used:
                 continue
