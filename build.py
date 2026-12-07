@@ -641,6 +641,11 @@ def load():
                 b['round'] = str(b['round']).strip()[0]   # 「1R」→「1」（WARDOG の結果ページの書き方）
             if b.get('winner') == 'draw' and (b.get('method') or '').strip() == '時間切れ':
                 b['method'] = '引き分け（時間切れ）'
+            # 引き分けの試合の決まり手が「判定1-1」「判定0-1（29-29・…）」だけのときは「引き分け（判定1-1）」の形にそろえる（2026-12-07）
+            if b.get('winner') == 'draw' and re.match(r'判定(?!.*ドロー)', (b.get('method') or '').strip()):
+                dm = methods.tidy('引き分け ' + b['method'].strip())
+                if dm.startswith('引き分け（判定'):
+                    b['method'] = dm
             # 「0ラウンド」「0:00」は資料に記録がないときの埋め草なので空欄（不明）にする
             if str(b.get('round') or '').strip() == '0':
                 b['round'] = ''
