@@ -97,3 +97,50 @@ assert sherdog_match.sim(sherdog_match.keys_en('Kyoji Horiguchi'), sherdog_match
 assert 0.6 < sherdog_match.sim({'takayamakouki'}, sherdog_match.keys_en('Kouki Takayama')) <= 1.0
 assert sherdog_match.sim({'abcdefgh'}, {'xyzabcdefghq'}) >= 0.93   # 片方がもう片方を含む（6文字以上）
 print('海外の記録サイトとの突き合わせの部品: 正常')
+
+import ganryujima   # 巌流島公式の大会の結果ページ（巌流島バーチャルファイト 2024年5月3日）
+ev, bs = ganryujima.parse(read('ganryujima_20240503.html'))
+assert ev == {'date': '2024-05-03', 'name': '巌流島バーチャルファイト', 'venue': '日活調布撮影所／Virtual Line Studios'}, ev
+assert len(bs) == 4, len(bs)
+assert bs[0] == [1, '第1試合／キックボクシングルール／3分3R', '江畑秀範', 'テコンドー／日本', 'クリスティアン・エスクリグ', '怪力コンテスト／スペイン', '1', 'TKO', '2', '2:10'], bs[0]
+assert bs[1][2] == 'ぱんちゃん璃奈' and bs[1][6] == '2' and bs[1][7] == '判定2-1' and bs[1][8] == '3', bs[1]
+assert bs[3][2] == '木村“フィリップ”ミノル' and bs[3][7] == 'KO' and bs[3][9] == '1:03', bs[3]
+print('巌流島公式: 正常')
+
+import sherdog   # 海外の記録サイトの大会ページ（DEEP 134 IMPACT）と選手ページ（ページの形が変わると取り込みが空になる）
+e, fs_ = sherdog.parse_event(read('sherdog_event_deep134.html'))
+assert e == {'name': 'Deep - 134 Impact', 'org': '/organizations/Deep-24', 'orgname': 'Deep', 'date': '2026-11-22', 'location': 'New Pier Hall, Minato, Tokyo, Japan'}, e
+assert len(fs_) == 11, len(fs_)
+assert fs_[0]['f1_name'] == 'Shunki Mitsui' and fs_[0]['winner'] == '1' and fs_[0]['round'] == '2' and fs_[0]['time'] == '1:14', fs_[0]
+assert fs_[-1] == {'match_no': '1', 'f1_url': '/fighter/Toa-Kikuchi-507967', 'f1_name': 'Toa Kikuchi', 'f2_url': '/fighter/Reito-Suzuki-511394', 'f2_name': 'Reito Suzuki',
+                   'winner': '1', 'method': 'Submission (Rear-Naked Choke)', 'round': '1', 'time': '2:10'}, fs_[-1]
+f, evs = sherdog.parse_fighter(read('sherdog_fighter.html'))
+assert f['name'] == 'Gunther Parpinel' and f['nationality'] == 'Italy', f
+assert f['record'] == '2012-10-14|win|/fighter/Vicenzo-Ficco-109529|Vicenzo Ficco|/events/PNFC-Power-Nation-Fighting-Championship-2-25919|Submission (Triangle Choke)|1|3:55', f
+assert evs == ['/events/PNFC-Power-Nation-Fighting-Championship-2-25919'], evs
+print('海外の記録サイトの大会・選手ページ: 正常')
+
+import matchlog   # 柔術の入賞記録（大会ページ。第19回全日本マスター柔術選手権）
+ev, rows = matchlog.parse(10, read('matchlog_10.html'))
+assert ev == ['10', 'JBJJF', '2025-02-01', '第19回全日本マスター柔術選手権', 'https://www.jbjjf.com/2025/02/44704/', '228', '749'], ev
+assert len(rows) == 749 and rows[0] == ['10', 'マスター1紫帯ウルトラヘビー級', '1', '405', 'Kwak', 'moonbjj'], rows[0]
+assert rows[-1] == ['10', '女子マスター5青帯ルースター級', '3', '993', '百瀬美希', 'CARPEDIEM MATSUMOTO'], rows[-1]
+print('柔術の入賞記録: 正常')
+
+import fighter_sources   # 選手名鑑（FIGHT BASE の選手ページ・Mニュースの選手ページ）
+p, pb = fighter_sources.penlab_parse('https://gym.penlab.jp/fighters/6976/', read('penlab_6976.html'))
+assert p == ['6976', 'ミノワマン', 'Ikuhisa Minowa', '日本', '1976年1月12日（50歳）', '175cm', 'ウェルター級', 'フリー', '63勝45敗8分', 'https://gym.penlab.jp/fighters/6976/'], p
+assert len(pb) == 118 and pb[0] == ['6976', '総合格闘技の全戦績', '2022年11月6日', '●', '侍マーク・ハント', '', 'RIZIN LANDMARK 4', '', 'TKO（グラウンドパンチ）', '1R 2:24'], pb[0]
+assert pb[-1][1] == 'グラップリングの戦績' and pb[-1][4] == 'ボビー・オロゴン', pb[-1]
+m, mb = fighter_sources.mnews_parse('https://www.mnews.jp/fighters/x', read('mnews_fighter.html'))
+assert m == ['x', 'かずややねんけど', '', '1987年4月27日（39歳）', '京都府', '174cm', 'https://www.mnews.jp/fighters/x'], m
+assert mb == [['x', '2025-09-21', 'loss', '松本洋平', '%E6%9D%BE%E6%9C%AC%E6%B4%8B%E5%B9%B3', 'GLADIATOR 032 in OSAKA', 'org/rizin', '判定 0-3']], mb
+print('選手名鑑: 正常')
+
+import sb_wiki   # Wikipedia の選手の記事の戦績表（宍戸大樹。api.php の action=parse の本文）
+t = sb_wiki.tables(read('wiki_parse_shishido.html'))
+assert len(t) == 1 and t[0][0] == '戦績' and len(t[0][1]) == 86, (len(t), t[0][0], len(t[0][1]))
+assert t[0][1][0] == (['×', '太聖', '2R TKO', 'SHOOT BOXING 花やしき Extreme.1', '2019年6月2日'], []), t[0][1][0]
+assert t[0][1][-1][0] == ['○', '兵頭英樹', '2R終了 KO', 'SHOOTBOXING S・K－XX 2nd', '1998年6月4日'], t[0][1][-1]
+assert sb_wiki.jdate('1998年6月4日') == '1998-06-04', sb_wiki.jdate('1998年6月4日')
+print('Wikipedia の戦績表: 正常')
