@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="ja" data-age-limit="" data-suppress-agegroup-url-sync="false">
+<head>
+<script>//common/scripts.isml</script>
+<script defer type="text/javascript" src="/on/demandware.static/Sites-7nsEC-Site/-/ja_JP/v1796650886387/js/main.js"></script>
+<script defer type="text/javascript" src="/on/demandware.static/Sites-7nsEC-Site/-/ja_JP/v1796650886387/js/common.js"></script>
+
+    
+        <script defer type="text/javascript" src="/on/demandware.static/Sites-7nsEC-Site/-/ja_JP/v1796650886387/js/productDetail.js"></script>
+    
+
+    
+        <script defer type="text/javascript" src="/on/demandware.static/Sites-7nsEC-Site/-/ja_JP/v1796650886387/js/gtmCriteo.js"></script>
+    
+
+<script defer type="text/JavaScript" src="https://web-cache.chocomaru.com/jplayer.js"></script>
+
+<script>
+// キャッシュ個人別出し分け: FOUC対策
+(function() {
+    const cookies = document.cookie;
+    const ageMatch = cookies.match(/ageGroup=(\d)/);
+    const ageClass = ageMatch ? 'age-' + ageMatch[1] : 'age-0';
+    const authClass = cookies.match(/isLoggedIn=true/) ? 'is-authenticated' : 'is-guest';
+    const ref = document.referrer;
+    const fromCategoryTop = ref && ref.indexOf(location.origin) === 0 && ref.indexOf('/basic/') > 0;
+    const el = document.documentElement;
+    const ageLimit = el.getAttribute('data-age-limit');
+    let classes = ageClass + ' ' + authClass;
+    if (fromCategoryTop) classes += ' from-category-top';
+    // 認証済み年齢不足: ヘッダーをロゴのみにする判定
+    if (ageLimit && authClass === 'is-authenticated') {
+        const ageLevel = ageMatch ? parseInt(ageMatch[1], 10) : 0;
+        const required = ageLimit === 'r18' ? 2 : 1;
+        if (ageLevel < required) classes += ' js-gate-underage-active';
+    }
+    el.className += ' ' + classes;
+    // 検索ページでageGroupパラメータを同期するリダイレクト（キャッシュ分離のため）
+    // Search-Showが実行される3パターンのURLを検出:
+    //   1. カテゴリSEO URL: /s/7nsEC/basic/401314 → pathname に '/basic/' を含む
+    //   2. フリーワード検索: /s/7nsEC/search?q=xxx → pathname に '/search' を含む
+    //   3. 非SEO URL: /.../Search-Show?cgid=401314 → pathname に 'Search-Show' を含み、querystring に 'cgid=' を含む
+    const ag = ageMatch ? ageMatch[1] : '0';
+    const loc = location;
+    const path = loc.pathname;
+    const search = loc.search || '';
+    const isSearchPage = path.indexOf('/search') > -1 || path.indexOf('/basic/') > -1 || (search.indexOf('cgid=') > -1 && path.indexOf('Search-Show') > -1);
+    // ゲート用 showHtml 描画時は URL が PLP のまま残り誤リダイレクトするため、専用フラグで抑止
+    const suppressAgeGroupUrlSync = el.getAttribute('data-suppress-agegroup-url-sync') === 'true';
+    if (isSearchPage && !suppressAgeGroupUrlSync) {
+        const urlAgMatch = search.match(/[?&]ageGroup=(\d*)/);
+        const urlAg = urlAgMatch ? urlAgMatch[1] : null;
+        if (urlAg === null && ag !== '0') {
+            // URLにageGroupなし & ゲスト以外 → ag値を付与してリダイレクト（キャッシュ分離のため）
+            // ag=0（ゲスト）はURLにageGroupを付与しない（正規URLはパラメータなし）
+            const sep = search ? '&' : '?';
+            loc.replace(loc.href + sep + 'ageGroup=' + ag);
+        } else if (urlAg !== null && urlAg !== ag) {
+            // URLのageGroupとCookieが不一致 → Cookie値に合わせてリダイレクト（不正な手動付与対策）
+            if (ag === '0') {
+                // ゲスト: ageGroupをURLから除去
+                const urlObj = new URL(path + search, loc.origin);
+                urlObj.searchParams.delete('ageGroup');
+                loc.replace(urlObj.pathname + urlObj.search + loc.hash);
+            } else {
+                const corrected = search.replace(/([?&]ageGroup=)\d*/, '$1' + ag);
+                loc.replace(path + corrected + loc.hash);
+            }
+        }
+    }
+})();
+</script>
+<style>
+    /* ===== デフォルト（age-0 / 未ログイン）: 最も制限的な状態 ===== */
+    .js-auth-only {
+        display: none !important;
+    }
+
+    li.js-auth-only {
+        display: none !important;
+    }
+
+    .js-age-gate {
+        display: block;
+    }
+
+    .js-age-content {
+        display: none;
+    }
+
+    .js-age-image-restricted {
+        display: block !important;
+    }
+
+    .js-age-image-actual {
+        display: none !important;
+    }
+
+    .js-search-grid--1,
+    .js-search-grid--2 {
+        display: none;
+    }
+
+    /* ===== 認証済み（is-authenticated） ===== */
+    .is-authenticated .js-auth-only {
+        display: block !important;
+    }
+
+    .is-authenticated li.js-auth-only {
+        display: list-item !important;
+    }
+
+    /* ===== age-1（15歳以上）: R15コンテンツ解除 ===== */
+    .age-1 .js-age-gate--r15 {
+        display: none;
+    }
+
+    .age-1 .js-age-content--r15 {
+        display: block;
+    }
+
+    .age-1 .js-age-image-restricted--r15 {
+        display: none !important;
+    }
+
+    .age-1 .js-age-image-actual--r15 {
+        display: inline-flex !important;
+    }
+
+    .age-1 .js-search-grid--0 {
+        display: none;
+    }
+
+    .age-1 .js-search-grid--1 {
+        display: block;
+    }
+
+    /* ===== age-2（18歳以上）: R15 + R18コンテンツ解除 ===== */
+    .age-2 .js-age-gate--r18,
+    .age-2 .js-age-gate--r15 {
+        display: none;
+    }
+
+    .age-2 .js-age-content--r18,
+    .age-2 .js-age-content--r15 {
+        display: block;
+    }
+
+    .age-2 .js-age-image-restricted--r18,
+    .age-2 .js-age-image-restricted--r15 {
+        display: none !important;
+    }
+
+    .age-2 .js-age-image-actual--r18,
+    .age-2 .js-age-image-actual--r15 {
+        display: inline-flex !important;
+    }
+
+    .age-2 .js-search-grid--0 {
+        display: none;
+    }
+
+    .age-2 .js-search-grid--2 {
+        display: block;
+    }
+
+    /* ===== PDPサムネスライダー親要素のみブロック化 (SYSTEM_TEST-215) =====
+         .js-age-image-actual のデフォルトは inline-flex（商品タイル系の c-img/c-imgBlur と整合）。
+         PDPの .p-slide-wrap は block 前提の Splide スライダー親なので、専用ルールで block に上書きする。 */
+    .age-1 .p-slide-wrap.js-age-image-actual--r15,
+    .age-2 .p-slide-wrap.js-age-image-actual--r18,
+    .age-2 .p-slide-wrap.js-age-image-actual--r15 {
+        display: block !important;
+    }
+
+    /* ===== ゲート内のボタン出し分け ===== */
+    .js-gate-btn-back {
+        display: none !important;
+    }
+
+    .from-category-top .js-gate-btn-sitetop {
+        display: none !important;
+    }
+
+    .from-category-top .js-gate-btn-back {
+        display: block !important;
+    }
+
+    /* ===== ゲート内のゲスト/認証済み出し分け ===== */
+    .js-gate-underage {
+        display: none;
+    }
+
+    .is-authenticated .js-gate-login {
+        display: none;
+    }
+
+    .is-authenticated .js-gate-underage {
+        display: block;
+    }
+
+    /* ===== フッター出し分け: nomenuはデフォルト非表示（年齢制限ページのみ出力） ===== */
+    .js-footer-nomenu {
+        display: none;
+    }
+
+    /* ===== 認証済み年齢不足: ヘッダーをpageHeaderNomenu相当に（ロゴのみ）、フッター切替 ===== */
+    .js-gate-underage-active .l-header__hamburger,
+    .js-gate-underage-active .l-header__search,
+    .js-gate-underage-active .js-search-btn-sp,
+    .js-gate-underage-active .l-header__menuRight,
+    .js-gate-underage-active .l-header__nav {
+        display: none !important;
+    }
+
+    .js-gate-underage-active .l-footerWrapper {
+        display: none;
+    }
+
+    .js-gate-underage-active .js-footer-nomenu {
+        display: block;
+    }
+
+    .js-gate-underage-active .js-footer-nomenu .l-footerWrapper {
+        display: block;
+    }
+
+    /* ===== 当選者限定ゲート ===== */
+    .js-winner-gate {
+        display: none !important;
+    }
+
+    .js-winner-gate-active .js-winner-gate {
+        display: block !important;
+    }
+
+    .js-winner-gate-active .js-winner-gate~div {
+        display: none !important;
+    }
+
+    /* ===== 当選者限定: ヘッダーをpageHeaderSimple相当に（検索バー非表示） ===== */
+    .js-winner-gate-active .l-header__search,
+    .js-winner-gate-active .js-search-btn-sp {
+        display: none !important;
+    }
+
+    /* ===== SP表示: ゲート表示時のヘッダー・パディング調整 ===== */
+    @media (max-width: 1023px) {
+        .js-gate-underage-active .l-header__inner {
+            grid-template: "left"auto !important;
+            align-items: center !important;
+            padding-bottom: 8px !important;
+        }
+
+        .js-gate-underage-active .l-main,
+        .js-winner-gate-active .l-main {
+            padding-top: 64px !important;
+        }
+    }
+</style>
+
+<script>
+// 年齢制限・当選者限定: クライアントJS判定
+document.addEventListener('DOMContentLoaded', function() {
+    const cookies = document.cookie;
+    const isLoggedIn = /isLoggedIn=true/.test(cookies);
+
+    // 年齢制限ゲート表示時: ページタイトル差し替え + ヘッダー制御
+    const ageGate = document.querySelector('.js-age-gate');
+    const ageGateVisible = ageGate && ageGate.offsetParent !== null;
+    if (ageGateVisible) {
+        const titleAttr = isLoggedIn ? 'data-error-title' : 'data-gate-title';
+        const gateTitle = ageGate.getAttribute(titleAttr);
+        if (gateTitle) {
+            document.title = gateTitle;
+        }
+        // 「カテゴリTOPに戻る」は ageGate.isml でサーバー生成 URL を href に設定（Referer は使用しない）
+    }
+
+    // 当選者限定ゲート表示時: ページタイトルを差し替え
+    const winnerGate = document.querySelector('.js-winner-gate');
+    if (winnerGate && !ageGateVisible && document.documentElement.classList.contains('js-winner-gate-active')) {
+        document.title = winnerGate.getAttribute('data-gate-title') || document.title;
+    }
+});
+</script>
+<script>
+    window.__refreshSessionUrl = '/on/demandware.store/Sites-7nsEC-Site/ja_JP/Login-RefreshSession';
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no">
+
+
+
+
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer', 'GTM-P8H5PMX');</script>
+
+
+
+
+
+    <title>
+        ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ’８５－ - 通販｜セブンネットショッピング
+    </title>
+
+
+
+    <meta name="description" content="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－：本・コミックのネット通販ならセブンネットショッピング。セブン‐イレブン受取り送料無料。nanacoポイントも貯まって使える！" />
+
+
+
+
+    
+        
+            <meta property="og:image" content="https://7net.omni7.jp/on/demandware.static/-/Sites-book-m-catalog/ja_JP/dw2a7cce29/402130/1102127054.jpg">
+        
+    
+        
+            <meta property="og:type" content="article">
+        
+    
+        
+            <meta name="twitter:card" content="summary_large_image">
+        
+    
+        
+            <meta property="og:site_name" content="セブンネットショッピング">
+        
+    
+        
+            <meta name="twitter:site" content="@7_netshopping">
+        
+    
+        
+            <meta property="og:title" content="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－ - 通販｜セブンネットショッピング">
+        
+    
+        
+            <meta name="robots" content="index,follow">
+        
+    
+
+
+
+
+    <link rel="canonical" href="https://7net.omni7.jp/detail/1102127054.html" />
+
+
+
+
+
+
+
+
+    <meta property="og:description" content="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－：本・コミックのネット通販ならセブンネットショッピング。セブン‐イレブン受取り送料無料。nanacoポイントも貯まって使える！">
+
+
+    <meta property="og:url" content="https://7net.omni7.jp/detail/1102127054.html">
+
+
+
+
+
+<link rel="icon" href="/on/demandware.static/Sites-7nsEC-Site/-/default/dwd80cabfd/images/favicon.ico">
+<link rel="icon" type="image/png" sizes="192x192" href="/on/demandware.static/Sites-7nsEC-Site/-/default/dw723dd30c/images/favicons/android-chrome-192x192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/on/demandware.static/Sites-7nsEC-Site/-/default/dw9453caba/images/favicons/apple-touch-icon.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+</noscript>
+
+<link rel="stylesheet" href="/on/demandware.static/Sites-7nsEC-Site/-/ja_JP/v1796650886387/css/main.css" />
+
+    
+        <link rel="stylesheet" href="/on/demandware.static/Sites-7nsEC-Site/-/ja_JP/v1796650886387/css/product/detail.css" />
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script type="text/javascript">//<!--
+/* <![CDATA[ (head-active_data.js) */
+var dw = (window.dw || {});
+dw.ac = {
+    _analytics: null,
+    _events: [],
+    _category: "",
+    _searchData: "",
+    _anact: "",
+    _anact_nohit_tag: "",
+    _analytics_enabled: "true",
+    _timeZone: "Asia/Tokyo",
+    _capture: function(configs) {
+        if (Object.prototype.toString.call(configs) === "[object Array]") {
+            configs.forEach(captureObject);
+            return;
+        }
+        dw.ac._events.push(configs);
+    },
+	capture: function() { 
+		dw.ac._capture(arguments);
+		// send to CQ as well:
+		if (window.CQuotient) {
+			window.CQuotient.trackEventsFromAC(arguments);
+		}
+	},
+    EV_PRD_SEARCHHIT: "searchhit",
+    EV_PRD_DETAIL: "detail",
+    EV_PRD_RECOMMENDATION: "recommendation",
+    EV_PRD_SETPRODUCT: "setproduct",
+    applyContext: function(context) {
+        if (typeof context === "object" && context.hasOwnProperty("category")) {
+        	dw.ac._category = context.category;
+        }
+        if (typeof context === "object" && context.hasOwnProperty("searchData")) {
+        	dw.ac._searchData = context.searchData;
+        }
+    },
+    setDWAnalytics: function(analytics) {
+        dw.ac._analytics = analytics;
+    },
+    eventsIsEmpty: function() {
+        return 0 == dw.ac._events.length;
+    }
+};
+/* ]]> */
+// -->
+</script>
+<script type="text/javascript">//<!--
+/* <![CDATA[ (head-cquotient.js) */
+var CQuotient = window.CQuotient = {};
+CQuotient.clientId = 'blhs-7nsEC';
+CQuotient.realm = 'BLHS';
+CQuotient.siteId = '7nsEC';
+CQuotient.instanceType = 'prd';
+CQuotient.locale = 'ja_JP';
+CQuotient.fbPixelId = '__UNKNOWN__';
+CQuotient.activities = [];
+CQuotient.cqcid='';
+CQuotient.cquid='';
+CQuotient.cqeid='';
+CQuotient.cqlid='';
+CQuotient.apiHost='api.cquotient.com';
+/* Turn this on to test against Staging Einstein */
+/* CQuotient.useTest= true; */
+CQuotient.useTest = ('true' === 'false');
+CQuotient.initFromCookies = function () {
+	var ca = document.cookie.split(';');
+	for(var i=0;i < ca.length;i++) {
+	  var c = ca[i];
+	  while (c.charAt(0)==' ') c = c.substring(1,c.length);
+	  if (c.indexOf('cqcid=') == 0) {
+		CQuotient.cqcid=c.substring('cqcid='.length,c.length);
+	  } else if (c.indexOf('cquid=') == 0) {
+		  var value = c.substring('cquid='.length,c.length);
+		  if (value) {
+		  	var split_value = value.split("|", 3);
+		  	if (split_value.length > 0) {
+			  CQuotient.cquid=split_value[0];
+		  	}
+		  	if (split_value.length > 1) {
+			  CQuotient.cqeid=split_value[1];
+		  	}
+		  	if (split_value.length > 2) {
+			  CQuotient.cqlid=split_value[2];
+		  	}
+		  }
+	  }
+	}
+}
+CQuotient.getCQCookieId = function () {
+	if(window.CQuotient.cqcid == '')
+		window.CQuotient.initFromCookies();
+	return window.CQuotient.cqcid;
+};
+CQuotient.getCQUserId = function () {
+	if(window.CQuotient.cquid == '')
+		window.CQuotient.initFromCookies();
+	return window.CQuotient.cquid;
+};
+CQuotient.getCQHashedEmail = function () {
+	if(window.CQuotient.cqeid == '')
+		window.CQuotient.initFromCookies();
+	return window.CQuotient.cqeid;
+};
+CQuotient.getCQHashedLogin = function () {
+	if(window.CQuotient.cqlid == '')
+		window.CQuotient.initFromCookies();
+	return window.CQuotient.cqlid;
+};
+CQuotient.trackEventsFromAC = function (/* Object or Array */ events) {
+try {
+	if (Object.prototype.toString.call(events) === "[object Array]") {
+		events.forEach(_trackASingleCQEvent);
+	} else {
+		CQuotient._trackASingleCQEvent(events);
+	}
+} catch(err) {}
+};
+CQuotient._trackASingleCQEvent = function ( /* Object */ event) {
+	if (event && event.id) {
+		if (event.type === dw.ac.EV_PRD_DETAIL) {
+			CQuotient.trackViewProduct( {id:'', alt_id: event.id, type: 'raw_sku'} );
+		} // not handling the other dw.ac.* events currently
+	}
+};
+CQuotient.trackViewProduct = function(/* Object */ cqParamData){
+	var cq_params = {};
+	cq_params.cookieId = CQuotient.getCQCookieId();
+	cq_params.userId = CQuotient.getCQUserId();
+	cq_params.emailId = CQuotient.getCQHashedEmail();
+	cq_params.loginId = CQuotient.getCQHashedLogin();
+	cq_params.product = cqParamData.product;
+	cq_params.realm = cqParamData.realm;
+	cq_params.siteId = cqParamData.siteId;
+	cq_params.instanceType = cqParamData.instanceType;
+	cq_params.locale = CQuotient.locale;
+	
+	if(CQuotient.sendActivity) {
+		CQuotient.sendActivity(CQuotient.clientId, 'viewProduct', cq_params);
+	} else {
+		CQuotient.activities.push({activityType: 'viewProduct', parameters: cq_params});
+	}
+};
+/* ]]> */
+// -->
+</script>
+
+
+   <script type="application/ld+json">
+        {"@context":"http://schema.org/","@type":"Product","name":"ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ’８５－","description":null,"mpn":"1102127054","sku":"1102127054","image":["https://7net.omni7.jp/dw/image/v2/BLHS_PRD/on/demandware.static/-/Sites-book-m-catalog/ja_JP/dw2a7cce29/402130/1102127054.jpg?sw=1150"],"offers":{"url":{},"@type":"Offer","priceCurrency":"JPY","price":"6160","availability":"http://schema.org/OutOfStock"}}
+    </script>
+
+
+</head>
+<body class="is-header-fixed">
+
+
+<noscript><iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-P8H5PMX"
+        height="0" width="0" class="u-hidden"></iframe></noscript>
+
+
+
+
+<div class="l-wrapper" data-action="Product-Show" data-querystring="pid=1102127054">
+<header class="l-header js-header is-fixed is-searchShow">
+    <a href="#maincontent" class="skip u-sr-only" aria-label="Skip to main content">Skip to main content</a>
+<a href="#footercontent" class="skip u-sr-only" aria-label="Skip to footer content">Skip to footer content</a>
+
+
+    <div class="l-header__container">
+        <div class="l-header__inner">
+            <div class="l-header__menuLeft">
+                <button class="l-header__hamburger js-header-toggle" aria-controls="sg-navbar-collapse"
+                    aria-expanded="false" aria-label="メニューの開閉">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                
+                        <a href="/top" class="l-header__logo">
+                            <img src="/on/demandware.static/Sites-7nsEC-Site/-/default/dw555afcd1/images/logos/img-logo-7ns.svg"
+                                alt="セブンネットショッピング" />
+                        </a>
+                
+            </div>
+            <div class="l-header__search">
+                <div class="l-header__searchInputArea">
+                    <div class="site-search">
+    <form role="search" action="/search" method="get" name="simpleSearch">
+        <input class="search-field l-header__searchInput js-search-input" type="text" name="q" value=""
+            placeholder="今日は何をお探しですか？" role="combobox"
+            aria-describedby="search-assistive-text" aria-haspopup="listbox" aria-owns="search-results"
+            aria-expanded="false" aria-autocomplete="list" aria-activedescendant="" aria-controls="search-results"
+            aria-label="キーワードまたは商品番号を入力" autocomplete="off" />
+        <button type="reset" name="reset-button" class="reset-button l-header__deleteBtn js-search-delete"
+            aria-label="検索キーワードをクリア"><img
+                src="/on/demandware.static/Sites-7nsEC-Site/-/default/dwa6bab3f6/images/icons/icon-close.svg"
+                alt="削除" /></button>
+        <button type="submit" name="search-button" class="l-header__searchBtn"
+            aria-label="検索キーワードを送信"><img
+                src="/on/demandware.static/Sites-7nsEC-Site/-/default/dwac492564/images/icons/icon-search.svg"
+                alt="検索" width="24" height="24" /></button>
+        <div class="suggestions-wrapper l-header__suggestionsWrapper"
+            data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/SearchServices-GetSuggestions?q="></div>
+        <div class="l-header__suggestionLoading js-suggestion-loading">
+            <div class="l-header__suggestions">
+                <div class="c-loading">データを取得しています</div>
+            </div>
+        </div>
+    </form>
+</div>
+
+                </div>
+                <button class="l-headerNav__searchCloseBtn js-search-close"><img
+                        src="/on/demandware.static/Sites-7nsEC-Site/-/default/dwa6bab3f6/images/icons/icon-close.svg"
+                        alt="検索バーを閉じる" /></button>
+            </div>
+            <div class="l-header__menuRight">
+                <button class="l-header__searchBtnSp js-search-btn-sp"><img
+                        src="/on/demandware.static/Sites-7nsEC-Site/-/default/dwac492564/images/icons/icon-search.svg"
+                        alt="検索バーを開く" /></button>
+                
+    <a href="https://7net.omni7.jp/login" class="l-header__btn js-login-btn">
+        <img src="/on/demandware.static/Sites-7nsEC-Site/-/default/dw522fbd60/images/icons/icon-login.svg"
+            alt="ログイン" />
+    </a>
+
+
+                <div class="minicart" data-action-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Cart-MiniCartShow">
+                    <a href="https://7net.omni7.jp/cart" class="l-header__cartBtn js-miniCart">
+    <img src="/on/demandware.static/Sites-7nsEC-Site/-/default/dw7e8cecf0/images/icons/icon-cart.svg" alt="カート" />
+    
+</a>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="l-header__nav">
+        
+<div class="l-headerNav">
+    <div class="l-headerNav__header">
+        <button class="l-headerNav__closeBtn l-headerNav__spOnly js-header-close"><img
+                src="/on/demandware.static/Sites-7nsEC-Site/-/default/dwa6bab3f6/images/icons/icon-close.svg"
+                alt="閉じる" /></button>
+
+        <a href="/top" class="l-headerNav__logo l-headerNav__spOnly">
+            <img src="/on/demandware.static/Sites-7nsEC-Site/-/default/dw555afcd1/images/logos/img-logo-7ns.svg"
+                alt="セブンネットショッピング" />
+        </a>
+
+        
+
+    <div class="l-headerNav__btns">
+        <a href="https://account.7id.omni7.jp/new-account/mail?sitecd=0001&amp;r_url=https%3A%2F%2F7net.omni7.jp%2Faccount%2Fnewsletter&amp;utm_campaign=7ns_7id-acc&amp;utm_medium=referral&amp;utm_source=7ns"
+            class="c-btnSecondary --s">会員登録</a>
+        <a href="https://7net.omni7.jp/login" class="c-btnPrimary --s js-login-btn">ログイン</a>
+    </div>
+
+
+    </div>
+
+    <nav class="l-headerNav__body">
+        <div class="l-headerNav__bodyCol">
+            <ul class="l-headerNav__lst">
+                <li class="js-auth-only"><a href="https://7net.omni7.jp/account/dashboard"
+                        class="l-headerNav__lnk --account">マイページ</a>
+                </li>
+
+                <li class="js-auth-only"><a href="https://7net.omni7.jp/order/list"
+                        class="l-headerNav__lnk --history">注文履歴</a>
+                </li>
+
+                <li><a href="https://7net.omni7.jp/account/wishlist"
+                        class="l-headerNav__lnk --like">お気に入り</a>
+                </li>
+
+                <li class="js-auth-only"><a href="https://account.7id.omni7.jp/mypage?sitecd=0001&amp;r_url=https%3A%2F%2F7net.omni7.jp%2Faccount%2Fdashboard&amp;utm_campaign=7ns_7id-acc&amp;utm_medium=referral&amp;utm_source=7ns" target="_blank" rel="noopener"
+                        class="l-headerNav__lnk --point">セブンマイル・nanacoポイント</a></li>
+
+                <li><a href="https://help.7net.omni7.jp/hc/ja" target="_blank" rel="noopener"
+                        class="l-headerNav__lnk --help">ヘルプ</a></li>
+            </ul>
+        </div>
+
+        <div class="l-headerNav__bodyCol">
+            <p class="l-headerNav__ttl">商品を探す</p>
+
+            <div class="l-headerNav__acc">
+                <button class="l-headerNav__accTtl js-header-acc" id="header-acc-ttl" aria-expanded="false"
+                    aria-controls="header-acc-content">カテゴリ</button>
+                <div class="l-headerNav__accBody" id="header-acc-content" role="region" aria-labelledby="header-acc-ttl"
+                    hidden>
+                    
+                        
+
+                        
+    <div class="content-asset">
+        <ul class="l-headerNav__lst">
+    <li><a href="/basic/002000" id="002000" class="l-headerNav__lnk --ctg2000">本・コミック</a></li>
+    <li><a href="/basic/003000" id="003000" class="l-headerNav__lnk --ctg3000">雑誌</a></li>
+    <li><a href="/basic/004000" id="004000" class="l-headerNav__lnk --ctg4000">CD</a></li>
+    <li><a href="/basic/005000" id="005000" class="l-headerNav__lnk --ctg5000">DVD・ブルーレイ</a></li>
+    <li><a href="/basic/010007" id="010007" class="l-headerNav__lnk --ctg10007">グッズ・ゲーム</a></li>
+</ul>
+    </div>
+
+
+
+                    
+                </div>
+            </div>
+            <ul class="l-headerNav__lst">
+                <li><a href="https://7net.omni7.jp/list/ranking?cgid=root"
+                        class="l-headerNav__lnk --ranking">人気ランキング</a>
+                </li>
+                <li class="js-auth-only"><a href="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Login-Logout"
+                        class="l-headerNav__lnk --logout">ログアウト</a></li>
+            </ul>
+        </div>
+
+    </nav>
+</div>
+
+    </div>
+
+    <div class="l-header__ovl js-header-close"></div>
+</header>
+
+<div class="l-main" role="main" id="maincontent">
+
+<div id="cookie-disabled-message" class="l-container u-display-none">
+    <div class="c-boxError u-mb-4 l-container__inner">
+        <p class="c-txtErrorMsg u-mb-2">ご使用のブラウザでは、Cookieの設定が無効になっています。</p>
+        すべての機能を利用するには、ブラウザの設定から当サイトドメインのCookieを有効にしてください。
+    </div>
+</div>
+
+
+    
+
+    
+
+
+    
+    
+
+
+
+
+
+
+
+
+    
+    
+
+
+
+
+    
+    
+    <div class="">
+        
+        
+        
+        <!-- CQuotient Activity Tracking (viewProduct-cquotient.js) -->
+<script type="text/javascript">//<!--
+/* <![CDATA[ */
+(function(){
+	try {
+		if(window.CQuotient) {
+			var cq_params = {};
+			cq_params.product = {
+					id: 'M-1102127054',
+					sku: '1102127054',
+					type: '',
+					alt_id: ''
+				};
+			cq_params.realm = "BLHS";
+			cq_params.siteId = "7nsEC";
+			cq_params.instanceType = "prd";
+			window.CQuotient.trackViewProduct(cq_params);
+		}
+	} catch(err) {}
+})();
+/* ]]> */
+// -->
+</script>
+<script type="text/javascript">//<!--
+/* <![CDATA[ (viewProduct-active_data.js) */
+dw.ac._capture({id: "1102127054", type: "detail"});
+/* ]]> */
+// -->
+</script>
+            <div class="l-container product-detail product-wrapper" data-pid="1102127054" data-gtm-criteo-view="{&quot;item_id&quot;:&quot;1102127054&quot;,&quot;item_name&quot;:&quot;ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－&quot;,&quot;coupon&quot;:&quot;&quot;,&quot;item_brand&quot;:&quot;&quot;,&quot;item_category&quot;:&quot;&quot;,&quot;item_variant&quot;:&quot;&quot;,&quot;price&quot;:6160,&quot;quantity&quot;:1,&quot;is_adult&quot;:false,&quot;is_reservation&quot;:false,&quot;in_stock&quot;:false}">
+                <div class="l-container__inner">
+                    
+                    
+                        <ol class="c-breadcrumbs" role="navigation" aria-label="パンくずリスト">
+    
+        <li class="breadcrumb-item">
+            
+                <a href="/top">ホーム</a>
+            
+        </li>
+    
+        <li class="breadcrumb-item">
+            
+                <a href="/basic/002000">本・コミック</a>
+            
+        </li>
+    
+        <li class="breadcrumb-item">
+            
+                <a href="/basic/002118">趣味・スポーツ</a>
+            
+        </li>
+    
+        <li class="breadcrumb-item">
+            
+                <a href="/basic/402130">格闘技</a>
+            
+        </li>
+    
+        <li class="breadcrumb-item">
+            
+                <span aria-current="page">ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－</span>
+            
+        </li>
+    
+</ol>
+
+                    
+
+                    
+                    
+                        <script>
+                            window.dataLayer = window.dataLayer || [];
+                            dataLayer.push({"event":"af_view_item","appsflyer":{"content_id":"1102127054","price":"6160","content_type":"格闘技"}});
+                        </script>
+                    
+
+                    <div class="p-productGrid">
+                        <div class="p-productHead u-stack-3">
+                            <div class="u-stack-2">
+                                <div class="u-stack-1">
+                                    <!-- Product Name -->
+                                    
+                                        <h1 class="product-name c-hdg2">ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－</h1>
+                                    
+
+                                    
+                                </div>
+
+                                <div class="p-actionBar">
+                                    <div class="u-stack-1">
+                                        
+                                        
+                                        
+                                            <p class="c-txt --xxs">発売日：2004年12月
+                                            </p>
+                                        
+                                    </div>
+
+                                    <div class="p-actionBar__share">
+                                        <button type="button" class="c-btnShare js-btnShare">共有する</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            
+                        </div>
+
+                        <div class="p-productImg">
+                            <!-- Product Images Carousel -->
+                            
+    
+        <div class="p-slide-wrap">
+            <div class="c-slide splide js-slide" data-slide-type="pdpMain" data-slide-thumb="slide-pdp" aria-label="メインのスライダー。各サムネイルをクリックすると、メインのスライダーが切り替わります" data-slide-label='{"prev":"前のスライドへ", "next":"次のスライドへ", "select":"表示させるスライドを選択してください", "slideX":"%s枚目のスライド", "carousel":"スライダー", "slide":"スライド"}'>
+                
+                <div class="c-slide__track splide__track">
+                    <ul class="c-slide__lst splide__list">
+                        
+                        
+                        
+                            <li class="splide__slide">
+                                <div class="c-imgBlur --full">
+                                    
+                                        <img src="https://7net.omni7.jp/dw/image/v2/BLHS_PRD/on/demandware.static/-/Sites-book-m-catalog/ja_JP/dw2a7cce29/402130/1102127054.jpg?sw=1150" alt="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－" title="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－" class="c-imgBlur__img" width="488" height="488" fetchpriority="high" />
+                                    
+                                </div>
+                                
+                            </li>
+                        
+                    </ul>
+                </div>
+                <div class="c-slide__arrows splide__arrows">
+                    <button class="c-slide__arrow --prev splide__arrow splide__arrow--prev">
+                        <img src="/on/demandware.static/Sites-7nsEC-Site/-/default/dwc0634853/images/icons/icon-arrow-left.svg" alt="" width="24" height="24" loading="lazy" />
+                    </button>
+                    <button class="c-slide__arrow --next splide__arrow splide__arrow--next">
+                        <img src="/on/demandware.static/Sites-7nsEC-Site/-/default/dw07f0d06f/images/icons/icon-arrow-right.svg" alt="" width="24" height="24" loading="lazy" />
+                    </button>
+                </div>
+            </div>
+            <div class="c-slide splide" data-slide-type="pdpThumb" data-slide-main="slide-pdp" aria-label="サムネイルスライダー。各サムネイルをクリックすると、メインのスライダーが切り替わります" data-slide-label='{"prev":"前のスライドへ", "next":"次のスライドへ", "select":"表示させるスライドを選択してください", "slideX":"%s枚目のスライド", "carousel":"スライダー", "slide":"スライド"}'>
+                <div class="c-slide__track splide__track">
+                    <ul class="c-slide__lst splide__list">
+                        
+                        
+                        
+                        <li class="splide__slide">
+                            <div class="c-imgBlur --full">
+                                
+                                    <img src="https://7net.omni7.jp/dw/image/v2/BLHS_PRD/on/demandware.static/-/Sites-book-m-catalog/ja_JP/dw2a7cce29/402130/1102127054.jpg?sw=1150" alt="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－" title="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－" class="c-imgBlur__img" width="71" height="71" />
+                                
+                            </div>
+                        </li>
+                        
+                    </ul>
+                </div>
+            </div>
+        </div>
+    
+
+
+                        </div>
+
+                        <div class="p-productDetails">
+                            <div class="u-stack-6">
+                                <div class="u-stack-4">
+                                    <div class="u-stack-2">
+                                        
+
+                                        
+
+                                        
+
+                                        
+                                            <div class="c-boxTertiary --xs">
+                                                <div class="u-stack-1">
+                                                    <p class="c-txtBold --xs">RED　CORNER</p>
+                                                </div>
+                                            </div>
+                                        
+                                    </div>
+
+                                    
+                                        
+                                        <dl class="p-lstDetail">
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+                                                <div class="p-lstDetail__item">
+                                                    <dt>ISBN</dt>
+                                                    <dd>978-4-87389-804-9</dd>
+                                                </div>
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+
+                                            
+                                        </dl>
+                                    
+                                </div>
+
+                                
+                                ﻿
+
+
+
+<div class="u-stack-2">
+    <!-- Prices -->
+    <div class="prices">
+
+        
+            
+            
+    
+        
+    
+
+
+
+    
+            
+    
+    
+    
+    
+    
+
+    
+    
+
+    
+    
+        <div class="c-price --l">
+            <span class="c-price__set">
+                <span class="c-price__txtPrice">&yen;6,160</span>
+                
+                    <span class="c-price__txtPriceDec"></span>
+                
+                <span class="c-price__txtTax">税込</span>
+            </span>
+        </div>
+    
+
+
+    
+
+
+        
+    </div>
+
+    
+        <div class="p-txtIcon">
+            <p class="c-txt --xxs">28 nanacoポイント</p>
+            
+    <div class="content-asset">
+        <a href="https://help.7net.omni7.jp/hc/ja/articles/4475400455951?_bdld=7EC1y.pabgiDU.1737984296" class="c-linkInfo" target="_blank">ポイントについて</a>
+    </div>
+
+
+
+        </div>
+        <div class="p-txtIcon">
+            <p class="c-txt --xxs">28 セブンマイル</p>
+            
+    <div class="content-asset">
+        <a href="https://www.7mp.omni7.jp/#/user-guide" class="c-linkInfo" target="_blank">マイルについて</a>
+    </div>
+
+
+
+        </div>
+    
+</div>
+
+
+                                <div class="u-stack-4">
+                                    
+                                    
+
+                                    
+                                </div>
+
+                                <div class="u-stack-4">
+                                    
+                                    
+                                    
+
+                                    <div class="js-btn-wrapper-fix-bottom-trigger">
+                                        <div class="p-ctaBtns js-btn-wrapper-fix-bottom-content">
+                                            <div class="p-ctaBtns__select">
+                                                <!-- Quantity -->
+                                                
+    
+        
+    
+    <select class="c-selectCount quantity-select form-control" aria-label="数量"
+        id="quantity-1">
+        
+            
+                <option value="1" data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Product-SelectedQuantity?pid=1102127054&amp;quantity=1" selected>1</option>
+            
+        
+            
+                <option value="2" data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Product-SelectedQuantity?pid=1102127054&amp;quantity=2" >2</option>
+            
+        
+            
+                <option value="3" data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Product-SelectedQuantity?pid=1102127054&amp;quantity=3" >3</option>
+            
+        
+            
+                <option value="4" data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Product-SelectedQuantity?pid=1102127054&amp;quantity=4" >4</option>
+            
+        
+            
+                <option value="5" data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Product-SelectedQuantity?pid=1102127054&amp;quantity=5" >5</option>
+            
+        
+            
+                <option value="6" data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Product-SelectedQuantity?pid=1102127054&amp;quantity=6" >6</option>
+            
+        
+            
+                <option value="7" data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Product-SelectedQuantity?pid=1102127054&amp;quantity=7" >7</option>
+            
+        
+            
+                <option value="8" data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Product-SelectedQuantity?pid=1102127054&amp;quantity=8" >8</option>
+            
+        
+            
+                <option value="9" data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Product-SelectedQuantity?pid=1102127054&amp;quantity=9" >9</option>
+            
+        
+            
+                <option value="10" data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Product-SelectedQuantity?pid=1102127054&amp;quantity=10" >10</option>
+            
+        
+    </select>
+
+
+                                            </div>
+
+                                            <!-- Cart and [Optionally] Apple Pay -->
+                                            <div class="p-ctaBtns__cart js-ctaBtns__cart">
+                                                
+
+    <div class="cart-and-ipay">
+        <input type="hidden" class="add-to-cart-url" value="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Cart-AddProduct">
+        <button class="add-to-cart c-btnCartin js-add-to-cart"
+                data-toggle="modal" data-target="#chooseBonusProductModal"
+                data-pid="1102127054"
+                data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Cart-AddProduct"
+                disabled>
+            在庫なし
+        </button>
+
+        
+    </div>
+
+
+                                            </div>
+
+                                            
+                                            <div class="p-ctaBtns__favorite">
+                                                
+    
+        <button type="submit" class="c-btnFavorite add-to-wish-list" data-href="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Wishlist-AddProduct" data-csrf-token="tTXxpeM7wIxwrYR_DQ7MT28BVqQt0h__eMaxLj3da4_g-p6Mlo3m1J1SWI2xJgMgh1GtNzHfGGbpgmyFu9iyU9d9-oKOYQseeQRq8O8kBEfSuTnfqOck3nKmD0zgVoYe7bXFFhhlkgrcTALkkDNKp_7aFZbbv5iWbl_hn8V4FEVHhl_DP4U=" aria-pressed="false">お気に入りに追加</button>
+    
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                
+
+                                <!-- Social Sharing Icons -->
+                                <div class="p-btnShareBtns">
+                                    
+
+
+
+
+<ul class="c-shareIconLst">
+    <li>
+        <a href="https://x.com/intent/post?url=https%3A%2F%2F7net.omni7.jp%2Fdetail%2F1102127054.html&text=%EF%BC%A4%EF%BC%B6%EF%BC%A4%E3%80%80%EF%BC%B3%EF%BC%A8%EF%BC%AF%EF%BC%AF%EF%BC%B4%E3%80%80%EF%BC%A2%EF%BC%AF%EF%BC%B8%EF%BC%A9%EF%BC%AE%EF%BC%A7%E2%80%99%EF%BC%98%EF%BC%95%EF%BC%8D" data-share="twitter" title="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－をXで共有する" aria-label="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－をXで共有する" class="c-shareIcon" target="_blank" rel="noopener">
+            <img src="/on/demandware.static/Sites-7nsEC-Site/-/default/dw22061e06/images/icons/icon-share-x.svg" width="36" height="36" alt="X" />
+        </a>
+    </li>
+    <li>
+        <a href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2F7net.omni7.jp%2Fdetail%2F1102127054.html&text=%EF%BC%A4%EF%BC%B6%EF%BC%A4%E3%80%80%EF%BC%B3%EF%BC%A8%EF%BC%AF%EF%BC%AF%EF%BC%B4%E3%80%80%EF%BC%A2%EF%BC%AF%EF%BC%B8%EF%BC%A9%EF%BC%AE%EF%BC%A7%E2%80%99%EF%BC%98%EF%BC%95%EF%BC%8D" data-share="line" title="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－をLINEで共有する" aria-label="ＤＶＤ　ＳＨＯＯＴ　ＢＯＸＩＮＧ&rsquo;８５－をLINEで共有する" class="c-shareIcon" target="_blank" rel="noopener">
+            <img src="/on/demandware.static/Sites-7nsEC-Site/-/default/dw4ffcd2e1/images/icons/icon-share-line.svg" width="36" height="36" alt="LINE" />
+        </a>
+    </li>
+</ul>
+
+                                </div>
+                            </div>
+
+                            
+                                <div class="p-deliveryArea">
+                                    <div class="u-stack-2">
+                                        
+                                            <div class="c-boxSecondary --m">
+                                                <div class="u-stack-2">
+                                                    <p class="c-txtShopBold --xs">セブン-イレブン受取り<span
+                                                            class="u-txt-red">(送料無料)</span></p>
+                                                    <p class="c-txtBold --xxs">
+                                                        発送目安</p>
+                                                    <p class="c-txtBold --xxs">発売日（発売日以降は当日）～2日で発送</p>
+                                                </div>
+                                            </div>
+                                        
+
+                                        
+                                            <div class="c-boxSecondary --m">
+                                                <div class="u-stack-2">
+                                                    <p class="c-txtDeliveryBold --xs">
+                                                        宅配（送料&yen;550税込）</p>
+                                                    <p class="c-txtBold --xxs">
+                                                        発送目安</p>
+                                                    <p class="c-txtBold --xxs">発売日（発売日以降は当日）～2日で発送</p>
+                                                </div>
+                                            </div>
+                                        
+                                    </div>
+
+                                    <div class="u-stack-4">
+                                        <p class="c-txt --xxs">交通状況・天候の影響や注文が集中した場合等、お届けにお時間をいただく場合がございます。
+                                        </p>
+                                        
+    <div class="content-asset">
+        <p class="c-txt --xxs u-txt-right"><a href="https://help.7net.omni7.jp/hc/ja/articles/4480031460111" class="c-linkInfo" target="_blank">発送目安について</a></p>
+    </div>
+
+
+
+                                    </div>
+                                </div>
+                            
+                        </div>
+
+                        <div class="p-productBody">
+                            <div class="p-descriptionArea">
+    
+    
+    <div class="u-stack-4">
+        <h2 class="c-hdg4">商品説明</h2>
+
+        <div class="c-accReadMore js-readmore" id="collapsible-description">
+            <div id="pdp-description" class="c-accReadMore__body" role="region" aria-labelledby="pdp-description-ttl">
+                <div class="c-accReadMore__inner js-readmore-content">
+
+                    
+                    
+
+                    
+                    
+                        <div class="p-detailContent">
+                            <p>シュートボクシング創立20周年記念作品第2弾<br>立ち技のあらゆる攻撃が許されたスタンディング・バーリトゥードとして格闘技界に定着したシュートボクシング。吉鷹弘引退試合などの歴史に残る一戦から、S－CUP2004の映像まで、注目の21試合。抱腹絶倒珍プレー集などの映像特典も収録。</p>
+                        </div>
+                    
+
+                    
+                    
+
+                    
+                    
+
+                    
+                    
+                </div>
+            </div>
+
+            <button id="pdp-description-ttl" class="c-accReadMore__btn js-readmore-btn" aria-expanded="false" aria-controls="pdp-description" data-txt-close="とじる">続きを読む</button>
+        </div>
+    </div>
+
+
+
+    
+    
+    
+
+    
+    
+
+    
+    
+
+
+    <div class="u-stack-4">
+        <h2 class="c-hdg4">商品詳細</h2>
+
+        <div class="c-accReadMore js-readmore" id="collapsible-details}">
+            <div id="pdp-details" class="c-accReadMore__body" role="region" aria-labelledby="pdp-details-ttl">
+                <div class="c-accReadMore__inner js-readmore-content">
+                    <dl class="p-detailLst">
+                        
+
+                        
+
+                        
+
+                        
+                            <dt>出版社名</dt>
+                            <dd><a href="/search?q=%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88" class="c-link">クエスト</a></dd>
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+
+                        
+                            <dt>フォーマット</dt>
+                            <dd>単行本</dd>
+                        
+
+                        
+                    </dl>
+                </div>
+            </div>
+            <button id="pdp-details-ttl" class="c-accReadMore__btn js-readmore-btn" aria-expanded="false" aria-controls="pdp-details" data-txt-close="とじる">続きを読む</button>
+        </div>
+    </div>
+
+
+
+    
+    
+        <div class="u-stack-4">
+            <h2 class="c-hdg4">注意事項</h2>
+
+            <div class="c-accReadMore js-readmore">
+                <div id="pdp-notes" class="c-accReadMore__body" role="region" aria-labelledby="pdp-notes-ttl">
+                    <div class="c-accReadMore__inner js-readmore-content">
+                        <div class="p-detailContent">
+                            <dl class="p-detailLst">
+                                
+                                    <dt>本の帯に関して</dt>
+                                    <dd>帯つきでの出荷はお約束しておりません。<br>商品ページに、帯のみに付与される特典物等の表記がある場合でも、確実に帯つきでの出荷はお約束しておりません。<br>また、帯は商品の一部ではなく「広告扱い」のため、帯の有無・破損による交換や返品は承っておりません。</dd>
+                                
+                                    <dt>版・表紙について</dt>
+                                    <dd>版・表紙（カバー）のご指定は承っておりません。ご注文いただくタイミングによっては、お届けする商品の版や表紙が商品ページ上のものとは異なる場合がございます。<br>また、初版にのみにお付けしている特典（初回特典、初回仕様特典）がある商品は、商品ページに特典の表記がされている場合でも、無くなり次第終了となります。</dd>
+                                
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <button id="pdp-notes-ttl" class="c-accReadMore__btn js-readmore-btn" aria-expanded="false" aria-controls="pdp-notes" data-txt-close="とじる">続きを読む</button>
+            </div>
+        </div>
+    
+</div>
+
+                        </div>
+                    </div>
+
+                    
+
+                    
+                    <div class="l-contentBlock js-auth-only">
+                        
+
+	
+<!-- =============== This snippet of JavaScript handles fetching the dynamic recommendations from the remote recommendations server
+and then makes a call to render the configured template with the returned recommended products: ================= -->
+
+<script>
+(function(){
+// window.CQuotient is provided on the page by the Analytics code:
+var cq = window.CQuotient;
+var dc = window.DataCloud;
+var isCQ = false;
+var isDC = false;
+if (cq && ('function' == typeof cq.getCQUserId)
+&& ('function' == typeof cq.getCQCookieId)
+&& ('function' == typeof cq.getCQHashedEmail)
+&& ('function' == typeof cq.getCQHashedLogin)) {
+isCQ = true;
+}
+if (dc && ('function' == typeof dc.getDCUserId)) {
+isDC = true;
+}
+if (isCQ || isDC) {
+var recommender = '[[&quot;recently-viewed-products&quot;]]';
+var slotRecommendationType = decodeHtml('RECOMMENDATION');
+// removing any leading/trailing square brackets and escaped quotes:
+recommender = recommender.replace(/\[|\]|&quot;/g, '');
+var separator = '|||';
+var slotConfigurationUUID = 'ae58f5dd7c13f0eb9b5f8c3ebb';
+var contextAUID = decodeHtml('');
+var contextSecondaryAUID = decodeHtml('');
+var contextAltAUID = decodeHtml('');
+var contextType = decodeHtml('');
+var anchorsArray = [];
+var contextAUIDs = contextAUID.split(separator);
+var contextSecondaryAUIDs = contextSecondaryAUID.split(separator);
+var contextAltAUIDs = contextAltAUID.split(separator);
+var contextTypes = contextType.split(separator);
+var slotName = decodeHtml('common-recentlyViewed');
+var slotConfigId = decodeHtml('common-recentlyViewed');
+var slotConfigTemplate = decodeHtml('slots/recommendation/productShelf.isml');
+if (contextAUIDs.length == contextSecondaryAUIDs.length) {
+for (i = 0; i < contextAUIDs.length; i++) {
+anchorsArray.push({
+id: contextAUIDs[i],
+sku: contextSecondaryAUIDs[i],
+type: contextTypes[i],
+alt_id: contextAltAUIDs[i]
+});
+}
+} else {
+anchorsArray = [{id: contextAUID, sku: contextSecondaryAUID, type: contextType, alt_id: contextAltAUID}];
+}
+var urlToCall = '/on/demandware.store/Sites-7nsEC-Site/ja_JP/CQRecomm-Start';
+var params = null;
+if (isCQ) {
+params = {
+userId: cq.getCQUserId(),
+cookieId: cq.getCQCookieId(),
+emailId: cq.getCQHashedEmail(),
+loginId: cq.getCQHashedLogin(),
+anchors: anchorsArray,
+slotId: slotName,
+slotConfigId: slotConfigId,
+slotConfigTemplate: slotConfigTemplate,
+ccver: '1.03'
+};
+}
+// console.log("Recommendation Type - " + slotRecommendationType + ", Recommender Selected - " + recommender);
+if (isDC && slotRecommendationType == 'DATA_CLOUD_RECOMMENDATION') {
+// Set DC variables for API call
+dcIndividualId = dc.getDCUserId();
+dcUrl = dc.getDCPersonalizationPath();
+if (dcIndividualId && dcUrl && dcIndividualId != '' && dcUrl != '') {
+// console.log("Fetching CDP Recommendations");
+var productRecs = {};
+productRecs[recommender] = getCDPRecs(dcUrl, dcIndividualId, recommender);
+cb(productRecs);
+}
+} else if (isCQ && slotRecommendationType != 'DATA_CLOUD_RECOMMENDATION') {
+if (cq.getRecs) {
+cq.getRecs(cq.clientId, recommender, params, cb);
+} else {
+cq.widgets = cq.widgets || [];
+cq.widgets.push({
+recommenderName: recommender,
+parameters: params,
+callback: cb
+});
+}
+}
+};
+function decodeHtml(html) {
+var txt = document.createElement("textarea");
+txt.innerHTML = html;
+return txt.value;
+}
+function cb(parsed) {
+var arr = parsed[recommender].recs;
+if (arr && 0 < arr.length) {
+var filteredProductIds = '';
+for (i = 0; i < arr.length; i++) {
+filteredProductIds = filteredProductIds + 'pid' + i + '=' + encodeURIComponent(arr[i].id) + '&';
+}
+filteredProductIds = filteredProductIds.substring(0, filteredProductIds.length - 1);//to remove the trailing '&'
+var formData = 'auid=' + encodeURIComponent(contextAUID)
++ '&scid=' + slotConfigurationUUID
++ '&' + filteredProductIds;
+var request = new XMLHttpRequest();
+request.open('POST', urlToCall, true);
+request.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+request.onreadystatechange = function() {
+if (this.readyState === 4) {
+// Got the product data from DW, showing the products now by changing the inner HTML of the DIV:
+var divId = 'cq_recomm_slot-' + slotConfigurationUUID;
+document.getElementById(divId).innerHTML = this.responseText;
+//find and evaluate scripts in response:
+var scripts = document.getElementById(divId).getElementsByTagName('script');
+if (null != scripts) {
+for (var i=0;i<scripts.length;i++) {//not combining script snippets on purpose
+var srcScript = document.createElement('script');
+srcScript.text = scripts[i].innerHTML;
+srcScript.asynch = scripts[i].asynch;
+srcScript.defer = scripts[i].defer;
+srcScript.type = scripts[i].type;
+srcScript.charset = scripts[i].charset;
+document.head.appendChild( srcScript );
+document.head.removeChild( srcScript );
+}
+}
+}
+};
+request.send(formData);
+request = null;
+}
+};
+})();
+</script>
+<!-- The DIV tag id below is unique on purpose in case there are multiple recommendation slots on the same .isml page: -->
+<div id="cq_recomm_slot-ae58f5dd7c13f0eb9b5f8c3ebb"></div>
+<!-- ====================== snippet ends here ======================== -->
+ 
+	
+                    </div>
+
+                    <div class="l-contentBlock">
+                        
+                        
+
+	
+<!-- =============== This snippet of JavaScript handles fetching the dynamic recommendations from the remote recommendations server
+and then makes a call to render the configured template with the returned recommended products: ================= -->
+
+<script>
+(function(){
+// window.CQuotient is provided on the page by the Analytics code:
+var cq = window.CQuotient;
+var dc = window.DataCloud;
+var isCQ = false;
+var isDC = false;
+if (cq && ('function' == typeof cq.getCQUserId)
+&& ('function' == typeof cq.getCQCookieId)
+&& ('function' == typeof cq.getCQHashedEmail)
+&& ('function' == typeof cq.getCQHashedLogin)) {
+isCQ = true;
+}
+if (dc && ('function' == typeof dc.getDCUserId)) {
+isDC = true;
+}
+if (isCQ || isDC) {
+var recommender = '[[&quot;recommendation&quot;]]';
+var slotRecommendationType = decodeHtml('RECOMMENDATION');
+// removing any leading/trailing square brackets and escaped quotes:
+recommender = recommender.replace(/\[|\]|&quot;/g, '');
+var separator = '|||';
+var slotConfigurationUUID = 'fb55f92bbb7f6b9593a1306683';
+var contextAUID = decodeHtml('');
+var contextSecondaryAUID = decodeHtml('');
+var contextAltAUID = decodeHtml('');
+var contextType = decodeHtml('');
+var anchorsArray = [];
+var contextAUIDs = contextAUID.split(separator);
+var contextSecondaryAUIDs = contextSecondaryAUID.split(separator);
+var contextAltAUIDs = contextAltAUID.split(separator);
+var contextTypes = contextType.split(separator);
+var slotName = decodeHtml('common-recommendation');
+var slotConfigId = decodeHtml('common-recommendation-einstein');
+var slotConfigTemplate = decodeHtml('slots/recommendation/productShelf.isml');
+if (contextAUIDs.length == contextSecondaryAUIDs.length) {
+for (i = 0; i < contextAUIDs.length; i++) {
+anchorsArray.push({
+id: contextAUIDs[i],
+sku: contextSecondaryAUIDs[i],
+type: contextTypes[i],
+alt_id: contextAltAUIDs[i]
+});
+}
+} else {
+anchorsArray = [{id: contextAUID, sku: contextSecondaryAUID, type: contextType, alt_id: contextAltAUID}];
+}
+var urlToCall = '/on/demandware.store/Sites-7nsEC-Site/ja_JP/CQRecomm-Start';
+var params = null;
+if (isCQ) {
+params = {
+userId: cq.getCQUserId(),
+cookieId: cq.getCQCookieId(),
+emailId: cq.getCQHashedEmail(),
+loginId: cq.getCQHashedLogin(),
+anchors: anchorsArray,
+slotId: slotName,
+slotConfigId: slotConfigId,
+slotConfigTemplate: slotConfigTemplate,
+ccver: '1.03'
+};
+}
+// console.log("Recommendation Type - " + slotRecommendationType + ", Recommender Selected - " + recommender);
+if (isDC && slotRecommendationType == 'DATA_CLOUD_RECOMMENDATION') {
+// Set DC variables for API call
+dcIndividualId = dc.getDCUserId();
+dcUrl = dc.getDCPersonalizationPath();
+if (dcIndividualId && dcUrl && dcIndividualId != '' && dcUrl != '') {
+// console.log("Fetching CDP Recommendations");
+var productRecs = {};
+productRecs[recommender] = getCDPRecs(dcUrl, dcIndividualId, recommender);
+cb(productRecs);
+}
+} else if (isCQ && slotRecommendationType != 'DATA_CLOUD_RECOMMENDATION') {
+if (cq.getRecs) {
+cq.getRecs(cq.clientId, recommender, params, cb);
+} else {
+cq.widgets = cq.widgets || [];
+cq.widgets.push({
+recommenderName: recommender,
+parameters: params,
+callback: cb
+});
+}
+}
+};
+function decodeHtml(html) {
+var txt = document.createElement("textarea");
+txt.innerHTML = html;
+return txt.value;
+}
+function cb(parsed) {
+var arr = parsed[recommender].recs;
+if (arr && 0 < arr.length) {
+var filteredProductIds = '';
+for (i = 0; i < arr.length; i++) {
+filteredProductIds = filteredProductIds + 'pid' + i + '=' + encodeURIComponent(arr[i].id) + '&';
+}
+filteredProductIds = filteredProductIds.substring(0, filteredProductIds.length - 1);//to remove the trailing '&'
+var formData = 'auid=' + encodeURIComponent(contextAUID)
++ '&scid=' + slotConfigurationUUID
++ '&' + filteredProductIds;
+var request = new XMLHttpRequest();
+request.open('POST', urlToCall, true);
+request.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+request.onreadystatechange = function() {
+if (this.readyState === 4) {
+// Got the product data from DW, showing the products now by changing the inner HTML of the DIV:
+var divId = 'cq_recomm_slot-' + slotConfigurationUUID;
+document.getElementById(divId).innerHTML = this.responseText;
+//find and evaluate scripts in response:
+var scripts = document.getElementById(divId).getElementsByTagName('script');
+if (null != scripts) {
+for (var i=0;i<scripts.length;i++) {//not combining script snippets on purpose
+var srcScript = document.createElement('script');
+srcScript.text = scripts[i].innerHTML;
+srcScript.asynch = scripts[i].asynch;
+srcScript.defer = scripts[i].defer;
+srcScript.type = scripts[i].type;
+srcScript.charset = scripts[i].charset;
+document.head.appendChild( srcScript );
+document.head.removeChild( srcScript );
+}
+}
+}
+};
+request.send(formData);
+request = null;
+}
+};
+})();
+</script>
+<!-- The DIV tag id below is unique on purpose in case there are multiple recommendation slots on the same .isml page: -->
+<div id="cq_recomm_slot-fb55f92bbb7f6b9593a1306683"></div>
+<!-- ====================== snippet ends here ======================== -->
+ 
+	
+                    </div>
+                </div>
+            </div>
+        
+    </div>
+
+</div>
+<div class="l-footerWrapper">
+    <div class="l-backToTop">
+        <a href="#" class="c-backToTop js-back-to-top">ページトップへ</a>
+    </div>
+
+    <footer id="footercontent" class="l-footer">
+        <div class="l-footer__inner">
+            
+
+            
+    <div class="content-asset">
+        <div class="l-footer__nav">
+<div class="l-footer__col">
+<ul class="l-footer__lst">
+	<li><a class="l-footer__lnk" href="/top"><img alt="セブンネットショッピング" height="36" loading="lazy" src="/on/demandware.static/Sites-7nsEC-Site/-/default/dwb37f4ba5/images/logos/img-logo-7ns-white.svg" width="223" /></a></li>
+	<li><a class="l-footer__lnk" href="https://www.sej.co.jp/" target="_blank"><img alt="株式会社セブン-イレブン・ジャパン" height="14" loading="lazy" src="/on/demandware.static/Sites-7nsEC-Site/-/default/dw4a33f4ae/images/logos/img-logo-7eleven-white.svg" width="117" /></a></li>
+	<li><a class="l-footer__lnk" href="https://help.7net.omni7.jp/hc/ja" target="_blank">ヘルプ</a></li>
+	<li><a class="l-footer__lnk" href="https://account.7id.omni7.jp/contents/common/pdf/7NS_ec_v2101.pdf?utm_campaign=7ns_7id-acc&amp;utm_medium=referral&amp;utm_source=7ns" target="_blank">利用規約</a></li>
+</ul>
+</div>
+
+<div class="l-footer__col">
+<ul class="l-footer__lst">
+	<li><a class="l-footer__lnk" href="/PDF-Show?id=tokusho" target="_blank">特定商取引法に基づく表示</a></li>
+	<li><a class="l-footer__lnk" href="https://company.7netshopping.jp/sec.html?_bdld=12g-n.o+oxLeq.1724700808" target="_blank">情報セキュリティ</a></li>
+	<li><a class="l-footer__lnk" href="https://account.7id.omni7.jp/policy/info?bkkbn=1&amp;utm_campaign=7ns_7id-acc&amp;utm_medium=referral&amp;utm_source=7ns" target="_blank">個人情報の取り扱い</a></li>
+	<li><a class="l-footer__lnk" href="/general/sitemap.html">サイトマップ</a></li>
+	<li><a class="l-footer__lnk" href="https://company.7netshopping.jp/about/environment/?_bdld=12g-n.o+oxLeq.1724700880" target="_blank">環境への取組み</a></li>
+	<li><a class="l-footer__lnk" href="https://company.7netshopping.jp/?_bdld=12g-n.o+oxLeq.1724700903" target="_blank">企業情報</a></li>
+</ul>
+</div>
+</div>
+
+<div class="l-footer__copyright">
+<p>Copyright &copy; Seven Net Shopping Co., Ltd. All Rights Reserved.</p>
+</div>
+    </div>
+
+
+
+        </div>
+    </footer>
+</div>
+
+
+</div>
+<div class="error-messaging"></div>
+<div class="modal-background"></div>
+
+
+
+
+
+
+<span class="api-true  tracking-consent"
+    data-caOnline="false"
+    data-url="/on/demandware.store/Sites-7nsEC-Site/ja_JP/ConsentTracking-GetContent?cid=tracking_hint"
+    data-reject="/on/demandware.store/Sites-7nsEC-Site/ja_JP/ConsentTracking-SetConsent?consent=false"
+    data-accept="/on/demandware.store/Sites-7nsEC-Site/ja_JP/ConsentTracking-SetConsent?consent=true"
+    data-acceptText="はい"
+    data-rejectText="いいえ"
+    data-heading="追跡の同意"
+    data-tokenName="csrf_token"
+    data-token="HDK91QAdJ7da15aiYJEg1h2dcMd5b3ObQLCVG2wCt1SXmq-s8XR8Uevdfjin_WPIzkFyF58jGKrtebPqm5HIIQJgePmEFRor1ovlU33fXdNZ2KzQDnp38SRb4brWhkaxifUBx906GF7zDGnP1R_k3bJrgAsobeZcyfGBt2JACmmJyeYopkw="
+    ></span>
+
+
+<script id="gc-script" charset="utf-8"
+src="https://connect.gdxtag.com/1db7c26954a2e7f4952d344557acc191ff9512e1318d5f3814469db040ceab59/main.js"
+defer="defer"></script>
+
+
+<div class="c-loading_center">データを取得しています</div>
+
+<form id="loginConsentForm" action="/on/demandware.store/Sites-7nsEC-Site/ja_JP/Login-SubmitExtensionConsent">
+    <input type="hidden" name="consent" value="" />
+</form>
+
+<div id="modalLoginConsent" class="c-modal js-modal js-login-consent-modal" aria-hidden="true" data-error-message="技術的な問題が発生しました。お手数ですが、もう一度お試しください。">
+    <div class="c-modal__overlay" tabindex="-1" data-modal-close>
+        <div class="c-modal__container loginconsent" role="dialog" aria-modal="true" aria-labelledby="loginConsentTitle">
+            <div class="c-modal__content">
+                <div class="c-modal__inner">
+                    <p class="u-txt-center u-mb-3">
+                        <span class="c-iconError --xl" aria-label="重要"></span>
+                    </p>
+                    <p class="c-txtBold --l u-txt-center u-mb-4" id="loginConsentTitle">ログインを保持しますか？</p>
+                    <div class="u-stack-3 u-mb-5">
+                        <p class="c-txt u-txt-center">
+                            Cookieを使用して、この端末で最大30日間自動ログインします。
+                        </p>
+                        <p class="c-txt u-txt-center">
+                            個人端末での利用を推奨します。共有端末では利用を控えてください。
+                        </p>
+                    </div>
+                </div>
+                <div class="c-boxError">
+                    <p class="c-txtErrorMsg"></p>
+                </div>
+                <div class="c-btnWrapper --spReverse">
+                    <button type="button" class="c-btnSecondary js-login-consent-disagree" data-modal-close>
+                        同意しない
+                    </button>
+                    <button type="button" class="c-btnPrimary js-login-consent-agree" data-modal-close>
+                        同意する
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Demandware Analytics code 1.0 (body_end-analytics-tracking-asynch.js) -->
+<script type="text/javascript">//<!--
+/* <![CDATA[ */
+function trackPage() {
+    try{
+        var trackingUrl = "https://7net.omni7.jp/on/demandware.store/Sites-7nsEC-Site/ja_JP/__Analytics-Start";
+        var dwAnalytics = dw.__dwAnalytics.getTracker(trackingUrl);
+        if (typeof dw.ac == "undefined") {
+            dwAnalytics.trackPageView();
+        } else {
+            dw.ac.setDWAnalytics(dwAnalytics);
+        }
+    }catch(err) {};
+}
+/* ]]> */
+// -->
+</script>
+<script type="text/javascript" src="/on/demandware.static/Sites-7nsEC-Site/-/ja_JP/v1796650886387/internal/jscript/dwanalytics-22.2.js" async="async" onload="trackPage()"></script>
+<!-- Demandware Active Data (body_end-active_data.js) -->
+<script src="/on/demandware.static/Sites-7nsEC-Site/-/ja_JP/v1796650886387/internal/jscript/dwac-21.7.1.js" type="text/javascript" async="async"></script><!-- CQuotient Activity Tracking (body_end-cquotient.js) -->
+<script src="https://cdn.cquotient.com/js/v2/gretel.min.js" type="text/javascript" async="async"></script>
+</body>
+</html>
+
