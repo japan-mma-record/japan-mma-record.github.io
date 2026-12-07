@@ -82,10 +82,12 @@ def sim(ka, kb):
         for b in kb:
             if a == b:
                 return 1.0
-            r = difflib.SequenceMatcher(None, a, b).ratio()
             if (a in b or b in a) and min(len(a), len(b)) >= 6:
-                r = max(r, 0.93)
-            best = max(best, r)
+                best = max(best, 0.93)
+            sm = difflib.SequenceMatcher(None, a, b)
+            if sm.real_quick_ratio() <= best or sm.quick_ratio() <= best:   # 上限が今の最大以下なら計算しない（結果は同じ。速くするため・51回目）
+                continue
+            best = max(best, sm.ratio())
     return best
 
 
