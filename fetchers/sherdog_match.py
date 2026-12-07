@@ -11,7 +11,9 @@
 2回目：2人とも、ほかの試合（2試合以上）で同じ人と分かった選手で、その日にこの2人の試合が1つだけあるもの（score 列は id）。
 3回目：同じ大会と分かっている大会の中の、まだ結びついていない試合どうしで、勝敗・R・時間がすべて同じで、
 片方の名前がよく似ている（0.6以上）ものが1つだけのもの（score 列は same。外間＝Hokama のような読みの違い）。
-2回目・3回目は fighter_map.tsv の数には入れない（1回目で分かった選手だけ）。
+1回目の続き：日本で開かれた大会で1回目に結びつかなかった試合だけ、あちらの選手ページのニックネーム（5文字以上。「Bushimasa」＝武士正、
+「Tiger Jet Zen」＝タイガージェットゼン、ニックネーム＋姓「Sonic Takayama」＝ソニック・タカヤマ）も名前として比べる（score 列は nick。52回目）。
+2回目・3回目・1回目の続きは fighter_map.tsv の数には入れない（1回目で分かった選手だけ）。
 """
 import collections
 import csv
@@ -126,6 +128,21 @@ def main():
             if not b[11]:   # MMA の試合だけ
                 ours[e[1]].append((e[0], b))
     kcache = {}
+    # あちらの選手のニックネーム（「Bushimasa」＝武士正、「Tiger Jet Zen」＝タイガージェットゼン）もリングネームの選手の名前として比べる（52回目）
+    nick = {r['url']: (r.get('nickname') or '').strip() for r in rows(os.path.join(D, 'fighters.tsv'))}
+    scache = {}
+
+    def keys_sd(url, name):
+        if url not in scache:
+            ks = set(keys_en(name))
+            n = nick.get(url, '')
+            if n and len(simp(n)) >= 5:
+                ks |= keys_en(n)
+                ps = (name or '').split()
+                if len(ps) >= 2:   # 「ソニック・タカヤマ」＝ニックネーム＋姓
+                    ks |= keys_en(n + ' ' + ps[-1])
+            scache[url] = ks
+        return scache[url]
 
     def kj(fid, name):
         k = (fid, name)
@@ -135,6 +152,45 @@ def main():
         return kcache[k]
     out, votes = [], collections.defaultdict(collections.Counter)
     used = set()
+
+    def first(f, cands, keyf, vote):
+        s1, s2 = keyf(f['f1_url'], f['f1_name']), keyf(f['f2_url'], f['f2_name'])
+        scored = []
+        for eid, b in cands:
+            k1, k2 = kj(b[1], b[2]), kj(b[3], b[4])
+            a = (sim(k1, s1), sim(k2, s2))
+            c = (sim(k1, s2), sim(k2, s1))
+            flip = sum(c) > sum(a)
+            p = c if flip else a
+            scored.append((sum(p), min(p), max(p), flip, eid, b))
+        scored.sort(key=lambda x: -x[0])
+        if not scored:
+            return False
+        tot, lo, hi, flip, eid, b = scored[0]
+        second = scored[1][0] if len(scored) > 1 else 0
+        ok = (tot >= 1.5 and lo >= 0.6) or (hi >= 0.92 and lo >= 0.4)
+        if ok and lo < 0.7 and not (lo >= 0.6 and tot >= 1.6):
+            # 片方の名前だけがよく似ているとき、その選手がその日に2試合以上していれば（トーナメント）、相手の名前が少し似ているだけの別の試合に
+            # 当たることがある（パンクラス256 の平山学 vs 木村孔明 が 平山学 vs AQ♂？＝中村 の試合に当たっていた）。決まり手の種類と R も同じときだけにする（51回目）
+            q1 = sim(kj(b[1], b[2]), s2 if flip else s1)   # このサイトの左の選手の似かた
+            q2 = sim(kj(b[3], b[4]), s1 if flip else s2)
+            hn = b[2] if q1 >= q2 else b[4]   # よく似ているほうの選手の名前
+            twice = sum(1 for x in scored if hn in (x[5][2], x[5][4])) >= 2
+            if twice and (kind(f['method'], f['winner']) != kind(b[6], str(b[5] or '')) or (f['round'] and str(b[7] or '') and f['round'].strip() != str(b[7]).strip())):
+                ok = False
+        # 試合番号の無い大会（全部 0）があるので、試合番号だけでなく2人の名前でも区別する（2026-12-07。前は2試合目から突き合わせられていなかった）
+        if not ok or tot - second < 0.25 or (eid, b[0], b[2], b[4]) in used:
+            return False
+        used.add((eid, b[0], b[2], b[4]))
+        out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', round(tot, 3) if vote else 'nick'])
+        if vote:
+            u1, u2 = (f['f2_url'], f['f1_url']) if flip else (f['f1_url'], f['f2_url'])
+            if b[1]:
+                votes[b[1]][u1] += 1
+            if b[3]:
+                votes[b[3]][u2] += 1
+        return True
+    left = []
     for d, sfs in sorted(sday.items()):
         cands = []
         for dd in near(d):
@@ -142,40 +198,15 @@ def main():
         if not cands:
             continue
         for f in sfs:
-            s1, s2 = keys_en(f['f1_name']), keys_en(f['f2_name'])
-            scored = []
-            for eid, b in cands:
-                k1, k2 = kj(b[1], b[2]), kj(b[3], b[4])
-                a = (sim(k1, s1), sim(k2, s2))
-                c = (sim(k1, s2), sim(k2, s1))
-                flip = sum(c) > sum(a)
-                p = c if flip else a
-                scored.append((sum(p), min(p), max(p), flip, eid, b))
-            scored.sort(key=lambda x: -x[0])
-            if not scored:
-                continue
-            tot, lo, hi, flip, eid, b = scored[0]
-            second = scored[1][0] if len(scored) > 1 else 0
-            ok = (tot >= 1.5 and lo >= 0.6) or (hi >= 0.92 and lo >= 0.4)
-            if ok and lo < 0.7 and not (lo >= 0.6 and tot >= 1.6):
-                # 片方の名前だけがよく似ているとき、その選手がその日に2試合以上していれば（トーナメント）、相手の名前が少し似ているだけの別の試合に
-                # 当たることがある（パンクラス256 の平山学 vs 木村孔明 が 平山学 vs AQ♂？＝中村 の試合に当たっていた）。決まり手の種類と R も同じときだけにする（51回目）
-                q1 = sim(kj(b[1], b[2]), s2 if flip else s1)   # このサイトの左の選手の似かた
-                q2 = sim(kj(b[3], b[4]), s1 if flip else s2)
-                hn = b[2] if q1 >= q2 else b[4]   # よく似ているほうの選手の名前
-                twice = sum(1 for x in scored if hn in (x[5][2], x[5][4])) >= 2
-                if twice and (kind(f['method'], f['winner']) != kind(b[6], str(b[5] or '')) or (f['round'] and str(b[7] or '') and f['round'].strip() != str(b[7]).strip())):
-                    ok = False
-            # 試合番号の無い大会（全部 0）があるので、試合番号だけでなく2人の名前でも区別する（2026-12-07。前は2試合目から突き合わせられていなかった）
-            if not ok or tot - second < 0.25 or (eid, b[0], b[2], b[4]) in used:
-                continue
-            used.add((eid, b[0], b[2], b[4]))
-            out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', round(tot, 3)])
-            u1, u2 = (f['f2_url'], f['f1_url']) if flip else (f['f1_url'], f['f2_url'])
-            if b[1]:
-                votes[b[1]][u1] += 1
-            if b[3]:
-                votes[b[3]][u2] += 1
+            if not first(f, cands, lambda u, n: keys_en(n), True):
+                left.append((f, cands))
+    # 1回目の続き：日本で開かれた大会で、名前では結びつかなかった試合だけ、あちらのニックネームも名前として比べる（score 列は nick。52回目）。
+    # 「King」のような短い言葉や海外の大会では別の試合に当たるので使わない。fighter_map.tsv の数には入れない
+    extra = 0
+    for f, cands in left:
+        if 'Japan' in ((sev.get(f['event_url']) or {}).get('location') or ''):
+            extra += first(f, cands, keys_sd, False)
+    print(f'1回目の続き（ニックネームで突き合わせた試合） {extra}')
     # 2回目：名前が似ていなくても（リングネーム・ひらがなの名前など）、2人とも「ほかの試合で同じ人と分かった選手」で、
     # その日（前後1日）にこの2人の試合がこのサイトに1つだけあるときは同じ試合とする（2026-12-07・50回目）。
     who = {}
@@ -230,10 +261,11 @@ def main():
         for f in sfs:
             if (f['event_url'], frozenset((f['f1_url'], f['f2_url']))) in done or not evmap.get(f['event_url']):
                 continue
-            if not f['round'] or not tm(f['time']) or f['winner'] not in ('1', '2', 'draw', 'nc'):
+            fw = f['winner'] or ('nc' if kind(f['method']) == 'nc' else '')   # 勝者の欄が空で決まり手が「NC (Cut)」の試合（52回目）
+            if not f['round'] or not tm(f['time']) or fw not in ('1', '2', 'draw', 'nc'):
                 continue
             eid = evmap[f['event_url']].most_common(1)[0][0]
-            s1, s2 = keys_en(f['f1_name']), keys_en(f['f2_name'])
+            s1, s2 = keys_sd(f['f1_url'], f['f1_name']), keys_sd(f['f2_url'], f['f2_name'])
             hits = []
             for b in byev.get(eid, []):
                 if (eid, b[0], b[2], b[4]) in used:
@@ -248,7 +280,7 @@ def main():
                 if max(p) < 0.6:
                     continue
                 w = {'d': 'draw'}.get(str(b[5] or ''), str(b[5] or ''))   # このサイトの引き分けは d（2026-12-07・51回目。前は引き分けが結びつかなかった）
-                want = f['winner']
+                want = fw
                 if flip and want in ('1', '2'):
                     want = '2' if want == '1' else '1'
                 if w != want:
@@ -339,7 +371,7 @@ def main():
                 if ou and ou != other and any(ou in (g['f1_url'], g['f2_url']) for g in sf_near):
                     continue
                 flip = pos != side
-                want = f['winner']
+                want = fw
                 if flip and want in ('1', '2'):
                     want = '2' if want == '1' else '1'
                 w = {'d': 'draw'}.get(str(b[5] or ''), str(b[5] or ''))
