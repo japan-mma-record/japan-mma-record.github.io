@@ -220,3 +220,10 @@ _got = [(_d, _n, _o, _v) for g in upcoming._graphs(_ld) for it in upcoming._D(g)
 _got = [x for x in _got if x[0][:2] == '20']   # 日付の無いものは from_matchlog で捨てる
 assert _got == [('2027-01-10', 'Test Open', 'JBJJF', '東京 体育館'), ('2027-02-01', 'Test Cup', 'SJJJF', '大阪')], _got
 print('今後の予定（柔術の大会スケジュール）の読み取り: 正常')
+
+# 柔術の大会の日付の補い（matchlog_dates.py）：日付が分からなかった大会は60日間調べ直さない（30分の制限で打ち切られて何も保存されなかったため。2026年12月）
+import datetime as _dt, matchlog_dates as _mld
+assert _mld.tried_recently({'source': 'none:' + _mld.TODAY.isoformat()})
+assert not _mld.tried_recently({'source': 'none:' + (_mld.TODAY - _dt.timedelta(days=61)).isoformat()})
+assert not _mld.tried_recently({'source': 'https://ibjjf.com/events/1'})
+print('柔術の大会の日付の補い: 正常')
