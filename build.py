@@ -185,6 +185,8 @@ def load():
             EVFIXMISS.append(r)
         if e and r.get('field') in ('name', 'date', 'venue', 'promotion') and (r.get('value') or '').strip():
             e[r['field']] = r['value'].strip()
+        elif e and r.get('field') == 'nomerge':   # 同じ日・同じ団体の別の大会（名古屋の公武堂ファイトなど）を、下の「同じ日の大会を1つにまとめる」から外す（2026-12-08）
+            e['_nomerge'] = True
         elif e and r.get('field') == 'source':   # 手で足した試合の出典を大会の出典に足す
             for u in (r.get('value') or '').split():
                 if u not in (e.get('sources') or '').split():
@@ -517,7 +519,8 @@ def load():
     # 同じ団体・同じ日の大会で、出典が同じもの、または「海外の記録サイト」だけが出典のものは、1つの大会にまとめる（同じ試合は重ねない）
     byday = collections.defaultdict(list)
     for e in events.values():
-        byday[(e['promotion'], e['date'])].append(e)
+        if not e.get('_nomerge'):
+            byday[(e['promotion'], e['date'])].append(e)
     for evs in byday.values():
         if len(evs) < 2:
             continue
