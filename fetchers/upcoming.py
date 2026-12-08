@@ -305,6 +305,27 @@ def bjj_ev(d, n, v, p, src):
     return {'d': d, 'n': n, 'v': v, 'p': p, 'c': [], 'src': [src] if src else [], 'g': 'bjj'}
 
 
+def _D(x):
+    """JSON-LD の値が辞書でないとき（文字・一覧）は空の辞書にする（ページの書き方が変わっても止まらないように）"""
+    return x if isinstance(x, dict) else {}
+
+
+def _S(x):
+    """JSON-LD の名前・場所・主催は、文字・{"name": …}・その一覧のどれでも文字にする"""
+    if isinstance(x, list):
+        x = x[0] if x else ''
+    if isinstance(x, dict):
+        x = x.get('name') or ''
+    return x if isinstance(x, str) else ''
+
+
+def _graphs(data):
+    """JSON-LD のいちばん上が一覧・@graph・1つのもののどれでも、中のものを順に返す"""
+    for d in (data if isinstance(data, list) else [data]):
+        d = _D(d)
+        yield from (d.get('@graph') if isinstance(d.get('@graph'), list) else [d])
+
+
 def from_matchlog(now):
     import json as _j
     t = fetch('https://matchlog.bjjhub.biz/schedule')
@@ -314,17 +335,17 @@ def from_matchlog(now):
             data = _j.loads(blk)
         except Exception:
             continue
-        for g in data.get('@graph', [data]):
-            for it in g.get('itemListElement') or []:
-                e = it.get('item') or {}
-                d = (e.get('startDate') or '')[:10]
+        for g in _graphs(data):
+            for it in _D(g).get('itemListElement') or []:
+                e = _D(_D(it).get('item')) or _D(it)
+                d = str(e.get('startDate') or '')[:10]
                 if not re.match(r'\d{4}-\d{2}-\d{2}$', d):
                     continue
-                n = (e.get('name') or '').strip()
-                org = ((e.get('organizer') or {}).get('name') or '').strip()
+                n = _S(e.get('name')).strip()
+                org = _S(e.get('organizer')).strip()
                 p = 'IBJJF' if 'IBJJF' in n.upper() else (org or '柔術')
-                v = re.sub(r'\s+', ' ', ((e.get('location') or {}).get('name') or '')).strip()
-                out.append(bjj_ev(d, n, v, p, e.get('url') or ''))
+                v = re.sub(r'\s+', ' ', _S(e.get('location'))).strip()
+                out.append(bjj_ev(d, n, v, p, _S(e.get('url'))))
     return out
 
 

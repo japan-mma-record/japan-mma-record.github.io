@@ -44,14 +44,41 @@ def method_of(res, detail):
     return rnd, tm, kind + (f'（{detail}）' if detail else '')
 
 
+def new_res(s):
+    """2026年12月（GRACHAN87）からの書き方「2R 3分41秒 トゥホールド（タップアウト）」「2R 5分00秒 判定（3-0）」を
+    前の書き方「[ 2R 3:41 / トゥホールド ]※タップアウト」にそろえる（形が違えばそのまま返す）"""
+    m = re.match(r'^(\d)\s*R\s*(?:(\d+)\s*分\s*(\d+)\s*秒|(\d+):(\d{2}))?\s*(.+)$', s.strip())
+    if not m or s.strip().startswith('['):
+        return s
+    mm, ss = (m.group(2), m.group(3)) if m.group(2) else (m.group(4), m.group(5))
+    tm = f'{int(mm)}:{int(ss):02d}' if mm else ''
+    kind, detail = m.group(6).strip(), ''
+    if re.match(r'^判定', kind):
+        kind = kind.replace('（', ' (').replace('）', ')')
+    else:
+        d = re.match(r'^(.+?)\s*[（(](.+)[）)]$', kind)
+        if d:
+            kind, detail = d.group(1).strip(), d.group(2).strip()
+    return f'[ {m.group(1)}R {tm} / {kind} ]' + (f'※{detail}' if detail else '')
+
+
 def parse(lines, url):
-    L = [l for l in lines if l]
+    L = [new_res(l) for l in lines if l]
     name = next((l.replace('試合結果', '').strip() for l in L if re.match(r'^GRACHAN\s*\d+\s*試合結果$', l)), '')
     if not name:
         return None, []
     bouts, i = [], 0
     while i < len(L):
-        h = re.match(r'^▼?\s*第\s*(\d+)\s*試合\s*(.*)$', L[i])
+        h = re.match(r'^▼?\s*第\s*(\d+)\s*試合\s*[｜|]?\s*(.*)$', L[i])
+        if h and i + 4 < len(L):
+            # 「延長R 0分10秒 …」は本戦のラウンド数＋1（見出しの「5分2R 延長1R」から）
+            nr = re.search(r'分\s*(\d)\s*R\s*延長', h.group(2))
+            if nr and re.match(r'^延長\s*R', L[i + 2]):
+                L[i + 2] = new_res(re.sub(r'^延長\s*R', f'{int(nr.group(1)) + 1}R', L[i + 2]))
+            # 結果の次の行に決まり手の説明が続く書き方（「3R 1分25秒 RNC」「テクニカルサブミッション」）
+            if L[i + 2].startswith('[') and L[i + 3][:1] not in WIN + LOSE + DRAW and L[i + 4][:1] in WIN + LOSE + DRAW:
+                L[i + 2] = L[i + 2] + ('※' if '※' not in L[i + 2] else '／') + L[i + 3]
+                del L[i + 3]
         if h and i + 3 < len(L) and L[i + 1][:1] in WIN + LOSE + DRAW and L[i + 2].startswith('[') and L[i + 3][:1] in WIN + LOSE + DRAW:
             a, res, b = L[i + 1], L[i + 2], L[i + 3]
             detail = res.split(']', 1)[1] if ']' in res else ''

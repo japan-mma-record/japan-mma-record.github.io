@@ -31,6 +31,15 @@ ev, b = grachan.parse(text_lines(read('grachan_86.html')), 'x')
 assert ev['name'] == 'GRACHAN86' and len(b) == 8, (ev, len(b))
 assert b[0]['fighter1'] == '岡田達朗' and b[0]['winner'] == '2' and b[0]['round'] == '2' and b[0]['time'] == '1:09'
 assert grachan.list_items(read('grachan_result_list.html'))[1][:2] == ('https://grachan.jp/grachan86-result/', '2026-10-25')
+# 2026年12月（GRACHAN87）からの書き方：「▼第1試合｜階級 5分2R 延長1R」「2R 3分41秒 トゥホールド（タップアウト）」「延長R 0分10秒 …」、結果の次の行に説明
+ev, b = grachan.parse(text_lines(read('grachan_87.html')), 'x')
+assert ev['name'] == 'GRACHAN87' and len(b) == 11, (ev, len(b))
+_b = {x['match_no']: x for x in b}
+assert (_b[1]['fighter2'], _b[1]['winner'], _b[1]['method'], _b[1]['round'], _b[1]['time'], _b[1]['gym2']) == ('堤成矢', '2', '一本（トゥホールド）', '2', '3:41', 'MASTER JAPAN FUKUOKA'), _b[1]
+assert (_b[2]['method'], _b[2]['round']) == ('判定3-0', '2'), _b[2]
+assert (_b[6]['fighter2'], _b[6]['round'], _b[6]['time']) == ('丸山大輝', '3', '1:25'), _b[6]
+assert (_b[8]['winner'], _b[8]['round'], _b[8]['time']) == ('2', '3', '0:10'), _b[8]
+assert 5 not in _b   # 試合中止
 ev, b = wardog.parse(text_lines(read('wardog_59.html')), 'x')
 assert ev['name'] == 'WARDOG.59' and ev['date'] == '2026-11-08' and len(b) >= 10, (ev, len(b))
 assert b[-1]['fighter1'] == '浅野こうき' and b[-1]['winner'] == '1' and b[-1]['time'] == '4:07'
@@ -201,3 +210,13 @@ assert shootboxing.fill_rt('判定3-0', 'エキスパートクラスルール／
 assert shootboxing.fill_rt('判定3-0', 'エキスパートクラス特別ルール', '3', '') == ('判定3-0', '3', '')   # ルールに時間が無ければ入れない
 assert shootboxing.fill_rt('延長判定3-0', '57.0kg契約 / STCJr ルール 2分2R延長なし', '', '') == ('延長判定3-0', '', '')
 assert ganryujima.rule_len('第2試合／トーナメント1回戦／巌流島ルール／5分1R') == (300, 1) and ganryujima.rule_len('第8試合／MIXルール／1R3分、2R5分') is None
+
+# 今後の予定の柔術（BJJ MATCH LOG の大会スケジュールの JSON-LD）：いちばん上が一覧・主催や場所が文字でも止まらない（2026年12月8日、'str' object has no attribute 'get' で止まっていた）
+import json as _json2
+_ld = _json2.loads('[{"@type":"ItemList","itemListElement":["x",{"item":"https://example.com/"},{"item":{"startDate":"2027-01-10T09:00","name":"Test Open","organizer":"JBJJF","location":{"name":"東京 体育館"},"url":"u"}}]},{"@graph":[{"itemListElement":[{"item":{"startDate":"2027-02-01","name":"Test Cup","organizer":[{"name":"SJJJF"}],"location":"大阪"}}]}]}]')
+_got = [(_d, _n, _o, _v) for g in upcoming._graphs(_ld) for it in upcoming._D(g).get('itemListElement') or []
+        for e in [upcoming._D(upcoming._D(it).get('item')) or upcoming._D(it)] if e
+        for _d, _n, _o, _v in [(str(e.get('startDate'))[:10], upcoming._S(e.get('name')), upcoming._S(e.get('organizer')), upcoming._S(e.get('location')))]]
+_got = [x for x in _got if x[0][:2] == '20']   # 日付の無いものは from_matchlog で捨てる
+assert _got == [('2027-01-10', 'Test Open', 'JBJJF', '東京 体育館'), ('2027-02-01', 'Test Cup', 'SJJJF', '大阪')], _got
+print('今後の予定（柔術の大会スケジュール）の読み取り: 正常')
