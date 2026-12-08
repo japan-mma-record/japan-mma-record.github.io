@@ -35,6 +35,12 @@ def txt(s):
     return re.sub(r'\s+', ' ', H.unescape(s)).strip()
 
 
+def rule_len(title):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from shootboxing import rule_len as f
+    return f(title)
+
+
 def parse(h):
     t = txt(re.sub(r'<script.*?</script>|<style.*?</style>', '', h, flags=re.S))
     m = re.search(r'(\d{4})\s+(\d{1,2})\.(\d{1,2})\s*[（(][^）)]*[）)]\s*(.+?)\s+開催場所：\s*(.*?)\s+観衆', t)
@@ -71,6 +77,10 @@ def parse(h):
             rnd = mr[1]
         main = re.split(r'\s*[※＊]', how)[0]
         main = re.sub(r'^\s*\d+R\s*(\d+分)?\s*(\d+秒)?\s*[、,]?\s*', '', main).strip(' 、')
+        if rnd and not tm and re.match(r'判定', main):   # 本戦の最終ラウンドの判定は、ルール（「3分3R」「5分1R」）の1ラウンドの時間（2026-12-08・61回目）
+            rl = rule_len(title)
+            if rl and str(rl[1]) == rnd:
+                tm = f'{rl[0] // 60}:{rl[0] % 60:02d}'
         no = re.search(r'第\s*(\d+)\s*試合', title)
         bouts.append([int(no[1]) if no else 0, title, n1, b1, n2, b2, win, main or how, rnd, tm])
     if any(b[0] == 0 for b in bouts):

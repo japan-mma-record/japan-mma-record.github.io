@@ -113,6 +113,61 @@ def dec_round(method, title, full, rnd=''):
     return str(n), f'{sec // 60}:{sec % 60:02d}'
 
 
+def rule_len(title):
+    """ルール（「3分3R延長無制限R」「3分×3ラウンド≪無制限延長ラウンド≫」「2分2R延長1R」）の、1ラウンドの時間（秒）と本戦のラウンド数。
+    ラウンドの時間が1つだけ書かれているときだけ（「本戦3分・延長2分」のように2つあるものや、書かれていないものは None）。"""
+    import unicodedata
+    t = unicodedata.normalize('NFKC', title or '')
+    ms = list(re.finditer(r'(?:(\d+)分(?:(\d+)秒)?|(\d+)秒)\s*[×xX]?\s*(\d+)\s*(?:R|ラウンド)', t))
+    if len(ms) != 1 or len(re.findall(r'\d+\s*分|\d+\s*秒', t)) != 1:
+        return None
+    m = ms[0]
+    sec = int(m[1] or 0) * 60 + int(m[2] or 0) if m[1] else int(m[3])
+    return sec, int(m[4])
+
+
+def fill_rt(method, title, rnd, tm):
+    """R・時間が空の試合を、結果とルールに書かれていることだけから埋める（2026-12-08・61回目）。
+      ・「TKO 51秒」「一本 8分58秒」：結果の中の時間をその試合の時間にする（R が分かっているとき。15分1本勝負のプロレスは1R）。
+      ・「TKO 終了時」「KO 3分」：ラウンドの終わり＝ルールの1ラウンドの時間（R が分かっているとき）。
+      ・「延長判定」「延長R判定」「再延長R判定」「再々延長判定」：延長の何ラウンド目かが結果に書かれているので、
+        本戦のラウンド数＋1・＋2・＋3 を R に、ルールの1ラウンドの時間を時間にする。
+      ・「判定」（本戦の判定）で R が分かっていてルールの本戦のラウンド数と同じ：ルールの1ラウンドの時間。
+    返り値は (method, rnd, tm)。"""
+    import unicodedata
+    if rnd and tm:
+        return method, rnd, tm
+    m0 = unicodedata.normalize('NFKC', method or '')
+    rl = rule_len(title)
+    D = '0-9０-９'
+    mt = re.search(rf'(?:([{D}]+)分([{D}]+)秒|(?<![分{D}])([{D}]+)秒)', method or '')
+    if mt and not tm:
+        sec = int(mt[1]) * 60 + int(mt[2]) if mt[1] else int(mt[3])
+        if not rnd and rl is None and re.search(r'1本勝負', unicodedata.normalize('NFKC', title or '')) and m0.startswith('一本'):
+            rnd = '1'
+        if rnd:
+            m2 = re.sub(r'\s*' + re.escape(mt[0]), '', method)
+            m2 = re.sub(r'[（(]\s*[／/]?\s*[)）]', '', m2)
+            m2 = re.sub(r'([（(])\s*[／/]\s*', r'\1', m2).strip()
+            return m2 or method, rnd, f'{sec // 60}:{sec % 60:02d}'
+    if rl is None:
+        return method, rnd, tm
+    sec, n = rl
+    full = f'{sec // 60}:{sec % 60:02d}'
+    if rnd and not tm and (re.search(r'終了時', m0) or re.fullmatch(r'T?KO\s*' + str(sec // 60) + r'分', m0)) and not sec % 60:
+        return re.sub(r'\s*\d+分$', '', method).strip(), rnd, full
+    ext = re.match(r'(再々|再)?延長[-‐]?R?\s*判定', m0)
+    if ext and not re.search(r'延長\s*(なし|無し)', unicodedata.normalize('NFKC', title or '')):
+        k = {None: 1, '再': 2, '再々': 3}[ext[1]]
+        r2 = str(n + k)
+        if not rnd or rnd == r2:
+            return method, r2, tm or full
+        return method, rnd, tm
+    if m0.startswith('判定') and rnd == str(n) and not tm:
+        return method, rnd, full
+    return method, rnd, tm
+
+
 def parse(h):
     name = txt((re.search(r'<h2 class="title">(.*?)</h2>', h, re.S) or [None, ''])[1])
     fd = txt((re.search(r'<h4 class="fight-data">(.*?)</h4>', h, re.S) or [None, ''])[1])
@@ -156,6 +211,7 @@ def parse(h):
             r2, t2 = dec_round(method, title, full, rnd)
             if r2 and (not rnd or rnd == r2):
                 rnd, tm = r2, t2
+        method, rnd, tm = fill_rt(method, title, rnd, tm)
         bouts.append([label, title, n1, g1, n2, g2, win, method, rnd, tm])
     bouts.reverse()   # ページはメインから順に並んでいるので、第1試合を1番にする
     return {'name': name, 'date': date, 'venue': venue}, bouts

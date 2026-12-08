@@ -191,3 +191,13 @@ if os.path.exists(_bj):
     for _r in _csv.DictReader(open(os.path.join(_root, 'data', 'sherdog_event_dates.tsv'), encoding='utf-8'), delimiter='\t'):
         assert _r['event_id'] in _B and re.match(r'^\d{4}-\d\d-\d\d$', _r['date']), _r
     print('手で結んだ試合の表: OK')
+# シュートボクシング公式の結果の R・時間の補い（fetchers/shootboxing.py の fill_rt。2026-12-08・61回目）
+assert shootboxing.fill_rt('延長判定3-0', '60.0kg契約 / エキスパートクラスルール 3分3R延長無制限R', '', '') == ('延長判定3-0', '4', '3:00')
+assert shootboxing.fill_rt('再延長R 判定3-0', 'エキスパートクラスルール 3分5R延長無制限R ※ヒジあり', '', '') == ('再延長R 判定3-0', '7', '3:00')
+assert shootboxing.fill_rt('延長判定2-1', '59.0㎏契約 / アマチュアSB 2分2R延長1R', '', '') == ('延長判定2-1', '3', '2:00')
+assert shootboxing.fill_rt('KO（2分53秒／南国がシュートポイント1、ダウン2回獲得）', 'エキスパートクラス特別ルール', '1', '') == ('KO（南国がシュートポイント1、ダウン2回獲得）', '1', '2:53')
+assert shootboxing.fill_rt('TKO 終了時', 'エキスパートクラスルール 3分3R延長無制限R', '1', '') == ('TKO 終了時', '1', '3:00')
+assert shootboxing.fill_rt('判定3-0', 'エキスパートクラスルール／3分×3ラウンド≪無制限延長ラウンド≫', '3', '') == ('判定3-0', '3', '3:00')
+assert shootboxing.fill_rt('判定3-0', 'エキスパートクラス特別ルール', '3', '') == ('判定3-0', '3', '')   # ルールに時間が無ければ入れない
+assert shootboxing.fill_rt('延長判定3-0', '57.0kg契約 / STCJr ルール 2分2R延長なし', '', '') == ('延長判定3-0', '', '')
+assert ganryujima.rule_len('第2試合／トーナメント1回戦／巌流島ルール／5分1R') == (300, 1) and ganryujima.rule_len('第8試合／MIXルール／1R3分、2R5分') is None
