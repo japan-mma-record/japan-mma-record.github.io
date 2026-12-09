@@ -1318,7 +1318,8 @@ def main():
                     ono = str(ob.get('match_no') or '')
                     ono = '' if ono in ('', '0') else ono
                     # 試合番号が同じか、どちらかに番号がない。決まり手の種類も食い違わない（片方が空でもよい）
-                    same_detail = b.get('method') and b.get('method') == ob.get('method') and (b.get('time') or '') == (ob.get('time') or '') and (b.get('round') or '') == (ob.get('round') or '') and (b.get('time') or b.get('round'))
+                    same_detail = b.get('method') and b.get('method') == ob.get('method') and (b.get('time') or '') == (ob.get('time') or '') and (b.get('round') or '') == (ob.get('round') or '') and (b.get('time') or b.get('round')) \
+                        and (b.get('rule') or '') == (ob.get('rule') or '')   # ルールの違う試合（キッズのグラップリングと修斗の同じ2人など）はまとめない（67回目）
                     if same_detail or ((no == ono or not no or not ono) and (not b.get('method') or not ob.get('method') or core(b.get('method')) == core(ob.get('method')))):
                         hit = o
                         break
