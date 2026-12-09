@@ -86,7 +86,7 @@ def alias(n):
 
 def add_sherdog_only(site, events, bouts, fighters, today=None):
     """海外の記録サイトにしか無い日本の大会を、あちらの記録を出典として自動で足す（2026-12-09・66回目。年明けから Claude が手で足さなくなるため）。
-    足すのは、日本で開かれた大会で、日付が site.json の sherdog_auto_from（なければ 2026-11-01）から3日前までのもの、勝者の入った試合があり、
+    足すのは、日本で開かれた大会（と、これまで続けて載せてきた海外の団体の大会）で、日付が site.json の sherdog_auto_from（なければ 2026-11-01）から3日前までのもの、勝者の入った試合があり、
     このサイトの試合と1つも結ばれていない（data/sherdog/bout_map.tsv に無い）もの。団体はこれまでに結んだ試合で一番多いこのサイトの団体にし、
     分からない団体（初めての団体）は足さない。同じ団体の大会が前後1日にあれば（団体公式から自動で入った大会など）足さない。
     大会番号は sd＋あちらの大会の番号。選手は fighter_map.tsv で同じ人と分かった選手ならこのサイトの名前、ほかは英字の名前。
@@ -111,6 +111,15 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
     for f in read_tsv(os.path.join(sd, 'fights.tsv')):
         fl[f['event_url']].append(f)
     have = {(e.get('promotion'), e.get('date')) for e in events.values()}
+    # fighter_map の選手番号が n…（選手番号の無い選手の、名前から作る番号）のときは、その番号になる名前（このサイトの試合での名前）を使う。
+    # 英字の名前にすると、カタカナの名前で載っている同じ選手と別の選手ページになるため
+    nid2name = {}
+    for bl in bouts.values():
+        for b0 in bl:
+            for k in ('1', '2'):
+                n0 = (b0.get(f'fighter{k}') or '').strip()
+                if n0:
+                    nid2name.setdefault('n' + hashlib.md5(norm(n0).encode()).hexdigest()[:9], n0)
     added = []
     for u, e in sorted(sev.items(), key=lambda x: x[1].get('date') or ''):
         d = e.get('date') or ''
@@ -119,8 +128,8 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
         fs = fl.get(u, [])
         if not fs or not any(f.get('winner') for f in fs) or not o2p.get(e.get('org')):
             continue
-        # 海外の大会は足さない（UFC などは、このサイトでカタカナの名前で載っている選手があちらの英字の名前で別の選手ページになってしまうため。66回目に試して戻した）
-        if 'Japan' not in (e.get('location') or ''):
+        # 海外の大会は、このサイトがこれまで続けて載せてきた団体（結んだ試合が20以上：UFC・ONE など）のものだけ
+        if 'Japan' not in (e.get('location') or '') and sum(o2p[e['org']].values()) < 20:
             continue
         promo = o2p[e['org']].most_common(1)[0][0]
         dd = datetime.date.fromisoformat(d)
@@ -138,6 +147,8 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
                 fid = fmap.get(f[uk]) or ''
                 if fid and fighters.get(fid):
                     b[f'fighter{k}_id'], b[f'fighter{k}'] = fid, fighters[fid]
+                elif fid.startswith('n') and nid2name.get(fid):
+                    b[f'fighter{k}_id'], b[f'fighter{k}'] = '', nid2name[fid]
                 else:
                     b[f'fighter{k}_id'], b[f'fighter{k}'] = '', alias(f[nk])
             bouts[eid].append(b)
