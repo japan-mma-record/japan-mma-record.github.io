@@ -270,3 +270,20 @@ _fi = [{'event_url': '/events/b', 'winner': '1'}, {'event_url': '/events/c', 'wi
 assert sherdog.refresh_targets(_ev, _fi, {'/organizations/One': {}}, _today) == ['/events/a', '/events/c'], sherdog.refresh_targets(_ev, _fi, {'/organizations/One': {}}, _today)
 assert sherdog.stale_org({'done': '2026-12-01'}, _today) and not sherdog.stale_org({'done': '2026-12-03'}, _today) and not sherdog.stale_org({'done': ''}, _today)
 print('海外の記録サイトの最近の大会の読み直し: 正常')
+
+# 海外の記録サイトにしか無い日本の大会を自動で足したもの（大会番号 sd…、build.py の add_sherdog_only。66回目）が、
+# 同じ団体の前後1日の大会と二重になっていないこと（_site が無いときは見ない）
+if os.path.exists(_bj):
+    import datetime as _dt3
+    _E = _json.load(open(os.path.join(_root, '_site', 'data', 'events.json'), encoding='utf-8'))
+    import collections as _co
+    _pd = _co.defaultdict(list)
+    for _e in _E:
+        _pd[(_e[2], _e[1])].append(_e[0])
+    for _e in _E:
+        if _e[0].startswith('sd'):
+            _d = _dt3.date.fromisoformat(_e[1])
+            _near = [x for k in (-1, 0, 1) for x in _pd[(_e[2], (_d + _dt3.timedelta(days=k)).isoformat())] if x != _e[0]]
+            assert not _near, ('あちらの記録から足した大会が同じ団体の大会と重なっている', _e[0], _e[1], _e[2], _near)
+            assert _e[5] == ['海外の記録サイト'] or '海外の記録サイト' in _e[5], _e
+    print('あちらの記録から足した大会の重なり: なし')

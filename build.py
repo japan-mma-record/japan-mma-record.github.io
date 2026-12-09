@@ -84,6 +84,66 @@ def alias(n):
     return ALIAS.get(norm(n).lower(), n) if n else n
 
 
+def add_sherdog_only(site, events, bouts, fighters, today=None):
+    """海外の記録サイトにしか無い日本の大会を、あちらの記録を出典として自動で足す（2026-12-09・66回目。年明けから Claude が手で足さなくなるため）。
+    足すのは、日本で開かれた大会で、日付が site.json の sherdog_auto_from（なければ 2026-11-01）から3日前までのもの、勝者の入った試合があり、
+    このサイトの試合と1つも結ばれていない（data/sherdog/bout_map.tsv に無い）もの。団体はこれまでに結んだ試合で一番多いこのサイトの団体にし、
+    分からない団体（初めての団体）は足さない。同じ団体の大会が前後1日にあれば（団体公式から自動で入った大会など）足さない。
+    大会番号は sd＋あちらの大会の番号。選手は fighter_map.tsv で同じ人と分かった選手ならこのサイトの名前、ほかは英字の名前。
+    fetchers/sherdog_match.py は sd の大会を突き合わせに使わないので、同じ大会がほかの資料で入って結ばれれば、ここでは足さなくなる。"""
+    today = today or datetime.date.today()
+    sd = os.path.join(DATA, 'sherdog')
+    if not os.path.exists(os.path.join(sd, 'events.tsv')):
+        return []
+    cut = site.get('sherdog_auto_from') or '2026-11-01'
+    last = (today - datetime.timedelta(days=3)).isoformat()
+    sev = {r['url']: r for r in read_tsv(os.path.join(sd, 'events.tsv'))}
+    bm = read_tsv(os.path.join(sd, 'bout_map.tsv'))
+    mapped = {r['sd_event'] for r in bm if not r['event_id'].startswith('sd')}
+    o2p = collections.defaultdict(collections.Counter)
+    for r in bm:
+        e = events.get(r['event_id'])
+        o = (sev.get(r['sd_event']) or {}).get('org')
+        if e and o:
+            o2p[o][e.get('promotion')] += 1
+    fmap = {r['url']: r['fighter_id'] for r in read_tsv(os.path.join(sd, 'fighter_map.tsv'))}
+    fl = collections.defaultdict(list)
+    for f in read_tsv(os.path.join(sd, 'fights.tsv')):
+        fl[f['event_url']].append(f)
+    have = {(e.get('promotion'), e.get('date')) for e in events.values()}
+    added = []
+    for u, e in sorted(sev.items(), key=lambda x: x[1].get('date') or ''):
+        d = e.get('date') or ''
+        if not (cut <= d <= last) or 'Japan' not in (e.get('location') or '') or u in mapped:
+            continue
+        fs = fl.get(u, [])
+        if not fs or not any(f.get('winner') for f in fs) or not o2p.get(e.get('org')):
+            continue
+        promo = o2p[e['org']].most_common(1)[0][0]
+        dd = datetime.date.fromisoformat(d)
+        if any((promo, (dd + datetime.timedelta(days=k)).isoformat()) in have for k in (-1, 0, 1)):
+            continue
+        eid = 'sd' + (re.search(r'-(\d+)$', u) or [None, re.sub(r'\W', '', u)[-12:]])[1]
+        if eid in events:
+            continue
+        events[eid] = {'event_id': eid, 'promotion': promo, 'date': d, 'name': methods.event_name(e.get('name')),
+                       'venue': (e.get('location') or '').split(',')[0].strip(), 'sources': '海外の記録サイト'}
+        for i, f in enumerate(sorted(fs, key=lambda f: int(f['match_no']) if str(f.get('match_no') or '').isdigit() else 0)):
+            b = {'event_id': eid, 'match_no': f.get('match_no') or '', 'winner': f.get('winner') or '', 'method': f.get('method') or '',
+                 'round': f.get('round') or '', 'time': f.get('time') or '', 'weight': '', 'note': '', 'rule': ''}
+            for k, uk, nk in (('1', 'f1_url', 'f1_name'), ('2', 'f2_url', 'f2_name')):
+                fid = fmap.get(f[uk]) or ''
+                if fid and fighters.get(fid):
+                    b[f'fighter{k}_id'], b[f'fighter{k}'] = fid, fighters[fid]
+                else:
+                    b[f'fighter{k}_id'], b[f'fighter{k}'] = '', alias(f[nk])
+            bouts[eid].append(b)
+        added.append(eid)
+    if added:
+        print('海外の記録サイトにしか無い日本の大会を足した:', ' '.join(added))
+    return added
+
+
 def load():
     site = json.load(open(os.path.join(DATA, 'site.json'), encoding='utf-8'))
     promos = {r['promotion']: r for r in read_tsv(os.path.join(DATA, 'promotions.tsv'))}
@@ -128,6 +188,8 @@ def load():
                     if len(hit) == 1:          # 同じ名前の選手が一人だけなら同一人物として結ぶ
                         b[f'fighter{k}_id'] = hit[0]
             bouts[e['event_id']].append(b)
+
+    add_sherdog_only(site, events, bouts, fighters)
 
     # 同じ人だと資料で確かめた試合を選手につなぐ（data/links.tsv：date, name, fighter_id, source_url）
     links = {(r['date'], norm(r['name'])): r['fighter_id'] for r in read_tsv(os.path.join(DATA, 'links.tsv'))}

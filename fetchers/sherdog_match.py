@@ -136,6 +136,8 @@ def main():
             sday[d].append(f)
     ours = collections.defaultdict(list)   # 日付 → (event_id, bout)
     for e in E:
+        if e[0].startswith('sd'):   # あちらの記録から自動で足した大会（build.py の add_sherdog_only）は突き合わせない（66回目）
+            continue
         for b in B.get(e[0], []):
             if not b[11] and (e[0], frozenset((b[2], b[4]))) not in lbouts:   # MMA の試合だけ
                 ours[e[1]].append((e[0], b))

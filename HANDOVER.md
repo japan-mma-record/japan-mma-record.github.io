@@ -26,6 +26,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 |---|---|---|---|---|
 | 毎日の更新と公開（update.yml） | 毎日 5:15・7:47・12:23（同じ結果になるので何回動いてもよい） | fetch.py（fetchers/ の pancrase・deep・shooto・rizin・grachan・wardog）、fetchers/upcoming.py、毎月1日だけ wiki_fetch.py、build.py | data/auto/、data/upcoming.json、data/wiki/、公開用の _site | あり（各団体の見本ページ・eFight の日程・Wikipedia の通算戦績）。テストは保存した見本ページで確かめるので、プログラムを直し間違えたときだけ通らず、その日の更新が止まる |
 | 海外の記録サイトの戦績の取り込み（sherdog.yml） | 6時間ごと | fetchers/sherdog.py → build.py → fetchers/sherdog_match.py | data/sherdog/（fights.tsv・events.tsv・bout_map.tsv など） | あり（大会ページ・選手ページ・突き合わせの部品） |
+| （上の続き）あちらにしか無い日本の大会 | 毎回の build.py | build.py の add_sherdog_only | （作るだけ。大会番号 sd＋あちらの番号） | あり（同じ団体の前後1日の大会と重なっていないこと） |
 | 柔術の入賞記録の取り込み（matchlog.yml） | 毎週月曜 2:40 | fetchers/matchlog.py、matchlog_dates.py、en_links.py | data/matchlog/、data/en_links.tsv | あり（大会ページ・日付の補い） |
 | 選手名鑑の取り込み（fighter_sources.yml） | 毎週水曜 3:50 | fetchers/fighter_sources.py penlab / mnews | data/penlab/、data/mnews/ | あり（FIGHT BASE・Mニュースの選手ページ） |
 | シュートボクシング公式の試合結果の取り込み（shootboxing.yml） | 毎週水曜 4:20 | fetchers/shootboxing.py | data/shootboxing/ | あり（結果ページ・結果一覧・R と時間の補い） |
@@ -35,6 +36,8 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | なし |
 | 年に1回のデータ保存（yearly-archive.yml） | 毎年1月1日 12:00 | （リリースを作るだけ） | なし | なし |
 | ページの中身をのぞく（peek.yml）・動画の題名を調べる（ytinfo.yml） | 手で動かすときだけ | 調べもの用 | なし | なし |
+
+海外の記録サイトの取り込みは、2026年12月9日から：(1) 大会の前に読んで試合が無いまま・勝者が空のまま残った最近60日の大会を毎回読み直し、結果が変わったらその大会の選手のページも読み直す（選手ページの全試合から通算戦績を作るため。読み終わるまで `data/sherdog/refetch.txt` に残る）。(2) 一度見た団体の大会一覧も7日ごとに1ページ目だけ見直す。(3) build.py が、日本で開かれた大会で、2026年11月1日（`data/site.json` の `sherdog_auto_from` で変えられる）から3日前までのもののうち、このサイトの試合と1つも結ばれていない大会を、あちらの記録を出典として自動で足す（団体はこれまでに結んだ試合で一番多いこのサイトの団体。初めての団体と、同じ団体の大会が前後1日にあるものは足さない。選手は同じ人と分かっていればこのサイトの名前、ほかは英字）。あとから団体公式などで同じ大会が入って突き合わせで結ばれると、sd の大会は自動で消える。
 
 調べもの用に、`probe-web` ブランチの `probe/urls.txt` に1行1つ URL を書いて保存すると、数分後に GitHub Actions が `probe/out/1.html, 2.html…` にページを保存します（`probe/index.txt` に状態コード）。前の結果（「probe results」のコミット）が届く前に次を保存すると前の結果が消えるので、1回ずつ。
 
