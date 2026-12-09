@@ -18,6 +18,42 @@
 
 お金を払い続ける必要のあるものは使っていません。GitHubのアカウントが消されない限り、サイトは残ります。
 
+### 自動で動いているものの一覧（2026年12月9日の時点。時刻は日本時間）
+
+GitHub の「Actions」の左の一覧の名前と、動かしているプログラム、書くファイルです。どれも失敗しても他には影響せず、これまでの記録は消えません。
+
+| Actions の名前（ファイル） | いつ | 動かすプログラム | 書くファイル | 読み取りのテスト（fetchers/test_all.py） |
+|---|---|---|---|---|
+| 毎日の更新と公開（update.yml） | 毎日 5:15・7:47・12:23（同じ結果になるので何回動いてもよい） | fetch.py（fetchers/ の pancrase・deep・shooto・rizin・grachan・wardog）、fetchers/upcoming.py、毎月1日だけ wiki_fetch.py、build.py | data/auto/、data/upcoming.json、data/wiki/、公開用の _site | あり（各団体の見本ページ・eFight の日程・Wikipedia の通算戦績）。テストは保存した見本ページで確かめるので、プログラムを直し間違えたときだけ通らず、その日の更新が止まる |
+| 海外の記録サイトの戦績の取り込み（sherdog.yml） | 6時間ごと | fetchers/sherdog.py → build.py → fetchers/sherdog_match.py | data/sherdog/（fights.tsv・events.tsv・bout_map.tsv など） | あり（大会ページ・選手ページ・突き合わせの部品） |
+| 柔術の入賞記録の取り込み（matchlog.yml） | 毎週月曜 2:40 | fetchers/matchlog.py、matchlog_dates.py、en_links.py | data/matchlog/、data/en_links.tsv | あり（大会ページ・日付の補い） |
+| 選手名鑑の取り込み（fighter_sources.yml） | 毎週水曜 3:50 | fetchers/fighter_sources.py penlab / mnews | data/penlab/、data/mnews/ | あり（FIGHT BASE・Mニュースの選手ページ） |
+| シュートボクシング公式の試合結果の取り込み（shootboxing.yml） | 毎週水曜 4:20 | fetchers/shootboxing.py | data/shootboxing/ | あり（結果ページ・結果一覧・R と時間の補い） |
+| 巌流島公式の大会結果の取り込み（ganryujima.yml） | 毎週水曜 4:30 | fetchers/ganryujima.py | data/ganryujima/ | あり（結果ページ） |
+| 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | なし（yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ） |
+| Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
+| 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | なし |
+| 年に1回のデータ保存（yearly-archive.yml） | 毎年1月1日 12:00 | （リリースを作るだけ） | なし | なし |
+| ページの中身をのぞく（peek.yml）・動画の題名を調べる（ytinfo.yml） | 手で動かすときだけ | 調べもの用 | なし | なし |
+
+調べもの用に、`probe-web` ブランチの `probe/urls.txt` に1行1つ URL を書いて保存すると、数分後に GitHub Actions が `probe/out/1.html, 2.html…` にページを保存します（`probe/index.txt` に状態コード）。前の結果（「probe results」のコミット）が届く前に次を保存すると前の結果が消えるので、1回ずつ。
+
+### 止まったときの直し方（どれか1つが赤い×のとき）
+
+1. Actions でその回を開き、赤い×の段の記録の最後の数行を見る。
+2. 取り込みの段で「Traceback」が出ている、または「読み取り失敗」「結果なし」「ページの形が変わった可能性」が何日も続くなら、相手のサイトの作りが変わったということです（「毎日の更新と公開」は取り込みが失敗しても緑のまま進むので、この欄の文字を見る）。上の表の「動かすプログラム」と、その団体の新しい結果ページ（ブラウザで「ページのソースを表示」した中身）を AI に渡し、「新しいページの形を読めるように直して。`fetchers/tests/` の見本のページを新しいものに入れ替えて、`fetchers/test_all.py` の確かめる値も合わせて」と頼む。
+3. 「HTTP Error 403 / 429 / timed out」だけなら、相手のサイトが一時的に断っているだけのことが多いので、次の回を待つ（何回も続くときだけ 2. と同じに直す）。
+4. 「rejected」「non-fast-forward」（保存のぶつかり）は、別の自動の取り込みと同時に保存しようとしただけなので、次の回で直ります。
+5. 「取り込みプログラムの自己チェック」の段で `fetchers/test_all.py` が「AssertionError」で止まったときは、直前に保存したプログラムの直し間違いです。その保存を元に戻すか、AI に記録を渡して直してもらう。
+6. 直したら、手元で `python3 build.py` → `python3 fetchers/test_all.py` が全部「正常」になってから保存する。
+
+### データの置き場所（手で直すのは data/ の上のほうの表だけ）
+
+- 手で直す表：`data/core/`（大会・試合の元の表）、`data/fixes.tsv`（1試合の直し）、`data/event_fixes.tsv`（大会の直し・まとめ）、`data/exclude.tsv`、`data/aliases.tsv`・`data/same_person.tsv`・`data/split_person.tsv`（選手の名前・同じ人・別の人）、`data/gyms.tsv`・`data/gym_aliases.tsv`（所属）、`data/venues.tsv`（会場）、`data/podium.tsv`（柔術の表彰台の手入力分）、`data/upcoming_cancel.tsv`、`data/en_links_manual.tsv`。
+- 自動で書かれる（手で直さない）：`data/auto/`、`data/sherdog/`、`data/matchlog/`、`data/penlab/`・`data/mnews/`、`data/shootboxing/`、`data/ganryujima/`、`data/sb_wiki/`、`data/wiki/`、`data/yt/`、`data/upcoming.json`。
+- 調べた記録：`data/sb_progress.tsv`（シュートボクシングの2009年以前を探した出典）、`data/jbjjf_progress.tsv`（JBJJF の大会ごと）、`data/wiki_check_progress.tsv`（Wikipedia との食い違いを確かめた結果）、`data/completion.tsv`（進み具合の数。`python3 fetchers/completion.py "ラベル"` で1行足す）。
+- サイトの見た目は `template/`、作るのは `build.py`（約10〜15分）。できたものは `_site/`（保存しない）。
+
 ## 2. ときどき確かめてほしいこと
 
 ### 自動更新が止まっていないか
