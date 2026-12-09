@@ -424,10 +424,14 @@ function vPromotion(key){
     <div class="kpis"><div><p class="k">大会</p><p class="v r">${fmt(ev.length)}</p></div><div><p class="k">試合</p><p class="v">${fmt(nb)}</p></div></div></div>
     <div class="list">${out}</div></main>`;
 }
-function topFighters(){ buildIndex(); return Object.keys(byFighter).sort((a,b)=>byFighter[b].length-byFighter[a].length); }
+// 選手一覧には柔術家を入れない（ユーザーの指示 2026-12-09）：柔術・グラップリング以外の試合が1つもない選手は出さず、それ以外の試合の数で並べる（検索では見つかる）
+const NOTBJJ = b => !/^(柔術|グラップリング)$/.test(b[11]||'');
+let TOPF=null;
+function topFighters(){ buildIndex(); if(TOPF) return TOPF; const c={}; for(const id in byFighter){ const n=byFighter[id].filter(x=>NOTBJJ(x[1])).length; if(n) c[id]=n; }
+  return TOPF=Object.keys(c).sort((a,b)=>c[b]-c[a]); }
 function vFighters(){
   const ids = topFighters().slice(0,120);
-  return `<main class="wrap"><div class="sh"><h1>選手</h1><span class="aside" style="font-weight:500">${fmt(Object.keys(D.fighters).length)}人</span></div>
+  return `<main class="wrap"><div class="sh"><h1>選手</h1><span class="aside" style="font-weight:500">${fmt(topFighters().length)}人</span></div>
     <form class="fsearch" id="fform" role="search"><label for="fq" style="position:absolute;left:-9999px">選手名で探す</label><input id="fq" type="search" placeholder="選手名で探す（日本語・英語）" autocomplete="off"></form>
     <div class="pgrid" id="flist">${fcards(ids)}</div></main>`;
 }
