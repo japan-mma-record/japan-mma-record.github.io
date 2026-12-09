@@ -1,102 +1,239 @@
-{{Short description|None}}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="description" content="格闘技の記録で遊ぶ日替わりゲーム、勝敗予想、観戦ナビ。K-1黄金期の大会結果・歴代王者・選手名鑑も調べられるK-1 CLASSICS。"/>
+<meta name="robots" content="index,follow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+<title>K-1 CLASSICS | 格闘技で遊ぶ・観る・調べる</title>
+<meta property="og:title" content="K-1 CLASSICS | 格闘技で遊ぶ・観る・調べる"/>
+<meta property="og:description" content="格闘技の記録で遊ぶ日替わりゲーム、勝敗予想、観戦ナビ。K-1黄金期の大会結果・歴代王者・選手名鑑も調べられるK-1 CLASSICS。"/>
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="ja_JP"/>
+<meta property="og:site_name" content="K-1 CLASSICS"/>
+<link rel="canonical" href="https://k-1.info/"/>
+<link rel="alternate" hreflang="ja" href="https://k-1.info/"/>
+<link rel="alternate" hreflang="en" href="https://k-1.info/en/"/>
+<link rel="alternate" hreflang="x-default" href="https://k-1.info/"/>
+<meta property="og:url" content="https://k-1.info/"/>
+<meta property="og:image" content="https://k-1.info/assets/img/og-image.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<!-- Google AdSense -->
+<meta name="k1-adsense" content="ca-pub-6755798026215933">
 
-{{Only primary sources|date=September 2026}}
 
-{{Infobox sports competition event
-|event = Men's modern 60 kg
-|games = 2026 Asian Games
-|venue = Nagoya City Inae Sports Center
-|dates = 20–22 September 2026
-|competitors = 9
-|nations = 9
-|gold = [[Mirzobek Umarov]]
-|goldNOC = TJK
-|silver = [[Firdavs Atamuratov]]
-|silverNOC = UZB
-|bronze = [[Dastan Kanybek Uulu]]
-|bronzeNOC = KGZ
-|bronze2 = Asim Khan
-|bronzeNOC2 = PAK
-|prev = 
-|next = 
-}}
-{{main|Mixed martial arts at the 2026 Asian Games}}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="assets/css/div-table-responsive.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+<style>
+body { margin: 0; padding: 0; background: #f0f2f5; font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif; }
+.top-nav { background: linear-gradient(135deg, #1a1a2e, #16213e); border-bottom: 3px solid #0d6efd; }
+.top-nav .navbar-brand { font-weight: 900; font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; }
+.quick-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 28px 0; }
+.ql-card { display: flex; align-items: center; gap: 12px; padding: 16px 18px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; text-decoration: none; color: #1a1a1a; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.ql-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.08); border-color: #0d6efd; text-decoration: none; }
+.ql-icon { font-size: 28px; flex-shrink: 0; }
+.ql-text strong { display: block; font-size: 14px; font-weight: 700; color: #1a1a2e; }
+.ql-text span { font-size: 12px; color: #888; }
+.champ-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; margin-bottom: 32px; }
+.champ-card h1, .champ-card h2 { font-size: 1.3rem; font-weight: 800; border-bottom: 3px solid #0d6efd; padding-bottom: 10px; margin: 0 0 16px; color: #111; }
+.champ-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.champ-table th { background: #f8f9fb; font-weight: 700; font-size: 12px; color: #4a5568; padding: 10px 14px; border-bottom: 2px solid #dee2e6; text-align: left; }
+.champ-table td { padding: 10px 14px; border-bottom: 1px solid #f0f1f3; vertical-align: middle; }
+.champ-table tr:hover td { background: #f0f4ff; }
+.champ-table a { color: #0d6efd; font-weight: 600; text-decoration: none; }
+.champ-table a:hover { text-decoration: underline; }
+.site-footer { background: #1a1a2e; color: #8ea8cc; text-align: center; padding: 24px 0; font-size: 13px; }
+@media (max-width: 640px) {
+  .quick-links { grid-template-columns: 1fr; }
+  .champ-card { padding: 16px; }
+}
+@media (min-width: 641px) and (max-width: 991px) {
+  .quick-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://k-1.info/#website","name":"K-1 CLASSICS","url":"https://k-1.info/","inLanguage":"ja","description":"K-1黄金期（1993-2008）の大会結果・選手名鑑アーカイブ","publisher":{"@id":"https://k-1.info/#org"}},{"@type":"Organization","@id":"https://k-1.info/#org","name":"K-1 CLASSICS","url":"https://k-1.info/","logo":"https://k-1.info/assets/img/brand.png","description":"K-1黄金期（1993-2008）の大会結果・歴代王者・選手名鑑を網羅した日本語アーカイブ"},{"@type":"CollectionPage","@id":"https://k-1.info/#champions","url":"https://k-1.info/","name":"K-1 WORLD GP 歴代王者","about":{"@type":"Thing","name":"K-1 WORLD GRAND PRIX"},"isPartOf":{"@id":"https://k-1.info/#website"},"mainEntity":{"@type":"ItemList","name":"K-1 WORLD GRAND PRIX Champions (1993–2010)","numberOfItems":18,"itemListElement":[{"@type":"ListItem","position":1,"name":"K-1 GRAND PRIX '93 — Branko Cikatić (ブランコ・シカティック), Croatia, 1993-04-30"},{"@type":"ListItem","position":2,"name":"K-1 GRAND PRIX '94 — Peter Aerts (ピーター・アーツ), Netherlands, 1994-04-30"},{"@type":"ListItem","position":3,"name":"K-1 GRAND PRIX '95 — Peter Aerts (ピーター・アーツ), Netherlands, 1995-05-04"},{"@type":"ListItem","position":4,"name":"K-1 GRAND PRIX '96 — Andy Hug (アンディ・フグ), Switzerland, 1996-05-06"},{"@type":"ListItem","position":5,"name":"K-1 GRAND PRIX '97 — Ernesto Hoost (アーネスト・ホースト), Netherlands, 1997-11-09"},{"@type":"ListItem","position":6,"name":"K-1 GRAND PRIX '98 — Peter Aerts (ピーター・アーツ), Netherlands, 1998-12-13"},{"@type":"ListItem","position":7,"name":"K-1 GRAND PRIX '99 — Ernesto Hoost (アーネスト・ホースト), Netherlands, 1999-12-05"},{"@type":"ListItem","position":8,"name":"K-1 WORLD GP 2000 — Ernesto Hoost (アーネスト・ホースト), Netherlands, 2000-12-10"},{"@type":"ListItem","position":9,"name":"K-1 WORLD GP 2001 — Mark Hunt (マーク・ハント), New Zealand, 2001-12-08"},{"@type":"ListItem","position":10,"name":"K-1 WORLD GP 2002 — Ernesto Hoost (アーネスト・ホースト), Netherlands, 2002-12-07"},{"@type":"ListItem","position":11,"name":"K-1 WORLD GP 2003 — Remy Bonjasky (レミー・ボンヤスキー), Netherlands, 2003-12-06"},{"@type":"ListItem","position":12,"name":"K-1 WORLD GP 2004 — Remy Bonjasky (レミー・ボンヤスキー), Netherlands, 2004-12-04"},{"@type":"ListItem","position":13,"name":"K-1 WORLD GP 2005 — Semmy Schilt (セーム・シュルト), Netherlands, 2005-11-19"},{"@type":"ListItem","position":14,"name":"K-1 WORLD GP 2006 — Semmy Schilt (セーム・シュルト), Netherlands, 2006-12-02"},{"@type":"ListItem","position":15,"name":"K-1 WORLD GP 2007 — Semmy Schilt (セーム・シュルト), Netherlands, 2007-12-08"},{"@type":"ListItem","position":16,"name":"K-1 WORLD GP 2008 — Remy Bonjasky (レミー・ボンヤスキー), Netherlands, 2008-12-06"},{"@type":"ListItem","position":17,"name":"K-1 WORLD GP 2009 — Semmy Schilt (セーム・シュルト), Netherlands, 2009-12-05"},{"@type":"ListItem","position":18,"name":"K-1 WORLD GP 2010 — Alistair Overeem (アリスター・オーフレイム), Netherlands, 2010-12-11"}]}}]}</script>
+<link data-k1-site-readability="true" href="./assets/css/site-readability.css?v=a188007d49a0" rel="stylesheet" />
+</head>
+<body class="k1-site page-home has-sticky-navbar">
 
-The men's MMA modern 60 kilograms competition at the [[2026 Asian Games]] in [[Nagoya]], [[Japan]] was held from 20 to 22 September 2026 at the Nagoya City Inae Sports Center.<ref>{{cite web|title=Mixed Martial Arts|url=https://results.asiangames2026.org/#/discipline/MMA/schedule/by-event/M.M60KG-------------|accessdate=2026-09-23}}</ref>
+<nav class="navbar navbar-expand-lg navbar-dark top-nav sticky-top shadow">
+<div class="container">
+<a class="navbar-brand" href="./index.html">K-1 CLASSICS</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="メニューを開閉">
+<span class="navbar-toggler-icon"></span>
+</button>
+<div class="collapse navbar-collapse" id="mainNav">
+<ul class="navbar-nav me-auto mb-2 mb-lg-0" data-k1-main-nav="true">
+<li class="nav-item dropdown" data-k1-play-nav="true">
+<button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">遊ぶ</button>
+<ul class="dropdown-menu">
+<li><ul class="archive-site-header__links"><li><a class="dropdown-item" href="./quiz/index.html">勝ったのはどっち？ 5連戦</a></li>
+<li><a class="dropdown-item" href="./route/index.html">今日の対戦ルート</a></li></ul></li>
+</ul>
+</li>
+<li class="nav-item" data-k1-predict-nav="true"><a class="nav-link" href="./predict/index.html">勝敗予想</a></li>
+<li class="nav-item" data-k1-watch-nav="true"><a class="nav-link" href="./watch/index.html">観戦ナビ</a></li>
+<li class="nav-item dropdown" data-k1-fighters-nav="true">
+<button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">調べる</button>
+<ul class="dropdown-menu">
+<li><p class="archive-site-header__group-label">選手を探す</p>
+<ul class="archive-site-header__links"><li><a class="dropdown-item" href="./fighters/all/index.html" data-fighter-catalog-nav="true">選手名鑑・検索</a></li>
+<li><a class="dropdown-item" href="./fighters/current/index.html" data-current-fighter-nav="true" data-k1-journey="current_directory">現在の選手紹介</a></li>
+<li><a class="dropdown-item" href="./fighters/map/index.html">選手相関マップ</a></li></ul></li>
+<li><p class="archive-site-header__group-label">試合・歴史を調べる</p>
+<ul class="archive-site-header__links"><li><a class="dropdown-item" href="./bouts/index.html">試合結果を探す</a></li>
+<li><a class="dropdown-item" href="./history/index.html">年代から探す</a></li>
+<li><a class="dropdown-item" href="./organizations/index.html">団体・大会シリーズ</a></li>
+<li><a class="dropdown-item" href="./gyms/index.html">道場・ジム・チーム</a></li></ul></li>
+<li><details class="archive-site-header__collection"><summary>過去の資料・ルール</summary><ul class="archive-site-header__links"><li><a class="dropdown-item" href="./fighters/index.html">歴代選手アーカイブ</a></li>
+<li><a class="dropdown-item" href="./html/profile_jp/index.html">選手紹介</a></li>
+<li><a class="dropdown-item" href="./html/fighter_database_english/index.html">Fighter Profiles</a></li>
+<li><a class="dropdown-item" href="./html/fight_archive/index.html">2006–2014 Archive</a></li>
+<li><a class="dropdown-item" href="./html/heros_archive/index.html">HERO'S アーカイブ</a></li>
+<li><a class="dropdown-item" href="./pride/index.html">PRIDE アーカイブ</a></li>
+<li><a class="dropdown-item" href="./html/year2008/index.html">2008年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year2007/index.html">2007年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/yea/index.html">2006年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year2005/index.html">2005年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year2004/index.html">2004年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year2003/index.html">2003年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year2002/index.html">2002年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year2001/index.html">2001年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year2000/index.html">2000年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year1999/index.html">1999年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year1998/index.html">1998年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year1997/index.html">1997年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year1996/index.html">1996年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year1995/index.html">1995年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year1994/index.html">1994年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/year1993/index.html">1993年K-1大会</a></li>
+<li><a class="dropdown-item" href="./html/aboutK-1_content/index.html">K-1について</a></li>
+<li><a class="dropdown-item" href="./html/k-1_history/index.html">K-1 ヒストリー</a></li>
+<li><a class="dropdown-item" href="./html/historyofk1_1999/index.html">History (From 1990)</a></li>
+<li><a class="dropdown-item" href="./html/historyofk1_content/index.html">K-1 History (From 2000)</a></li>
+<li><a class="dropdown-item" href="./html/K-1_years_event/index.html">K-1年代別できごと</a></li>
+<li><a class="dropdown-item" href="./html/k-1_international_rules/index.html">K-1インターナショナルルール</a></li>
+<li><a class="dropdown-item" href="./html/ruleofk1/index.html">K-1 Rules</a></li>
+<li><a class="dropdown-item" href="./html/K-1MMARULES/index.html">K-1 MMA RULES</a></li>
+<li><a class="dropdown-item" href="./html/HEROS_RULES/index.html">HERO'S RULES</a></li></ul></details></li>
+</ul>
+</li>
+<li class="nav-item" data-k1-language-nav="true"><a class="nav-link" href="./en/index.html">English</a></li>
+</ul>
+</div>
+</div>
+</nav>
 
-Competition bouts consist of 2 rounds in total, each lasting 3 minutes in Preliminary matches or 5 minutes in Finals with a one-minute rest period between rounds. Grabbing and holding the clothing and shorts of the Modern MMA combat attire is prohibited.  <ref>{{cite web|title=AMMA Competition Rules|url=https://asianmma.org/wp-content/uploads/2025/08/AMMA-Adult-Competition-Rules-2025-Approved-by-EB-BOD-240242025-V2.pdf|access-date=2026-09-23}}</ref>
+<div class="container" style="margin-top:24px">
 
-==Schedule==
-<small>All times are Japan Standard Time ([[UTC+09:00]])</small>
-{|class = "wikitable" style="text-align:center;"
-! width=220|Date
-! width=50|Time
-! width=100|Event
-|-
-| rowspan=2|Sunday, 20 September 2026 || 10:00 || Preliminary Round
-|-
-|  11:00 || Quarterfinals
-|-
-| Monday, 21 September 2026 || 11:00 || Semifinals
-|-
-| Tuesday, 22 September 2026 || 14:00 || bgcolor=ffffcc|Final
-|}
+<!-- route-home:start -->
+<link data-route-home-style rel="stylesheet" href="./assets/css/route-game.css?v=8461ee5c9bd4"/>
+<section class="home-play" aria-labelledby="home-play-title">
+<div class="home-play-intro"><p class="home-eyebrow">K-1 CLASSICS · PLAY THE HISTORY</p><h1 id="home-play-title">知っている一戦から、<br>知らなかったつながりへ。</h1><p>格闘技の記録で遊ぶ、毎日のチャレンジ。<br>今日のひと勝負を、ここから。</p><div class="home-play-tags"><span>無料</span><span>登録不要</span><span>日替わり1問</span></div></div>
+<div class="home-challenge"><div class="home-challenge-top"><p id="home-route-date">今日のお題</p><span>DAILY ROUTE</span></div><h2>今日の対戦ルート</h2><div class="home-match"><div><small>START</small><strong id="home-route-start">スタートの選手</strong></div><span class="home-match-arrow" aria-hidden="true">→</span><div><small>GOAL</small><strong id="home-route-goal">ゴールの選手</strong></div></div><p id="home-route-progress">対戦相手をたどって、ゴールの選手へ。</p><a id="home-route-cta" class="home-play-cta" href="/route/" data-k1-route-entry="home">今日の対戦ルートで遊ぶ →</a><a class="home-practice" href="/route/#practice">はじめての方は、2手の練習から →</a><p id="home-route-record" class="home-record-note">毎日1問。知っている一戦が、次の発見になる。</p></div>
+</section>
+<section class="home-next" aria-label="格闘技をもっと楽しむ"><a href="/quiz/"><small>DAILY QUIZ · 約1分</small><strong>勝ったのはどっち？ 5連戦 <span>→</span></strong><p>選ぶだけ。5戦全勝、できるか。</p></a><a href="/predict/"><small>PREDICT</small><strong>次の大会を予想する <span>↗</span></strong><p>勝敗を予想して、大会後に答え合わせ。</p></a><a href="/watch/"><small>WATCH</small><strong>観戦する大会を探す <span>↗</span></strong><p>開催日・公式配信・料金をまとめて確認。</p></a><a href="/fighters/map/"><small>EXPLORE</small><strong>選手のつながりを探す <span>↗</span></strong><p>相関マップで、名勝負から次の一戦へ。</p></a></section>
+<script id="route-home-data" type="application/json">{"puzzles":[["person-0b2c1edd5ac694f6fcbd","person-43fda0acb4c99d2d1e8b"],["person-0b2c1edd5ac694f6fcbd","person-4992f3059325b3a44c7c"],["person-0b2c1edd5ac694f6fcbd","person-8cd316858f92ddcd25c5"],["person-0b2c1edd5ac694f6fcbd","person-a01fbdb507d3bf00cd33"],["person-1da7d9762dea74c38f90","person-a01fbdb507d3bf00cd33"],["person-1da7d9762dea74c38f90","person-b4e3a0484e1ae2a631bf"],["person-1da7d9762dea74c38f90","person-ed84f68783f85a303f7c"],["person-247c1c87bce547e2912a","person-2db8467410686e3c6068"],["person-247c1c87bce547e2912a","person-43fda0acb4c99d2d1e8b"],["person-247c1c87bce547e2912a","person-5323b1ecee9cef8f2dd6"],["person-247c1c87bce547e2912a","person-8cd316858f92ddcd25c5"],["person-247c1c87bce547e2912a","person-a01fbdb507d3bf00cd33"],["person-28173cf7bbc4f5f192c0","person-43fda0acb4c99d2d1e8b"],["person-28173cf7bbc4f5f192c0","person-92c4405cc9ee4aca20dd"],["person-28173cf7bbc4f5f192c0","person-97c34161925bed6f3cc5"],["person-28173cf7bbc4f5f192c0","person-a01fbdb507d3bf00cd33"],["person-28173cf7bbc4f5f192c0","person-b4e3a0484e1ae2a631bf"],["person-28173cf7bbc4f5f192c0","person-ed84f68783f85a303f7c"],["person-2b92fe154116a5420427","person-43fda0acb4c99d2d1e8b"],["person-2b92fe154116a5420427","person-8cd316858f92ddcd25c5"],["person-2b92fe154116a5420427","person-a01fbdb507d3bf00cd33"],["person-2db8467410686e3c6068","person-43fda0acb4c99d2d1e8b"],["person-2db8467410686e3c6068","person-4992f3059325b3a44c7c"],["person-2db8467410686e3c6068","person-62430df7615b2092d945"],["person-2db8467410686e3c6068","person-92c4405cc9ee4aca20dd"],["person-2db8467410686e3c6068","person-97c34161925bed6f3cc5"],["person-2db8467410686e3c6068","person-c2704ed4396868d51c26"],["person-2db8467410686e3c6068","person-cbde9b061df9243446d4"],["person-2db8467410686e3c6068","person-e1924c94cd1f6af22cb0"],["person-2db8467410686e3c6068","person-ed84f68783f85a303f7c"],["person-43fda0acb4c99d2d1e8b","person-5323b1ecee9cef8f2dd6"],["person-43fda0acb4c99d2d1e8b","person-6fa3e7cef876b927bed4"],["person-43fda0acb4c99d2d1e8b","person-7869ecb831374dced785"],["person-43fda0acb4c99d2d1e8b","person-92c4405cc9ee4aca20dd"],["person-43fda0acb4c99d2d1e8b","person-97c34161925bed6f3cc5"],["person-43fda0acb4c99d2d1e8b","person-a2712def64ebf0d68072"],["person-43fda0acb4c99d2d1e8b","person-b4e3a0484e1ae2a631bf"],["person-43fda0acb4c99d2d1e8b","person-bbb569e0bf2a4a3a576f"],["person-43fda0acb4c99d2d1e8b","person-cbde9b061df9243446d4"],["person-43fda0acb4c99d2d1e8b","person-ed84f68783f85a303f7c"],["person-4992f3059325b3a44c7c","person-5323b1ecee9cef8f2dd6"],["person-4992f3059325b3a44c7c","person-9e71ca8e5901ed114d8c"],["person-4992f3059325b3a44c7c","person-a01fbdb507d3bf00cd33"],["person-4992f3059325b3a44c7c","person-a2712def64ebf0d68072"],["person-4992f3059325b3a44c7c","person-b4e3a0484e1ae2a631bf"],["person-4992f3059325b3a44c7c","person-cbde9b061df9243446d4"],["person-4992f3059325b3a44c7c","person-ed84f68783f85a303f7c"],["person-5323b1ecee9cef8f2dd6","person-62430df7615b2092d945"],["person-5323b1ecee9cef8f2dd6","person-92c4405cc9ee4aca20dd"],["person-5323b1ecee9cef8f2dd6","person-97c34161925bed6f3cc5"],["person-5323b1ecee9cef8f2dd6","person-c2704ed4396868d51c26"],["person-5323b1ecee9cef8f2dd6","person-cbde9b061df9243446d4"],["person-5323b1ecee9cef8f2dd6","person-e1924c94cd1f6af22cb0"],["person-5323b1ecee9cef8f2dd6","person-ed84f68783f85a303f7c"],["person-62430df7615b2092d945","person-97c34161925bed6f3cc5"],["person-62430df7615b2092d945","person-a01fbdb507d3bf00cd33"],["person-62430df7615b2092d945","person-b4e3a0484e1ae2a631bf"],["person-62430df7615b2092d945","person-bbb569e0bf2a4a3a576f"],["person-62430df7615b2092d945","person-ed84f68783f85a303f7c"],["person-6fa3e7cef876b927bed4","person-8cd316858f92ddcd25c5"],["person-6fa3e7cef876b927bed4","person-a01fbdb507d3bf00cd33"],["person-7869ecb831374dced785","person-8cd316858f92ddcd25c5"],["person-7869ecb831374dced785","person-a01fbdb507d3bf00cd33"],["person-8cd316858f92ddcd25c5","person-97c34161925bed6f3cc5"],["person-8cd316858f92ddcd25c5","person-a01fbdb507d3bf00cd33"],["person-8cd316858f92ddcd25c5","person-a2712def64ebf0d68072"],["person-8cd316858f92ddcd25c5","person-b4e3a0484e1ae2a631bf"],["person-8cd316858f92ddcd25c5","person-cbde9b061df9243446d4"],["person-8cd316858f92ddcd25c5","person-ed84f68783f85a303f7c"],["person-92c4405cc9ee4aca20dd","person-a01fbdb507d3bf00cd33"],["person-97c34161925bed6f3cc5","person-a01fbdb507d3bf00cd33"],["person-9e71ca8e5901ed114d8c","person-a01fbdb507d3bf00cd33"],["person-9e71ca8e5901ed114d8c","person-b4e3a0484e1ae2a631bf"],["person-9e71ca8e5901ed114d8c","person-c2704ed4396868d51c26"],["person-a01fbdb507d3bf00cd33","person-a2712def64ebf0d68072"],["person-a01fbdb507d3bf00cd33","person-b4e3a0484e1ae2a631bf"],["person-a01fbdb507d3bf00cd33","person-bbb569e0bf2a4a3a576f"],["person-a01fbdb507d3bf00cd33","person-c2704ed4396868d51c26"],["person-a01fbdb507d3bf00cd33","person-cbde9b061df9243446d4"],["person-a01fbdb507d3bf00cd33","person-e1924c94cd1f6af22cb0"],["person-a01fbdb507d3bf00cd33","person-ed84f68783f85a303f7c"]],"names":{"person-6fa3e7cef876b927bed4":"アーネスト・ホースト","person-9e71ca8e5901ed114d8c":"アリスター・オーフレイム","person-5323b1ecee9cef8f2dd6":"アルバート・クラウス","person-ed84f68783f85a303f7c":"アレクセイ・イグナショフ","person-28173cf7bbc4f5f192c0":"アントニオ・ホドリゴ・ノゲイラ","person-62430df7615b2092d945":"イゴール・ボブチャンチン","person-4992f3059325b3a44c7c":"ヴァンダレイ・シウバ","person-e1924c94cd1f6af22cb0":"ゲーリー・グッドリッジ","person-2b92fe154116a5420427":"ジェロム・レ・バンナ","person-92c4405cc9ee4aca20dd":"ステファン・レコ","person-bbb569e0bf2a4a3a576f":"セーム・シュルト","person-8cd316858f92ddcd25c5":"ダン・ヘンダーソン","person-0b2c1edd5ac694f6fcbd":"ピーター・アーツ","person-97c34161925bed6f3cc5":"フランシスコ・フィリォ","person-7869ecb831374dced785":"ボブ・サップ","person-c2704ed4396868d51c26":"マーク・ハント","person-1da7d9762dea74c38f90":"ミルコ・クロコップ","person-b4e3a0484e1ae2a631bf":"ルスラン・カラエフ","person-247c1c87bce547e2912a":"レイ・セフォー","person-a2712def64ebf0d68072":"レミー・ボンヤスキー","person-43fda0acb4c99d2d1e8b":"桜庭和志","person-a01fbdb507d3bf00cd33":"須藤元気","person-cbde9b061df9243446d4":"武蔵","person-2db8467410686e3c6068":"魔裟斗"}}</script><script data-route-home-script defer src="./assets/js/route-game.js?v=8f0e943aa71d"></script>
+<!-- route-home:end -->
+<h2 class="home-archive-title">格闘技の記録を調べる</h2>
+<div class="quick-links">
+<a class="ql-card" href="/fighters/current/" data-k1-journey="current_directory">
+<div class="ql-icon" aria-hidden="true">🥊</div>
+<div class="ql-text"><strong>現在の選手紹介</strong><span>基本情報・発表済みの対戦カード</span></div>
+</a>
+<a class="ql-card" href="html/fighter_database_english/index.html">
+<div class="ql-icon">🥊</div>
+<div class="ql-text"><strong>Fighter Profiles</strong><span>388 fighters</span></div>
+</a>
+<a class="ql-card" href="html/profile_jp/index.html">
+<div class="ql-icon">👤</div>
+<div class="ql-text"><strong>アーカイブ選手名鑑</strong><span>2008年以前を中心に279選手</span></div>
+</a>
+<a class="ql-card" href="html/year2008/index.html">
+<div class="ql-icon">🏆</div>
+<div class="ql-text"><strong>大会結果</strong><span>1993-2008</span></div>
+</a>
+<a class="ql-card" href="html/k-1_history/index.html">
+<div class="ql-icon">📖</div>
+<div class="ql-text"><strong>K-1 History</strong><span>歴史</span></div>
+</a>
+<a class="ql-card" href="html/k-1_international_rules/index.html">
+<div class="ql-icon">📋</div>
+<div class="ql-text"><strong>K-1 Rules</strong><span>ルール</span></div>
+</a>
+<a class="ql-card" href="html/articles/index.html">
+<div class="ql-icon">📝</div>
+<div class="ql-text"><strong>記事・コラム</strong><span>選手伝記・名勝負</span></div>
+</a>
+<a class="ql-card" href="html/fight_archive/">
+<div class="ql-icon">📚</div>
+<div class="ql-text"><strong>2006–2014 Archive</strong><span>戦績・ニュース資料</span></div>
+</a>
+<a class="ql-card" href="html/heros_archive/">
+<div class="ql-icon">🥋</div>
+<div class="ql-text"><strong>HERO'S アーカイブ</strong><span>2005-2008 総合格闘技</span></div>
+</a>
+</div>
 
-==Results==
-{{16TeamBracket-Compact-NoSeeds-Byes
-|nowrap=y
-| RD1=Preliminary round
-| RD2=Quarterfinals
-| RD3=Semifinals
-| RD4=Final
+<div class="champ-card">
+<h2>K-1 WORLD GP 歴代王者</h2>
+<div class="table-responsive">
+<table class="champ-table">
+<thead>
+<tr><th>代</th><th>氏名</th><th>国名</th><th>日付</th><th>興行</th></tr>
+</thead>
+<tbody>
+<tr><td>初代</td><td>ブランコ・シカティック</td><td>クロアチア</td><td>1993年4月30日</td><td><a href="html/year1993/view_38.html">K-1 GRAND PRIX '93</a></td></tr>
+<tr><td>2</td><td><a href="/html/profile_jp/view_ha_aerts.html">ピーター・アーツ</a></td><td>オランダ</td><td>1994年4月30日</td><td><a href="html/K-1_1994/view_43.html">K-1 GRAND PRIX '94</a></td></tr>
+<tr><td>3</td><td><a href="/html/profile_jp/view_ha_aerts.html">ピーター・アーツ</a></td><td>オランダ</td><td>1995年5月4日</td><td><a href="html/K-1_1995/view_47.html">K-1 GRAND PRIX '95 決勝戦</a></td></tr>
+<tr><td>4</td><td>アンディ・フグ</td><td>スイス</td><td>1996年5月6日</td><td><a href="html/year1996/view_33.html">K-1 GRAND PRIX '96 決勝戦</a></td></tr>
+<tr><td>5</td><td><a href="html/profile_jp/view_a_hoost.html">アーネスト・ホースト</a></td><td>オランダ</td><td>1997年11月9日</td><td><a href="html/K-1_1997/view_57.html">K-1 GRAND PRIX '97 決勝戦</a></td></tr>
+<tr><td>6</td><td><a href="/html/profile_jp/view_ha_aerts.html">ピーター・アーツ</a></td><td>オランダ</td><td>1998年12月13日</td><td><a href="html/K-1_1998/view_66.html">K-1 GRAND PRIX '98 決勝戦</a></td></tr>
+<tr><td>7</td><td><a href="html/profile_jp/view_a_hoost.html">アーネスト・ホースト</a></td><td>オランダ</td><td>1999年12月5日</td><td><a href="html/K-1_1999/view_76.html">K-1 GRAND PRIX '99 決勝戦</a></td></tr>
+<tr><td>8</td><td><a href="html/profile_jp/view_a_hoost.html">アーネスト・ホースト</a></td><td>オランダ</td><td>2000年12月10日</td><td>K-1 WORLD GP 2000 決勝戦</td></tr>
+<tr><td>9</td><td><a href="/html/profile_jp/view_ma_hunt.html">マーク・ハント</a></td><td>ニュージーランド</td><td>2001年12月8日</td><td>K-1 WORLD GP 2001 決勝戦</td></tr>
+<tr><td>10</td><td><a href="html/profile_jp/view_a_hoost.html">アーネスト・ホースト</a></td><td>オランダ</td><td>2002年12月7日</td><td><a href="html/taikai_list/view_114.html">K-1 WORLD GP 2002 決勝戦</a></td></tr>
+<tr><td>11</td><td><a href="html/profile/ra_remy.html">レミー・ボンヤスキー</a></td><td>オランダ</td><td>2003年12月6日</td><td><a href="html/GP_2003_IN_aruze/index.html">K-1 WORLD GP 2003 決勝戦</a></td></tr>
+<tr><td>12</td><td><a href="html/profile/ra_remy.html">レミー・ボンヤスキー</a></td><td>オランダ</td><td>2004年12月4日</td><td><a href="html/GP_2004_IN_ARUZE/index.html">K-1 WORLD GP 2004 決勝戦</a></td></tr>
+<tr><td>13</td><td><a href="/html/profile_jp/view_sa_schilt.html">セーム・シュルト</a></td><td>オランダ</td><td>2005年11月19日</td><td><a href="html/GP_2005_IN_tokyo/index.html">K-1 WORLD GP 2005 IN TOKYO 決勝戦</a></td></tr>
+<tr><td>14</td><td><a href="/html/profile_jp/view_sa_schilt.html">セーム・シュルト</a></td><td>オランダ</td><td>2006年12月2日</td><td><a href="html/taikai_list/view_104.html">K-1 WORLD GP 2006 IN TOKYO 決勝戦</a></td></tr>
+<tr><td>15</td><td><a href="/html/profile_jp/view_sa_schilt.html">セーム・シュルト</a></td><td>オランダ</td><td>2007年12月8日</td><td><a href="html/taikai_list/view_89.html">K-1 WORLD GP 2007 FINAL</a></td></tr>
+<tr><td>16</td><td><a href="html/profile/ra_remy.html">レミー・ボンヤスキー</a></td><td>オランダ</td><td>2008年12月6日</td><td><a href="html/taikai_list/view_78.html">K-1 WORLD GP 2008 FINAL</a></td></tr>
+<tr><td>17</td><td><a href="/html/profile_jp/view_sa_schilt.html">セーム・シュルト</a></td><td>オランダ</td><td>2009年12月5日</td><td>K-1 WORLD GP 2009 FINAL</td></tr>
+<tr><td>18</td><td><a href="html/profile_jp/view_a_overeem.html">アリスター・オーフレイム</a></td><td>オランダ</td><td>2010年12月11日</td><td>K-1 WORLD GP 2010 FINAL</td></tr>
+</tbody>
+</table>
+</div>
+</div>
 
-| team-width=215
-| score-width=35
+<div class="champ-card">
+<h2>よくある質問（FAQ）</h2>
+<details><summary style="font-weight:700;cursor:pointer;padding:10px 0;">K-1とは何ですか？</summary>
+<p style="padding:0 0 12px;color:#333;">K-1は1993年に日本で設立された立ち技格闘技（キックボクシング）団体です。空手・キックボクシング・ムエタイ・カンフーなど異なる打撃系格闘技の代表選手が、共通ルールのもとで対戦します。「K」は空手（Karate）・キックボクシング・拳法・カンフーなどの頭文字、「1」は頂点（ナンバーワン）を意味します。</p></details>
+<details><summary style="font-weight:700;cursor:pointer;padding:10px 0;">K-1の黄金期はいつですか？</summary>
+<p style="padding:0 0 12px;color:#333;">本サイトでは1993年から2008年までを「K-1の黄金期」として扱っています。本サイト「K-1 CLASSICS」はこの期間の大会結果・選手・歴史をアーカイブしています。</p></details>
+<details><summary style="font-weight:700;cursor:pointer;padding:10px 0;">K-1 WORLD GRAND PRIXとは何ですか？</summary>
+<p style="padding:0 0 12px;color:#333;">このページで扱う1993〜2010年のK-1 WORLD GRAND PRIX（K-1 GP）は、無差別級の世界トーナメントです。1993年に初開催され、その年の王者を決定しました。</p></details>
+<details><summary style="font-weight:700;cursor:pointer;padding:10px 0;">K-1 WORLD GPで最も優勝回数が多い選手は誰ですか？</summary>
+<p style="padding:0 0 12px;color:#333;">アーネスト・ホースト（オランダ）とセーム・シュルト（オランダ）が、ともにK-1 WORLD GRAND PRIXで4回優勝しており、歴代最多タイです。ホーストは1997・1999・2000・2002年、シュルトは2005・2006・2007・2009年に優勝しました。</p></details>
+<details><summary style="font-weight:700;cursor:pointer;padding:10px 0;">初代K-1王者は誰ですか？</summary>
+<p style="padding:0 0 12px;color:#333;">初代K-1 GRAND PRIX王者はブランコ・シカティック（クロアチア）です。1993年4月30日に開催されたK-1 GRAND PRIX '93で優勝しました。</p></details>
+<details><summary style="font-weight:700;cursor:pointer;padding:10px 0;">アンディ・フグはいつK-1で優勝しましたか？</summary>
+<p style="padding:0 0 12px;color:#333;">アンディ・フグ（スイス）は1996年5月6日のK-1 GRAND PRIX '96で優勝し、第4代K-1 WORLD GP王者となりました。かかと落としを武器に絶大な人気を誇りましたが、2000年に急性前骨髄球性白血病により35歳で逝去しました。</p></details>
+</div>
 
-| RD1-team01='''{{flagIOC2athlete|[[Dastan Kanybek Uulu]]|KGZ|2026 Asian Games}}'''
-| RD1-score01='''3'''
-| RD1-team02={{flagIOC2athlete|[[Kojiro Nakashima]]|JPN|2026 Asian Games}}
-| RD1-score02=0
+</div>
 
-| RD2-team01='''{{flagIOC2athlete|[[Dastan Kanybek Uulu]]|KGZ|2026 Asian Games}}'''
-| RD2-score01='''3'''
-| RD2-team02={{flagIOC2athlete|[[Amin Ghaedifar]]|IRI|2026 Asian Games}}
-| RD2-score02=0
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"K-1とは何ですか？","acceptedAnswer":{"@type":"Answer","text":"K-1は1993年に日本で設立された立ち技格闘技（キックボクシング）団体です。空手・キックボクシング・ムエタイ・カンフーなど異なる打撃系格闘技の代表選手が、共通ルールのもとで対戦します。「K」は空手・キックボクシング・拳法・カンフーなどの頭文字、「1」は頂点（ナンバーワン）を意味します。"}},{"@type":"Question","name":"K-1の黄金期はいつですか？","acceptedAnswer":{"@type":"Answer","text":"本サイトでは1993年から2008年までを「K-1の黄金期」として扱っています。K-1 CLASSICSはこの期間の大会結果・選手・歴史をアーカイブしています。"}},{"@type":"Question","name":"K-1 WORLD GRAND PRIXとは何ですか？","acceptedAnswer":{"@type":"Answer","text":"このページで扱う1993〜2010年のK-1 WORLD GRAND PRIX（K-1 GP）は、無差別級の世界トーナメントです。1993年に初開催され、その年の王者を決定しました。"}},{"@type":"Question","name":"K-1 WORLD GPで最も優勝回数が多い選手は誰ですか？","acceptedAnswer":{"@type":"Answer","text":"アーネスト・ホースト（オランダ）とセーム・シュルト（オランダ）が、ともにK-1 WORLD GRAND PRIXで4回優勝しており歴代最多タイです。ホーストは1997・1999・2000・2002年、シュルトは2005・2006・2007・2009年に優勝しました。"}},{"@type":"Question","name":"初代K-1王者は誰ですか？","acceptedAnswer":{"@type":"Answer","text":"初代K-1 GRAND PRIX王者はブランコ・シカティック（クロアチア）です。1993年4月30日に開催されたK-1 GRAND PRIX '93で優勝しました。"}},{"@type":"Question","name":"アンディ・フグはいつK-1で優勝しましたか？","acceptedAnswer":{"@type":"Answer","text":"アンディ・フグ（スイス）は1996年5月6日のK-1 GRAND PRIX '96で優勝し、第4代K-1 WORLD GP王者となりました。"}}]}</script>
+<footer class="site-footer google-anno-skip" data-k1-site-footer="true">
+<div class="site-footer__inner">
+<p class="site-footer__brand">K-1 CLASSICS</p>
+<p class="site-footer__description">格闘技の歴史を、記録から。</p>
+</div>
+</footer>
 
-| RD2-team03='''{{flagIOC2athlete|[[Firdavs Atamuratov]]|UZB|2026 Asian Games}}'''
-| RD2-score03='''3'''
-| RD2-team04={{flagIOC2athlete|[[Malik Waleed Basahel]]|KSA|2026 Asian Games}}
-| RD2-score04=0
-
-| RD2-team05='''{{flagIOC2athlete|[[Mirzobek Umarov]]|TJK|2026 Asian Games}}'''
-| RD2-score05='''3'''
-| RD2-team06={{flagIOC2athlete|[[Chang Li]]|TPE|2026 Asian Games}}
-| RD2-score06=0
-
-| RD2-team07='''{{flagIOC2athlete|Asim Khan|PAK|2026 Asian Games}}'''
-| RD2-score07='''3'''
-| RD2-team08={{flagIOC2athlete|[[Sopanha Pheng]]|CAM|2026 Asian Games}}
-| RD2-score08=0
-
-| RD3-team01={{flagIOC2athlete|[[Dastan Kanybek Uulu]]|KGZ|2026 Asian Games}}
-| RD3-score01=0
-| RD3-team02='''{{flagIOC2athlete|[[Firdavs Atamuratov]]|UZB|2026 Asian Games}}'''
-| RD3-score02='''2'''
-| RD3-team03='''{{flagIOC2athlete|[[Mirzobek Umarov]]|TJK|2026 Asian Games}}'''
-| RD3-score03='''3'''
-| RD3-team04={{flagIOC2athlete|Asim Khan|PAK|2026 Asian Games}}
-| RD3-score04=0
-
-| RD4-team01={{flagIOC2athlete|[[Firdavs Atamuratov]]|UZB|2026 Asian Games}}
-| RD4-score01=0
-| RD4-team02='''{{flagIOC2athlete|[[Mirzobek Umarov]]|TJK|2026 Asian Games}}'''
-| RD4-score02='''3'''
-}}
-
-==External Link==
-*[https://results.asiangames2026.org/ag2026/reports/MMAMM60KG-------------------------.C76_9_0.pdf Results]
-== References ==
-{{reflist}}
-
-[[Category:Men's events at the 2026 Asian Games]]
-[[Category:2026 in mixed martial arts]]
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script data-k1-site-readability="true" defer src="./assets/js/core/site-readability.js?v=977532ac539a"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6736b631c5320eb',t:'MTc5NjgxMzExNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6736b631c5320eb',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
