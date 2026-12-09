@@ -387,7 +387,9 @@ def load():
     RES = {'○': 'w', '〇': 'w', '◯': 'w', '勝': 'w', '×': 'l', '✕': 'l', '●': 'l', '敗': 'l', '△': 'd', '分': 'd'}
     pn = lambda t: re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', t or '').strip()
     wk = {}
-    for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
+    # data/sb_official/rows.tsv：シュートボクシング公式の選手ページ・殿堂のページ（shootboxing.org/fighter/…・/hosb/…）の「全戦績」の表を同じ形にしたもの（2026-12-09・66回目）。
+    # 出典は src 列のページ。勝敗は表の印（mark-win・mark-ko＝勝ち、mark-lose＝負け、mark-draw＝引き分け）
+    for r in read_tsv(os.path.join(DATA, 'sb_official', 'rows.tsv')) + read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):   # 公式を先に読み、Wikipedia と食い違えば公式にする
         d, evn = r.get('date') or '', re.sub(r'\s*【[^】]*】\s*', ' ', r.get('event') or '').strip()   # 【1回戦】【シュートボクシングルール】などは大会名ではない
         psb = r.get('section') == 'プロシュートボクシング' and not SBK.search(evn)   # 松浦知希の記事のように、節がシュートボクシングの戦績で大会名の欄が会場名だけのもの
         if not d or d >= '2010-01-01' or not (SBK.search(evn) or psb) or re.search(r'SHOOTO|マーシャルアーツ|キックボクシング連盟|X-?\s?PLOSION|CONTENDERS|AOW|War of the Worlds', evn, re.I) or re.search(r'総合|MMA|プロレス', r.get('section') or ''):
@@ -405,14 +407,19 @@ def load():
             m2 = re.sub(r"[O0]'\d{2}\s*|[（(]延長\d*R?[）)]\s*|勝ち|負け", '', m2).strip()
         k = (d, frozenset((sbn(a), sbn(b0))))
         x = wk.setdefault(k, {'d': d, 'a': a, 'b': b0, 'res': res, 'm': m2, 'r': rd[1] if rd else '', 't': tm[1] if tm else '', 'ev': collections.Counter(), 'src': set(), 'bad': False, 'venue': ''})
+        if r.get('venue') and not psb:
+            x['venue'] = x['venue'] or r['venue']
         if psb:
             x['venue'] = x['venue'] or re.sub(r'^東京(?=後楽園)', '東京・', re.sub(r'^.*[(（]([^()（）]+)[)）]\s*$', r'\1', evn).strip())   # 「東京後楽園ホール」は「東京・後楽園ホール」とそろえる
         else:
             x['ev'][evn] += 1
-        x['src'].add('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(r['page'].replace(' ', '_')))
+        x['src'].add(r.get('src') or 'https://ja.wikipedia.org/wiki/' + urllib.parse.quote(r['page'].replace(' ', '_')))
         if x['a'] != a:   # 相手の記事から見た結果
             res = {'w': 'l', 'l': 'w'}.get(res, res)
-        if res and x['res'] and res != x['res']:
+        off = bool(r.get('src'))
+        if off:
+            x['off'] = True
+        if res and x['res'] and res != x['res'] and (off or not x.get('off')):   # 公式どうし・Wikipedia どうしで食い違うときだけ勝者を空にする
             x['bad'] = True
         x['res'] = x['res'] or res
         for kk, vv in (('m', m2), ('r', rd[1] if rd else ''), ('t', tm[1] if tm else '')):
