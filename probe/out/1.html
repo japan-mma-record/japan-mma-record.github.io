@@ -1,481 +1,780 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ja" lang="ja">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<meta http-equiv="Content-Style-Type" content="text/css" />
-<meta http-equiv="Content-Script-Type" content="text/javascript" />
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<meta name="author" content="Ares事務局" />
-<meta name="description" content="　Aresの日常、大会予定、活動を随時更新" />
-<title>StrikingGymAres 事務局 BLOG</title>
-<link rel="stylesheet" type="text/css" href="http://blog-imgs-108.fc2.com/s/t/r/strikinggymares/css/0cf0e.css" media="all" />
-<link rel="alternate" type="application/rss+xml" href="http://strikinggymares.blog.fc2.com/?xml" title="RSS" />
-<link rel="top" href="http://strikinggymares.blog.fc2.com/" title="Top" />
-<link rel="index" href="http://strikinggymares.blog.fc2.com/?all" title="インデックス" />
-<link rel="next" href="http://strikinggymares.blog.fc2.com/page-1.html" title="次のページ" /><script type="text/javascript" src="https://static.fc2.com/js/lib/jquery.js"></script>
-<script type="text/javascript">
- 
- jQuery.noConflict();
- jQuery(function(){
-   
-   // デフォルトで表示するレイアウト  glid or list
-   var DEFAULT_LAYOUT    = "glid";
-   
-   // 左カラム(記事)のID
-   var LEFT_COLUMN_ID    = "#main_contents";
-   
-   // 右カラム(メニュー)のID
-   var RIGHT_COLUMN_ID   = "#sidemenu";
-   
-   // クッキーのキー名
-   var COOKIE_KEY_NAME   = "template_blog_fc2";
-   
-   // クッキーのオプション
-   // var COOKIE_OPTION  = { expire: 30, domain: "myblog.blog.fc2.com", path: "/" };
-   var COOKIE_OPTION     = { expire: 30 };
-   
-   /** フッタープラグイン配置 **/
-   jQuery( "#footer_plg .plg" ).equalbox();
-   
-   /** トップへ移動 **/
-   jQuery( "#toTop" ).hide();
-   jQuery( "#pagetop" ).click(function() {
-     jQuery("body, html").animate({scrollTop: 0}, 800);
-     return false;
-   });
-   
-   // レイアウト切り替えフラグ 連続でレイアウト切り替えを行わせないためのもの
-   var layoutFlag = true;
-   
-   /** 表示切替 **/
-   // list表示
-   function showListLayout() {
-   
-     if ( !layoutFlag ) return;
-     
-     jQuery( LEFT_COLUMN_ID ).css( "height", "" );
-     jQuery( RIGHT_COLUMN_ID ).css( "height", "" );
-     
-     var t = setTimeout(function(){
-     
-       layoutFlag = false;
-       
-       jQuery( LEFT_COLUMN_ID )
-         .css( "opacity", "0" )
-         .show()
-         .fadeTo( "slow", 1, function(){ layoutFlag = true; } );
-       
-       jQuery( ".switch .list a" ).addClass( "selected" );
-       jQuery( ".entry" ).addClass( "list_content" );
-       
-       jQuery( ".switch .grid a" ).removeClass( "selected" );
-       jQuery( ".entry" ).removeClass( "grid_content" );
-     
-       jQuery.cookie( COOKIE_KEY_NAME, "list", COOKIE_OPTION );
-       
-       equalizeBoxHeight();
-       
-       clearTimeout(t);
-     }, 100);
-     
-     return false;
-   };
-   
-   // glid表示
-   function showGridLayout() {
-     
-     if (!layoutFlag) return;
-     
-     jQuery( LEFT_COLUMN_ID ).css( "height", "" );
-     jQuery( RIGHT_COLUMN_ID ).css( "height", "" );
-     
-     var t = setTimeout(function(){
-     
-       layoutFlag = false;
-       
-       jQuery( LEFT_COLUMN_ID )
-         .css( "opacity", "0" )
-         .show()
-         .fadeTo( "slow", 1, function(){ layoutFlag = true; } );
-       
-       jQuery( ".switch .grid a" ).addClass( "selected" );
-       jQuery( ".entry" ).addClass( "grid_content" );
-       
-       jQuery( ".switch .list a" ).removeClass( "selected" );
-       jQuery( ".entry" ).removeClass( "list_content" );
-     
-       jQuery.cookie( COOKIE_KEY_NAME, "glid", COOKIE_OPTION );
-       
-       equalizeBoxHeight();
-       
-       clearTimeout(t);
-     }, 100);
-     
-     return false;
-   };
-   
-   jQuery( ".switch .list" ).click( showListLayout );
-   jQuery( ".switch .grid" ).click( showGridLayout );
-   
-   // 左カラムと右カラムの高さを合わせる
-   function equalizeBoxHeight() {
-     var leftHeight  = jQuery( LEFT_COLUMN_ID ).height();
-     var rightHeight = jQuery( RIGHT_COLUMN_ID ).height();
-     
-     var height = (leftHeight > rightHeight)? leftHeight: rightHeight;
-     
-     jQuery( LEFT_COLUMN_ID ).height(height + "px");
-     jQuery( RIGHT_COLUMN_ID ).height(height + "px");
-   };
-   
-   function initialize() {
-     var layout = jQuery.cookie( COOKIE_KEY_NAME );
-     if ( !checkCookieValue( layout ) ) {
-       layout = DEFAULT_LAYOUT;
-     }
-     
-     if ( "list" == layout ) {
-       showListLayout();
-     } else if ( "glid" == layout ) {
-       showGridLayout();
-     } else {
-       showGridLayout();
-     }
-   };
-   
-   var layoutList = ["glid", "list"];
-   function checkCookieValue(str) {
-     if ("string" == typeof str) {
-       for (var i in layoutList) {
-         if (layoutList[i] == str) return true;
-       }
-     };
-     return false;
-   };
-   
-   initialize();
- });
+<meta http-equiv="content-type" content="text/html;charset=UTF-8" />
+<meta http-equiv="content-script-type" content="text/javascript" />
+<meta http-equiv="content-style-type" content="text/css" />
+<title>ヤングシーザーカップ５  試合結果！【INSPIRE.S】ニュース</title>
+<link rel="stylesheet" type="text/css" href="https://www.inspire-s.com/10news/import.css" />
+<script type="text/javascript" src="https://www.inspire-s.com/jvs/md/flg.js"></script>
+<!--
+<script type="text/javascript" src="https://www.inspire-s.com/jvs/md/md3.js"></script>
+<script type="text/javascript" src="https://www.inspire-s.com/jvs/md/md0.js"></script>
+-->
+<script type="text/javascript" src="https://www.inspire-s.com/jvs/jquery-1.7.1.min.js"></script>
+<script type="text/javascript" src="https://www.inspire-s.com/jvs/jquery-1.10.2.min.js"></script>
+<script type="text/javascript" src="https://www.inspire-s.com/jvs/jqopenclose.js" charset="shift_jis"></script>
+<script type="text/javascript" src="https://www.inspire-s.com/jvs/jqpgtop.js" charset="shift_jis"></script>
+<script type="text/javascript" src="https://www.inspire-s.com/jvs/scrol.js"></script>
+<!--facebookコメントアプリ2-->
+<meta property="fb:admins" content="196290443787343" />
+
+<html xmlns:fb="http://www.facebook.com/2008/fbml" xmlns:og="http://ogp.me/ns#">
+<link href="https://www.inspire-s.com/10news/feed"  rel="alternate" type="application/rss+xml" title="インスパイアSニュースRSS Feed" />
+<link href="https://www.inspire-s.com/10news/xmlrpc.php"  rel="pingback" />
+<meta name='robots' content='max-image-preview:large' />
+<link rel="alternate" type="application/rss+xml" title="インスパイアSニュース &raquo; ヤングシーザーカップ５  試合結果！ のコメントのフィード" href="https://www.inspire-s.com/10news/1124.html/feed" />
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://www.inspire-s.com/10news/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.inspire-s.com%2F10news%2F1124.html" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://www.inspire-s.com/10news/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.inspire-s.com%2F10news%2F1124.html&#038;format=xml" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#3858e9;--wp-admin-theme-color--rgb:56,88,233;--wp-admin-theme-color-darker-10:#2145e6;--wp-admin-theme-color-darker-10--rgb:33.0384615385,68.7307692308,230.4615384615;--wp-admin-theme-color-darker-20:#183ad6;--wp-admin-theme-color-darker-20--rgb:23.6923076923,58.1538461538,214.3076923077;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}body.admin-color-fresh{--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){body.admin-color-fresh{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}:root .has-inline-color,:root .has-link-color a,:root .has-text-color{-webkit-text-fill-color:currentColor}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;overflow-wrap:normal!important;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}@supports (not (-webkit-backdrop-filter:blur(1px))) and (not (-moz-appearance:none)){mtd[columnalign=right]{text-align:-webkit-right}mtd[columnalign=left]{text-align:-webkit-left}menclose[notation~=top]{border-top:.065em solid;padding-top:.1em}menclose[notation~=bottom]{border-bottom:.065em solid;padding-bottom:.1em}}
+
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
+</style>
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--text-shadow--light: 0.05em 0.05em 0.1em rgba(0, 0, 0, 0.3);--wp--preset--text-shadow--strong: 0.1em 0.1em 0.25em rgba(0, 0, 0, 0.5);--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}.has-light-text-shadow{text-shadow: var(--wp--preset--text-shadow--light) !important;}.has-strong-text-shadow{text-shadow: var(--wp--preset--text-shadow--strong) !important;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+
+<link rel="https://api.w.org/" href="https://www.inspire-s.com/10news/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://www.inspire-s.com/10news/wp-json/wp/v2/posts/1124" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.inspire-s.com/10news/xmlrpc.php?rsd" />
+
+<link rel="canonical" href="https://www.inspire-s.com/10news/1124.html" />
+<link rel='shortlink' href='https://www.inspire-s.com/10news/?p=1124' />
+
+<!-- Jetpack Open Graph Tags -->
+<meta property="og:type" content="article" />
+<meta property="og:title" content="ヤングシーザーカップ５  試合結果！" />
+<meta property="og:url" content="https://www.inspire-s.com/10news/1124.html" />
+<meta property="og:description" content="ＳＢアマチュアファイト ６５ｋｇ級 ○ 岡村裕馬（インスパイアS）ＶＳ 高橋ケンジロウ（風吹ジム）× 延長ラウ&hellip;" />
+<meta property="article:published_time" content="2012-11-04T14:53:31+00:00" />
+<meta property="article:modified_time" content="2014-05-10T13:54:32+00:00" />
+<meta property="og:site_name" content="インスパイアSニュース" />
+<meta property="og:image" content="http://www.inspire-s.com/10news/uploads/2012/11/image-213x320.png" />
+<meta property="og:image:width" content="213" />
+<meta property="og:image:height" content="320" />
+<meta property="og:image:alt" content="image.png" />
+<meta property="og:locale" content="ja_JP" />
+<meta name="twitter:text:title" content="ヤングシーザーカップ５  試合結果！" />
+<meta name="twitter:image" content="http://www.inspire-s.com/10news/uploads/2012/11/image-213x320.png?w=144" />
+<meta name="twitter:image:alt" content="image.png" />
+<meta name="twitter:card" content="summary" />
+
+<!-- End Jetpack Open Graph Tags -->
+<meta name='robots' content='max-image-preview:large' />
+<link rel="alternate" type="application/rss+xml" title="インスパイアSニュース &raquo; ヤングシーザーカップ５  試合結果！ のコメントのフィード" href="https://www.inspire-s.com/10news/1124.html/feed" />
+<link rel="https://api.w.org/" href="https://www.inspire-s.com/10news/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://www.inspire-s.com/10news/wp-json/wp/v2/posts/1124" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.inspire-s.com/10news/xmlrpc.php?rsd" />
+
+<link rel="canonical" href="https://www.inspire-s.com/10news/1124.html" />
+<link rel='shortlink' href='https://www.inspire-s.com/10news/?p=1124' />
+
+<!-- Jetpack Open Graph Tags -->
+<meta property="og:type" content="article" />
+<meta property="og:title" content="ヤングシーザーカップ５  試合結果！" />
+<meta property="og:url" content="https://www.inspire-s.com/10news/1124.html" />
+<meta property="og:description" content="ＳＢアマチュアファイト ６５ｋｇ級 ○ 岡村裕馬（インスパイアS）ＶＳ 高橋ケンジロウ（風吹ジム）× 延長ラウ&hellip;" />
+<meta property="article:published_time" content="2012-11-04T14:53:31+00:00" />
+<meta property="article:modified_time" content="2014-05-10T13:54:32+00:00" />
+<meta property="og:site_name" content="インスパイアSニュース" />
+<meta property="og:image" content="http://www.inspire-s.com/10news/uploads/2012/11/image-213x320.png" />
+<meta property="og:image:width" content="213" />
+<meta property="og:image:height" content="320" />
+<meta property="og:image:alt" content="image.png" />
+<meta property="og:locale" content="ja_JP" />
+<meta name="twitter:text:title" content="ヤングシーザーカップ５  試合結果！" />
+<meta name="twitter:image" content="http://www.inspire-s.com/10news/uploads/2012/11/image-213x320.png?w=144" />
+<meta name="twitter:image:alt" content="image.png" />
+<meta name="twitter:card" content="summary" />
+
+<!-- End Jetpack Open Graph Tags -->
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1HQHL54NDG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-1HQHL54NDG');
 </script>
-<link href="https://static.fc2.com/css_cn/common/headbar/120710style.css?20211004a1" rel="stylesheet" type="text/css" media="all" />
+<link rel='stylesheet' id='yarppRelatedCss-css' href='https://www.inspire-s.com/10news/wp-content/plugins/yet-another-related-posts-plugin/style/related.css?ver=5.30.11' media='all' />
+
 </head>
 <body>
-<div id="sh_fc2blogheadbar">
-	<div class="sh_fc2blogheadbar_body">
-		<div id="sh_fc2blogheadbar_menu">
-			<a href="https://blog.fc2.com/" rel="nofollow"><img src="https://static.fc2.com/image/headbar/sh_fc2blogheadbar_logo.png" alt="fc2ブログ" /></a>
-		</div>
-		<div id="sh_fc2blogheadbar_search">
-			<form name="barForm" method="get" action="" target="blank">
-				<input class="sh_fc2blogheadbar_searchform" type="text" name="q" value="" maxlength="30" onclick="this.style.color='#000000';" onfocus="this.select();" onblur="this.style.color='#999999'" />
-				<input type="hidden" name="charset" value="utf-8" />
-				<input class="sh_fc2blogheadbar_searchbtn" type="submit" value="ブログ内検索" />
-			</form>
-		</div>
-		<div id="sh_fc2blogheadbar_link_box" class="sh_fc2blogheadbar_link" style="visibility: hidden;"></div>
-	</div>
+
+
+
+<div id="wk11">
+<div id="wk12">
+<div id="wk13">
+<div id="wk14">
+
+<div id="hd11">
+<p><img src="https://www.inspire-s.com/10news/img/hd11.jpg"  /></p>
+</div>
+<p id="sfhead"><img src="https://www.inspire-s.com/10news/img/sfhead.jpg" /></p>
+<div class="sfnavi">
+<p class="f11"><a href="https://www.inspire-s.com/10news">ニューストップへ</a></p>
+<p class="f11 sfclick"><a>メニュー</a></p>
+<div class="d11">
+<p class="f11"><a href="#wk32">最新記事・カテゴリ</a></p>
+<p class="f11"><a href="https://www.inspire-s.com/" target="_blank">インスパイアSホームページ</a></p>
+</div>
 </div>
 
-<div id="container">
-	<div id="header">
-		<h1><a href="http://strikinggymares.blog.fc2.com/" accesskey="0" title="StrikingGymAres 事務局 BLOG">StrikingGymAres 事務局 BLOG</a></h1>
-		<p>　Aresの日常、大会予定、活動を随時更新</p>
-	</div><!-- /header -->
-	<div id="headermenu">
-		<p class="archives"><a href="http://strikinggymares.blog.fc2.com/archives.html">記事一覧</a></p>
-								<ul class="switch">
-			<li class="list"><a href="#" title="リスト表示">リスト表示</a></li>
-			<li class="grid"><a href="#" title="グリッド表示">グリッド表示</a></li>
-		</ul>
-							</div>
-	<div id="wrap">
-		<div id="main">
-			<div id="main_contents" style="opacity:1;">
-												<div class="content entry grid_content no_br" id="e192">
-					<h2 class="entry_header"><a href="http://strikinggymares.blog.fc2.com/blog-entry-192.html" title="このエントリーの固定リンク">2025.1 豊川道場 キッズ　募集</a></h2>
-					<ul class="entry_date">
-						<li>2025/01/20</li>
-						<li>15:59</li>
-					</ul>
-										<ul class="entry_state">
-												<li><a href="http://strikinggymares.blog.fc2.com/blog-entry-192.html#cm" title="コメントの投稿">CM:0</a></li>
-																													</ul>
-					<div class="entry_body">
-												<div class="entry_image"><img src="https://blog-imgs-158.fc2.com/s/t/r/strikinggymares/20250120154301bc3.jpg" /></div>
-						<div class="entry_description">各クラス先着３名様入会金無料※詳しくは問合せ下さい豊川道場キックボクシングキッズクラス17：30 ～ 19：00月・火・水・金※木曜日は上級者クラスの為、募集していません２０２４年度スポーツ庁が実施した『全国体力、運動能力、運動習慣等調査』で愛知県は全国で最下位となりました。また、全国的に部活動の地域移行が進み、今後益々 子供達の運動離れが加速します。運動が苦手な子は、運動能力を形成する小・中学校の頃に運動か...</div>
-																		<p class="entry_more"><a href="http://strikinggymares.blog.fc2.com/blog-entry-192.html" title="このエントリーの固定リンク">続きを読む</a></p>
-					</div>
-														</div><div class="content entry grid_content no_br" id="e191">
-					<h2 class="entry_header"><a href="http://strikinggymares.blog.fc2.com/blog-entry-191.html" title="このエントリーの固定リンク">１０月２０日（日）豊橋まつり大会　告知</a></h2>
-					<ul class="entry_date">
-						<li>2024/08/23</li>
-						<li>15:26</li>
-					</ul>
-										<ul class="entry_state">
-												<li><a href="http://strikinggymares.blog.fc2.com/blog-entry-191.html#cm" title="コメントの投稿">CM:0</a></li>
-																													</ul>
-					<div class="entry_body">
-												<div class="entry_image"><img src="https://blog-imgs-173.fc2.com/s/t/r/strikinggymares/202408231522471d6.jpg" /></div>
-						<div class="entry_description">１０月２０日（日）アマチュアMUAY 豊橋まつり大会豊橋公園　児童遊園地　特設リング詳しくはこちらを観戦は無料ですアマチュア選手ですが大迫力の熱い戦いを御観戦下さい当日は豊橋市の様々な方針を確認して頂き、マナーある観戦を心掛けて頂きます様にお願い致します...</div>
-																		<p class="entry_more"><a href="http://strikinggymares.blog.fc2.com/blog-entry-191.html" title="このエントリーの固定リンク">続きを読む</a></p>
-					</div>
-														</div><div class="content entry grid_content no_br" id="e190">
-					<h2 class="entry_header"><a href="http://strikinggymares.blog.fc2.com/blog-entry-190.html" title="このエントリーの固定リンク">入会金無料（こちらのクラスだけ）の知らせ</a></h2>
-					<ul class="entry_date">
-						<li>2024/05/13</li>
-						<li>14:36</li>
-					</ul>
-										<ul class="entry_state">
-												<li><a href="http://strikinggymares.blog.fc2.com/blog-entry-190.html#cm" title="コメントの投稿">CM:0</a></li>
-																													</ul>
-					<div class="entry_body">
-												豊川道場水曜日　１７：３０～１８：４５金曜日　１７：３０～１９：００キッズクラスこちらの２クラスだけ入会金無料にて新規会員募集します急遽、枠が空きましたので枠が埋まり次第終了となります５月・６月に入会される場合は、担当者にお尋ねください...						<p class="entry_more"><a href="http://strikinggymares.blog.fc2.com/blog-entry-190.html" title="このエントリーの固定リンク">続きを読む</a></p>
-					</div>
-														</div><div class="content entry grid_content no_br" id="e189">
-					<h2 class="entry_header"><a href="http://strikinggymares.blog.fc2.com/blog-entry-189.html" title="このエントリーの固定リンク">アマチュアMUAY２０２４＃２</a></h2>
-					<ul class="entry_date">
-						<li>2024/02/28</li>
-						<li>16:21</li>
-					</ul>
-										<ul class="entry_state">
-												<li><a href="http://strikinggymares.blog.fc2.com/blog-entry-189.html#cm" title="コメントの投稿">CM:0</a></li>
-																													</ul>
-					<div class="entry_body">
-												アマチュアMUAY２０２４＃２豊川市総合体育館　メインアリーナ詳しくはこちらを御覧ください出場選手募集ジュニアトーナメント&#45;25kg/&#45;40kg/&#45;45kg/&#45;50kg/&#45;55kg一般男性&#45;55kg/&#45;60kg/&#45;65kg/&#45;70kg◎一部ルールも変更していますベスト８から２R制となりますトーナメントはMUAY②ルール（首相撲あり）を採用しますワンマッチMUAY①　ワンキャッチ・ワンアクションMUAY②　首相撲ありMUAY④　首相撲あり・ヘッドギアなし広く出場選手を募集して...						<p class="entry_more"><a href="http://strikinggymares.blog.fc2.com/blog-entry-189.html" title="このエントリーの固定リンク">続きを読む</a></p>
-					</div>
-														</div><div class="content entry grid_content no_br" id="e188">
-					<h2 class="entry_header"><a href="http://strikinggymares.blog.fc2.com/blog-entry-188.html" title="このエントリーの固定リンク">【感謝】　入会金無料キャンペーン　終了</a></h2>
-					<ul class="entry_date">
-						<li>2024/01/25</li>
-						<li>16:40</li>
-					</ul>
-										<ul class="entry_state">
-												<li><a href="http://strikinggymares.blog.fc2.com/blog-entry-188.html#cm" title="コメントの投稿">CM:0</a></li>
-																													</ul>
-					<div class="entry_body">
-												好評に感謝しつつ２０名の定員に達しましたので、１月３１日の入会者まで入会金無料にて対応させて頂きます１月３１日にて入会金無料キャンペーンは終了とさせて頂きます２０年を迎えましたＳｔｒｉｋｉｎｇＧｙｍＡｒｅｓを今後とも宜しくお願い致します...						<p class="entry_more"><a href="http://strikinggymares.blog.fc2.com/blog-entry-188.html" title="このエントリーの固定リンク">続きを読む</a></p>
-					</div>
-														</div>								
-				
-				
-				
-				
-				
-				
-								<div class="page_navi">
-										<a href="http://strikinggymares.blog.fc2.com/" title="ホーム" class="home">ホーム</a>
-					<a href="http://strikinggymares.blog.fc2.com/page-1.html" title="次のページ" class="next nextpage">次のページ</a>				</div><!--/page_navi-->
-				
-								
-							</div><!--/main_contents-->
-		</div><!--/main-->
+<div id="wk21">
+<div id="wk22">
 
-		<div id="sidemenu">
-						
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">プロフィール</h3>
-								<div class="plg_body" style="text-align:left"><p class="plugin-myimage" style="text-align:left">
-<img src="https://blog-imgs-142.fc2.com/s/t/r/strikinggymares/DSC00432.jpg" alt="Ares事務局">
-</p>
-<p style="text-align:left">
-Author:Ares事務局<br>
-StrikingGymAres事務局です</p></div>
-							</div>
-			
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">最新記事</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-<li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-entry-192.html" title="2025.1 豊川道場 キッズ　募集">2025.1 豊川道場 キッズ　募集 (01/20)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-entry-191.html" title="１０月２０日（日）豊橋まつり大会　告知">１０月２０日（日）豊橋まつり大会　告知 (08/23)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-entry-190.html" title="入会金無料（こちらのクラスだけ）の知らせ">入会金無料（こちらのクラスだけ）の知らせ (05/13)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-entry-189.html" title="アマチュアMUAY２０２４＃２">アマチュアMUAY２０２４＃２ (02/28)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-entry-188.html" title="【感謝】　入会金無料キャンペーン　終了">【感謝】　入会金無料キャンペーン　終了 (01/25)</a>
-</li></ul></div>
-							</div>
-			
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">最新コメント</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-<li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-entry-7.html#comment2" title="No title">さくら:2017.10.29.開催場所確定のお知らせ (10/28)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-entry-6.html#comment1" title="No title">さくら:2017.10.29.ストライキングチャレンジマッチメイク (10/26)</a>
-</li></ul></div>
-							</div>
-			
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">月別アーカイブ</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-<li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202501.html" title="2025/01">2025/01 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202408.html" title="2024/08">2024/08 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202405.html" title="2024/05">2024/05 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202402.html" title="2024/02">2024/02 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202401.html" title="2024/01">2024/01 (2)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202312.html" title="2023/12">2023/12 (2)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202202.html" title="2022/02">2022/02 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202112.html" title="2021/12">2021/12 (3)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202110.html" title="2021/10">2021/10 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202108.html" title="2021/08">2021/08 (3)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202106.html" title="2021/06">2021/06 (3)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202104.html" title="2021/04">2021/04 (2)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202103.html" title="2021/03">2021/03 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202102.html" title="2021/02">2021/02 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202012.html" title="2020/12">2020/12 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202011.html" title="2020/11">2020/11 (2)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202010.html" title="2020/10">2020/10 (2)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202009.html" title="2020/09">2020/09 (2)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202006.html" title="2020/06">2020/06 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202005.html" title="2020/05">2020/05 (3)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202004.html" title="2020/04">2020/04 (2)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202003.html" title="2020/03">2020/03 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202002.html" title="2020/02">2020/02 (5)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-202001.html" title="2020/01">2020/01 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201912.html" title="2019/12">2019/12 (7)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201911.html" title="2019/11">2019/11 (1)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201910.html" title="2019/10">2019/10 (4)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201909.html" title="2019/09">2019/09 (10)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201908.html" title="2019/08">2019/08 (2)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201907.html" title="2019/07">2019/07 (6)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201906.html" title="2019/06">2019/06 (2)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201905.html" title="2019/05">2019/05 (6)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201904.html" title="2019/04">2019/04 (9)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201903.html" title="2019/03">2019/03 (3)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201902.html" title="2019/02">2019/02 (3)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201901.html" title="2019/01">2019/01 (2)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201812.html" title="2018/12">2018/12 (7)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201811.html" title="2018/11">2018/11 (4)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201810.html" title="2018/10">2018/10 (7)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201809.html" title="2018/09">2018/09 (7)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201808.html" title="2018/08">2018/08 (6)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201807.html" title="2018/07">2018/07 (3)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201806.html" title="2018/06">2018/06 (5)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201805.html" title="2018/05">2018/05 (4)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201804.html" title="2018/04">2018/04 (11)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201803.html" title="2018/03">2018/03 (7)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201802.html" title="2018/02">2018/02 (6)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201801.html" title="2018/01">2018/01 (3)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201712.html" title="2017/12">2017/12 (8)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201711.html" title="2017/11">2017/11 (7)</a>
-</li><li style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-date-201710.html" title="2017/10">2017/10 (6)</a>
-</li></ul></div>
-							</div>
-			
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">カテゴリ</h3>
-								<div class="plg_body" style="text-align:left"><div>
-<div style="text-align:left">
-<a href="http://strikinggymares.blog.fc2.com/blog-category-0.html" title="未分類">未分類 (189)</a>
-</div></div></div>
-							</div>
-			
-					</div><!--/sidemenu-->
+<div id="wk41">
+<div id="wk42">
+<div id="wk43">
+<!--▼中央#################-->
 
-		<div id="pagetop"><a href="#container" title="このページのトップへ">このページのトップへ</a></div>
-	</div><!--/wrap-->
-	<div id="footer">
-				<div id="footer_plg">
-			
-			<div class="footer_content plg">
-				<h3 class="plg_header" style="text-align:left">検索フォーム</h3>
-								<div class="plg_body" style="text-align:left"><form action="http://strikinggymares.blog.fc2.com/" method="get">
-<p class="plugin-search" style="text-align:left">
-<input type="text" size="20" name="q" value="" maxlength="200"><br>
-<input type="submit" value=" 検索 ">
+
+
+
+<!--▼ペジナビ***-->
+<p class="c90">
+<!--▼***パンくず表示-->
+
+<a href="https://www.inspire-s.com/10news">インスパイアSニュース</a>&nbsp;&raquo;
+<a href="https://www.inspire-s.com/10news/category/decision">試合結果</a>&nbsp;&raquo;<a href="https://www.inspire-s.com/10news/1124.html">  ヤングシーザーカップ５  試合結果！</a><br />
+<a href="https://www.inspire-s.com/10news">インスパイアSニュース</a>&nbsp;&raquo;
+<a href="https://www.inspire-s.com/10news/date/2012">2012年</a>&nbsp;&raquo;
+<a href="https://www.inspire-s.com/10news/date/2012/11">11月</a>&nbsp;&raquo;
+<a href="https://www.inspire-s.com/10news/date/2012/11/04">04日</a>
+<!--▲***パンくず表示-->
 </p>
-</form></div>
-							</div>
-			
-			<div class="footer_content plg">
-				<h3 class="plg_header" style="text-align:left">RSSリンクの表示</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-<li style="text-align:left"><a href="http://strikinggymares.blog.fc2.com/?xml">最近記事のRSS</a></li>
-<li style="text-align:left"><a href="http://strikinggymares.blog.fc2.com/?xml&comment">最新コメントのRSS</a></li>
-</ul></div>
-							</div>
-			
-			<div class="footer_content plg">
-				<h3 class="plg_header" style="text-align:left">リンク</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-<li><a href="./?admin">管理画面</a></li>
-</ul></div>
-				<div class="plg_footer" style="text-align:left"><a href="javascript:window.location.replace('http://blog.fc2.com/?linkid=strikinggymares');">このブログをリンクに追加する</a></div>			</div>
-			
-			<div class="footer_content plg">
-				<h3 class="plg_header" style="text-align:left">ブロとも申請フォーム</h3>
-								<div class="plg_body" style="text-align:left"><p class="plugin-friends" style="text-align:left"><a href="http://strikinggymares.blog.fc2.com/?mode=friends">この人とブロともになる</a></p></div>
-							</div>
-			
-			<div class="footer_content plg">
-				<h3 class="plg_header" style="text-align:left">ＱＲコード</h3>
-								<div class="plg_body" style="text-align:left"><div class="plugin-qrcode" style="text-align:left"><img src="https://blog-imgs-108.fc2.com/s/t/r/strikinggymares/f8936fc02.jpg" alt="QR"></div></div>
-							</div>
-			
-		</div>
-				<div id="footer_inner">
-			<p class="powered">Powered by FC2ブログ</p>
-			<!--Don't delete--><p class="ad"><span id="ad1"><script type="text/javascript">var j = '26';</script><script type="text/javascript" charset="utf-8" src="https://admin.blog.fc2.com/i/image/janre.js"></script></span><noscript><p>FC2Ad</p></noscript><!-- spotad:0 --><!-- genre:26 --><!-- sub_genre:255 --><!-- sp_banner:1 --><!-- passive:0 --><!-- lang:ja --><!-- HeadBar:1 --><!-- VT:blog --><!-- nad:0 --> </p>
-			<p class="copyright">Copyright &copy; StrikingGymAres 事務局 BLOG All Rights Reserved.</p>
-		</div><!-- /footer_inner -->
-	</div><!--/footer-->
-</div><!--/container-->
-<script type="text/javascript" src="https://static.fc2.com/share/blog_template/equalbox.js"></script>
-<script type="text/javascript" src="https://static.fc2.com/share/blog_template/jquery.cookie.js"></script>
-<script type="text/javascript" src="https://static.fc2.com/js/blog/headbar_ad_load.js?genre=26&20141111" charset="utf-8"></script>
-<script type="text/javascript" src="https://static.fc2.com/js/blog/ad_ref.js?20121115"></script>
+
+
+<!--▼記事-->
+<!--**********-->
+<div class="c10">
+<div class="d11">
+<p class="t11">2012年11月04日</p>
+<h2><a href="https://www.inspire-s.com/10news/1124.html">ヤングシーザーカップ５  試合結果！</a></h2>
+<div class="d12 clearfix">
+<div class="photo"><a href='http://www.inspire-s.com/10news/uploads/2012/11/image.png' title='image'><img fetchpriority="high" decoding="async" width="213" height="320" src="http://www.inspire-s.com/10news/uploads/2012/11/image-213x320.png" class="attachment-thumbnail" alt="image.png" title="image" /></a> <a href='http://www.inspire-s.com/10news/uploads/2012/11/image.jpeg' title='image'><img decoding="async" width="238" height="320" src="http://www.inspire-s.com/10news/uploads/2012/11/image-238x320.jpeg" class="attachment-thumbnail" alt="image.jpeg" title="image" /></a> <a href='http://www.inspire-s.com/10news/uploads/2012/11/d41d8cd98f00b204e9800998ecf8427e.JPG' title='d41d8cd98f00b204e9800998ecf8427e'><img decoding="async" width="320" height="240" src="http://www.inspire-s.com/10news/uploads/2012/11/d41d8cd98f00b204e9800998ecf8427e-320x240.jpg" class="attachment-thumbnail" alt="d41d8cd98f00b204e9800998ecf8427e.JPG" title="d41d8cd98f00b204e9800998ecf8427e" /></a></div>
+<p>ＳＢアマチュアファイト<br />
+６５ｋｇ級   </p>
+<p>○ 岡村裕馬（インスパイアS）ＶＳ  高橋ケンジロウ（風吹ジム）×<br />
+延長ラウンド（２ノックダウン）</p>
+<p>１Ｒ<br />
+スロースターターの裕馬はいつも同様動きがかたく左ストレート、左ミドルに反応できない。<br />
+なんか、イヤな予感が・・・</p>
+<p>２Ｒ<br />
+インターバル中にセコンドに喝を入れられ、一気に前に出る。</p>
+<p>パンチの連打、右ヒザでポイントを取り返し延長戦へ</p>
+<p>延長１Ｒ<br />
+膝蹴りのダメージで失速した高橋をパンチの連打でノックアウト‼</p>
+<p>今回は気持ちで負けなかった裕馬！</p>
+<p>怪我を治し来年はプロを勝ちとってほしい。</p>
+<div class="photo-end"> </div>
+<div class='yarpp yarpp-related yarpp-related-website yarpp-template-list'>
+<!-- YARPP List -->
+<h3>▼関連記事</h3><ol>
+<li><a href="https://www.inspire-s.com/10news/323.html" rel="bookmark" title="第９回　Jr　ポイント制グローブマッチ">第９回　Jr　ポイント制グローブマッチ</a></li>
+<li><a href="https://www.inspire-s.com/10news/1121.html" rel="bookmark" title="ヤングシーザーカップ  セントラル５">ヤングシーザーカップ  セントラル５</a></li>
+<li><a href="https://www.inspire-s.com/10news/1801.html" rel="bookmark" title="STC39">STC39</a></li>
+<li><a href="https://www.inspire-s.com/10news/1475.html" rel="bookmark" title="ホーストカップ  スピリット3  試合結果">ホーストカップ  スピリット3  試合結果</a></li>
+</ol>
+</div>
+</div>
+<p class="f11">カテゴリ：<a href="https://www.inspire-s.com/10news/category/decision" rel="category tag">試合結果</a>｜タグ：<a href="https://www.inspire-s.com/10news/tag/okamurayuma" rel="tag">岡村裕馬</a>｜日時：2012年11月04日23:53｜<a href="https://www.inspire-s.com/10news/1124.html#respond">コメント(0)</a></p>
+<p class="f12"></p>
+</div>
+</div>
+<!--**********--><!--▲記事-->
+
+
+
+<!--▼記事なし-->
+<!--▲記事なし-->
+
+
+
+
+
+
+<p class="c90">
+&laquo;&nbsp;<a href="https://www.inspire-s.com/10news/1121.html" rel="prev">ヤングシーザーカップ  セントラル５</a>【過去の記事】<br />
+ヤングシーザーカップ５  試合結果！<br />
+【未来の記事】<a href="https://www.inspire-s.com/10news/1130.html" rel="next">ＢＲＩＤＧＥ２３  試合結果‼</a>&nbsp;&raquo;</p>
+
+
+
+
+
+
+
+<div id="respond"></div>
+
+<!--▼Facebookコメントアプリ3#######-->
+<div id="commface">
+<div class="fb-comments" data-href="https://www.inspire-s.com/10news/1124.html" data-width="540" data-numposts="10" data-colorscheme="light"></div>
+</div>
+
+
+
+<!--▼コメ全部#######-->
+<div id="comments">
+<div class="d11">
+<div class="d12">
+
+
+
+<!--▼コメ場合===-->
+<div id="comif">
+<p class="t11">コメント／トラックバック&nbsp;（0件）</p>
+</div>
+<!--／コメ場合===-->
+
+
+
+
+<!--▼コメなし===-->
+<p id="comno">まだコメントはありません。</p>
+<!--／コメなし===-->
+
+
+<!--▼コメ投稿===-->
+<div id="comfm">
+<p class="t11">コメントする</p>
+	<form action="https://www.inspire-s.com/10news/wp-comments-post.php" method="post" id="commentform">
+		<p class="f11">
+<label for="author">■名前(required)</label><br />
+<input type="text" name="author" id="author" value="" tabindex="1" class="tex01" />
+</p>
+<p class="f11">
+<label for="email">■メールアドレス(required)</label><br />
+<input type="text" name="email" id="email" value="" tabindex="2" class="tex01" /><br />
+※管理人のみ公開されます。
+</p>
+<p class="f11">
+<label for="url">■あなたのサイトのURL</label><br />
+<input type="text" name="url" id="url" value="" tabindex="3"class="tex01"  />
+</p>
+		<p class="f12">使用できるXHTMLタグ：<code>&lt;a href=&quot;&quot; title=&quot;&quot;&gt; &lt;abbr title=&quot;&quot;&gt; &lt;acronym title=&quot;&quot;&gt; &lt;b&gt; &lt;blockquote cite=&quot;&quot;&gt; &lt;cite&gt; &lt;code&gt; &lt;del datetime=&quot;&quot;&gt; &lt;em&gt; &lt;i&gt; &lt;q cite=&quot;&quot;&gt; &lt;s&gt; &lt;strike&gt; &lt;strong&gt; </code></p>
+<p class="f13"><textarea name="comment" id="comment" tabindex="4" class="tex02"></textarea></p>
+<p>
+<input name="submit" type="submit" id="submit" tabindex="5" value="コメントを投稿する" class="btn" />
+<input type="hidden" name="comment_post_ID" value="1124" />
+</p>
+
+<div id="captchaImgDiv">
+
+<div class="captchaSizeDivLarge"><img id="si_image_com" class="si-captcha" src="https://www.inspire-s.com/10news/wp-content/plugins/si-captcha-for-wordpress/captcha/securimage_show.php?si_form_id=com&amp;prefix=h6GZPSez6iaXB083" width="175" height="60" alt="キャプチャ画像" title="キャプチャ画像" />
+    <input id="si_code_com" name="si_code_com" type="hidden"  value="h6GZPSez6iaXB083" />
+    <div id="si_refresh_com">
+<a href="#" rel="nofollow" title="画像のリフレッシュ" onclick="si_captcha_refresh('si_image_com','com','/10news/wp-content/plugins/si-captcha-for-wordpress/captcha','https://www.inspire-s.com/10news/wp-content/plugins/si-captcha-for-wordpress/captcha/securimage_show.php?si_form_id=com&amp;prefix='); return false;">
+      <img class="captchaImgRefresh" src="https://www.inspire-s.com/10news/wp-content/plugins/si-captcha-for-wordpress/captcha/images/refresh.png" width="22" height="20" alt="画像のリフレッシュ" onclick="this.blur();" /></a>
+  </div>
+  </div>
+<div id="captchaInputDiv"><input id="captcha_code" name="captcha_code" type="text" value="" tabindex="4"  />
+ <label id="captcha_code_label" for="captcha_code">上の英数字を入力して下さい</label><span class="required"> [必須]</span>
+ </div>
+</div>
+<p style="display: none;"><input type="hidden" id="akismet_comment_nonce" name="akismet_comment_nonce" value="bde2fe4ae7" /></p><p style="display: none !important;" class="akismet-fields-container" data-prefix="ak_"><label>&#916;<textarea name="ak_hp_textarea" cols="45" rows="8" maxlength="100"></textarea></label><input type="hidden" id="ak_js_1" name="ak_js" value="59"/><script>
+document.getElementById( "ak_js_1" ).setAttribute( "value", ( new Date() ).getTime() );
+</script>
+</p></form>
+	
+</div>
+<!--／コメ投稿===-->
+
+
+</div>
+</div>
+</div>
+
+
+
+
+<!--／コメ全部#######-->
+
+
+
+<!--▼facebookコメントアプリ1***-->
+<div id="fb-root"></div>
+<script>(function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "//connect.facebook.net/ja_JP/sdk.js#xfbml=1&appId=196290443787343&version=v2.0";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
+
+
+<!--▲中央#################-->
+</div>
+</div>
+</div>
+
+<div id="wk51">
+<div id="wk52">
+<div id="wk53">
+<!--▼右#################-->
+
+
+
+
+
+
+<!--*********-->
+<div id="sd51">
+<p class="p11"><a href="https://www.inspire-s.com/" target="_blank"><img src="https://www.inspire-s.com/10news/img/ban01.jpg" /></a></p>
+</div>
+<!--*********-->
+<div id="sd52">
+<p><a href="https://www.facebook.com/inspire.s.sb" target="_blank"><img src="https://www.inspire-s.com/10news/img/ban02.gif" /></a></p>
+</div>
+
+
+<!--▼フィード***-->
+<div class="sd10">
+<p class="t11">RSS</p>
+<ul>
+<li><a href="https://www.inspire-s.com/10news/feed">投稿フィード</a></li>
+<li><a href="https://www.inspire-s.com/10news/comments/feed">コメントフィード</a></li>
+</ul>
+</div>
+
+
+
+<!--*********-->
+<div id="sd54">
+<p><iframe width="176" height="99" src="https://www.youtube.com/embed/uVdk88FnlRc?rel=0" frameborder="0" allowfullscreen></iframe></p>
+<p><iframe width="176" height="99" src="https://www.youtube.com/embed/oNlPEeIzcoQ?rel=0" frameborder="0" allowfullscreen></iframe></p>
+<p><iframe width="176" height="99" src="https://www.youtube.com/embed/hwWvZ7pd33w?rel=0" frameborder="0" allowfullscreen></iframe></p>
+<p><iframe width="176" height="99" src="https://www.youtube.com/embed/GE6B6Dtunws?rel=0" frameborder="0" allowfullscreen></iframe></p>
+<p><iframe width="176" height="99" src="https://www.youtube.com/embed/teFoJx_AmpQ?rel=0" frameborder="0" allowfullscreen></iframe></p>
+
+
+</div>
+
+
+
+
+
+
+
+
+
+
+<!--▲右#################-->
+</div>
+</div>
+</div>
+<p class="clear"></p>
+</div>
+</div>
+
+<div id="wk31">
+<div id="wk32">
+<!--▼左#################-->
+
+
+
+
+<!--▼***-->
+<div id="bt1" class="pc">
+<p><a href="https://www.inspire-s.com/10news"><img src="http://www.inspire-s.com/10news/img/bt1-00.gif" /></a></p>
+</div>
+
+
+<!--▼カレンダー***-->
+<div class="sd10">
+<table id="wp-calendar" class="wp-calendar-table">
+	<caption>2026年12月</caption>
+	<thead>
+	<tr>
+		<th scope="col" aria-label="月曜日">月</th>
+		<th scope="col" aria-label="火曜日">火</th>
+		<th scope="col" aria-label="水曜日">水</th>
+		<th scope="col" aria-label="木曜日">木</th>
+		<th scope="col" aria-label="金曜日">金</th>
+		<th scope="col" aria-label="土曜日">土</th>
+		<th scope="col" aria-label="日曜日">日</th>
+	</tr>
+	</thead>
+	<tbody>
+	<tr>
+		<td colspan="1" class="pad">&nbsp;</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td>
+	</tr>
+	<tr>
+		<td>7</td><td>8</td><td>9</td><td id="today">10</td><td>11</td><td>12</td><td>13</td>
+	</tr>
+	<tr>
+		<td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td>
+	</tr>
+	<tr>
+		<td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td>
+	</tr>
+	<tr>
+		<td>28</td><td>29</td><td>30</td><td>31</td>
+		<td class="pad" colspan="3">&nbsp;</td>
+	</tr>
+	</tbody>
+	</table><nav aria-label="前と次の月" class="wp-calendar-nav">
+		<span class="wp-calendar-nav-prev"><a href="https://www.inspire-s.com/10news/date/2026/11">&laquo; 11月</a></span>
+		<span class="pad">&nbsp;</span>
+		<span class="wp-calendar-nav-next">&nbsp;</span>
+	</nav></div>
+
+
+
+<!--▼サイト検***-->
+<div id="sd11" class="sd10">
+<p class="t11">サイト内検索</p>
+<div class="d11">
+<form method="get" id="searchform" action="https://www.inspire-s.com/10news">
+<input type="text" value="" name="s" id="s" tabindex="10" class="tex" />
+<input type="submit" id="searchsubmit" value="検索" tabindex="11" class="btn" />
+</form>
+</div>
+</div>
+
+
+<!--▼最新記事***-->
+<div class="sd10">
+<p class="t11">最新記事</p>
+<ul>
+	<li><a href='https://www.inspire-s.com/10news/9404.html'>やおつ人道の丘ジョギング大会&amp;MINOKAMOトレイルフェス</a></li>
+	<li><a href='https://www.inspire-s.com/10news/9386.html'>FUNチャンピオンシップ</a></li>
+	<li><a href='https://www.inspire-s.com/10news/9380.html'>BRIDGE59試合結果！</a></li>
+	<li><a href='https://www.inspire-s.com/10news/9360.html'>スックワンチャイ　アマチュアファイト</a></li>
+	<li><a href='https://www.inspire-s.com/10news/9342.html'>BRIDGE 57 試合結果</a></li>
+</ul>
+</div>
+
+
+<!--▼カテゴリ***-->
+<div id="sd13" class="sd10">
+<p class="t11">カテゴリー</p>
+<ul class="ul11">
+	<li class="cat-item cat-item-6"><a href="https://www.inspire-s.com/10news/category/event">イベント</a> (19)
+</li>
+	<li class="cat-item cat-item-1"><a href="https://www.inspire-s.com/10news/category/newsin">ニュース</a> (993)
+</li>
+	<li class="cat-item cat-item-4"><a href="https://www.inspire-s.com/10news/category/running">ランニング＆マラソン</a> (42)
+</li>
+	<li class="cat-item cat-item-7"><a href="https://www.inspire-s.com/10news/category/history">歴史</a> (4)
+</li>
+	<li class="cat-item cat-item-5"><a href="https://www.inspire-s.com/10news/category/decision">試合結果</a> (128)
+</li>
+</ul>
+</div>
+
+
+<!--▼カテゴリ***-->
+<div class="sd10">
+<p class="t11">タグクラウド</p>
+<ul class="ul11">
+<a href="https://www.inspire-s.com/10news/tag/%e7%94%b0%e4%b8%ad%e7%a7%80%e5%ae%97" class="tag-cloud-link tag-link-19 tag-link-position-1" style="font-size: 14.11320754717pt;" aria-label="田中秀宗 (12個の項目)">田中秀宗</a>
+<a href="https://www.inspire-s.com/10news/tag/%e6%b2%b9%e4%ba%95%e4%bd%91%e6%a8%b9" class="tag-cloud-link tag-link-18 tag-link-position-2" style="font-size: 8pt;" aria-label="油井佑樹 (1個の項目)">油井佑樹</a>
+<a href="https://www.inspire-s.com/10news/tag/%e5%b1%b1%e7%94%b0%e9%a0%86%e5%b9%b3" class="tag-cloud-link tag-link-15 tag-link-position-3" style="font-size: 8pt;" aria-label="山田順平 (1個の項目)">山田順平</a>
+<a href="https://www.inspire-s.com/10news/tag/tanakatsu" class="tag-cloud-link tag-link-11 tag-link-position-4" style="font-size: 8pt;" aria-label="田中辰 (1個の項目)">田中辰</a>
+<a href="https://www.inspire-s.com/10news/tag/%e9%88%b4%e6%9c%a8%e7%bf%94%e4%b9%9f" class="tag-cloud-link tag-link-14 tag-link-position-5" style="font-size: 13.283018867925pt;" aria-label="鈴木翔也 (9個の項目)">鈴木翔也</a>
+<a href="https://www.inspire-s.com/10news/tag/baret" class="tag-cloud-link tag-link-13 tag-link-position-6" style="font-size: 14.11320754717pt;" aria-label="BARET (12個の項目)">BARET</a>
+<a href="https://www.inspire-s.com/10news/tag/okamurayuma" class="tag-cloud-link tag-link-10 tag-link-position-7" style="font-size: 16pt;" aria-label="岡村裕馬 (22個の項目)">岡村裕馬</a>
+<a href="https://www.inspire-s.com/10news/tag/%e7%a6%8f%e5%b3%b6%e7%9b%b4" class="tag-cloud-link tag-link-16 tag-link-position-8" style="font-size: 8pt;" aria-label="福島直 (1個の項目)">福島直</a>
+<a href="https://www.inspire-s.com/10news/tag/%e5%a4%a9%e9%87%8e%e9%a2%af%e5%a4%a7" class="tag-cloud-link tag-link-17 tag-link-position-9" style="font-size: 10.264150943396pt;" aria-label="天野颯大 (3個の項目)">天野颯大</a>
+<a href="https://www.inspire-s.com/10news/tag/kaito" class="tag-cloud-link tag-link-9 tag-link-position-10" style="font-size: 13.283018867925pt;" aria-label="海斗 (9個の項目)">海斗</a></ul>
+</div>
+
+
+
+
+
+<!--▼月間***-->
+<div class="sd10">
+<p class="t11">月間アーカイブ</p>
+<ul>
+	<li><a href='https://www.inspire-s.com/10news/date/2026/11'>2026年11月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2026/09'>2026年9月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2026/08'>2026年8月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2026/07'>2026年7月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2026/04'>2026年4月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2026/03'>2026年3月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2026/02'>2026年2月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2026/01'>2026年1月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2025/12'>2025年12月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2025/11'>2025年11月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2025/10'>2025年10月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2025/08'>2025年8月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2025/07'>2025年7月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2025/06'>2025年6月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2025/05'>2025年5月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2025/03'>2025年3月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2025/02'>2025年2月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2025/01'>2025年1月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2024/12'>2024年12月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2024/11'>2024年11月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2024/10'>2024年10月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2024/08'>2024年8月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2024/06'>2024年6月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2024/05'>2024年5月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2024/04'>2024年4月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2024/03'>2024年3月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2024/02'>2024年2月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2023/12'>2023年12月</a>&nbsp;(5)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2023/11'>2023年11月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2023/10'>2023年10月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2023/08'>2023年8月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2023/07'>2023年7月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2023/05'>2023年5月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2023/04'>2023年4月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2023/03'>2023年3月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2023/02'>2023年2月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2023/01'>2023年1月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2022/12'>2022年12月</a>&nbsp;(5)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2022/11'>2022年11月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2022/10'>2022年10月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2022/09'>2022年9月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2022/08'>2022年8月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2022/03'>2022年3月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2022/02'>2022年2月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/12'>2021年12月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/11'>2021年11月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/10'>2021年10月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/09'>2021年9月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/08'>2021年8月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/07'>2021年7月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/06'>2021年6月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/04'>2021年4月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/03'>2021年3月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/02'>2021年2月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2021/01'>2021年1月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2020/12'>2020年12月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2020/07'>2020年7月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2020/03'>2020年3月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2020/02'>2020年2月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2020/01'>2020年1月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/12'>2019年12月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/11'>2019年11月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/10'>2019年10月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/09'>2019年9月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/08'>2019年8月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/07'>2019年7月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/06'>2019年6月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/05'>2019年5月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/04'>2019年4月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/03'>2019年3月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/02'>2019年2月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2019/01'>2019年1月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/12'>2018年12月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/11'>2018年11月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/10'>2018年10月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/09'>2018年9月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/08'>2018年8月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/07'>2018年7月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/06'>2018年6月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/05'>2018年5月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/04'>2018年4月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/03'>2018年3月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/02'>2018年2月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2018/01'>2018年1月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/12'>2017年12月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/11'>2017年11月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/10'>2017年10月</a>&nbsp;(5)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/09'>2017年9月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/08'>2017年8月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/07'>2017年7月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/06'>2017年6月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/05'>2017年5月</a>&nbsp;(6)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/04'>2017年4月</a>&nbsp;(5)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/03'>2017年3月</a>&nbsp;(7)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/02'>2017年2月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2017/01'>2017年1月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/12'>2016年12月</a>&nbsp;(7)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/11'>2016年11月</a>&nbsp;(7)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/10'>2016年10月</a>&nbsp;(11)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/09'>2016年9月</a>&nbsp;(10)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/08'>2016年8月</a>&nbsp;(6)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/07'>2016年7月</a>&nbsp;(9)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/06'>2016年6月</a>&nbsp;(10)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/05'>2016年5月</a>&nbsp;(14)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/04'>2016年4月</a>&nbsp;(16)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/03'>2016年3月</a>&nbsp;(16)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/02'>2016年2月</a>&nbsp;(13)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2016/01'>2016年1月</a>&nbsp;(12)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/12'>2015年12月</a>&nbsp;(19)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/11'>2015年11月</a>&nbsp;(22)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/10'>2015年10月</a>&nbsp;(24)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/09'>2015年9月</a>&nbsp;(22)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/08'>2015年8月</a>&nbsp;(22)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/07'>2015年7月</a>&nbsp;(24)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/06'>2015年6月</a>&nbsp;(22)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/05'>2015年5月</a>&nbsp;(26)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/04'>2015年4月</a>&nbsp;(22)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/03'>2015年3月</a>&nbsp;(25)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/02'>2015年2月</a>&nbsp;(23)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2015/01'>2015年1月</a>&nbsp;(23)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/12'>2014年12月</a>&nbsp;(30)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/11'>2014年11月</a>&nbsp;(30)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/10'>2014年10月</a>&nbsp;(30)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/09'>2014年9月</a>&nbsp;(30)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/08'>2014年8月</a>&nbsp;(31)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/07'>2014年7月</a>&nbsp;(31)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/06'>2014年6月</a>&nbsp;(30)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/05'>2014年5月</a>&nbsp;(32)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/04'>2014年4月</a>&nbsp;(32)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/03'>2014年3月</a>&nbsp;(33)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/02'>2014年2月</a>&nbsp;(34)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2014/01'>2014年1月</a>&nbsp;(29)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2013/12'>2013年12月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2013/10'>2013年10月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2013/09'>2013年9月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2013/08'>2013年8月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2013/07'>2013年7月</a>&nbsp;(5)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2013/06'>2013年6月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2013/05'>2013年5月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2013/04'>2013年4月</a>&nbsp;(5)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2013/03'>2013年3月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2013/02'>2013年2月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/12'>2012年12月</a>&nbsp;(6)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/11'>2012年11月</a>&nbsp;(5)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/10'>2012年10月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/09'>2012年9月</a>&nbsp;(5)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/08'>2012年8月</a>&nbsp;(5)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/07'>2012年7月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/06'>2012年6月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/05'>2012年5月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/04'>2012年4月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/03'>2012年3月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2012/02'>2012年2月</a>&nbsp;(5)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/12'>2011年12月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/11'>2011年11月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/10'>2011年10月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/09'>2011年9月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/08'>2011年8月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/07'>2011年7月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/06'>2011年6月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/05'>2011年5月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/04'>2011年4月</a>&nbsp;(8)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/03'>2011年3月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2011/02'>2011年2月</a>&nbsp;(13)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/12'>2010年12月</a>&nbsp;(6)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/11'>2010年11月</a>&nbsp;(11)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/10'>2010年10月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/09'>2010年9月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/08'>2010年8月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/07'>2010年7月</a>&nbsp;(7)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/06'>2010年6月</a>&nbsp;(8)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/05'>2010年5月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/04'>2010年4月</a>&nbsp;(4)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/03'>2010年3月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/02'>2010年2月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2010/01'>2010年1月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2009/12'>2009年12月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2009/10'>2009年10月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2009/09'>2009年9月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2009/08'>2009年8月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2009/06'>2009年6月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2009/05'>2009年5月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2009/04'>2009年4月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2009/03'>2009年3月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2009/02'>2009年2月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2009/01'>2009年1月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2008/12'>2008年12月</a>&nbsp;(3)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2008/07'>2008年7月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2008/06'>2008年6月</a>&nbsp;(1)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2008/05'>2008年5月</a>&nbsp;(2)</li>
+	<li><a href='https://www.inspire-s.com/10news/date/2008/04'>2008年4月</a>&nbsp;(2)</li>
+</ul>
+</div>
+
+
+
+
+
+<!--▲左#################-->
+</div>
+</div>
+<p class="clear"></p>
+
+
+<div id="sfftbt1" class="sf">
+<p><a href="javascript:saveCookie('pc');">【パソコン版に表示を切り替える】</a></p>
+</div>
+<div id="sfftbt2" class="sfpc">
+<p><a href="javascript:saveCookie('sp');">【スマホ版に表示を切り替える】</a></p>
+</div>
+
+<div id="ft91">
+<p><img src="https://www.inspire-s.com/10news/img/ft91.gif" /></p>
+</div>
+<div id="sffoot">
+<p>Copyright &copy; 2008- INSPIRE.S All Rights Reserved.</p>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+
+
+<a id="pageTop" href="#">&uarr;ページ<br />の先頭へ</a>
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/10news/*"},{"not":{"href_matches":["/10news/wp-*.php","/10news/wp-admin/*","/10news/uploads/*","/10news/wp-content/*","/10news/wp-content/plugins/*","/10news/wp-content/themes/24new-inspire/*","/10news/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<script id="si_captcha-js" src="https://www.inspire-s.com/10news/wp-content/plugins/si-captcha-for-wordpress/captcha/si_captcha.js?ver=1.0"></script>
+<script type="text/javascript">
+//<![CDATA[
+var si_captcha_styles = "\
+<!-- begin SI CAPTCHA Anti-Spam - comment form style -->\
+<style type='text/css'>\
+div#captchaImgDiv { display:block; }\
+.captchaSizeDivSmall { width:175px; height:45px; padding-top:10px; }\
+.captchaSizeDivLarge { width:250px; height:60px; padding-top:10px; }\
+img#si_image_com,#si_image_reg,#si_image_log,#si_image_side_login { border-style:none; margin:0; padding-right:5px; float:left; }\
+.captchaImgRefresh { border-style:none; margin:0; vertical-align:bottom; }\
+div#captchaInputDiv { display:block; padding-top:15px; padding-bottom:5px; }\
+label#captcha_code_label { margin:0; }\
+input#captcha_code { width:65px; }\
+</style>\
+<!-- end SI CAPTCHA Anti-Spam - comment form style -->\
+";
+jQuery(document).ready(function($) {
+$('head').append(si_captcha_styles);
+});
+//]]>
+</script>
+<script defer id="akismet-frontend-js" src="https://www.inspire-s.com/10news/wp-content/plugins/akismet/_inc/akismet-frontend.js?ver=1787211151"></script>
+<script id="jquery-core-js" src="https://www.inspire-s.com/10news/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://www.inspire-s.com/10news/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.6.0"></script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://www.inspire-s.com/10news/wp-includes/js/wp-emoji-release.min.js?ver=7d5214a9ddc7f1f3489e8e2ba89afb78"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const o=JSON.parse(t.text),s=(window._wpemojiSettings=o,"wpEmojiSettingsSupports"),i=["flag","emoji"];function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function f(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\udec8")}}function l(e,t,n,r){let a;if(!(a=("undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0})))throw new Error("Unable to obtain a 2D context for the emoji support tests.");a.textBaseline="top",a.font="600 32px Arial";const o={};return e.forEach(e=>{o[e]=t(a,e,n,r)}),o}function g(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}o.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{var e=function(){try{var e=sessionStorage.getItem(s);if(null===e)return null;var t=JSON.parse(e);if("object"==typeof t&&"number"==typeof t.timestamp&&(new Date).valueOf()<t.timestamp+604800&&"object"==typeof t.supportTests)return t.supportTests}catch(e){}return null}();if(e)t(e);else{if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&"function"==typeof URL.createObjectURL&&"undefined"!=typeof Blob)try{var n="postMessage("+l.toString()+"("+[JSON.stringify(i),u.toString(),p.toString(),f.toString()].join(",")+"));",r=new Blob([n],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{c(e.data),a.terminate(),t(e.data)})}catch(e){}e=l(i,u,p,f);c(e),t(e)}}).then(e=>{for(const a in e){var t=a,n=e[t];o.supports[t]=n,o.supports.everything=o.supports.everything&&n,"flag"!==t&&(o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&n)}var r;o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&!o.supports.flag,o.supports.everything||((r=o.source||{}).concatemoji?g(r.concatemoji):r.wpemoji&&r.twemoji&&(g(r.twemoji),g(r.wpemoji)))});
+//# sourceURL=https://www.inspire-s.com/10news/wp-includes/js/wp-emoji-loader.min.js
+</script>
 </body>
 </html>
+
+
