@@ -1,0 +1,19 @@
+name: YouTube の動画を探す（手動・調べもの用）
+on:
+  workflow_dispatch:
+    inputs:
+      q:
+        description: '探す言葉（｜で区切ると複数）'
+        required: true
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: pip install yt-dlp
+      - run: |
+          IFS='｜' read -ra QS <<< "${{ github.event.inputs.q }}"
+          for q in "${QS[@]}"; do
+            echo "== $q"
+            yt-dlp --flat-playlist --no-warnings --print "%(id)s	%(channel)s	%(title)s" "ytsearch25:$q" || true
+          done
