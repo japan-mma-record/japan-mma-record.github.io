@@ -204,6 +204,20 @@ def load():
                         b[f'fighter{k}_id'] = hit[0]
             bouts[e['event_id']].append(b)
 
+    # JBJJF のトーナメント表の自動の取り込み（data/auto/jbjjf/、fetchers/jbjjf_auto.py。66回目）。同じ日・同じ名前の JBJJF の大会が
+    # data/core にあれば（手で入れたもの）使わない
+    core_jb = {(e.get('date'), norm(e.get('name'))) for e in events.values() if e.get('promotion') == 'jbjjf'}
+    jb_b = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'bouts.tsv')):
+        r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
+        jb_b[r['event_id']].append(r)
+    for e in read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'events.tsv')):
+        if (e.get('date'), norm(e.get('name'))) in core_jb or e['event_id'] in events:
+            continue
+        e['sources'] = methods.clean_sources(e.get('sources'))
+        events[e['event_id']] = e
+        bouts[e['event_id']].extend(jb_b.get(e['event_id'], []))   # 選手番号は手で入れた柔術の試合と同じく空（同じ名前の MMA の選手に結ばない）
+
     add_sherdog_only(site, events, bouts, fighters)
 
     # 同じ人だと資料で確かめた試合を選手につなぐ（data/links.tsv：date, name, fighter_id, source_url）
@@ -240,7 +254,7 @@ def load():
             SAMEID[n] = tid
     # 柔術の試合番号（マット番号つき、data/bjj_mats.tsv：date, fighter1, fighter2, label 例「MAT2-33・準々決勝」）
     mats = {}
-    for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'mats.tsv')):
         k0 = (r['date'], frozenset((norm(alias(r['fighter1'])), norm(alias(r['fighter2'])))), norm((r.get('division') or '').split('・')[0]))
         no = re.match(r'MAT\d+-(\d+)', r['label'])
         mats[k0 + (no.group(1) if no else '',)] = r['label']
@@ -1334,7 +1348,7 @@ def main():
     global GNAME
     GNAME = lambda x: GCANON.get(gkey(x), x) if x else x
     GYM_ROWS[:] = []
-    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')):   # 後ろは JBJJF のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py）
         g = GNAME((r.get('gym') or '').strip())
         if not g or not r.get('event_id') or not r.get('name'):
             continue
