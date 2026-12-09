@@ -260,7 +260,7 @@ function vEvent(k){
     <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${(D.meta.ld||{})[e[0]]?esc('（日本時間。現地時間 '+dlong((D.meta.ld||{})[e[0]])+'）'):''}${e[4]?'　'+esc(e[4]):''}</p></div></div>
     <div id="bjjbox"><p class="sub">読み込み中…</p></div><p class="src">出典：${[...new Set(e[5])].map(u=>/^https?:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').slice(0,70))}</a>`:esc(u)).join('　')}</p></main>`;
   const bs = D.bouts[k] || [];
-  const su=[...(D.meta.standup||[]),...(D.meta.grappling||[])].includes(e[2]); const mb = su ? bs : bs.filter(b=>!b[11]); const ko = mb.filter(b=>/^T?KO/.test(b[6])).length, sub = mb.filter(b=>/^一本|^Submission/.test(b[6])).length, dec = mb.filter(b=>/^判定|^レフェリー判定|^ポイント/.test(b[6])).length;
+  const su=[...(D.meta.standup||[]),...(D.meta.grappling||[])].includes(e[2]); const mb0 = bs.filter(b=>!b[11]); const mb = (su || !mb0.length) ? bs : mb0;   // MMA の試合が1つもない大会（異種格闘技戦だけなど）は全試合で数える const ko = mb.filter(b=>/^T?KO/.test(b[6])).length, sub = mb.filter(b=>/^一本|^Submission/.test(b[6])).length, dec = mb.filter(b=>/^判定|^レフェリー判定|^ポイント/.test(b[6])).length;
   const rows = bs.map(b=>{
     let A=[b[1],b[2]], B=[b[3],b[4]], r='<span class="rs o">—</span>';
     if(b[5]===2){ [A,B]=[B,A]; }
