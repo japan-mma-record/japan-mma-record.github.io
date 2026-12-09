@@ -255,3 +255,18 @@ assert _rows[0] == {'result': 'win', 'opponent': '山田太郎', 'method': '1R 2
 assert (_rows[1]['result'], _rows[1]['opponent'], _rows[1]['event'], _rows[1]['date']) == ('loss', 'ジョン・スミス', 'PANCRASE 340', '2023-12-10'), _rows[1]
 assert _wf.parse('== 経歴 ==\n本文だけ\n') == (None, [])
 print('Wikipedia の通算戦績の読み取り: 正常')
+
+# 海外の記録サイトの取り込みで、大会の前に読んで試合が無いまま・勝者が空のまま残った最近の大会を読み直す（66回目）。
+# 一度見た団体の大会一覧も7日ごとに1ページ目だけ見直す（年が明けて新しく決まった大会を見つけるため）
+import datetime as _dt2
+_today = _dt2.date(2026, 12, 9)
+_ev = {'/events/a': {'date': '2026-12-06', 'location': 'Tokyo, Japan', 'org': ''},      # 試合0 → 読み直す
+       '/events/b': {'date': '2026-11-22', 'location': 'Tokyo, Japan', 'org': ''},      # 結果あり → 読まない
+       '/events/c': {'date': '2026-11-20', 'location': 'Bangkok, Thailand', 'org': '/organizations/One'},  # 日本の団体 → 勝者が空なので読み直す
+       '/events/d': {'date': '2026-12-20', 'location': 'Tokyo, Japan', 'org': ''},      # まだ先の大会 → 読まない
+       '/events/e': {'date': '2026-09-01', 'location': 'Tokyo, Japan', 'org': ''},      # 60日より前 → 読まない
+       '/events/f': {'date': '2026-12-01', 'location': 'Las Vegas, USA', 'org': '/organizations/UFC'}}   # 日本でも日本の団体でもない → 読まない
+_fi = [{'event_url': '/events/b', 'winner': '1'}, {'event_url': '/events/c', 'winner': ''}]
+assert sherdog.refresh_targets(_ev, _fi, {'/organizations/One': {}}, _today) == ['/events/a', '/events/c'], sherdog.refresh_targets(_ev, _fi, {'/organizations/One': {}}, _today)
+assert sherdog.stale_org({'done': '2026-12-01'}, _today) and not sherdog.stale_org({'done': '2026-12-03'}, _today) and not sherdog.stale_org({'done': ''}, _today)
+print('海外の記録サイトの最近の大会の読み直し: 正常')

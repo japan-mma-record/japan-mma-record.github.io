@@ -9,7 +9,9 @@ GitHub Actions で動かし、1回あたり約5時間で区切って続きは次
 集め方：日本で開かれた大会の団体を「日本の団体」とし、その団体の大会一覧ページから全大会を取る。
 大会に出た選手のページを全部取り、その選手が出た日本の団体の大会も取る（つながりで広げる）。
 """
+import collections
 import csv
+import datetime
 import html as H
 import os
 import re
@@ -142,9 +144,9 @@ def parse_fighter(h):
     return {'name': name, 'nickname': nick, 'birth': birth, 'nationality': nat, 'record': '¦'.join(rec)}, [r.split('|')[4] for r in rec if r.split('|')[4]]
 
 
-def org_events(path):
+def org_events(path, pages=60):
     urls = []
-    for p in range(1, 60):
+    for p in range(1, pages + 1):
         h = get(f'{path}/recent-events/{p}' if p > 1 else path)
         new = [u for u in dict.fromkeys(re.findall(r'href="(/events/[^"]+)"', h)) if u not in urls]
         if not new:
@@ -154,7 +156,39 @@ def org_events(path):
     return urls
 
 
+REFRESH_DAYS = 60    # 大会の日から何日のあいだ、結果の無い大会を読み直すか
+ORG_REFRESH_DAYS = 7  # 団体の大会一覧（1ページ目）を何日ごとに見直すか
+
+
+def stale_org(o, today):
+    """一度見た団体でも、ORG_REFRESH_DAYS 日たったら大会一覧の1ページ目を見直す（新しく決まった大会を見つけるため）。"""
+    d = o.get('done') or ''
+    return bool(d) and d < (today - datetime.timedelta(days=ORG_REFRESH_DAYS)).isoformat()
+
+
+def refresh_targets(ev, fights, orgs, today):
+    """読み直す大会：日本で開かれた（または日本の団体の）大会で、大会の日が今日から REFRESH_DAYS 日前までのあいだにあり、
+    試合が1つも無い、または勝者が空の試合があるもの（大会の前に読んで結果が無いまま残っていたもの。2026-12-09・66回目）。"""
+    lo = (today - datetime.timedelta(days=REFRESH_DAYS)).isoformat()
+    hi = today.isoformat()
+    by = collections.defaultdict(list)
+    for f in fights:
+        by[f['event_url']].append(f)
+    out = []
+    for u, e in ev.items():
+        d = e.get('date') or ''
+        if not (lo <= d <= hi):
+            continue
+        if not ('Japan' in (e.get('location') or '') or (e.get('org') and e['org'] in orgs)):
+            continue
+        fs = by.get(u, [])
+        if not fs or any(not f.get('winner') for f in fs):
+            out.append(u)
+    return sorted(out, key=lambda u: ev[u].get('date') or '', reverse=True)
+
+
 def main():
+    today = datetime.date.today()
     ev = {r['url']: r for r in load('events.tsv', EV_COLS)}
     fights = load('fights.tsv', FI_COLS)
     fr = {r['url']: r for r in load('fighters.tsv', FR_COLS)}
@@ -164,6 +198,9 @@ def main():
     jp_slugs = {re.sub(r'^/organizations/|-\d+$', '', o) for o in orgs}
     ev_q = []
     fr_q = list(SEED_FIGHTERS)
+    rp = os.path.join(D, 'refetch.txt')
+    refetch = set(open(rp, encoding='utf-8').read().split()) if os.path.exists(rp) else set()
+    fr_q += sorted(refetch)
     for f in fights:
         for u in (f['f1_url'], f['f2_url']):
             if u and u not in fr:
@@ -183,16 +220,43 @@ def main():
         save('fights.tsv', FI_COLS, fights)
         save('fighters.tsv', FR_COLS, sorted(fr.values(), key=lambda r: r['url']))
         save('orgs.tsv', OR_COLS, sorted(orgs.values(), key=lambda r: r['url']))
+        with open(rp, 'w', encoding='utf-8') as fp:
+            fp.write(''.join(u + '\n' for u in sorted(refetch)))
         print(f'保存：大会 {len(ev)}・試合 {len(fights)}・選手 {len(fr)}・団体 {len(orgs)}（{int(time.time() - T0)}秒）', flush=True)
 
+    # 0. 結果が出たはずなのに試合が無い・勝者が空の最近の大会を読み直す。結果が新しく入ったら、その大会の選手のページも読み直す
+    #    （選手ページの全試合から通算戦績を作るので、読み直さないと新しい試合が通算に入らない）
+    for u in refresh_targets(ev, fights, orgs, today):
+        if out_of_time():
+            break
+        h = get(u)
+        meta, fl = parse_event(h) if h else ({}, [])
+        if not fl:
+            time.sleep(0.6)
+            continue
+        old = sorted((f['f1_url'], f['f2_url'], f['winner'], f['method'], f['round'], f['time']) for f in fights if f['event_url'] == u)
+        for f in fl:
+            f['event_url'] = u
+        new = sorted((f['f1_url'], f['f2_url'], f['winner'], f['method'], f['round'], f['time']) for f in fl)
+        if new != old:
+            fights[:] = [f for f in fights if f['event_url'] != u] + fl
+            if meta.get('date'):
+                ev[u].update({k: meta[k] for k in ('date', 'name', 'location') if meta.get(k)})
+            print('読み直した大会:', ev[u].get('date'), ev[u].get('name'), len(fl), '試合', flush=True)
+            for f in fl:
+                for x in (f['f1_url'], f['f2_url']):
+                    refetch.add(x)   # 選手ページを読み直す（3. で読む。読み終わるまで refetch.txt に残す）
+                    fr_q.append(x)
+        time.sleep(0.6)
+
     while not out_of_time():
-        # 1. まだ一覧を見ていない日本の団体
-        o = next((x for x in orgs.values() if not x.get('done')), None)
+        # 1. まだ一覧を見ていない日本の団体（一度見た団体も ORG_REFRESH_DAYS 日ごとに1ページ目だけ見直す）
+        o = next((x for x in orgs.values() if not x.get('done')), None) or next((x for x in orgs.values() if stale_org(x, today)), None)
         if o:
-            for u in org_events(o['url']):
+            for u in org_events(o['url'], 60 if not o.get('done') else 1):
                 if u not in ev:
                     ev_q.append(u)
-            o['done'] = time.strftime('%Y-%m-%d')
+            o['done'] = today.isoformat()
             continue
         # 2. まだ読んでいない大会
         ev_q = [u for u in dict.fromkeys(ev_q) if u not in ev]
@@ -217,12 +281,13 @@ def main():
             time.sleep(0.6)
             continue
         # 3. まだ読んでいない選手
-        fr_q = [u for u in dict.fromkeys(fr_q) if u not in fr]
+        fr_q = [u for u in dict.fromkeys(fr_q) if u not in fr or u in refetch]
         if fr_q:
             u = fr_q.pop(0)
             h = get(u)
             meta, evs = parse_fighter(h) if h else ({}, [])
-            fr[u] = dict(meta, url=u) if meta else {'url': u}
+            fr[u] = dict(meta, url=u) if meta else (fr.get(u) or {'url': u})   # 読み直しで取れなかったときは前のものを残す
+            refetch.discard(u)
             jpn = (meta or {}).get('nationality') == 'Japan' or u in SEED_FIGHTERS
             for e in evs:   # 日本の選手の全大会と、ほかの選手が出た日本の団体らしい大会（大会のURLの頭が日本の団体の名前）
                 if e not in ev and (jpn or any(re.sub(r'^/events/', '', e).startswith(s + '-') for s in jp_slugs if s)):
@@ -234,7 +299,7 @@ def main():
             continue
         break
     flush()
-    left = len([u for u in dict.fromkeys(ev_q) if u not in ev]) + len([u for u in dict.fromkeys(fr_q) if u not in fr]) + sum(1 for x in orgs.values() if not x.get('done'))
+    left = len([u for u in dict.fromkeys(ev_q) if u not in ev]) + len([u for u in dict.fromkeys(fr_q) if u not in fr or u in refetch]) + sum(1 for x in orgs.values() if not x.get('done'))
     print('残り', left)
     with open(os.path.join(D, 'status.txt'), 'w') as fp:
         fp.write(f'{time.strftime("%Y-%m-%d %H:%M")} 残り {left}\n')
