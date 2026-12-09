@@ -297,6 +297,6 @@ _i = jbjjf_auto.post_info(read('jbjjf_post_72375.html'))
 assert (_i['name'], _i['date'], _i['venue']) == ('第2回西日本ノーギ柔術選手権', '2026-11-21', '大阪府・だいしん大浜武道館'), _i
 assert len(_i['sheets']) == 1 and _i['champ'].get('アダルト青帯ライトフェザー級') == '浅井悠信', _i['champ']
 _i = jbjjf_auto.post_info(read('jbjjf_post_72272.html'))
-assert (_i['name'], _i['date'], len(_i['sheets'])) == ('第10回南日本柔術選手権', '', 2), _i
+assert (_i['name'], _i['date'], _i['day1'], len(_i['sheets']), [d for _s, d in _i['days']]) == ('第10回南日本柔術選手権', '', '2026-11-07', 2, [7, 8]), _i   # 2日の大会は日ごとの表（11.7・11.8）
 assert jbjjf_auto.tabs('items.push({name: "１マット", pageUrl: "https://docs.google.com/x/pubhtml/sheet?headers\\x3dfalse\\x26gid\\x3d123", gid: "123",initialSheet: true});') == [('１マット', '123')]
 print('JBJJF の公式結果の記事: 正常')

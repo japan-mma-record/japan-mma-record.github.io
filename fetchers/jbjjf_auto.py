@@ -3,8 +3,9 @@
 
 やること：
   1. https://www.jbjjf.com/category/news/result/ の1ページ目の【公式結果】の記事のうち、data/auto/jbjjf/done.tsv に無いものを読む。
-  2. 記事の「【公式結果】大会名 記事の日付 大会の日付 会場 …」から大会の日付・会場を取る。2日に分かれた大会（「2026年11月7-8日」）と、
-     トーナメント表のスプレッドシートが2つ以上ある記事は入れない（日ごとの表の振り分けを間違えないため。手で入れる）。
+  2. 記事の「【公式結果】大会名 記事の日付 大会の日付 会場 …」から大会の日付・会場を取る。2日に分かれた大会（「2026年11月7-8日」）は、
+     リンクの文字が「11.7トーナメント表」「11.8トーナメント表」のように日ごとに表が1つずつあるときだけ、両日の試合を初日の大会に入れる
+     （2日目の試合番号には 10000 を足す）。それ以外の2日の大会と、1日の大会で表が2つ以上ある記事は入れない（手で入れる）。
   3. スプレッドシートの pubhtml からタブ（「１マット」など）の gid を読み、各タブの CSV を jbjjf_bracket.parse・usable・teams で読む。
   4. 決勝の勝者は、記事の表彰台の「区分 優 勝 名前 (所属)」と照らし、合わない・見つからない決勝は入れない（推測しない）。
   5. data/auto/jbjjf/events.tsv・bouts.tsv・gyms.tsv・mats.tsv に書き、done.tsv に記事の住所を書く。
@@ -62,10 +63,19 @@ def post_info(h):
     name, y, mo, d, d2, venue = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), m.group(5), m.group(6).strip()
     date = '' if d2 else f'{y}-{mo:02d}-{d:02d}'
     sheets = sorted(set(re.findall(r'docs\.google\.com/spreadsheets/d/e/([\w-]+)/pub', h)))
+    # 2日の大会：リンクの文字が「11.7トーナメント表」「11.8トーナメント表」のように、日ごとに表が1つずつあるときだけ、日ごとの表を覚えておく
+    days = []
+    if d2:
+        for sid, lab in re.findall(r'<a[^>]+href="[^"]*docs\.google\.com/spreadsheets/d/e/([\w-]+)/pub[^"]*"[^>]*>(.*?)</a>', h, re.S):
+            dm = re.match(r'\s*(\d{1,2})[./](\d{1,2})\s*トーナメント表', re.sub(r'<[^>]+>', '', lab))
+            if dm and int(dm.group(1)) == mo and (sid, int(dm.group(2))) not in days:
+                days.append((sid, int(dm.group(2))))
+        if not (len(days) == len(sheets) == int(d2) - d + 1 and sorted(x[1] for x in days) == list(range(d, int(d2) + 1))):
+            days = []
     champ = {}
     for div, nm in re.findall(r'(\S+?(?:級|クラス|オープン))\s*優\s*勝\s*(\S+?)\s*[（(]', s):
         champ.setdefault(norm(div), norm(nm))
-    return {'name': name, 'date': date, 'venue': venue, 'sheets': sheets, 'champ': champ}
+    return {'name': name, 'date': date, 'day1': f'{y}-{mo:02d}-{d:02d}', 'days': sorted(days, key=lambda x: x[1]), 'venue': venue, 'sheets': sheets, 'champ': champ}
 
 
 def norm(s):
@@ -106,20 +116,37 @@ def one(url, info):
     """1つの記事の大会を取り込む。戻り値は done.tsv に書く状態。"""
     if not info:
         return 'skip:記事の形が読めない'
-    if not info['date']:
+    if not info['date'] and not info['days']:
         return 'skip:2日に分かれた大会'
-    if info['date'] < FROM:
+    if (info['date'] or info['day1']) < FROM:
         return 'skip:手で入れる期間'
-    if len(info['sheets']) != 1:
+    if info['date'] and len(info['sheets']) != 1:
         return f'skip:トーナメント表が{len(info["sheets"])}つ'
-    sid = info['sheets'][0]
-    pub = f'https://docs.google.com/spreadsheets/d/e/{sid}/pubhtml'
-    ts = tabs(fetch(pub) or '')
-    if not ts:
-        return 'skip:タブが読めない'
+    # 2日の大会は、両日の試合を1つの大会（初日の日付）に入れる（手で入れてきた大会と同じ。2日目の試合番号には 10000 を足す）
+    plan = [(info['sheets'][0], 0)] if info['date'] else [(sid, k) for k, (sid, _d) in enumerate(info['days'])]
+    date = info['date'] or info['day1']
     eid = 'jb' + re.search(r'/(\d+)/$', url).group(1)
-    bouts, gyms, mats = [], [], []
+    bouts, gyms, mats, pubs = [], [], [], []
     used = set()
+    for sid, dayk in plan:
+        pub = f'https://docs.google.com/spreadsheets/d/e/{sid}/pubhtml'
+        ts = tabs(fetch(pub) or '')
+        if not ts:
+            return 'skip:タブが読めない'
+        pubs.append(pub)
+        bouts, gyms, mats = sheet(info, eid, date, sid, pub, ts, dayk, used, bouts, gyms, mats)
+    if not bouts:
+        return 'skip:使える試合なし'
+    add('events.tsv', [{'event_id': eid, 'promotion': 'jbjjf', 'date': date, 'name': info['name'], 'venue': info['venue'], 'sources': ' '.join([url] + pubs)}])
+    add('bouts.tsv', bouts)
+    add('gyms.tsv', gyms)
+    add('mats.tsv', mats)
+    print(f'取り込んだ: {date} {info["name"]} {len(bouts)}試合', flush=True)
+    return f'ok:{len(bouts)}'
+
+
+def sheet(info, eid, date, sid, pub, ts, dayk, used, bouts, gyms, mats):
+    """1つのスプレッドシートの全タブを読み、試合・所属・マットを足す。"""
     for tname, gid in ts:
         raw = fetch(f'https://docs.google.com/spreadsheets/d/e/{sid}/pub?gid={gid}&single=true&output=csv')
         if not raw:
@@ -139,7 +166,7 @@ def one(url, info):
                 if info['champ'].get(norm(b['division'])) != norm(w):
                     continue
             div = b['division'] + (f"（{b['weight']}）" if b['weight'] else '')
-            mno = int(b['match_no'])
+            mno = int(b['match_no']) + 10000 * dayk
             if mno in used:   # 試合番号がマットどうしで重なるときは、マットの番号×1000 を足して分ける
                 mno += 1000 * (int(mat.group(1)) if mat else len(used))
             if mno in used:
@@ -152,16 +179,9 @@ def one(url, info):
                 if g:
                     gyms.append({'event_id': eid, 'match_no': mno, 'name': b[k], 'gym': g, 'source': f'{pub}?gid={gid}&single=true'})
             if mat:
-                mats.append({'date': info['date'], 'fighter1': b['f1'], 'fighter2': b['f2'], 'division': div,
+                mats.append({'date': date, 'fighter1': b['f1'], 'fighter2': b['f2'], 'division': div,
                              'label': f"MAT{mat.group(1)}-{b['match_no']}・{b['round']}"})
-    if not bouts:
-        return 'skip:使える試合なし'
-    add('events.tsv', [{'event_id': eid, 'promotion': 'jbjjf', 'date': info['date'], 'name': info['name'], 'venue': info['venue'], 'sources': url + ' ' + pub}])
-    add('bouts.tsv', bouts)
-    add('gyms.tsv', gyms)
-    add('mats.tsv', mats)
-    print(f'取り込んだ: {info["date"]} {info["name"]} {len(bouts)}試合', flush=True)
-    return f'ok:{len(bouts)}'
+    return bouts, gyms, mats
 
 
 def main():
