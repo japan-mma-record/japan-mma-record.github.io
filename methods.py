@@ -604,6 +604,9 @@ _EN_BODY = {
     'calf slicer': 'カーフスライサー', 'bicep slicer': 'バイセップスライサー', 'north-south choke': 'ノーススーチョーク', "d'arce choke": 'ダースチョーク',
     'anaconda choke': 'アナコンダチョーク', 'peruvian necktie': 'ペルビアンネクタイ', 'ezekiel choke': 'エゼキエルチョーク', 'von flue choke': 'フォンフルーチョーク',
     'brabo choke': 'ブラボーチョーク', 'wristlock': 'リストロック', 'shoulder lock': 'ショルダーロック', 'verbal submission': '口頭でのギブアップ',
+    'suplexes': 'スープレックス', 'armlock': 'アームロック', 'front choke': 'フロントチョーク', 'japanese necktie': 'ジャパニーズネクタイ',
+    'elbows to back of head': '後頭部へのヒジ', 'punches to back of head': '後頭部へのパンチ', 'accidental knee to groin': '偶然の金的への膝蹴り',
+    'accidental injury': '偶然の負傷',
 }
 
 
