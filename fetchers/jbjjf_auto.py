@@ -1,0 +1,191 @@
+"""JBJJF の【公式結果】の記事にあるトーナメント表（Google スプレッドシート）から、柔術の試合を自動で取り込む（2026-12-09・66回目）。
+年明けから Claude が手で入れなくなるので、GitHub Actions（jbjjf.yml）で毎週動かす。
+
+やること：
+  1. https://www.jbjjf.com/category/news/result/ の1ページ目の【公式結果】の記事のうち、data/auto/jbjjf/done.tsv に無いものを読む。
+  2. 記事の「【公式結果】大会名 記事の日付 大会の日付 会場 …」から大会の日付・会場を取る。2日に分かれた大会（「2026年11月7-8日」）と、
+     トーナメント表のスプレッドシートが2つ以上ある記事は入れない（日ごとの表の振り分けを間違えないため。手で入れる）。
+  3. スプレッドシートの pubhtml からタブ（「１マット」など）の gid を読み、各タブの CSV を jbjjf_bracket.parse・usable・teams で読む。
+  4. 決勝の勝者は、記事の表彰台の「区分 優 勝 名前 (所属)」と照らし、合わない・見つからない決勝は入れない（推測しない）。
+  5. data/auto/jbjjf/events.tsv・bouts.tsv・gyms.tsv・mats.tsv に書き、done.tsv に記事の住所を書く。
+build.py は、同じ日・同じ名前の JBJJF の大会が data/core にあれば（Claude が手で入れたもの）こちらを使わない。
+大会の日付が FROM（環境変数 JBJJF_AUTO_FROM、ふだんは 2026-12-10）より前の記事は、手で入れてあるので読まない。
+使い方: python3 fetchers/jbjjf_auto.py
+"""
+import csv
+import os
+import re
+import sys
+import tempfile
+import unicodedata
+import html as H
+
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+from common import fetch   # noqa: E402
+import jbjjf_bracket as jb   # noqa: E402
+
+ROOT = os.path.dirname(here)
+OUT = os.path.join(ROOT, 'data', 'auto', 'jbjjf')
+LIST = 'https://www.jbjjf.com/category/news/result/'
+FROM = os.environ.get('JBJJF_AUTO_FROM', '2026-12-10')
+COLS = {
+    'events.tsv': ['event_id', 'promotion', 'date', 'name', 'venue', 'sources'],
+    'bouts.tsv': ['event_id', 'match_no', 'fighter1_id', 'fighter1', 'fighter2_id', 'fighter2', 'winner', 'method', 'round', 'time', 'weight', 'note', 'rule'],
+    'gyms.tsv': ['event_id', 'match_no', 'name', 'gym', 'source'],
+    'mats.tsv': ['date', 'fighter1', 'fighter2', 'division', 'label'],
+    'done.tsv': ['url', 'status'],
+}
+
+
+def text(h):
+    h = re.sub(r'<script.*?</script>|<style.*?</style>', ' ', h, flags=re.S)
+    return re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
+
+
+def posts(h):
+    """結果一覧のページから【公式結果】の記事の住所と題名を取る。"""
+    out = []
+    for u, t in re.findall(r'<a[^>]+href="(https://www\.jbjjf\.com/20\d\d/\d\d/\d+/)"[^>]*>(.*?)</a>', h, re.S):
+        t = text(t)
+        if t.startswith('【公式結果】') and u not in [x[0] for x in out]:
+            out.append((u, t[len('【公式結果】'):].strip()))
+    return out
+
+
+def post_info(h):
+    """記事から大会名・日付・会場・スプレッドシートの番号・優勝者（区分→名前）を取る。2日の大会は date を空にする。"""
+    s = text(h)
+    m = re.search(r'【公式結果】\s*(.+?)\s+\d{4}年\d{1,2}月\d{1,2}日\s+(\d{4})年(\d{1,2})月(\d{1,2})(?:\s*[-－～〜・,、]\s*(\d{1,2}))?日\S*\s+(.+?)\s+\1', s)
+    if not m:
+        return None
+    name, y, mo, d, d2, venue = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), m.group(5), m.group(6).strip()
+    date = '' if d2 else f'{y}-{mo:02d}-{d:02d}'
+    sheets = sorted(set(re.findall(r'docs\.google\.com/spreadsheets/d/e/([\w-]+)/pub', h)))
+    champ = {}
+    for div, nm in re.findall(r'(\S+?(?:級|クラス|オープン))\s*優\s*勝\s*(\S+?)\s*[（(]', s):
+        champ.setdefault(norm(div), norm(nm))
+    return {'name': name, 'date': date, 'venue': venue, 'sheets': sheets, 'champ': champ}
+
+
+def norm(s):
+    return re.sub(r'\s+', '', unicodedata.normalize('NFKC', s or ''))
+
+
+def tabs(h):
+    """pubhtml のページから（タブの名前, gid）を取る。"""
+    out = []
+    for nm, gid in re.findall(r'items\.push\(\{name:\s*"((?:[^"\\]|\\.)*)".{0,400}?gid[=:]\s*"?(\d+)', h, re.S):
+        nm = nm.encode().decode('unicode_escape').encode('latin-1', 'ignore').decode('utf-8', 'ignore') if '\\u' in nm or '\\x' in nm else nm
+        if (nm, gid) not in out:
+            out.append((nm, gid))
+    return out
+
+
+def read(name):
+    p = os.path.join(OUT, name)
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding='utf-8', newline='') as fp:
+        return list(csv.DictReader(fp, delimiter='\t'))
+
+
+def add(name, rows):
+    os.makedirs(OUT, exist_ok=True)
+    p = os.path.join(OUT, name)
+    new = not os.path.exists(p)
+    with open(p, 'a', encoding='utf-8', newline='') as fp:
+        w = csv.DictWriter(fp, fieldnames=COLS[name], delimiter='\t', lineterminator='\n', extrasaction='ignore')
+        if new:
+            w.writeheader()
+        for r in rows:
+            w.writerow({k: str(r.get(k) or '') for k in COLS[name]})
+
+
+def one(url, info):
+    """1つの記事の大会を取り込む。戻り値は done.tsv に書く状態。"""
+    if not info:
+        return 'skip:記事の形が読めない'
+    if not info['date']:
+        return 'skip:2日に分かれた大会'
+    if info['date'] < FROM:
+        return 'skip:手で入れる期間'
+    if len(info['sheets']) != 1:
+        return f'skip:トーナメント表が{len(info["sheets"])}つ'
+    sid = info['sheets'][0]
+    pub = f'https://docs.google.com/spreadsheets/d/e/{sid}/pubhtml'
+    ts = tabs(fetch(pub) or '')
+    if not ts:
+        return 'skip:タブが読めない'
+    eid = 'jb' + re.search(r'/(\d+)/$', url).group(1)
+    bouts, gyms, mats = [], [], []
+    used = set()
+    for tname, gid in ts:
+        raw = fetch(f'https://docs.google.com/spreadsheets/d/e/{sid}/pub?gid={gid}&single=true&output=csv')
+        if not raw:
+            continue
+        with tempfile.NamedTemporaryFile('w', suffix='.csv', delete=False, encoding='utf-8') as fp:
+            fp.write(raw)
+            path = fp.name
+        try:
+            bb = jb.usable(jb.parse(path))
+            tm = jb.teams(path)
+        finally:
+            os.unlink(path)
+        mat = re.search(r'(\d+)\s*マット', unicodedata.normalize('NFKC', tname))
+        for b in bb:
+            if b['round'] == '決勝':   # 決勝の勝者は記事の表彰台と照らす
+                w = b['f1'] if b['winner'] == '1' else b['f2']
+                if info['champ'].get(norm(b['division'])) != norm(w):
+                    continue
+            div = b['division'] + (f"（{b['weight']}）" if b['weight'] else '')
+            mno = int(b['match_no'])
+            if mno in used:   # 試合番号がマットどうしで重なるときは、マットの番号×1000 を足して分ける
+                mno += 1000 * (int(mat.group(1)) if mat else len(used))
+            if mno in used:
+                continue
+            used.add(mno)
+            bouts.append({'event_id': eid, 'match_no': mno, 'fighter1': b['f1'], 'fighter2': b['f2'], 'winner': b['winner'],
+                          'weight': div + '・柔術（JBJJFルール）', 'rule': '柔術'})
+            for k in ('f1', 'f2'):
+                g = tm.get((b['division'], b[k]))
+                if g:
+                    gyms.append({'event_id': eid, 'match_no': mno, 'name': b[k], 'gym': g, 'source': f'{pub}?gid={gid}&single=true'})
+            if mat:
+                mats.append({'date': info['date'], 'fighter1': b['f1'], 'fighter2': b['f2'], 'division': div,
+                             'label': f"MAT{mat.group(1)}-{b['match_no']}・{b['round']}"})
+    if not bouts:
+        return 'skip:使える試合なし'
+    add('events.tsv', [{'event_id': eid, 'promotion': 'jbjjf', 'date': info['date'], 'name': info['name'], 'venue': info['venue'], 'sources': url + ' ' + pub}])
+    add('bouts.tsv', bouts)
+    add('gyms.tsv', gyms)
+    add('mats.tsv', mats)
+    print(f'取り込んだ: {info["date"]} {info["name"]} {len(bouts)}試合', flush=True)
+    return f'ok:{len(bouts)}'
+
+
+def main():
+    done = {r['url'] for r in read('done.tsv')}
+    h = fetch(LIST)
+    if not h:
+        print('[JBJJF] 結果一覧が読めなかった')
+        return
+    ps = posts(h)
+    if not ps:
+        print('[JBJJF] 結果一覧に【公式結果】の記事が見つからない（ページの形が変わった可能性）')
+        return
+    for url, _t in ps:
+        if url in done:
+            continue
+        try:
+            st = one(url, post_info(fetch(url) or ''))
+        except Exception as e:   # 1つの記事で失敗しても、ほかの記事は続ける（次の回にやり直す）
+            print('[JBJJF] 失敗:', url, e)
+            continue
+        print(url, st, flush=True)
+        if st.startswith('skip:手で入れる期間') or st.startswith('ok') or st.startswith('skip:2日') or st.startswith('skip:トーナメント表が'):
+            add('done.tsv', [{'url': url, 'status': st}])
+
+
+if __name__ == '__main__':
+    main()
