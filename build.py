@@ -86,7 +86,7 @@ def alias(n):
 
 def add_sherdog_only(site, events, bouts, fighters, today=None):
     """海外の記録サイトにしか無い日本の大会を、あちらの記録を出典として自動で足す（2026-12-09・66回目。年明けから Claude が手で足さなくなるため）。
-    足すのは、日本で開かれた大会で、日付が site.json の sherdog_auto_from（なければ 2026-11-01）から3日前までのもの、勝者の入った試合があり、
+    足すのは、日本で開かれた大会（と、これまで続けて載せてきた海外の団体の大会）で、日付が site.json の sherdog_auto_from（なければ 2026-11-01）から3日前までのもの、勝者の入った試合があり、
     このサイトの試合と1つも結ばれていない（data/sherdog/bout_map.tsv に無い）もの。団体はこれまでに結んだ試合で一番多いこのサイトの団体にし、
     分からない団体（初めての団体）は足さない。同じ団体の大会が前後1日にあれば（団体公式から自動で入った大会など）足さない。
     大会番号は sd＋あちらの大会の番号。選手は fighter_map.tsv で同じ人と分かった選手ならこのサイトの名前、ほかは英字の名前。
@@ -114,10 +114,13 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
     added = []
     for u, e in sorted(sev.items(), key=lambda x: x[1].get('date') or ''):
         d = e.get('date') or ''
-        if not (cut <= d <= last) or 'Japan' not in (e.get('location') or '') or u in mapped:
+        if not (cut <= d <= last) or u in mapped:
             continue
         fs = fl.get(u, [])
         if not fs or not any(f.get('winner') for f in fs) or not o2p.get(e.get('org')):
+            continue
+        # 海外の大会は、このサイトがこれまで続けて載せてきた団体（結んだ試合が20以上：UFC・ONE など）のものだけ
+        if 'Japan' not in (e.get('location') or '') and sum(o2p[e['org']].values()) < 20:
             continue
         promo = o2p[e['org']].most_common(1)[0][0]
         dd = datetime.date.fromisoformat(d)
@@ -139,8 +142,9 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
                     b[f'fighter{k}_id'], b[f'fighter{k}'] = '', alias(f[nk])
             bouts[eid].append(b)
         added.append(eid)
+        have.add((promo, d))   # あちらで同じ大会が2つの番号で載っていることがある（UFC Fight Night 295）
     if added:
-        print('海外の記録サイトにしか無い日本の大会を足した:', ' '.join(added))
+        print('海外の記録サイトにしか無い大会を足した:', ' '.join(added))
     return added
 
 
