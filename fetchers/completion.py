@@ -6,7 +6,7 @@
   勝敗不明・決まり手が空・R・時間が空 … 上の試合のうち、勝者が空・決まり手が空・R か時間が空のもの（中止の試合も含む）
   所属の入っている割合 … 上の試合の選手（1試合2人）のうち、所属が入っている割合
   柔術で試合0の大会 … 柔術の大会（j・m で始まる大会と、試合が全部柔術の大会）のうち、試合（トーナメント表）が1つもないもの
-  海外の記録サイトの日本の大会の突き合わせ率 … data/sherdog の日本で開かれた大会・試合のうち、bout_map.tsv で結びついたもの
+  海外の記録サイトの日本の大会の突き合わせ率 … data/sherdog の日本で開かれた大会・試合のうち、bout_map.tsv で結びついたもの（あちらの記録から足した sd の大会も含む）
   シュートボクシングの2009年以前 … 団体が shoot_boxing で日付が2010年より前の大会と、その試合
 """
 import csv
@@ -53,6 +53,12 @@ def main():
     mev = {r['sd_event'] for r in bm}
     mb = {(r['sd_event'], frozenset((r['f1_url'], r['f2_url']))) for r in bm}
     fj = [f for f in rows(os.path.join(D, 'sherdog', 'fights.tsv')) if f['event_url'] in jp]
+    # あちらの記録から自動で足した大会（大会番号 sd＋あちらの番号、build.py の add_sherdog_only）の試合も結びついたものとして数える（66回目）
+    sdn = {e[0][2:] for e in E if e[0].startswith('sd')}
+    for f in fj:
+        if (f['event_url'].rsplit('-', 1)[-1]) in sdn:
+            mev.add(f['event_url'])
+            mb.add((f['event_url'], frozenset((f['f1_url'], f['f2_url']))))
     ejp = {f['event_url'] for f in fj}
     em = len(ejp & mev)
     fm = sum(1 for f in fj if (f['event_url'], frozenset((f['f1_url'], f['f2_url']))) in mb)
