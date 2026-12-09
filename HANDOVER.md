@@ -915,3 +915,9 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
     - アマチュアGLADIATOR（関西・東海、2023〜2026年の8回）：結果は PDF（storage.e.jimdo.com）だが、一覧のページ（amateur-gladiator.com）は probe-web で 403。05 の PDF には日付・会場が書かれていないので入れていない。
     - **JMMAF・MMA甲子園・アジア競技大会・AMMAC・KROSS×OVER アマチュア・MMA西日本は data/site.json の amateur_promotions に足した**（選手の戦績に数えない。前からのアマ修斗・アマチュアパンクラス・アマチュアDEEP と同じ扱い）。
     - GBR（gbring.com）の速報の結果は、月別の一覧 https://gbring.com/sokuho/result/all_topics_YYYYMM.htm（2004年4月〜2012年9月）から全部の結果ページ（2,852件）の URL が取れる。このサイトに無い日付・団体のうち MMA のものを見たが、多くは海外の大会（このサイトの範囲外）かキックの大会で、新しく足したのは強者（TSUWAMONO）の6大会。
+- **67回目（2026年12月9日 13:25〜）**
+  - **GRACHAN の取り込み（fetchers/grachan.py）で、見出しが2行の試合（「▼第13試合｜メインイベント①」の次の行に「ライト級暫定王者決定戦 5分3R」）が抜けていた**のを直した（GRACHAN87 のメイン2試合を足した）。団体のサイトの書き方が変わると、試合の一部だけが抜けることがある。海外の記録サイトの日本の大会で結びつかない試合（下の一覧の出し方）を見ると見つかる。
+  - 結びつかない試合の一覧の出し方：data/sherdog/fights.tsv のうち、data/sherdog/events.tsv の location に Japan があり、data/sherdog/bout_map.tsv に（大会・2人の組）が無いもの（あちらから足した sd の大会は除く）。67回目の終わりに残っているのは、RIZIN のメイウェザー・パッキャオのエキシビション（ボクシングなので結ばない）、大道塾・TRIAL・キングダム・Square Jungle・Fighting NEXUS などのキック・グラップリング・空道のルールの試合（手で結べるのは MMA の試合だけ）、Vale Tudo Japan Open 95 のウェイン・エモンズの2試合（出典の勝ち負けの印が読み取れない）、海外の記録サイトにしか無く出典が無い数試合。
+  - data/sherdog_keep.tsv は、試合番号の無い試合も match_no を 0 か空で書けば効く（build.py の sd_kept）。
+  - 所属は MMA甲子園（japan-mma1.com の結果。高校名は学年を外して入れる）・JMOC（www.mmaofficials.jp/YYYYMMDD_団体/、2019〜2022年の16大会が見つかったが、空いている所属はもう無かった）を見た。KROSS×OVER アマチュアの会場は、前の大会の結果記事の「次回」の告知から入れた。
+  - シュートボクシングの1985〜2009年は、この回も Web 検索・Yahoo! JAPAN の検索・後楽園ホールの格闘史で新しい試合は見つからなかった（data/sb_progress.tsv）。
