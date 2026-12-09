@@ -227,3 +227,31 @@ assert _mld.tried_recently({'source': 'none:' + _mld.TODAY.isoformat()})
 assert not _mld.tried_recently({'source': 'none:' + (_mld.TODAY - _dt.timedelta(days=61)).isoformat()})
 assert not _mld.tried_recently({'source': 'https://ibjjf.com/events/1'})
 print('柔術の大会の日付の補い: 正常')
+
+# Wikipedia（日本語版）の選手記事の総合格闘技の戦績表（wiki_fetch.py が毎月1日に読む。66回目）：
+# 「== 総合格闘技 ==」の節だけを読み、{{MMA recordbox}} の数字と {{Fight-cont|○|相手|決まり手|大会|日付}} の行を取る。キックの節の表は読まない。
+sys.path.insert(0, os.path.dirname(here))
+import wiki_fetch as _wf
+_txt = '''== 戦績 ==
+=== 総合格闘技 ===
+{{MMA recordbox
+| total = 3
+| wins = 2
+| losses = 1
+}}
+{{Fight-start}}
+{{Fight-cont|○|[[山田太郎 (格闘家)|山田太郎]]|1R 2:10 一本（[[腕ひしぎ十字固め]]）|[[DEEP 120 IMPACT]]|2024年7月6日}}
+{{Fight-cont|×|{{仮リンク|ジョン・スミス|en|John Smith}}|判定0-3|PANCRASE 340<ref>出典</ref>|2023年12月10日}}
+{{Fight-cont|○|鈴木一郎|TKO|修斗|2023年1月5日}}
+{{Fight-cont|試合前|佐藤|-|RIZIN|2027年1月1日}}
+{{Fight-end}}
+=== キックボクシング ===
+{{Fight-cont|○|田中|KO|K-1|2022年5月1日}}
+'''
+_rec, _rows = _wf.parse(_txt)
+assert _rec == {'total': '3', 'wins': '2', 'losses': '1'}, _rec
+assert len(_rows) == 3, _rows
+assert _rows[0] == {'result': 'win', 'opponent': '山田太郎', 'method': '1R 2:10 一本（腕ひしぎ十字固め）', 'event': 'DEEP 120 IMPACT', 'date': '2024-07-06', 'opp_key': '山田太郎'}, _rows[0]
+assert (_rows[1]['result'], _rows[1]['opponent'], _rows[1]['event'], _rows[1]['date']) == ('loss', 'ジョン・スミス', 'PANCRASE 340', '2023-12-10'), _rows[1]
+assert _wf.parse('== 経歴 ==\n本文だけ\n') == (None, [])
+print('Wikipedia の通算戦績の読み取り: 正常')
