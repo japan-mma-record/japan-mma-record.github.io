@@ -1,693 +1,106 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ja" lang="ja">
-<head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<meta http-equiv="Content-Style-Type" content="text/css" />
-<meta http-equiv="Content-Script-Type" content="text/javascript" />
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<meta name="author" content="代表　三宅一広" />
-<meta name="description" content="フィットネス　ボクシング＆キックボクシングジム" />
-<title>秀機！　神戸マラソン前日にジムに顔出してくれました！ - 神戸市支援事業認定！フォー・オール・ボクシングコミュニティ                                    　代表 三宅一広</title>
-<link rel="stylesheet" type="text/css" href="http://blog-imgs-69.fc2.com/f/o/r/forallworld/css/513d8.css" media="all" />
-<link rel="alternate" type="application/rss+xml" href="http://forallworld.blog.fc2.com/?xml" title="RSS" />
-<link rel="top" href="http://forallworld.blog.fc2.com/" title="Top" />
-<link rel="index" href="http://forallworld.blog.fc2.com/?all" title="インデックス" />
-<link rel="next" href="http://forallworld.blog.fc2.com/blog-entry-320.html" title="ＡＬＬ　ＢＯＸ　ＷＯＴＬＤ９ｔｈ　超超満員　　大興奮！　大盛況！感謝御礼！" /><link rel="prev" href="http://forallworld.blog.fc2.com/blog-entry-318.html" title="11月27日（第4日曜日）　ABW9ｔｈ開催のため　ジムは、臨時休館とさせていただきます！" /><script type="text/javascript" src="http://static.fc2.com/js/lib/jquery.js"></script>
-<script type="text/javascript">
- 
- jQuery.noConflict();
- jQuery(function(){
-   
-   // デフォルトで表示するレイアウト  glid or list
-   var DEFAULT_LAYOUT    = "glid";
-   
-   // 左カラム(記事)のID
-   var LEFT_COLUMN_ID    = "#main_contents";
-   
-   // 右カラム(メニュー)のID
-   var RIGHT_COLUMN_ID   = "#sidemenu";
-   
-   // クッキーのキー名
-   var COOKIE_KEY_NAME   = "template_blog_fc2";
-   
-   // クッキーのオプション
-   // var COOKIE_OPTION  = { expire: 30, domain: "myblog.blog.fc2.com", path: "/" };
-   var COOKIE_OPTION     = { expire: 30 };
-   
-   /** フッタープラグイン配置 **/
-   jQuery( "#footer_plg .plg" ).equalbox();
-   
-   /** トップへ移動 **/
-   jQuery( "#toTop" ).hide();
-   jQuery( "#pagetop" ).click(function() {
-     jQuery("body, html").animate({scrollTop: 0}, 800);
-     return false;
-   });
-   
-   // レイアウト切り替えフラグ 連続でレイアウト切り替えを行わせないためのもの
-   var layoutFlag = true;
-   
-   /** 表示切替 **/
-   // list表示
-   function showListLayout() {
-   
-     if ( !layoutFlag ) return;
-     
-     jQuery( LEFT_COLUMN_ID ).css( "height", "" );
-     jQuery( RIGHT_COLUMN_ID ).css( "height", "" );
-     
-     var t = setTimeout(function(){
-     
-       layoutFlag = false;
-       
-       jQuery( LEFT_COLUMN_ID )
-         .css( "opacity", "0" )
-         .show()
-         .fadeTo( "slow", 1, function(){ layoutFlag = true; } );
-       
-       jQuery( ".switch .list a" ).addClass( "selected" );
-       jQuery( ".entry" ).addClass( "list_content" );
-       
-       jQuery( ".switch .grid a" ).removeClass( "selected" );
-       jQuery( ".entry" ).removeClass( "grid_content" );
-     
-       jQuery.cookie( COOKIE_KEY_NAME, "list", COOKIE_OPTION );
-       
-       equalizeBoxHeight();
-       
-       clearTimeout(t);
-     }, 100);
-     
-     return false;
-   };
-   
-   // glid表示
-   function showGridLayout() {
-     
-     if (!layoutFlag) return;
-     
-     jQuery( LEFT_COLUMN_ID ).css( "height", "" );
-     jQuery( RIGHT_COLUMN_ID ).css( "height", "" );
-     
-     var t = setTimeout(function(){
-     
-       layoutFlag = false;
-       
-       jQuery( LEFT_COLUMN_ID )
-         .css( "opacity", "0" )
-         .show()
-         .fadeTo( "slow", 1, function(){ layoutFlag = true; } );
-       
-       jQuery( ".switch .grid a" ).addClass( "selected" );
-       jQuery( ".entry" ).addClass( "grid_content" );
-       
-       jQuery( ".switch .list a" ).removeClass( "selected" );
-       jQuery( ".entry" ).removeClass( "list_content" );
-     
-       jQuery.cookie( COOKIE_KEY_NAME, "glid", COOKIE_OPTION );
-       
-       equalizeBoxHeight();
-       
-       clearTimeout(t);
-     }, 100);
-     
-     return false;
-   };
-   
-   jQuery( ".switch .list" ).click( showListLayout );
-   jQuery( ".switch .grid" ).click( showGridLayout );
-   
-   // 左カラムと右カラムの高さを合わせる
-   function equalizeBoxHeight() {
-     var leftHeight  = jQuery( LEFT_COLUMN_ID ).height();
-     var rightHeight = jQuery( RIGHT_COLUMN_ID ).height();
-     
-     var height = (leftHeight > rightHeight)? leftHeight: rightHeight;
-     
-     jQuery( LEFT_COLUMN_ID ).height(height + "px");
-     jQuery( RIGHT_COLUMN_ID ).height(height + "px");
-   };
-   
-   function initialize() {
-     var layout = jQuery.cookie( COOKIE_KEY_NAME );
-     if ( !checkCookieValue( layout ) ) {
-       layout = DEFAULT_LAYOUT;
-     }
-     
-     if ( "list" == layout ) {
-       showListLayout();
-     } else if ( "glid" == layout ) {
-       showGridLayout();
-     } else {
-       showGridLayout();
-     }
-   };
-   
-   var layoutList = ["glid", "list"];
-   function checkCookieValue(str) {
-     if ("string" == typeof str) {
-       for (var i in layoutList) {
-         if (layoutList[i] == str) return true;
-       }
-     };
-     return false;
-   };
-   
-   initialize();
- });
-</script>
-<link href="https://static.fc2.com/css_cn/common/headbar/120710style.css?20211004a1" rel="stylesheet" type="text/css" media="all" />
-</head>
-<body>
-<div id="sh_fc2blogheadbar">
-	<div class="sh_fc2blogheadbar_body">
-		<div id="sh_fc2blogheadbar_menu">
-			<a href="https://blog.fc2.com/" rel="nofollow"><img src="https://static.fc2.com/image/headbar/sh_fc2blogheadbar_logo.png" alt="fc2ブログ" /></a>
-		</div>
-		<div id="sh_fc2blogheadbar_search">
-			<form name="barForm" method="get" action="" target="blank">
-				<input class="sh_fc2blogheadbar_searchform" type="text" name="q" value="" maxlength="30" onclick="this.style.color='#000000';" onfocus="this.select();" onblur="this.style.color='#999999'" />
-				<input type="hidden" name="charset" value="utf-8" />
-				<input class="sh_fc2blogheadbar_searchbtn" type="submit" value="ブログ内検索" />
-			</form>
-		</div>
-		<div id="sh_fc2blogheadbar_link_box" class="sh_fc2blogheadbar_link" style="visibility: hidden;"></div>
-	</div>
-</div>
+{{Short description|None}}
 
-<!-- [FC2 Analyzer] http://analyzer.fc2.com/  -->
-<script language="javascript" src="http://analyzer51.fc2.com/ana/processor.php?uid=2383541" type="text/javascript"></script>
-<noscript><div align="right"><img src="http://analyzer51.fc2.com/ana/icon.php?uid=2383541&ref=&href=&wid=0&hei=0&col=0" /></div></noscript>
-<!-- [FC2 Analyzer]  -->
+{{Only primary sources|date=September 2026}}
 
-<div id="container">
-	<div id="header">
-		<h1><a href="http://forallworld.blog.fc2.com/" accesskey="0" title="神戸市支援事業認定！フォー・オール・ボクシングコミュニティ                                    　代表 三宅一広">神戸市支援事業認定！フォー・オール・ボクシングコミュニティ                                    　代表 三宅一広</a></h1>
-		<p>フィットネス　ボクシング＆キックボクシングジム</p>
-	</div><!-- /header -->
-	<div id="headermenu">
-		<p class="archives"><a href="http://forallworld.blog.fc2.com/archives.html">記事一覧</a></p>
-											</div>
-	<div id="wrap">
-		<div id="main">
-			<div id="main_contents" style="display: none">
-												<div class="content entry grid_content p_area" id="e319">
-					<h2 class="entry_header">秀機！　神戸マラソン前日にジムに顔出してくれました！</h2>
-					<ul class="entry_date">
-						<li>2016/11/19</li>
-						<li>23:55</li>
-					</ul>
-															<div class="entry_body">
-						<strong><span style="font-size:large;"><a href="http://forallworld.blog.fc2.com/img/CIMG8735.jpg/" target="_blank"><img src="http://blog-imgs-100.fc2.com/f/o/r/forallworld/CIMG8735.jpg" alt="CIMG8735.jpg" border="0" width="640" height="480" /></a><br>明日、神戸マラソンがあり、前日　受付に神戸まで来て<br>後輩　田中秀機が、ジムに顔出してくれました<br><br>出会いは、もうすぐ２５年前<br><br>「もうこれ以上、ボクシングやったら首」<br>と、入社前に人事部長から言われ<br><br>キック始める(笑）<br><br><br>アマチュア　シュートボクシング大会<br>秀機が、軽量級で優勝した時<br><br><br>私が重量級で優勝<br><br>私　６９ｋｇ　最軽量体重で<br>重量級エントリー<br><br>４戦４勝（３ＫＯ）で優勝<br>ＫＯできなかった選手にも１ダウン奪う<br><br>決勝、<br>森一也選手（後のプロ　ＳＢ日本イーグル級チャンピオン）もＫＯしました<br><br><br><br>ちっちゃい<br>プチ自慢しときます<br>え～やん<img src="http://static.fc2.com/image/v/404.gif"  class="emoji" style="border:none;" /><br><br><br><br>秀機は、ＳＢデビュー戦で<br>のちの　ＭＡ＆Ｊ－ＮＥＴ　日本フェザー級チャンピオン　砂田さんに勝利<br><br><a href="http://forall-boxing.cocolog-nifty.com/blog/2011/01/ma-ba88.html" target="_blank" title="砂田さん一度ジムにも、顔出してくれたことがあります">砂田さん<br>一度ジムにも、顔出してくれたことがあります</a><br><br>引き寄せ～<br><br>そして、秀機<br>Ｋ１　フェザー級チャンピオン　村浜選手とも対戦しています<br><a href="http://forallworld.blog.fc2.com/img/cimg1802.jpg/" target="_blank"><img src="http://blog-imgs-100.fc2.com/f/o/r/forallworld/cimg1802.jpg" alt="cimg1802.jpg" border="0" width="400" height="300" /></a><a href="http://forallworld.blog.fc2.com/img/cimg1801.jpg/" target="_blank"><img src="http://blog-imgs-100.fc2.com/f/o/r/forallworld/cimg1801.jpg" alt="cimg1801.jpg" border="0" width="400" height="300" /></a><br>これは、６時間リレーマラソン<br>たった３名で走り（通常５から７名で１チーム）<br>第３位入賞<br><br>もう一人は、高屋敷さん（当時　ＳＢプロ　尼崎）<br><br>よく、リレーマラソン<br>一緒に走りました<br><br>一緒に、走ったとき<br>すべて優勝から３位までに、入賞した記憶があります<br><br>シュートボクシングから、　ボクシングに転向<br>Ａ級まで行きます<br><br><br>同じ日に、同じ場所で試合したこともあります<br><br>引き寄せ～<br><a href="http://forallworld.blog.fc2.com/img/CIMG8746.jpg/" target="_blank"><img src="http://blog-imgs-100.fc2.com/f/o/r/forallworld/CIMG8746.jpg" alt="CIMG8746.jpg" border="0" width="640" height="480" /></a><br><a href="http://forallworld.blog.fc2.com/img/CIMG8741.jpg/" target="_blank"><img src="http://blog-imgs-100.fc2.com/f/o/r/forallworld/CIMG8741.jpg" alt="CIMG8741.jpg" border="0" width="640" height="480" /></a><br>挨拶に来ただけにも<br>かかわらず<br><br>今日は、小学生のレッスンも<br>お手伝いお願いしました<br><br>ありがとう！<br><br><br>ＰＳ：　結果「３時間９分１６秒」とのこと<br><br>最後の<br>ハーバーランドから、ポートアイランドまでの<br>急勾配は、大変です<br>この結果はすごいです<br><br><br><br>通常　２時間台も、よく叩き出すそうですが。。。。<br><br>感謝<br><br>「よき、仲間と交わることが<br>聖なる道のなかばではなく<br>すべてである」<br><br>Ｂｙ　お釈迦さま<br><br>出会って<br>もうすぐ２５年やね<br><br>ありがとう！<br><br>１１月２７日（日）<br>ＡＬＬ　ＢＯＸ　ＷＯＲＬＤ　９ｔｈ<br>も、見に来てくれるそうです<br><br><br>必ずすばらしい大会にします<br><br>感謝</span></strong>
+{{Infobox sports competition event
+|event = Men's traditional 77 kg
+|games = 2026 Asian Games
+|venue = Nagoya City Inae Sports Center
+|dates = 20–22 September 2026
+|competitors = 10
+|nations = 10
+|gold = [[Yerkingali Burkitulin]]
+|goldNOC = KAZ
+|silver = [[Mukhammad Nabiev]]
+|silverNOC = BRN
+|bronze = [[Carlos Alvarez (fighter)|Carlos Alvarez]]
+|bronzeNOC = PHI
+|bronze2 = [[Syimyk Zhanybek Uulu]]
+|bronzeNOC2 = KGZ
+|prev = 
+|next = 
+}}
+{{main|Mixed martial arts at the 2026 Asian Games}}
 
+The men's MMA traditional 77 kilograms competition at the [[2026 Asian Games]] in [[Nagoya]], [[Japan]] was held from 20 to 22 September 2026 at the Nagoya City Inae Sports Center.<ref>{{cite web|title=Mixed Martial Arts|url=https://results.asiangames2026.org/#/discipline/MMA/schedule/by-event/MMAMT77KG-------------|accessdate=2026-09-24}}</ref>
 
-											</div>
-					<div class="entry_footer">
-						<ul class="entry_state">
-														<li><a href="/blog-category-0.html" title="このカテゴリ一覧を見る">カテゴリ:未分類</a></li>
-														<li><a href="http://forallworld.blog.fc2.com/blog-entry-319.html#cm" title="コメントの投稿">CM:0</a></li>
-																												<li><a href="http://forallworld.blog.fc2.com/blog-entry-319.html#tb" title="トラックバック">TB:0</a></li>
-																				</ul>
-					</div>
-									</div>								
-				
-				
-								<div class="page_navi">
-					<a href="http://forallworld.blog.fc2.com/blog-entry-320.html" title="ＡＬＬ　ＢＯＸ　ＷＯＴＬＤ９ｔｈ　超超満員　　大興奮！　大盛況！感謝御礼！" class="prev preventry">ＡＬＬ　ＢＯＸ　ＷＯＴＬＤ９ｔｈ　超超満員　　大興奮！　大盛況！感謝御礼！</a>					<a href="http://forallworld.blog.fc2.com/" title="ホーム" class="home">ホーム</a>
-					<a href="http://forallworld.blog.fc2.com/blog-entry-318.html" title="11月27日（第4日曜日）　ABW9ｔｈ開催のため　ジムは、臨時休館とさせていただきます！" class="next nextentry">11月27日（第4日曜日）　ABW9ｔｈ開催のため　ジムは、臨時休館とさせていただきます！</a>				</div><!--/page_navi-->
-				
-				  
-				<div id="cm" class="content">
-					<h3 class="sub_header">コメント</h3>
-										<div class="form">
-						<h4 class="sub_title">コメントの投稿</h4>
-						<form action="http://forallworld.blog.fc2.com/blog-entry-319.html" method="post" name="comment_form" id="comment_form">
-							<dl>
-								<dt>
-									<input type="hidden" name="mode" value="regist" />
-									<input type="hidden" name="comment[no]" value="319" />
-									<label for="name">名前</label>
-								</dt>
-								<dd><input id="name" type="text" name="comment[name]" size="30" value="" /></dd>
-								<dt><label for="subject">タイトル</label></dt>
-								<dd><input id="subject" name="comment[title]" type="text" size="30" value="No title" onblur="if(this.value == '') this.value='No title';" onfocus="if(this.value == 'No title') this.value='';" /></dd>
-								<dt><label for="mail">メールアドレス</label></dt>
-								<dd><input id="mail" type="text" name="comment[mail]" size="30" value="" /></dd>
-								<dt><label for="url">URL</label></dt>
-								<dd><input id="url" type="text" name="comment[url]" size="30" value="" /></dd>
-								<dt><label for="comment">本文</label></dt>
-								<dd><script type="text/javascript" src="/admin/js/comment/comment_toolbar_ja.min.js"></script></dd>
-								<dd><textarea id="comment" cols="50" rows="5" name="comment[body]"></textarea></dd>
-								<dt><label for="pass">パスワード</label></dt>
-								<dd><input id="pass" type="password" name="comment[pass]" size="20" /></dd>
-								<dt>非公開コメント</dt>
-								<dd><input id="himitu" type="checkbox" name="comment[himitu]" /><label for="himitu">管理者にだけ表示を許可する</label></dd>
-							</dl>
-							<p class="form_btn"><input type="submit" value="送信" /></p>
-						</form>
-					</div><!--/form-->
-				</div><!--/cm-->
-				
-				
-								<div class="content" id="tb" >
-					<h3 class="sub_header">トラックバック</h3>
-					<div class="trackback">
-						<input onfocus="this.select()" value="http://forallworld.blog.fc2.com/tb.php/319-2a8772d3" readonly="readOnly" /><br />
-						<a href="javascript:window.location.replace('http://blog.fc2.com/?url='+window.location.href);" title="この記事にトラックバックする(FC2ブログユーザー)">この記事にトラックバックする(FC2ブログユーザー)</a>
-					</div>
-									</div><!--/tb-->
-				
-				
-								
-							</div><!--/main_contents-->
-		</div><!--/main-->
+Competition bouts consist of 2 rounds in total, each lasting 3 minutes in Preliminary matches or 5 minutes in Finals with a one-minute rest period between rounds. Grabbing and holding the clothing (Gi), pants, or belt of the Traditional MMA combat attire is legal.  <ref>{{cite web|title=AMMA Competition Rules|url=https://asianmma.org/wp-content/uploads/2025/08/AMMA-Adult-Competition-Rules-2025-Approved-by-EB-BOD-240242025-V2.pdf|access-date=2026-09-24}}</ref>
 
-		<div id="sidemenu">
-						
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">プロフィール</h3>
-								<div class="plg_body" style="text-align:left"><p class="plugin-myimage" style="text-align:left">
-<img src="https://blog-imgs-52.fc2.com/f/o/r/forallworld/blog_btn.jpg" alt="代表　三宅一広">
-</p>
-<p style="text-align:left">
-Author:代表　三宅一広<br>
-神戸市支援事業認定！<br>フィットネス　キック＆ボクシングジム　<br>フォー・オール・ボクシングコミュニティ</p></div>
-							</div>
-			
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">最新記事</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-<li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-869.html" title="年末年始お休みのお知らせ">年末年始お休みのお知らせ (12/02)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-868.html" title="HOZUMII HASEGAWA　スパーリング大会　　3戦3勝！！！">HOZUMII HASEGAWA　スパーリング大会　　3戦3勝！！！ (11/29)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-867.html" title="アジュール舞子　海ﾊﾞｰﾍﾞｷｭｰ開催致しました！（未完成から動画入れ完成しました）">アジュール舞子　海ﾊﾞｰﾍﾞｷｭｰ開催致しました！（未完成から動画入れ完成しました） (11/24)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-865.html" title="11月２２日（第４日曜日）アジュール舞子にて海バーベキューレクリエーション　開催致します！（９．２７雨天延期分）">11月２２日（第４日曜日）アジュール舞子にて海バーベキューレクリエーション　開催致します！（９．２７雨天延期分） (11/06)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-866.html" title="オヤジ・オナゴキック　関西大会　６名出場！（男性４名・女性２名　５０代２名、４０代３名、３０代１名）熱い戦いありがとうございました！">オヤジ・オナゴキック　関西大会　６名出場！（男性４名・女性２名　５０代２名、４０代３名、３０代１名）熱い戦いありがとうございました！ (11/01)</a>
-</li></ul></div>
-							</div>
-			
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">最新コメント</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-<li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-732.html#comment70" title="超合金  水谷さん ありがとうございました">三宅一広:石の上にも３年！　　六甲縦走キャノンボールラン完走！　今枝さん（高２）　ありがとう！！！」 (04/01)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-732.html#comment69" title="えっ！？">超合金:石の上にも３年！　　六甲縦走キャノンボールラン完走！　今枝さん（高２）　ありがとう！！！」 (03/28)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-696.html#comment67" title="">代表  三宅一広:情報！第14回神戸カップ！　5月３０日開催についてのご注意！！！　何卒よろしくお願い致します！！！ (05/08)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-696.html#comment66" title="神戸カップ">秦　忠幸:情報！第14回神戸カップ！　5月３０日開催についてのご注意！！！　何卒よろしくお願い致します！！！ (05/07)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-684.html#comment64" title="いつも、本当にありがとうございます😃">三宅一広:第14回神戸カップ選手権　５月３０日（日）に開催致します！　何卒よろしくお願い致します！！！ (02/17)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-684.html#comment63" title="確認致しました">秦忠幸:第14回神戸カップ選手権　５月３０日（日）に開催致します！　何卒よろしくお願い致します！！！ (02/16)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-entry-674.html#comment61" title="ありがとうございます">三宅一広:2021年　あけましておめでとうございます！！！　新しい挑戦始動！　心より感謝致しております！ (01/03)</a>
-</li></ul></div>
-							</div>
-			
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">最新トラックバック</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-</ul></div>
-							</div>
-			
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">月別アーカイブ</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-<li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202612.html" title="2026/12">2026/12 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202611.html" title="2026/11">2026/11 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202610.html" title="2026/10">2026/10 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202609.html" title="2026/09">2026/09 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202608.html" title="2026/08">2026/08 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202607.html" title="2026/07">2026/07 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202605.html" title="2026/05">2026/05 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202604.html" title="2026/04">2026/04 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202603.html" title="2026/03">2026/03 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202602.html" title="2026/02">2026/02 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202601.html" title="2026/01">2026/01 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202512.html" title="2025/12">2025/12 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202510.html" title="2025/10">2025/10 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202509.html" title="2025/09">2025/09 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202508.html" title="2025/08">2025/08 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202507.html" title="2025/07">2025/07 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202506.html" title="2025/06">2025/06 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202505.html" title="2025/05">2025/05 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202503.html" title="2025/03">2025/03 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202502.html" title="2025/02">2025/02 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202501.html" title="2025/01">2025/01 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202412.html" title="2024/12">2024/12 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202411.html" title="2024/11">2024/11 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202410.html" title="2024/10">2024/10 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202409.html" title="2024/09">2024/09 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202408.html" title="2024/08">2024/08 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202407.html" title="2024/07">2024/07 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202406.html" title="2024/06">2024/06 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202405.html" title="2024/05">2024/05 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202404.html" title="2024/04">2024/04 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202403.html" title="2024/03">2024/03 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202402.html" title="2024/02">2024/02 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202401.html" title="2024/01">2024/01 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202312.html" title="2023/12">2023/12 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202311.html" title="2023/11">2023/11 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202310.html" title="2023/10">2023/10 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202309.html" title="2023/09">2023/09 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202308.html" title="2023/08">2023/08 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202307.html" title="2023/07">2023/07 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202306.html" title="2023/06">2023/06 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202305.html" title="2023/05">2023/05 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202303.html" title="2023/03">2023/03 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202302.html" title="2023/02">2023/02 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202301.html" title="2023/01">2023/01 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202212.html" title="2022/12">2022/12 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202211.html" title="2022/11">2022/11 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202210.html" title="2022/10">2022/10 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202208.html" title="2022/08">2022/08 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202207.html" title="2022/07">2022/07 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202206.html" title="2022/06">2022/06 (2)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202205.html" title="2022/05">2022/05 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202204.html" title="2022/04">2022/04 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202203.html" title="2022/03">2022/03 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202202.html" title="2022/02">2022/02 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202201.html" title="2022/01">2022/01 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202112.html" title="2021/12">2021/12 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202111.html" title="2021/11">2021/11 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202110.html" title="2021/10">2021/10 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202109.html" title="2021/09">2021/09 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202108.html" title="2021/08">2021/08 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202107.html" title="2021/07">2021/07 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202106.html" title="2021/06">2021/06 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202105.html" title="2021/05">2021/05 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202104.html" title="2021/04">2021/04 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202103.html" title="2021/03">2021/03 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202102.html" title="2021/02">2021/02 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202101.html" title="2021/01">2021/01 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202012.html" title="2020/12">2020/12 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202011.html" title="2020/11">2020/11 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202010.html" title="2020/10">2020/10 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202009.html" title="2020/09">2020/09 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202007.html" title="2020/07">2020/07 (10)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202006.html" title="2020/06">2020/06 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202005.html" title="2020/05">2020/05 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202004.html" title="2020/04">2020/04 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202003.html" title="2020/03">2020/03 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202002.html" title="2020/02">2020/02 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-202001.html" title="2020/01">2020/01 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201912.html" title="2019/12">2019/12 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201911.html" title="2019/11">2019/11 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201910.html" title="2019/10">2019/10 (9)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201909.html" title="2019/09">2019/09 (15)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201908.html" title="2019/08">2019/08 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201907.html" title="2019/07">2019/07 (9)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201906.html" title="2019/06">2019/06 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201905.html" title="2019/05">2019/05 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201904.html" title="2019/04">2019/04 (10)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201903.html" title="2019/03">2019/03 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201902.html" title="2019/02">2019/02 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201901.html" title="2019/01">2019/01 (9)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201812.html" title="2018/12">2018/12 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201811.html" title="2018/11">2018/11 (11)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201810.html" title="2018/10">2018/10 (9)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201809.html" title="2018/09">2018/09 (13)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201808.html" title="2018/08">2018/08 (14)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201807.html" title="2018/07">2018/07 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201806.html" title="2018/06">2018/06 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201805.html" title="2018/05">2018/05 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201804.html" title="2018/04">2018/04 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201803.html" title="2018/03">2018/03 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201802.html" title="2018/02">2018/02 (1)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201801.html" title="2018/01">2018/01 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201712.html" title="2017/12">2017/12 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201711.html" title="2017/11">2017/11 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201710.html" title="2017/10">2017/10 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201709.html" title="2017/09">2017/09 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201708.html" title="2017/08">2017/08 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201707.html" title="2017/07">2017/07 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201706.html" title="2017/06">2017/06 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201705.html" title="2017/05">2017/05 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201704.html" title="2017/04">2017/04 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201703.html" title="2017/03">2017/03 (11)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201702.html" title="2017/02">2017/02 (3)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201701.html" title="2017/01">2017/01 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201612.html" title="2016/12">2016/12 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201611.html" title="2016/11">2016/11 (10)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201610.html" title="2016/10">2016/10 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201609.html" title="2016/09">2016/09 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201608.html" title="2016/08">2016/08 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201607.html" title="2016/07">2016/07 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201606.html" title="2016/06">2016/06 (10)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201605.html" title="2016/05">2016/05 (11)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201604.html" title="2016/04">2016/04 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201603.html" title="2016/03">2016/03 (9)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201602.html" title="2016/02">2016/02 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201601.html" title="2016/01">2016/01 (11)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201512.html" title="2015/12">2015/12 (13)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201511.html" title="2015/11">2015/11 (11)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201510.html" title="2015/10">2015/10 (12)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201509.html" title="2015/09">2015/09 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201508.html" title="2015/08">2015/08 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201507.html" title="2015/07">2015/07 (10)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201506.html" title="2015/06">2015/06 (17)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201505.html" title="2015/05">2015/05 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201504.html" title="2015/04">2015/04 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201503.html" title="2015/03">2015/03 (7)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201502.html" title="2015/02">2015/02 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201501.html" title="2015/01">2015/01 (6)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201412.html" title="2014/12">2014/12 (12)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201411.html" title="2014/11">2014/11 (16)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201410.html" title="2014/10">2014/10 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201409.html" title="2014/09">2014/09 (12)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201408.html" title="2014/08">2014/08 (12)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201407.html" title="2014/07">2014/07 (11)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201406.html" title="2014/06">2014/06 (9)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201405.html" title="2014/05">2014/05 (12)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201404.html" title="2014/04">2014/04 (5)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201403.html" title="2014/03">2014/03 (8)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201402.html" title="2014/02">2014/02 (4)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201401.html" title="2014/01">2014/01 (13)</a>
-</li><li style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-date-201312.html" title="2013/12">2013/12 (7)</a>
-</li></ul></div>
-							</div>
-			
-			<div class="sidemenu_content plg">
-				<h3 class="plg_header" style="text-align:left">カテゴリ</h3>
-								<div class="plg_body" style="text-align:left"><div>
-<div style="text-align:left">
-<a href="http://forallworld.blog.fc2.com/blog-category-0.html" title="未分類">未分類 (854)</a>
-</div></div></div>
-							</div>
-			
-					</div><!--/sidemenu-->
+==Schedule==
+<small>All times are Japan Standard Time ([[UTC+09:00]])</small>
+{|class = "wikitable" style="text-align:center;"
+! width=220|Date
+! width=50|Time
+! width=100|Event
+|-
+| rowspan=2|Sunday, 20 September 2026 || 10:40 || Preliminary Round
+|-
+| 15:20 || Quarterfinals
+|-
+| Monday, 21 September 2026 || 12:20 || Semifinals
+|-
+| Tuesday, 22 September 2026 || 14:34 || bgcolor=ffffcc|Final
+|}
 
-		<div id="pagetop"><a href="#container" title="このページのトップへ">このページのトップへ</a></div>
-	</div><!--/wrap-->
-	<div id="footer">
-				<div id="footer_plg">
-			
-			<div class="footer_content plg">
-				<h3 class="plg_header" style="text-align:left">検索フォーム</h3>
-								<div class="plg_body" style="text-align:left"><form action="http://forallworld.blog.fc2.com/blog-entry-319.html" method="get">
-<p class="plugin-search" style="text-align:left">
-<input type="text" size="20" name="q" value="" maxlength="200"><br>
-<input type="submit" value=" 検索 ">
-</p>
-</form></div>
-							</div>
-			
-			<div class="footer_content plg">
-				<h3 class="plg_header" style="text-align:left">RSSリンクの表示</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-<li style="text-align:left"><a href="http://forallworld.blog.fc2.com/?xml">最近記事のRSS</a></li>
-<li style="text-align:left"><a href="http://forallworld.blog.fc2.com/?xml&comment">最新コメントのRSS</a></li>
-<li style="text-align:left"><a href="http://forallworld.blog.fc2.com/?xml&trackback">最新トラックバックのRSS</a></li>
-</ul></div>
-							</div>
-			
-			<div class="footer_content plg">
-				<h3 class="plg_header" style="text-align:left">リンク</h3>
-								<div class="plg_body" style="text-align:left"><ul>
-<li style="text-align:left"><a href="http://fabc.jp" title="神戸市支援事業認定　フォー・オール・ボクシングコミュニティ　公式ホームページ" target="_blank">神戸市支援事業認定　フォー・オール・ボクシングコミュニティ　公式ホームページ</a></li><li style="text-align:left"><a href="http://www.boxing.jp" title="ボクシングJP" target="_blank">ボクシングJP</a></li><li><a href="./?admin">管理画面</a></li>
-</ul></div>
-				<div class="plg_footer" style="text-align:left"><a href="javascript:window.location.replace('http://blog.fc2.com/?linkid=forallworld');">このブログをリンクに追加する</a></div>			</div>
-			
-			<div class="footer_content plg">
-				<h3 class="plg_header" style="text-align:left">ブロとも申請フォーム</h3>
-								<div class="plg_body" style="text-align:left"><p class="plugin-friends" style="text-align:left"><a href="http://forallworld.blog.fc2.com/?mode=friends">この人とブロともになる</a></p></div>
-							</div>
-			
-			<div class="footer_content plg">
-				<h3 class="plg_header" style="text-align:left">ＱＲコード</h3>
-								<div class="plg_body" style="text-align:left"><div class="plugin-qrcode" style="text-align:left"><img src="https://blog-imgs-52.fc2.com/f/o/r/forallworld/367556e02.jpg" alt="QR"></div></div>
-							</div>
-			
-		</div>
-				<div id="footer_inner">
-			<p class="powered">Powered by FC2ブログ</p>
-			<!--Don't delete--><p class="ad"><span id="ad1"><script type="text/javascript">var j = '26';</script><script type="text/javascript" charset="utf-8" src="https://admin.blog.fc2.com/i/image/janre.js"></script></span><noscript><p>FC2Ad</p></noscript><!-- spotad:0 --><!-- genre:26 --><!-- sub_genre:255 --><!-- sp_banner:1 --><!-- passive:0 --><!-- lang:ja --><!-- HeadBar:1 --><!-- VT:blog --><!-- nad:0 --> </p>
-			<p class="copyright">Copyright &copy; 神戸市支援事業認定！フォー・オール・ボクシングコミュニティ                                    　代表 三宅一広 All Rights Reserved.</p>
-		</div><!-- /footer_inner -->
-	</div><!--/footer-->
-</div><!--/container-->
-<script type="text/javascript" src="http://static.fc2.com/share/blog_template/equalbox.js"></script>
-<script type="text/javascript" src="http://static.fc2.com/share/blog_template/jquery.cookie.js"></script>
-<script type="text/javascript" charset="utf-8" src="//static.fc2.com/comment.js" defer></script>
-<script type="text/javascript" src="//static.fc2.com/js/blog/blog_res.js" defer></script>
-<script type="text/javascript" src="https://static.fc2.com/js/blog/headbar_ad_load.js?genre=26&20141111" charset="utf-8"></script>
-<script type="text/javascript" src="https://static.fc2.com/js/blog/ad_ref.js?20121115"></script>
-</body>
-</html>
+==Results==
+{{16TeamBracket-Compact-NoSeeds-Byes
+|nowrap=y
+| RD1=Preliminary round
+| RD2=Quarterfinals
+| RD3=Semifinals
+| RD4=Final
+
+| team-width=215
+| score-width=35
+
+| RD1-team03='''{{flagIOC2athlete|[[Mukhammad Nabiev]]|BRN|2026 Asian Games}}'''
+| RD1-score03='''3'''
+| RD1-team04={{flagIOC2athlete|[[Nguyễn Văn Quang|Quang Van Minh]]|VIE|2026 Asian Games}}
+| RD1-score04=0
+
+| RD1-team13={{flagIOC2athlete|[[Lin Ming-dian]]|TPE|2026 Asian Games}}
+| RD1-score13=0
+| RD1-team14='''{{flagIOC2athlete|[[Yerkingali Burkitulin]]|KAZ|2026 Asian Games}}'''
+| RD1-score14='''3'''
+
+| RD2-team01={{flagIOC2athlete|[[Varun Sanyal|Varun Aryamaan Sanyal]]|IND|2026 Asian Games}}
+| RD2-score01=0
+| RD2-team02='''{{flagIOC2athlete|[[Mukhammad Nabiev]]|BRN|2026 Asian Games}}'''
+| RD2-score02='''3'''
+
+| RD2-team03='''{{flagIOC2athlete|[[Syimyk Zhanybek Uulu]]|KGZ|2026 Asian Games}}'''
+| RD2-score03='''3'''
+| RD2-team04={{flagIOC2athlete|[[Ra'ad Al-Najjar]]|JOR|2026 Asian Games}}
+| RD2-score04=0
+
+| RD2-team05='''{{flagIOC2athlete|[[Carlos Alvarez (fighter)|Carlos Alvarez]]|PHI|2026 Asian Games}}'''
+| RD2-score05='''3'''
+| RD2-team06={{flagIOC2athlete|[[Ananda Prabowo|Ananda Wahyu Setyo Prabowo]]|INA|2026 Asian Games}}
+| RD2-score06=0
+
+| RD2-team07='''{{flagIOC2athlete|[[Yerkingali Burkitulin]]|KAZ|2026 Asian Games}}'''
+| RD2-score07='''3'''
+| RD2-team08={{flagIOC2athlete|[[Yoon Tae-young (fighter)|Yoon Tae-young]]|KOR|2026 Asian Games}}
+| RD2-score08=0
+
+| RD3-team01='''{{flagIOC2athlete|[[Mukhammad Nabiev]]|BRN|2026 Asian Games}}'''
+| RD3-score01='''3'''
+| RD3-team02={{flagIOC2athlete|[[Syimyk Zhanybek Uulu]]|KGZ|2026 Asian Games}}
+| RD3-score02=0
+| RD3-team03={{flagIOC2athlete|[[Carlos Alvarez (fighter)|Carlos Alvarez]]|PHI|2026 Asian Games}}
+| RD3-score03=0
+| RD3-team04='''{{flagIOC2athlete|[[Yerkingali Burkitulin]]|KAZ|2026 Asian Games}}'''
+| RD3-score04='''3'''
+
+| RD4-team01={{flagIOC2athlete|[[Mukhammad Nabiev]]|BRN|2026 Asian Games}}
+| RD4-score01=0
+| RD4-team02='''{{flagIOC2athlete|[[Yerkingali Burkitulin]]|KAZ|2026 Asian Games}}'''
+| RD4-score02='''3'''
+}}
+==External Link==
+*[https://results.asiangames2026.org/ag2026/reports/MMAMT77KG-------------------------.C76_9_0.pdf Results]
+== References ==
+{{reflist}}
+
+[[Category:Men's events at the 2026 Asian Games]]
+[[Category:2026 in mixed martial arts]]
