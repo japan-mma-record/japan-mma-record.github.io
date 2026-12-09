@@ -33,8 +33,11 @@ assert b[0]['fighter1'] == '岡田達朗' and b[0]['winner'] == '2' and b[0]['ro
 assert grachan.list_items(read('grachan_result_list.html'))[1][:2] == ('https://grachan.jp/grachan86-result/', '2026-10-25')
 # 2026年12月（GRACHAN87）からの書き方：「▼第1試合｜階級 5分2R 延長1R」「2R 3分41秒 トゥホールド（タップアウト）」「延長R 0分10秒 …」、結果の次の行に説明
 ev, b = grachan.parse(text_lines(read('grachan_87.html')), 'x')
-assert ev['name'] == 'GRACHAN87' and len(b) == 11, (ev, len(b))
+assert ev['name'] == 'GRACHAN87' and len(b) == 13, (ev, len(b))
 _b = {x['match_no']: x for x in b}
+# 見出しが2行（「▼第13試合｜メインイベント①」の次の行に「ライト級暫定王者決定戦 5分3R」）の試合も読む
+assert (_b[13]['fighter2'], _b[13]['winner'], _b[13]['round'], _b[13]['weight']) == ('岡野裕城', '2', '3', 'ライト級暫定王者決定戦 5分3R'), _b[13]
+assert (_b[14]['fighter2'], _b[14]['method'], _b[14]['time']) == ('藏ノ介', 'TKO（グラウンドでのパンチ）', '2:32'), _b[14]
 assert (_b[1]['fighter2'], _b[1]['winner'], _b[1]['method'], _b[1]['round'], _b[1]['time'], _b[1]['gym2']) == ('堤成矢', '2', '一本（トゥホールド）', '2', '3:41', 'MASTER JAPAN FUKUOKA'), _b[1]
 assert (_b[2]['method'], _b[2]['round']) == ('判定3-0', '2'), _b[2]
 assert (_b[6]['fighter2'], _b[6]['round'], _b[6]['time']) == ('丸山大輝', '3', '1:25'), _b[6]

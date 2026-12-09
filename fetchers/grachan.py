@@ -70,6 +70,13 @@ def parse(lines, url):
     bouts, i = [], 0
     while i < len(L):
         h = re.match(r'^▼?\s*第\s*(\d+)\s*試合\s*[｜|]?\s*(.*)$', L[i])
+        # 見出しが2行の書き方（「▼第13試合｜メインイベント①」の次の行に「ライト級暫定王者決定戦 5分3R」。GRACHAN87）
+        if h and i + 2 < len(L) and L[i + 1][:1] not in WIN + LOSE + DRAW and L[i + 2][:1] in WIN + LOSE + DRAW \
+                and not re.match(r'^▼?\s*第\s*\d+\s*試合', L[i + 1]) and '中止' not in L[i + 1]:
+            L[i] = L[i] + ' ' + re.sub(r'^\s*', '', L[i + 1])
+            L[i] = re.sub(r'([｜|]\s*)(?:ダブル)?(?:メイン|セミ|コ・?メイン)(?:イベント|ファイナル)\s*[①-⑩0-9]*\s*', r'\1', L[i])
+            del L[i + 1]
+            h = re.match(r'^▼?\s*第\s*(\d+)\s*試合\s*[｜|]?\s*(.*)$', L[i])
         if h and i + 4 < len(L):
             # 「延長R 0分10秒 …」は本戦のラウンド数＋1（見出しの「5分2R 延長1R」から）
             nr = re.search(r'分\s*(\d)\s*R\s*延長', h.group(2))
