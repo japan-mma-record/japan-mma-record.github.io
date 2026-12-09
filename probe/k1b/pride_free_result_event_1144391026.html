@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport"/>
+<title>スケジュール・結果 |  武士道 -其の十一 | PRIDE アーカイブ | K-1 CLASSICS</title>
+<!-- Google AdSense -->
+<meta name="k1-adsense" content="ca-pub-6755798026215933">
+<!-- Google Analytics -->
+
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            padding-top: 72px;
+            min-height: 100vh;
+            margin: 0;
+            background: radial-gradient(circle at top, #121212 0%, #050505 45%, #000 100%);
+            color: #e5e5e5;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.7;
+            letter-spacing: 0.01em;
+        }
+
+        body, input, button, select, textarea {
+            color: #e5e5e5;
+        }
+
+        a {
+            color: #ec4899;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        a:hover, a:focus {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        .content-card {
+            background: rgba(15, 15, 15, 0.92);
+            border-radius: 24px;
+            padding: 1.75rem;
+            margin: 0 auto 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 24px 68px rgba(0, 0, 0, 0.32);
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        .content-card .table-responsive {
+            margin-bottom: 1.5rem;
+        }
+
+        .table {
+            width: 100% !important;
+            color: #e5e5e5;
+            background: transparent;
+            border-collapse: collapse;
+        }
+
+        .table-dark {
+            --bs-table-bg: transparent;
+            --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+            --bs-table-border-color: rgba(255, 255, 255, 0.08);
+            border: none;
+        }
+
+        .clean-table td,
+        .clean-table th {
+            border: none !important;
+            padding: 0.9rem 1rem;
+            vertical-align: middle;
+            word-break: break-word;
+            white-space: normal;
+        }
+
+        .clean-table tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: background 0.2s ease;
+        }
+
+        .clean-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .table .table {
+            margin: 0;
+            background: transparent;
+            width: 100% !important;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            background: rgba(10, 10, 10, 0.92);
+            border-radius: 18px;
+            margin-bottom: 1.5rem;
+            width: 100%;
+            max-width: 100%;
+            padding: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        td .table-responsive {
+            margin-bottom: 0;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5 {
+            color: #ffffff;
+            font-weight: 700;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        h3 a,
+        h4 a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        h3 a:hover,
+        h4 a:hover {
+            color: #ec4899;
+        }
+
+        .lgnote {
+            color: #d7d7d7;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .navbar {
+            z-index: 1030;
+        }
+
+        .bg-dark {
+            background-color: #09090b !important;
+        }
+
+        .border-danger {
+            border-color: rgba(220, 53, 69, 0.35) !important;
+        }
+
+        footer {
+            color: #adb5bd;
+        }
+
+        @media (max-width: 992px) {
+            body {
+                padding-top: 64px;
+            }
+
+            .content-card {
+                padding: 1.5rem;
+                border-radius: 20px;
+            }
+
+            .table-responsive {
+                padding: 0.75rem;
+            }
+
+            .clean-table td,
+            .clean-table th {
+                padding: 0.75rem 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 56px;
+            }
+
+            .content-card {
+                padding: 0.25rem;
+            }
+
+            .clean-table td,
+            .clean-table th {
+                padding: 0.65rem 0.5rem;
+            }
+
+            .table-responsive {
+                border-radius: 14px;
+            }
+
+            .navbar-brand {
+                font-size: 1rem;
+            }
+
+            .d-flex {
+                flex-wrap: wrap !important;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .content-card {
+                padding: 1rem;
+            }
+
+            .clean-table td,
+            .clean-table th {
+                padding: 0.6rem 0.4rem;
+            }
+        }
+
+        /* Layout replacement for legacy tables */
+        .lt-table {
+            display: block;
+            width: 100%;
+            margin: 0 0 1rem;
+        }
+        .lt-table .lt-table { margin-bottom: 0; }
+        .lt-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: flex-start;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 0.5rem 0;
+        }
+        .lt-row:last-child { border-bottom: none; }
+        .lt-row:hover { background: rgba(255, 255, 255, 0.02); }
+        .lt-cell {
+            flex: 1 1 0;
+            min-width: 0;
+            word-break: break-word;
+        }
+        .lt-cell[data-span="2"] { flex: 2 1 0; }
+        .lt-cell[data-span="3"] { flex: 3 1 0; }
+        .lt-cell[data-span="4"] { flex: 4 1 0; }
+        .lt-cell img { max-width: 100%; height: auto; }
+        .lt-block {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1rem;
+        }
+        .lt-block .lt-block {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin-bottom: 0;
+        }
+</style>
+<meta name="description" content="K-1 CLASSICS内のPRIDEアーカイブ。総合格闘技イベントPRIDEの試合結果・選手情報・歴史をたどれます。"/>
+<link rel="canonical" href="https://k-1.info/pride/free/result/event/1144391026.html"/>
+<meta property="og:title" content="スケジュール・結果 |  武士道 -其の十一 | PRIDE アーカイブ | K-1 CLASSICS"/>
+<meta property="og:description" content="K-1 CLASSICS内のPRIDEアーカイブ。総合格闘技イベントPRIDEの試合結果・選手情報・歴史をたどれます。"/>
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="ja_JP"/>
+<meta property="og:site_name" content="K-1 CLASSICS"/>
+<meta property="og:url" content="https://k-1.info/pride/free/result/event/1144391026.html"/>
+<meta property="og:image" content="https://k-1.info/pride/assets/img/og-image.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<style>.audit-page-title{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}</style><link data-k1-site-readability="true" href="../../../../assets/css/site-readability.css?v=a188007d49a0" rel="stylesheet" />
+</head>
+<body class="pride-integrated k1-site page-legacy-document has-archive-header"><h1 class="audit-page-title">スケジュール・結果 | 武士道 -其の十一 | PRIDE アーカイブ</h1>
+<header class="archive-site-header" data-k1-site-header="true">
+<div class="archive-site-header__inner">
+<a class="archive-site-header__brand" href="../../../../index.html">K-1 CLASSICS</a>
+<nav class="archive-site-header__nav" aria-label="サイト内ナビゲーション">
+<details class="archive-site-header__menu" data-k1-play-nav="true">
+<summary>遊ぶ</summary>
+<div class="archive-site-header__submenu">
+<div class="archive-site-header__links"><a href="../../../../quiz/index.html">勝ったのはどっち？ 5連戦</a>
+<a href="../../../../route/index.html">今日の対戦ルート</a></div>
+</div>
+</details>
+<a class="archive-site-header__direct" data-k1-predict-nav="true" href="../../../../predict/index.html">勝敗予想</a>
+<a class="archive-site-header__direct" data-k1-watch-nav="true" href="../../../../watch/index.html">観戦ナビ</a>
+<details class="archive-site-header__menu" data-k1-fighters-nav="true">
+<summary>調べる</summary>
+<div class="archive-site-header__submenu">
+<p class="archive-site-header__group-label">選手を探す</p>
+<div class="archive-site-header__links"><a href="../../../../fighters/all/index.html" data-fighter-catalog-nav="true">選手名鑑・検索</a>
+<a href="../../../../fighters/current/index.html" data-current-fighter-nav="true" data-k1-journey="current_directory">現在の選手紹介</a>
+<a href="../../../../fighters/map/index.html">選手相関マップ</a></div>
+<p class="archive-site-header__group-label">試合・歴史を調べる</p>
+<div class="archive-site-header__links"><a href="../../../../bouts/index.html">試合結果を探す</a>
+<a href="../../../../history/index.html">年代から探す</a>
+<a href="../../../../organizations/index.html">団体・大会シリーズ</a>
+<a href="../../../../gyms/index.html">道場・ジム・チーム</a></div>
+<details class="archive-site-header__collection"><summary>過去の資料・ルール</summary><div class="archive-site-header__links"><a href="../../../../fighters/index.html">歴代選手アーカイブ</a>
+<a href="../../../../html/profile_jp/index.html">選手紹介</a>
+<a href="../../../../html/fighter_database_english/index.html">Fighter Profiles</a>
+<a href="../../../../html/fight_archive/index.html">2006–2014 Archive</a>
+<a href="../../../../html/heros_archive/index.html">HERO'S アーカイブ</a>
+<a href="../../../index.html">PRIDE アーカイブ</a>
+<a href="../../../../html/year2008/index.html">2008年K-1大会</a>
+<a href="../../../../html/year2007/index.html">2007年K-1大会</a>
+<a href="../../../../html/yea/index.html">2006年K-1大会</a>
+<a href="../../../../html/year2005/index.html">2005年K-1大会</a>
+<a href="../../../../html/year2004/index.html">2004年K-1大会</a>
+<a href="../../../../html/year2003/index.html">2003年K-1大会</a>
+<a href="../../../../html/year2002/index.html">2002年K-1大会</a>
+<a href="../../../../html/year2001/index.html">2001年K-1大会</a>
+<a href="../../../../html/year2000/index.html">2000年K-1大会</a>
+<a href="../../../../html/year1999/index.html">1999年K-1大会</a>
+<a href="../../../../html/year1998/index.html">1998年K-1大会</a>
+<a href="../../../../html/year1997/index.html">1997年K-1大会</a>
+<a href="../../../../html/year1996/index.html">1996年K-1大会</a>
+<a href="../../../../html/year1995/index.html">1995年K-1大会</a>
+<a href="../../../../html/year1994/index.html">1994年K-1大会</a>
+<a href="../../../../html/year1993/index.html">1993年K-1大会</a>
+<a href="../../../../html/aboutK-1_content/index.html">K-1について</a>
+<a href="../../../../html/k-1_history/index.html">K-1 ヒストリー</a>
+<a href="../../../../html/historyofk1_1999/index.html">History (From 1990)</a>
+<a href="../../../../html/historyofk1_content/index.html">K-1 History (From 2000)</a>
+<a href="../../../../html/K-1_years_event/index.html">K-1年代別できごと</a>
+<a href="../../../../html/k-1_international_rules/index.html">K-1インターナショナルルール</a>
+<a href="../../../../html/ruleofk1/index.html">K-1 Rules</a>
+<a href="../../../../html/K-1MMARULES/index.html">K-1 MMA RULES</a>
+<a href="../../../../html/HEROS_RULES/index.html">HERO'S RULES</a></div></details>
+</div>
+</details>
+<a class="archive-site-header__lang" href="../../../../en/index.html">English</a>
+</nav>
+</div>
+</header>
+<div class="container-fluid mt-4">
+<div class="row justify-content-center">
+<div>
+<div class="content-card shadow">
+<div align="center"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="109" src="/pride/free/result/img/photo/1147256857.jpg" width="750"/></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><img align="absmiddle" alt="PRIDE" class="img-fluid" height="12" src="/pride/free/img/interface/yj_q.gif" width="15"/><a href="/pride/free/result/schedule.html">PRIDE年間スケジュールへ</a></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><b><font size="3">PRIDE 武士道 -其の十一-</font></b><br/><span class="stxt"><a href="/pride/free/access/?id=1095683059">さいたまスーパーアリーナ</a></span></div><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><span style="color:#c8102e;font-size:13px;font-weight:700">イベントを選択</span></div><div><div><div style="color:#888;font-size:11px;font-weight:600;letter-spacing:0.1em;padding:4px 12px 8px;border-bottom:1px solid #333;margin-bottom:4px">イベントを選択</div><div style="max-height:300px;overflow-y:auto;background:#111;border:1px solid #333;border-radius:6px;padding:8px"><a href="/pride/free/result/event/1173780215.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.34</a><a href="/pride/free/result/event/1168398420.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.33 ”THE SECOND COMING”</a><a href="/pride/free/result/event/1163660089.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 男祭り 2006 -FUMETSU-</a><a href="/pride/free/result/event/1158817417.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の十三-</a><a href="/pride/free/result/event/1156045266.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.32 ”THE REAL DEAL”</a><a href="/pride/free/result/event/1152779532.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE無差別級グランプリ2006 決勝戦</a><a href="/pride/free/result/event/1152691003.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の十二-</a><a href="/pride/free/result/event/1149743642.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE無差別級グランプリ2006 2ndROUND</a><a href="/pride/free/result/event/1144391026.html" style="display:block;padding:6px 12px;color:#c8102e;font-size:13px;font-weight:700;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の十一-</a><a href="/pride/free/result/event/1143714212.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE無差別級グランプリ2006 開幕戦</a><a href="/pride/free/result/event/1139994138.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の拾-</a><a href="/pride/free/result/event/1137313083.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.31</a><a href="/pride/free/result/event/1131961314.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 男祭り 2005 頂-ITADAKI-</a><a href="/pride/free/result/event/1127273873.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.30</a><a href="/pride/free/result/event/1124265435.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の九-</a><a href="/pride/free/result/event/1120212599.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE GRANDPRIX 2005 決勝戦</a><a href="/pride/free/result/event/1117799451.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の八-</a><a href="/pride/free/result/event/1115873188.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE GRANDPRIX 2005 2ndROUND</a><a href="/pride/free/result/event/1113199037.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の七-</a><a href="/pride/free/result/event/1110276469.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE GRANDPRIX 2005 開幕戦</a><a href="/pride/free/result/event/1110276528.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の六-</a><a href="/pride/free/result/event/1106798472.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.29</a><a href="/pride/free/result/event/1096131787.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 男祭り 2004 -SADAME-</a><a href="/pride/free/result/event/1096001665.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.28</a><a href="/pride/free/result/event/1096001642.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の伍-</a><a href="/pride/free/result/event/1096001590.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE GRANDPRIX 2004 決勝戦</a><a href="/pride/free/result/event/1096001554.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の四-</a><a href="/pride/free/result/event/1096001491.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE GRANDPRIX 2004 2ndROUND</a><a href="/pride/free/result/event/1096001458.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の参-</a><a href="/pride/free/result/event/1095999440.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE GRANDPRIX 2004 開幕戦</a><a href="/pride/free/result/event/1095999382.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道 -其の弐-</a><a href="/pride/free/result/event/1095999331.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.27</a><a href="/pride/free/result/event/1095999266.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">男祭り2003</a><a href="/pride/free/result/event/1095999228.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE GRANDPRIX 2003 決勝戦</a><a href="/pride/free/result/event/1095999196.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE 武士道</a><a href="/pride/free/result/event/1095999167.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE GRANDPRIX 2003 開幕戦</a><a href="/pride/free/result/event/1095999138.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.26</a><a href="/pride/free/result/event/1095999115.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.25</a><a href="/pride/free/result/event/1095999090.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.24</a><a href="/pride/free/result/event/1095999072.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.23</a><a href="/pride/free/result/event/1095999030.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.22</a><a href="/pride/free/result/event/1095999007.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.21</a><a href="/pride/free/result/event/1095998978.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.20</a><a href="/pride/free/result/event/1095998947.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.19</a><a href="/pride/free/result/event/1095998920.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.18</a><a href="/pride/free/result/event/1095998890.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.17</a><a href="/pride/free/result/event/1095998869.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.16</a><a href="/pride/free/result/event/1095998842.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.15</a><a href="/pride/free/result/event/1095998784.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.14</a><a href="/pride/free/result/event/1095998743.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.13</a><a href="/pride/free/result/event/1095998722.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.12</a><a href="/pride/free/result/event/1095998683.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.11</a><a href="/pride/free/result/event/1095998659.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.10</a><a href="/pride/free/result/event/1095998548.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.9</a><a href="/pride/free/result/event/1095998509.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE GRANDPRIX 2000 決勝戦</a><a href="/pride/free/result/event/1095998478.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE GRANDPRIX 2000 開幕戦</a><a href="/pride/free/result/event/1095998418.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.8</a><a href="/pride/free/result/event/1095997345.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.7</a><a href="/pride/free/result/event/1095997318.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.6</a><a href="/pride/free/result/event/1095997186.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.5</a><a href="/pride/free/result/event/1095997140.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.4</a><a href="/pride/free/result/event/1095997098.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.3</a><a href="/pride/free/result/event/1095997013.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.2</a><a href="/pride/free/result/event/1095996484.html" style="display:block;padding:6px 12px;color:#ccc;font-size:13px;font-weight:400;text-decoration:none;border-bottom:1px solid #222">PRIDE.1</a></div></div></div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="2"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第11試合 PRIDEウェルター級グランプリ 1回戦</strong><span class="stxt">1R10分、2R5分</span></div><div>2R 判定 3-0</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1092240460.html"><img alt="三崎　和雄 / MISAKI KAZUO" border="0" class="img-fluid" height="60" src="/pride/free/result/img/photo_f/1149253163.jpg" width="60"/></a></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1092240460.html"><b>MISAKI KAZUO</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1092240460.html">三崎　和雄</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="WINNER" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1114502448.html"><b>PHIL BARONI</b></a></div><div><a href="/pride/free/fighters/details/1114502448.html">フィル・バローニ</a></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1114502448.html"><img alt="フィル・バローニ / PHIL BARONI" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253166.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>いよいよメインイベント。瀧本は敗れたが、ここまで三崎の先輩の郷野、長南の二人が2nd ROUND進出を決めている。三崎も続きたいところだが、相手は美濃輪、長南、近藤をことごとくKOで破っているバローニだ。出だしのマッスル・ラッシュを凌げるかどうか？　勝敗はそこにかかっていると言っても過言ではない。<br/>　試合当日、三崎は自分の部屋を綺麗に片付けてから家を出る。もう二度と、この家には戻って来れないという、戦場に向かう気持ちで試合会場へ向かうためだ。「試合後のインタビューは郷野さんと一緒に受ける。郷野さん、少しの間、待っていて下さいね」と勝っての“生還”を誓う三崎。「相手の筋肉を利用して勝つ」と、謎の言葉を残す。<br/>「三崎は俺の体が羨ましいだけだろう？　俺の筋肉を利用して勝つ？　さっぱり意味が分からないぜ」とあざ笑うのはバローニだ。「だったら俺は、お前のアゴを利用して勝つ。男らしく打ち合え！」と三崎への挑発を繰り返した。三崎もバローニの挑発を一笑に付し、「打ち合いが男らしいというのは勝手な価値観でしょう。僕は自分が楽しむ事しか考えてませんよ」と“自然体”を貫いた。<br/>“自然体”か“マッスル”か？　日米の意地を賭けて、メインイベントで激突する！<br/>　サングラスに赤の派手なロングガウンを身にまとったバローニは、入場曲に合わせて体をムーブさせる。TVカメラにはガウンの前を開いて、自慢の筋肉をアピールだ。一方、三崎は左右に激しいステップを踏みながらの登場。両腕をグルグルと回し、リング上のバローニを花道から睨みつけ、バローニもこれに視線で応戦する。リング上とリング下で激しい火花が散る！　リング下で祈りを捧げ、三崎がリングイン！</div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第10試合 PRIDEウェルター級グランプリ 1回戦</strong><span class="stxt">1R10分、2R5分</span></div><div>1R 15秒 KO（グラウンドでのパンチ）</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1111565157.html"><img alt="デニス・カーン / DENIS KANG" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253130.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1111565157.html"><b>DENIS KANG</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1111565157.html">デニス・カーン</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="WINNER" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1090211599.html"><b>MURILO NINJA</b></a></div><div><a href="/pride/free/fighters/details/1090211599.html">ムリーロ・ニンジャ</a></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1090211599.html"><img alt="ムリーロ・ニンジャ / MURILO NINJA" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253133.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>　前回の試合では初となるウェルター級での一戦で、パウロ・フィリオに完敗を喫したニンジャ。しかし一度ウェルター級での試合を経験したことで、減量にも慣れて「前回と比べるとコンディションは全然いいよ」と語っている。もともと技術とスタミナに関しては申し分ないニンジャだけに、コンディショニングの調整が万全となれば、ウェルター級GP制覇に向けて刺客はない。<br/>　そんなニンジャとの対戦を前にしても、カーンは自分の勝利を信じて疑わない。「寝技に関しては間違いなく自分の方が上。アメリカン・トップチームで打撃のディフェンスにも力を入れてきたから問題ない。ニンジャのアグレッシブさの隙をついて闘う」と不敵な笑みを浮かべる。昨年のGPに自分が出ていれば優勝していたのは自分と豪語するカーン。果たしてその言葉は現実のものとなるのか？　入場曲に合わせて小刻みに体を揺らすニンジャ。セコンドには弟ショーグンの姿も見える。カーンは腕を振り回し、リングをにらみつけるように鋭い視線で花道を歩いた。コアなファンの間では裏メインと期待感を集めた一戦。しかし結末は意外なものとなった…</div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第9試合 PRIDEウェルター級グランプリ 1回戦</strong><span class="stxt">1R10分、2R5分</span></div><div>2R終了 判定 3-0</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1092078649.html"><img alt="郷野　聡寛 / GOUNO AKIHIRO" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253086.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1092078649.html"><b>GOUNO AKIHIRO</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1092078649.html">郷野　聡寛</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="WINNER" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1147337650.html"><b>HECTOR LOMBARD</b></a></div><div><a href="/pride/free/fighters/details/1147337650.html">ヘクター・ロンバード</a></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1147337650.html"><img alt="ヘクター・ロンバード / HECTOR LOMBARD" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253089.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>執拗に瀧本を挑発した郷野だったが、郷野戦に名乗りを挙げたのは同じ吉田道場の“キューバの柔道王”へクターだった。しかし、郷野の毒舌は止まらず「俺が守ってばかりだって？　そう見えるならヤツはシロートだ。PRIDEより二枚も三枚も落ちるリングで、二枚も三枚も落ちる相手に勝ったからって、調子に乗るだけだ。俺とやればパニックに陥る」と自信満々だ。<br/>　これがPRIDEデビュー戦となるへクターは、「郷野の口を黙らせてやる」と意気込む。「吉田道場での練習で実力は400％アップした。郷野には何の印象もない。叩きのめすだけだ」と敵意を剥き出し。「俺はベリー・アグレッシブ・ファイターだ」と、“ディフェンシブ・ファイター”を自認する郷野とは正反対の言葉を口にした。<br/>　これまでの総合格闘技でのキャリアや実績を考えると郷野の有利は動かない。しかし、へクターはオリンピックにも出場した柔道の実績と、常人離れした肉体とパワーを誇る。あまりにも実力が未知数であり、郷野といえども油断は禁物。最後までどうなるかは分からない！<br/>　へクターは柔道衣の上だけを着て登場、入場曲に乗ってダンスを繰り広げる。一方の郷野は金髪のアフロヘアー、サングラスをかけ、スーツを着こんでなんと花道でバックダンサー（GRABAKAの選手）と共に華麗なダンスを披露だ。ダンスマンと化した郷野は、場内を大いに盛り上げる！　しかも、コールと共にスーツを脱ぐとその下にはゼブラ柄の派手なタイツ！　郷野のパフォーマンスにヘクターは不機嫌さを隠せない。</div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第8試合 ライト級ワンマッチ</strong><span class="stxt">1R10分、2R5分</span></div><div>1R 1分04秒 KO（スタンドでのパンチ）</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1091618110.html"><img alt="桜井“マッハ”速人 / SAKURAI MACH HAYATO" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253060.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1091618110.html"><b>SAKURAI MACH HAYATO</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1091618110.html">桜井“マッハ”速人</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="WINNER" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1147851562.html"><b>OLAF ALFONSO</b></a></div><div><a href="/pride/free/fighters/details/1147851562.html">オラフ・アルフォンソ</a></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1147851562.html"><img alt="オラフ・アルフォンソ / OLAF ALFONSO" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253063.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>大晦日での五味隆典戦から半年、マッハがリングに帰ってきた。五味戦を「運が悪かったようなもの」と語り、ポジティブシンキングぶりを発揮。対戦カード発表記者会見では他のメンバーに断りもなく勝手に（？）チーム茨城を結成するなど、自然児ぶりは健在だ。マッハ道場に自家製のサウナルームを作り、これまでマッハを苦しめてきた減量対策もバッチリ。先月喧嘩に巻き込まれ、一般人に顔を殴られて負傷するアクシデントがあったものの、「殴らせる前に倒すから大丈夫」と言い放った。対戦相手のアルフォンソは「勝ち負けよりもお客さんを楽しませることが大事」と公言する、エンターテイメントを強く意識するファイター。折れた鼻をそのままにし、最も力を入れている練習を瞑想、ジャングルで木に登ったり河で泳ぐトレーニングを続けていたという変り種だ。しかしそんなキャラの立つアルフォンソに対して、マッハは「向こうがお客さんを楽しませる前に倒しますよ。悪いけどそんな出番はない」と切り捨てる。マッハはケガを防御するためのフェイスマスクのパフォーマンス。マッハの後に続いて、マッハ道場少年部のメンバーが道場訓を書かれた旗を持って入場する。</div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第7試合 ライト級ワンマッチ</strong><span class="stxt">1R10分、2R5分</span></div><div>1R 2分30秒 膝十字固め</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1115624035.html"><img alt="川尻　達也 / KAWAJIRI TATSUYA" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253035.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1115624035.html"><b>KAWAJIRI TATSUYA</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1115624035.html">川尻　達也</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="WINNER" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1096442407.html"><b>CHARLES KRAZY HORSE BENNETT</b></a></div><div><a href="/pride/free/fighters/details/1096442407.html">チャ−ルズ・“クレイジー・ホース”・ベネット</a></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1096442407.html"><img alt="チャ−ルズ・“クレイジー・ホース”・ベネット / CHARLES KRAZY HORSE BENNETT" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253038.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>入場式で大歓声を浴びて、PRIDEに帰って来た川尻。「僕を忘れている人もいると思うので、エースがいない間に自分をアピールして一番を目指したい」と控えめなコメントを残している。戦前の予想は川尻有利だが、本人は「PRIDEに上がる選手だから、それなりに強いと思っています。油断だけはしないようにする」と、ベネットのパンチと投げ技に警戒を強める。ライオンがウサギ一匹を倒すために全力を尽くすように、万全を期してのPRIDE復活戦に臨むつもりだ。<br/>　その川尻を「殺してやる」と挑発するのはベネットだ。「俺は五味に勝てる男だから、五味に負けた川尻よりも強い」と言い放ち、「俺のこの可愛い顔に傷を付けるヤツは許さない！　俺の顔に傷を付けてみろよ。俺はさせないように先手を打ってやる」と先手必勝を宣言した。昨年のライト級GPリザーブマッチで、前田吉朗をKOに沈めたクレイジーパンチが再び火を噴くのか？　ベネットはこの試合に勝利し、年末からの悲願である俳優デビューを狙っている。<br/>　ベネットは入場からキレっぷりが爆発！　踊りまくり、客席に向かって何事かを叫び、テレビカメラにも放送席にもアピールだ。時間をたっぷりと使ったベネットはトップロープを掴み、大きく前方回転しながらリングイン。続いて登場した川尻は、客席を見渡すと真っ直ぐにリングへ向かう。リングインすると両腕を振りながら、ステップで大きなサークルを描く。ベネットはカメラ目線で舌なめずり。</div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第6試合 ライト級ワンマッチ</strong><span class="stxt">1R10分、2R5分</span></div><div>2R終了 判定 3-0</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1142316292.html"><img alt="石田　光洋 / ISHIDA MITSUHIRO" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253012.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1142316292.html"><b>ISHIDA MITSUHIRO</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1142316292.html">石田　光洋</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="WINNER" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1092203119.html"><b>MARCUS AURELIO</b></a></div><div><a href="/pride/free/fighters/details/1092203119.html">マーカス・アウレリオ</a></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1092203119.html"><img alt="マーカス・アウレリオ / MARCUS AURELIO" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149253015.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>五味隆典に一本勝ちしたことで、一躍ライト級のトップコンテンダーに登りつめたアウレリオ。しかしその勝利におごることなく、「むしろモチベーションは上がっている」と、激しい練習で汗を流してきた。そのモチベーションとなっているのは、五味の持つPRIDEライト級のベルト。アウレリオが五味を下した一戦は、あくまでノンタイトル戦であり、以前としてベルトは五味の腰に巻かれている。五味ともう一度闘うまで、アウレリオは途中でつまづくわけにはいかない。<br/>「アウレリオに舐められている」と、試合前に珍しく怒りを露にしていた石田だが、試合が近づくに連れてその怒りは収まってきたという。「自分を追い込む練習を続けているので、相手のことは気にならなくなった」からだ。アウレリオ戦に向けて日大レスリング部で出稽古を行い、得意のタックルに磨きをかけてきた。「奇跡が起こらない限り、僕が関節技で一本を取ることはありません」と自嘲する石田。しかし「関節技で勝てないんで、その分殴り続けます」とニヤリ。前回大会で強烈なインパクトを残した石田が一気にスターダムを駆け上がるか！？<br/>　日本の国旗を持ってリングインした石田。アウレリオはアメリカン・トップチームのロゴが入った星条旗を手にしてリングへ上がった。</div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第5試合 PRIDEウェルター級グランプリ 1回戦</strong><span class="stxt">1R10分、2R5分</span></div><div>1R 5分36秒 ドクターストップ</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1102397425.html"><img alt="瀧本　誠 / TAKIMOTO MAKOTO" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149252983.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1102397425.html"><b>TAKIMOTO MAKOTO</b></a></div><div><a href="/pride/free/fighters/details/1102397425.html">瀧本　誠</a></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1147337292.html"><b>GEGARD MOUSASI</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1147337292.html">ゲガール・ムサシ</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1147337292.html"><img alt="ゲガール・ムサシ / GEGARD MOUSASI" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149252984.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>16歳の時にボクシングでオランダ・ジュニア王者にもなった事がある、打撃の天才児ムサシ。DEEPで2勝を挙げて、待ちに待ったPRIDE武士道初参戦である。「俺は相手が83kg以下だろうと100kg以上だろうと構わない」と豪語するムサシは、「俺のボクシング・テクニックをぜひ見て欲しい。自分が強いストライカーであり、常にKOを狙うファイターである所を見て欲しいな」とアピールする。まだ一度も倒れた事のない瀧本をKOし、優勝戦線に名乗りを挙げるか？<br/>　一方の瀧本はマイペースを貫いた。今回のGP前、郷野やフィリオから挑発されたが、「僕は全く気にしてません」と平常心。今までは体重差のある闘いを自ら臨んでやってきたが、今回はオリンピックで金メダルを獲った本来の階級に近いため、「パワーの差もないし、いつもよりはやりやすいかな」と語る。今回も「お客さんを喜ばせる試合がしたい」と抱負を語る瀧本。ここまで戦績は2勝2敗、全て判定決着となっている。ここ最近はブーイングを浴びせられる事もあったが、適正階級で真の瀧本が見たいところだ。<br/>　まずムサシが冷酷とも見える表情で入場、歓声に応えるわけでもなく、うつむいたまま表情ひとつ変えずにリングインする。続いて瀧本が柔道着を身にまとって登場。こちらも表情ひとつ変えず、うつむいたままリングへ向かう。格闘人生の全てを賭けたPRIDE第5戦、もう後がない状況でどんな試合を見せる？</div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第4試合 PRIDEウェルター級グランプリ 1回戦</strong><span class="stxt">1R10分、2R5分</span></div><div>2R終了 判定 2-1</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1092190672.html"><img alt="長南　亮 / CHONAN RYO" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149252956.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1092190672.html"><b>CHONAN RYO</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1092190672.html">長南　亮</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="WINNER" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1147337400.html"><b>JOEY VILLASENOR</b></a></div><div><a href="/pride/free/fighters/details/1147337400.html">ジョーイ・ヴィラセニョール</a></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1147337400.html"><img alt="ジョーイ・ヴィラセニョール / JOEY VILLASENOR" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149252959.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>「久しぶりに試合前に緊張してます。それはやっぱり勝ちたいって気持ちが強いからです」と語るのは長南。DEEPミドル級王者としての武士道凱旋となったが、武士道のリングではバロー二とヘンダーソンに連敗を喫しており、まさに崖っぷちである。しかしアメリカに渡って多くのことを学んだ長南は、対外国人選手攻略法に手応えを感じている。ジョーイ攻略法も数パターンは考えているという。「最低でも勝ちたい」と勝利に飢える長南が、どんな闘いを魅せてくれるか？<br/>　ヴィラセニョールはKOTC王者にして、金網では15戦無敗という驚異的なレコードを残している未知の強豪だ。グラップリングを武器としているものの、パワフルなパンチとパウンドは強烈。自らを「アグレッシブファイターと。常に相手を倒しにいく」と語るなど、戦績からは測り知れない強さを持っていることは間違いないだろう。ヴィラセニョールは「武士道の怖さを教える」という長南に対して、「アステカ戦士の強さを見せる」と力強く語った。<br/>　胸を拳で叩き、自らを鼓舞するヴィラセニョール。長南はPRIDE参戦前の入場曲に戻し、真っ黒なガウンにピラニアマスク。リングを大きく回るいつものパフォーマンスを見せた。ダン・ヘンダーソンがリング下で見守る中、長南の生き残りを賭けた闘いが今始まる！</div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第3試合 PRIDEウェルター級グランプリ 1回戦</strong><span class="stxt">1R10分、2R5分</span></div><div>2R終了 判定 3-0</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1091381617.html"><img alt="パウロ・フィリオ / PAULO FILHO" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149252929.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1091381617.html"><b>PAULO FILHO</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1091381617.html">パウロ・フィリオ</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="WINNER" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1149143799.html"><b>GREGORY BOUCHELAGHEM</b></a></div><div><a href="/pride/free/fighters/details/1149143799.html">グレゴリー・ブーシェラゲム</a></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1149143799.html"><img alt="グレゴリー・ブーシェラゲム / GREGORY BOUCHELAGHEM" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149252932.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>昨年のリザーバーから一転、優勝候補筆頭と言われるフィリオ。「練習するよりも試合の方がラクだよ」というほどのハードトレーニングを積み、その中にはあのヒクソン・グレイシーとの練習も含まれている。ヒクソンからは柔術の細かいテクニック、そしてヒクソン自身が得意とする総合格闘技でのテクニックを伝授されたという。「俺の一本勝ちをお楽しみに」と、サブミッションによる一本勝ちを予告するフィリオ。準決勝では瀧本とのジャケットマッチを目論んでいる。<br/>　ユン・ドンシクに代わり、急遽、出場が決定したグレゴリーは、ブラジリアン柔術の達人として知られるデラヒーバの弟子から柔術の紫帯をもらった選手だ。優勝候補筆頭のフィリオを相手にしても、「彼の弱点は打撃だ。フィリオの顔面にヒザ蹴りが入る瞬間をお見逃しなく」と、大胆不敵にもKO宣言。柔術のテクニックでは劣る部分を、もう一つのバックボーンである空手で補うという。<br/>　関節技か、打撃か？　優勝候補が1回戦で無名の選手に敗れるという大番狂わせは実現するのか？<br/>　グレゴリーは入場曲を口ずさみ、フランス国旗をバックに登場。Tシャツの上にはなぜかネクタイが締められている。フィリオは姿を現すと、右手の一本指を天高く突き上げた。コスチュームはお馴染みとなった、ノースリーブのチェック柄シャツである。足早にリングへ歩を進め、リングに上がると真正面からグレゴリーを睨みつける。</div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第2試合 PRIDEウェルター級グランプリ 1回戦</strong><span class="stxt">1R10分、2R5分</span></div><div>2R終了 判定 3-0</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1091244700.html"><img alt="ムリーロ・ブスタマンチ / MURILO BUSTAMANTE" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149252904.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1091244700.html"><b>MURILO BUSTAMANTE</b></a></div><div><a href="/pride/free/fighters/details/1091244700.html">ムリーロ・ブスタマンチ</a></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1096128725.html"><b>AMAR SULOEV</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1096128725.html">アマール・スロエフ</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1096128725.html"><img alt="アマール・スロエフ / AMAR SULOEV" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149252905.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>PRIDE史上最も過酷なGPと言われるウェルター級GPで、ダークホースの呼び声高いのがスロエフだ。PRIDE参戦は1年ぶりとなるが、この1年間で練習環境を整え、「練習量が2倍、時には4倍に増えたよ」と語る。キャリアを考えれば、対戦相手のブスタマンチは格上となるが、「何も恐れることはない。もし恐れを感じるようならば、リングに上がるつもりはない」と自信満々。昨年のGPファイナリストを撃破し、影の優勝候補の実力を証明できるか？<br/>　対するブスタマンチは今年40歳を迎え、このメンバーの中では最もベテラン選手。しかし年齢から来る衰えはなく「今でも若いメンバーと同じ練習をこなしているし、もし衰えを感じるようならリングには上がらない。むしろ年齢を重ねるごとに私は強くなっている」と、”鉄人”ぶりを発揮する。柔術のトレーニングはもちろん、トップチームでの練習だけでなく、ボクシングジムでもスパーリングを繰り返した。宿敵ダン・ヘンダーソンへのリベンジに向けて、ブスタマンチ健在をアピールしたいところ。<br/>　真っ赤なTシャツを見にまとい、落ち着いた表情でリングへ向かったスロエフ。対するブスタマンチは柔術着姿で、トップチームの面々を引き連れて花道を歩く。リング上で向かい合うと、かなり身長差がある両者。これがどう試合に影響するか。</div></div></div></div></div></div></div></div><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell" data-span="3"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><strong>第1試合 ライト級ワンマッチ</strong><span class="stxt"></span></div><div>1R 6分25秒 TKO（タオル投入）</div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1147851428.html"><img alt="ジェイソン・ブラック / JASON BLACK" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149252861.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><a class="pw" href="/pride/free/fighters/details/1147851428.html"><b>JASON BLACK</b></a></div></div><div class="lt-row"><div class="lt-cell"><a href="/pride/free/fighters/details/1147851428.html">ジェイソン・ブラック</a></div></div><div class="lt-row"><div class="lt-cell"><img alt="WINNER" class="img-fluid" height="12" src="/pride/free/img/interface/winner.gif" width="51"/></div></div></div></div></div></div></div><div class="lt-cell"><img alt="PRIDE" class="img-fluid" height="68" src="/pride/free/img/interface/fightcard_vs.gif" width="22"/></div><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div><a class="pw" href="/pride/free/fighters/details/1147851481.html"><b>OU WON JIN</b></a></div><div><a href="/pride/free/fighters/details/1147851481.html">オ・ウォンジン</a></div></div></div><div class="lt-cell"><a href="/pride/free/fighters/details/1147851481.html"><img alt="オ・ウォンジン / OU WON JIN" border="0" class="img-fluid" height="60" data-original-image="/free/result/img/photo_f/1149252864.jpg" src="/pride/assets/img/archive-placeholder.jpg" width="60"/></a></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell"><div class="d-flex flex-column flex-md-row justify-content-center align-items-center w-100"><div>韓国格闘技関係者が韓国総合No.1選手として自信を持って送り込むのが、オ・ウォンジンだ。レスリングをベースに持ち、日本での試合で内臓破裂しながらも闘い続けたという伝説を持つ。PRIDE出場を喜ぶウォンジンだが、ライト級で名を挙げて五味、川尻、ハンセンと闘いたいという野望を燃やしている。「投げが得意だから、相手が向かってきたからぶん投げてやるさ」と投げ技を炸裂させる事を公言し、“足関十段”今成から習った関節技でPRIDE初勝利を狙う。<br/>　一方、マニアに間で早くからPRIDE参戦が望まれていたブラック。デビュー以来5年間で19連勝という戦績を誇り、その内の10勝が首関節技によるものだ。「PRIDEの中でサブミッションを得意とする選手が何人かいるが、自分も同じくらい出来る選手だと考えてもらっていい。KOで勝てる選手は見た目が派手だから人気があるけれど、私だってキッチリと一本で勝つ。ダラダラとした試合をするつもりはない。早い段階でサブミッションをキッチリと極める」と、脅威のサブミッション・マスターとしての自信を覗かせた。<br/>　群雄割拠の戦国時代に突入したライト級に、新たに名乗りを挙げるのはどっちだ!?<br/>　最初にウォンジンが入場、笑顔を浮かべつつ、軽快にステップを踏んでのウォーキングだ。ブラックはうつむき加減に、物静かな入場。その姿がかえって自信を感じさせる。</div></div></div></div></div></div></div></div></div></div><div class="lt-row"><div class="lt-cell" data-span="2"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell"><div class="lt-table lt-block"><div class="lt-row"><div class="lt-cell">大会名称</div><div class="lt-cell">PRIDE 武士道 -其の十一-</div></div><div class="lt-row"><div class="lt-cell">開催日</div><div class="lt-cell">2006年06月04日</div></div><div class="lt-row"><div class="lt-cell">会　場</div><div class="lt-cell"><a href="/pride/free/access/?id=1095683059">さいたまスーパーアリーナ</a></div></div></div></div></div></div></div></div></div></div></div></div></div>
+</div>
+</div>
+</div>
+</div>
+<footer class="site-footer google-anno-skip" data-k1-site-footer="true">
+<div class="site-footer__inner">
+<p class="site-footer__brand">K-1 CLASSICS</p>
+<p class="site-footer__description">格闘技の歴史を、記録から。</p>
+</div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script data-k1-site-readability="true" defer src="../../../../assets/js/core/site-readability.js?v=977532ac539a"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6738d6ea9054c07',t:'MTc5NjgxNDUxMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6738d6ea9054c07',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
