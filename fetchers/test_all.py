@@ -303,3 +303,11 @@ _i = jbjjf_auto.post_info(read('jbjjf_post_72272.html'))
 assert (_i['name'], _i['date'], _i['day1'], len(_i['sheets']), [d for _s, d in _i['days']]) == ('第10回南日本柔術選手権', '', '2026-11-07', 2, [7, 8]), _i   # 2日の大会は日ごとの表（11.7・11.8）
 assert jbjjf_auto.tabs('items.push({name: "１マット", pageUrl: "https://docs.google.com/x/pubhtml/sheet?headers\\x3dfalse\\x26gid\\x3d123", gid: "123",initialSheet: true});') == [('１マット', '123')]
 print('JBJJF の公式結果の記事: 正常')
+
+# 海外の記録サイトの英語の決まり手（（ ）の中）の日本語化（methods._EN_BODY。71回目）
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import methods as _methods
+assert _methods.tidy('TKO（Front Kick to the Body and Punches）') == 'TKO（ボディへの前蹴り&パンチ）'
+assert _methods.tidy('ノーコンテスト（Missed Weight）') == 'ノーコンテスト（計量オーバー）'
+assert _methods.tidy('一本（Scarf Hold Armlock）') == '一本（Scarf Hold Armlock）'   # 知らない言葉があればそのまま
+print('英語の決まり手の日本語化: 正常')

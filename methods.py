@@ -590,6 +590,20 @@ _EN_BODY = {
     'corner threw in the towel': 'セコンドのタオル', 'low blow': 'ローブロー', 'rope escapes': 'ロープエスケープ', 'overturned': '裁定変更',
     'slams': 'スラム', 'spinning back kick': 'バックスピンキック', 'spinning back elbow': 'バックスピンエルボー', 'neck injury': '首の負傷', 'broken hand': '手の骨折',
     'submission to knee to the body': 'ボディへの膝蹴りでタップ', 'submission to slam': 'スラムでタップ', 'submission to soccer kicks': 'サッカーボールキックでタップ',
+    # 71回目に足した言葉
+    'front kick': '前蹴り', 'front kick to the body': 'ボディへの前蹴り', 'side kick': '横蹴り', 'spinning heel kick': '後ろ回し蹴り',
+    'spinning back kick to the body': 'ボディへのバックスピンキック', 'hammerlock': 'ハンマーロック', 'face crank': 'フェイスクランク',
+    'ninja choke': 'ニンジャチョーク', 'buggy choke': 'バギーチョーク', 'missed weight': '計量オーバー', 'headbutts': '頭突き', 'headbutt': '頭突き',
+    'accidental clash of heads': '偶然のバッティング', 'accidental headbutt': '偶然のバッティング', 'accidental groin kick': '偶然の金的への蹴り',
+    'accidental eye poke': '偶然の目への攻撃', 'eye poke': '目への攻撃', 'kicking downed opponent': 'ダウンした相手への蹴り',
+    'kick to head of grounded fighter': 'グラウンドの相手の頭への蹴り', 'submission to punch': 'パンチでタップ', 'submission to elbow': 'ヒジでタップ',
+    'submission to knees': '膝蹴りでタップ', 'submission to knee': '膝蹴りでタップ', 'submission to kicks': 'キックでタップ',
+    'body punch': 'ボディへのパンチ', 'knee to the head': '頭への膝蹴り', 'knees to the head': '頭への膝蹴り', 'spinning back fist': 'バックハンドブロー',
+    'superman punch': 'スーパーマンパンチ', 'uppercut': 'アッパー', 'straight right': '右ストレート', 'straight left': '左ストレート',
+    'flying armbar': '飛びつき腕十字', 'omoplata': 'オモプラッタ', 'gogoplata': 'ゴゴプラッタ', 'americana': 'アメリカーナ', 'twister': 'ツイスター',
+    'calf slicer': 'カーフスライサー', 'bicep slicer': 'バイセップスライサー', 'north-south choke': 'ノーススーチョーク', "d'arce choke": 'ダースチョーク',
+    'anaconda choke': 'アナコンダチョーク', 'peruvian necktie': 'ペルビアンネクタイ', 'ezekiel choke': 'エゼキエルチョーク', 'von flue choke': 'フォンフルーチョーク',
+    'brabo choke': 'ブラボーチョーク', 'wristlock': 'リストロック', 'shoulder lock': 'ショルダーロック', 'verbal submission': '口頭でのギブアップ',
 }
 
 
@@ -599,7 +613,7 @@ def _en_body(m):
         if parts and all(p in _EN_BODY for p in parts):
             return '（' + '&'.join(dict.fromkeys(_EN_BODY[p] for p in parts)) + '）'
         return x.group(0)
-    return re.sub(r'（([A-Za-z][A-Za-z ,\-]*)）', rep, m or '')
+    return re.sub(r"（([A-Za-z][A-Za-z ,'\-]*)）", rep, m or '')
 
 
 def tidy(m):
