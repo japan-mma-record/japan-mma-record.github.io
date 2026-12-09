@@ -2059,12 +2059,7 @@ def main():
             fp.write(page)
         urls.append(f'p/{pk}.html')
         plinks.append(f'<a href="p/{pk}.html">{html.escape(pn)}</a>')
-    # トップページの下に、団体ページへの普通のリンクを並べる（検索エンジンがたどれるように）
-    ip = os.path.join(OUT, 'index.html')
-    t = open(ip, encoding='utf-8').read()
-    nav = '<nav class="wrap plinks" aria-label="団体の一覧" style="font-size:13px;line-height:2;padding-block:16px"><b>団体別の大会一覧：</b> ' + '　'.join(plinks) + '</nav>'
-    t = t.replace('<footer class="ft">', nav + '<footer class="ft">', 1)
-    open(ip, 'w', encoding='utf-8').write(t)
+    # 団体ページへのリンクの一覧はトップに出さない（ユーザーの指示 2026-12-09）。検索エンジンには下のサイトマップで知らせる
 
     # 検索エンジン向け
     base = site['base_url'].rstrip('/') + '/'
