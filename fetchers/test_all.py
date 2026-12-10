@@ -348,4 +348,5 @@ assert _methods.tidy('3分2R終了 判定3-0') == '判定3-0' and _methods.tidy(
 assert _methods.tidy('4分1R終了 ポイント21-20') == '判定（ポイント21-20）'
 assert _methods.tidy('KO 左ストレートにてダウン×2') == 'KO（2ノックダウン：左ストレート）' and _methods.tidy('KO (2ノックダウン：膝蹴り)') == 'KO（2ノックダウン：膝蹴り）'
 assert _methods.tidy('一本勝ち') == '一本' and _methods.tidy('不戦 山中選手負傷欠場') == '不戦勝（山中選手負傷欠場）' and _methods.tidy('ポイント2－0') == 'ポイント2-0'
+assert _methods.tidy('不戦勝 ※※佐久間の試合直前の体調不良') == '不戦勝（佐久間の試合直前の体調不良）'
 print('決まり手の書き方の残り: 正常')
