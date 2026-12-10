@@ -43,7 +43,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 **年明けから、新しい大会がどこから入るか（2026年12月10日・76回目にまとめた）**：
 - 団体公式から日本語で入る（毎日の更新と公開）：パンクラス・DEEP（DEEP JEWELS を含む）・修斗・RIZIN・GRACHAN・WARDOG。シュートボクシング（毎週、shootboxing.yml）・巌流島（毎週）・JBJJF の柔術（毎日、トーナメント表と入賞者）も自動。
 - 海外の記録サイトからだけ入る（選手名は、前に同じ人と分かった選手は日本語、初めての選手は英字。所属は入らない）：上の団体以外の日本の大会（GLADIATOR・HEAT・Fighting NEXUS・KROSS×OVER・ZST・PFC・BLOOM FC・CORE・ONE の日本大会 など）。日本語の名前・所属にしたいときは、その大会の結果記事（BOUTREVIEW・eFight・団体公式）から data/core/ に手で入れると、海外の記録サイトの sd の大会は自動で消える。
-- 自動では入らない：アマチュアの大会（アマ修斗・アマチュアパンクラス・アマチュアDEEP・KROSS×OVER アマ・AMMAC・MMA甲子園・アマチュアSB など）。入れるときは HANDOVER.md の各回の記録にある出典と書き方で手で足す。
+- 自動では入らない：アマチュアの大会（アマ修斗・アマチュアパンクラス・アマチュアDEEP・KROSS×OVER アマ・AMMAC・MMA甲子園・アマチュアSB など）。入れるときは HANDOVER.md の各回の記録にある出典と書き方で手で足す。アマチュアSB（東京・ゴールドジムサウス東京ANNEX の AMATEUR SHOOT BOXING）は2022年8月から結果が画像（対戦カード表）だけなので、公式の「アマチュア大会」の【試合結果】の記事の画像を取り、目で読んで data/core/ に入れる（77回目の記録）。
 
 調べもの用に、`probe-web` ブランチの `probe/urls.txt` に1行1つ URL を書いて保存すると、数分後に GitHub Actions が `probe/out/1.html, 2.html…` にページを保存します（`probe/index.txt` に状態コード）。前の結果（「probe results」のコミット）が届く前に次を保存すると前の結果が消えるので、1回ずつ。
 
