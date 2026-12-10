@@ -1,0 +1,22 @@
+name: ページのリンクを調べる（手動・調べもの用）
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'URL（空白区切り）'
+        required: true
+      pat:
+        description: 'リンクを絞る正規表現（grep -E）'
+        default: 'twitter|x\.com|instagram'
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          for u in ${{ github.event.inputs.urls }}; do
+            echo "== $u"
+            curl -sL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' "$u" -o p.html -w 'HTTP %{http_code} %{size_download}B %{url_effective}\n'
+            grep -oE "<title>[^<]*" p.html | head -1
+            grep -oE 'href="[^"]*"' p.html | grep -E '${{ github.event.inputs.pat }}' | sort | uniq -c | sort -rn | head -60
+          done
