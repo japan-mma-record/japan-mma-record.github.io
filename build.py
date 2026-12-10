@@ -1112,16 +1112,21 @@ def merge_fighters(events, bouts, fighters):
                         b[f'fighter{k}_id'] = h
 
 
+STATIC = set()   # 静的ページ（f/…html）がある選手
+
+
+def fhref(fid, pre='../'):
+    return f'{pre}f/{fid}.html' if fid in STATIC else f'{pre}index.html#f-{fid}'
+
+
 def podium_html(ps):
     if not ps:
         return ''
     PL = {'1': '優勝', '2': '準優勝', '3': '3位'}
     def nm(p):   # 選手ページ（静的ページがあるのは選手番号 f の選手だけ。名前だけのページはサイト内の画面）
         f = p[5] if len(p) > 5 else ''
-        if f.startswith('f'):
-            return f'<a class="u nb" href="../f/{f}.html">{html.escape(p[2])}</a>'
         if f:
-            return f'<a class="u nb" href="../index.html#f-{f}">{html.escape(p[2])}</a>'
+            return f'<a class="u nb" href="{fhref(f)}">{html.escape(p[2])}</a>'
         return html.escape(p[2])
     rows = ''.join(f'<tr><td>{html.escape(div_ja(p[0]))}{"（" + p[4] + "人参加）" if len(p) > 4 and p[4] else ""}</td><td>{PL.get(str(p[1]), html.escape(str(p[1])))}</td><td>{nm(p)}</td><td>{html.escape(p[3])}</td></tr>' for p in ps)
     return f'<h2 class="sec">入賞者</h2><div class="tbl"><table><thead><tr><th>階級</th><th>順位</th><th>選手</th><th>所属</th></tr></thead><tbody>{rows}</tbody></table></div>'
@@ -1658,15 +1663,23 @@ def main():
     body = open(os.path.join(TPL, 'body.html'), encoding='utf-8').read()
     desc = f'1989年の修斗から最新の大会まで、日本の総合格闘技（MMA）{len(ev_list):,}興行・{n_b:,}試合の記録を出典つきで検索できるデータベース。'
     with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as fp:
-        fp.write(head(site, '日本MMA戦績録', desc, '') + body + '<script src="app.js"></script></body></html>')
+        fp.write(head(site, '日本MMA戦績録', desc, '', '', [
+            {'@context': 'https://schema.org', '@type': 'WebSite', 'name': '日本MMA戦績録', 'alternateName': 'JAPAN MMA RECORD',
+             'url': site['base_url'].rstrip('/') + '/', 'inLanguage': 'ja', 'description': desc}]) + body + '<script src="app.js"></script></body></html>')
 
     # 大会ごとの静的ページ（検索エンジン用・リンク共有用）
     e_by = collections.defaultdict(list)
     for e in ev:
         for b in bouts[e['event_id']]:
             for k in ('1', '2'):
-                if b.get(f'fighter{k}_id') and not b[f'fighter{k}_id'].startswith('n'):   # 名前だけの選手は静的ページを作らない
+                if b.get(f'fighter{k}_id'):
                     e_by[b[f'fighter{k}_id']].append((e, b, int(k)))
+    # 静的ページを作る選手：選手番号 f の選手全員と、名前だけの選手のうち柔術以外の試合がある選手。
+    # それ以外の選手（柔術だけの選手など）へのリンクはサイト内の画面（index.html#f-…）に向ける（存在しないページへのリンクを作らない）
+    STATIC.clear()
+    STATIC.update(f for f in fout if f.startswith('f'))
+    STATIC.update(f for f, L in e_by.items() if f.startswith('n') and f in fout and any(b.get('rule') != '柔術' for e, b, s in L))
+    print(f'静的ページを作る選手: {len(STATIC):,}（名前だけの選手 {sum(1 for f in STATIC if f.startswith("n")):,}）')
     urls = ['']
     p_ev = collections.defaultdict(list)   # 団体ごとの大会（団体ページ用）
     for e in ev:
@@ -1681,7 +1694,7 @@ def main():
                 n = html.escape(b[f'fighter{k}'])
                 g = b.get(f'gym{k}') or ''
                 gh = f'<br><small class="gy" style="color:var(--fg3);font-size:12px">{html.escape(g)}</small>' if g else ''
-                return (f'<a class="u nb" href="../f/{fid}.html">{n}</a>' if fid and fid in fout else f'<span class="nb">{n}</span>') + gh
+                return (f'<a class="u nb" href="{fhref(fid)}">{n}</a>' if fid and fid in fout else f'<span class="nb">{n}</span>') + gh
             unc = '<span class="unc">未確定</span>' if b.get('note') == 'uncertain' else ''
             rtag = f'<span class="unc">{html.escape(b["rule"])}・戦績に数えない</span>' if b.get('rule') else ''
             if b.get('video'):
@@ -1894,6 +1907,14 @@ def main():
                     x['p'][key] = next(iter(v[key]))
             nos += 1
         print(f'団体公式の選手ページから付けた SNS: {nos}')
+    # 最後に、出典で確かめて手で足した SNS（data/sns/manual.tsv：fighter_id, x, instagram, source_url）。いちばん優先する
+    for r in read_tsv(os.path.join(DATA, 'sns', 'manual.tsv')):
+        fid = alias_id(r['fighter_id']) if 'alias_id' in globals() else r['fighter_id']
+        x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
+        if r.get('x'):
+            x['p']['x'] = r['x'].lstrip('@')
+        if r.get('instagram'):
+            x['p']['ig'] = r['instagram'].lstrip('@')
     fdates = collections.defaultdict(set)   # 選手ごとの、このサイトにある試合の日（名前だけの選手も）
     for e in ev:
         for b in bouts[e['event_id']]:
@@ -1995,26 +2016,28 @@ def main():
 
     # 選手ごとの静的ページ
     for fid, _v in fout.items():
-        if fid.startswith('n'):   # 名前だけでまとめた選手は静的ページを作らない（画面はサイト内で表示）
+        if fid not in STATIC:   # 柔術だけの選手などは静的ページを作らない（画面はサイト内で表示）
             continue
         name = _v[0]
         lst = sorted(e_by.get(fid, []), key=lambda x: x[0]['date'], reverse=True)
         w = l = d = nc = 0
+        kw = collections.Counter()   # キックなど MMA 以外のプロの試合の勝ち負け（MMA の試合が無い選手の戦績に使う）
         rows = []
         for e, b, side in lst:
             win = b.get('winner') or ''
             ok = 'o'
             ama = e.get('promotion') in (site.get('amateur_promotions') or [])
             c1 = 0 if (b.get('rule') or ama) else 1          # 柔術・グラップリング・エキシビション・アマチュアは戦績に数えない
-            if win == str(side): w += c1; r = '勝'; ok = 'w'
-            elif win in ('1', '2'): l += c1; r = '負'; ok = 'l'
-            elif win == 'draw': d += c1; r = '分'
-            elif win == 'nc': nc += c1; r = '無効'
+            k1 = 1 if (not ama and b.get('rule') in ('キック', 'ボクシング', 'ラウェイ')) else 0
+            if win == str(side): w += c1; kw['w'] += k1; r = '勝'; ok = 'w'
+            elif win in ('1', '2'): l += c1; kw['l'] += k1; r = '負'; ok = 'l'
+            elif win == 'draw': d += c1; kw['d'] += k1; r = '分'
+            elif win == 'nc': nc += c1; kw['nc'] += k1; r = '無効'
             else: r = '—'
             rtag = f'<span class="unc">{html.escape(b["rule"] or "アマチュア")}・戦績に数えない</span>' if (b.get('rule') or ama) else ''
             ok2 = '2' if side == 1 else '1'
             oid = b.get(f'fighter{ok2}_id'); on = html.escape(b[f'fighter{ok2}'])
-            opp = f'<a class="u nb" href="{oid}.html">{on}</a>' if oid and oid in fout else f'<span class="nb">{on}</span>'
+            opp = f'<a class="u nb" href="{fhref(oid)}">{on}</a>' if oid and oid in fout else f'<span class="nb">{on}</span>'
             rows.append((e['date'], f'<tr><td><span class="rs {ok}">{r}</span></td><td>{opp}</td><td><a class="u" href="../e/{e["event_id"]}.html">{html.escape(e["name"])}</a></td>'
                         f'<td class="num">{html.escape(e["date"])}</td><td>{html.escape(b.get("method") or "")}{rtag}</td><td class="num">{html.escape(rt(b))}</td></tr>'))
         # 所属の変遷（試合ごとの所属を古い順にたどり、変わったところで区切る）
@@ -2064,6 +2087,10 @@ def main():
             pod_html = (f'<h2 class="sec">入賞歴（{len(PF[fid])}）</h2><div class="tbl"><table><thead><tr><th>順位</th><th>階級</th><th>大会</th><th class="num">日付</th><th>所属</th></tr></thead><tbody>'
                         + ''.join(f'<tr><td>{PLB.get(x[3], html.escape(x[3]))}</td><td>{html.escape(div_ja(x[2]))}</td><td><a class="u" href="../e/{x[1]}.html">{html.escape(ev_by_id[x[1]]["name"])}</a></td><td class="num">{html.escape(x[0])}</td><td>{html.escape(x[4])}</td></tr>' for x in PF[fid])
                         + '</tbody></table></div>')
+        pp = (PRO.get(fid) or {}).get('p') or {}
+        same = ([f'https://x.com/{pp["x"]}'] if pp.get('x') else []) + ([f'https://www.instagram.com/{pp["ig"]}/'] if pp.get('ig') else [])
+        if same:
+            gym_name = ('<p class="sub">' + '　'.join(f'<a class="u" href="{html.escape(u)}" target="_blank" rel="noopener">{"X" if "x.com" in u else "Instagram"}：@{html.escape(pp["x"] if "x.com" in u else pp["ig"])}</a>' for u in same) + '</p>') + gym_name
         bd = ((PRO.get(fid) or {}).get('p') or {}).get('birth') or ''
         mb = re.search(r'(\d{4})\D+(\d{1,2})\D+(\d{1,2})', bd)
         if mb:   # 年齢は毎日のビルドで計算し直すので、誕生日が来れば自動で増える（画面でも見るたびに計算する）
@@ -2072,6 +2099,8 @@ def main():
             gym_name = f'<p class="sub">生年月日：{html.escape(bd)}（{age}歳）</p>' + gym_name
         gym_html = gym_name + gym_html + pod_html + (('<h2 class="sec">主な試合結果</h2><p class="sub" style="font-size:13px">勝ち負けまで分かる試合だけを載せています。柔術の大会は、トーナメント表が残っていない大会が多いため、入賞していても試合の記録がないことがあります（入賞は上の「入賞歴」にすべて載せています）。</p>' if pod_html else '<h2 class="sec">全試合</h2>') if (gym_name or gym_html or pod_html) else '')
         rec = f'{w}勝{l}敗{d}分' + (f'{nc}無効試合' if nc else '')
+        if not (w or l or d or nc) and sum(kw.values()):   # MMA の試合が無く、キックなどの試合がある選手は、そちらの戦績を出す
+            rec = f'キック {kw["w"]}勝{kw["l"]}敗{kw["d"]}分' + (f'{kw["nc"]}無効試合' if kw['nc'] else '')
         note = '※日本で開かれた大会・日本の団体の大会と、世界の主要団体（UFC・ONE・PFL・Bellatorなど）での試合の戦績です。そのほかの海外の大会での試合は含みません'
         if fid in wrec:
             r0 = wrec[fid]
@@ -2083,13 +2112,16 @@ def main():
                 c, t = RS.get(x[1], ('o', '—'))
                 rows.append((x[0], f'<tr><td><span class="rs {c}">{t}</span></td><td><span class="nb">{html.escape(x[2])}</span></td><td>{html.escape(x[4])}<span class="unc">{'Wikipedia' if r0.get('wiki_title') else '海外の大会'}</span></td>'
                                    f'<td class="num">{html.escape(x[0])}</td><td>{html.escape(x[3])}</td><td class="num"></td></tr>'))
+        SPORT = {'': '総合格闘技', 'キック': 'キックボクシング', 'グラップリング': 'グラップリング', '柔術': '柔術', 'ボクシング': 'ボクシング', 'ラウェイ': 'ラウェイ', '空道・その他': '空道'}
+        sc = collections.Counter(SPORT[b.get('rule') or ''] for e, b, s in lst if (b.get('rule') or '') in SPORT)
+        sport = '・'.join(k for k, v in sc.most_common(2) if v * 4 >= max(sc.values())) if sc else '総合格闘技'
         base_u = site['base_url'].rstrip('/') + '/'
         ld = [{'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': base_u + f'f/{fid}.html', 'name': f'{name}の戦績',
-               'mainEntity': {'@type': 'Person', 'name': name, 'description': f'総合格闘技の選手。戦績 {rec}'}},
+               'mainEntity': dict({'@type': 'Person', 'name': name, 'description': f'{sport}の選手。戦績 {rec}'}, **({'sameAs': same} if same else {}))},
               {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
                   {'@type': 'ListItem', 'position': 1, 'name': 'トップ', 'item': base_u},
                   {'@type': 'ListItem', 'position': 2, 'name': name, 'item': base_u + f'f/{fid}.html'}]}]
-        page = (head(site, f'{name}の戦績｜日本MMA戦績録', f'{name}（総合格闘技）の戦績 {rec}。全{len(lst)}試合の結果と出典。', f'f/{fid}.html', '../', ld) + static_header('../') +
+        page = (head(site, f'{name}の戦績｜日本MMA戦績録', f'{name}（{sport}）の戦績 {rec}。全{len(lst)}試合の結果と出典。', f'f/{fid}.html', '../', ld) + static_header('../') +
                 f'<main class="wrap"><p class="crumb"><a class="lnk" href="../index.html">トップ</a>　›　<a class="lnk" href="../index.html#fighters">選手</a></p>'
                 f'<div class="ph"><div><h1>{html.escape(name)}</h1><p class="sub">{rec}{"　所属：" + html.escape(ghist[-1][0]) if ghist else ""}</p><p class="sub" style="font-size:13px;color:var(--fg3)">{note}</p></div></div>'
                 + gym_html +
@@ -2186,7 +2218,10 @@ def main():
     # 404
     with open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8') as fp:
         fp.write(head(site, 'ページが見つかりません｜日本MMA戦績録', 'ページが見つかりません', '404.html', '/') + static_header('/') +
-                 '<main class="wrap"><div class="sh"><h1>ページが見つかりません</h1></div><p class="note" style="margin-top:20px"><a class="u" href="/">トップに戻る</a></p></main>' + foot(site, len(ev_list), n_b))
+                 '<main class="wrap"><div class="sh"><h1>ページが見つかりません</h1></div><p class="note" style="margin-top:20px"><a class="u" href="/">トップに戻る</a></p></main>'
+                 # 選手や大会のページが無いとき（選手ページをまとめて番号が変わったときなど）は、サイト内の画面に移す
+                 '<script>(function(){var m=location.pathname.match(/\\/(f|e)\\/([A-Za-z0-9]+)\\.html$/);if(m)location.replace("/index.html#"+m[1]+"-"+m[2]);})();</script>'
+                 + foot(site, len(ev_list), n_b))
     print(f'完成: {len(ev_list):,}興行・{n_b:,}試合・{len(fout):,}選手、ページ数 {len(urls):,} → {OUT}')
 
 
