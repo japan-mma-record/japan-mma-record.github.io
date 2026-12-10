@@ -349,4 +349,14 @@ assert _methods.tidy('4分1R終了 ポイント21-20') == '判定（ポイント
 assert _methods.tidy('KO 左ストレートにてダウン×2') == 'KO（2ノックダウン：左ストレート）' and _methods.tidy('KO (2ノックダウン：膝蹴り)') == 'KO（2ノックダウン：膝蹴り）'
 assert _methods.tidy('一本勝ち') == '一本' and _methods.tidy('不戦 山中選手負傷欠場') == '不戦勝（山中選手負傷欠場）' and _methods.tidy('ポイント2－0') == 'ポイント2-0'
 assert _methods.tidy('不戦勝 ※※佐久間の試合直前の体調不良') == '不戦勝（佐久間の試合直前の体調不良）'
+assert _methods.tidy('一本（アームバー） ※コーナーストップ') == '一本（アームバー）※コーナーストップ'  # 二重の（ にしない（79回目）
+assert _methods.tidy('TKO（（ドクターストップ）※払い腰であばらを骨折）') == 'TKO（ドクターストップ）※払い腰であばらを骨折'
 print('決まり手の書き方の残り: 正常')
+
+# 団体公式の選手ページの SNS（sns_official.py、毎週）：保存した本物のページ（RIZIN 秋元強真・ONE 若松佑弥・K-1 ヴァディム・ルング）から本人のアカウントを読めること（79回目）
+import sns_official as _so
+assert _so.rizin_sns(read('rizin_fighter_akimoto.html')) == (['kyoma_mma'], ['kyoma_mma'])
+assert _so.one_sns(read('one_athlete_wakamatsu.html'))[1] == ['yw0209c4']
+_k1 = read('k1_fighter_1892.html')
+assert 'ch_vadim__' in _so.sns(_k1)[1] and _so.title(_k1).startswith('ヴァディム・ルング')
+print('団体公式の SNS の読み取り: 正常')

@@ -746,6 +746,8 @@ def load():
     bjjp = set(site.get('bjj_promotions') or [])
     for k in bouts:
         for b in bouts[k]:
+            if re.fullmatch(r'[０-９]', str(b.get('round') or '').strip()):
+                b['round'] = unicodedata.normalize('NFKC', str(b['round']).strip())   # 全角の「２」→「2」（79回目）
             b['method'], b['round'], b['time'] = methods.split_rt(b.get('method'), b.get('round'), b.get('time'))   # 決まり手の欄に書かれたラウンド・時間を欄に移す
             b['method'] = methods.tidy(b.get('method'))   # 決まり手の書き方をそろえる（methods.py）
             b['time'] = methods.time(b.get('time'))       # 時間の書き方をそろえる（「2分43秒」→「2:43」など）
