@@ -1873,10 +1873,12 @@ def main():
             OS[k]['ig'].add(r['instagram'])
     if OS:
         cand = collections.defaultdict(set)
-        for fid, L in e_by.items():
-            nm = norm(unicodedata.normalize('NFKC', fighters.get(fid) or ''))
-            for e, _b, _s in L:
-                cand[(_pkey(e.get('promotion')), nm)].add(fid)
+        for e in ev:
+            for b in bouts[e['event_id']]:
+                for k in ('1', '2'):
+                    fid = b.get(f'fighter{k}_id')
+                    if fid:
+                        cand[(_pkey(e.get('promotion')), norm(unicodedata.normalize('NFKC', fighters.get(fid) or b.get(f'fighter{k}') or '')))].add(fid)
         wsfid = {fid for fid, x in PRO.items() if WSNS.get((x.get('w') or [{}])[0].get('page') or '')}
         nos = 0
         for k, v in OS.items():
