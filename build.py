@@ -1858,6 +1858,40 @@ def main():
                 x['p']['x'] = ws['x']
             if ws.get('instagram'):
                 x['p']['ig'] = ws['instagram']
+    # 次に、団体公式の選手ページの SNS（data/sns/official_*.tsv、fetchers/sns_official.py）。名前がちょうど同じで、その団体に試合があり、
+    # その名前の選手が1人だけのときに付ける。Wikidata で付いたものは変えず、選手名鑑（FIGHT BASE）のものより優先する
+    def _pkey(pr):
+        pr = (pr or '').lower()
+        return 'k1' if pr.startswith('k1') or pr.startswith('krush') else pr
+    OS = collections.defaultdict(lambda: {'x': set(), 'ig': set()})
+    import glob as _glob
+    for r in [r for fn in sorted(_glob.glob(os.path.join(DATA, 'sns', 'official_*.tsv'))) for r in read_tsv(fn)]:
+        k = (_pkey(r['promotion']), norm(unicodedata.normalize('NFKC', r['name_ja'] or '')))
+        if r.get('x'):
+            OS[k]['x'].add(r['x'])
+        if r.get('instagram'):
+            OS[k]['ig'].add(r['instagram'])
+    if OS:
+        cand = collections.defaultdict(set)
+        for fid, L in e_by.items():
+            nm = norm(unicodedata.normalize('NFKC', fighters.get(fid) or ''))
+            for e, _b, _s in L:
+                cand[(_pkey(e.get('promotion')), nm)].add(fid)
+        wsfid = {fid for fid, x in PRO.items() if WSNS.get((x.get('w') or [{}])[0].get('page') or '')}
+        nos = 0
+        for k, v in OS.items():
+            fs = cand.get(k) or set()
+            if len(fs) != 1:
+                continue
+            fid = next(iter(fs))
+            if fid in wsfid:
+                continue
+            x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
+            for key in ('x', 'ig'):
+                if len(v[key]) == 1:
+                    x['p'][key] = next(iter(v[key]))
+            nos += 1
+        print(f'団体公式の選手ページから付けた SNS: {nos}')
     fdates = collections.defaultdict(set)   # 選手ごとの、このサイトにある試合の日（名前だけの選手も）
     for e in ev:
         for b in bouts[e['event_id']]:

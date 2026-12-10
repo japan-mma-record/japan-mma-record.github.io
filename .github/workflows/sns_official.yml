@@ -11,13 +11,21 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 140
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 fetchers/sns_official.py
+      - run: python3 fetchers/sns_official.py rizin
+        continue-on-error: true
+        timeout-minutes: 40
+      - run: python3 fetchers/sns_official.py k1
+        continue-on-error: true
+        timeout-minutes: 40
+      - run: python3 fetchers/sns_official.py one
+        continue-on-error: true
+        timeout-minutes: 40
       - name: 保存
         run: |
           git config user.name 'github-actions[bot]'
