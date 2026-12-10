@@ -64,6 +64,7 @@ def parse(h):
         if not n1 or not n2:
             continue
         how = txt((re.search(r'<div class="how-win">(.*?)</div>', blk, re.S) or [None, ''])[1])
+        how = re.sub(r'^[（(]\s*([^（）()]*)\s*[）)]$', r'\1', how)   # 「（1R1分16秒、一本勝ち）」のように全体が（ ）で囲まれた書き方（2015年6月27日の大会。78回目）
         win = '1' if w1 and not w2 else '2' if w2 and not w1 else ''
         if re.search(r'引き分け|ドロー|引分', how):
             win = 'draw'
@@ -77,6 +78,7 @@ def parse(h):
             rnd = mr[1]
         main = re.split(r'\s*[※＊]', how)[0]
         main = re.sub(r'^\s*\d+R\s*(\d+分)?\s*(\d+秒)?\s*[、,]?\s*', '', main).strip(' 、')
+        main = re.sub(r'^終了時\s*[、,]\s*', '', main)   # 「1R終了時、ドクターストップ」
         if rnd and not tm and re.match(r'判定', main):   # 本戦の最終ラウンドの判定は、ルール（「3分3R」「5分1R」）の1ラウンドの時間（2026-12-08・61回目）
             rl = rule_len(title)
             if rl and str(rl[1]) == rnd:

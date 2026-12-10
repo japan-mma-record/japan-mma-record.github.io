@@ -333,3 +333,18 @@ with tempfile.TemporaryDirectory() as _d:
     assert not common.shrank(_p, 0)   # 行が少ない表は比べない
     assert common.shrank(_p, 0, least=3)
 print('取り込みの空の上書きの守り: 正常')
+
+# 巌流島公式の結果の「（1R1分16秒、一本勝ち）」のように全体が（ ）で囲まれた書き方（78回目）
+_h = ('<p>2015 6.27（土） 巌流島 開催場所： 会場 観衆</p><div class="event-result-outer"><p class="result-title">第1試合 Aルール 3分2R 延長3分1R</p>'
+      '<div class="table winner"><h3>甲</h3><p class="base">MMA / 日本</p></div><div class="vs">'
+      '<div class="table"><h3>乙</h3><p class="base">空手 / 日本</p></div><div class="how-win">（1R1分16秒、一本勝ち）</div></div>')
+_m, _b = ganryujima.parse(_h)
+assert _b and _b[0][6:] == ['1', '一本勝ち', '1', '1:16'], _b
+print('巌流島の決まり手の（ ）: 正常')
+
+# 決まり手の書き方の残り（methods.ALIAS。78回目）
+assert _methods.tidy('エキシビジョンマッチの為勝敗無し') == '勝敗なし'
+assert _methods.tidy('3分2R終了 判定3-0') == '判定3-0' and _methods.tidy('4分1R終了 判定20-15') == '判定（20-15）'
+assert _methods.tidy('4分1R終了 ポイント21-20') == '判定（ポイント21-20）'
+assert _methods.tidy('KO 左ストレートにてダウン×2') == 'KO（2ノックダウン：左ストレート）' and _methods.tidy('KO (2ノックダウン：膝蹴り)') == 'KO（2ノックダウン：膝蹴り）'
+print('決まり手の書き方の残り: 正常')
