@@ -8,6 +8,9 @@ on:
       pat:
         description: 'リンクを絞る正規表現（grep -E）'
         default: 'twitter|x\.com|instagram'
+      raw:
+        description: 'ページ全体から拾う正規表現（grep -oE、空なら使わない）'
+        default: ''
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -19,4 +22,5 @@ jobs:
             curl -sL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' "$u" -o p.html -w 'HTTP %{http_code} %{size_download}B %{url_effective}\n'
             grep -oE "<title>[^<]*" p.html | head -1
             grep -oE 'href="[^"]*"' p.html | grep -E '${{ github.event.inputs.pat }}' | sort | uniq -c | sort -rn | head -60
+            if [ -n '${{ github.event.inputs.raw }}' ]; then grep -oE '${{ github.event.inputs.raw }}' p.html | sort | uniq -c | sort -rn | head -80 | sed 's/^/RAW /'; fi
           done
