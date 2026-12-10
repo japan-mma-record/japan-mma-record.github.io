@@ -61,8 +61,11 @@ def sources():
         d = jdate(r['date'])
         if d:
             pb[r['id']].append((d, PEN_RES.get(r['result'], ''), r['opponent'], r['event'], r['method'], r['round_time'], PEN_SEC.get(r['section'], r['section'])))
+    psns = {r['id']: r for r in _read(os.path.join(DATA, 'penlab', 'sns.tsv'))}   # 本人の SNS（ページのリンクから）
+    msns = {r['id']: r for r in _read(os.path.join(DATA, 'mnews', 'sns.tsv'))}
     for r in _read(os.path.join(DATA, 'penlab', 'fighters.tsv')):
         p = {'ja': r['name_ja'], 'en': r['name_en'], 'nat': r['nationality'], 'birth': birth(r['birth']), 'h': r['height'], 'gym': r['gym'] if r['gym'] not in ('フリー', '') else r['gym'], 'u': r['url']}
+        p.update({'x': (psns.get(r['id']) or {}).get('x', ''), 'ig': (psns.get(r['id']) or {}).get('instagram', '')})
         out.append(('penlab', r['id'], p, pb.get(r['id'], [])))
     mb = collections.defaultdict(list)
     for r in _read(os.path.join(DATA, 'mnews', 'bouts.tsv')):
@@ -71,6 +74,7 @@ def sources():
             mb[r['slug']].append((d, r['result'] if r['result'] in ('win', 'loss', 'draw', 'nc') else '', r['opponent'], r['event'], r['method'], '', ''))
     for r in _read(os.path.join(DATA, 'mnews', 'fighters.tsv')):
         p = {'ja': r['name_ja'], 'en': r['name_en'], 'birth': birth(r['birth']), 'bp': r['birthplace'], 'h': r['height'], 'u': r['url']}
+        p.update({'x': (msns.get(r['slug']) or {}).get('x', ''), 'ig': (msns.get(r['slug']) or {}).get('instagram', '')})
         out.append(('mnews', r['slug'], p, mb.get(r['slug'], [])))
     return out
 

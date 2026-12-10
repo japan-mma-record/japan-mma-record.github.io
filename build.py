@@ -1841,6 +1841,15 @@ def main():
         x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
         if not x.get('w'):
             x['w'] = rows
+    # 本人の SNS は Wikidata（記事に結ばれたもの）を優先する（data/sns/wikidata.tsv、fetchers/sns_wikidata.py）
+    WSNS = {r['page']: r for r in read_tsv(os.path.join(DATA, 'sns', 'wikidata.tsv'))}
+    for fid, x in PRO.items():
+        ws = WSNS.get((x.get('w') or [{}])[0].get('page') or '')
+        if ws:
+            if ws.get('x'):
+                x['p']['x'] = ws['x']
+            if ws.get('instagram'):
+                x['p']['ig'] = ws['instagram']
     fdates = collections.defaultdict(set)   # 選手ごとの、このサイトにある試合の日（名前だけの選手も）
     for e in ev:
         for b in bouts[e['event_id']]:

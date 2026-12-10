@@ -28,6 +28,30 @@ def get(url):
 T = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<br\s*/?>', ' / ', re.sub(r'<(?!br)[^>]+>', '', s or '')))).strip()
 
 
+# 選手本人の SNS（X・Instagram）。ページの中のリンクから拾う。サイト自身のアカウント（多くのページに出るもの）はあとで外す
+SNS_SKIP = {'intent', 'share', 'home', 'search', 'hashtag', 'i', 'explore', 'p', 'reel', 'reels', 'stories', 'tv', 'accounts', 'about', 'privacy', 'tos', 'login', 'signup', 'settings'}
+
+
+def sns(t):
+    x = [h for h in re.findall(r'href="https?://(?:www\.|mobile\.)?(?:twitter|x)\.com/(?:#!/)?@?([A-Za-z0-9_]{1,15})(?:[/?"])', t) if h.lower() not in SNS_SKIP]
+    ig = [h for h in re.findall(r'href="https?://(?:www\.)?instagram\.com/([A-Za-z0-9_.]{1,30})(?:[/?"])', t) if h.lower() not in SNS_SKIP]
+    return list(dict.fromkeys(x)), list(dict.fromkeys(ig))
+
+
+def write_sns(path, rows):
+    """rows = [(id, [x...], [ig...])]。2%より多いページに出るアカウントはサイト自身のものとして外す"""
+    import collections
+    cnt = collections.Counter(h.lower() for _i, xs, igs in rows for h in set(xs) | set(igs))
+    lim = max(3, len(rows) * 0.02)
+    out = []
+    for i, xs, igs in rows:
+        xs = [h for h in xs if cnt[h.lower()] <= lim]
+        igs = [h for h in igs if cnt[h.lower()] <= lim]
+        if xs or igs:
+            out.append([i, xs[0] if len(xs) == 1 else '', igs[0] if len(igs) == 1 else ''])   # 2つ以上あるときはどれが本人か分からないので載せない
+    write(path, ['id', 'x', 'instagram'], [r for r in out if r[1] or r[2]])
+
+
 def write(path, head, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='') as f:
@@ -75,12 +99,13 @@ def penlab_parse(url, t):
 def run_penlab():
     urls = penlab_urls()
     print('FIGHT BASE の選手', len(urls))
-    fs, bs = [], []
+    fs, bs, ss = [], [], []
     for i, u in enumerate(urls):
         t = get(u)
         if t:
             f, b = penlab_parse(u, t)
             fs.append(f); bs += b
+            ss.append((f[0],) + tuple(sns(t)))
         if i % 200 == 0:
             print(i, len(bs), flush=True)
         time.sleep(0.5)
@@ -88,6 +113,7 @@ def run_penlab():
         sys.exit('!!! 選手が少なすぎるので書き込まない')
     write(os.path.join(HERE, 'data', 'penlab', 'fighters.tsv'), ['id', 'name_ja', 'name_en', 'nationality', 'birth', 'height', 'weight_class', 'gym', 'record', 'url'], fs)
     write(os.path.join(HERE, 'data', 'penlab', 'bouts.tsv'), ['id', 'section', 'date', 'result', 'opponent', 'opponent_id', 'event', 'title', 'method', 'round_time'], bs)
+    write_sns(os.path.join(HERE, 'data', 'penlab', 'sns.tsv'), ss)
     print('FIGHT BASE', len(fs), '人', len(bs), '試合')
 
 
@@ -124,12 +150,13 @@ def mnews_parse(url, t):
 def run_mnews():
     urls = mnews_urls()
     print('Mニュース の選手', len(urls))
-    fs, bs = [], []
+    fs, bs, ss = [], [], []
     for i, u in enumerate(urls):
         t = get(u)
         if t:
             f, b = mnews_parse(u, t)
             fs.append(f); bs += b
+            ss.append((f[0],) + tuple(sns(t)))
         if i % 200 == 0:
             print(i, len(bs), flush=True)
         time.sleep(0.5)
@@ -137,6 +164,7 @@ def run_mnews():
         sys.exit('!!! 選手が少なすぎるので書き込まない')
     write(os.path.join(HERE, 'data', 'mnews', 'fighters.tsv'), ['slug', 'name_ja', 'name_en', 'birth', 'birthplace', 'height', 'url'], fs)
     write(os.path.join(HERE, 'data', 'mnews', 'bouts.tsv'), ['slug', 'date', 'result', 'opponent', 'opponent_slug', 'event', 'event_slug', 'method'], bs)
+    write_sns(os.path.join(HERE, 'data', 'mnews', 'sns.tsv'), ss)
     print('Mニュース', len(fs), '人', len(bs), '試合')
 
 

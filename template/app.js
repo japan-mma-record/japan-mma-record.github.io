@@ -362,8 +362,8 @@ function ageOf(b){ const m=String(b||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/
 function loadPR(id){
   fetch('pr/'+encodeURIComponent(id)+'.json').then(r=>r.ok?r.json():null).then(J=>{
     const box=document.getElementById('fpr'); if(!J||!box||location.hash!=='#f-'+id) return;
-    const p=J.p||{}; const it=[['英語表記',p.en],['国籍',p.nat],['生年月日',p.birth?p.birth+ageOf(p.birth):''],['出身',p.bp],['所属',p.gym]].filter(x=>x[1]);
-    if(it.length) box.innerHTML=`<h2 class="sec">プロフィール</h2><div class="tbl"><table><tbody>${it.map(([k,v])=>`<tr><th style="width:7em;text-align:left">${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
+    const p=J.p||{}; const it=[['英語表記',p.en],['国籍',p.nat],['生年月日',p.birth?p.birth+ageOf(p.birth):''],['出身',p.bp],['所属',p.gym],['X',p.x?{h:`<a href="https://x.com/${encodeURIComponent(p.x)}" target="_blank" rel="noopener">@${esc(p.x)}</a>`}:''],['Instagram',p.ig?{h:`<a href="https://www.instagram.com/${encodeURIComponent(p.ig)}/" target="_blank" rel="noopener">@${esc(p.ig)}</a>`}:'']].filter(x=>x[1]);
+    if(it.length) box.innerHTML=`<h2 class="sec">プロフィール</h2><div class="tbl"><table><tbody>${it.map(([k,v])=>`<tr><th style="width:7em;text-align:left">${k}</th><td>${v&&v.h?v.h:esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
     const tb=document.getElementById('fb'); if(!tb||!(J.x||[]).length) return;
     const rs={win:'<span class="rs w">勝</span>',loss:'<span class="rs l">負</span>',draw:'<span class="rs o">分</span>',nc:'<span class="rs o">無効</span>'};
     tb.insertAdjacentHTML('beforeend',J.x.map(x=>`<tr data-d="${esc(x[0])}"><td>${rs[x[1]]||'—'}</td><td>${nameLink(x[2],"u nb")}</td><td>${esc(x[4])}<span class="unc">${x[6]?esc(x[6])+'・':''}${x[7]==='w'?'Wikipedia の戦績表':'選手名鑑の記録'}</span></td><td class="num">${esc((x[0]||'').replace(/-/g,'.'))}</td><td>${esc(x[3])}</td><td class="num">${esc(x[5]||'')}</td></tr>`).join(''));
