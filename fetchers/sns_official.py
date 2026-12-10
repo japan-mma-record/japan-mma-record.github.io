@@ -41,6 +41,25 @@ def get(u, tries=2):
     return None
 
 
+def rizin_sns(t):
+    """RIZIN の選手ページは、プロフィールの表の「X：」「Instagram：」の行だけを見る（ほかの選手の記事の埋め込みを拾わないため）"""
+    xs, igs = [], []
+    for lab in ('X', 'Twitter', 'Instagram'):
+        for m in re.finditer(r'<th>\s*' + lab + r'\s*[：:]\s*</th>\s*<td>(.*?)</td>', t or '', re.S):
+            a, b = sns(m.group(1))
+            if lab == 'Instagram':
+                igs += b
+            else:
+                xs += a
+    return list(dict.fromkeys(xs)), list(dict.fromkeys(igs))
+
+
+def one_sns(t):
+    """ONE の選手ページは「フォロー」の欄（social-links）だけを見る（記事に埋め込まれた投稿の持ち主を拾わないため）"""
+    i = (t or '').find('class="social-links')
+    return sns(t[i:i + 6000]) if i >= 0 else ([], [])
+
+
 def title(t):
     m = re.search(r'<title>([^<]*)', t or '')
     return re.sub(r'\s+', ' ', m.group(1)).strip() if m else ''
@@ -82,7 +101,7 @@ def rizin():
             break
         t = get(u)
         if t:
-            out.append(('rizin', u, name) + tuple(sns(t)))
+            out.append(('rizin', u, name) + tuple(rizin_sns(t)))
         time.sleep(0.4)
     return out
 
@@ -133,7 +152,7 @@ def one():
         pages.append((first(name), u, name, t))
         time.sleep(0.4)
     for _f, u, name, t in sorted(pages, key=lambda x: x[0]):
-        out.append(('one', u, name) + tuple(sns(t)))
+        out.append(('one', u, name) + tuple(one_sns(t)))
     return out
 
 
@@ -142,20 +161,22 @@ def main():
     rows = {'rizin': rizin, 'k1': k1, 'one': one}[src]()
     if len(rows) < 20:
         sys.exit('!!! 集まった選手ページが少なすぎるので書き込まない')
-    # サイト自身のアカウント：その団体の 5% より多いページに出るもの
-    cnt = collections.Counter(h.lower() for r in rows for h in set(r[3]) | set(r[4]))
-    lim = max(3, len(rows) * 0.05)
+    # サイト自身のアカウントや、ほかの選手のアカウント：名前の違う2つ以上のページに出るものは外す
+    owners = collections.defaultdict(set)
+    for r in rows:
+        for h in set(r[3]) | set(r[4]):
+            owners[h.lower()].add(re.sub(r'[\s　・]', '', r[2]))
     res = []
     for pr_, u, name, xs, igs in rows:
-        xs = [h for h in xs if cnt[h.lower()] <= lim]
-        igs = [h for h in igs if cnt[h.lower()] <= lim]
+        xs = [h for h in xs if len(owners[h.lower()]) == 1 and h.lower() not in ('x', 'twitter')]
+        igs = [h for h in igs if len(owners[h.lower()]) == 1]
         x = xs[0] if len({h.lower() for h in xs}) == 1 else ''
         ig = igs[0] if len({h.lower() for h in igs}) == 1 else ''
         if x or ig:
             res.append([pr_, u, name, x, ig])
     path = os.path.join(HERE, 'data', 'sns', f'official_{src}.tsv')
     old = []
-    if os.path.exists(path):   # 今回取り切れなかったページの分は前回のものを残す
+    if os.path.exists(path) and '--fresh' not in sys.argv:   # 今回取り切れなかったページの分は前回のものを残す
         seen = {r[1] for r in res}
         old = [r for r in csv.reader(open(path, encoding='utf-8'), delimiter='\t')][1:]
         old = [r for r in old if r and r[1] not in seen and r[1] not in {x[1] for x in rows}]
