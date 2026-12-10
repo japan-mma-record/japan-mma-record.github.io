@@ -53,27 +53,31 @@ def rules(x):
     x=re.sub('<[^>]+>','',x)
     lines=[l.strip() for l in x.split('\n') if l.strip()]
     RP=r'(\d+)\s*分\s*[×xX]?\s*(\d)\s*R'
-    blocks=[];cur=None;head=None;names=[]
+    blocks=[];cur=None;head=None;names=[];txt=[]
     def flush():
-        if cur and len(names)==2: blocks.append((frozenset(names),cur,head))
+        if cur and len(names)==2: blocks.append((frozenset(names),cur,head,' '.join(txt)))
     for l in lines:
         if re.match(r'^[○〇●×◯]',l):
             m=re.match(r'^[○〇●×◯]\s*(.+?)\s*[（(]',l) or re.match(r'^[○〇●×◯]\s*([^\s（(]+(?: [^\s（(]+)?)\s*$',l)
             if m: names.append(nm(m.group(1)))
+            txt.append(re.sub(r'^[○〇●×◯]\s*[^（(]*[（(][^）)]*[）)]','',l))
             continue
         r=re.findall(RP,l)
         hd=re.match(r'^\W{0,3}(第\d+試合|メインイベント|セミファイナル|オープニング|プレリミ)',l)
-        if not hd and len(l)>90: continue
+        if not hd and len(l)>90:
+            txt.append(l); continue
         if hd or '試合' in l or 'ファイト' in l or 'FIGHT' in l.upper() or r:
-            flush(); names=[]
+            flush(); names=[]; txt=[]
             if r: cur=r[0] if len(set(r))==1 and not re.search(r'\dR\s*\d+分|[1-9]R目',l) else None
             else: cur=None
             head=l
+        else:
+            txt.append(l)
     flush()
     rule={}
-    for k,c,h in blocks:
-        if k in rule and rule[k][0]!=c: rule[k]=(None,None)
-        else: rule[k]=(c,h)
+    for k,c,h,t in blocks:
+        if k in rule and rule[k][0]!=c: rule[k]=(None,None,None)
+        else: rule[k]=(c,h,t)
     return rule
 out=[];stat=collections.Counter()
 for eid,us in cand:
@@ -87,8 +91,12 @@ for eid,us in cand:
         for r in todo:
             x=R.get(frozenset((nm(r['fighter1']),nm(r['fighter2']))))
             if not x or x[0] is None: left.append(r); stat['nomatch']+=1; continue
-            (mi,rd),hd=x
+            (mi,rd),hd,bt=x
             mi,rd=unicodedata.normalize('NFKC',mi),unicodedata.normalize('NFKC',rd)
+            # 結果の文に「反則・負傷・それまで…」や最終ラウンドでないラウンド（「4R 反則により…」）があるものは入れない
+            bt=unicodedata.normalize('NFKC',bt or '')
+            if re.search(r'負傷|反則|それまで|テクニカル|ドクター|延長|中断|途中|偶発|無効|ノーコンテスト',bt) or any(g!=rd for g in re.findall(r'(?<![0-9])([1-9])\s*R',bt)):
+                stat['note']+=1; continue
             if '延長' in hd or re.search('ポイント|負傷|テクニカル|途中|中断|延長|ドクター|偶発',r['method']+r.get('note','')): stat['ext']+=1; continue
             if r['round'] and r['round']!=rd: stat['rdiff']+=1; continue
             mns=[b['match_no'] for b in B[eid]]
