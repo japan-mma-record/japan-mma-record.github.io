@@ -901,6 +901,9 @@ def load():
     mt = read_tsv(os.path.join(DATA, 'matchlog', 'tournaments.tsv'))
     mp = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'matchlog', 'podium.tsv')):
+        for nk in ('name', 'name_ja', 'fighter'):
+            if r.get(nk):
+                r[nk] = alias(r[nk])   # 名前の書き方をそろえる（data/aliases.tsv）
         mp[r['tid']].append(r)
     def fedp(f):
         f = (f or '').upper()
@@ -1277,6 +1280,7 @@ def main():
         for b in bouts[e['event_id']]:
             for k in ('1', '2'):
                 if not b.get(f'fighter{k}_id') and norm(b[f'fighter{k}']):
+                    b[f'fighter{k}'] = alias(b[f'fighter{k}'])   # 書き方をそろえずに入った試合（柔術のトーナメント表など）もここでそろえる
                     # data/same_person.tsv の名前は、あとから入った試合（シュートボクシング公式の取り込みなど）もその選手ページにつなぐ
                     nid = SAMEID.get(norm(b[f'fighter{k}']).lower()) or 'n' + hashlib.md5(norm(b[f'fighter{k}']).encode()).hexdigest()[:9]
                     b[f'fighter{k}_id'] = nid
@@ -1308,6 +1312,9 @@ def main():
                     fighters.setdefault(r['fighter_id'], re.sub(r'[\s　]+', '', r.get('name_to') or b[f'fighter{k}']))
                     nbid += 1
     print(f'試合ごとに付け直した選手ページ: {nbid}')
+    for fid0, nm0 in list(fighters.items()):
+        if isinstance(nm0, str) and alias(nm0) != nm0:
+            fighters[fid0] = alias(nm0)   # 選手名簿の名前も data/aliases.tsv の書き方にそろえる
     bjj_set = set(site.get('bjj_promotions') or []) | set(site.get('grappling_promotions') or [])
     ndup = 0
     for e in ev:
@@ -1514,6 +1521,7 @@ def main():
             ja = ja or (AJA.get(aid) if aid else None)
             if ja:
                 nm = ja
+            nm = alias(nm)   # 名前の書き方をそろえる（data/aliases.tsv）
             key = norm(nm).lower()
             if not key:
                 continue
