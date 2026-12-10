@@ -1293,6 +1293,21 @@ def main():
                     nid = (SAMEID.get(norm(b[f'fighter{k}']).lower()) if SAMEID.get(norm(b[f'fighter{k}']).lower()) != f['wrong_id'] else None) or (same[0] if len(same) == 1 else 'n' + hashlib.md5(norm(b[f'fighter{k}']).encode()).hexdigest()[:9])   # data/same_person.tsv の名前ならその選手に
                     b[f'fighter{k}_id'] = nid
                     fighters.setdefault(nid, re.sub(r'[\s　]+', '', b[f'fighter{k}']))
+    # 試合ごとに選手ページを付け直す（data/bout_ids.tsv：event_id, match_no, name, fighter_id, name_to, source）。
+    # 同じ人だと海外の記録サイト・Wikipedia・公式で確かめた試合を、その選手ページにつなぐ。name_to があれば名前もその表記に直す
+    nbid = 0
+    for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')):
+        for b in bouts.get(r['event_id'], []):
+            if str(b.get('match_no') or '0') != str(r['match_no'] or '0'):
+                continue
+            for k in ('1', '2'):
+                if norm(b.get(f'fighter{k}')) == norm(r['name']):
+                    b[f'fighter{k}_id'] = r['fighter_id']
+                    if r.get('name_to'):
+                        b[f'fighter{k}'] = r['name_to']
+                    fighters.setdefault(r['fighter_id'], re.sub(r'[\s　]+', '', r.get('name_to') or b[f'fighter{k}']))
+                    nbid += 1
+    print(f'試合ごとに付け直した選手ページ: {nbid}')
     bjj_set = set(site.get('bjj_promotions') or []) | set(site.get('grappling_promotions') or [])
     ndup = 0
     for e in ev:
