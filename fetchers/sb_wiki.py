@@ -171,6 +171,9 @@ def run():
                             queue.append(x)
         time.sleep(0.1)
     os.makedirs(OUT, exist_ok=True)
+    from common import shrank
+    if shrank(os.path.join(OUT, 'rows.tsv'), len(rows)):
+        print('!!! 読めた行が前より大きく少ないので書き込まない（Wikipedia の作りが変わったかもしれない）', len(rows)); sys.exit(1)
     with open(os.path.join(OUT, 'rows.tsv'), 'w', encoding='utf-8', newline='') as fp:
         w = csv.writer(fp, delimiter='\t', lineterminator='\n')
         w.writerow(['page', 'section', 'result', 'opponent', 'method', 'event', 'date', 'date_raw'])

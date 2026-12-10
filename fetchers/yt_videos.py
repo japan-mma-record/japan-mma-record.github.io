@@ -32,6 +32,22 @@ def oembed(url):
         return {}
 
 
+def keep_old(out, old):
+    """yt-dlp が YouTube の変化で読めなくなったとき、一覧が消えないようにする（75回目）。
+    新しく読めた動画の数が前の一覧の半分より少ない団体は、前の一覧の動画も残す（読み取りの失敗とみなす）。
+    それ以外の団体は新しい一覧だけにする（消された動画を外すため）。"""
+    new_n = collections.Counter(o[0] for o in out)
+    old_n = collections.Counter(r.get('promotion') or '' for r in old)
+    bad = {p for p, n in old_n.items() if p and new_n[p] * 2 < n}
+    have = {(o[0], o[2]) for o in out}
+    for r in old:
+        k = (r.get('promotion') or '', r.get('url') or '')
+        if k[0] in bad and k[1] and k not in have:
+            have.add(k)
+            out.append([k[0], r.get('channel') or '', k[1], r.get('title') or ''])
+    return out
+
+
 def main():
     chans = {}   # url → (promotion, name)
     for r in rows(os.path.join(D, 'yt_channels.tsv')):
@@ -59,6 +75,7 @@ def main():
                 if isinstance(e, dict) and e.get('id') and e.get('title'):
                     out.append([promo, name, 'https://www.youtube.com/watch?v=' + e['id'], e['title']])
         print(promo, cu, sum(1 for o in out if o[0] == promo))
+    out = keep_old(out, rows(os.path.join(D, 'yt', 'list.tsv')))
     os.makedirs(os.path.join(D, 'yt'), exist_ok=True)
     seen = set()
     with open(os.path.join(D, 'yt', 'list.tsv'), 'w', encoding='utf-8', newline='') as fp:

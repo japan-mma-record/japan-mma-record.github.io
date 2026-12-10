@@ -10,7 +10,7 @@ GitHubの自動実行で月に1回動きます（Python標準機能だけで動�
   data/wiki/records.tsv  … 選手ごとの通算戦績（記事の戦績欄の数字）
   data/wiki/bouts.tsv    … 記事の戦績表の全試合（海外の試合も含む）
 """
-import csv, json, os, re, time, urllib.request, urllib.parse, collections
+import csv, json, os, re, sys, time, urllib.request, urllib.parse, collections
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, 'data')
@@ -161,6 +161,10 @@ def main():
                 for r in rows:
                     bouts.append([fid, r['date'], r['result'], r['opponent'], r['method'], r['event']])
     recs.sort(); bouts.sort()
+    sys.path.insert(0, os.path.join(ROOT, 'fetchers'))
+    from common import shrank
+    if shrank(os.path.join(OUT, 'records.tsv'), len(recs)):
+        print('!!! 読めた選手が前より大きく少ないので書き込まない（Wikipedia の作りが変わったかもしれない。毎日の更新は止めず、前の表を使う）', len(recs)); return
     with open(os.path.join(OUT, 'records.tsv'), 'w', encoding='utf-8', newline='') as fp:
         w = csv.writer(fp, delimiter='\t', lineterminator='\n')
         w.writerow(['fighter_id', 'wiki_title', 'wins', 'losses', 'draws', 'no_contests', 'source_url']); w.writerows(recs)

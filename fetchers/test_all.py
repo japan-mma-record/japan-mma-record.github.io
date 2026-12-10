@@ -311,3 +311,25 @@ assert _methods.tidy('TKO（Front Kick to the Body and Punches）') == 'TKO（�
 assert _methods.tidy('ノーコンテスト（Missed Weight）') == 'ノーコンテスト（計量オーバー）'
 assert _methods.tidy('一本（Scarf Hold Armlock）') == '一本（Scarf Hold Armlock）'   # 知らない言葉があればそのまま
 print('英語の決まり手の日本語化: 正常')
+
+# 団体公式の YouTube 動画の一覧（yt_videos.py、毎週）：yt-dlp が読めなくなって動画が大きく減った団体は、前の一覧を残す（75回目）
+import yt_videos
+_old = [{'promotion': 'deep', 'channel': 'c', 'url': f'u{i}', 'title': f't{i}'} for i in range(10)] + \
+       [{'promotion': 'rizin', 'channel': 'c', 'url': f'r{i}', 'title': f't{i}'} for i in range(4)]
+_new = yt_videos.keep_old([['deep', 'c', 'u0', 't0']] + [['rizin', 'c', f'r{i}', 'x'] for i in range(3)], _old)
+assert sum(1 for o in _new if o[0] == 'deep') == 10, _new   # 1本しか読めなかった → 前の10本を残す
+assert sum(1 for o in _new if o[0] == 'rizin') == 3, _new   # 3本（前の4本の半分以上）→ 新しい一覧だけ
+assert yt_videos.keep_old([], []) == []
+print('YouTube 動画の一覧の守り: 正常')
+
+# 自動の取り込みが、相手のサイトの作りが変わって読めなくなったときに、今までの表を空で上書きしないこと（common.shrank。75回目）
+import common, tempfile
+with tempfile.TemporaryDirectory() as _d:
+    _p = os.path.join(_d, 'x.tsv')
+    assert not common.shrank(_p, 0)   # ファイルが無いときは比べない
+    open(_p, 'w', encoding='utf-8').write('h\n' + 'r\n' * 100)
+    assert common.shrank(_p, 0) and common.shrank(_p, 49) and not common.shrank(_p, 50) and not common.shrank(_p, 120)
+    open(_p, 'w', encoding='utf-8').write('h\n' + 'r\n' * 3)
+    assert not common.shrank(_p, 0)   # 行が少ない表は比べない
+    assert common.shrank(_p, 0, least=3)
+print('取り込みの空の上書きの守り: 正常')

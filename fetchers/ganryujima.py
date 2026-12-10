@@ -110,6 +110,9 @@ def run():
         for b in bl:
             bo.append([sid, b[0], ''] + b[1:])
         time.sleep(1)
+    from common import shrank
+    if shrank(os.path.join(OUT, 'events.tsv'), len(ev), least=5):
+        print('!!! 読めた大会が前より大きく少ないので書き込まない（公式サイトの作りが変わったかもしれない）', len(ev)); sys.exit(1)
     with open(os.path.join(OUT, 'events.tsv'), 'w', encoding='utf-8', newline='') as fp:
         w = csv.writer(fp, delimiter='\t', lineterminator='\n')
         w.writerow(['sb_id', 'date', 'name', 'venue', 'url'])

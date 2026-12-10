@@ -187,3 +187,15 @@ def is_out_of_scope(text):
     if re.search(r'(?i)グラップリング|キックボクシング|キック|柔術|ボクシング|エキシビション|エキシビジョン|\bkick|grappling|boxing', text or '') and not re.search(r'(?i)MMA|総合', text or ''):   # 「KICKルール」のような英字の書き方も
         return True
     return False
+
+
+def shrank(path, n, ratio=0.5, least=20):
+    """取り込み直した行数 n が、今のファイル（path）の行数の ratio より少ないとき True（75回目）。
+    相手のサイトの作りが変わって読めなくなったとき、今までのデータを空の表で上書きしないために使う。
+    True のときは書き込まずに sys.exit(1) する（GitHub Actions が赤い×になるので気づける。HANDOVER.md の「止まったときの直し方」）。
+    今のファイルが無い・least 行より少ないときは比べない。"""
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding='utf-8') as fp:
+        old = max(0, sum(1 for _ in fp) - 1)
+    return old >= least and n < old * ratio

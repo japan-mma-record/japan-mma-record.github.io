@@ -32,7 +32,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 選手名鑑の取り込み（fighter_sources.yml） | 毎週水曜 3:50 | fetchers/fighter_sources.py penlab / mnews | data/penlab/、data/mnews/ | あり（FIGHT BASE・Mニュースの選手ページ） |
 | シュートボクシング公式の試合結果の取り込み（shootboxing.yml） | 毎週水曜 4:20 | fetchers/shootboxing.py | data/shootboxing/ | あり（結果ページ・結果一覧・R と時間の補い） |
 | 巌流島公式の大会結果の取り込み（ganryujima.yml） | 毎週水曜 4:30 | fetchers/ganryujima.py | data/ganryujima/ | あり（結果ページ） |
-| 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | なし（yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ） |
+| 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
 | 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | なし |
 | 年に1回のデータ保存（yearly-archive.yml） | 毎年1月1日 12:00 | （リリースを作るだけ） | なし | なし |
@@ -48,8 +48,9 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 2. 取り込みの段で「Traceback」が出ている、または「読み取り失敗」「結果なし」「ページの形が変わった可能性」が何日も続くなら、相手のサイトの作りが変わったということです（「毎日の更新と公開」は取り込みが失敗しても緑のまま進むので、この欄の文字を見る）。上の表の「動かすプログラム」と、その団体の新しい結果ページ（ブラウザで「ページのソースを表示」した中身）を AI に渡し、「新しいページの形を読めるように直して。`fetchers/tests/` の見本のページを新しいものに入れ替えて、`fetchers/test_all.py` の確かめる値も合わせて」と頼む。
 3. 「HTTP Error 403 / 429 / timed out」だけなら、相手のサイトが一時的に断っているだけのことが多いので、次の回を待つ（何回も続くときだけ 2. と同じに直す）。
 4. 「rejected」「non-fast-forward」（保存のぶつかり）は、別の自動の取り込みと同時に保存しようとしただけなので、次の回で直ります。
-5. 「取り込みプログラムの自己チェック」の段で `fetchers/test_all.py` が「AssertionError」で止まったときは、直前に保存したプログラムの直し間違いです。その保存を元に戻すか、AI に記録を渡して直してもらう。
-6. 直したら、手元で `python3 build.py` → `python3 fetchers/test_all.py` が全部「正常」になってから保存する。
+5. 「!!! 読めた大会が前より大きく少ないので書き込まない」（シュートボクシング公式・巌流島公式）、「!!! 読めた行が前より大きく少ないので書き込まない」（Wikipedia の戦績表）で赤い×になったときは、相手のサイトの作りが変わって読めなくなったので、今までの表を消さないように止めたということです（2026年12月10日から。`fetchers/common.py` の `shrank`：読めた数が今の表の半分より少ないと書き込まない）。サイトには前の表のまま載り続けます。2. と同じように直してください。本当に大会が減った（相手のサイトが古い結果を消した）ときは、その回だけ `fetchers/common.py` の `shrank` の ratio を小さくして動かします。毎月1日の Wikipedia の通算戦績（wiki_fetch.py）は、同じ場合に前の表のまま進みます（毎日の更新は止めない）。
+6. 「取り込みプログラムの自己チェック」の段で `fetchers/test_all.py` が「AssertionError」で止まったときは、直前に保存したプログラムの直し間違いです。その保存を元に戻すか、AI に記録を渡して直してもらう。
+7. 直したら、手元で `python3 build.py` → `python3 fetchers/test_all.py` が全部「正常」になってから保存する。
 
 ### データの置き場所（手で直すのは data/ の上のほうの表だけ）
 
