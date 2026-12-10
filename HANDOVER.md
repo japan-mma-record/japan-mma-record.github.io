@@ -1033,3 +1033,11 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - シュートボクシングの1985〜2009年：Web 検索7通り・Yahoo! JAPAN の検索10通り、風吹ジムのブログの大会結果の一覧（約100記事）を見たが、2009年以前の新しい試合は無かった（data/sb_progress.tsv）。
   - 次の回に残したもの（77回目）：小さい画像で漢字を確かめられなかった約20試合。2026年12月13日 AMATEUR SHOOT BOXING 2026 全日本（結果の記事が出たら画像から）。AMMAC 拝島#8・KROSS×OVER NEXT.15 の結果。
   - 琉球フリーファイト vol.2（2013年4月28日、e10172、5試合）・vol.3（2013年11月10日、e10173、3試合）のアマチュア修斗の試合を主催のブログの結果の記事から足した（data/ama_shooto_progress.tsv）。
+- **78回目（2026年12月10日 22:25〜）**
+  - 最初に：GitHub Actions の自動の取り込み（update・sherdog・matchlog・fighter_sources・shootboxing・ganryujima・yt_videos・sb_wiki・xpost）は直近の回が全部「成功」。AMMAC 拝島#8（12月6日）は大会ページにまだ結果が無い（result_20261206 は 404）。JBJJF の新しい【公式結果】は無し。Wikipedia の戦績表との食い違い（41行）は全部確かめ済み。
+  - **海外の記録サイトだけで入っていた最近の大会を、日本語の結果記事で入れ直した**：マッハ祭り2026 龍王杯（11月21日、e09314。BOUTREVIEW item_155817。MMA・キック・ボクシング・エキシビション5試合）、BURST（12月6日 アークタウン宇都宮、e10174。eFight result-20261208_1761797 と /2。16試合）、BURST ORIGIN（2025年10月26日 さくら医療福祉専門学校、e09310。BOUTREVIEW item_135540。18試合）。英字の名前は data/aliases.tsv で日本語に結んだ（Leandro Souza のようにありふれた名前は結ばない。別の人まで日本語になるため）。sd の大会は自動で消えた。
+  - BOUTREVIEW の記事の一覧（`https://www.boutreview.com/3/wp-json/wp/v2/posts?search=語&after=…&before=…&_fields=date,link,title`）で、ACF 125（11月29日）・Brave Fight 40・Impact 64・TTFC 3・ACF 122・RESILIENCE 07 の結果記事を探したが無かった（海外の記録サイトの英字のまま）。契明ジムのブログ（ameblo.jp/keimei-nakanoshima、ACF HEROES 2025 の出典）にも ACF 123〜125 の全試合の結果は無い（ジムの選手の結果だけ）。
+  - KROSS×OVER 2026年10月11日：MMA 6試合だけの e04967 と、同じ日のキックの e04081（どちらも同じ BOUTREVIEW の記事 item_153740）が別の大会になっていた。e04967 の出典に同じ記事を足すと、ビルドで1つにまとまる（同じ出典の大会はまとめられる）。MMA 6試合の決まり手・R・時間も入れた。
+  - 決まり手の欄に入っていた注釈（「判定3-0 ※〇〇は1R、右ストレートにてダウンあり」「TKO（右ストレートにてダウン×2）」「※勝敗無し」など、KROSS×OVER のキックを中心に約110試合）を直した（ダウンの数は「TKO（2ダウン：右ストレート）」の書き方に。判定の注釈はダウン・減点の話だけ外し、採点の注釈は残した）。勝者の欄が「d」だった引き分け（e10119）を「draw」に（build.py は draw・nc・1・2 だけを読む）。
+  - Fighting NEXUS の大会ページを20大会取り直して照らした：抜けているのは、見出しにルールの無い試合（57回目の決まりで入れていないもの。NexusSPROUT.2 の第18〜47試合など）だけ。
+  - シュートボクシングの1985〜2009年：Web 検索3通り・Yahoo! JAPAN の検索8通り。新しい試合は無かった（data/sb_progress.tsv）。
