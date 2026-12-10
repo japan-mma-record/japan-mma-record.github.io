@@ -18,7 +18,7 @@
 
 お金を払い続ける必要のあるものは使っていません。GitHubのアカウントが消されない限り、サイトは残ります。
 
-### 自動で動いているものの一覧（2026年12月9日の時点。時刻は日本時間）
+### 自動で動いているものの一覧（2026年12月11日の時点。時刻は日本時間）
 
 GitHub の「Actions」の左の一覧の名前と、動かしているプログラム、書くファイルです。どれも失敗しても他には影響せず、これまでの記録は消えません。
 
@@ -35,8 +35,10 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
 | 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | なし |
+| 選手の SNS（Wikidata）（sns.yml） | 毎月4日 4:20 | fetchers/sns_wikidata.py | data/sns/wikidata.tsv | なし |
+| 選手の SNS（団体公式の選手ページ）（sns_official.yml） | 毎週金曜 3:40 | fetchers/sns_official.py rizin / k1 / one（団体ごとに35分まで） | data/sns/official_rizin.tsv・official_k1.tsv・official_one.tsv | あり（RIZIN・ONE・K-1 の選手ページ。79回目） |
 | 年に1回のデータ保存（yearly-archive.yml） | 毎年1月1日 12:00 | （リリースを作るだけ） | なし | なし |
-| ページの中身をのぞく（peek.yml）・動画の題名を調べる（ytinfo.yml） | 手で動かすときだけ | 調べもの用 | なし | なし |
+| ページの中身をのぞく（peek.yml）・動画の題名を調べる（ytinfo.yml）・ページのリンクを調べる（linkprobe.yml）・YouTube の動画を探す（ytsearch.yml） | 手で動かすときだけ | 調べもの用 | なし | なし |
 
 海外の記録サイトの取り込みは、2026年12月9日から：(1) 大会の前に読んで試合が無いまま・勝者が空のまま残った最近60日の大会を毎回読み直し、結果が変わったらその大会の選手のページも読み直す（選手ページの全試合から通算戦績を作るため。読み終わるまで `data/sherdog/refetch.txt` に残る）。(2) 一度見た団体の大会一覧も7日ごとに1ページ目だけ見直す。(3) build.py が、日本で開かれた大会（と、これまで続けて載せてきた海外の団体＝結んだ試合が20以上の団体（UFC・ONE など）の海外の大会）で、2026年11月1日（`data/site.json` の `sherdog_auto_from` で変えられる）から3日前までのもののうち、このサイトの試合と1つも結ばれていない大会を、あちらの記録を出典として自動で足す（団体はこれまでに結んだ試合で一番多いこのサイトの団体。初めての団体と、同じ団体の大会が前後1日にあるものは足さない。選手は同じ人と分かっていればこのサイトの名前、ほかは英字）。あとから団体公式などで同じ大会が入って突き合わせで結ばれると、sd の大会は自動で消える。
 
