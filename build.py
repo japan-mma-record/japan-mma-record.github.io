@@ -1899,10 +1899,10 @@ def main():
             if len(fs) != 1:
                 continue
             fid = next(iter(fs))
-            if fid in wsfid:
-                continue
             x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
             for key in ('x', 'ig'):
+                if fid in wsfid and x['p'].get(key):
+                    continue   # Wikidata で付いたものは変えない（無い方だけ足す）
                 if len(v[key]) == 1:
                     x['p'][key] = next(iter(v[key]))
             nos += 1
