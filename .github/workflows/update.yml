@@ -36,8 +36,10 @@ jobs:
         continue-on-error: true
       - name: Wikipediaから通算戦績を取り込む（毎月1日、まだ無いとき、または[wiki]と書いた更新のとき）
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[wiki]')
+        env:
+          MSG: ${{ github.event.head_commit.message }}
         run: |
-          if [ "$(date -u +%d)" = "01" ] || [ ! -f data/wiki/records.tsv ] || echo "${{ github.event.head_commit.message }}" | grep -q "\[wiki\]"; then python3 wiki_fetch.py; fi
+          if [ "$(date -u +%d)" = "01" ] || [ ! -f data/wiki/records.tsv ] || printf '%s' "$MSG" | grep -q "\[wiki\]"; then python3 wiki_fetch.py; fi
         continue-on-error: true
       - name: 定期的な生存記録（60日間なにも変化がないと自動実行が止まるのを防ぐ）
         run: |
@@ -79,6 +81,9 @@ jobs:
       - name: 検索エンジンに新しいページを知らせる（毎月1日・15日、または[indexnow]と書いた更新のとき）
         if: always()
         continue-on-error: true
+        # 更新の説明文（コミットメッセージ）は環境変数で渡す（文に " や ` が入っても壊れない・命令として動かないように。88回目）
+        env:
+          MSG: ${{ github.event.head_commit.message }}
         run: |
           d=$(date -u +%d)
-          if [ "$d" = "01" ] || [ "$d" = "15" ] || echo "${{ github.event.head_commit.message }}" | grep -q "\[indexnow\]"; then python3 indexnow.py; fi
+          if [ "$d" = "01" ] || [ "$d" = "15" ] || printf '%s' "$MSG" | grep -q "\[indexnow\]"; then python3 indexnow.py; fi
