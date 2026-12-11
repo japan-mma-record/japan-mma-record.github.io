@@ -74,8 +74,11 @@ def title_of(w):
     return ''
 
 
+_NORM_RE = re.compile(r'[\s・･　]')
+
+
 def norm(s):
-    return re.sub(r'[\s・･　]', '', s or '')
+    return _NORM_RE.sub('', s or '')
 
 
 # 名前の異体字（同じ字の別の形）。所属の行を同じ大会・同じ試合番号の選手に当てるときだけ使う（2026-12-11・85回目）
@@ -249,17 +252,22 @@ def load():
     for r in read_tsv(os.path.join(DATA, 'same_person.tsv')):
         if r.get('name') and r.get('to'):
             grp[r['to'].strip()].update({norm(r['name']).lower(), norm(r['to']).lower()})
+    # 試合の選手名から試合を引く表を先に1回だけ作る（名前ごとに全試合を見直すと、何分もかかっていた）
+    BYNM = collections.defaultdict(list)
+    for bl in bouts.values():
+        for b in bl:
+            for k in ('1', '2'):
+                BYNM[norm(b.get(f'fighter{k}')).lower()].append((b, k))
     for to, names in grp.items():
-        ids = {b.get(f'fighter{k}_id') for bl in bouts.values() for b in bl for k in ('1', '2')
-               if norm(b.get(f'fighter{k}')).lower() in names and (b.get(f'fighter{k}_id') or '').startswith('f')}
+        ids = {b.get(f'fighter{k}_id') for n in names for b, k in BYNM.get(n, ())
+               if (b.get(f'fighter{k}_id') or '').startswith('f')}
         if len(ids) > 1:   # 番号の付け間違い（data/id_fixes.tsv で後から外すもの）で f… が2つあるときは、名前が to と同じ選手の番号にする
             ids = {i for i in ids if norm(fighters.get(i) or '').lower() == norm(to).lower()} or ids
         tid = next(iter(ids)) if len(ids) == 1 else 'n' + hashlib.md5(norm(to).encode()).hexdigest()[:9]
-        for bl in bouts.values():
-            for b in bl:
-                for k in ('1', '2'):
-                    if norm(b.get(f'fighter{k}')).lower() in names and not (b.get(f'fighter{k}_id') or '').startswith('f'):
-                        b[f'fighter{k}_id'] = tid
+        for n in names:
+            for b, k in BYNM.get(n, ()):
+                if not (b.get(f'fighter{k}_id') or '').startswith('f'):
+                    b[f'fighter{k}_id'] = tid
         fighters[tid] = to
         for n in names:
             SAMEID[n] = tid
