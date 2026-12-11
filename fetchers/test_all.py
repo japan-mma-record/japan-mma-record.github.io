@@ -418,3 +418,19 @@ _x = [x for x in _b if x['match_no'] == 45][0]
 assert (_x['fighter1'], _x['fighter2'], _x['winner'], _x['method'], _x['round'], _x['time']) == ('リキ', '浩志', '2', 'TKO', '1', '2:54'), _x
 assert [x for x in _b if x['match_no'] == 44][0]['method'] == '判定3-0'   # 「(判定3-0)R:出口」のレフェリー名
 print('Fighting NEXUS 公式: 正常')
+
+# GLADIATOR 公式（gladiator.py、89回目に足した）：1部・2部で振り直される試合の番号を通しにする、所属の折り返し、■の無い見出し・2行の見出し
+import gladiator
+_l = gladiator.event_links(read('gladiator_result_list.html'))
+assert _l[-1] == 'https://gladiator-fc.com/result/gladiator037/' and 'https://gladiator-fc.com/result/gladiator-cs01/' in _l and not any('feed' in x for x in _l), _l[-3:]
+_e, _b = gladiator.parse(text_lines(read('gladiator_037.html')), 'x')
+assert (_e['date'], _e['name'], _e['venue']) == ('2026-11-15', 'GLADIATOR 037 in OSAKA', '176BOX') and len(_b) == 16, (_e, len(_b))
+assert [x['match_no'] for x in _b] == list(range(1, 17))
+_x = _b[4]   # 1部の第5試合：負けた側の所属が次の行に折り返している
+assert (_x['fighter1'], _x['fighter2'], _x['winner'], _x['method'], _x['gym2']) == ('谷口隆元', '熊崎夏暉', '1', '判定3-0', 'BRAVEGYM/第8代GLADIATORフライ級王者'), _x
+_x = _b[6]   # 2部の第1試合 → 通しの7
+assert (_x['fighter1'], _x['fighter2'], _x['match_no']) == ('渡辺天太', '東風月', 7) and _b[3]['method'] == '一本（ギロチン）' and _b[3]['time'] == '1:01', _x
+_e, _b = gladiator.parse(text_lines(read('gladiator_036.html')), 'x')
+assert len(_b) == 18 and _b[1]['fighter1'] == '富士谷雅也' and _b[15]['fighter1'] == 'クォン・ミンス' and '次期タイトル戦決定戦' in _b[15]['weight'], [x['fighter1'] for x in _b]
+assert gladiator.method_of('2R 2分24秒 KO') == ('2', '2:24', 'KO') and gladiator.method_of('判定 2-1') == ('', '', '判定2-1')
+print('GLADIATOR 公式: 正常')
