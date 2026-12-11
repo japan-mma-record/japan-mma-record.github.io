@@ -4,6 +4,7 @@
 出すもの（2026-12-11・82回目）：
   same_day  … 同じ日に、会場の違う2つ以上の大会に出ていて、大会ごとの所属が1つも重ならない
   kid_adult … キッズ・ジュニアの試合より4年以上前に、大人の試合がある
+  master_kid… 柔術のマスター（30歳以上）の試合と、6年以内のキッズ・ジュニアの試合がある
   weight    … 1年以内の2試合で体重（階級の kg）が22kg以上違い、所属も違う
 候補を見て、本当に別の人と分かったものだけ data/split_person.tsv（name, gym, note）で分ける。
 所属が同じで、キッズから大人まで続いている選手・柔術で階級を変えただけの選手は分けない。
@@ -49,6 +50,10 @@ def main():
         ad = [x for x in L if not KID.search(x[3])]
         if ks and ad and int(ks[-1][0][:4]) - int(ad[0][0][:4]) >= 4:
             print('kid_adult', fid, L[0][2], f'キッズ {ks[-1][0]} {ks[-1][1]} {ks[-1][4]}', '/', f'大人 {ad[0][0]} {ad[0][1]} {ad[0][4]}')
+        ms = [x for x in L if 'マスター' in x[3]]   # 柔術のマスター（30歳以上）と、6年以内のキッズ・ジュニアの試合
+        hit_m = next(((m, kk) for m in ms for kk in ks if abs(int(m[0][:4]) - int(kk[0][:4])) <= 6), None)
+        if hit_m:
+            print('master_kid', fid, L[0][2], f'マスター {hit_m[0][0]} {hit_m[0][1]} {hit_m[0][4]}', '/', f'キッズ {hit_m[1][0]} {hit_m[1][1]} {hit_m[1][4]}')
         W = [(d, kg(w), k, g) for d, k, nm, w, g in L if kg(w)]
         hit = None
         for i in range(len(W)):
