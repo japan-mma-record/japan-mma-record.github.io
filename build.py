@@ -1356,6 +1356,7 @@ def main():
                 if norm(b.get(f'fighter{k}')) == norm(r['name']):
                     b[f'fighter{k}_id'] = r['fighter_id']
                     if r.get('name_to'):
+                        b.setdefault(f'_orig{k}', b[f'fighter{k}'])   # 直す前の名前（data/gyms.tsv の行は直す前の名前で書かれていることがあるので、所属を探すときに使う。87回目）
                         b[f'fighter{k}'] = r['name_to']
                     fighters.setdefault(r['fighter_id'], re.sub(r'[\s　]+', '', r.get('name_to') or b[f'fighter{k}']))
                     nbid += 1
@@ -1548,6 +1549,11 @@ def main():
                 # まとめる前の番号の行も「当たった」と記録する（まとめ先の番号・表彰台で先に所属が決まっても、gyms_unmatched.tsv に出さないため。2026-12-11）
                 o1, o2 = gym_of(b['_oeid'], b.get('_ono'), b['fighter1']), gym_of(b['_oeid'], b.get('_ono'), b['fighter2'])
                 g1, g2 = g1 or o1, g2 or o2
+            # data/bout_ids.tsv で名前を直した選手は、直す前の名前の data/gyms.tsv の行も探す（87回目）
+            if b.get('_orig1'):
+                g1 = g1 or gym_of(e['event_id'], b.get('match_no'), b['_orig1']) or (gym_of(b['_oeid'], b.get('_ono'), b['_orig1']) if b.get('_oeid') and b['_oeid'] != e['event_id'] else '')
+            if b.get('_orig2'):
+                g2 = g2 or gym_of(e['event_id'], b.get('match_no'), b['_orig2']) or (gym_of(b['_oeid'], b.get('_ono'), b['_orig2']) if b.get('_oeid') and b['_oeid'] != e['event_id'] else '')
             for k, g in (('1', g1), ('2', g2)):
                 sid = split_id(b.get(f'fighter{k}'), g)
                 if sid:
