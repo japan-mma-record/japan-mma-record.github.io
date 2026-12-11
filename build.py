@@ -536,6 +536,8 @@ def load():
             mn = str(f['match_no'])
             hit = (mn[5:] in (b.get('fighter1') or '') + ' ' + (b.get('fighter2') or '')) if mn.startswith('name:') else str(b.get('match_no')) == mn   # 「name:選手名」なら名前で試合を特定する
             if hit and f['field'] in b:
+                if f['field'] in ('fighter1', 'fighter2') and b[f['field']] and b[f['field']] != f['value']:
+                    b.setdefault('_orig' + f['field'][-1], b[f['field']])   # 直す前の名前（所属の行を探すときに使う。87回目）
                 b[f['field']] = f['value']
                 n_hit += 1
         if not n_hit and str(f['match_no']).startswith('name:'):
@@ -552,6 +554,8 @@ def load():
                         cand += [b for b in bouts.get(k2, [])
                                  if all(p in (norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))) for p in parts)]
             if len(cand) == 1 and f['field'] in cand[0]:
+                if f['field'] in ('fighter1', 'fighter2') and cand[0][f['field']] and cand[0][f['field']] != f['value']:
+                    cand[0].setdefault('_orig' + f['field'][-1], cand[0][f['field']])
                 cand[0][f['field']] = f['value']
                 n_hit = 1
         if not n_hit:
