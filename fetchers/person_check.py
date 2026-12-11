@@ -6,6 +6,7 @@
   kid_adult … キッズ・ジュニアの試合より4年以上前に、大人の試合がある
   master_kid… 柔術のマスター（30歳以上）の試合と、6年以内のキッズ・ジュニアの試合がある
   weight    … 1年以内の2試合で体重（階級の kg）が22kg以上違い、所属も違う
+  belt      … 柔術の帯が前の試合より後の試合で下がっている（所属が違えば別の人。82回目に54人を分けた）
 候補を見て、本当に別の人と分かったものだけ data/split_person.tsv（name, gym, note）で分ける。
 所属が同じで、キッズから大人まで続いている選手・柔術で階級を変えただけの選手は分けない。
 """
@@ -13,6 +14,7 @@ import collections, json, os, re, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KID = re.compile(r'キッズ|ジュニア|Jr\.?|小学|中学|KIDS|ジュブナイル|ピーウィー|ティーン|マイティーマイト|ユース|U-?1[0-7]')
+BELT = {'白帯': 0, '青帯': 1, '紫帯': 2, '茶帯': 3, '黒帯': 4}
 gk = lambda x: re.sub(r'[\s.．・･\-‐]', '', unicodedata.normalize('NFKC', x or '')).lower()
 
 
@@ -67,6 +69,17 @@ def main():
                 break
         if hit:
             print('weight', fid, L[0][2], f'{hit[0][0]} {hit[0][1]}kg {hit[0][2]} {hit[0][3]}', '/', f'{hit[1][0]} {hit[1][1]}kg {hit[1][2]} {hit[1][3]}')
+        mx = None   # 柔術の帯が、前の試合より後の試合で下がっている（帯は下がらない）。所属が違えば別の人の見込みが高い
+        for d, k, nm, w, g in L:
+            m = re.search(r'(白帯|青帯|紫帯|茶帯|黒帯)', w)
+            if not m or KID.search(w):
+                continue
+            r = BELT[m.group(1)]
+            if mx and r < mx[0]:
+                print('belt', fid, nm, f'{mx[1]} {mx[2]} {mx[3]}', '/', f'後 {d} {k} {m.group(1)} {g}', '（所属が同じ）' if gk(g) == gk(mx[3]) else '')
+                break
+            if not mx or r > mx[0]:
+                mx = (r, d, k, g)
 
 
 if __name__ == '__main__':
