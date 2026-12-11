@@ -54,6 +54,8 @@ function buildIndex(){
   for(const e of D.events){ const bs = D.bouts[e[0]] || []; bs.forEach((b,i)=>{
     if(b[1]) (byFighter[b[1]] = byFighter[b[1]] || []).push([e,b,1]);
     if(b[3]) (byFighter[b[3]] = byFighter[b[3]] || []).push([e,b,2]);
+    (b[18]||[]).forEach(t=>{ if(t && t!==b[1]) (byFighter[t] = byFighter[t] || []).push([e,b,1]); });   // タッグの試合は組んだ選手それぞれにも
+    (b[19]||[]).forEach(t=>{ if(t && t!==b[3]) (byFighter[t] = byFighter[t] || []).push([e,b,2]); });
   }); }
 }
 
@@ -292,7 +294,7 @@ function fHist(list, nm){
   const jp = /[\u3040-\u30ff\u4e00-\u9fff]/.test(nm||''); const nk = x=>x.replace(/[\s・･=＝.．"“”'’]/g,'').normalize('NFKC').toLowerCase();
   const cnt = {}; list.forEach(([e,b,side])=>{ const k=nk((side===1?b[2]:b[4])||''); cnt[k]=(cnt[k]||0)+1; });
   const walk1 = (get, key) => { const h=[]; asc.forEach(([e,b,side])=>{ const v=get(b,side); if(!v) return; const L=h.find(r=>key(r[0])===key(v)); if(L) L[2]=e[1]; else h.push([v,e[1],e[1]]); }); return h; };
-  const n = walk1((b,side)=>{ const v=(side===1?b[2]:b[4])||''; return (jp && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(v)) || (cnt[nk(v)]||0) < 2 ? '' : v; }, nk);
+  const n = walk1((b,side)=>{ const v=(side===1?b[2]:b[4])||''; return (jp && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(v)) || /[＆&]/.test(v) || (cnt[nk(v)]||0) < 2 ? '' : v; }, nk);
   const tbl = (t,h,c) => `<h2 class="sec">${t}</h2><div class="tbl"><table><thead><tr><th>${c}</th><th class="num">期間（試合の日付）</th></tr></thead><tbody>${h.slice().reverse().map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${span(r[1],r[2])}</td></tr>`).join('')}</tbody></table></div>`;
   const nOK = new Set(n.map(r=>nk(r[0]))).size >= 2;
   const gu = [...new Set(g.slice().reverse().map(r=>r[0]))];

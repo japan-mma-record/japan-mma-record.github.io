@@ -1127,6 +1127,18 @@ def fhref(fid, pre='../'):
     return f'{pre}f/{fid}.html' if fid in STATIC else f'{pre}index.html#f-{fid}'
 
 
+def strip_sponsor(n):
+    """大会名から冠スポンサー（「○○ Presents」「（○○ presents）」）を外す。外すと空になるときはそのまま"""
+    if not n or not re.search(r'presents', n, re.I):
+        return n
+    m = re.sub(r'[（(]\s*[^（）()]*?\s*presents\s*[）)]', '', n, flags=re.I)
+    m = re.sub(r'^[「『]?\s*[^「」『』]*?\s*presents\s*', '', m, flags=re.I) if not re.search(r'[（(][^（）()]*presents', n, re.I) else m
+    m = re.sub(r'\s+', ' ', m).strip(' 　')
+    if n.startswith('「') and not m.startswith('「') and m.endswith('」'):
+        m = m[:-1]
+    return m or n
+
+
 def podium_html(ps):
     if not ps:
         return ''
@@ -1232,6 +1244,10 @@ def main():
                  or (e['date'], methods.event_name(e['name'])) in team_keys), key=lambda e: (e['date'], e['event_id']))
     for e in ev:
         bouts.setdefault(e['event_id'], [])
+    # 冠スポンサーの名前（「宗明建設 Presents」「Yogibo presents」など）は大会名に出さない（管理者の指示 2026-12-11）
+    for e in ev:
+        e['name_full'] = e['name']
+        e['name'] = strip_sponsor(e['name'])
     ev_list = [[e['event_id'], e['date'], e['promotion'], e['name'], e.get('venue', ''),
                 [s for s in (e.get('sources') or '').split(' ') if s], len(bouts[e['event_id']])] for e in ev]
     # 世界の団体・グラップリングの大会には、出場した日本人選手の名前を添える（一覧で見つけやすくするため）
@@ -1471,6 +1487,31 @@ def main():
     ngym = 0
     bout_out = {}
     used = set()
+    # タッグマッチ（名前が「A＆B」）の試合は、組んだ選手それぞれの戦績にも入れる（管理者の指示 2026-12-11）
+    NAMEID = collections.defaultdict(set)
+    for fid0, nm0 in fighters.items():
+        nm0 = nm0 if isinstance(nm0, str) else ''
+        if nm0 and '＆' not in nm0 and '&' not in nm0:
+            NAMEID[norm(nm0).lower()].add(fid0)
+    def team_ids(name):
+        if not name or not re.search(r'[＆&]', name) or not re.search(r'[ぁ-んァ-ヶ一-龥]', name):
+            return []
+        out = []
+        for part in re.split(r'[＆&]', name):
+            pa = alias(part.strip())
+            if not norm(pa):
+                continue
+            k0 = norm(pa).lower()
+            cand = NAMEID.get(k0, set())
+            fs = [c for c in cand if c.startswith('f')]
+            fid0 = SAMEID.get(k0) or (fs[0] if len(fs) == 1 else (next(iter(cand)) if len(cand) == 1 else ''))
+            if not fid0 and not cand:
+                fid0 = 'n' + hashlib.md5(norm(pa).encode()).hexdigest()[:9]
+                fighters.setdefault(fid0, re.sub(r'[\s　]+', '', pa))
+            if fid0:
+                out.append(fid0)
+        return out
+    nteam = 0
     for e in ev:
         rows = []
         for b in bouts[e['event_id']]:
@@ -1492,9 +1533,16 @@ def main():
                          b.get('fighter1_id') or '', b['fighter1'], b.get('fighter2_id') or '', b['fighter2'],
                          WIN.get(b.get('winner') or '', ''), b.get('method') or '', b.get('round') or '',
                          b.get('time') or '', b.get('weight') or '', 1 if (b.get('note') or '') == 'uncertain' else 0, b.get('rule') or '', b.get('video') or '', b.get('title') or title_of(b.get('weight')), b.get('tnote') or '', b.get('mat') or '', g1, g2])
+            t1, t2 = team_ids(b['fighter1']), team_ids(b['fighter2'])
+            if t1 or t2:
+                b['team1'], b['team2'] = t1, t2
+                rows[-1] += [t1, t2]
+                used.update(t1 + t2)
+                nteam += 1
             used.update(x for x in (b.get('fighter1_id'), b.get('fighter2_id')) if x)
         bout_out[e['event_id']] = rows
     print(f'所属が入った選手（試合ごと）: {ngym}')
+    print(f'タッグの試合（組んだ選手それぞれの戦績にも入れた）: {nteam}')
     fout = {i: [fighters.get(i, ''), '', 1] for i in used if fighters.get(i)}
     # 柔術などの表彰台の選手を選手ページにつなぐ
     # 1) 同じ大会の試合に同じ名前の選手がいればその選手
@@ -1611,8 +1659,8 @@ def main():
     teams = collections.defaultdict(list)
     by_dn = {}
     for e in ev:
-        by_dn.setdefault((e['date'], methods.event_name(e['name'])), e['event_id'])
-        by_dn.setdefault(('', methods.event_name(e['name'])), e['event_id'])
+        by_dn.setdefault((e['date'], methods.event_name(e.get('name_full') or e['name'])), e['event_id'])
+        by_dn.setdefault(('', methods.event_name(e.get('name_full') or e['name'])), e['event_id'])
     for r in read_tsv(os.path.join(DATA, 'teams.tsv')):
         nm = methods.event_name(r.get('event_name_ja'))
         eid = by_dn.get((r.get('date', ''), nm)) or by_dn.get(('', nm))
@@ -1624,6 +1672,8 @@ def main():
     if os.path.exists(up_path):
         today = site['built']
         upcoming = [u for u in json.load(open(up_path, encoding='utf-8')) if (u.get('d') or '') >= today]
+        for u in upcoming:
+            u['n'] = strip_sponsor(u.get('n') or '')
     write_json('events.json', ev_list)
     write_json('bouts.json', bout_out)
     # 選手のほかの競技の試合（data/other_bouts.tsv：fighter_id, date, event, opponent, result(勝/敗/分/無効), method, round, time, rule, source_url）
@@ -1695,6 +1745,9 @@ def main():
             for k in ('1', '2'):
                 if b.get(f'fighter{k}_id'):
                     e_by[b[f'fighter{k}_id']].append((e, b, int(k)))
+                for t in b.get(f'team{k}') or []:
+                    if t != b.get(f'fighter{k}_id'):
+                        e_by[t].append((e, b, int(k)))
     # 静的ページを作る選手：選手番号 f の選手全員と、名前だけの選手のうち柔術以外の試合がある選手。
     # それ以外の選手（柔術だけの選手など）へのリンクはサイト内の画面（index.html#f-…）に向ける（存在しないページへのリンクを作らない）
     STATIC.clear()
