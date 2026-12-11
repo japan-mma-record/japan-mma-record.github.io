@@ -2165,12 +2165,21 @@ def main():
         for f in EVFIXMISS:
             fp.write(f"{f.get('event_id')}\tevent_fixes\t{f.get('field')}\t{f.get('value')}\n")
     with open(os.path.join(OUT, 'data', 'gyms_unmatched.tsv'), 'w', encoding='utf-8') as fp:
-        fp.write('event_id\tmatch_no\tname\tgym\n')
-        nun = 0
+        # note 列（87回目）：same_gym＝その大会（同じ試合番号）の選手にすでに同じ所属が入っている（名前の違う2つの出典の行で、害は無い）、
+        # no_event＝その大会番号がサイトに無い（ほかの大会にまとめた・グラップリングだけで載せない大会）。空のものが本当に当たっていない行
+        fp.write('event_id\tmatch_no\tname\tgym\tnote\n')
+        nun = nreal = 0
+        gk2 = lambda x: re.sub(r'[\s.．・･\-‐]', '', unicodedata.normalize('NFKC', x or '')).lower()
         for eid0, no0, nm0, k0, g0 in GYM_ROWS:
             if (eid0, k0) not in GYM_USED:
-                fp.write(f'{eid0}\t{no0}\t{nm0}\t{g0}\n'); nun += 1
-    print(f'data/gyms.tsv で、どの試合の選手にも当たらなかった行: {nun}（_site/data/gyms_unmatched.tsv）')
+                rows0 = bout_out.get(eid0)
+                if rows0 is None:
+                    note = 'no_event'
+                else:
+                    cand = [r0 for r0 in rows0 if not no0 or str(r0[0]) == str(no0)]
+                    note = 'same_gym' if any(gk2(g0) and gk2(g0) in (gk2(r0[16]), gk2(r0[17])) for r0 in cand) else ''
+                fp.write(f'{eid0}\t{no0}\t{nm0}\t{g0}\t{note}\n'); nun += 1; nreal += not note
+    print(f'data/gyms.tsv で、どの試合の選手にも当たらなかった行: {nun}（_site/data/gyms_unmatched.tsv。note 列が空の本当に当たっていない行は {nreal}）')
     with open(os.path.join(OUT, 'data', 'sherdog_changes.tsv'), 'w', encoding='utf-8') as fp:
         fp.write('event_id\tmatch_no\tfighter1\tfighter2\tfield\tbefore\tafter\n')
         for c in SDCHG:
