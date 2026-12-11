@@ -65,7 +65,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 - 自動で書かれる（手で直さない）：`data/auto/`、`data/sherdog/`、`data/matchlog/`、`data/penlab/`・`data/mnews/`、`data/shootboxing/`、`data/ganryujima/`、`data/sb_wiki/`、`data/wiki/`、`data/yt/`、`data/upcoming.json`。
 - 調べた記録：`data/sb_progress.tsv`（シュートボクシングの2009年以前を探した出典）、`data/jbjjf_progress.tsv`（JBJJF の大会ごと）、`data/wiki_check_progress.tsv`（Wikipedia との食い違いを確かめた結果）、`data/completion.tsv`（進み具合の数。`python3 fetchers/completion.py "ラベル"` で1行足す）。
 - サイトの見た目は `template/`、作るのは `build.py`（約10〜15分）。できたものは `_site/`（保存しない）。
-- ビルドのあとに見ると直すところが分かる表（_site/data/）：`fixes_unmatched.tsv`（data/fixes.tsv で、どの試合にも当たらなかった行。0行が正常）、`gyms_unmatched.tsv`（data/gyms.tsv で当たらなかった行）、`wiki_check.tsv`（Wikipedia の戦績表との食い違い）、`sherdog_changes.tsv`（海外の記録サイトに合わせて直した項目）。同じ名前の別の人がまざっていそうな選手は `python3 fetchers/person_check.py` で候補が出る（data/split_person.tsv で分ける）。名前を data/aliases.tsv・data/bout_ids.tsv でまとめたあとは、fixes_unmatched.tsv が増えていないか必ず見ること（name: の行が当たらなくなる）。
+- ビルドのあとに見ると直すところが分かる表（_site/data/）：`fixes_unmatched.tsv`（data/fixes.tsv で、どの試合にも当たらなかった行。0行が正常）、`gyms_unmatched.tsv`（data/gyms.tsv で当たらなかった行。note 列が空の行だけが本当に当たっていない行で、same_gym・no_event は害が無い）、`wiki_check.tsv`（Wikipedia の戦績表との食い違い）、`sherdog_changes.tsv`（海外の記録サイトに合わせて直した項目）。同じ名前の別の人がまざっていそうな選手は `python3 fetchers/person_check.py` で候補が出る（data/split_person.tsv で分ける）。名前を data/aliases.tsv・data/bout_ids.tsv でまとめたあとは、fixes_unmatched.tsv が増えていないか必ず見ること（name: の行が当たらなくなる）。
 
 ## 2. ときどき確かめてほしいこと
 
