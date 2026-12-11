@@ -893,7 +893,8 @@ def load():
                 b['method'] = methods.tidy(sm)
                 SDCHG.append([eid, b.get('match_no'), b.get('fighter1'), b.get('fighter2'), 'method', '', b['method']])
             new = {}
-            if not b.get('time') and tm:
+            tm = methods.time(tm)   # 「5;00」のような区切りの崩れを直す。秒が60以上・形の崩れた時間は使わない（88回目）
+            if not b.get('time') and tm and re.fullmatch(r'\d{1,2}:[0-5]\d', tm):
                 new['time'] = tm
             if not b.get('round') and rd and _mins(b.get('time') or tm) < 6:
                 new['round'] = rd
