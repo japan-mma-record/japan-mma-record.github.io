@@ -15,5 +15,5 @@ jobs:
           IFS='｜' read -ra QS <<< "${{ github.event.inputs.q }}"
           for q in "${QS[@]}"; do
             echo "== $q"
-            yt-dlp --flat-playlist --no-warnings --print "%(id)s	%(channel)s	%(title)s" "ytsearch25:$q" || true
+            yt-dlp --flat-playlist --no-warnings --print "%(id)s	%(channel)s	%(title)s	%(description)s" "ytsearch25:$q" || true
           done
