@@ -1,0 +1,68 @@
+"""同じ選手ページにまとまっている試合のうち、同じ名前の別の人がまざっていそうなものを出す（調べもの用。自動では直さない）。
+
+使い方: python3 build.py のあと  python3 fetchers/person_check.py  → 画面に候補を出す
+出すもの（2026-12-11・82回目）：
+  same_day  … 同じ日に、会場の違う2つ以上の大会に出ていて、大会ごとの所属が1つも重ならない
+  kid_adult … キッズ・ジュニアの試合より4年以上前に、大人の試合がある
+  weight    … 1年以内の2試合で体重（階級の kg）が22kg以上違い、所属も違う
+候補を見て、本当に別の人と分かったものだけ data/split_person.tsv（name, gym, note）で分ける。
+所属が同じで、キッズから大人まで続いている選手・柔術で階級を変えただけの選手は分けない。
+"""
+import collections, json, os, re, unicodedata
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KID = re.compile(r'キッズ|ジュニア|Jr\.?|小学|中学|KIDS|ジュブナイル|ピーウィー|ティーン|マイティーマイト|ユース|U-?1[0-7]')
+gk = lambda x: re.sub(r'[\s.．・･\-‐]', '', unicodedata.normalize('NFKC', x or '')).lower()
+
+
+def kg(w):
+    if re.search(r'チーム|～|total|オープン|OPEN|無差別|計量なし', w):
+        return None
+    m = re.search(r'(\d{2,3}(?:\.\d+)?)\s*(?:kg|Kg|KG|ｋｇ)', w)
+    x = float(m.group(1)) if m else None
+    return x if x and 20 <= x <= 200 else None
+
+
+def main():
+    E = {e[0]: e for e in json.load(open(os.path.join(ROOT, '_site', 'data', 'events.json'), encoding='utf-8'))}
+    B = json.load(open(os.path.join(ROOT, '_site', 'data', 'bouts.json'), encoding='utf-8'))
+    app = collections.defaultdict(list)   # 選手 → (日付, 大会, 名前, 階級, 所属)
+    for k, bs in B.items():
+        e = E.get(k)
+        if not e or k.startswith(('j', 'm')):
+            continue
+        for b in bs:
+            for fid, nm, gi in ((b[1], b[2], 16), (b[3], b[4], 17)):
+                if fid:
+                    app[fid].append((e[1], k, nm, str(b[9]), b[gi] if len(b) > gi else ''))
+    for fid, L in sorted(app.items()):
+        L.sort()
+        byday = collections.defaultdict(lambda: collections.defaultdict(set))
+        for d, k, nm, w, g in L:
+            byday[d][k].add(gk(g))
+        for d, evs in byday.items():
+            if len(evs) > 1 and len({E[k][4] for k in evs}) > 1:
+                gs = [g - {''} for g in evs.values()]
+                if all(gs) and not set.intersection(*gs):
+                    print('same_day', fid, L[0][2], d, ' / '.join(f'{k}（{E[k][4][:12]}）' for k in evs))
+        ks = [x for x in L if KID.search(x[3])]
+        ad = [x for x in L if not KID.search(x[3])]
+        if ks and ad and int(ks[-1][0][:4]) - int(ad[0][0][:4]) >= 4:
+            print('kid_adult', fid, L[0][2], f'キッズ {ks[-1][0]} {ks[-1][1]} {ks[-1][4]}', '/', f'大人 {ad[0][0]} {ad[0][1]} {ad[0][4]}')
+        W = [(d, kg(w), k, g) for d, k, nm, w, g in L if kg(w)]
+        hit = None
+        for i in range(len(W)):
+            for j in range(i + 1, len(W)):
+                if int(W[j][0][:4]) - int(W[i][0][:4]) > 1:
+                    break
+                if abs(W[i][1] - W[j][1]) >= 22 and gk(W[i][3]) != gk(W[j][3]):
+                    hit = (W[i], W[j])
+                    break
+            if hit:
+                break
+        if hit:
+            print('weight', fid, L[0][2], f'{hit[0][0]} {hit[0][1]}kg {hit[0][2]} {hit[0][3]}', '/', f'{hit[1][0]} {hit[1][1]}kg {hit[1][2]} {hit[1][3]}')
+
+
+if __name__ == '__main__':
+    main()
