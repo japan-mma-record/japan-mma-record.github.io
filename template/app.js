@@ -352,7 +352,7 @@ function loadPF(id){ const f=D.fighters[id]; if(!f||!f[3]) return;
     b.innerHTML=`<h2 class="sec">柔術の入賞のまとめ</h2>
       <div class="kpis" style="margin-bottom:10px">${kp('優勝',n1)}${kp('準優勝',n2)}${kp('3位',n3)}${kp('大会',evs)}</div>
       <p class="sub" style="font-size:14px;line-height:1.8">${desc}${belt?`　現在の帯：<b>${esc(belt)}帯</b>`:''}</p>
-      ${bt.length>1?`<h3 class="sec" style="font-size:15px">帯の変遷</h3><p class="sub" style="font-size:14px">${bt.map(([b,y])=>`${esc(b)}帯 ${y}年`).join('　→　')}</p><p class="sub" style="font-size:12px;color:var(--fg3)">※出場した区分の帯から見たもので、実際に帯が上がった日ではありません。</p>`:''}
+      
       ${yl.length>1?`<h3 class="sec" style="font-size:15px">年別の入賞</h3><div class="tbl"><table><tbody>${yl.map(([y,o])=>`<tr><td class="num" style="width:4em">${y}</td><td>${bar(o)}</td><td class="num" style="width:9em">優勝${o[0]}・準${o[1]}・3位${o[2]}</td></tr>`).join('')}</tbody></table></div>`:''}
       ${bc.length||wc.length?`<h3 class="sec" style="font-size:15px">出場した区分</h3><p class="sub" style="font-size:14px">${bc.length?'帯：'+bc.map(([k,v])=>`${esc(k)}帯 ${v}`).join('・'):''}${wc.length?'　階級：'+wc.map(([k,v])=>`${esc(k)} ${v}`).join('・'):''}</p>`:''}
       ${same.length?`<h3 class="sec" style="font-size:15px">同じ道場の選手${team?`（${esc(team)}）`:''}</h3><div class="pgrid">${same.filter(x=>D.fighters[x[0]]).map(x=>`<a href="#f-${esc(x[0])}"><b>${esc(x[1])}</b><span>優勝${x[2]}回・入賞${x[3]}回</span></a>`).join('')}</div>`:''}
