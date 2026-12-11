@@ -28,13 +28,13 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 海外の記録サイトの戦績の取り込み（sherdog.yml） | 6時間ごと | fetchers/sherdog.py → build.py → fetchers/sherdog_match.py | data/sherdog/（fights.tsv・events.tsv・bout_map.tsv など） | あり（大会ページ・選手ページ・突き合わせの部品） |
 | （上の続き）あちらにしか無い日本の大会 | 毎回の build.py | build.py の add_sherdog_only | （作るだけ。大会番号 sd＋あちらの番号） | あり（同じ団体の前後1日の大会と重なっていないこと） |
 | JBJJF のトーナメント表の取り込み（jbjjf.yml） | 毎日 4:33 | fetchers/jbjjf_auto.py | data/auto/jbjjf/（events・bouts・gyms・mats・done） | あり（結果一覧・記事の読み取り） |
-| 柔術の入賞記録の取り込み（matchlog.yml） | 毎週月曜 2:40 | fetchers/matchlog.py、matchlog_dates.py、en_links.py | data/matchlog/、data/en_links.tsv | あり（大会ページ・日付の補い） |
+| 柔術の入賞記録の取り込み（matchlog.yml） | 毎週月曜 2:40 | fetchers/matchlog.py、matchlog_dates.py、en_links.py | data/matchlog/、data/en_links.tsv | あり（大会ページ・日付の補い・英字の名前とローマ字のそろえ方（87回目）） |
 | 選手名鑑の取り込み（fighter_sources.yml） | 毎週水曜 3:50 | fetchers/fighter_sources.py penlab / mnews | data/penlab/、data/mnews/ | あり（FIGHT BASE・Mニュースの選手ページ） |
 | シュートボクシング公式の試合結果の取り込み（shootboxing.yml） | 毎週水曜 4:20 | fetchers/shootboxing.py | data/shootboxing/ | あり（結果ページ・結果一覧・R と時間の補い） |
 | 巌流島公式の大会結果の取り込み（ganryujima.yml） | 毎週水曜 4:30 | fetchers/ganryujima.py | data/ganryujima/ | あり（結果ページ） |
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
-| 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | なし |
+| 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | あり（投稿文の作り方だけ。87回目。Buffer への送信は確かめない） |
 | 選手の SNS（Wikidata）（sns.yml） | 毎月4日 4:20 | fetchers/sns_wikidata.py | data/sns/wikidata.tsv | あり（結果の集め方。82回目） |
 | 選手の SNS（団体公式の選手ページ）（sns_official.yml） | 毎週金曜 3:40 | fetchers/sns_official.py rizin / k1 / one（団体ごとに35分まで） | data/sns/official_rizin.tsv・official_k1.tsv・official_one.tsv | あり（RIZIN・ONE・K-1 の選手ページ。79回目） |
 | 年に1回のデータ保存（yearly-archive.yml） | 毎年1月1日 12:00 | （リリースを作るだけ） | なし | なし |

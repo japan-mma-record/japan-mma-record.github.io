@@ -369,3 +369,32 @@ _sw.add([{'title': {'value': '選手甲'}, 'x': {'value': '@koh_x'}, 'ig': {'val
          {'title': {'value': 'B'}}], _xs, _igs)
 assert sorted(_sw.to_rows(_xs, _igs)) == [['選手乙', '', 'otsu_ig'], ['選手甲', 'koh_x', 'koh_ig']], _sw.to_rows(_xs, _igs)
 print('Wikidata の SNS の集め方: 正常')
+
+# 柔術のアルファベット表記の入賞者を日本語名につなぐ表（en_links.py、毎週の matchlog.yml）：名前・ローマ字のそろえ方（87回目）
+import en_links as _el
+assert _el.name_key('Haru  ISHII') == _el.name_key('Ishii Haru') == 'haru ishii'
+assert _el.rn('Yuuzirou') == _el.rn('Yujiro') and _el.rn('Gotou') == _el.rn('Goto') and _el.rn('Ishii') == _el.rn('Ishi')
+assert _el.fedp('ASJJF Japan') == 'asjjf' and _el.fedp('') == 'jbjjf'
+try:
+    import pykakasi   # 毎日の更新（update.yml）には入っていないので、入っているときだけ確かめる
+except ImportError:
+    pykakasi = None
+if pykakasi:
+    assert _el.same_team('Tri-Force Ikebukuro', 'トライフォース池袋') and not _el.same_team('Carpe Diem', 'トライフォース池袋')
+print('柔術の英字の入賞者のつなぎ方: 正常')
+
+# 毎日の SNS 投稿の文（xpost.py）：公開中のデータの形（upcoming.json・events.json・bouts.json・meta.json）から投稿文を作れること（87回目）
+import datetime as _dt, importlib.util as _iu
+_sp = _iu.spec_from_file_location('xpost', os.path.join(os.path.dirname(here), 'xpost.py'))
+_xp = _iu.module_from_spec(_sp); _sp.loader.exec_module(_xp)
+assert _xp.weight('abc') == 3 and _xp.weight('あい') == 4 and _xp.weight('https://example.com/x') == 23
+assert _xp.short_venue('ニューピアホール（東京）') == 'ニューピアホール'
+_fake = {'data/upcoming.json': [{'d': '2026-12-13', 'n': 'DEEP 135 IMPACT', 'v': 'ニューピアホール（東京）', 'm': {'f1': '甲', 'f2': '乙'}}],
+         'data/events.json': [['e1', '2016-12-13', 'deep', '昔の大会', '', [], 1], ['e2', '2016-12-13', 'jbjjf', '柔術の大会', '', [], 1]],
+         'data/bouts.json': {'e1': [[1, 'f1', '丙', 'f2', '丁', 2, '一本', '1', '1:00', '', 0, '']]},
+         'data/meta.json': {'bjj': ['jbjjf']}}
+_xp.get = lambda p: _fake[p]
+_t = _xp.build_text(_dt.date(2026, 12, 13), False, False)
+assert '【本日の大会】\n・DEEP 135 IMPACT（ニューピアホール）\n　メイン：甲 vs 乙' in _t and '10年前（2016年）昔の大会\n　メイン：丁 def. 丙' in _t and '柔術の大会' not in _t, _t
+assert _xp.weight(_t) <= 280
+print('毎日の SNS 投稿の文: 正常')
