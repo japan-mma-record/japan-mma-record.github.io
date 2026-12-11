@@ -84,7 +84,9 @@ def norm(s):
 # 名前の異体字（同じ字の別の形）。所属の行を同じ大会・同じ試合番号の選手に当てるときだけ使う（2026-12-11・85回目）
 ITAIJI = str.maketrans({'邊': '辺', '邉': '辺', '齋': '斎', '齊': '斎', '嶋': '島', '嶌': '島', '澤': '沢', '廣': '広', '濱': '浜', '關': '関',
                         '﨑': '崎', '嵜': '崎', '髙': '高', '國': '国', '櫻': '桜', '栁': '柳', '眞': '真', '德': '徳', '實': '実', '澁': '渋',
-                        '晧': '皓', '舘': '館', '龍': '竜', '瀨': '瀬', '惠': '恵', '冨': '富', '條': '条', '槇': '槙', '藪': '薮', '靜': '静'})
+                        '晧': '皓', '舘': '館', '龍': '竜', '瀨': '瀬', '惠': '恵', '冨': '富', '條': '条', '槇': '槙', '藪': '薮', '靜': '静',
+                        # 87回目：斉＝斎、濵＝浜、遙＝遥、凜＝凛、杰＝傑、榮＝栄、黑＝黒、薗＝園（所属の行の名前の当て方だけに使う）
+                        '斉': '斎', '濵': '浜', '遙': '遥', '凜': '凛', '杰': '傑', '榮': '栄', '黑': '黒', '薗': '園'})
 
 
 # 同じ人の名前の書き方をそろえる（data/aliases.tsv：name, to, note）
@@ -1430,8 +1432,9 @@ def main():
         GYM_ROWS.append((r['event_id'], str(r.get('match_no') or '').strip(), r['name'], k, g))
         GYM[(r['event_id'], str(r.get('match_no') or '').strip(), k)] = g
         GYM.setdefault((r['event_id'], '', k), g)
-        if str(r.get('match_no') or '').strip():
-            GYMV.setdefault((r['event_id'], str(r['match_no']).strip(), vkey(k)), []).append((k, g))
+        GYMV.setdefault((r['event_id'], str(r.get('match_no') or '').strip(), vkey(k)), []).append((k, g))
+        if str(r.get('match_no') or '').strip():   # 試合番号の書いてある行も、番号なしで探せるようにする（87回目）
+            GYMV.setdefault((r['event_id'], '', vkey(k)), []).append((k, g))
     # 自動の取り込み（fetchers/ の修斗・DEEP・パンクラス・GRACHAN・WARDOG）が公式の結果ページから読んだ所属（data/auto/gyms.tsv）。
     # data/gyms.tsv に同じ大会・同じ選手の行があればそちらを使う。自動の大会が手で入れた大会（同じ団体・同じ日）に置きかわったときは、その大会の同じ名前の選手に当てる
     sys.path.insert(0, os.path.join(ROOT, 'fetchers'))
@@ -1470,8 +1473,13 @@ def main():
         g = GYM.get((eid, str(no or '').strip(), k)) or GYM.get((eid, '', k)) or ''
         if g:
             GYM_USED.add((eid, k))
-        elif str(no or '').strip():
-            hit = GYMV.get((eid, str(no).strip(), vkey(k))) or []
+        else:
+            # 異体字（渡邊＝渡辺 など）だけ違う名前の行：同じ試合番号の行、なければ同じ大会の番号なしの行（どちらも所属が1つに決まるときだけ）。
+            # 試合番号 0（番号の無い大会）も番号として探す（87回目。前は 0 を「番号なし」と見ていて当たらなかった）
+            sno = '' if no is None else str(no).strip()
+            hit = (GYMV.get((eid, sno, vkey(k))) or []) if sno else []
+            if not hit or len({x[1] for x in hit}) != 1:
+                hit = GYMV.get((eid, '', vkey(k))) or []
             if len({x[1] for x in hit}) == 1:
                 g = hit[0][1]
                 for k1, _g in hit:
