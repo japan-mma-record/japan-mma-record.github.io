@@ -23,6 +23,11 @@ DATA = os.path.join(ROOT, 'data')
 OUT = os.path.join(ROOT, '_site')
 TPL = os.path.join(ROOT, 'template')
 
+if os.environ.get('BUILD_TIMING'):   # BUILD_TIMING=1 python3 build.py で、出力の行ごとに経過秒を出す（どこが遅いか調べる用）
+    import builtins, time as _t
+    _t0 = _t.time(); _p0 = builtins.print
+    builtins.print = lambda *a, **k: _p0(f'[{_t.time() - _t0:7.1f}s]', *a, **k)
+
 
 def read_tsv(path):
     if not os.path.exists(path):
@@ -1680,6 +1685,55 @@ def main():
             u['n'] = strip_sponsor(u.get('n') or '')
     write_json('events.json', ev_list)
     write_json('bouts.json', bout_out)
+    # 画面を速くするため、試合の記録を分けて書く（管理者の指示 2026-12-11「ページの記録の読み込みも遅い」）
+    #   data/b/<年>.json … その年の大会の全試合（大会のページで使う）
+    #   data/fb/<xx>.json … 選手ごとの試合（選手のページで使う。xx は選手番号から作る2桁の16進数。app.js の fbKey と同じ計算）
+    #   data/mb.json … 大会ごとのメイン・セミ・タイトル戦の要点（トップ・大会一覧・団体ページで使う）
+    def fb_key(fid):
+        h = 0
+        for ch in fid:
+            h = (h * 31 + ord(ch)) & 0xffffffff
+        return '%02x' % (h % 256)
+    ev_date = {e['event_id']: e['date'] for e in ev}
+    for sub in ('b', 'fb'):
+        d0 = os.path.join(OUT, 'data', sub)
+        if os.path.isdir(d0):
+            shutil.rmtree(d0)
+        os.makedirs(d0)
+    by_year = collections.defaultdict(dict)
+    by_fb = collections.defaultdict(lambda: collections.defaultdict(list))
+    MBO = {}
+    BJJP = set(site.get('bjj_promotions') or [])
+    ev_promo = {e['event_id']: e['promotion'] for e in ev}
+    for eid, rows in bout_out.items():
+        by_year[(ev_date.get(eid) or 'x')[:4]][eid] = rows
+        for i, r in enumerate(rows):
+            seen0 = set()
+            for side, fi, ti in ((1, 1, 18), (2, 3, 19)):
+                for f0 in [r[fi]] + (r[ti] if len(r) > ti else []):
+                    if f0 and (f0, side) not in seen0:
+                        seen0.add((f0, side))
+                        by_fb[fb_key(f0)][f0].append([eid, i, side, r])
+        if rows and ev_promo.get(eid) not in BJJP:
+            pool = [r for r in rows if not r[11]] or rows
+            pool = [r for _, r in sorted(enumerate(pool), key=lambda x: ((x[1][0] or 0), x[0]))]
+            m = pool[-1]; se = pool[-2] if len(pool) > 2 else None
+            t = [r for r in pool if r is not m and r is not se and r[13] and re.search(r'タイトル|王座', r[13])]
+            pick = lambda r: [r[2], r[4], r[5], r[6], r[13], r[10]] if r else None
+            MBO[eid] = [pick(m), pick(se), pick(t[-1] if t else None), pick(rows[-1])]
+    for y, d in by_year.items():
+        with open(os.path.join(OUT, 'data', 'b', f'{y}.json'), 'w', encoding='utf-8') as fp:
+            json.dump(d, fp, ensure_ascii=False, separators=(',', ':'))
+    for k, d in by_fb.items():
+        with open(os.path.join(OUT, 'data', 'fb', f'{k}.json'), 'w', encoding='utf-8') as fp:
+            json.dump(d, fp, ensure_ascii=False, separators=(',', ':'))
+    write_json('mb.json', MBO)
+    # 選手ごとの試合の数（検索の並び・選手一覧で使う）：fighters.json の [4]=全試合、[5]=柔術・グラップリング以外の試合
+    FCNT = collections.Counter(); FCNTNB = collections.Counter()
+    for k, d in by_fb.items():
+        for f0, L in d.items():
+            FCNT[f0] = len(L)
+            FCNTNB[f0] = sum(1 for x in L if x[3][11] not in ('柔術', 'グラップリング'))
     # 選手のほかの競技の試合（data/other_bouts.tsv：fighter_id, date, event, opponent, result(勝/敗/分/無効), method, round, time, rule, source_url）
     other = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'other_bouts.tsv')):
@@ -1697,6 +1751,12 @@ def main():
         elif JP.search(cur) and en and not JP.search(en):
             fout[fid][1] = en
     print(f'選手名鑑と結びついた選手: {len(PRO)}')
+    for fid in fout:
+        v = fout[fid]
+        while len(v) < 4:
+            v.append(0)
+        fout[fid] = v[:4] + [FCNT.get(fid, 0), FCNTNB.get(fid, 0)]
+    meta['topf'] = [f0 for f0, n in sorted(FCNTNB.items(), key=lambda x: -x[1]) if n and f0 in fout][:300]
     write_json('fighters.json', fout)
     meta['ld'] = {k: v for k, v in LD.items() if k in ev_by_id}   # 海外の大会の現地の日付（日付は日本時間）
     meta['pd'] = sorted(k for k in PODIUM if k in {e['event_id'] for e in ev})

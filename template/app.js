@@ -17,7 +17,16 @@ function nameLink(nm, cls){ nm=String(nm||''); if(!nm.trim()) return ''; cls=cls
   const ids=NIDX.get(norm(nm))||[], fs=ids.filter(i=>/^f/.test(i)), pick=fs.length===1?fs[0]:'';
   return pick?`<a class="${cls}" href="#f-${esc(pick)}">${esc(nm)}</a>`:`<a class="${cls}" href="?q=${encodeURIComponent(nm)}">${esc(nm)}</a>`; }
 function flink(id, name){ return id && D.fighters[id] ? `<a class="u nb" href="#f-${esc(id)}">${esc(name)}</a>` : (String(name||'').trim()?`<a class="u nb" href="?q=${encodeURIComponent(name)}">${esc(name)}</a>`:''); }
-function mainBout(k){ const bs = D.bouts[k] || []; return bs.length ? bs[bs.length-1] : null; }
+// 試合の記録は分けて読む（data/b/<年>.json・data/fb/<xx>.json）。トップや一覧は data/mb.json の要点だけで出す
+const MBROW = x => x ? [0,'',x[0],'',x[1],x[2],x[3],'','','',x[5],'','',x[4]] : null;
+function mainBout(k){ const bs = D.bouts[k]; if(bs) return bs.length ? bs[bs.length-1] : null; const m=(D.mb||{})[k]; return m ? MBROW(m[3]) : null; }
+const YLOAD = {}, FBLOAD = {};
+function needYear(y){ y = String(y||'x').slice(0,4)||'x'; if(YLOAD[y]) return YLOAD[y].done ? null : YLOAD[y].p;
+  const o = YLOAD[y] = {done:false}; o.p = fetch('data/b/'+y+'.json').then(r=>r.ok?r.json():{}).then(j=>{ Object.assign(D.bouts, j); o.done=true; }).catch(()=>{ o.done=true; }); return o.p; }
+function fbKey(id){ let h=0; for(const c of id) h=(Math.imul(h,31)+c.charCodeAt(0))>>>0; return (h%256).toString(16).padStart(2,'0'); }
+function needFighter(id){ const k=fbKey(id); if(FBLOAD[k]) return FBLOAD[k].done ? null : FBLOAD[k].p;
+  const o = FBLOAD[k] = {done:false, d:{}}; o.p = fetch('data/fb/'+k+'.json').then(r=>r.ok?r.json():{}).then(j=>{ o.d=j; o.done=true; }).catch(()=>{ o.done=true; }); return o.p; }
+function waitThen(p){ const h=location.hash; p.then(()=>{ if(location.hash===h) route(); }); return `<main class="wrap"><p class="loading">記録を読み込んでいます…</p></main>`; }
 function winnerLine(b){
   if(!b) return '';
   const u = b[10] ? '<span class="unc">未確定</span>' : '';
@@ -33,11 +42,8 @@ function loadPodium(k){ if(!(D.meta.pd||[]).includes(k)) return;
 function teamTbl(k){ const ts=(D.meta.teams||{})[k]; if(!ts||!ts.length) return '';
   return `<h2 class="sec">出場チーム</h2><div class="tbl"><table><thead><tr><th>チーム</th><th>メンバー</th><th>成績</th></tr></thead><tbody>${ts.map(t=>`<tr><td>${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td></tr>`).join('')}</tbody></table></div>`; }
 function mainCard(e){ if((D.meta.bjj||[]).includes(e[2])||((D.meta.teams||{})[e[0]]||[]).length) return '';
-  const bs=D.bouts[e[0]]||[]; if(!bs.length) return '';
-  const pool0=bs.filter(b=>!b[11]).length?bs.filter(b=>!b[11]):bs;
-  const pool=pool0.map((b,i)=>[b,i]).sort((x,y)=>((x[0][0]||0)-(y[0][0]||0))||(x[1]-y[1])).map(x=>x[0]);
-  const m=pool[pool.length-1], se=pool.length>2?pool[pool.length-2]:null;
-  const t=pool.filter(b=>b!==m&&b!==se&&b[13]&&/タイトル|王座/.test(b[13])).pop();
+  const mm=(D.mb||{})[e[0]]; if(!mm||!mm[0]) return '';
+  const m=MBROW(mm[0]), se=MBROW(mm[1]), t=MBROW(mm[2]);
   const one=b=>{ let A=b[2],B=b[4]; if(b[5]===2)[A,B]=[B,A]; return `${esc(A)} ${b[5]===1||b[5]===2?'def.':'vs'} ${esc(B)}${b[13]?`（${esc(b[13])}）`:''}`; };
   return `<span class="mc">メイン：${one(m)}${se?`<br>セミ：${one(se)}`:''}${t?`<br>${one(t)}`:''}</span>`; }
 function vshort(v){ return (v||'').replace(/\s*[（(][^（）()]*[）)]\s*$/,'').replace(/^(?:東京都|北海道|(?:京都|大阪)府|.{2,3}県)\s*[・･]?\s*/,'').trim(); }
@@ -48,6 +54,9 @@ function ttag(b){ return b[13] ? `<span class="ttl">${esc(b[13])}</span>${b[14]?
 function rtag(b,e){ const ama=e&&(D.meta.amateur||[]).includes(e[2]); return ((b[11]||ama) && !(e&&[...(D.meta.standup||[]),...(D.meta.grappling||[])].includes(e[2])) ? `<span class="unc">${esc(b[11]||'アマチュア')}・戦績に数えない</span>` : '') + (b[12] ? ` <a class="vid" href="${esc(b[12])}" target="_blank" rel="noopener">▶ 公式動画</a>` : ''); }
 function rt(b){ const r = b[7] ? (/R$/i.test(b[7]) ? b[7] : b[7]+'R') : ''; return [r, b[8]].filter(Boolean).join(' '); }
 
+function fighterList(id){ const o=FBLOAD[fbKey(id)]; const L=(o&&o.d[id])||[]; const en=EVIDX();
+  return L.map(([eid,i,side,b])=>{ const e=en[eid]; return e&&b?[e,b,side]:null; }).filter(Boolean); }
+let EVI=null; function EVIDX(){ if(!EVI){ EVI={}; for(const e of D.events) EVI[e[0]]=e; } return EVI; }
 function buildIndex(){
   if(byFighter) return;
   byFighter = {};
@@ -252,6 +261,7 @@ function tourView(k){
 }
 function vEvent(k){
   const e = D.events.find(x=>x[0]===k); if(!e) return notFound();
+  { const p=needYear((e[1]||'x').slice(0,4)||'x'); if(p) return waitThen(p); }
   if((D.meta.amateur||[]).includes(e[2])&&/選手権|トーナメント|大会/.test(e[3])&&(D.bouts[k]||[]).length>=12) return `<main class="wrap"><p class="crumb"><a class="lnk" href="#top">トップ</a>　›　<a class="lnk" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a>　›　${esc(e[1].slice(0,4))}年</p>
     <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${(D.meta.ld||{})[e[0]]?esc('（日本時間。現地時間 '+dlong((D.meta.ld||{})[e[0]])+'）'):''}${e[4]?'　'+esc(e[4]):''}</p></div></div>
     ${tourView(k)}<p class="src">出典：${[...new Set(e[5])].map(u=>/^https?:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').slice(0,70))}</a>`:esc(u)).join('　')}</p></main>`;
@@ -301,8 +311,9 @@ function fHist(list, nm){
   return { gym: g.length ? g[g.length-1][0] : '', html: (nOK ? tbl('リングネームの変遷', n, '名前（試合での表記）') : '') + (gu.length ? `<h2 class="sec">所属</h2><div class="tbl"><table><tbody>${gu.map(x=>`<tr><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>` : '') };
 }
 function vFighter(id){
-  const f = D.fighters[id]; if(!f) return notFound(); buildIndex();
-  const list = (byFighter[id]||[]).slice().sort((a,b)=> b[0][1].localeCompare(a[0][1]) || b[1][0]-a[1][0]);
+  const f = D.fighters[id]; if(!f) return notFound();
+  { const p=needFighter(id); if(p) return waitThen(p); }
+  const list = fighterList(id).slice().sort((a,b)=> b[0][1].localeCompare(a[0][1]) || b[1][0]-a[1][0]);
   let w=0,l=0,d=0,nc=0; const pr = new Set();
   const rows = list.map(([e,b,side])=>{ pr.add(e[2]);
     const opp = side===1 ? [b[3],b[4]] : [b[1],b[2]];
@@ -430,19 +441,19 @@ function vPromotion(key){
 // 選手一覧には柔術家を入れない（ユーザーの指示 2026-12-09）：柔術・グラップリング以外の試合が1つもない選手は出さず、それ以外の試合の数で並べる（検索では見つかる）
 const NOTBJJ = b => !/^(柔術|グラップリング)$/.test(b[11]||'');
 let TOPF=null;
-function topFighters(){ buildIndex(); if(TOPF) return TOPF; const c={}; for(const id in byFighter){ const n=byFighter[id].filter(x=>NOTBJJ(x[1])).length; if(n) c[id]=n; }
-  return TOPF=Object.keys(c).sort((a,b)=>c[b]-c[a]); }
+function topFighters(){ if(TOPF) return TOPF; return TOPF=(D.meta.topf||[]).filter(id=>D.fighters[id]); }
+function nTop(){ let n=0; for(const id in D.fighters) if((D.fighters[id][5]||0)>0) n++; return n; }
 function vFighters(){
   const ids = topFighters().slice(0,120);
-  return `<main class="wrap"><div class="sh"><h1>選手</h1><span class="aside" style="font-weight:500">${fmt(topFighters().length)}人</span></div>
+  return `<main class="wrap"><div class="sh"><h1>選手</h1><span class="aside" style="font-weight:500">${fmt(nTop())}人</span></div>
     <form class="fsearch" id="fform" role="search"><label for="fq" style="position:absolute;left:-9999px">選手名で探す</label><input id="fq" type="search" placeholder="選手名で探す（日本語・英語）" autocomplete="off"></form>
     <div class="pgrid" id="flist">${fcards(ids)}</div></main>`;
 }
-function fcards(ids){ buildIndex(); return ids.map(id=>{ const f=D.fighters[id]; return `<a href="#f-${esc(id)}"><b>${esc(f[0]||f[1])}</b><span>${f[0]?esc(f[1])+'　':''}${(byFighter[id]||[]).length?(byFighter[id]||[]).length+'試合':''}${f[3]?`${(byFighter[id]||[]).length?'・':''}入賞${f[3]}回`:''}</span></a>`; }).join('') || '<p class="note" style="background:var(--bg);margin:0;padding:16px">見つかりませんでした。</p>'; }
+function fcards(ids){ return ids.map(id=>{ const f=D.fighters[id]; return `<a href="#f-${esc(id)}"><b>${esc(f[0]||f[1])}</b><span>${f[0]?esc(f[1])+'　':''}${(D.fighters[id][4]||0)?(D.fighters[id][4])+'試合':''}${f[3]?`${(D.fighters[id][4]||0)?'・':''}入賞${f[3]}回`:''}</span></a>`; }).join('') || '<p class="note" style="background:var(--bg);margin:0;padding:16px">見つかりませんでした。</p>'; }
 const norm = s => String(s||'').toLowerCase().replace(/[\s・･．.　\-]/g,'').replace(/[ぁ-ゖ]/g, c=>String.fromCharCode(c.charCodeAt(0)+0x60));
-function searchFighters(q){ const n=norm(q); if(!n) return []; buildIndex();
+function searchFighters(q){ const n=norm(q); if(!n) return [];
   return Object.keys(D.fighters).filter(id=>{ const f=D.fighters[id]; return norm(f[0]).includes(n)||norm(f[1]).includes(n); })
-    .sort((a,b)=>(byFighter[b]||[]).length-(byFighter[a]||[]).length).slice(0,60); }
+    .sort((a,b)=>(D.fighters[b][4]||0)-(D.fighters[a][4]||0)).slice(0,60); }
 function vSearch(){
   const n = norm(query);
   const fs = searchFighters(query);
@@ -539,8 +550,8 @@ let ft; document.addEventListener('input', ev=>{
 });
 window.addEventListener('hashchange', route);
 route();
-Promise.all(['events','bouts','fighters','meta','upcoming'].map(n=>fetch('data/'+n+'.json').then(r=>{ if(!r.ok) throw new Error(n); return r.json(); })))
-  .then(([events,bouts,fighters,meta,upcoming])=>{ Object.assign(D,{events,bouts,fighters,meta,upcoming}); ready=true;
+Promise.all(['events','mb','fighters','meta','upcoming'].map(n=>fetch('data/'+n+'.json').then(r=>{ if(!r.ok) throw new Error(n); return r.json(); })))
+  .then(([events,mb,fighters,meta,upcoming])=>{ Object.assign(D,{events,mb,fighters,meta,upcoming,bouts:{}}); ready=true;
     $('#ftinfo').textContent = `${fmt(events.length)}興行・${fmt(events.reduce((s,e)=>s+e[6],0))}試合を収録　データ更新日 ${meta.built}　記録の出典は各大会ページに記載`;
     ticker();
     let q0 = ''; try { q0 = new URLSearchParams(location.search).get('q') || ''; } catch(e) {}

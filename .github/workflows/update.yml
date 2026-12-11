@@ -30,10 +30,12 @@ jobs:
           python-version: '3.12'
       - name: 取り込みプログラムの自己チェック
         run: python3 fetchers/test_all.py
-      - name: 公式サイトから新しい結果を取り込む
+      - name: 公式サイトから新しい結果を取り込む（決まった時刻と手動のときだけ。記録を直して送ったとき（push）は取り込まずにすぐ作り直して公開する）
+        if: github.event_name != 'push'
         run: python3 fetch.py
         continue-on-error: true
       - name: Wikipediaから通算戦績を取り込む（毎月1日、まだ無いとき、または[wiki]と書いた更新のとき）
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, '[wiki]')
         run: |
           if [ "$(date -u +%d)" = "01" ] || [ ! -f data/wiki/records.tsv ] || echo "${{ github.event.head_commit.message }}" | grep -q "\[wiki\]"; then python3 wiki_fetch.py; fi
         continue-on-error: true
