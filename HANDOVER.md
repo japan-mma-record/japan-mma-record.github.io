@@ -11,7 +11,7 @@
 | 仕組み | 内容 | 費用 |
 |---|---|---|
 | サイトの公開 | GitHub Pages（https://japan-mma-record.github.io/）で公開 | 無料 |
-| 毎日の更新 | 毎朝5時15分（日本時間）に、パンクラス・DEEP・修斗・RIZIN・GRACHAN・WARDOGの公式サイトから新しい結果を取り込み、サイトを作り直す | 無料 |
+| 毎日の更新 | 毎朝5時15分（日本時間）に、パンクラス・DEEP・修斗・RIZIN・GRACHAN・WARDOG・Fighting NEXUS（2026年12月12日から）の公式サイトから新しい結果を取り込み、サイトを作り直す | 無料 |
 | 所属の取り込み | 毎日の更新で、修斗・DEEP・パンクラス・GRACHAN・WARDOG の公式の結果ページに書かれた選手の所属も `data/auto/gyms.tsv` に書く（2026年12月7日から）。手で直す `data/gyms.tsv` に同じ大会・同じ選手の行があればそちらが優先。RIZIN の結果ページには所属が無いので入らない | 無料 |
 | 今後の予定 | 同じく毎朝、eFightのイベント日程と各団体の公式サイト（DEEP・修斗・パンクラス・GRACHAN・PFC・ROMAN・WARDOG）から大会予定と対戦カードを取り込み、`data/upcoming.json` を新しくする（`fetchers/upcoming.py`）。終わった大会は自動で消える | 無料 |
 | 年1回の保存 | 毎年1月1日に全データを「リリース」として固める。Zenodoと連携していれば永久保存される | 無料 |
@@ -24,7 +24,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 
 | Actions の名前（ファイル） | いつ | 動かすプログラム | 書くファイル | 読み取りのテスト（fetchers/test_all.py） |
 |---|---|---|---|---|
-| 毎日の更新と公開（update.yml） | 毎日 5:15・7:47・12:23（同じ結果になるので何回動いてもよい） | fetch.py（fetchers/ の pancrase・deep・shooto・rizin・grachan・wardog）、fetchers/upcoming.py、毎月1日だけ wiki_fetch.py、build.py | data/auto/、data/upcoming.json、data/wiki/、公開用の _site | あり（各団体の見本ページ・eFight の日程・Wikipedia の通算戦績）。テストは保存した見本ページで確かめるので、プログラムを直し間違えたときだけ通らず、その日の更新が止まる |
+| 毎日の更新と公開（update.yml） | 毎日 5:15・7:47・12:23（同じ結果になるので何回動いてもよい） | fetch.py（fetchers/ の pancrase・deep・shooto・rizin・grachan・wardog・nexus）、fetchers/upcoming.py、毎月1日だけ wiki_fetch.py、build.py | data/auto/、data/upcoming.json、data/wiki/、公開用の _site | あり（各団体の見本ページ・eFight の日程・Wikipedia の通算戦績）。テストは保存した見本ページで確かめるので、プログラムを直し間違えたときだけ通らず、その日の更新が止まる |
 | 海外の記録サイトの戦績の取り込み（sherdog.yml） | 6時間ごと | fetchers/sherdog.py → build.py → fetchers/sherdog_match.py | data/sherdog/（fights.tsv・events.tsv・bout_map.tsv など） | あり（大会ページ・選手ページ・突き合わせの部品） |
 | （上の続き）あちらにしか無い日本の大会 | 毎回の build.py | build.py の add_sherdog_only | （作るだけ。大会番号 sd＋あちらの番号） | あり（同じ団体の前後1日の大会と重なっていないこと） |
 | JBJJF のトーナメント表の取り込み（jbjjf.yml） | 毎日 4:33 | fetchers/jbjjf_auto.py | data/auto/jbjjf/（events・bouts・gyms・mats・done） | あり（結果一覧・記事の読み取り） |
@@ -43,7 +43,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 海外の記録サイトの取り込みは、2026年12月9日から：(1) 大会の前に読んで試合が無いまま・勝者が空のまま残った最近60日の大会を毎回読み直し、結果が変わったらその大会の選手のページも読み直す（選手ページの全試合から通算戦績を作るため。読み終わるまで `data/sherdog/refetch.txt` に残る）。(2) 一度見た団体の大会一覧も7日ごとに1ページ目だけ見直す。(3) build.py が、日本で開かれた大会（と、これまで続けて載せてきた海外の団体＝結んだ試合が20以上の団体（UFC・ONE など）の海外の大会）で、2026年11月1日（`data/site.json` の `sherdog_auto_from` で変えられる）から3日前までのもののうち、このサイトの試合と1つも結ばれていない大会を、あちらの記録を出典として自動で足す（団体はこれまでに結んだ試合で一番多いこのサイトの団体。初めての団体と、同じ団体の大会が前後1日にあるものは足さない。選手は同じ人と分かっていればこのサイトの名前、ほかは英字）。あとから団体公式などで同じ大会が入って突き合わせで結ばれると、sd の大会は自動で消える。
 
 **年明けから、新しい大会がどこから入るか（2026年12月10日・76回目にまとめた）**：
-- 団体公式から日本語で入る（毎日の更新と公開）：パンクラス・DEEP（DEEP JEWELS を含む）・修斗・RIZIN・GRACHAN・WARDOG。シュートボクシング（毎週、shootboxing.yml）・巌流島（毎週）・JBJJF の柔術（毎日、トーナメント表と入賞者）も自動。
+- 団体公式から日本語で入る（毎日の更新と公開）：パンクラス・DEEP（DEEP JEWELS を含む）・修斗・RIZIN・GRACHAN・WARDOG・Fighting NEXUS（fetchers/nexus.py、2026年12月12日から。2026年12月1日より後の大会だけ。プロの大会の MMA の試合と、試合ごとのルールが MMA と書かれたアマチュア（SPROUT MMA）の試合。キック・ジュニアの試合、ルールが書かれずキックもあるアマチュアの大会（NexusSPROUT の多く）は入らない）。シュートボクシング（毎週、shootboxing.yml）・巌流島（毎週）・JBJJF の柔術（毎日、トーナメント表と入賞者）も自動。
 - 海外の記録サイトからだけ入る（選手名は、前に同じ人と分かった選手は日本語、初めての選手は英字。所属は入らない）：上の団体以外の日本の大会（GLADIATOR・HEAT・Fighting NEXUS・KROSS×OVER・ZST・PFC・BLOOM FC・CORE・ONE の日本大会 など）。日本語の名前・所属にしたいときは、その大会の結果記事（BOUTREVIEW・eFight・団体公式）から data/core/ に手で入れると、海外の記録サイトの sd の大会は自動で消える。
 - 自動では入らない：アマチュアの大会（アマ修斗・アマチュアパンクラス・アマチュアDEEP・KROSS×OVER アマ・AMMAC・MMA甲子園・アマチュアSB など）。入れるときは HANDOVER.md の各回の記録にある出典と書き方で手で足す。アマチュアSB（東京・ゴールドジムサウス東京ANNEX の AMATEUR SHOOT BOXING）は2022年8月から結果が画像（対戦カード表）だけなので、公式の「アマチュア大会」の【試合結果】の記事の画像を取り、目で読んで data/core/ に入れる（77回目の記録）。
 

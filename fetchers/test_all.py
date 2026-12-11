@@ -398,3 +398,23 @@ _t = _xp.build_text(_dt.date(2026, 12, 13), False, False)
 assert '【本日の大会】\n・DEEP 135 IMPACT（ニューピアホール）\n　メイン：甲 vs 乙' in _t and '10年前（2016年）昔の大会\n　メイン：丁 def. 丙' in _t and '柔術の大会' not in _t, _t
 assert _xp.weight(_t) <= 280
 print('毎日の SNS 投稿の文: 正常')
+
+# Fighting NEXUS 公式（nexus.py、89回目に足した）：大会の一覧のカード、プロの大会の「赤○／青◯（2R2分39秒三角絞め）」、アマチュアの大会の「名前 ◯ / 名前 ✕ / (1R 2:54 TKO)」
+import nexus
+_el = nexus.event_list(read('nexus_result_list.html'))
+assert _el[0] == ('https://fighting-nexus.net/event.php?id=mania2026-3', '2026-11-14', 'クラウドWi-Fi presents NEXUS MANIA 2026 3rd ROUND in 後楽園ホール 2026.11.14(Sat)', '後楽園ホール'), _el[0]
+assert len(_el) == 4 and _el[-1][1] == '2014-09-28', _el
+_b = nexus.parse(text_lines(read('nexus_yokosuka2026.html')), 'x')
+assert len(_b) == 45 and not any(re.search('KICK|JUNIOR', x['weight']) for x in _b), len(_b)   # キック・ジュニアの試合は取り込まない
+_x = [x for x in _b if x['fighter1'] == '柿沼和敬'][0]
+assert _x['winner'] == '2' and _x['method'] == '一本（三角絞め）' and _x['round'] == '2' and _x['time'] == '2:39' and _x['gym2'] == 'CROW FOREST' and _x['match_no'] == 13, _x
+_x = [x for x in _b if x['fighter1'] == '北野一声'][0]   # 「第１８試合トリプルメインイベント第3試合」の見出し・「青○ 2R 1分04秒 肩固め」
+assert _x['match_no'] == 18 and _x['winner'] == '2' and _x['time'] == '1:04' and 'トリプルメインイベント' in _x['weight'], _x
+assert [x for x in _b if x['fighter1'] == '齋藤悠太'][0]['method'] == '判定2-1'   # 「（判定2−1）」の全角のマイナス
+assert not any(x['fighter1'] == '梅津ガブリエル' for x in _b)   # 中止の試合
+assert nexus.parse(text_lines(read('nexus_sprout23.html')), 'x') == []   # 試合ごとのルールが無く、キックもある大会は取り込まない
+_b = nexus.parse(text_lines(read('nexus_sprout23.html')), 'x', mma_only_event=True)
+_x = [x for x in _b if x['match_no'] == 45][0]
+assert (_x['fighter1'], _x['fighter2'], _x['winner'], _x['method'], _x['round'], _x['time']) == ('リキ', '浩志', '2', 'TKO', '1', '2:54'), _x
+assert [x for x in _b if x['match_no'] == 44][0]['method'] == '判定3-0'   # 「(判定3-0)R:出口」のレフェリー名
+print('Fighting NEXUS 公式: 正常')
