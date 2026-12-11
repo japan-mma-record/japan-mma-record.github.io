@@ -635,6 +635,9 @@ def load():
                     dm = methods.tidy('引き分け ' + (b.get('method') or ''))
                     if dm.startswith('引き分け（判定') and re.search(r'\d', dm):
                         new['method'] = dm
+            elif sm and kind(sm) == kind(b.get('method')) and (b.get('method') or '').strip() in ('一本', 'TKO', 'KO') and '（' in sm:
+                # このサイトの決まり手が「一本」「TKO」「KO」だけで、あちらに技・打撃の中身があるときは、あちらの書き方にする（89回目）
+                new['method'] = sm
             for k, v in new.items():
                 if v and str(v) != str(b.get(k) or ''):
                     SDCHG.append([r['event_id'], b.get('match_no'), b.get('fighter1'), b.get('fighter2'), k, b.get(k) or '', v])
