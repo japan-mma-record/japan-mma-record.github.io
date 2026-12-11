@@ -7,7 +7,7 @@
 
 - **クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）**
   https://creativecommons.org/licenses/by/4.0/deed.ja
-- 使うときは「日本MMA戦績録（https://japan-mma-record.github.io/）」と出典を書いてください。
+- 使うときは「日本格闘技戦績録（https://japan-mma-record.github.io/）」と出典を書いてください。
 - 各大会の元の出典（団体の公式サイトや報道）は `data/core/events.tsv` の `sources` 列にあります。
 
 ### 例外

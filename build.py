@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""日本MMA戦績録：data/ の記録から公開サイト（_site/）を作るプログラム。
+"""日本格闘技戦績録：data/ の記録から公開サイト（_site/）を作るプログラム。
 
 Pythonの標準機能だけで動きます（追加のインストールは不要）。
 使い方:  python3 build.py
@@ -1193,14 +1193,14 @@ def head(site, title, desc, path, css_prefix='', ld=None):
 
 def static_header(pre):
     return f'''<header class="top"><div class="wrap">
-<a class="logo" href="{pre}index.html"><b>日本MMA戦績録</b><span>JAPAN MMA RECORD</span></a>
+<a class="logo" href="{pre}index.html"><b>日本格闘技戦績録</b><span>JAPAN FIGHT RECORD</span></a>
 <nav class="main" aria-label="メニュー"><a class="lnk" href="{pre}index.html#events">大会</a><a class="lnk" href="{pre}index.html#fighters">選手</a><a class="lnk" href="{pre}index.html#promotions">団体</a><a class="lnk" href="{pre}index.html#champions">歴代王者</a><a class="lnk" href="{pre}index.html#upcoming">今後の予定</a><a class="lnk" href="{pre}index.html#about">このサイトについて</a></nav>
 <form class="hsearch" role="search" action="{pre}index.html" method="get"><label for="hq" style="position:absolute;left:-9999px">選手名・大会名で検索</label><input id="hq" name="q" type="search" placeholder="選手名・大会名で検索"><button type="submit">検索</button></form>
 </div></header>'''
 
 
 def foot(site, n_ev, n_b):
-    return f'''<footer class="ft"><div class="wrap"><b>日本MMA戦績録</b><span>{n_ev:,}興行・{n_b:,}試合を収録　データ更新日 {site["built"]}　記録の出典は各大会ページに記載</span><span>お問い合わせ：japan.mma.record@gmail.com</span><span>X（毎日の「本日の大会・過去のこの日の大会」）：<a class="lnk" href="https://x.com/japanmmarecord" target="_blank" rel="noopener">@japanmmarecord</a></span></div></footer></body></html>'''
+    return f'''<footer class="ft"><div class="wrap"><b>日本格闘技戦績録</b><span>{n_ev:,}興行・{n_b:,}試合を収録　データ更新日 {site["built"]}　記録の出典は各大会ページに記載</span><span>お問い合わせ：japan.mma.record@gmail.com</span><span>X（毎日の「本日の大会・過去のこの日の大会」）：<a class="lnk" href="https://x.com/japanmmarecord" target="_blank" rel="noopener">@japanmmarecord</a></span></div></footer></body></html>'''
 
 
 def rt(b):
@@ -1734,8 +1734,8 @@ def main():
     body = open(os.path.join(TPL, 'body.html'), encoding='utf-8').read()
     desc = f'1989年の修斗から最新の大会まで、日本の総合格闘技（MMA）{len(ev_list):,}興行・{n_b:,}試合の記録を出典つきで検索できるデータベース。'
     with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as fp:
-        fp.write(head(site, '日本MMA戦績録', desc, '', '', [
-            {'@context': 'https://schema.org', '@type': 'WebSite', 'name': '日本MMA戦績録', 'alternateName': 'JAPAN MMA RECORD',
+        fp.write(head(site, '日本格闘技戦績録', desc, '', '', [
+            {'@context': 'https://schema.org', '@type': 'WebSite', 'name': '日本格闘技戦績録', 'alternateName': 'JAPAN FIGHT RECORD',
              'url': site['base_url'].rstrip('/') + '/', 'inLanguage': 'ja', 'description': desc}]) + body + '<script src="app.js"></script></body></html>')
 
     # 大会ごとの静的ページ（検索エンジン用・リンク共有用）
@@ -1779,7 +1779,7 @@ def main():
         srcs = [s for s in (e.get('sources') or '').split(' ') if s]
         src_html = '　'.join(f'<a href="{html.escape(s)}" rel="noopener">{html.escape(re.sub("^https?://", "", urllib.parse.unquote(s))[:70])}</a>' if s.startswith('http') else html.escape(s) for s in srcs)
         pn = pname(promos, e['promotion'])
-        title = f'{e["name"]}（{e["date"]}）｜日本MMA戦績録'
+        title = f'{e["name"]}（{e["date"]}）｜日本格闘技戦績録'
         base_u = site['base_url'].rstrip('/') + '/'
         ld = [{'@context': 'https://schema.org', '@type': 'SportsEvent', 'name': e['name'], 'startDate': e['date'], 'url': base_u + f'e/{eid}.html',
                'sport': 'Mixed Martial Arts', 'eventStatus': 'https://schema.org/EventScheduled', 'organizer': {'@type': 'Organization', 'name': pn},
@@ -2195,7 +2195,7 @@ def main():
               {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
                   {'@type': 'ListItem', 'position': 1, 'name': 'トップ', 'item': base_u},
                   {'@type': 'ListItem', 'position': 2, 'name': name, 'item': base_u + f'f/{fid}.html'}]}]
-        page = (head(site, f'{name}の戦績｜日本MMA戦績録', f'{name}（{sport}）の戦績 {rec}。全{len(lst)}試合の結果と出典。', f'f/{fid}.html', '../', ld) + static_header('../') +
+        page = (head(site, f'{name}の戦績｜日本格闘技戦績録', f'{name}（{sport}）の戦績 {rec}。全{len(lst)}試合の結果と出典。', f'f/{fid}.html', '../', ld) + static_header('../') +
                 f'<main class="wrap"><p class="crumb"><a class="lnk" href="../index.html">トップ</a>　›　<a class="lnk" href="../index.html#fighters">選手</a></p>'
                 f'<div class="ph"><div><h1>{html.escape(name)}</h1><p class="sub">{rec}{"　所属：" + html.escape(ghist[-1][0]) if ghist else ""}</p><p class="sub" style="font-size:13px;color:var(--fg3)">{note}</p></div></div>'
                 + gym_html +
@@ -2226,7 +2226,7 @@ def main():
               {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
                   {'@type': 'ListItem', 'position': 1, 'name': 'トップ', 'item': base_u},
                   {'@type': 'ListItem', 'position': 2, 'name': pn, 'item': base_u + f'p/{pk}.html'}]}]
-        page = (head(site, f'{pn}の大会一覧・全試合結果｜日本MMA戦績録', f'{pn}の全{len(lst):,}大会・{nb:,}試合の結果（{span}）。大会ごとの全試合結果と出典。', f'p/{pk}.html', '../', ld) + static_header('../') +
+        page = (head(site, f'{pn}の大会一覧・全試合結果｜日本格闘技戦績録', f'{pn}の全{len(lst):,}大会・{nb:,}試合の結果（{span}）。大会ごとの全試合結果と出典。', f'p/{pk}.html', '../', ld) + static_header('../') +
                 f'<main class="wrap"><p class="crumb"><a class="lnk" href="../index.html">トップ</a>　›　<a class="lnk" href="../index.html#promotions">団体</a></p>'
                 f'<div class="ph"><div><h1>{html.escape(pn)}</h1><p class="sub">{len(lst):,}大会・{nb:,}試合（{span}）</p>'
                 f'<p class="sub"><a class="lnk" href="../index.html#p-{pk.replace("_", "-")}">検索・絞り込みつきの一覧を開く</a></p></div></div>'
@@ -2269,7 +2269,7 @@ def main():
             items.append(f'<item><title>{d.month}月{d.day}日の大会（本日の大会・過去のこの日の大会）</title><link>{base}</link>'
                          f'<guid isPermaLink="false">onthisday-{d.isoformat()}</guid><pubDate>{pub}</pubDate><description>{html.escape(t)}</description></item>')
         with open(os.path.join(OUT, 'onthisday.xml'), 'w', encoding='utf-8') as fp:
-            fp.write('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>日本MMA戦績録 本日の大会・過去のこの日の大会</title>'
+            fp.write('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>日本格闘技戦績録 本日の大会・過去のこの日の大会</title>'
                      f'<link>{base}</link><description>毎日、その日に開かれる大会と、過去の同じ日に開かれた大会のお知らせ</description><language>ja</language>'
                      + ''.join(items) + '</channel></rss>\n')
         print(f'RSS（本日の大会・過去のこの日の大会）: {len(items)}日分')
@@ -2291,7 +2291,7 @@ def main():
             fp.write(site['custom_domain'].strip() + '\n')
     # 404
     with open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8') as fp:
-        fp.write(head(site, 'ページが見つかりません｜日本MMA戦績録', 'ページが見つかりません', '404.html', '/') + static_header('/') +
+        fp.write(head(site, 'ページが見つかりません｜日本格闘技戦績録', 'ページが見つかりません', '404.html', '/') + static_header('/') +
                  '<main class="wrap"><div class="sh"><h1>ページが見つかりません</h1></div><p class="note" style="margin-top:20px"><a class="u" href="/">トップに戻る</a></p></main>'
                  # 選手や大会のページが無いとき（選手ページをまとめて番号が変わったときなど）は、サイト内の画面に移す
                  '<script>(function(){var m=location.pathname.match(/\\/(f|e)\\/([A-Za-z0-9]+)\\.html$/);if(m)location.replace("/index.html#"+m[1]+"-"+m[2]);})();</script>'

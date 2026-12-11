@@ -82,7 +82,7 @@ def build_text(day, long_post, with_url, limit=None, wfun=None):
                 s += f'\n　メイン：{w} def. {l}'
         lines_past.append(s)
 
-    tail = f'\n\n日本MMA戦績録 {SITE}' if with_url else '\n\n日本MMA戦績録'
+    tail = f'\n\n日本格闘技戦績録 {SITE}' if with_url else '\n\n日本格闘技戦績録'
     limit = limit or (25000 if long_post else 280)
     weight_ = wfun or weight
 

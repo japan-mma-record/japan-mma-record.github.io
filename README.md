@@ -1,4 +1,4 @@
-# 日本MMA戦績録（Japan MMA Record）
+# 日本格闘技戦績録（Japan MMA Record）
 
 1989年の修斗旗揚げから現在まで、日本で行われた総合格闘技（MMA）の大会・試合・選手の記録を集めたデータベースです。
 どなたでも無料で見られ、出典を明記すれば記録を自由に使えます（くわしくは [LICENSE-DATA.md](LICENSE-DATA.md)）。
