@@ -1413,15 +1413,24 @@ def main():
     GYM = {}
     # 所属の書き方をそろえる：点・空白・大文字小文字だけ違うもの（TRIBE TOKYO MMA と TRIBE TOKYO M.M.A など）は同じ所属とし、
     # data/gym_aliases.tsv（name, to）に書いた書き方、なければいちばん多く使われている書き方にする
-    gkey = lambda x: re.sub(r'[\s.．・･\-‐]', '', unicodedata.normalize('NFKC', x or '')).lower()
+    # 87回目：アポストロフィの違い（K'z＝K’z＝K`z）、會＝会、英字の間の「ー」（T-Pleasure＝TーPleasure）、「/」の有無（リバーサルジム新宿/Me,We）も同じ所属とする
+    _GKT = str.maketrans({'會': '会', '’': '', '‘': '', '`': '', "'": '', '′': '', '´': '', '\u0301': '', '−': '-', '／': '/'})
+    gkey = lambda x: re.sub(r'[\s.．・･\-‐/]', '', re.sub(r'(?<=[A-Za-z])ー(?=[A-Za-z])', '-', unicodedata.normalize('NFKC', x or '').translate(_GKT))).lower()
     gcnt = collections.Counter((r.get('gym') or '').strip() for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) if (r.get('gym') or '').strip())
     GCANON = {}
     for g0, _c in gcnt.most_common():
         GCANON.setdefault(gkey(g0), g0)
-    for r in read_tsv(os.path.join(DATA, 'gym_aliases.tsv')):
-        if r.get('name') and r.get('to'):
-            GCANON[gkey(r['name'])] = r['to'].strip()
-            GCANON[gkey(r['to'])] = r['to'].strip()
+    # data/gym_aliases.tsv の to（そろえ先）。87回目にアポストロフィ・會＝会などを同じとみなしたので、同じ所属に2つのそろえ先（DRAGON'S DEN と DRAGON’S DEN など）が
+    # できたときは、ユーザーの指示の行、次に data/gyms.tsv で多い書き方を使う
+    GAL = [(r['name'].strip(), r['to'].strip(), 'ユーザーの指示' in (r.get('note') or '')) for r in read_tsv(os.path.join(DATA, 'gym_aliases.tsv')) if r.get('name') and r.get('to')]
+    GBEST = {}
+    for _n, _t, _u in GAL:
+        _k = gkey(_t)
+        if _k not in GBEST or (_u, gcnt[_t]) > GBEST[_k][1]:
+            GBEST[_k] = (_t, (_u, gcnt[_t]))
+    for _n, _t, _u in GAL:
+        GCANON[gkey(_n)] = GBEST[gkey(_t)][0]
+        GCANON[gkey(_t)] = GBEST[gkey(_t)][0]
     global GNAME
     GNAME = lambda x: GCANON.get(gkey(x), x) if x else x
     GYM_ROWS[:] = []
