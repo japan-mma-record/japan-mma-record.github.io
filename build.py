@@ -942,6 +942,8 @@ def load():
         if re.match(r'JBJJFランキング', t.get('name') or ''):
             continue   # 年間ランキングのお知らせの記事（大会ではない。表彰式の案内の文が入賞者として読まれていた）
         pr = fedp(t.get('federation'))
+        if re.match(r'\s*sjjif\b', t.get('name') or '', re.I):
+            pr = 'sjjif'   # SJJIF（Sport Jiu-Jitsu International Federation）の世界大会は ASJJF とは別の団体として出す（管理者の指示 2026-12-11）
         nm = methods.event_name(re.sub(r'^【公式結果】\s*', '', t.get('name') or ''))
         nm = re.sub(r'\s{2,}', ' ', nm).strip()
         off = (t.get('official_url') or '').strip()
@@ -969,6 +971,8 @@ def load():
                     gap = abs((datetime.date.fromisoformat(events[c]['date']) - dd).days)
                 except ValueError:
                     continue
+                if bool(re.search(r'no-?gi|ノーギ', events[c]['name'], re.I)) != bool(re.search(r'no-?gi|ノーギ', nmc, re.I)):
+                    continue   # 道着ありとノーギは別の大会（同じ日・同じ会場でも）
                 n1 = re.findall(r'\d+', re.sub(r'(19|20)\d\d', '', dn(events[c]['name']))); n2 = re.findall(r'\d+', re.sub(r'(19|20)\d\d', '', dn(nmc)))
                 if gap <= 35 and (not n1 or not n2 or n1[0] == n2[0]):
                     near.append((difflib.SequenceMatcher(None, dn(events[c]['name']), dn(nmc)).ratio() - gap / 1000, gap, c))
