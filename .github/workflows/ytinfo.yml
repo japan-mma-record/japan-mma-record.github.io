@@ -8,11 +8,14 @@ on:
 jobs:
   info:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
+      - run: pip install yt-dlp
       - run: |
           for id in ${{ github.event.inputs.ids }}; do
             echo "== $id"
             curl -s "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$id"; echo
             curl -s -A 'Mozilla/5.0' "https://www.youtube.com/watch?v=$id" | grep -o '"uploadDate":"[^"]*"\|"publishDate":"[^"]*"\|<meta name="description" content="[^"]*"' | head -3
+            # 説明文（2026-12-11・83回目に追加。ページの取得は bot の確認で説明文が出ないことがあるため yt-dlp でも読む）
+            yt-dlp --skip-download --no-warnings --print "DESC	%(description)s" "https://www.youtube.com/watch?v=$id" 2>&1 | head -40 || true
           done
