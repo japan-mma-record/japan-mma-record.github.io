@@ -32,6 +32,27 @@ def ask(titles):
     return None
 
 
+def add(res, xs, igs):
+    """SPARQL の結果（results.bindings）から、記事名ごとの X・Instagram のユーザー名を集める（fetchers/test_all.py で確かめる）。"""
+    for b in res:
+        t = b['title']['value']
+        if 'x' in b:
+            xs[t].add(b['x']['value'].lstrip('@'))
+        if 'ig' in b:
+            igs[t].add(b['ig']['value'].lstrip('@'))
+
+
+def to_rows(xs, igs):
+    """記事名, X, Instagram の行。アカウントが2つ以上ある項目は、どれが今のものか分からないので空にする。"""
+    rows = []
+    for t in sorted(set(xs) | set(igs)):
+        x = next(iter(xs[t])) if len(xs[t]) == 1 else ''
+        ig = next(iter(igs[t])) if len(igs[t]) == 1 else ''
+        if x or ig:
+            rows.append([t, x, ig])
+    return rows
+
+
 def main():
     pages = sorted({r['page'] for r in csv.DictReader(open(os.path.join(HERE, 'data', 'sb_wiki', 'rows.tsv'), encoding='utf-8'), delimiter='\t') if r.get('page')})
     print('記事', len(pages), flush=True)
@@ -42,21 +63,11 @@ def main():
         if res is None:
             bad += 1
             continue
-        for b in res:
-            t = b['title']['value']
-            if 'x' in b:
-                xs[t].add(b['x']['value'].lstrip('@'))
-            if 'ig' in b:
-                igs[t].add(b['ig']['value'].lstrip('@'))
+        add(res, xs, igs)
         time.sleep(1)
     if bad > len(pages) / 150 / 2:
         sys.exit('!!! Wikidata に半分以上つながらなかったので書き込まない')
-    rows = []
-    for t in sorted(set(xs) | set(igs)):
-        x = next(iter(xs[t])) if len(xs[t]) == 1 else ''
-        ig = next(iter(igs[t])) if len(igs[t]) == 1 else ''
-        if x or ig:
-            rows.append([t, x, ig])
+    rows = to_rows(xs, igs)
     os.makedirs(os.path.join(HERE, 'data', 'sns'), exist_ok=True)
     with open(os.path.join(HERE, 'data', 'sns', 'wikidata.tsv'), 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')

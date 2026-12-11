@@ -360,3 +360,12 @@ assert _so.one_sns(read('one_athlete_wakamatsu.html'))[1] == ['yw0209c4']
 _k1 = read('k1_fighter_1892.html')
 assert 'ch_vadim__' in _so.sns(_k1)[1] and _so.title(_k1).startswith('ヴァディム・ルング')
 print('団体公式の SNS の読み取り: 正常')
+# Wikidata の選手の SNS（sns_wikidata.py、毎月）：SPARQL の結果（results.bindings の形）から記事ごとの X・Instagram を集め、2つ以上あるものは空にすること（82回目）
+import collections as _c, sns_wikidata as _sw
+_xs, _igs = _c.defaultdict(set), _c.defaultdict(set)
+_sw.add([{'title': {'value': '選手甲'}, 'x': {'value': '@koh_x'}, 'ig': {'value': 'koh_ig'}},
+         {'title': {'value': '選手乙'}, 'ig': {'value': 'otsu_ig'}},
+         {'title': {'value': 'A'}, 'x': {'value': 'a1'}}, {'title': {'value': 'A'}, 'x': {'value': 'a2'}},
+         {'title': {'value': 'B'}}], _xs, _igs)
+assert sorted(_sw.to_rows(_xs, _igs)) == [['選手乙', '', 'otsu_ig'], ['選手甲', 'koh_x', 'koh_ig']], _sw.to_rows(_xs, _igs)
+print('Wikidata の SNS の集め方: 正常')

@@ -1461,8 +1461,9 @@ def main():
                     b[f'fighter{k}_id'] = ''
             g1, g2 = gym_of(e['event_id'], b.get('match_no'), b['fighter1']), gym_of(e['event_id'], b.get('match_no'), b['fighter2'])
             if b.get('_oeid') and b['_oeid'] != e['event_id']:   # まとめられた大会の試合は、まとめる前の番号でも探す
-                g1 = g1 or gym_of(b['_oeid'], b.get('_ono'), b['fighter1'])
-                g2 = g2 or gym_of(b['_oeid'], b.get('_ono'), b['fighter2'])
+                # まとめる前の番号の行も「当たった」と記録する（まとめ先の番号・表彰台で先に所属が決まっても、gyms_unmatched.tsv に出さないため。2026-12-11）
+                o1, o2 = gym_of(b['_oeid'], b.get('_ono'), b['fighter1']), gym_of(b['_oeid'], b.get('_ono'), b['fighter2'])
+                g1, g2 = g1 or o1, g2 or o2
             for k, g in (('1', g1), ('2', g2)):
                 sid = split_id(b.get(f'fighter{k}'), g)
                 if sid:
