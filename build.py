@@ -1655,7 +1655,7 @@ def main():
                     p.append('')
                 p[5:] = [fid]
                 e = ev_by_id[k]
-                PF[fid].append([e['date'], k, p[0], str(p[1]), p[3]])
+                PF[fid].append([e['date'], k, p[0], str(p[1]), GNAME((p[3] or '').strip())])   # 所属の書き方をそろえる（管理者の指示 2026-12-11）
                 continue
             if not key:
                 continue
@@ -1670,7 +1670,7 @@ def main():
                 p.append('')
             p[5:] = [fid]
             e = ev_by_id[k]
-            PF[fid].append([e['date'], k, p[0], str(p[1]), p[3]])
+            PF[fid].append([e['date'], k, p[0], str(p[1]), GNAME((p[3] or '').strip())])   # 所属の書き方をそろえる（管理者の指示 2026-12-11）
     for fid, v in PF.items():
         v.sort(reverse=True)
         fout[fid] = fout[fid][:3] + [len(v)]
@@ -1806,7 +1806,7 @@ def main():
     os.makedirs(os.path.join(OUT, 'pd'), exist_ok=True)
     for k in meta['pd']:
         with open(os.path.join(OUT, 'pd', f'{k}.json'), 'w', encoding='utf-8') as fp:
-            json.dump(PODIUM[k], fp, ensure_ascii=False, separators=(',', ':'))
+            json.dump([p[:3] + [GNAME((p[3] or '').strip())] + p[4:] if len(p) > 3 else p for p in PODIUM[k]], fp, ensure_ascii=False, separators=(',', ':'))   # 所属の書き方をそろえる
     os.makedirs(os.path.join(OUT, 'pf'), exist_ok=True)
     # 同じ道場の選手（いちばん新しい入賞の所属が同じ選手。入賞の多い順に8人）
     tkey = lambda t: re.sub(r'[\s・･　\-_.,]', '', unicodedata.normalize('NFKC', t or '')).lower()
