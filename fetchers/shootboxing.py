@@ -234,6 +234,7 @@ def run():
             continue
         meta, bl = parse(h)
         if not meta['date'] or not bl:
+            print('読めなかった結果ページ（日付か試合が無い）', url, meta['date'], len(bl or []))   # 見落としを見つけるため（97回目）
             continue
         ev.append([i, meta['date'], meta['name'], meta['venue'], url])
         for n, b in enumerate(bl, 1):

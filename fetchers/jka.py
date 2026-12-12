@@ -183,6 +183,8 @@ def run():
             print('読み取り失敗', u)
             continue
         e, b = parse(page, sb_id)
+        if not (e['date'] and b):
+            print('読めなかった結果ページ（日付か試合が無い）', u, e['date'], len(b or []))   # 見落としを見つけるため（97回目）
         if e['date'] and b:
             e['url'] = u
             e['name'] = e['name'] or 'ジャパンキックボクシング協会'
