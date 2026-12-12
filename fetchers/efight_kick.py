@@ -38,7 +38,8 @@ BASE = 'https://efight.jp'
 NAME_OK = {'knock-out': r'KNOCK OUT'}
 TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-01-01'), 'j-network': ('efight_jnetwork', ''), 'knock-out': ('efight_knockout', '2021-01-01'),
         '新日本キック': ('efight_shinnihon', ''), 'khaos': ('efight_khaos', ''), 'wpmf': ('efight_wpmf', ''),
-        'nkb': ('efight_nkb', '2019-01-01')}   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
+        'nkb': ('efight_nkb', '2019-01-01'),
+        'K-1甲子園': ('efight_k1koshien', ''), 'ジャパンキック': ('efight_jka', '2019-01-01'), 'イノベーション': ('efight_innovation', '')}   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 
 
@@ -165,7 +166,8 @@ def run(tag):
         if tag in NAME_OK and not re.search(NAME_OK[tag], e['name']):
             continue
         e['name'] = e['name'] or {'majapankick': 'MA日本キック', 'rebels': 'REBELS', 'j-network': 'J-NETWORK', '新日本キック': '新日本キック',
-                                   'khaos': 'KHAOS', 'wpmf': 'WPMF', 'nkb': 'NKB'}.get(tag, tag)
+                                   'khaos': 'KHAOS', 'wpmf': 'WPMF', 'nkb': 'NKB',
+                                   'K-1甲子園': 'K-1甲子園', 'ジャパンキック': 'ジャパンキック', 'イノベーション': 'INNOVATION'}.get(tag, tag)
         sid = e['date'].replace('-', '')
         cur = byday.setdefault(sid, {'ev': dict(e, sb_id=sid, url=BASE + u + '/'), 'bouts': []})
         have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}

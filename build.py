@@ -381,7 +381,9 @@ def load():
                                              ('efight_majkf', 'martial_arts_japan_kickboxing_federation', 'em', 'キック', True), ('efight_rebels', 'rebels', 'er', 'キック', True),
                                              ('efight_jnetwork', 'j_network', 'ej', 'キック', True), ('efight_knockout', 'knockout', 'ek', 'キック', True),
                                              ('efight_shinnihon', 'new_japan_kickboxing', 'es', 'キック', True), ('efight_khaos', 'khaos', 'eh', 'キック', True),
-                                             ('efight_wpmf', 'wpmf_japan', 'ew', 'キック', True), ('efight_nkb', 'nkb', 'en', 'キック', True)):
+                                             ('efight_wpmf', 'wpmf_japan', 'ew', 'キック', True), ('efight_nkb', 'nkb', 'en', 'キック', True),
+                                             ('efight_k1koshien', 'k1_koshien', 'eg', 'キック', True), ('efight_jka', 'japan_kickboxing_association', 'ea', 'キック', True),
+                                             ('efight_innovation', 'japan_kickboxing_innovation', 'ei', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
