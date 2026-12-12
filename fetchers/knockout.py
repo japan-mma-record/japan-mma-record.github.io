@@ -95,7 +95,7 @@ def parse_event(page, slug):
             winner = 'draw'
         elif re.search(r'無効|ノーコンテスト', meth):
             winner = 'nc'
-        if not winner:
+        if not winner or re.search(r'不戦', meth):
             continue
         rd, tm = '', ''
         rm = re.search(r'(\d+)\s*R\s*(\d+):(\d{2})', det)
@@ -126,11 +126,12 @@ def run():
     import common
     os.makedirs(FOLDER, exist_ok=True)
     slugs = []
-    for n in range(1, 40):
-        got = [x for x in event_links(get(f'{BASE}/events?page={n}')) if x not in slugs]
-        if not got:
-            break
-        slugs.extend(got)
+    last, n = 1, 0
+    while n < min(last, 60):   # 一覧の各ページには「最近の大会」の欄もあるので、新しいものが無いページがあっても最後のページまで見る
+        n += 1
+        page = get(f'{BASE}/events?page={n}')
+        last = max([last] + [int(x) for x in re.findall(r'events\?page=(\d+)', page)])
+        slugs.extend(x for x in event_links(page) if x not in slugs)
         time.sleep(1)
     print('KNOCK OUT 大会のページ', len(slugs))
     evs, bs = [], []
