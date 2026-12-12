@@ -679,6 +679,104 @@ def load():
         wk_added[id(b)] = x['src']
         nwk += 1
     print(f'Wikipedia の戦績表から足したシュートボクシングの試合: {nwk}')
+    # 同じように、2009年以前の日本のキックの団体（全日本キック・新日本キック・MA日本キック・NJKF・J-NETWORK・NKB）の試合も Wikipedia の選手の記事の戦績表から足す（96回目）。
+    # 大会名の欄に団体名が書かれている行だけ。その日のキックの大会のどれかに同じ組み合わせ（似た名前を含む）があれば足さない。
+    # 両方の選手の記事に載っていて勝敗が食い違えば勝者を空にする。その日のその団体の大会が無ければ大会を作る（大会番号 kw＋団体の略＋日付）
+    KWP = [('martial_arts_japan_kickboxing_federation', 'ma', r'MA日本キック|マーシャルアーツ日本キック|MAキック'),
+           ('ajkf', 'aj', r'全日本キックボクシング連盟|全日本キック(?!ボクシング協会)'), ('new_japan_kickboxing', 'sn', r'新日本キック'),
+           ('njkf', 'nj', r'ニュージャパンキック|NJKF'), ('j_network', 'jn', r'J-NETWORK|J－NETWORK'), ('nkb', 'nk', r'(?<![全新ツA])日本キックボクシング連盟|NKB')]
+    kwk = {}
+    for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
+        d, evn = r.get('date') or '', re.sub(r'\s*【[^】]*】\s*', ' ', r.get('event') or '').strip()
+        if not d or d >= '2010-01-01' or SBK.search(evn) or re.search(r'総合|MMA|プロレス', r.get('section') or '') or re.search(r'K-1|海外|タイ・|[（(]タイ|バンコク|ラジャダムナンスタジアム|ルンピニースタジアム|オランダ|イタリア|韓国|中国|アメリカ|フランス|ラスベガス', evn):
+            continue
+        pr = next(((p, ab) for p, ab, rx in KWP if re.search(rx, evn)), None)
+        if not pr:
+            continue
+        a, b0 = pn(r['page']), pn(re.sub(r'^[\W_]*\s', '', r.get('opponent') or '').strip())
+        if not a or not b0:
+            continue
+        res = next((v for k, v in RES.items() if (r.get('result') or '').startswith(k)), '')
+        meth = r.get('method') or ''
+        rd = re.search(r'(\d+)R', meth)
+        tm = re.search(r'(\d+:\d{2})', meth)
+        m2 = re.sub(r'^時\s*', '', re.sub(r'\d+分\s*\d+R\s*(終了)?\s*|\d+R\s*(終了後?)?\s*|\d+:\d{2}秒?\s*', '', meth).strip())
+        k = (d, frozenset((sbn(a), sbn(b0))))
+        x = kwk.setdefault(k, {'d': d, 'a': a, 'b': b0, 'res': res, 'm': m2, 'r': rd[1] if rd else '', 't': tm[1] if tm else '', 'ev': collections.Counter(), 'src': set(), 'bad': False, 'pr': pr})
+        x['ev'][evn] += 1
+        x['src'].add('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(r['page'].replace(' ', '_')))
+        if x['a'] != a:
+            res = {'w': 'l', 'l': 'w'}.get(res, res)
+        if res and x['res'] and res != x['res']:
+            x['bad'] = True
+        x['res'] = x['res'] or res
+        for kk, vv in (('m', m2), ('r', rd[1] if rd else ''), ('t', tm[1] if tm else '')):
+            x[kk] = x[kk] or vv
+    day_all = collections.defaultdict(list)
+    for eid, e in events.items():
+        day_all[e['date']].append(eid)
+    nkw = collections.Counter()
+    kw_added = {}
+    KW_LOG = []
+    for (d, _pair), x in sorted(kwk.items(), key=lambda kv: kv[0][0]):
+        promo, ab = x['pr']
+        lk = lambda n: re.sub(r'[ーｰ－・\s"“”\'’.．]', '', sbn(alias(n)))
+        a1, a2 = lk(x['a']), lk(x['b'])
+        sim = lambda p, q: bool(p and q) and (p == q or difflib.SequenceMatcher(None, p, q).ratio() >= 0.6 or (len(p) >= 3 and len(q) >= 3 and p[:2] == q[:2] and not re.match(r'[ァ-ヶA-Za-z]', p)))   # 鈴木充／鈴木ミツル（日本人の姓が同じ。両方の名前を比べるときだけ）
+        simr = lambda p, q: bool(p and q) and (p == q or difflib.SequenceMatcher(None, p, q).ratio() >= 0.6)
+        def same_kw(b):
+            c1, c2 = lk(b.get('fighter1')), lk(b.get('fighter2'))
+            for p1, p2 in ((c1, c2), (c2, c1)):
+                for q1, q2, s1, s2 in ((p1, p2, a1, a2), (p2, p1, a2, a1)):
+                    if q1 == s1 and q2 and s2 and (q2.startswith(s2) or s2.startswith(q2) or difflib.SequenceMatcher(None, q2, s2).ratio() >= 0.4):
+                        return True
+            return False
+        # 前からある試合：どちらか一人でも同じ名前の選手の試合がその日（前後1日）にあれば足さない（記事名がリングネームと違う選手が多い：アマラ忍＝白鳥忍、羅紗陀＝赤十字竜、佐藤友則＝TOMONORI など）
+        # Wikipedia から足した試合どうしは、組み合わせが似ているときだけ同じとみなす（トーナメントで同じ日に2試合した選手がいるため）
+        def dup(b):
+            c1, c2 = lk(b.get('fighter1')), lk(b.get('fighter2'))
+            if (sim(a1, c1) and sim(a2, c2)) or (sim(a1, c2) and sim(a2, c1)):   # 両方の名前が似ている（富平辰文／富平辰丈、田嶋はる／田島はる）
+                return True
+            if id(b) in kw_added:
+                if x['src'] & kw_added[id(b)]:
+                    return False
+                # 別の選手の記事から足した試合：一人が同じ名前で、ラウンドが同じで、その選手の勝ち負けも同じなら同じ試合（アマラ忍＝花戸忍 の記事と 大宮司進 の記事）
+                w0 = {'w': '1', 'l': '2', 'd': 'draw'}.get(x['res'], '')
+                for side, nm in (('1', c1), ('2', c2)):
+                    for mine, myw in ((a1, w0), (a2, {'1': '2', '2': '1'}.get(w0, w0))):
+                        if simr(nm, mine) and str(b.get('round') or '') == x['r'] and (x['r'] or sorted(re.sub(r'\D', '', b.get('method') or '')) == sorted(re.sub(r'\D', '', x['m']))):
+                            bw = b.get('winner') or ''
+                            mine_won = (myw == '1')
+                            side_won = (bw == side)
+                            if bw and myw and (bw == 'draw') == (myw == 'draw') and (bw == 'draw' or mine_won == side_won):
+                                return True
+                return same_kw(b)
+            return any(simr(p, q) for p in (a1, a2) for q in (c1, c2))
+        if any(dup(b) for de in profiles.near(d) for e0 in day_all.get(de, ()) for b in bouts[e0]):
+            continue
+        eid = next((e0 for de in profiles.near(d) for e0 in day_all.get(de, ()) if events[e0].get('promotion') == promo), '')
+        if not eid:
+            eid = 'kw' + ab + d.replace('-', '')
+            events[eid] = {'event_id': eid, 'promotion': promo, 'date': d, 'name': methods.event_name(x['ev'].most_common(1)[0][0]) if x['ev'] else '', 'venue': '', 'sources': ''}
+            day_all[d].append(eid)
+        for u in sorted(x['src']):
+            if u not in (events[eid].get('sources') or '').split():
+                events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + u).strip()
+        cur = bouts[eid]
+        w = '' if x['bad'] else {'w': '1', 'l': '2', 'd': 'draw'}.get(x['res'], '')
+        nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
+        b = {'event_id': eid, 'match_no': str(nmax + 1), 'fighter1': alias(x['a']), 'fighter2': alias(x['b']), 'fighter1_id': '', 'fighter2_id': '',
+             'winner': w, 'method': x['m'], 'round': x['r'], 'time': x['t'], 'weight': '', 'note': '', 'rule': 'キック', 'title': '', 'tnote': ''}
+        for k in ('1', '2'):
+            hit = by_name.get(norm(b[f'fighter{k}']), [])
+            if len(hit) == 1:
+                b[f'fighter{k}_id'] = hit[0]
+        cur.append(b)
+        kw_added[id(b)] = x['src']
+        nkw[promo] += 1
+        KW_LOG.append((eid, events[eid]['date'], events[eid].get('name') or '', b['fighter1'], b['fighter2'], w, b['method'], ' '.join(sorted(x['src']))))
+    print(f'Wikipedia の戦績表から足した2009年以前のキックの団体の試合: {sum(nkw.values())} {dict(nkw)}')
+    globals()['KW_LOG'] = KW_LOG
     # 判定の数字は勝った選手の側を先に書く（「判定0-3」で青の勝ちなら「判定3-0」）
     for bl in bouts.values():
         for b in bl:
@@ -2353,6 +2451,10 @@ def main():
                     else:
                         ok_n += 1
                     break
+    with open(os.path.join(OUT, 'data', 'wiki_kick_added.tsv'), 'w', encoding='utf-8') as fp:   # Wikipedia の戦績表から足した2009年以前のキックの試合の一覧（確かめる用。96回目）
+        fp.write('event_id\tdate\tevent\tfighter1\tfighter2\twinner\tmethod\tsrc\n')
+        for row in globals().get('KW_LOG', []):
+            fp.write('\t'.join(row) + '\n')
     with open(os.path.join(OUT, 'data', 'wiki_check.tsv'), 'w', encoding='utf-8') as fp:
         fp.write('kind\tevent_id\tdate\tmatch_no\tfighter\topponent\tours\twiki\tpage\n')
         for c in chk:
