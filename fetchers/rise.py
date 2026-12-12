@@ -187,7 +187,7 @@ def parse_event(page, url):
     pid = re.search(r'postid-(\d+)', page) or re.search(r'\?p=(\d+)', page)
     t = re.search(r'<h3 class="p-result__article-title">(.*?)</h3>', page, re.S)
     name = unicodedata.normalize('NFKC', txt(t[1])) if t else ''
-    dm = re.search(r'class="-date">\s*(\d{4})年(\d{1,2})月(\d{1,2})日', page)
+    dm = re.search(r'class="-date">\s*(\d{4})年(\d{1,2})月(\d{1,2})日?', page)   # RISE60 は「2009年11月22（日）」（日が無い。97回目）
     date = f'{dm[1]}-{int(dm[2]):02d}-{int(dm[3]):02d}' if dm else ''
     lm = re.search(r'class="-location">(.*?)</span>', page, re.S)
     venue = txt(lm[1]) if lm else ''
