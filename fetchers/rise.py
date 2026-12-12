@@ -105,6 +105,7 @@ def split_fighter(line):
     else:
         return None
     t = re.sub(r'\)\]$', ')', t[1:].strip())   # 「小池空(IDEAL GYM)]」
+    t = re.sub(r'\s*[\d.]+\s*(kg|㎏)\s*$', '', t)   # 「白石舜（TEAM TEPPEN／同級14位） 57.4kg」の計量
     m = re.match(r'^(.+?)\s*[（(](.*)[）)]\s*$', t)
     if m:
         name, g = m[1], gym_of(m[2])
@@ -217,7 +218,9 @@ def parse_event(page, url):
             ext = next((x for x in rest if re.match(r'^延長\s*R?\s*(判定|T?KO|反則)', x)), '')
             if ext and re.match(r'^本戦', mline):
                 mline = ext   # 「本戦判定0-1」と「延長判定0-3」が両方あるときは延長の結果
-            if re.search(r'不戦|中止|延期|勝敗なし|エキシ', mline + title) or (not mline and not any(m in 'wd' for m, _, _ in fs)):
+            if re.search(r'修斗|MMA|総合格闘技', label + ' ' + title + ' ' + sub):
+                continue   # MMA の試合（修斗の提供試合など）は修斗・海外の記録サイトの側で入る
+            if re.search(r'不戦|中止|延期|勝敗なし|エキシ', mline + title + label) or (not mline and not any(m in 'wd' for m, _, _ in fs)):
                 continue
             method, rd, tm = parse_method(mline, title)
             (m1, n1, g1), (m2, n2, g2) = fs
