@@ -539,6 +539,18 @@ _e, _b = hoostcup.parse(open(os.path.join(os.path.dirname(os.path.abspath(__file
 assert (_e['date'], _e['name'], _e['venue']) == ('2026-07-26', 'HOOST CUP CENTRAL KICK Vol.1', '名古屋ダイヤモンドホール') and len(_b) == 14, (_e, len(_b))
 assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('大岩竜世', '1', '判定3-0') and _b[1]['winner'] == '2' and _b[5]['winner'] == 'draw', _b[:2]
 assert (_b[6]['method'], _b[6]['round'], _b[6]['time']) == ('KO', '2', '1:43') and not any('xxx' in x['fighter1'] for x in _b), _b[6]
+# 2022年11月より前の古い形のページ（97回目）：選手の枠の class="p11 win"（2019年）・「勝者」の文字（2014年）・「○名前 VS ×名前」（2022年）
+def _hc(n, sid):
+    return hoostcup.parse(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', n), 'rb').read().decode('cp932', 'replace'), sid)
+_e, _b = _hc('hoostcup_20190526.html', '20190526-hoostcup')
+assert (_e['date'], _e['name']) == ('2019-05-26', 'KINGS NAGOYA6') and len(_b) == 17, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('大石駿介', 'OISHI-GYM', '1', 'KO', '1', '2:58'), _b[0]
+assert (_b[1]['fighter2'], _b[1]['winner']) == ('高橋一眞', '2') and _b[4]['method'] == '延長判定2-0', _b[4]
+_e, _b = _hc('hoostcup_20141227.html', '20141227-hoostcup')
+assert len(_b) == 13 and (_b[0]['fighter2'], _b[0]['winner'], _b[0]['method']) == ('健太', '2', '延長判定2-1'), _b[0]
+assert [x['winner'] for x in _b if x['fighter1'] == '石井一成'] == ['draw'] and [(x['method'], x['round'], x['time']) for x in _b if x['fighter1'] == '和真'] == [('KO', '3', '2:17')]
+_e, _b = _hc('hoostcup_20220710.html', '20220710-hoostcup')
+assert _e['name'] == 'KINGS NAGOYA11' and len(_b) == 15 and (_b[1]['fighter2'], _b[1]['winner']) == ('MAMUTI', '2') and _b[2]['fighter1'] == '溝口孝湖', _b[:3]
 print('HOOST CUP 公式: 正常')
 
 # NKB 公式（nkb.py、90回目に足した）：印が名前の前・後ろ、「本戦 判定ドロー」「延長 判定3-0」で印が両方△の試合は入れない、2019年の「●」（勝ち）と「×」

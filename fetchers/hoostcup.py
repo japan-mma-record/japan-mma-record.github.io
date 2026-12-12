@@ -62,6 +62,84 @@ def key(n):
     return re.sub(r'[\s・]', '', n or '')
 
 
+def _txt(x):
+    return unicodedata.normalize('NFKC', H.unescape(re.sub(r'<[^>]+>', '', x or ''))).replace('\xa0', ' ').strip()
+
+
+def old_method(res):
+    """2014〜2022年の古い結果ページの決まり手の行 → rise.parse_method に渡せる形。
+    「1R 2’58” KO (左ボディ)」「延長(1R) 判定0-2(9-10/…) 本戦(3R)判定1-0」「本戦判定 1-1 (…)」→「延長判定 1-2」"""
+    from rise import parse_method
+    lines = [x.strip() for x in re.split(r'\n', res) if x.strip()]
+    ext = [x for x in lines if x.startswith('延長')] or [x for x in lines if re.match(r'^\d+R\s*判定', x)][:1]
+    first = re.sub(r'^延長\s*[（(]\s*\d+\s*R\s*[）)]\s*', '延長', ext[0] if ext else (lines[0] if lines else ''))
+    first = re.sub(r'\s*本戦\s*[（(]?\s*\d*\s*R?\s*[）)]?\s*判定.*$', '', first)
+    first = re.sub(r'^4R\s*判定', '延長判定', first)
+    m = re.match(r"^(\d+)\s*R\s*(\d+)\s*['’′]\s*(\d+)\s*[\"”″]?\s*(T?KO|反則|失格)?\s*(.*)$", first)
+    m2 = re.match(r'^(\d+)\s*R\s*(\d+)\s*分\s*(\d+)\s*秒.*?(T?KO)\s*$', first)
+    if m2:   # 「3R2分17秒 左ミドルによるKO」（2014年ごろ）
+        return m2[4], m2[1], f'{int(m2[2])}:{int(m2[3]):02d}'
+    if m:   # 「1R 2’58” KO (左ボディ)」
+        return m[4] or 'TKO' if not m[4] and 'ストップ' in m[5] else (m[4] or ''), m[1], f'{int(m[2])}:{int(m[3]):02d}'
+    return parse_method(first)
+
+
+def parse_old(page, sb_id):
+    """2014年〜2022年11月の公式の結果ページ（Shift_JIS、選手の枠の「win」の印・「勝者」、または「○名前 VS ×名前」）を読む（97回目）。
+    勝者は印（class="… win" の画像・「勝者」の文字・○×）があるものだけ。両方に印が無ければ引き分けの決まり手のときだけ引き分けにする。"""
+    from rise import norm_name
+    t = re.sub(r'<!--.*?-->|<script.*?</script>|<style.*?</style>', '', page, flags=re.S)
+    nm = re.search(r'<h2[^>]*>\s*<img[^>]*alt="([^"]+)"', t)
+    out = []
+    for blk in re.split(r'<div class="c5\d">', t)[1:]:
+        h4 = re.search(r'<h4>(.*?)</h4>', blk, re.S)
+        if not h4:
+            continue
+        m = re.match(r'^【([^】]*)】\s*(.*)$', _txt(h4[1].replace('<br class="sf" />', ' ')))
+        if not m or '試合' not in m[1]:
+            continue
+        label, title = m[1], m[2]
+        d31 = re.search(r'<div class="d31">\s*<p[^>]*>(.*?)</p>', blk, re.S)
+        res = _txt(re.sub(r'<br\s*/?>', '\n', d31[1])) if d31 else ''
+        f = []
+        t12 = re.search(r'<p class="t12">(.*?)</p>', blk, re.S)
+        if t12:
+            for x in re.split(r'<br\s*/?>', t12[1]):
+                x = _txt(x)
+                if x.upper() == 'VS' or not x:
+                    continue
+                mk = 'w' if x[0] in '○〇◯◎' else 'l' if x[0] in '×✕●' else 'd' if x[0] == '△' else ''
+                f.append((norm_name(re.sub(r'【[^】]*】', '', re.sub(r'^[○〇◯◎×✕●△]\s*', '', x))), '', mk))
+        else:
+            i1, i2 = blk.find('class="d11"'), blk.find('class="d12"')
+            if i1 < 0 or i2 < 0:
+                continue
+            e2 = blk.find('class="d31"', i2)
+            for seg in (blk[i1:i2], blk[i2:e2 if e2 > 0 else len(blk)]):
+                ps = re.findall(r'<p class="f\d\d">(.*?)</p>', seg, re.S)
+                if not ps:
+                    break
+                name = norm_name(re.sub(r'【[^】]*】', '', _txt(ps[0].replace('<br />', ''))))
+                gym = _txt(re.split(r'<br\s*/?>', ps[1])[0]) if len(ps) > 1 and not re.search(r'身長|生年月日', ps[1]) else ''
+                win = bool(re.search(r'class="p1\d win"', seg)) or '>勝者<' in seg
+                f.append((name, gym, 'w' if win else ''))
+        if len(f) != 2 or not f[0][0] or not f[1][0] or re.search(r'エキシ|不戦|中止', title + res):
+            continue
+        method, rd, tm = old_method(res)
+        if f[0][2] == 'w' and f[1][2] != 'w':
+            winner = '1'
+        elif f[1][2] == 'w' and f[0][2] != 'w':
+            winner = '2'
+        elif (f[0][2] == f[1][2] == 'd') or re.search(r'引き?分|ドロー', res):
+            winner, method = 'draw', '引き分け'
+        else:
+            continue   # 勝者の印が無い試合は入れない（推測しない）
+        mno = re.search(r'第\s*(\d+)\s*試合', label)
+        out.append({'sb_id': sb_id, 'match_no': mno[1] if mno else '', 'label': label, 'title': title,
+                    'fighter1': f[0][0], 'gym1': f[0][1], 'fighter2': f[1][0], 'gym2': f[1][1], 'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+    return (nm[1].strip() if nm else ''), out
+
+
 def parse(page, sb_id):
     from rise import norm_name, parse_method
     lines = lines_of(page)
@@ -119,6 +197,9 @@ def parse(page, sb_id):
         mno = re.search(r'第\s*(\d+)\s*試合', label)
         bouts.append({'sb_id': sb_id, 'match_no': mno[1] if mno else '', 'label': label, 'title': title,
                       'fighter1': n1, 'gym1': '', 'fighter2': n2, 'gym2': '', 'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+    if not bouts:   # 2022年11月より前の古い形のページ（97回目）
+        oname, bouts = parse_old(page, sb_id)
+        ev['name'] = ev['name'] or oname
     nums = [b['match_no'] for b in bouts]
     if not all(nums) or len(set(nums)) < len(nums):   # 昼の部・夜の部で番号が重なる
         for n, b in enumerate(bouts):
