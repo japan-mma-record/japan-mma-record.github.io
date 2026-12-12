@@ -274,8 +274,17 @@ def main(d):
             if not all(nums) or len(set(nums)) < len(nums):
                 for i, x in enumerate(v['bouts']):
                     x['match_no'] = str(len(v['bouts']) - i)
-            evs[sid] = v['ev']
-            bs[sid] = v['bouts']
+            # 前に書いた同じ日の大会があれば試合を足す（同じ組み合わせは重ねない）。大会の出典は試合の多いほう
+            prev = bs.get(sid, [])
+            have = {frozenset((x['fighter1'], x['fighter2'])) for x in prev}
+            add = [x for x in v['bouts'] if frozenset((x['fighter1'], x['fighter2'])) not in have]
+            if sid not in evs or len(v['bouts']) > len(prev):
+                evs[sid] = v['ev']
+            merged = prev + add
+            if add and prev:
+                for i, x in enumerate(merged):
+                    x['match_no'] = str(len(merged) - i)
+            bs[sid] = merged
         with open(os.path.join(path, 'events.tsv'), 'w', encoding='utf-8', newline='') as fp:
             w = csv.DictWriter(fp, ['sb_id', 'date', 'name', 'venue', 'url'], delimiter='\t', lineterminator='\n')
             w.writeheader()
