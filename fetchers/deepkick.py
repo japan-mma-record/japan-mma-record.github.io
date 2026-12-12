@@ -151,11 +151,22 @@ def parse(page, sb_id, year=''):
             y, pm = int(year[:4]), int(year[4:6] or 0)
             y = y - 1 if pm and int(m[1]) > pm + 1 else y   # 12月の大会の記事が1月に出たとき
             date = f'{y}-{int(m[1]):02d}-{int(m[2]):02d}'
+    if not date and year:   # 2019〜2021年の記事：本文の頭の「9月23日（木・祝）、泉大津市・テクスピア大阪において」「4月7日テクスピア大阪で行われた」（97回目）
+        for x in lines[:8]:
+            x = unicodedata.normalize('NFKC', x)
+            m = re.search(r'(?<!\d)(\d{1,2})月(\d{1,2})日\s*(?:[(（][^)）]*[)）])?\s*[、,]?\s*([^、。]{2,25}?)\s*(?:において|で行われ|で開催)', x)
+            if m:
+                y, pm = int(year[:4]), int(year[4:6] or 0)
+                y = y - 1 if pm and int(m[1]) > pm + 1 else y
+                date = f'{y}-{int(m[1]):02d}-{int(m[2]):02d}'
+                venue = venue or m[3].strip()
+                break
     if not venue:   # 「株式会社アドバンス presents DEEP☆KICK 80（9月20日･テクスピア大阪）」
         vm = re.search(r'[（(]\d{1,2}月\d{1,2}日\s*[･・、]\s*([^）)、]{2,25})[）)]', '\n'.join(lines[:40]))
         venue = unicodedata.normalize('NFKC', vm[1]).strip() if vm else ''
     name = re.sub(r'^\d{1,2}\.\d{1,2}\s+\S+\s+', '', title)
     name = re.sub(r'\s*(試合)?結果\s*$', '', name).strip()
+    name = re.sub(r'^\d{1,2}\.\d{1,2}\s*(大阪|東京|徳島|石川|金沢|名古屋|福岡)?\s*(?=DEEP)', '', name)   # 「6.9大阪DEEP☆KICK ZERO試合結果」（97回目）
     return {'sb_id': sb_id, 'date': date, 'name': name, 'venue': venue}, bouts
 
 
