@@ -214,6 +214,8 @@ def run():
             continue
         evs.append({'sb_id': str(pid), 'date': date, 'name': event_name(p['title']['rendered']), 'venue': find_venue(lines), 'url': p['link']})
         bs.extend(b)
+    bs = [b for b in bs if b['fighter1'] and b['fighter2']]   # 名前の読めなかった試合は入れない
+    evs = [e for e in evs if any(b['sb_id'] == e['sb_id'] for b in bs)]
     evs.sort(key=lambda e: (e['date'], int(e['sb_id'])))
     if common.shrank(os.path.join(FOLDER, 'events.tsv'), len(evs)):
         print('!!! 読めた大会が前より大きく少ないので書き込まない', len(evs))

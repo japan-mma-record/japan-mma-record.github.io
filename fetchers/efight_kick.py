@@ -186,6 +186,8 @@ def run(tag):
                 x['match_no'] = str(len(v['bouts']) - i)
         evs.append(v['ev'])
         bs.extend(v['bouts'])
+    bs = [b for b in bs if b['fighter1'] and b['fighter2']]   # 名前の読めなかった試合は入れない
+    evs = [e for e in evs if any(b['sb_id'] == e['sb_id'] for b in bs)]
     if common.shrank(os.path.join(folder, 'events.tsv'), len(evs), least=5):
         print('!!! 読めた大会が前より大きく少ないので書き込まない', tag, len(evs))
         return False

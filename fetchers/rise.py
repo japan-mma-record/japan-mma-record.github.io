@@ -65,7 +65,15 @@ def year_links(page):
 
 
 def norm_name(n):
+    """選手名をこのサイトの書き方に。所属・肩書き・読み仮名・計量が名前の欄に付いていれば外す。
+    名前でないもの（「…vs ○…」のつながった行、「コーチ:」）は空にする（その試合は入れない）"""
     n = unicodedata.normalize('NFKC', n or '').strip()
+    n = re.sub(r'^\w*>', '', n)                           # 「strong>JOE」のタグの残り
+    if re.search(r'vs|VS|コーチ\s*:', n):
+        return ''
+    n = re.sub(r'\s*[\[〔][^\]〕]*[\]〕]', '', n)          # 「LOMPETCH[ロンペット]」「佐藤九里虎〔ぐりこ〕」の読み
+    n = re.sub(r'\s*[(\[〔].*$', '', n)                   # 「数島大陸(王者/及川道場)」「KING陸斗(ROYAL KINGS)/王者」「若林謙史朗[」
+    n = re.sub(r'\s*[\d.]+\s*kg$', '', n)
     n = re.sub(r'\s*※.*$', '', n)
     n = re.sub(r'\[[ぁ-んー\s]+\]', '', n)   # 「山本槻[けやき]」の読み
     # 日本語どうしの間の空白は詰める（「加藤 雄」→「加藤雄」）。カタカナの外国人名の空白は「・」
@@ -269,6 +277,8 @@ def run():
         evs.append(e)
         bs.extend(b)
         time.sleep(0.7)
+    bs = [b for b in bs if b['fighter1'] and b['fighter2']]   # 名前の読めなかった試合は入れない
+    evs = [e for e in evs if any(b['sb_id'] == e['sb_id'] for b in bs)]
     evs.sort(key=lambda e: (e['date'], int(e['sb_id'])))
     if common.shrank(os.path.join(FOLDER, 'events.tsv'), len(evs)):
         print('!!! 読めた大会が前より大きく少ないので書き込まない', len(evs))
