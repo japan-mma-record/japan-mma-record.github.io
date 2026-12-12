@@ -119,7 +119,14 @@ def split_fighter(line):
 def parse_method(s, title=''):
     """決まり手の行 → (method, round, time)。「KO［1R 1分35秒］左フック」「判定 3-0（29-28、…）」「2R反則勝ち」「KO（延長R 0分33秒）」"""
     s = unicodedata.normalize('NFKC', s or '').strip()
-    s = s.replace('−', '-').replace('ー', '-') if re.match(r'^(延長|負傷)?判定', s) else s
+    s = re.sub(r'^ドロー', '判定', s)                      # 「ドロー0-1」
+    s = re.sub(r'[‐‑−–—ー](?=\d)', '-', s)
+    s = re.sub(r'(延長|本戦)\s*R\s*(?=判定)', r'\1', s)   # 「延長R判定」「本戦R 判定」
+    s = re.sub(r'^本戦\s*', '', s)
+    lead = re.match(r'^(\d+)\s*R\s*(?=判定|T?KO|反則|失格|ドクター|負傷)', s)   # 「3R 判定2-1」「2R KO」
+    lead_rd = ''
+    if lead:
+        lead_rd, s = lead[1], s[lead.end():]
     s = re.sub(r'^(延長|負傷)?判定\s*', lambda m: (m[1] or '') + '判定', s)
     rd, tm = '', ''
     m = re.search(r'(延長\s*)?(\d*)\s*R\s*(?:(\d+)\s*分\s*(\d+)\s*秒)?', s)
@@ -131,14 +138,23 @@ def parse_method(s, title=''):
             rd = m[2]
         if m[3]:
             tm = f'{int(m[3])}:{int(m[4]):02d}'
+    if lead_rd and not rd:
+        rd = lead_rd
     main = re.split(r'[［\[（(]', s)[0].strip()
     detail = ''
     dm = re.search(r'[］\]）)]\s*([^※（(［\[]+?)\s*$', s)
     if dm and not re.search(r'\d', dm[1]):
         detail = dm[1].strip()
     if re.match(r'^(延長|負傷)?判定', main):
-        sm = re.search(r'(\d)\s*-\s*(\d)', s)
-        method = re.match(r'^(延長|負傷)?判定', main)[0] + (f'{max(sm[1], sm[2])}-{min(sm[1], sm[2])}' if sm else '')
+        sm = re.match(r'^(?:延長|負傷)?判定\s*(\d)\s*-\s*(\d)(?!\d)', s)
+        if sm:
+            a, b = int(sm[1]), int(sm[2])
+        else:   # 「判定(29-28、29-28、30-28)」：採点から数える
+            a = b = 0
+            for x, y in re.findall(r'(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)', s):
+                a += float(x) > float(y)
+                b += float(y) > float(x)
+        method = re.match(r'^(延長|負傷)?判定', main)[0] + (f'{max(a, b)}-{min(a, b)}' if a + b or sm else '')
     elif re.search(r'反則', main):
         method = '反則'
     elif re.search(r'失格', main):
@@ -187,12 +203,18 @@ def parse_event(page, url):
                     fs.append(f)
                 elif txt(ln).startswith('▼') and not fs:   # 1つの枠に2試合あるとき、2試合目の見出しが枠の中にある（RISE120）
                     sub = unicodedata.normalize('NFKC', txt(ln)).lstrip('▼').strip()
-                elif txt(ln) and txt(ln).lower() != 'vs':
+                elif fs and len(fs) <= 2 and re.fullmatch(r'[（(].*[）)]', txt(ln)) and not fs[-1][2] and not rest:
+                    g = gym_of(txt(ln)[1:-1])   # 所属が名前の次の行（「〇那須川天心」「（TARGET/Cygames／…）」）
+                    fs[-1] = (fs[-1][0], fs[-1][1], re.split(r'・\d+歳', g)[0])
+                elif txt(ln) and txt(ln).lower().rstrip('.') != 'vs':
                     rest.append(txt(ln))
             if len(fs) < 2:
                 continue
             seq += 1
             mline = next((x for x in rest if not x.startswith('※')), '')
+            ext = next((x for x in rest if re.match(r'^延長\s*R?\s*(判定|T?KO|反則)', x)), '')
+            if ext and re.match(r'^本戦', mline):
+                mline = ext   # 「本戦判定0-1」と「延長判定0-3」が両方あるときは延長の結果
             if re.search(r'不戦|中止|延期', mline) or (not mline and not any(m in 'wd' for m, _, _ in fs)):
                 continue
             method, rd, tm = parse_method(mline, title)
