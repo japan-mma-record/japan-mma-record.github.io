@@ -447,7 +447,7 @@ def load():
                                              # eFight の1試合ごとの試合結果の記事（「試合結果個別」のカテゴリ。93回目、一度だけ）を大会ごとにまとめたもの
                                              ('efs_knockout', 'knockout', 'sko', 'キック', True), ('efs_nariagari', 'nariagari', 'sna', 'キック', True),
                                              ('efs_rws', 'rws_japan', 'srw', 'キック', True), ('efs_kwc', 'kickboxing_world_cup', 'skw', 'キック', True),
-                                             ('efs_msf', 'muaythai_super_fight', 'smsf', 'キック', True)):
+                                             ('efs_msf', 'muaythai_super_fight', 'smsf', 'キック', True), ('efs_njkf', 'njkf', 'snj', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
