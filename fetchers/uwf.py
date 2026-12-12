@@ -60,8 +60,11 @@ CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
 
 
 def clean_name(n):
-    n = re.sub(r'＜[^＞]*＞|<[^>]*>|［[^］]*］|\[[^\]]*\]', '', n)
-    return re.sub(r'\s+', '', n).strip('　 ')
+    n = re.sub(r'＜[^＞]*＞|<[^>]*>|［[^］]*］|\[[^\]]*\]|（[^）]*）', '', n)
+    n = re.sub(r'\s+', '', n).strip('　 ')
+    # 藤原組・UWFインターの記事の「臼田勝美D0E3」（ダウン・エスケープの数）・「田中稔D0E5注5」（注の番号）は名前に入れない
+    n = re.sub(r'(?:D\d+E\d+(?:S\d+)?|注\d+)+$', '', n)
+    return n
 
 
 def parse(title, content):
@@ -87,26 +90,29 @@ def parse(title, content):
             continue
         no = CIRC.index(m.group(1)) + 1
         body = m.group(2)
+        body = re.sub('[〇◯]', '○', body).replace('✕', '×').replace('●', '×')   # 〇（漢数字のゼロ）も勝ちの印
         bm = re.match(r'(○|×|△)?\s*(.+?)\s*（(.*?)）\s*(○|×|△)?\s*(.+)$', body)
         if not bm:
             continue
         m1, a, mid, m2, b = bm.groups()
+        if re.search('[○×△]', a + b):
+            continue   # 印が名前の途中にある行（読み違いになるので入れない）
         if re.search(r'[＆&、・]\s*\S', a + b) and ('＆' in a + b or '&' in a + b or '、' in a + b):
             continue   # タッグマッチ
         a, b = clean_name(a), clean_name(b)
         if not a or not b:
             continue
-        winner = '1' if m1 == '○' else '2' if m2 == '○' or m1 == '×' else ''
+        winner = '1' if m1 == '○' or m2 == '×' else '2' if m2 == '○' or m1 == '×' else ''
         if '引き分け' in mid or (m1 == '△'):
             winner = 'draw'
         if '無効' in mid or 'ノーコンテスト' in mid:
             winner = 'nc'
         rd, tm = '', ''
-        tmm = re.search(r'(?:(\d+)R\s*)?(\d+)分(\d+)秒', mid)
+        tmm = re.search(r'(?:(\d+)[R回]\s*)?(\d+)分(\d+)秒', mid)
         if tmm:
             rd = tmm.group(1) or ''
             tm = f'{int(tmm.group(2))}:{int(tmm.group(3)):02d}'
-        meth = re.sub(r'(\d+R\s*)?\d+分\d+秒', '', mid).strip('　 、')
+        meth = re.sub(r'(\d+[R回]\s*)?\d+分\d+秒', '', mid).strip('　 、')
         bouts.append({'match_no': str(no), 'label': f'第{no}試合', 'title': cur_title, 'fighter1': a, 'gym1': '', 'fighter2': b, 'gym2': '',
                       'winner': winner, 'method': meth, 'round': rd, 'time': tm})
     return {'date': date, 'name': name, 'venue': venue}, bouts

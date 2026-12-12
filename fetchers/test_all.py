@@ -568,3 +568,14 @@ assert (_e['date'], _e['name'], _e['venue']) == ('2026-10-31', 'Krush.193', '後
 assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time'], _b[0]['video']) == ('ケンジ・ザノリニ', '1', 'KO', '2', '0:54', 'https://youtu.be/oE9rCBqccis'), _b[0]
 assert (_b[2]['winner'], _b[2]['method']) == ('2', '判定3-0')
 print('K-1 JAPAN GROUP 公式: 正常')
+
+# UWF系の取り込み（uwf.py）：プロレス試合結果データベースの記事（勝ちの印 ○・〇、「3回0分50秒」、名前の後ろの D0E3・注5 を外す）
+import uwf
+_t = read('pwdata_19870326.html')
+_e, _b = uwf.parse(re.search(r'<title>(.*?)</title>', _t, re.S).group(1), _t.split('<body', 1)[-1])
+assert _e['date'] == '1987-03-26' and _e['venue'] == '大阪城ホール', _e
+_k = [x for x in _b if x['fighter1'] == '木村健吾'][0]
+assert (_k['fighter2'], _k['winner'], _k['round'], _k['time']) == ('ケリー・J・ウィルソン', '1', '2', '1:17'), _k
+_e, _b = uwf.parse('藤原組「旗揚げ戦」1991年3月4日　後楽園ホール　試合結果', '<p>▼30分1本勝負<br>①〇臼田勝美D0E3（11分6秒　腕ひしぎ逆十字固め）×船木勝一D2E4<br>②田中稔D0E5注5（11分30秒　足首固め）×小野武志</p>')
+assert [(x['fighter1'], x['fighter2'], x['winner']) for x in _b] == [('臼田勝美', '船木勝一', '1'), ('田中稔', '小野武志', '1')], _b
+print('UWF系の取り込み: 正常')
