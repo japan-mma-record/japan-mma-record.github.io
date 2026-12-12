@@ -177,7 +177,9 @@ GBR = {'ajkick': ('gbr_ajkf', ''), 'shinkick': ('gbr_shinnihon', ''), 'makick': 
        'nagoyakick': ('gbr_nagoyakick', ''),
        # 92回目に足した：M-1ムエタイチャレンジ（m-1。m-1c は総合の DEEP M-1 CHALLENGE なので入れない）、住所の字の違い（jnet・muaylook・syuken）、新日本キックの TITANS、蹴拳
        'm-1': ('gbr_m1muaythai', ''), 'jnet': ('gbr_jnetwork', ''), 'muaylook': ('gbr_muaylok', ''),
-       'titans': ('gbr_shinnihon', ''), 'syuken': ('gbr_shuken', ''), 'shuken': ('gbr_shuken', '')}
+       'titans': ('gbr_shinnihon', ''), 'syuken': ('gbr_shuken', ''), 'shuken': ('gbr_shuken', ''),
+       'newkick': ('gbr_shinnihon', ''), 'ma': ('gbr_majkf', ''), 'nagoya': ('gbr_nagoyakick', ''), 'rebelsex': ('gbr_rebels', ''),
+       'kick': ('gbr_kos', '')}   # kick の住所は KING OF STRIKERS（福岡）だけ入れる（下の main）
 # 読まないページ（アマチュアの大会）
 SKIP = {'https://gbring.com/sokuho/result/result2012_04/0401_rebels.htm'}
 
@@ -268,6 +270,8 @@ def main(d):
             continue
         folder = org_of(url, around + ' ' + name)
         if not folder:
+            continue
+        if folder == 'gbr_kos' and 'KING OF STRIKERS' not in name:
             continue
         if folder == 'gbr_m1muaythai':
             if re.search(r'Kid|九州大会|アマ', name):   # M-1 のアマチュア・キッズの大会は入れない
