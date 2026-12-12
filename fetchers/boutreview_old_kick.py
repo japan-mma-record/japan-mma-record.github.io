@@ -88,6 +88,7 @@ def head_info(t, url=''):
             name = pre if pre else (lines[i - 1] if i > 0 else '')
             venue = re.sub(r'^[・\s]+', '', m[4]).strip()
             venue = re.sub(r'\s*[=＝(（]?\s*(観衆|開場|開始|試合開始).*$', '', venue).strip()
+            venue = re.sub(r'\s*[「(（].*$', '', venue).strip()
             if len(venue) > 60 or '。' in venue:
                 venue = ''
             around = ' '.join(lines[max(0, i - 6):i + 1])
@@ -96,6 +97,18 @@ def head_info(t, url=''):
         u = re.search(r'/kick/(\d\d)/(\d\d)(\d\d)', url)
         if u:
             date = f'{1900 + int(u[1]) if int(u[1]) > 50 else 2000 + int(u[1])}-{u[2]}-{u[3]}'
+            # 1999〜2000年の表の形のページは、大会名と会場の行がコメントの中にある（「2000.2.26 日本キックボクシング連盟 "2000年感動シリーズ" 後楽園ホール」
+            # 「99・10・8 全日本キックボクシング連盟 “WAVE-XIII” 後楽園ホール」）。日付が住所の日付と同じときだけ使う
+            raw = BK.body_lines(re.sub(r'<!--|-->', ' ', re.sub(r'\r?\n', ' ', t)))
+            for x in raw[:80]:
+                m = re.search(r'(\d{2,4})\s*[・.･]\s*(\d{1,2})\s*[・.･]\s*(\d{1,2})\s+(.+?)\s*[“"”]([^“"”]+)[“"”]\s*(\S*)', x)
+                if m:
+                    y = int(m[1]) + (1900 if int(m[1]) > 50 and int(m[1]) < 100 else 2000 if int(m[1]) < 100 else 0)
+                    if f'{y}-{int(m[2]):02d}-{int(m[3]):02d}' == date:
+                        name = f'{m[4].strip()}「{m[5].strip()}」'
+                        if m[6] and re.search(r'ホール|会館|体育館|アリーナ|有明|FACE|スタジオ|ドーム|センター|プラザ', m[6]):
+                            venue = m[6]
+                        break
         elif ttl:
             y = re.search(r'/reports/(\d\d)(\d\d)\d\d', url)
             if y:
