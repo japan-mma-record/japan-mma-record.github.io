@@ -356,6 +356,7 @@ def load():
     sbn = lambda x: re.sub(r'[\s　“”"・･•.．]', '', x or '').lower()   # 「ポー．アビシット」と「ポー.アビシット」、「ソー．ウドムソン」と「ソーウドムソン」も同じ
     # 公式サイトから取り込む団体（data/<フォルダ>/events.tsv・bouts.tsv）：フォルダ, 団体キー, 新しい大会の番号の頭, 試合のルール欄, 所属を使うか
     # K-1 JAPAN GROUP 公式（fetchers/k1group.py。K-1 WGP・Krush・Krush-EX）も同じ形で取り込む（管理者の指示 2026-12-12「日本の主なキックの団体も網羅して」）
+    EVFIX_SRC = [(r.get('event_id'), r.get('value') or '') for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')) if r.get('field') == 'source']
     SAMEDAY = {'k1': ('k1', 'k1_max'), 'krush': ('krush',), 'khaos': ('khaos', 'krush'),
                'ajkf': ('ajkf', 'krush')}   # 2008〜2009年の Krush は全日本キックの主催で、GBR の速報は ajkf として載せている（K-1 公式の Krush の大会にまとめる。93回目）
     # KHAOS は K-1 公式では Krush-EX の一覧にある（eFight・BOUTREVIEW の記事の KHAOS は同じ日の公式の大会にまとめる。92回目）
@@ -448,6 +449,12 @@ def load():
         for eid, e in events.items():
             for u in (e.get('sources') or '').split():
                 by_src[u] = eid
+        # data/event_fixes.tsv の source の行は、先に別の公式の一覧から入った大会（nj…・k1g… など）にも当てる。
+        # 同じ大会が2つの団体の公式の一覧に載っているとき、後から読む方をその大会にまとめるため（93回目）
+        for r in EVFIX_SRC:
+            if r[0] in events:
+                for u in r[1].split():
+                    by_src[u] = r[0]
         sb_day = collections.defaultdict(list)
         for eid, e in events.items():
             if e.get('promotion') in SAMEDAY.get(PKEY, (PKEY,)):
