@@ -59,6 +59,22 @@ PROMOS = [
     (r'NO KICK NO LIFE', 'br_nknl', 'NO KICK NO LIFE', ''),
     (r'聖域', 'br_seiiki', '聖域', ''),
     (r'S-BATTLE', 'br_sbattle', 'S-BATTLE', ''),
+    # 92回目に足した：地方・小さいキックの大会（題名の頭）
+    (r'KODO', 'br_kodo', 'KODO', ''),
+    (r'Stand up|STAND UP', 'br_standup', 'Stand up', ''),
+    (r'XSTREAM', 'br_xstream', 'XSTREAM', ''),
+    (r'MuayThai Super Fight', 'br_mtsf', 'MuayThai Super Fight', ''),
+    (r'野良犬祭', 'br_norainu', '野良犬祭', ''),
+    (r'LEGION', 'br_legion', 'LEGION☆JAPAN', ''),
+    (r'チャクリキ', 'br_chakuriki', 'チャクリキ', ''),
+    (r'STRIKE NEXUS', 'br_strikenexus', 'STRIKE NEXUS', ''),
+    (r'静岡キック', 'br_shizuokakick', '静岡キック', ''),
+    (r'ジャパンカップキック', 'br_jcupkick', 'ジャパンカップキック', ''),
+    (r'AJKN', 'br_ajkn', 'AJKN', ''),
+    (r'いぶすキック', 'br_ibusukick', 'いぶすキック', ''),
+    (r'OCEANS', 'br_oceans', 'OCEANS', ''),
+    (r'TTF CHALLENGE', 'br_ttf', 'TTF CHALLENGE', ''),
+    (r'RKS GOLD RUSH', 'br_rks', 'RKS GOLD RUSH', ''),
 ]
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 HEAD = re.compile(r'^(?:▼\s*)?第\s*\d+\s*試合|^▼')
