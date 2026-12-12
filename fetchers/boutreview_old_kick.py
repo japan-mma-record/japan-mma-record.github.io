@@ -46,7 +46,7 @@ DEFNAME = {'efh_rebels': 'REBELS', 'efh_hoostcup': 'HOOST CUP', 'efh_innovation'
            'efh_bom': 'BOM', 'efh_muaylok': 'ムエローク', 'efh_shuken': '蹴拳', 'efh_mtopen': 'ムエタイオープン', 'efh_khaos': 'KHAOS', 'efh_wpmf': 'WPMF',
            'gbr_rebels': 'REBELS', 'gbr_muaylok': 'ムエローク', 'gbr_nagoyakick': 'NAGOYA KICK', 'gbr_ajkf': '全日本キック', 'gbr_shinnihon': '新日本キック', 'gbr_majkf': 'MA日本キック', 'gbr_njkf': 'NJKF', 'gbr_sb': 'シュートボクシング',
            'gbr_jnetwork': 'J-NETWORK', 'gbr_rise': 'R.I.S.E.', 'gbr_nkb': 'NKB',
-           'gbr_survivor': 'Survivor', 'gbr_sukdaawrung': 'Suk Daawrung Muay Thai',
+           'gbr_survivor': 'Survivor', 'gbr_sukdaawrung': 'Suk Daawrung Muay Thai', 'gbr_tenku': '天空', 'gbr_roots': 'KICK the ROOTS', 'gbr_apkf': 'APKF',
            'bro_ajkf': '全日本キック', 'bro_shinnihon': '新日本キック', 'bro_majkf': 'MA日本キック', 'bro_njkf': 'NJKF', 'bro_sb': 'シュートボクシング',
            'bro_jnetwork': 'J-NETWORK', 'bro_rise': 'R.I.S.E.', 'bro_ikusa': 'IKUSA', 'bro_nkb': 'NKB'}
 MK = {'○': 'w', '〇': 'w', '●': 'l', '×': 'l', '△': 'd'}
@@ -182,7 +182,13 @@ GBR = {'ajkick': ('gbr_ajkf', ''), 'shinkick': ('gbr_shinnihon', ''), 'makick': 
        'newkick': ('gbr_shinnihon', ''), 'ma': ('gbr_majkf', ''), 'nagoya': ('gbr_nagoyakick', ''), 'rebelsex': ('gbr_rebels', ''),
        'kick': ('gbr_kos', ''),
        # 94回目に足した：小林聡プロデュースの Survivor（新宿FACE、2009〜2011年）、横浜のムエタイ（Suk Daawrung Muay Thai・Muay Thai Wave from YOKOHAMA）（沖縄の琉球かきだみし（kakidamishi）はおやじバトル・アマチュアの試合が混ざり見分けがつかないので入れていない）
-       'survivor': ('gbr_survivor', ''), 'yokohama': ('gbr_sukdaawrung', ''), 'muay': ('gbr_sukdaawrung', '')}   # kick の住所は KING OF STRIKERS（福岡）だけ入れる（下の main）
+       'survivor': ('gbr_survivor', ''), 'yokohama': ('gbr_sukdaawrung', ''), 'muay': ('gbr_sukdaawrung', ''),
+       # 女子キックの天空（2005〜2007年）、KICK the ROOTS（2010〜2011年）、APKF（アジア太平洋キックボクシング連盟。THE SUPER KICKBOXING）
+       'tenku': ('gbr_tenku', ''), 'roots': ('gbr_roots', ''), 'apkf': ('gbr_apkf', '')}
+# 団体の名前が住所に無いページ（住所の団体名がほかの団体と同じ）を、住所ごとに決める（94回目）
+GBR_URL = {'https://gbring.com/sokuho/result/result2010_08/0808_muaythai.htm': ('gbr_sukdaawrung', ''),   # MuayThai Wave from YOKOHAMA 9
+           'https://gbring.com/sokuho/result/result2012_08/0805_muaythai.htm': ('gbr_sukdaawrung', ''),   # Muay Thai Wave from YOKOHAMA 11
+           'https://gbring.com/sokuho/result/result2009_10/1012_krush_02.htm': ('gbr_survivor', '')}       # 小林聡プロデュース 中村高明引退記念興行   # kick の住所は KING OF STRIKERS（福岡）だけ入れる（下の main）
 # 読まないページ（アマチュアの大会）
 SKIP = {'https://gbring.com/sokuho/result/result2012_04/0401_rebels.htm'}
 
@@ -190,6 +196,8 @@ SKIP = {'https://gbring.com/sokuho/result/result2012_04/0401_rebels.htm'}
 def gbr_org(url):
     if url in SKIP:
         return None
+    if url in GBR_URL:
+        return GBR_URL[url]
     m = re.search(r'gbring\.com/sokuho/result/.*/\d{4}_([a-z0-9-]+?)(?:_\d+)?\.htm', url)
     return GBR.get(m[1]) if m else None
 
