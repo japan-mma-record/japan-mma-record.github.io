@@ -374,7 +374,9 @@ def load():
                                              # HOOST CUP 公式（fetchers/hoostcup.py。公式サイトにある2023年からの大会。毎週）
                                              ('hoostcup', 'hoost_cup', 'hc', 'キック', False),
                                              # NKB（日本キックボクシング連盟）公式（fetchers/nkb.py。公式サイトにある2019年からの大会。毎週）
-                                             ('nkb', 'nkb', 'nk', 'キック', True)):
+                                             ('nkb', 'nkb', 'nk', 'キック', True),
+                                             # ジャパンキックボクシング協会 公式（fetchers/jka.py。KICK Insist など。毎週）
+                                             ('jka', 'japan_kickboxing_association', 'ja', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
