@@ -400,7 +400,12 @@ def load():
                                              ('bro_ajkf', 'ajkf', 'oaj', 'キック', True), ('bro_shinnihon', 'new_japan_kickboxing', 'osn', 'キック', True),
                                              ('bro_majkf', 'martial_arts_japan_kickboxing_federation', 'omj', 'キック', True), ('bro_njkf', 'njkf', 'onj', 'キック', True),
                                              ('bro_sb', 'shoot_boxing', 'osb', 'キック', True), ('bro_jnetwork', 'j_network', 'ojn', 'キック', True),
-                                             ('bro_rise', 'rise', 'ors', 'キック', True), ('bro_ikusa', 'ikusa', 'oik', 'キック', True), ('bro_nkb', 'nkb', 'onk', 'キック', True)):
+                                             ('bro_rise', 'rise', 'ors', 'キック', True), ('bro_ikusa', 'ikusa', 'oik', 'キック', True), ('bro_nkb', 'nkb', 'onk', 'キック', True),
+                                             # GBR の速報の試合結果（2004〜2012年。fetchers/boutreview_old_kick.py で probe-web の履歴に残っていたページを読んだもの。毎週は動かさない）
+                                             ('gbr_ajkf', 'ajkf', 'gaj', 'キック', True), ('gbr_shinnihon', 'new_japan_kickboxing', 'gsn', 'キック', True),
+                                             ('gbr_majkf', 'martial_arts_japan_kickboxing_federation', 'gmj', 'キック', True), ('gbr_njkf', 'njkf', 'gnj', 'キック', True),
+                                             ('gbr_jnetwork', 'j_network', 'gjn', 'キック', True), ('gbr_nkb', 'nkb', 'gnk', 'キック', True),
+                                             ('gbr_sb', 'shoot_boxing', 'gsb', 'キック', True), ('gbr_rise', 'rise', 'grs', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
@@ -441,9 +446,24 @@ def load():
                                 ob = b
                         if ob:
                             break
+                fzflip = None
+                if not ob and SRCDIR.startswith(('br_', 'bro_', 'gbr_')):
+                    # 記事から入る試合（BOUTREVIEW・GBR）は、同じ大会の別の出典と名前の字が少し違うことがある（「富樫龍一」と「冨樫龍一」、
+                    # 「栗本直基」と「栗本直樹」）。片方の名前が同じで、もう片方がよく似ていれば同じ試合（91回目）
+                    a1, a2 = sbn(f1), sbn(f2)
+                    for b in cur:
+                        c1, c2 = sbn(b.get('fighter1')), sbn(b.get('fighter2'))
+                        for p1, p2, q1, q2, fl in ((c1, c2, a1, a2, False), (c2, c1, a1, a2, True), (c1, c2, a2, a1, True), (c2, c1, a2, a1, False)):
+                            if p1 == q1 and p2 and q2 and difflib.SequenceMatcher(None, p2, q2).ratio() >= 0.7:
+                                ob, fzflip = b, fl
+                                break
+                        if ob:
+                            break
                 if ob:
                     c1 = sbn(ob.get('fighter1'))
                     flip = not (c1 == sbn(f1) or c1.startswith(sbn(f1)) or sbn(f1).startswith(c1))
+                    if fzflip is not None:
+                        flip = fzflip
                     w = x['winner']
                     if flip and w in ('1', '2'):
                         w = '2' if w == '1' else '1'

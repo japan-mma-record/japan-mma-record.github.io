@@ -95,7 +95,7 @@ def fighter(x):
         return None
     import shootboxing
     from rise import norm_name
-    name = norm_name(re.sub(r'\s*\(.*$', '', m[2]))
+    name = norm_name(re.sub(r'\s*\(.*$', '', m[2])).lstrip('○〇◯◎●×✕△ ')
     if not name or len(name) > 30 or '。' in name:
         return None
     gym = shootboxing.gym(m[3] or '')

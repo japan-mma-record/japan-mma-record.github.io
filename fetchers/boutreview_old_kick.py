@@ -10,6 +10,7 @@
 大会の団体はページの頭の団体名で決め、下の ORGS に無い団体（ムエタイの海外の大会・K-1 など）は入れない。
 
 使い方: python3 fetchers/boutreview_old_kick.py 保存したページのフォルダ（probe-web の probe/out と index.txt）
+  GBR（gbring.com）の速報の試合結果のページ（▼見出し・○●の印。BOUTREVIEW の今の形と同じに読める）も読める（data/gbr_<団体>/ に書く）。
   data/bro_<団体>/events.tsv・bouts.tsv に書く（build.py の「for SRCDIR, PKEY, EPRE, RULE, GYMOK in (...)」の一覧で取り込む）。
   前に書いた行は残し、同じ大会（出典の URL）は新しく読んだものに置き換える。
 """
@@ -40,7 +41,9 @@ ORGS = [
 URLORG = [(r'all-japan-kick|aj-kick|/\d{4}all/', 'bro_ajkf'), (r'shin-nihon-kick|/\d{4}new/|/\d{4}nj/', 'bro_shinnihon'), (r'/\d{6}ma\.html|/\d{4}ma/', 'bro_majkf'),
           (r'njkf', 'bro_njkf'), (r'shootboxing|/\d{4}sb/', 'bro_sb'), (r'jnet|j-network', 'bro_jnetwork'), (r'/\d{4}nihon/|/nihon-kick|\d{6}nihon-kick', 'bro_nkb'),
           (r'rise', 'bro_rise'), (r'ikusa', 'bro_ikusa'), (r'nkb', 'bro_nkb')]
-DEFNAME = {'bro_ajkf': '全日本キック', 'bro_shinnihon': '新日本キック', 'bro_majkf': 'MA日本キック', 'bro_njkf': 'NJKF', 'bro_sb': 'シュートボクシング',
+DEFNAME = {'gbr_ajkf': '全日本キック', 'gbr_shinnihon': '新日本キック', 'gbr_majkf': 'MA日本キック', 'gbr_njkf': 'NJKF', 'gbr_sb': 'シュートボクシング',
+           'gbr_jnetwork': 'J-NETWORK', 'gbr_rise': 'R.I.S.E.', 'gbr_nkb': 'NKB',
+           'bro_ajkf': '全日本キック', 'bro_shinnihon': '新日本キック', 'bro_majkf': 'MA日本キック', 'bro_njkf': 'NJKF', 'bro_sb': 'シュートボクシング',
            'bro_jnetwork': 'J-NETWORK', 'bro_rise': 'R.I.S.E.', 'bro_ikusa': 'IKUSA', 'bro_nkb': 'NKB'}
 MK = {'○': 'w', '〇': 'w', '●': 'l', '×': 'l', '△': 'd'}
 
@@ -81,6 +84,7 @@ def head_info(t, url=''):
             pre = x[:m.start()].strip()
             name = pre if pre else (lines[i - 1] if i > 0 else '')
             venue = re.sub(r'^[・\s]+', '', m[4]).strip()
+            venue = re.sub(r'\s*[=＝(（]?\s*(観衆|開場|開始|試合開始).*$', '', venue).strip()
             if len(venue) > 60 or '。' in venue:
                 venue = ''
             around = ' '.join(lines[max(0, i - 6):i + 1])
@@ -148,7 +152,22 @@ def parse_table(t):
     return out
 
 
+# GBR（gbring.com）の速報の試合結果（sokuho/result/resultYYYY_MM/MMDD_団体.htm、2004〜2012年）。団体 → (フォルダ, この日より前の大会だけ)
+# 公式の取り込みがある団体は公式に無い年だけ（NJKF は2009年から公式、シュートボクシングは2010年から公式）
+GBR = {'ajkick': ('gbr_ajkf', ''), 'shinkick': ('gbr_shinnihon', ''), 'makick': ('gbr_majkf', ''), 'njkf': ('gbr_njkf', '2009-01-01'),
+       'j-net': ('gbr_jnetwork', ''), 'j-girls': ('gbr_jnetwork', ''), 'nkb': ('gbr_nkb', '2019-01-01'), 'sb': ('gbr_sb', '2010-01-01'),
+       'rise': ('gbr_rise', '2003-01-01')}
+
+
+def gbr_org(url):
+    m = re.search(r'gbring\.com/sokuho/result/.*/\d{4}_([a-z0-9-]+?)(?:_\d+)?\.htm', url)
+    return GBR.get(m[1]) if m else None
+
+
 def org_of(url, text):
+    if 'gbring.com' in url:
+        g = gbr_org(url)
+        return g[0] if g else ''
     for rx, f in URLORG:
         if re.search(rx, url):
             return f
@@ -173,6 +192,9 @@ def main(d):
         date, name, venue, around, abroad = head_info(t, url)
         if not date or abroad or re.search(r'アマチュア|記者会見', name):
             continue
+        g = gbr_org(url) if 'gbring.com' in url else None
+        if g and g[1] and date >= g[1]:
+            continue
         folder = org_of(url, around + ' ' + name)
         if not folder:
             continue
@@ -186,7 +208,7 @@ def main(d):
         name = re.sub(r'\s+', ' ', name.replace('"', ' ')).strip()
         if re.match(r'^「[^「」]*」$', name):
             name = name[1:-1]
-        if not name or len(name) > 70:
+        if not name or len(name) > 70 or re.match(r'^開場|^\d', name):
             name = DEFNAME[folder]
         sid = date.replace('-', '')
         cur = res.setdefault(folder, {}).setdefault(sid, {'ev': {'sb_id': sid, 'date': date, 'name': name, 'venue': venue, 'url': url}, 'bouts': []})
