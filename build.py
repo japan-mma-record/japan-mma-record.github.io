@@ -779,7 +779,8 @@ def load():
                 continue
         if not eid:
             eid = 'kw' + ab + d.replace('-', '')
-            events[eid] = {'event_id': eid, 'promotion': promo, 'date': d, 'name': methods.event_name(x['ev'].most_common(1)[0][0]) if x['ev'] else '', 'venue': '', 'sources': ''}
+            vr = next((r0 for r0 in read_tsv(os.path.join(DATA, 'venues.tsv')) if r0.get('event_id') == eid), {})   # data/venues.tsv に会場を書いておけば入る
+            events[eid] = {'event_id': eid, 'promotion': promo, 'date': d, 'name': methods.event_name(x['ev'].most_common(1)[0][0]) if x['ev'] else '', 'venue': (vr.get('venue') or '').strip(), 'sources': (vr.get('source_url') or '').strip()}
             day_all[d].append(eid)
         for u in sorted(x['src']):
             if u not in (events[eid].get('sources') or '').split():
