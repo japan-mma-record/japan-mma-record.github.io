@@ -449,7 +449,12 @@ def load():
                                              ('efs_rws', 'rws_japan', 'srw', 'キック', True), ('efs_kwc', 'kickboxing_world_cup', 'skw', 'キック', True),
                                              ('efs_msf', 'muaythai_super_fight', 'smsf', 'キック', True), ('efs_njkf', 'njkf', 'snj', 'キック', True),
                                              ('efs_senjo', 'senjo', 'ssj', 'キック', True), ('efs_kspirit', 'k_spirit', 'ksp', 'キック', True),
-                                             ('efs_glory', 'glory', 'sgl', 'キック', True)):
+                                             ('efs_glory', 'glory', 'sgl', 'キック', True), ('efs_rise', 'rise', 'srs', 'キック', True),
+                                             ('efs_jka', 'japan_kickboxing_association', 'sja', 'キック', True), ('efs_deepkick', 'deep_kick', 'sdk', 'キック', True),
+                                             ('efs_mtopen', 'muaythai_open', 'smo', 'キック', True), ('efs_thaifight', 'thai_fight', 'stf', 'キック', True),
+                                             ('efs_shuken', 'shuken', 'ssh', 'キック', True), ('efs_wpmf', 'wpmf_japan', 'swp', 'キック', True),
+                                             ('efs_lok', 'legend_of_kickboxer', 'slk', 'キック', True), ('efs_kos', 'king_of_strikers', 'sks', 'キック', True),
+                                             ('efs_nknl', 'no_kick_no_life', 'snk', 'キック', True), ('efs_rebels', 'rebels', 'srb', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
@@ -1196,7 +1201,8 @@ def load():
     for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')):
         k = r.get('event_id') or ''
         e = events.get(k)
-        if not e or k[:1] not in ('j', 'm') or k in bouts:
+        # 公式の一覧から後で入った大会（nj…・rs… など。上の訂正のときにはまだ無い）にも当てる（94回目）
+        if not e or not (r in EVFIXMISS or (k[:1] in ('j', 'm') and k not in bouts)):
             continue
         if r in EVFIXMISS:
             EVFIXMISS.remove(r)
