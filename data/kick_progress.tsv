@@ -3,13 +3,17 @@ K-1 WGP	（自動）	（自動）	2014-	img.k-1.co.jp/k-1wgp/result	fetchers/k1g
 Krush・Krush-EX	（自動）	（自動）	2009-	img.k-1.co.jp/krush/result・krush-ex/result	fetchers/k1group.py（毎週水曜）	
 シュートボクシング	（自動）	（自動）	2010-	shootboxing.org	fetchers/shootboxing.py（毎週水曜）	2009年以前は data/sb_progress.tsv
 RISE	346	3449	2003-2026	rise-rc.com/result/（2003年の R.I.S.E. から全大会）	fetchers/rise.py（毎週水曜、90回目）	RISE Nova（アマチュア）は入れていない
-KNOCK OUT	79	730	2021-2026	knockoutkb.com/events	fetchers/knockout.py（毎週水曜、90回目）	2016〜2020年の旧 KNOCK OUT は公式サイトに結果が無い（BOUTREVIEW などの記事から手で入れる必要）
-REBELS	-	-	-	（旧公式 rebels.co.jp は別の会社のサイトになった）	なし	2021年以降は KNOCK OUT（REBELS SERIES）として入る。2020年以前は記事から手で入れる必要
+KNOCK OUT	79	730	2021-2026	knockoutkb.com/events	fetchers/knockout.py（毎週水曜、90回目）	2016〜2020年は eFight のタグ knock-out の試合結果の記事から（fetchers/efight_kick.py）
+REBELS	（自動）	（自動）	-2020	eFight のタグ rebels の試合結果の記事（旧公式 rebels.co.jp は別の会社のサイトになった）	fetchers/efight_kick.py（毎週水曜、90回目）	2021年以降は KNOCK OUT（REBELS SERIES）として入る。eFight に記事の無い大会は残り
 NJKF	249	2711	2009-2026	njkf.info（WordPress の記事。試合結果・result2009〜）	fetchers/njkf.py（毎週水曜、90回目）	印の無い記事（2021年の岡山のレポートなど）・2008年以前は無い
-新日本キックボクシング協会	-	-	-	shinnihonkickboxing.com（結果のページ無し）・ameblo.jp/skb-blog（一部の大会の速報のみ）	なし	公式に一覧が無い。BOUTREVIEW・eFight などの記事から手で入れる必要
+新日本キックボクシング協会	（自動）	（自動）		eFight のタグ「新日本キック」の試合結果の記事（公式 shinnihonkickboxing.com に結果のページ無し）	fetchers/efight_kick.py（毎週水曜、90回目）	eFight に記事の無い大会は残り
 NKB（日本キックボクシング連盟）	49	538	2019-2026	nkb-r.com/main（WordPress の記事）	fetchers/nkb.py（毎週水曜、90回目）	2018年以前は公式サイトに無い
-J-NETWORK	-	-	-	（公式サイトが無くなった）	なし	記事から手で入れる必要
+J-NETWORK	（自動）	（自動）		eFight のタグ j-network の試合結果の記事（公式サイトが無くなった）	fetchers/efight_kick.py（毎週水曜、90回目）	eFight に記事の無い大会は残り
 Bigbang	69	932	2010-2026	bigbang-kick.com/result/	fetchers/bigbang.py（毎週水曜、90回目）	アマチュア大会は入れていない
 HOOST CUP	18	248	2022-2026	hoostcup.com/13fight/（公式にあるのは2022年12月から）	fetchers/hoostcup.py（毎週水曜、90回目）	それ以前は公式に無い
 DEEP☆KICK	105	1355	2009-2026	deep-kick.com/result/	fetchers/deepkick.py（毎週水曜、90回目）	フルコンタクト空手の試合は入れない
-WPMF日本・MAJKF・全日本キック（AJKF）・J-KICK・KHAOS・K-1甲子園	-	-	-	公式の一覧が見つからない（img.k-1.co.jp/khaos/result は 404）	なし	次の回：記事（BOUTREVIEW・eFight・GBR）から手で入れる
+ジャパンキックボクシング協会	49	313	2019-2026	jka-japan-kickboxing-association.jp/result/	fetchers/jka.py（毎週水曜、90回目）	2018年以前は公式に無い
+MA日本キック（MAJKF）	（自動）	（自動）		eFight のタグ majapankick の試合結果の記事（公式 ma-kickboxing.com に結果の一覧は無い）	fetchers/efight_kick.py（毎週水曜、90回目）	
+WPMF日本・KHAOS	（自動）	（自動）		eFight のタグ wpmf・khaos の試合結果の記事	fetchers/efight_kick.py（毎週水曜、90回目）	
+NKB の2018年以前	（自動）	（自動）	-2018	eFight のタグ nkb の試合結果の記事	fetchers/efight_kick.py	
+全日本キック（AJKF、昔の大会）・J-KICK・K-1甲子園	-	-	-	公式の一覧・eFight のタグが見つからない（efight.jp/t/ajkf・j-kick・k-1koshien は 404）	なし	次の回：GBR・BOUTREVIEW などの記事から手で入れる

@@ -32,7 +32,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 選手名鑑の取り込み（fighter_sources.yml） | 毎週水曜 3:50 | fetchers/fighter_sources.py penlab / mnews | data/penlab/、data/mnews/ | あり（FIGHT BASE・Mニュースの選手ページ） |
 | シュートボクシング公式の試合結果の取り込み（shootboxing.yml） | 毎週水曜 4:20 | fetchers/shootboxing.py | data/shootboxing/ | あり（結果ページ・結果一覧・R と時間の補い） |
 | 巌流島公式の大会結果の取り込み（ganryujima.yml） | 毎週水曜 4:30 | fetchers/ganryujima.py | data/ganryujima/ | あり（結果ページ） |
-| K-1・Krush 公式の試合結果の取り込み（k1group.yml） | 毎週水曜 4:50 | fetchers/k1group.py | data/k1wgp/・data/krush/・data/krush_ex/ | なし |
+| K-1・Krush 公式の試合結果の取り込み（k1group.yml） | 毎週水曜 4:50 | fetchers/k1group.py | data/k1wgp/・data/krush/・data/krush_ex/ | あり（Krush.193 の結果ページ。90回目） |
 | RISE 公式（rise.yml） | 毎週水曜 5:10 | fetchers/rise.py（rise-rc.com/result/ の全大会。2003年から） | data/rise/ | あり（RISE192・RISE120・RISE WEST.19 の結果ページ） |
 | KNOCK OUT 公式（knockout.yml） | 毎週水曜 5:30 | fetchers/knockout.py（knockoutkb.com/events。2021年から） | data/knockout/ | あり（KNOCK OUT.70） |
 | NJKF 公式（njkf.yml） | 毎週水曜 5:50 | fetchers/njkf.py（njkf.info の WordPress の記事。2009年から） | data/njkf/ | あり（記事の本文4つ） |
@@ -40,6 +40,8 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | Bigbang 公式（bigbang.yml） | 毎週水曜 6:30 | fetchers/bigbang.py（bigbang-kick.com/result/。2010年から） | data/bigbang/ | あり（Bigbang20・58） |
 | HOOST CUP 公式（hoostcup.yml） | 毎週水曜 6:50 | fetchers/hoostcup.py（hoostcup.com/13fight/。Shift_JIS） | data/hoostcup/ | あり（2026年7月26日） |
 | NKB 公式（nkb.yml） | 毎週水曜 7:10 | fetchers/nkb.py（nkb-r.com の WordPress の記事。2019年から） | data/nkb/ | あり（2026年10月10日・2019年6月15日） |
+| ジャパンキックボクシング協会 公式（jka.yml） | 毎週水曜 7:30 | fetchers/jka.py（jka-japan-kickboxing-association.jp/result/。2019年から） | data/jka/ | あり（KICK Insist26・10） |
+| eFight の記事からキック（efight_kick.yml） | 毎週水曜 7:50 | fetchers/efight_kick.py（eFight のタグ majapankick・rebels・j-network・knock-out の「試合結果」の記事。公式に結果の一覧が無い MA日本キック・REBELS・J-NETWORK・2020年までの KNOCK OUT） | data/efight_majkf/・efight_rebels/・efight_jnetwork/・efight_knockout/ | あり（MA日本キック 鐵拳12） |
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
 | 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | あり（投稿文の作り方だけ。87回目。Buffer への送信は確かめない） |

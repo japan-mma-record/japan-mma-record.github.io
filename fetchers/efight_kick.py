@@ -25,6 +25,7 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -33,7 +34,9 @@ UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 BASE = 'https://efight.jp'
 # eFight のタグ → data/ のフォルダ（build.py の一覧にも同じフォルダを書く）
 # KNOCK OUT・REBELS は2021年から KNOCK OUT 公式（fetchers/knockout.py）にあるので、それより前の大会だけ（同じ大会を二重に入れない）
-TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-01-01'), 'j-network': ('efight_jnetwork', ''), 'knock-out': ('efight_knockout', '2021-01-01')}
+TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-01-01'), 'j-network': ('efight_jnetwork', ''), 'knock-out': ('efight_knockout', '2021-01-01'),
+        '新日本キック': ('efight_shinnihon', ''), 'khaos': ('efight_khaos', ''), 'wpmf': ('efight_wpmf', ''),
+        'nkb': ('efight_nkb', '2019-01-01')}   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 
 
@@ -134,7 +137,7 @@ def run(tag):
     os.makedirs(folder, exist_ok=True)
     arts = []
     for n in range(1, 80):
-        page = get(f'{BASE}/t/{tag}' + (f'/page/{n}' if n > 1 else ''))
+        page = get(f'{BASE}/t/{urllib.parse.quote(tag)}' + (f'/page/{n}' if n > 1 else ''))
         got = [u for u in article_links(page) if u not in arts]
         if not page or ('/page/' + str(n + 1)) not in page and not got:
             break
