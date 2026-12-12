@@ -617,3 +617,22 @@ print('BOUTREVIEW の記事の年の書き違い: 正常')
 _e, _b = efight_kick.parse(efight_kick.body_lines(read('efight_bom_20210926.html')), 'x')   # 「2021年9月25日(日)」は曜日の合う9月26日に直す
 assert _e['date'] == '2021-09-26' and efight_kick.fix_day('2021-09-25', '土') == '2021-09-25' and efight_kick.fix_day('2021-09-25', '') == '2021-09-25', _e
 print('eFight の記事の日付と曜日の食い違い: 正常')
+
+# Wikipedia の戦績表から足したキックの試合（build.py の KWP、96回目）：同じ大会に、両方の名前が似た試合が2つ入っていないか
+_p = os.path.join(here, '..', '_site', 'data', 'wiki_kick_added.tsv')
+if os.path.exists(_p):
+    import csv as _csv, json as _json, difflib as _dl
+    _B = _json.load(open(os.path.join(here, '..', '_site', 'data', 'bouts.json'), encoding='utf-8'))
+    _n = lambda s: re.sub(r'[\s・ー＝="“”]', '', s or '')
+    _sim = lambda a, b: a == b or _dl.SequenceMatcher(None, a, b).ratio() >= 0.6
+    _bad = []
+    for _a in _csv.DictReader(open(_p, encoding='utf-8'), delimiter='\t'):
+        _x1, _x2 = _n(_a['fighter1']), _n(_a['fighter2'])
+        for _b0 in _B.get(_a['event_id'], []):
+            _y1, _y2 = _n(_b0[2]), _n(_b0[4])
+            if {_y1, _y2} == {_x1, _x2}:
+                continue
+            if (_sim(_x1, _y1) and _sim(_x2, _y2)) or (_sim(_x1, _y2) and _sim(_x2, _y1)):
+                _bad.append((_a['event_id'], _a['fighter1'], _a['fighter2'], _b0[2], _b0[4]))
+    assert not _bad, _bad[:5]
+    print('Wikipedia の戦績表から足したキックの試合の二重: なし')
