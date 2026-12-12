@@ -589,3 +589,6 @@ assert (_b[4]['winner'], _b[4]['method']) == ('2', '判定2-0') and (_b[5]['meth
 print('バトル・ニュースの試合結果の記事: 正常')
 assert boutreview_kick.fix_year('2021-03-13', '2022-03-14T09:00:00') == '2022-03-13' and boutreview_kick.fix_year('2021-12-30', '2022-01-02T00:00:00') == '2021-12-30'
 print('BOUTREVIEW の記事の年の書き違い: 正常')
+_e, _b = efight_kick.parse(efight_kick.body_lines(read('efight_bom_20210926.html')), 'x')   # 「2021年9月25日(日)」は曜日の合う9月26日に直す
+assert _e['date'] == '2021-09-26' and efight_kick.fix_day('2021-09-25', '土') == '2021-09-25' and efight_kick.fix_day('2021-09-25', '') == '2021-09-25', _e
+print('eFight の記事の日付と曜日の食い違い: 正常')

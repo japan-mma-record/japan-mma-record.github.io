@@ -87,6 +87,24 @@ def fighter(x):
     return MK[m[1]], name, gym
 
 
+def fix_day(d, wd):
+    """記事の日付と曜日が合わないとき（BOM ouroboros 2021 の「2021年9月25日(日)」。9月25日は土曜）、曜日の合う前後1日に直す（92回目）。"""
+    import datetime
+    W = '月火水木金土日'
+    k = W.find(wd[:1]) if wd else -1
+    try:
+        a = datetime.date.fromisoformat(d)
+    except ValueError:
+        return d
+    if k < 0 or a.weekday() == k:
+        return d
+    for dd in (1, -1):
+        b = a + datetime.timedelta(days=dd)
+        if b.weekday() == k:
+            return b.isoformat()
+    return d
+
+
 def oldform(lines):
     """2017年ごろまでの古い形の記事（見出しに▼が無く「第1試合 …」、負けた選手は「山口裕人●」と印が後ろ、所属は次の行の「(…)」）を新しい形にそろえる。"""
     if any(x.startswith('▼') for x in lines):
@@ -112,10 +130,10 @@ def parse(lines, sb_id):
     lines = oldform(lines)
     ev = {'sb_id': sb_id, 'date': '', 'name': '', 'venue': ''}
     for i, x in enumerate(lines[:12]):
-        m = re.match(r'^(\d{4})年(\d{1,2})月(\d{1,2})日\s*(?:\([^)]*\))?\s*(.*)$', x)
+        m = re.match(r'^(\d{4})年(\d{1,2})月(\d{1,2})日\s*(?:\(([^)]*)\))?\s*(.*)$', x)
         if m:
-            ev['date'] = f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}'
-            ev['venue'] = m[4].strip()
+            ev['date'] = fix_day(f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}', m[4] or '')
+            ev['venue'] = m[5].strip()
             if i > 0 and len(lines[i - 1]) <= 60 and '。' not in lines[i - 1]:
                 ev['name'] = re.sub(r'^[『「](.*)[』」]$', r'\1', lines[i - 1]).strip().strip('『』「」')
             break
