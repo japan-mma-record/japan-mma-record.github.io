@@ -32,6 +32,14 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 選手名鑑の取り込み（fighter_sources.yml） | 毎週水曜 3:50 | fetchers/fighter_sources.py penlab / mnews | data/penlab/、data/mnews/ | あり（FIGHT BASE・Mニュースの選手ページ） |
 | シュートボクシング公式の試合結果の取り込み（shootboxing.yml） | 毎週水曜 4:20 | fetchers/shootboxing.py | data/shootboxing/ | あり（結果ページ・結果一覧・R と時間の補い） |
 | 巌流島公式の大会結果の取り込み（ganryujima.yml） | 毎週水曜 4:30 | fetchers/ganryujima.py | data/ganryujima/ | あり（結果ページ） |
+| K-1・Krush 公式の試合結果の取り込み（k1group.yml） | 毎週水曜 4:50 | fetchers/k1group.py | data/k1wgp/・data/krush/・data/krush_ex/ | なし |
+| RISE 公式（rise.yml） | 毎週水曜 5:10 | fetchers/rise.py（rise-rc.com/result/ の全大会。2003年から） | data/rise/ | あり（RISE192・RISE120・RISE WEST.19 の結果ページ） |
+| KNOCK OUT 公式（knockout.yml） | 毎週水曜 5:30 | fetchers/knockout.py（knockoutkb.com/events。2021年から） | data/knockout/ | あり（KNOCK OUT.70） |
+| NJKF 公式（njkf.yml） | 毎週水曜 5:50 | fetchers/njkf.py（njkf.info の WordPress の記事。2009年から） | data/njkf/ | あり（記事の本文4つ） |
+| DEEP☆KICK 公式（deepkick.yml） | 毎週水曜 6:10 | fetchers/deepkick.py（deep-kick.com/result/。2009年から） | data/deepkick/ | あり（旗揚げ・80） |
+| Bigbang 公式（bigbang.yml） | 毎週水曜 6:30 | fetchers/bigbang.py（bigbang-kick.com/result/。2010年から） | data/bigbang/ | あり（Bigbang20・58） |
+| HOOST CUP 公式（hoostcup.yml） | 毎週水曜 6:50 | fetchers/hoostcup.py（hoostcup.com/13fight/。Shift_JIS） | data/hoostcup/ | あり（2026年7月26日） |
+| NKB 公式（nkb.yml） | 毎週水曜 7:10 | fetchers/nkb.py（nkb-r.com の WordPress の記事。2019年から） | data/nkb/ | あり（2026年10月10日・2019年6月15日） |
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
 | 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | あり（投稿文の作り方だけ。87回目。Buffer への送信は確かめない） |
@@ -41,6 +49,8 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | ページの中身をのぞく（peek.yml）・動画の題名を調べる（ytinfo.yml）・ページのリンクを調べる（linkprobe.yml）・YouTube の動画を探す（ytsearch.yml） | 手で動かすときだけ | 調べもの用（ytsearch.yml は「動画ID・チャンネル・題名・説明文の頭（約150字）」を出す。動画のページそのもの・説明文の全文は、probe-web からも Actions の yt-dlp からも「bot ではないことを確認」で読めない。2026年12月11日・83回目） | なし | なし |
 
 海外の記録サイトの取り込みは、2026年12月9日から：(1) 大会の前に読んで試合が無いまま・勝者が空のまま残った最近60日の大会を毎回読み直し、結果が変わったらその大会の選手のページも読み直す（選手ページの全試合から通算戦績を作るため。読み終わるまで `data/sherdog/refetch.txt` に残る）。(2) 一度見た団体の大会一覧も7日ごとに1ページ目だけ見直す。(3) build.py が、日本で開かれた大会（と、これまで続けて載せてきた海外の団体＝結んだ試合が20以上の団体（UFC・ONE など）の海外の大会）で、2026年11月1日（`data/site.json` の `sherdog_auto_from` で変えられる）から3日前までのもののうち、このサイトの試合と1つも結ばれていない大会を、あちらの記録を出典として自動で足す（団体はこれまでに結んだ試合で一番多いこのサイトの団体。初めての団体と、同じ団体の大会が前後1日にあるものは足さない。選手は同じ人と分かっていればこのサイトの名前、ほかは英字）。あとから団体公式などで同じ大会が入って突き合わせで結ばれると、sd の大会は自動で消える。
+
+**キックの団体の公式の取り込み（2026年12月12日・90回目）**：RISE・KNOCK OUT・NJKF・DEEP☆KICK・Bigbang・HOOST CUP・NKB は、上の表の取り込みが毎週水曜に公式サイトの全大会を読み直して `data/<フォルダ>/events.tsv`・`bouts.tsv` に書き、build.py の「for SRCDIR, PKEY, EPRE, RULE, GYMOK in (...)」の一覧で取り込む（試合のルールは「キック」、MMA の戦績には数えない）。勝者は公式のページの印（○×△）や「勝者 名前」だけで決め、決まらない試合は入れない。公式の結果ページが別々の大会は、同じ日・同じ団体でも1つにまとめない（build.py の `_offsrc`）。団体ごとの進み具合と、公式に一覧が無くて手で入れる必要がある団体（新日本キック・J-NETWORK・2020年以前の REBELS・2016〜2020年の KNOCK OUT など）は `data/kick_progress.tsv`。読めなくなったら「止まったときの直し方」と同じに直す（どれも読めた大会が前の半分より少ないと書き込まずに赤い×になる）。
 
 **年明けから、新しい大会がどこから入るか（2026年12月10日・76回目にまとめた）**：
 - 団体公式から日本語で入る（毎日の更新と公開）：パンクラス・DEEP（DEEP JEWELS を含む）・修斗・RIZIN・GRACHAN・WARDOG・Fighting NEXUS（fetchers/nexus.py、2026年12月12日から。2026年12月1日より後の大会だけ。プロの大会の MMA の試合と、試合ごとのルールが MMA と書かれたアマチュア（SPROUT MMA）の試合。キック・ジュニアの試合、ルールが書かれずキックもあるアマチュアの大会（NexusSPROUT の多く）は入らない）・GLADIATOR（fetchers/gladiator.py、同じく2026年12月12日から。公式の結果ページ gladiator-fc.com/result/ の新しい4大会を見て、2026年12月1日より後の大会を入れる。選手名は公式の書き方（リングネーム）のまま）。シュートボクシング（毎週、shootboxing.yml）・巌流島（毎週）・JBJJF の柔術（毎日、トーナメント表と入賞者）も自動。

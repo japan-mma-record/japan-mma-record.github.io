@@ -211,11 +211,13 @@ def parse_event(page, url):
             if len(fs) < 2:
                 continue
             seq += 1
-            mline = next((x for x in rest if not x.startswith('※')), '')
+            MP = r'^(延長|負傷|本戦)?\s*R?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|勝敗なし|不戦|中止|\d+\s*R|\d\s*[-‐−]\s*\d)'
+            mline = next((x for x in rest if re.match(MP, unicodedata.normalize('NFKC', x))), '')   # 所属・肩書きの続きの行は決まり手にしない
+            mline = re.sub(r'^延長\s*(\d\s*[-‐−]\s*\d)', r'延長判定\1', mline)
             ext = next((x for x in rest if re.match(r'^延長\s*R?\s*(判定|T?KO|反則)', x)), '')
             if ext and re.match(r'^本戦', mline):
                 mline = ext   # 「本戦判定0-1」と「延長判定0-3」が両方あるときは延長の結果
-            if re.search(r'不戦|中止|延期', mline) or (not mline and not any(m in 'wd' for m, _, _ in fs)):
+            if re.search(r'不戦|中止|延期|勝敗なし|エキシ', mline + title) or (not mline and not any(m in 'wd' for m, _, _ in fs)):
                 continue
             method, rd, tm = parse_method(mline, title)
             (m1, n1, g1), (m2, n2, g2) = fs

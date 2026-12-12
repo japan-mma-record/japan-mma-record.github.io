@@ -66,7 +66,7 @@ def main():
     line = [f'{now}（{label}）' if label else now, len(ev), len(bt), sum(1 for e in ev if not e[4]),
             sum(1 for b in bt if b[5] == ''), sum(1 for b in bt if not b[6]), sum(1 for b in bt if not b[7] or not b[8]),
             f'{gyms / (2 * len(bt)) * 100:.1f}%', bjj0,
-            f'{em / len(ejp) * 100:.1f}%（{em}/{len(ejp)}）・{fm / len(fj) * 100:.1f}%（{fm}/{len(fj)}）', f'{sb_e}・{sb_b}']
+            f'{em / len(ejp) * 100:.1f}%（{em}/{len(ejp)}）・{fm / len(fj) * 100:.1f}%（{fm}/{len(fj)}）', f'{sb_e}・{sb_b}', sum(1 for b in bt if b[11] == 'キック')]   # 最後の列：キックの試合数（90回目から）
     with open(os.path.join(D, 'completion.tsv'), 'a', encoding='utf-8') as fp:
         fp.write('\t'.join(map(str, line)) + '\n')
     print('\t'.join(map(str, line)))
