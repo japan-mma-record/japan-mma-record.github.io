@@ -412,6 +412,7 @@ def load():
                                              ('gbr_sb', 'shoot_boxing', 'gsb', 'キック', True), ('gbr_rise', 'rise', 'grs', 'キック', True),
                                              ('gbr_rebels', 'rebels', 'grb', 'キック', True), ('gbr_muaylok', 'muay_lok', 'gml', 'キック', True),
                                              ('gbr_nagoyakick', 'nagoya_kick', 'gnk2', 'キック', True),
+                                             ('gbr_m1muaythai', 'm1_muaythai', 'gm1', 'キック', True), ('gbr_shuken', 'shuken', 'gsk', 'キック', True),
                                              # eFight の試合結果の記事のうち probe-web の履歴に残っていたもの（タグの付いていない古い記事を含む。fetchers/boutreview_old_kick.py。毎週は動かさない）
                                              ('efh_rebels', 'rebels', 'hrb', 'キック', True), ('efh_shinnihon', 'new_japan_kickboxing', 'hsn', 'キック', True),
                                              ('efh_njkf', 'njkf', 'hnj', 'キック', True), ('efh_jnetwork', 'j_network', 'hjn', 'キック', True),

@@ -174,7 +174,10 @@ def parse_table(t):
 GBR = {'ajkick': ('gbr_ajkf', ''), 'shinkick': ('gbr_shinnihon', ''), 'makick': ('gbr_majkf', ''), 'njkf': ('gbr_njkf', '2009-01-01'),
        'j-net': ('gbr_jnetwork', ''), 'j-girls': ('gbr_jnetwork', ''), 'nkb': ('gbr_nkb', '2019-01-01'), 'sb': ('gbr_sb', '2010-01-01'),
        'rise': ('gbr_rise', '2003-01-01'), 'njkick': ('gbr_shinnihon', ''), 'rebels': ('gbr_rebels', ''), 'muaylok': ('gbr_muaylok', ''),
-       'nagoyakick': ('gbr_nagoyakick', '')}
+       'nagoyakick': ('gbr_nagoyakick', ''),
+       # 92回目に足した：M-1ムエタイチャレンジ（m-1。m-1c は総合の DEEP M-1 CHALLENGE なので入れない）、住所の字の違い（jnet・muaylook・syuken）、新日本キックの TITANS、蹴拳
+       'm-1': ('gbr_m1muaythai', ''), 'jnet': ('gbr_jnetwork', ''), 'muaylook': ('gbr_muaylok', ''),
+       'titans': ('gbr_shinnihon', ''), 'syuken': ('gbr_shuken', ''), 'shuken': ('gbr_shuken', '')}
 # 読まないページ（アマチュアの大会）
 SKIP = {'https://gbring.com/sokuho/result/result2012_04/0401_rebels.htm'}
 
@@ -266,6 +269,11 @@ def main(d):
         folder = org_of(url, around + ' ' + name)
         if not folder:
             continue
+        if folder == 'gbr_m1muaythai':
+            if re.search(r'Kid|九州大会|アマ', name):   # M-1 のアマチュア・キッズの大会は入れない
+                continue
+            if 'ムエローク' in name:   # GBR の m-1 の住所にあるムエロークの大会
+                folder = 'gbr_muaylok'
         if '<!--選手名-->' in t or '<!--名前-->' in t:   # 1999年のページは <!--名前-->
             bouts = parse_table(t)
         else:
