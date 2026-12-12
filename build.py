@@ -384,6 +384,9 @@ def load():
                                              ('efight_wpmf', 'wpmf_japan', 'ew', 'キック', True), ('efight_nkb', 'nkb', 'en', 'キック', True),
                                              ('efight_k1koshien', 'k1_koshien', 'eg', 'キック', True), ('efight_jka', 'japan_kickboxing_association', 'ea', 'キック', True),
                                              ('efight_innovation', 'japan_kickboxing_innovation', 'ei', 'キック', True),
+                                             ('efight_sb', 'shoot_boxing', 'esb', 'キック', True), ('efight_njkf', 'njkf', 'enj', 'キック', True),
+                                             ('efight_jgirls', 'j_network', 'ejg', 'キック', True), ('efight_ajkf', 'ajkf', 'eaj', 'キック', True),
+                                             ('efight_muaylok', 'muay_lok', 'eml', 'キック', True), ('efight_bom', 'bom', 'ebm', 'キック', True),
                                              # 公式に結果の一覧が無い団体・大会：BOUTREVIEW の試合結果の記事（fetchers/boutreview_kick.py。2018年から。毎週）
                                              ('br_knockout', 'knockout', 'bko', 'キック', True), ('br_rebels', 'rebels', 'bre', 'キック', True),
                                              ('br_hoostcup', 'hoost_cup', 'bhc', 'キック', True), ('br_shinnihon', 'new_japan_kickboxing', 'bsn', 'キック', True),
