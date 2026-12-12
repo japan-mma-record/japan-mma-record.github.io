@@ -1,32 +1,2254 @@
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ja">
+<head>
+  <script>document.documentElement.classList.add('preloading');</script>
+  <style>
+    .preloader{
+      position:fixed; inset:0; display:flex;      /* ← 常に flex。見えないならCSSが原因と即分かる */
+      align-items:center; justify-content:center;
+      background:#fff; z-index:100000; opacity:1; transition:opacity .2s;
+    }
+    .preloader.is-hidden{opacity:0; pointer-events:none}
+    html.preloading body{overflow:hidden}         /* ← bodyは消さない（visibility: hidden は使わない） */
+  </style>
+  <meta charset="UTF-8"/>
+  <!-- pre connect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <!-- viewport, csrf -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="csrf-token" content="86vyvZDnOLoDA6lG5d55sFEupEJUSKymkkmoFY48">
+  <!-- meta data -->
+  <title>大会スケジュール | KNOCK OUT（ノックアウト）公式サイト</title>
+<meta name="description" content="KNOCK OUT の大会スケジュール一覧。開催日、会場、チケット、イベント概要など最新情報を掲載。">
+<meta name="keywords" content="格闘技, キックボクシング, ノックアウト, knockout, KNOCKOUT, KNOCK OUT">
+<link rel="canonical" href="https://knockoutkb.com/events">
+<meta property="og:title" content="大会スケジュール">
+<meta property="og:description" content="KNOCK OUT の大会スケジュール一覧。開催日、会場、チケット、イベント概要など最新情報を掲載。">
+<meta property="og:url" content="https://knockoutkb.com/events">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KNOCK OUT（ノックアウト）公式サイト">
+<meta property="og:image" content="https://knockoutkb.com/assets/img/og-kokb.jpg">
 
-        <title>Not Found</title>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kb_knockout">
+<meta name="twitter:title" content="大会スケジュール">
+<meta name="twitter:description" content="KNOCK OUT の大会スケジュール一覧。開催日、会場、チケット、イベント概要など最新情報を掲載。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"大会スケジュール","description":"KNOCK OUT の大会スケジュール一覧。開催日、会場、チケット、イベント概要など最新情報を掲載。","url":"https://knockoutkb.com/events?page=2","image":"https://knockoutkb.com/assets/img/og-kokb.jpg"}</script>
 
-        <style>
-            /*! normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css */html{line-height:1.15;-webkit-text-size-adjust:100%}body{margin:0}a{background-color:transparent}code{font-family:monospace,monospace;font-size:1em}[hidden]{display:none}html{font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;line-height:1.5}*,:after,:before{box-sizing:border-box;border:0 solid #e2e8f0}a{color:inherit;text-decoration:inherit}code{font-family:Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}svg,video{display:block;vertical-align:middle}video{max-width:100%;height:auto}.bg-white{--bg-opacity:1;background-color:#fff;background-color:rgba(255,255,255,var(--bg-opacity))}.bg-gray-100{--bg-opacity:1;background-color:#f7fafc;background-color:rgba(247,250,252,var(--bg-opacity))}.border-gray-200{--border-opacity:1;border-color:#edf2f7;border-color:rgba(237,242,247,var(--border-opacity))}.border-gray-400{--border-opacity:1;border-color:#cbd5e0;border-color:rgba(203,213,224,var(--border-opacity))}.border-t{border-top-width:1px}.border-r{border-right-width:1px}.flex{display:flex}.grid{display:grid}.hidden{display:none}.items-center{align-items:center}.justify-center{justify-content:center}.font-semibold{font-weight:600}.h-5{height:1.25rem}.h-8{height:2rem}.h-16{height:4rem}.text-sm{font-size:.875rem}.text-lg{font-size:1.125rem}.leading-7{line-height:1.75rem}.mx-auto{margin-left:auto;margin-right:auto}.ml-1{margin-left:.25rem}.mt-2{margin-top:.5rem}.mr-2{margin-right:.5rem}.ml-2{margin-left:.5rem}.mt-4{margin-top:1rem}.ml-4{margin-left:1rem}.mt-8{margin-top:2rem}.ml-12{margin-left:3rem}.-mt-px{margin-top:-1px}.max-w-xl{max-width:36rem}.max-w-6xl{max-width:72rem}.min-h-screen{min-height:100vh}.overflow-hidden{overflow:hidden}.p-6{padding:1.5rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.pt-8{padding-top:2rem}.fixed{position:fixed}.relative{position:relative}.top-0{top:0}.right-0{right:0}.shadow{box-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px 0 rgba(0,0,0,.06)}.text-center{text-align:center}.text-gray-200{--text-opacity:1;color:#edf2f7;color:rgba(237,242,247,var(--text-opacity))}.text-gray-300{--text-opacity:1;color:#e2e8f0;color:rgba(226,232,240,var(--text-opacity))}.text-gray-400{--text-opacity:1;color:#cbd5e0;color:rgba(203,213,224,var(--text-opacity))}.text-gray-500{--text-opacity:1;color:#a0aec0;color:rgba(160,174,192,var(--text-opacity))}.text-gray-600{--text-opacity:1;color:#718096;color:rgba(113,128,150,var(--text-opacity))}.text-gray-700{--text-opacity:1;color:#4a5568;color:rgba(74,85,104,var(--text-opacity))}.text-gray-900{--text-opacity:1;color:#1a202c;color:rgba(26,32,44,var(--text-opacity))}.uppercase{text-transform:uppercase}.underline{text-decoration:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.tracking-wider{letter-spacing:.05em}.w-5{width:1.25rem}.w-8{width:2rem}.w-auto{width:auto}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}@-webkit-keyframes spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}@keyframes spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}@-webkit-keyframes ping{0%{transform:scale(1);opacity:1}75%,to{transform:scale(2);opacity:0}}@keyframes ping{0%{transform:scale(1);opacity:1}75%,to{transform:scale(2);opacity:0}}@-webkit-keyframes pulse{0%,to{opacity:1}50%{opacity:.5}}@keyframes pulse{0%,to{opacity:1}50%{opacity:.5}}@-webkit-keyframes bounce{0%,to{transform:translateY(-25%);-webkit-animation-timing-function:cubic-bezier(.8,0,1,1);animation-timing-function:cubic-bezier(.8,0,1,1)}50%{transform:translateY(0);-webkit-animation-timing-function:cubic-bezier(0,0,.2,1);animation-timing-function:cubic-bezier(0,0,.2,1)}}@keyframes bounce{0%,to{transform:translateY(-25%);-webkit-animation-timing-function:cubic-bezier(.8,0,1,1);animation-timing-function:cubic-bezier(.8,0,1,1)}50%{transform:translateY(0);-webkit-animation-timing-function:cubic-bezier(0,0,.2,1);animation-timing-function:cubic-bezier(0,0,.2,1)}}@media (min-width:640px){.sm\:rounded-lg{border-radius:.5rem}.sm\:block{display:block}.sm\:items-center{align-items:center}.sm\:justify-start{justify-content:flex-start}.sm\:justify-between{justify-content:space-between}.sm\:h-20{height:5rem}.sm\:ml-0{margin-left:0}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:pt-0{padding-top:0}.sm\:text-left{text-align:left}.sm\:text-right{text-align:right}}@media (min-width:768px){.md\:border-t-0{border-top-width:0}.md\:border-l{border-left-width:1px}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:px-8{padding-left:2rem;padding-right:2rem}}@media (prefers-color-scheme:dark){.dark\:bg-gray-800{--bg-opacity:1;background-color:#2d3748;background-color:rgba(45,55,72,var(--bg-opacity))}.dark\:bg-gray-900{--bg-opacity:1;background-color:#1a202c;background-color:rgba(26,32,44,var(--bg-opacity))}.dark\:border-gray-700{--border-opacity:1;border-color:#4a5568;border-color:rgba(74,85,104,var(--border-opacity))}.dark\:text-white{--text-opacity:1;color:#fff;color:rgba(255,255,255,var(--text-opacity))}.dark\:text-gray-400{--text-opacity:1;color:#cbd5e0;color:rgba(203,213,224,var(--text-opacity))}}
-        </style>
+<!-- JSON-LD -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SportsOrganization",
+    "name": "KNOCK OUT",
+    "url": "https://knockoutkb.com/",
+    "logo": "https://knockoutkb.com/assets/img/logo.png",
+    "sport": "Kickboxing",
+    "sameAs": [
+      "https://twitter.com/knockoutkb",
+      "https://www.instagram.com/knockoutkb/",
+      "https://www.youtube.com/@knockoutkb"
+    ]
+  }
+</script>
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "KNOCK OUT",
+    "url": "https://knockoutkb.com/"
+  }
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7C6SYV0DDH"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
 
-        <style>
-            body {
-                font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-            }
-        </style>
-    </head>
-    <body class="antialiased">
-        <div class="relative flex items-top justify-center min-h-screen bg-gray-100 dark:bg-gray-900 sm:items-center sm:pt-0">
-            <div class="max-w-xl mx-auto sm:px-6 lg:px-8">
-                <div class="flex items-center pt-8 sm:justify-start sm:pt-0">
-                    <div class="px-4 text-lg text-gray-500 border-r border-gray-400 tracking-wider">
-                        404                    </div>
+  gtag('config', 'G-7C6SYV0DDH');
+</script>
 
-                    <div class="ml-4 text-lg text-gray-500 uppercase tracking-wider">
-                        Not Found                    </div>
-                </div>
+  <!-- favicon -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,600;1,700&display=swap" rel="stylesheet">
+  
+  <!-- css, js -->
+<link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/app-DUuztapg.css" /><link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" /><link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/event-BzOPD1B2.css" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/app-MfvbDLru.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/swiperFactory-CbiXq0b_.js" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/app-DUuztapg.css" data-navigate-track="reload" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" data-navigate-track="reload" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/event-BzOPD1B2.css" data-navigate-track="reload" /><script type="module" src="https://knockoutkb.com/build-web/assets/app-MfvbDLru.js" data-navigate-track="reload"></script>    <!-- etc -->
+  <meta property="og:locale" content="ja_JP">
+  <link rel="canonical" href="https://knockoutkb.com/">
+  <meta name="theme-color" content="#fffafa">
+  <meta name="robots" content="index, follow">
+</head>
+<body class="page-body ">
+
+
+<!--===== PRELOADER STARTS =======-->
+<div
+  class="preloader"
+  data-preloader
+  data-min-visible-ms="200"
+>
+  <div class="loading-container">
+    <div class="loading"></div>
+    <div id="loading-icon"><img src="/assets/img/logo/preloader.png" alt="KNOCK OUT"/></div>
+  </div>
+</div>
+<!--===== PRELOADER ENDS =======-->
+
+
+  <!--===== PAGE PROGRESS START=======-->
+<div class="progress-wrap" x-data="scrollProgress" x-init="init()" @click="scrollToTop">
+  <svg class="progress-circle" width="100%" height="100%" viewBox="0 0 100 100">
+    <path d="M50,1 a49,49 0 1,1 -0.1,0" stroke-width="4" fill="none"/>
+  </svg>
+</div>
+<!--===== PAGE PROGRESS END=======-->
+
+      <!--=====HEADER START=======-->
+<header>
+  <div x-data="stickyHeader"
+       x-init="init()"
+       x-bind:class="{ 'sticky': isSticky }"
+       class="header-area header header-sticky hidden lg:block"
+       id="header"
+  >
+    <div class="container">
+      <div class="flex flex-wrap">
+        <div class="w-full">
+          
+          <div class="menu-top-area">
+    <div class="flex flex-wrap items-center justify-between top-menu-area">
+      <div class="w-full lg:w-1/2 next-event-title">ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～ @ 国立代々木競技場 第二体育館</div>
+      <div class="w-full lg:w-1/3 next-event-countdown">
+        <p>2026年12月30日（水）</p>
+        <ul x-data="countdownTimer('2026-12-30T13:00:00')" x-init="start()">
+          <li>あと</li>
+          <li>
+            <span x-text="days" class="countdown-num"></span><span>日</span>
+          </li>
+          <li>
+            <span x-text="hours" class="countdown-num"></span><span>時間</span>
+          </li>
+          <li>
+            <span x-text="minutes" class="countdown-num"></span><span>分</span>
+          </li>
+          <li>
+            <span x-text="seconds" class="countdown-num"></span><span>秒</span>
+          </li>
+        </ul>
+      </div>
+      <div class="w-full lg:w-1/6 next-event-detail">
+        <a class="buy-ticket-btn" href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026">
+                    <span x-data="ticketWiggle" x-init="init()" x-on:destroy="destroy()" class="icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="white">
+                        <path stroke-linecap="round" stroke-linejoin="round" fill="none" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                      </svg>
+                    </span>
+          <span class="text">詳細はコチラ</span>
+        </a>
+      </div>
+    </div>
+  </div>
+          
+          <div class="header-elements flex items-center justify-between">
+            <div class="site-logo">
+              <a href="/"><img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ロゴ"/></a>
             </div>
+            <nav class="main-menu" aria-label="メインメニュー">
+              <ul>
+                                   
+                  <li>
+                                                                  <a href="https://knockoutkb.com/news">NEWS</a>
+                                                            </li>
+                                   
+                  <li>
+                                          <span >KOについて <i class="fa-solid fa-angle-down"></i></span>
+                      <ul class="dropdown-padding">
+                                                                           
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/knockout">KNOCK OUT について</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/guide">観戦ガイド</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/rules">ルール について</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/rebels">REBELS について</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/ko-girls">KNOCK OUT ガールズ</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/faq">よくある質問</a>
+                                                      </li>
+                                              </ul>
+                                      </li>
+                                   
+                  <li>
+                                                                                            <span class="current">大会情報</span>
+                                                                                    </li>
+                                   
+                  <li>
+                                          <span >選手 <i class="fa-solid fa-angle-down"></i></span>
+                      <ul class="dropdown-padding">
+                                                                           
+                          <li>
+                                                          <a href="https://knockoutkb.com/fighters/champions">チャンピオン</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fighters/list">選手一覧</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fighters/prize-ranking">賞金ランキング</a>
+                                                      </li>
+                                                                        </ul>
+                                      </li>
+                                   
+                  <li>
+                                                                  <a href="https://knockoutkb.com/sponsors">スポンサー</a>
+                                                            </li>
+                                   
+                  <li>
+                                          <span >ファンクラブ <i class="fa-solid fa-angle-down"></i></span>
+                      <ul class="dropdown-padding">
+                                                                           
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/about">ファンクラブについて</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/kov">勝敗予想ゲーム (KOV)</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/score_ranking"><i class="fa-solid fa-user-lock"></i> スコアランキング</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/news">お知らせ</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/mypage"><i class="fa-solid fa-user-lock"></i> マイページ</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/kov_current"><i class="fa-solid fa-user-lock"></i> 直近のKOV</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/kov_ranking"><i class="fa-solid fa-user-lock"></i> KOV ランキング</a>
+                                                      </li>
+                                              </ul>
+                                      </li>
+                                   
+                  <li>
+                                          <span >アマチュア大会 <i class="fa-solid fa-angle-down"></i></span>
+                      <ul class="dropdown-padding">
+                                                                           
+                          <li>
+                                                          <a href="https://knockoutkb.com/amateur/about">アマチュア大会について</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/amateur/schedule">開催スケジュール</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/amateur/champions">アマチュア大会チャンピオン</a>
+                                                      </li>
+                                              </ul>
+                                      </li>
+                                   
+                  <li>
+                                          <span >お問い合わせ <i class="fa-solid fa-angle-down"></i></span>
+                      <ul class="dropdown-padding">
+                                                  <li><a href="https://knockoutkb.com/contact">お問い合わせフォーム</a></li>
+                                                  <li><a href="https://knockoutkb.com/application">プロ選手応募フォーム</a></li>
+                                                  <li><a href="https://knockoutkb.com/kog-application">ラウンドガール応募フォーム</a></li>
+                                                                                                </ul>
+                                      </li>
+                                                                                                           
+                  <li>
+                                                                  <a href="https://knockoutkb.com/shop">ショップ</a>
+                                                            </li>
+                                <li>
+                                  <a href="https://knockoutkb.com/mypage"
+                                      ><i class="fa-solid fa-right-to-bracket"></i> FCログイン</a>
+                                </li>
+              </ul>
+            </nav>
+
+            <div class="header-search-form-wrapper">
+              <div class="tx-search-close tx-close"><i class="fa-solid fa-xmark"></i></div>
+              <div class="header-search-container">
+                <form role="search" class="search-form">
+                  <input type="search" class="search-field" placeholder="Search …" value="" name="s"/>
+                  <button type="submit" class="search-submit"><img src="/assets/img/icons/search1.svg" alt="検索"/></button>
+                </form>
+              </div>
+            </div>
+            <div class="body-overlay"></div>
+          </div>
         </div>
-    </body>
+      </div>
+    </div>
+  </div>
+</header>
+<!--=====HEADER END =======-->
+  
+
+  <!--===== MOBILE HEADER STARTS =======-->
+<div x-data="{ mobileMenuOpen: false }">
+
+  <!-- モバイルヘッダー（ロゴとハンバーガー） -->
+  <div class="mobile-header block lg:hidden">
+    <div class="mobile-header-elements">
+      <div class="mobile-logo">
+        <a href="/"><img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ロゴ"></a>
+      </div>
+      <div class="mobile-nav-icon" @click="mobileMenuOpen = true">
+        <i class="fa-solid fa-bars-staggered"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- モバイルサイドバー -->
+  <div class="mobile-sidebar"
+       x-bind:class="{ 'mobile-menu-active': mobileMenuOpen }"
+       x-cloak
+       @keydown.escape.window="mobileMenuOpen = false"
+  >
+    <!-- ロゴ＆閉じる -->
+    <div class="logos-icon-area">
+      <div class="logos">
+        <img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ロゴ"/>
+      </div>
+      <div class="menu-close" @click="mobileMenuOpen = false">
+        <i class="fa-solid fa-xmark"></i>
+      </div>
+    </div>
+
+    <!-- メインメニュー -->
+    <nav class="mobile-nav">
+      <ul class="mobile-nav-list">
+                   
+                      <li>
+                              <a href="https://knockoutkb.com/news">NEWS</a>
+                          </li>
+                             
+                      <li x-data="mobileSubmenu">
+              <div @click="toggle" class="menu-item submenu-toggle-row">
+                <span >KOについて</span>
+                <span class="submenu-toggle">
+                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
+                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
+                </span>
+              </div>
+              <template x-if="open">
+                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
+                                                         
+                    <li>
+                                              <a href="https://knockoutkb.com/about/knockout">KNOCK OUT について</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/about/guide">観戦ガイド</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/about/rules">ルール について</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/about/rebels">REBELS について</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/about/ko-girls">KNOCK OUT ガールズ</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/about/faq">よくある質問</a>
+                                          </li>
+                                  </ul>
+              </template>
+            </li>
+                             
+                      <li>
+                                                <span class="current">大会情報</span>
+                                          </li>
+                             
+                      <li x-data="mobileSubmenu">
+              <div @click="toggle" class="menu-item submenu-toggle-row">
+                <span >選手</span>
+                <span class="submenu-toggle">
+                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
+                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
+                </span>
+              </div>
+              <template x-if="open">
+                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
+                                                         
+                    <li>
+                                              <a href="https://knockoutkb.com/fighters/champions">チャンピオン</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fighters/list">選手一覧</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fighters/prize-ranking">賞金ランキング</a>
+                                          </li>
+                                                      </ul>
+              </template>
+            </li>
+                             
+                      <li>
+                              <a href="https://knockoutkb.com/sponsors">スポンサー</a>
+                          </li>
+                             
+                      <li x-data="mobileSubmenu">
+              <div @click="toggle" class="menu-item submenu-toggle-row">
+                <span >ファンクラブ</span>
+                <span class="submenu-toggle">
+                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
+                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
+                </span>
+              </div>
+              <template x-if="open">
+                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
+                                                         
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/about">ファンクラブについて</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/kov">勝敗予想ゲーム (KOV)</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/score_ranking"><i class="fa-solid fa-user-lock"></i> スコアランキング</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/news">お知らせ</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/mypage"><i class="fa-solid fa-user-lock"></i> マイページ</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/kov_current"><i class="fa-solid fa-user-lock"></i> 直近のKOV</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/kov_ranking"><i class="fa-solid fa-user-lock"></i> KOV ランキング</a>
+                                          </li>
+                                  </ul>
+              </template>
+            </li>
+                             
+                      <li x-data="mobileSubmenu">
+              <div @click="toggle" class="menu-item submenu-toggle-row">
+                <span >アマチュア大会</span>
+                <span class="submenu-toggle">
+                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
+                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
+                </span>
+              </div>
+              <template x-if="open">
+                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
+                                                         
+                    <li>
+                                              <a href="https://knockoutkb.com/amateur/about">アマチュア大会について</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/amateur/schedule">開催スケジュール</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/amateur/champions">アマチュア大会チャンピオン</a>
+                                          </li>
+                                  </ul>
+              </template>
+            </li>
+                             
+                      <li x-data="mobileSubmenu">
+              <div @click="toggle" class="menu-item submenu-toggle-row">
+                <span >お問い合わせ</span>
+                <span class="submenu-toggle">
+                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
+                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
+                </span>
+              </div>
+              <template x-if="open">
+                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
+                                      <li><a href="https://knockoutkb.com/contact">お問い合わせフォーム</a></li>
+                                      <li><a href="https://knockoutkb.com/application">プロ選手応募フォーム</a></li>
+                                      <li><a href="https://knockoutkb.com/kog-application">ラウンドガール応募フォーム</a></li>
+                                                                        </ul>
+              </template>
+            </li>
+                                                                     
+                      <li>
+                              <a href="https://knockoutkb.com/shop">ショップ</a>
+                          </li>
+                          <li>
+                              <a href="https://knockoutkb.com/mypage">FCログイン</a>
+                          </li>
+      </ul>
+    </nav>
+
+    
+      <!-- セパレータ -->
+      <div class="glove-divider">
+        <div class="line-left"></div>
+        <span class="glove glove-left">🥊</span>
+        <span class="glove-text">💥</span>
+        <span class="glove glove-right">🥊</span>
+        <div class="line-right"></div>
+      </div>
+
+      <!-- メニュー以外 -->
+      <div class="single-footer">
+
+        <div class="event-header-row">
+          <h3>Next Event</h3>
+          <a class="buy-ticket-btn" href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026">
+            <span x-data="ticketWiggle" x-init="init()" x-on:destroy="destroy()" class="icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" fill="none" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+              </svg>
+            </span>
+            <span class="text">詳細はコチラ</span>
+          </a>
+        </div>
+
+        <div class="h-2.5"></div>
+
+        <div class="event-info">
+          <div class="event-date">
+            <span class="icon"><i class="fa-solid fa-calendar-day"></i></span>
+            <span class="value">2026.12.30</span>
+            <span class="dow-3">(水)</span>
+            <div class="event-time">
+              <div class="open">
+                <span class="icon"><i class="fa-solid fa-clock"></i></span>
+                <span class="value">13:00</span>
+              </div>
+              <div class="start">
+                <span class="icon"><i class="fa-solid fa-bell-concierge"></i></span>
+                <span class="value">14:00</span>
+              </div>
+            </div>
+          </div>
+          <div class="event-title">
+            <span class="icon"><i class="fa-solid fa-bolt-lightning"></i></span>
+            <span class="value">ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～</span>
+          </div>
+          <div class="event-venue">
+            <span class="icon"><i class="fa-solid fa-location-dot"></i></span>
+            <span class="value">国立代々木競技場 第二体育館</span>
+          </div>
+        </div>
+      </div>
+
+    
+    <!-- セパレータ -->
+    <div class="glove-divider">
+      <div class="line-left"></div>
+      <span class="glove glove-left">🥊</span>
+      <span class="glove-text">💥</span>
+      <span class="glove glove-right">🥊</span>
+      <div class="line-right"></div>
+    </div>
+
+    <div class="single-footer">
+      <div class="social-links">
+        <h3>Follow us !</h3>
+        <div class="sns-links sns-list">
+          <ul>
+                          <li>
+                <a
+                  href="https://www.youtube.com/channel/UCdKXH8g9PqVo_22zPjSWWFg"
+                  target="_blank"
+                ><i class="fa-brands fa-youtube"></i>
+                </a>
+              </li>
+                          <li>
+                <a
+                  href="https://www.instagram.com/kb_knockout/"
+                  target="_blank"
+                ><i class="fa-brands fa-instagram"></i>
+                </a>
+              </li>
+                          <li>
+                <a
+                  href="https://www.tiktok.com/@kb_knockout"
+                  target="_blank"
+                ><i class="fa-brands fa-tiktok"></i>
+                </a>
+              </li>
+                          <li>
+                <a
+                  href="https://x.com/kb_knockout"
+                  target="_blank"
+                ><i class="fa-brands fa-x-twitter"></i>
+                </a>
+              </li>
+                          <li>
+                <a
+                  href="https://www.facebook.com/kbknockout/"
+                  target="_blank"
+                ><i class="fa-brands fa-facebook-f"></i>
+                </a>
+              </li>
+                      </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!--===== MOBILE HEADER END =======-->
+
+
+<!--===== HEADER =====-->
+  <div class="inner-page-header">
+    <div class="container mx-auto px-4">
+      <h1>EVENT</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+                <li class="depth-1" >
+                                        <a href="https://knockoutkb.com">HOME</a>
+                        </li>
+                <li class="depth-2"  aria-current="page" >
+                  <span class="current">大会情報</span>
+              </li>
+      </ol>
+</nav>
+    </div>
+  </div>
+  <!--===== HEADER // =====-->
+
+  <!--===== BEFORE EVENTS SLIDER =====-->
+  <section class="container mx-auto py-12 px-4" id="beforeEvents">
+    <div class="text-center mb-8 lg:mb-16">
+      <h2 class="section-title">開催予定の大会</h2>
+    </div>
+
+    <!-- swiper SCHEDULE -->
+    <div class="swiper schedule-slider">
+      <!-- ナビゲーション -->
+      <div class="swiper-navi-arrows">
+        <button class="schedule-slider-prev custom-swiper-button" aria-label="前のスライド">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256">
+            <path fill="currentColor"
+                  d="M160,80v96a8,8,0,0,1-8,8H128v40a8,8,0,0,1-13.66,5.66l-96-96a8,8,0,0,1,0-11.32l96-96A8,8,0,0,1,128,32V72h24A8,8,0,0,1,160,80Zm24-8a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,184,72Zm32,0a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,216,72Z"/>
+          </svg>
+        </button>
+        <button class="schedule-slider-next custom-swiper-button" aria-label="次のスライド">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256">
+            <path fill="currentColor"
+                  d="M48,80v96a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0Zm24-8a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,72,72Zm165.66,50.34-96-96A8,8,0,0,0,128,32V72H104a8,8,0,0,0-8,8v96a8,8,0,0,0,8,8h24v40a8,8,0,0,0,13.66,5.66l96-96A8,8,0,0,0,237.66,122.34Z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="swiper-wrapper">
+                  <div class="swiper-slide slide-schedule">
+            <div class="poster shine-effect">
+              <!-- ポスター -->
+              <a href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026">
+                <img src="/images/event/000097/0ed509cb-fe06-4c48-92c9-3f984d596510.jpg" alt="ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～">
+              </a>
+            </div>
+            <!-- イベント情報 -->
+            <div class="event-overlay">
+              <div class="event-info">
+                <div class="event-date">
+                  <span class="icon"><i class="fa-solid fa-calendar-day"></i></span>
+                  <span class="value">2026.12.30</span>
+                  <span class="dow-3">(水)</span>
+                  <div class="event-time">
+                    <div class="open">
+                      <span class="icon"><i class="fa-solid fa-clock"></i></span>
+                      <span class="value">13:00</span>
+                    </div>
+                    <div class="start">
+                      <span class="icon"><i class="fa-solid fa-bell-concierge"></i></span>
+                      <span class="value">14:00</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="event-title">
+                  <span class="icon"><i class="fa-solid fa-bolt-lightning"></i></span>
+                  <span class="value">ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～</span>
+                </div>
+                <div class="event-venue">
+                  <span class="icon"><i class="fa-solid fa-location-dot"></i></span>
+                  <span class="value">国立代々木競技場 第二体育館</span>
+                </div>
+              </div>
+            </div>
+          </div>
+              </div>
+    </div>
+  </section>
+  <!--===== // BEFORE EVENTS SLIDER =====-->
+
+  <!--===== EVENT SCHEDULE =====-->
+  
+  <section id="schedule" class="koc-section py-16">
+    <div class="container mx-auto px-4">
+
+      <div class="section-header text-center mb-8 lg:mb-16">
+        <h2 class="section-title">開催スケジュール</h2>
+      </div>
+
+      <div class="mt-10 space-y-16">
+
+        
+        <div aria-labelledby="this-year-heading">
+          <div class="flex items-baseline gap-4">
+            <h3 id="this-year-heading" class="text-2xl font-bold text-slate-900">今年のスケジュール</h3>
+            <span class="text-sm text-slate-500">
+            2026
+          </span>
+          </div>
+
+                      <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out61"
+                      aria-label="MAROOMS presents KNOCK OUT.61"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/2/15（日） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out62"
+                      aria-label="MAROOMS presents KNOCK OUT.62"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/3/14（土） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebels_series9"
+                      aria-label="KNOCK OUT REBELS SERIES.9"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/3/22（日） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/unext_presents_the_knock_out_fighter7"
+                      aria-label="U-NEXT presents THE KNOCK OUT FIGHTER.7"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/4/4（土） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out63_spring_fes_in_okinawa"
+                      aria-label="REMY presents KNOCK OUT.63 KNOCK OUT SPRING FES in OKINAWA"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/4/18（土） 沖縄・沖縄コンベンションセンター
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebls_sries10"
+                      aria-label="KNOCK OUT REBELS SERIES.10"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/5/10（日） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out64"
+                      aria-label="MAROOMS presents KNOCK OUT.64"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/5/15（金） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebels_series11"
+                      aria-label="KNOCK OUT REBELS SERIES.11"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/6/7（日） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/remy_presents_knock_out65_the_knock_out_2026"
+                      aria-label="REMY presents KNOCK OUT.65 ～THE KNOCK OUT 2026～"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/6/21（日） 東京・国立代々木競技場第二体育館
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/_presents_knock_out_mx_live"
+                      aria-label="にゃんこ大戦争 presents KNOCK OUT MX LIVE"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/7/5（日）福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebls_series12"
+                      aria-label="KNOCK OUT REBELS SERIES.12"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/7/20（月・祝）福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out66"
+                      aria-label="MAROOMS presents KNOCK OUT.66"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/8/2（日） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out67_knock_out_summer_jam_in_osaka"
+                      aria-label="REMY presents KNOCK OUT.67 ～KNOCK OUT SUMMER JAM in OSAKA～"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/8/8（土） 大阪・タケダハムはびきのコロセアム
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/remy_presents_knock_out68_knockin_on_the_world"
+                      aria-label="REMY presents KNOCK OUT.68 ～KNOCKIN&#039; on the WORLD～"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/9/5（土） 神奈川・横浜武道館
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/_presents_knock_out_mx_live2"
+                      aria-label="MOTHER VEGETABLE presents KNOCK OUT MX LIVE.2"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/9/20日（日）福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebls_series13"
+                      aria-label="KNOCK OUT REBELS SERIES.13"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/9/27（日） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebels_series14"
+                      aria-label="KNOCK OUT REBELS SERIES.14"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/10/12（月・祝） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out69"
+                      aria-label="MAROOMS presents KNOCK OUT.69"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/10/23（金） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebls_series15"
+                      aria-label="KNOCK OUT REBELS SERIES.15"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/11/3（火・祝） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out70"
+                      aria-label="MAROOMS presents KNOCK OUT.70"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/11/15（日） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_mx_live3"
+                      aria-label="MOTHER VEGETABLE presents KNOCK OUT MX LIVE.3"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/11/22（日）福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebels_series16"
+                      aria-label="KNOCK OUT REBELS SERIES.16"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/12/5（土） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026"
+                      aria-label="ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/12/30（水） 東京・国立代々木競技場第二体育館
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                          </ul>
+                  </div>
+
+        
+        <div aria-labelledby="next-year-heading">
+          <div class="flex items-baseline gap-4">
+            <h3 id="next-year-heading" class="text-2xl font-bold text-slate-900">来年のスケジュール</h3>
+            <span class="text-sm text-slate-500">
+            2027
+          </span>
+          </div>
+
+                      <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/2/27（土）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/3/22（月・祝）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/4/29（木・祝）EBARA WAVE アリーナおおた
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/5/23（日）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/6/19（土）国立代々木競技場 第二体育館
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/7/09（金）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/8/21（土）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/8/29（日）調整中（大阪府大阪市予定）
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/9/11（土）EBARA WAVE アリーナおおた
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/9/26（日）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/10/16（土）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/11/12（金）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/11/28（日）調整中（中国地方予定）
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/12/30（木）国立代々木競技場 第二体育館
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                          </ul>
+                  </div>
+
+      </div>
+    </div>
+  </section>
+  <!--===== // EVENT SCHEDULE =====-->
+
+  <!--===== PAST EVENTS LIST =====-->
+  <section class="container mx-auto py-12 px-4" id="pastEvents">
+    <div class="container mx-auto px-4">
+
+      <div class="section-header text-center mb-8 lg:mb-16">
+        <h2 class="section-title">終了した大会</h2>
+      </div>
+
+      <!-- 終了大会一覧 -->
+      <form method="get"
+            action="https://knockoutkb.com/events"
+            x-ref="form"
+            x-data="eventFilter({
+                    initial: {
+                      year: null,
+                      venue: null,
+                      keyword: null,
+                    }
+                  })"
+            @submit.prevent="normalizeAndSubmit()">
+
+        <div class="flex flex-col md:flex-row md:items-start gap-4">
+
+          
+          <div class="w-full md:w-40">
+            <label class="block text-sm font-medium text-gray-700 mb-1">開催年</label>
+            <div class="relative">
+              <select
+                name="year"
+                x-model="year"
+                @change="normalizeAndSubmit()"
+                class="w-full border border-gray-300 rounded-2xl px-4 py-3
+                       hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400/50">
+                <option value="">すべて</option>
+                                  <option value="2026">2026</option>
+                                  <option value="2025">2025</option>
+                                  <option value="2024">2024</option>
+                                  <option value="2023">2023</option>
+                                  <option value="2022">2022</option>
+                                  <option value="2021">2021</option>
+                              </select>
+            </div>
+          </div>
+
+          
+          <div class="w-full md:flex-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">開催場所</label>
+            <div class="relative">
+              <select
+                name="venue"
+                x-model="venue"
+                @change="normalizeAndSubmit()"
+                class="w-full border border-gray-300 rounded-2xl px-4 py-3
+                       hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400/50">
+                <option value="">すべて</option>
+                                  <option value="KNOCK OUT TRAINING CAMP 常葉">KNOCK OUT TRAINING CAMP 常葉</option>
+                                  <option value="KNOCK OUT 常葉アリーナ">KNOCK OUT 常葉アリーナ</option>
+                                  <option value="KNOCK OUT常葉アリーナ">KNOCK OUT常葉アリーナ</option>
+                                  <option value="アクロス福岡イベントホール">アクロス福岡イベントホール</option>
+                                  <option value="タケダハムはびきのコロセアム">タケダハムはびきのコロセアム</option>
+                                  <option value="国立代々木競技場 第二体育館">国立代々木競技場 第二体育館</option>
+                                  <option value="国立代々木競技場第二体育館">国立代々木競技場第二体育館</option>
+                                  <option value="後楽園ホール">後楽園ホール</option>
+                                  <option value="新宿FACE">新宿FACE</option>
+                                  <option value="横浜武道館">横浜武道館</option>
+                                  <option value="沖縄コンベンションセンター 展示棟">沖縄コンベンションセンター 展示棟</option>
+                              </select>
+            </div>
+          </div>
+
+          
+          <div class="w-full md:w-[28rem]">
+            <label for="keyword" class="block text-sm font-medium text-gray-700 mb-1">イベント名</label>
+
+            <div class="relative border border-gray-300 rounded-2xl bg-white
+                  hover:border-gray-400 focus-within:ring-2 focus-within:ring-blue-400/50 transition-colors">
+              <input id="keyword" type="search" inputmode="search" placeholder="イベント名を入力"
+                     name="keyword" x-model="keyword"
+                     @keydown.enter.prevent="normalizeAndSubmit()"
+                     class="w-full rounded-2xl pl-4 pr-24 py-3 bg-transparent border-0
+                      focus:ring-0 focus:outline-none"/>
+
+              
+              <button type="button" x-show="year || venue || keyword"
+                      @click="clearAll()"
+                      class="absolute right-10 top-1/2 -translate-y-1/2 h-9 w-9 grid place-items-center
+                       rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400/50"
+                      aria-label="条件をクリア">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+
+              
+              <button type="submit"
+                      class="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 grid place-items-center
+                       rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400/50"
+                      aria-label="検索を送信">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5 text-gray-600" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+    <div class="pt-10"></div>
+
+    <div class="event-listing-card">
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/remy_presents_knock_out68_knockin_on_the_world" aria-label="REMY presents KNOCK OUT.68 ～KNOCKIN&#039; on the WORLD～">
+                                  <img src="/images/event/000084/311cc530-e145-47d3-b2e5-acd705b41c03.jpg" alt="REMY presents KNOCK OUT.68 ～KNOCKIN&#039; on the WORLD～" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2026-09-05">
+                2026.09.05（土）
+                12:30
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>REMY presents KNOCK OUT.68 ～KNOCKIN&#039; on the WORLD～</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>横浜武道館</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/knock_out67_knock_out_summer_jam_in_osaka" aria-label="REMY presents KNOCK OUT.67 ～KNOCK OUT SUMMER JAM in OSAKA～">
+                                  <img src="/images/event/000082/63dc6608-a20d-4e90-a237-2f25b6e4b72a.jpg" alt="REMY presents KNOCK OUT.67 ～KNOCK OUT SUMMER JAM in OSAKA～" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2026-08-08">
+                2026.08.08（土）
+                14:00
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>REMY presents KNOCK OUT.67 ～KNOCK OUT SUMMER JAM in OSAKA～</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>タケダハムはびきのコロセアム</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/marooms_presents_knock_out66" aria-label="MAROOMS presents KNOCK OUT.66">
+                                  <img src="/images/event/000081/73b524bf-48e7-4730-a990-4b59d8a5d569.jpg" alt="MAROOMS presents KNOCK OUT.66" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2026-08-02">
+                2026.08.02（日）
+                17:30
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>MAROOMS presents KNOCK OUT.66</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>後楽園ホール</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/knock_out_rebls_series12" aria-label="KNOCK OUT REBELS SERIES.12">
+                                  <img src="/images/event/000083/47ecfd7d-3ec4-4754-af87-9d5d74bc473f.jpg" alt="KNOCK OUT REBELS SERIES.12" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2026-07-20">
+                2026.07.20（月）
+                11:30
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>KNOCK OUT REBELS SERIES.12</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>KNOCK OUT常葉アリーナ</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/_presents_knock_out_mx_live" aria-label="にゃんこ大戦争 presents KNOCK OUT MX LIVE">
+                                  <img src="/images/event/000077/bbf04f2f-8c06-4e26-8fe1-c1c5cd996767.jpg" alt="にゃんこ大戦争 presents KNOCK OUT MX LIVE" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2026-07-05">
+                2026.07.05（日）
+                19:00
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>にゃんこ大戦争 presents KNOCK OUT MX LIVE</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>KNOCK OUT 常葉アリーナ</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/remy_presents_knock_out65_the_knock_out_2026" aria-label="REMY presents KNOCK OUT.65 ～THE KNOCK OUT 2026～">
+                                  <img src="/images/event/000075/03e88a6f-1478-4b18-ad63-4583d893657b.jpg" alt="REMY presents KNOCK OUT.65 ～THE KNOCK OUT 2026～" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2026-06-21">
+                2026.06.21（日）
+                12:45
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>REMY presents KNOCK OUT.65 ～THE KNOCK OUT 2026～</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>国立代々木競技場 第二体育館</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/knock_out_rebels_series11" aria-label="KNOCK OUT REBELS SERIES.11">
+                                  <img src="/images/event/000076/a35cbe44-2a6a-41e5-b7ef-52c376623125.jpg" alt="KNOCK OUT REBELS SERIES.11" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2026-06-07">
+                2026.06.07（日）
+                12:30
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>KNOCK OUT REBELS SERIES.11</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>KNOCK OUT 常葉アリーナ</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/marooms_presents_knock_out64" aria-label="MAROOMS presents KNOCK OUT.64">
+                                  <img src="/images/event/000073/8e4c2c98-4b83-4d50-9464-cfbef718c4b1.jpg" alt="MAROOMS presents KNOCK OUT.64" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2026-05-15">
+                2026.05.15（金）
+                17:30
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>MAROOMS presents KNOCK OUT.64</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>後楽園ホール</span>
+              </div>
+                      </div>
+        </article>
+          </div>
+
+    <div class="mt-5">
+      <!-- Pagination -->
+<nav class="mt-8 mb-8" aria-label="Pagination">
+    <ul class="flex items-center justify-center gap-2">
+        <!-- first page -->
+        <li>
+            <a href="https://knockoutkb.com/events?page=1"
+               class="
+                    inline-flex
+                    items-center
+                    justify-center
+                    h-8 w-8 sm:h-10 sm:w-10
+                    rounded-full
+                    border
+                    border-gray-300/80
+                    bg-white
+                    text-gray-700
+                    hover:bg-gray-50
+                    focus:outline-none
+                    focus:ring
+                    focus:ring-offset-2
+                    focus:ring-gray-300
+                                    "
+               aria-label="First page"
+                           >
+                <svg viewBox="0 0 20 20" class="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true">
+                    <path d="M12.5 15 7.5 10l5-5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M8.5 15 3.5 10l5-5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>            </a>
+        </li>
+        <!-- Prev -->
+        <li>
+            <a href="https://knockoutkb.com/events?page=1"
+                class="
+                    inline-flex
+                    items-center
+                    justify-center
+                    h-8 w-8 sm:h-10 sm:w-10
+                    rounded-full
+                    border
+                    border-gray-300/80
+                    bg-white
+                    text-gray-700
+                    hover:bg-gray-50
+                    focus:outline-none
+                    focus:ring
+                    focus:ring-offset-2
+                    focus:ring-gray-300
+                                    "
+               aria-label="Previous page"
+                              tabindex="-1"
+            >
+                <svg viewBox="0 0 20 20" class="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true">
+                    <path d="M12.5 15 7.5 10l5-5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </a>
+        </li>
+
+        <!-- Pages -->
+                    <li>
+                <a href="https://knockoutkb.com/events?page=1"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    text-gray-700
+                            hover:bg-gray-100
+                                                
+                    "
+                                   >
+                                            1
+                                    </a>
+            </li>
+                    <li>
+                <a href="https://knockoutkb.com/events?page=2"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    bg-gray-900
+                            text-white
+                            font-medium
+                                                
+                    "
+                                          aria-current="page"
+                                   >
+                                            2
+                                    </a>
+            </li>
+                    <li>
+                <a href="https://knockoutkb.com/events?page=3"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    text-gray-700
+                            hover:bg-gray-100
+                                                
+                    "
+                                   >
+                                            3
+                                    </a>
+            </li>
+                    <li>
+                <a href="https://knockoutkb.com/events?page=4"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    text-gray-700
+                            hover:bg-gray-100
+                                                
+                    "
+                                   >
+                                            4
+                                    </a>
+            </li>
+                    <li>
+                <a href="https://knockoutkb.com/events?page=5"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    text-gray-700
+                            hover:bg-gray-100
+                                                
+                    "
+                                   >
+                                            5
+                                    </a>
+            </li>
+        
+        <!-- Next -->
+        <li>
+            <a href="https://knockoutkb.com/events?page=3"
+                class="
+                    inline-flex
+                    items-center
+                    justify-center
+                    h-8 w-8 sm:h-10 sm:w-10
+                    rounded-full
+                    border
+                    border-gray-300/80
+                    bg-white
+                    text-gray-700
+                    hover:bg-gray-50
+                    focus:outline-none
+                    focus:ring
+                    focus:ring-offset-2
+                    focus:ring-gray-300
+                                    "
+               aria-label="Next page"
+                           >
+                <svg viewBox="0 0 20 20" class="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true">
+                    <path d="M7.5 5 12.5 10l-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </a>
+        </li>
+
+        <!-- Last -->
+        <li>
+            <a href="https://knockoutkb.com/events?page=10"
+                class="
+                    inline-flex
+                    items-center
+                    justify-center
+                    h-8 w-8 sm:h-10 sm:w-10
+                    rounded-full
+                    border
+                    border-gray-300/80
+                    bg-white
+                    text-gray-700
+                    hover:bg-gray-50
+                    focus:outline-none
+                    focus:ring
+                    focus:ring-offset-2
+                    focus:ring-gray-300
+                                    "
+               aria-label="Last page"
+                           >
+                <svg viewBox="0 0 20 20" class="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true">
+                    <path d="M7.5 5 12.5 10l-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M11.5 5 16.5 10l-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </a>
+        </li>
+
+    </ul>
+</nav>
+    </div>
+  </section>
+
+  <script>
+        // ページロード時に pastEvents までスクロール（URLにフラグメントが無くても移動）
+    window.addEventListener('DOMContentLoaded', () => {
+      const el = document.getElementById('pastEvents');
+      if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+        // Alpine が start される前に data を登録する
+    document.addEventListener('alpine:init', () => {
+      window.Alpine.data('eventFilter', ({initial}) => ({
+        year: initial.year ?? '',
+        venue: initial.venue ?? '',
+        keyword: initial.keyword ?? '',
+        async normalizeAndSubmit() {
+          this.keyword = (this.keyword ?? '').replace(/\u3000/g, ' ').trim();
+          await this.$nextTick();
+          this.$refs.form.submit();
+        },
+        async clearAll() {
+          this.year = '';
+          this.venue = '';
+          this.keyword = '';
+          await this.$nextTick();
+          this.$refs.form.submit();
+        }
+      }));
+    });
+  </script>
+
+
+  <!--===== FOOTER STARTS =======-->
+<div class="footer-area">
+  <div class="container">
+
+    <div class="flex flex-wrap -mx-4 mb-8">
+
+      <div class="w-full md:w-1/2 lg:w-1/4 px-4">
+
+        <div class="footer-logo-area">
+          <img src="/assets/img/logo/logo_w.png" alt="KNOCK OUT ロゴ"/>
+          <div class="h-4"></div>
+          <p>
+            <b>KNOCK OUT (ノックアウト)</b>は、“観る者すべてを魅了する格闘技”を掲げるキックボクシングイベント。
+            唯一無二の演出とルールで選手たちの魂がぶつかり合うステージを創り出します。
+            ぜひ、その熱狂を体感してください。
+          </p>
+        </div>
+
+        <div class="h-6"></div>
+
+        <div class="sns-links sns-list">
+          <ul>
+            <li>
+              <a
+                href="https://www.youtube.com/channel/UCdKXH8g9PqVo_22zPjSWWFg"
+                target="_blank"
+              ><i class="fa-brands fa-youtube"></i>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.instagram.com/kb_knockout/"
+                target="_blank"
+              ><i class="fa-brands fa-instagram"></i>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.tiktok.com/@kb_knockout"
+                target="_blank"
+              ><i class="fa-brands fa-tiktok"></i>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://x.com/kb_knockout"
+                target="_blank"
+              ><i class="fa-brands fa-x-twitter"></i>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.facebook.com/kbknockout/"
+                target="_blank"
+              ><i class="fa-brands fa-square-facebook"></i>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- ご案内 -->
+      <div class="w-full md:w-1/2 lg:w-1/4 px-4">
+        <div class="link-content">
+          <h3>ご案内</h3>
+          <ul>
+            <li><a href="https://knockoutkb.com/contact">お問い合わせ</a></li>
+            <li><a href="https://knockoutkb.com/info/term">利用規約</a></li>
+            <li><a href="https://knockoutkb.com/info/policy">プライバシーポリシー</a></li>
+            <li><a href="https://knockoutkb.com/info/about_us">運営会社概要</a></li>
+            <li><a href="https://knockoutkb.com/info/recruit">採用情報</a></li>
+            <li><a href="https://knockoutkb.com/info/sitemap">サイトマップ</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ピックアップ -->
+      <div class="w-full lg:w-2/4 px-4">
+        <div class="footer-recommend-box">
+          <h3>ピックアップ</h3>
+
+          <div class="h-3"></div>
+
+          <div class="flex flex-wrap -mx-2">
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2284" target="_blank">
+                    <img src="/images/article/thumbnail/002284/c639ea9f-e8e2-40b0-bdb8-31f70caee410.jpg" alt="ISAMI presents 第一回 KNOCK OUT 全日本選手権│アマチュアUNLIMITED-63.0kg1DAYトーナメント開催！"/>
+                  </a>
+                </div>
+              </div>
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2273" target="_blank">
+                    <img src="/images/article/thumbnail/002273/df317a9b-3657-4b48-8594-9fd72784c567.jpg" alt="12.30 KNOCK OUT.71 ～K.O CLIMAX 2026～| 冠スポンサー決定！"/>
+                  </a>
+                </div>
+              </div>
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2271" target="_blank">
+                    <img src="/images/article/thumbnail/002271/378e0dd7-8f5f-4b89-ace9-82f7fc404079.jpg" alt="落合陽一氏・成澤俊輔氏と共に企画・開発する、光と音で視覚障がい者と晴眼者が戦うインクルーシブ格闘技「Low Vision Boxing」の開催が決定‼"/>
+                  </a>
+                </div>
+              </div>
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2192" target="_blank">
+                    <img src="/images/article/thumbnail/002192/9bc96679-b242-4440-b5a5-fdf199ec3316.png" alt="KNOCK OUT 公式オンラインショップ リニューアルオープンのお知らせ"/>
+                  </a>
+                </div>
+              </div>
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2161" target="_blank">
+                    <img src="/images/article/thumbnail/002161/9212271d-6214-4771-8d8d-ac85b7b1a2cf.png" alt="KNOCK OUT公式LINEアカウント開設のお知らせ"/>
+                  </a>
+                </div>
+              </div>
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2349" target="_blank">
+                    <img src="/images/article/thumbnail/002349/e9ce5009-38a9-4e0f-863e-569dba94d76c.jpg" alt="12.5 KNOCK OUT REBELS SERIES.16｜選手欠場に伴う試合中止のお知らせ"/>
+                  </a>
+                </div>
+              </div>
+                      </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="h-4"></div>
+
+    <div class="copyright text-center">
+      <p>&copy; 2025 KNOCKOUT MANAGEMENT Inc. All rights reserved.</p>
+    </div>
+
+  </div>
+</div>
+<!--===== FOOTER ENDS =======-->
+
+
+<!--===== JS SCRIPT LINK =======-->
+<!-- js -->
+<link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/event-BvU9uESS.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/swiperFactory-CbiXq0b_.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/scheduleSlider-C8Q59MnH.js" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" data-navigate-track="reload" /><script type="module" src="https://knockoutkb.com/build-web/assets/event-BvU9uESS.js" data-navigate-track="reload"></script>
+
+
+  <div
+  x-data="floatingPanel({
+            storageKey: 'fp:v2',          
+            ttlMs: 86400000  
+          })"
+  x-init="init()"
+  class="fixed bottom-2 top-auto left-2 right-auto sm:bottom-auto sm:top-24 sm:left-auto sm:right-4 z-50"
+  x-cloak
+>
+  
+  <div
+    x-show="open"
+    x-ref="panel"
+    role="region"
+    aria-label="フローティングパネル"
+    class="relative w-52 aspect-[3/1] border border-amber-400 shadow-lg rounded-lg
+          origin-bottom-left will-change-transform"
+    :inert="!open"
+    style="display: none;"
+  >
+
+    <div class="w-52 aspect-[3/1] overflow-hidden rounded-lg shadow-md">
+      <div class="opacity-60 hover:opacity-100 relative h-full">
+        
+        <div x-ref="swiper" class="swiper h-full">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide">
+              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/fanclub/kov_current">
+                <img
+                  src="https://knockoutkb.com/build-web/assets/banner_kov-Bm3M_iVl.webp"
+                  alt="KNOCK OUT VISION"
+                  class="w-full h-full object-cover pointer-events-none select-none"
+                >
+              </a>
+            </div>
+
+            <div class="swiper-slide">
+              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/application">
+                <img
+                  src="https://knockoutkb.com/build-web/assets/banner_join_fighter-D5HcrV5G.webp"
+                  alt="出場選手募集中"
+                  class="w-full h-full object-cover pointer-events-none select-none"
+                >
+              </a>
+            </div>
+
+            <div class="swiper-slide">
+              
+              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/shop" >
+                <img
+                  src="https://knockoutkb.com/build-web/assets/banner_shop-BosECaCX.webp"
+                  alt="オフィシャルショップサイト"
+                  class="w-full h-full object-cover pointer-events-none select-none"
+                >
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="absolute -left-2 -top-2 sm:left-auto sm:-right-2
+                flex flex-col items-center gap-1 select-none z-10 opacity-75"
+    >
+      <button
+        type="button"
+        @click="close()"
+        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
+         items-center justify-center text-sm leading-none
+         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
+        aria-label="パネルを閉じる"
+      ><span class="pointer-events-none">×</span></button>
+
+      <button
+        type="button"
+        x-ref="prev"
+        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
+         items-center justify-center text-sm leading-none
+         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
+        aria-label="前へ"
+      ><span class="pointer-events-none">↑</span></button>
+
+      <button
+        type="button"
+        x-ref="next"
+        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
+         items-center justify-center text-sm leading-none
+         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
+        aria-label="次へ"
+      ><span class="pointer-events-none">↓</span></button>
+    </div>
+
+  </div>
+
+  
+  <button
+    x-show="!open"
+    x-transition.opacity
+    type="button"
+    @click="reopen()"
+    class="focus:outline-none hover:ring-2 hover:ring-gray-300 rounded-md w-10"
+  >
+    <img
+      class="opacity-40 w-full h-auto"
+      src="https://knockoutkb.com/build-web/assets/knockout-CyofX9km.png"
+      alt="パネルを再表示"
+    >
+  </button>
+</div>
+
+<link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/preloader-standalone-vPyUT18l.js" /><script type="module" src="https://knockoutkb.com/build-web/assets/preloader-standalone-vPyUT18l.js" data-navigate-track="reload"></script></body>
 </html>

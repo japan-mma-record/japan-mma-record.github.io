@@ -1,1211 +1,2249 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, user-scalable=yes">
-<meta http-equiv="Content-Script-Type" content="text/javascript" />
-<meta http-equiv="Content-Style-Type" content="text/css" />
-<meta name="Keywords" content="" />
-<meta name="Description" content="渋谷の中古マンション買取・売却なら株式会社レベルズ。中古マンションの買取からリノベーション・販売、物件査定、売却相談、売買仲介まで幅広く対応。不動産の価値を最大限に引き出し、お客様に最適なご提案をいたします。" />
-<meta name="author" content="株式会社レベルズ" />
-<meta http-equiv="Pragma" content="no-cache" />
-<title>渋谷の中古マンション買取・リノベーション・売却なら株式会社レベルズ | 株式会社レベルズ</title>
-
-<!-- common_header_tag.tpl -->
-<script>
-	// トップページURL
-	var _js_TOP_PC_URL = 'https://rebels.co.jp/';
-</script>
-<meta name="google-site-verification" content="36Kdr9KTTrl7zx1hU_JOV8A9UKYz7RpWaA9-YbkcEwI" />
-
-<meta name="format-detection" content="telephone=no" />
-
-		<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
-	
-<link rel="stylesheet"  href="//rebels.co.jp/share/css/responsive/reset.css?d=20261209" type="text/css" media="all">
-
-	<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/top.js?d=20261209"></script>
-
-<link rel="stylesheet" href="//rebels.co.jp/share/css/responsive/luminous-basic.min.css?d=20261209" type="text/css" media="all">
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/luminous.min.js?d=20261209"></script>
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/common.js?d=20261209"></script>
-
-<!-- Highslide JS互換: class="highslide" の画像をクリックで拡大/縮小する -->
-<style type="text/css">
-a.highslide img {
-    transition: transform 0.3s ease;
-    cursor: zoom-in;
-}
-a.highslide.hs-zoomed img {
-    transform: scale(1.5);
-    position: relative;
-    z-index: 9999;
-    cursor: zoom-out;
-}
-</style>
-<script type="text/javascript">
-var hs = {
-    expand: function(el) {
-        if (el) {
-            $(el).toggleClass('hs-zoomed');
-        }
-        return false;
+  <script>document.documentElement.classList.add('preloading');</script>
+  <style>
+    .preloader{
+      position:fixed; inset:0; display:flex;      /* ← 常に flex。見えないならCSSが原因と即分かる */
+      align-items:center; justify-content:center;
+      background:#fff; z-index:100000; opacity:1; transition:opacity .2s;
     }
-};
-</script>
-
-
-
-	<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/carousel.js?d=20261209"></script>
-
-
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/search.js?d=20261209"></script>
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/search-filter.js?d=20261209" defer></script>
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/favo.js?d=20261209"></script>
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/tab.js?d=20261209" defer></script>
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/propertymap.js?d=20261209" defer></script>
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/gmap-bgcolor.js?d=20261209" defer></script>
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/pagetop.js?d=20261209" defer></script>
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/article-check.js?d=20261209"></script>
-<script language="JavaScript" type="text/javascript" src="//rebels.co.jp/share/js/input_check.js?d=20261209" defer></script>
-<script language="JavaScript" type="text/javascript" src="//rebels.co.jp/share/js/form_check.min.js?d=20261209" defer></script>
-
-	<link href="//rebels.co.jp/share/css/rec_col3_new.css?d=20261209" rel="stylesheet" type="text/css" />
-<link rel="stylesheet"  href="//rebels.co.jp/share/css/responsive/style.min.css?d=20261209" type="text/css" media="all">
-
-
-<link rel="stylesheet" href="//rebels.co.jp/share/css/responsive/swiper.min.css?d=20261209" type="text/css" media="all">
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/swiper.min.js?d=20261209"></script>
-<link href="//rebels.co.jp/share/css/slash/slash-pc.css?d=20261209" rel="stylesheet" type="text/css" />
-<link rel="stylesheet" href="//rebels.co.jp/share/css/css308/color.css?d=20261209" type="text/css" media="all">
-<!-- 入力ステップ表示 step.css → step-color.css の順で読み込む -->
-<link rel="stylesheet" href="//rebels.co.jp/share/css/responsive/step.css?d=20261209" type="text/css" media="all">
-<link rel="stylesheet" href="//rebels.co.jp/share/css/css308/step-color.css?d=20261209" type="text/css" media="all">
-<link rel="stylesheet"  href="//rebels.co.jp/share/css/responsive/sharebtn/css/style.css?d=20261209" type="text/css" media="all">
-<link rel="stylesheet"  href="//rebels.co.jp/share/css/responsive/sharebtn/css/icon.css?d=20261209" type="text/css" media="all">
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/figure.js?d=20261209"></script>
-
-
-
-
-<script type="text/javascript" src="//rebels.co.jp/share/js/change_device.js?d=20261209" defer></script>
-<script type="text/javascript" src="//rebels.co.jp/share/js/sort_room_list.js?d=20261209" defer></script>
-<script type="text/javascript" src="//rebels.co.jp/share/js/filter_room_list.js?d=20261209" defer></script>
-
-
-
-
-
-<!-- colorbox モーダルウィンドウ -->
-<link rel="stylesheet" type="text/css" href="//rebels.co.jp/share/colorbox/design1/colorbox.css?d=20261209" />
-<script type="text/javascript" src="//rebels.co.jp/share/colorbox/jquery.colorbox-min.js?d=20261209"></script>
-<script type="text/javascript" src="//rebels.co.jp/share/colorbox/jquery.colorbox-ja.js?d=20261209"></script>
-<script type="text/javascript">
-$(function() {
-	$(".to_line_open").colorbox({
-		 inline:true
-		,width: "90%"
-		,fixed: true
-		,href:"#to_line_window"
-	});
-});
-</script>
-
-
-<!-- 候補リスト -->
-<script language="JavaScript" type="text/javascript" src="//rebels.co.jp/share/js/jquery.jgrowl.js?d=20261209" defer></script>
-<script language="JavaScript" type="text/javascript" src="//rebels.co.jp/share/js/ajax_box_list.js?d=20261209" defer></script>
-<script language="JavaScript" type="text/javascript" src="//rebels.co.jp/share/js_v3/ajax_box_list_v3.js?d=20261209" defer></script>
-<script language="JavaScript" type="text/javascript" src="//rebels.co.jp/share/js_responsive/ajax_box_list_responsive.js?d=20261209" defer></script>
-<link rel="stylesheet" type="text/css" href="//rebels.co.jp/share/css/jquery.jgrowl.css?d=20261209" />
-
-
-<!-- 電話カウント -->
-<script type="text/javascript">
-function fn_telcnt(pkbn) {
-	$.ajax({
-		type: "POST",
-		url: "//rebels.co.jp/ajax_telcnt.php",
-		data: {
-			"kbn": pkbn
-			,"id": 4235		}
-	});
-	return true;
-}
-</script>
-
-<script>
-	// 居住用賃貸物件数を表示
-	function dispRentBukenCount() {
-		document.write('0');
-	}
-	// 居住用賃貸 募集中物件数を表示
-	function dispRentVacantBukenCount() {
-		document.write('0');
-	}
-	// 居住用賃貸 本日更新物件数を表示
-	function dispRentUpdateBukenCount() {
-		document.write('0');
-	}
-	// 会員数を表示
-	function dispMemberCount() {
-		document.write('0');
-	}
-	// 売買会員物件数を表示
-	function dispMemberBukenCount() {
-		document.write('0');
-	}
-	// 売買 建物アーカイブページの物件数を表示
-	function dispBuysellBuildArchiveCount() {
-		document.write('0');
-	}
-</script>
-
-<!-- ※※※ MS/4235/株式会社レベルズ/レスポンシブ -->
-
-
-
-<!-- 関連リンク -->
-<script language="JavaScript" type="text/javascript" src="//rebels.co.jp/share/js_responsive/connect_link.js?d=20261209" defer></script>
-
-
-
-
-
-
-<!-- /common_header_tag.tpl -->
-
-	<link rel="stylesheet" href="//rebels.co.jp/share/css/responsive/pattern_b.css?d=20261209" type="text/css" media="all">
-
-<script type="text/javascript">
-	// こだわりURLトップ表示
-	$(function(){
-		// Intersection Observer setup
-		const observerOptions = {
-			root: null,
-			rootMargin: '0px',
-			threshold: 0.1
-		};
-
-		const observer = new IntersectionObserver(function(entries) {
-			entries.forEach(function(entry) {
-				if (entry.isIntersecting) {
-					const element = entry.target;
-					const kid = element.getAttribute('data-kid');
-					const kbn = element.getAttribute('data-kbn');
-					
-					// Load content
-					fn_load_kodawari(kid, kbn);
-					
-					// Stop observing this element
-					observer.unobserve(element);
-				}
-			});
-		}, observerOptions);
-
-		// dummy row
-
-	});
-
-	// こだわりBOXのロード
-	function fn_load_kodawari(kid, kbn) {
-		$.ajax({
-			 url: "https://rebels.co.jp/index_kodawari_box.php?kid=" + kid + "&kbn=" + kbn
-			,dataType: 'html'
-			,cache: false
-		}).done(function(data){
-			$("#kodawaribox_" + kid).hide().html(data).fadeIn('slow', function (){
-				// 画像背景の拡大白黒画像
-				trimming_target();
-				$("#kodawaribox_" + kid + ' div[data-href]').addClass('clickable').click(function () {
-					window.location = $(this).attr('data-href');
-				});
-			});
-		});
-	}
-
-	</script>
-
-<link rel="canonical" href="https://rebels.co.jp/" />
-
-
-<!-- OGP -->
-<meta property="og:title" content="渋谷の中古マンション買取・リノベーション・売却なら株式会社レベルズ" />
+    .preloader.is-hidden{opacity:0; pointer-events:none}
+    html.preloading body{overflow:hidden}         /* ← bodyは消さない（visibility: hidden は使わない） */
+  </style>
+  <meta charset="UTF-8"/>
+  <!-- pre connect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <!-- viewport, csrf -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="csrf-token" content="TRVvxNTarlgH1SKaKwaZeG0qbhDIAFb7aNfeZlOZ">
+  <!-- meta data -->
+  <title>大会スケジュール | KNOCK OUT（ノックアウト）公式サイト</title>
+<meta name="description" content="KNOCK OUT の大会スケジュール一覧。開催日、会場、チケット、イベント概要など最新情報を掲載。">
+<meta name="keywords" content="格闘技, キックボクシング, ノックアウト, knockout, KNOCKOUT, KNOCK OUT">
+<link rel="canonical" href="https://knockoutkb.com/events">
+<meta property="og:title" content="大会スケジュール">
+<meta property="og:description" content="KNOCK OUT の大会スケジュール一覧。開催日、会場、チケット、イベント概要など最新情報を掲載。">
+<meta property="og:url" content="https://knockoutkb.com/events">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://rebels.co.jp/">
-<meta property="og:site_name" content="渋谷の中古マンション買取・リノベーション・売却なら株式会社レベルズ" />
-<meta property="og:description" content="渋谷の中古マンション買取・売却なら株式会社レベルズ。中古マンションの買取からリノベーション・販売、物件査定、売却相談、売買仲介まで幅広く対応。不動産の価値を最大限に引き出し、お客様に最適なご提案をいたします。" />
+<meta property="og:site_name" content="KNOCK OUT（ノックアウト）公式サイト">
+<meta property="og:image" content="https://knockoutkb.com/assets/img/og-kokb.jpg">
 
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kb_knockout">
+<meta name="twitter:title" content="大会スケジュール">
+<meta name="twitter:description" content="KNOCK OUT の大会スケジュール一覧。開催日、会場、チケット、イベント概要など最新情報を掲載。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"大会スケジュール","description":"KNOCK OUT の大会スケジュール一覧。開催日、会場、チケット、イベント概要など最新情報を掲載。","url":"https://knockoutkb.com/events?page=10","image":"https://knockoutkb.com/assets/img/og-kokb.jpg"}</script>
 
-
-<style type="text/css">
-h1#company-page-h1,
-li.footer-search,
-li.footer-favo,
-li.footer-history,
-li.footer-mail,
-div#footer-info,
-div#footer-nav {
-    display: none;
-}
-
-</style>
-
-
-<link rel="stylesheet" type="text/css" href="//rebels.co.jp/share/css/client_css.php?cl_id=4235" />
-
-<!-- GoogleAnalytics start -->
+<!-- JSON-LD -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SportsOrganization",
+    "name": "KNOCK OUT",
+    "url": "https://knockoutkb.com/",
+    "logo": "https://knockoutkb.com/assets/img/logo.png",
+    "sport": "Kickboxing",
+    "sameAs": [
+      "https://twitter.com/knockoutkb",
+      "https://www.instagram.com/knockoutkb/",
+      "https://www.youtube.com/@knockoutkb"
+    ]
+  }
+</script>
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "KNOCK OUT",
+    "url": "https://knockoutkb.com/"
+  }
+</script>
 <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-MQLK1L83HC"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7C6SYV0DDH"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-MQLK1L83HC');
+  gtag('config', 'G-7C6SYV0DDH');
 </script>
 
-
-<!-- GoogleAnalytics end -->
-
+  <!-- favicon -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,600;1,700&display=swap" rel="stylesheet">
+  
+  <!-- css, js -->
+<link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/app-DUuztapg.css" /><link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" /><link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/event-BzOPD1B2.css" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/app-MfvbDLru.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/swiperFactory-CbiXq0b_.js" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/app-DUuztapg.css" data-navigate-track="reload" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" data-navigate-track="reload" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/event-BzOPD1B2.css" data-navigate-track="reload" /><script type="module" src="https://knockoutkb.com/build-web/assets/app-MfvbDLru.js" data-navigate-track="reload"></script>    <!-- etc -->
+  <meta property="og:locale" content="ja_JP">
+  <link rel="canonical" href="https://knockoutkb.com/">
+  <meta name="theme-color" content="#fffafa">
+  <meta name="robots" content="index, follow">
 </head>
-<body>
-
-
-
-<!-- header.tpl -->
-
-<!-- header_search_rent.tpl -->
-<script>
-$(function(){
-
-$('#search_syubetsu').change(function() {
-	var syubetsu = $(this).val();
-	url = '';
-	switch (syubetsu){
-		case '1':
-			head_show('.toggle_rent');
-			head_hide('.toggle_buysell');
-			head_hide('.toggle_biz');
-			head_show('.toggle_rent_biz');
-			head_show('.toggle_all');
-			url = 'https://rebels.co.jp/search-result/page-1.html';
-			break;
-		case '2':
-			head_hide('.toggle_rent');
-			head_show('.toggle_buysell');
-			head_hide('.toggle_biz');
-			head_hide('.toggle_rent_biz');
-			head_show('.toggle_all');
-			url = 'https://rebels.co.jp/buysell/search-result/page-1.html';
-			break;
-		case '3':
-			head_hide('.toggle_rent');
-			head_hide('.toggle_buysell');
-			head_show('.toggle_biz');
-			head_show('.toggle_rent_biz');
-			head_show('.toggle_all');
-			url = 'https://rebels.co.jp/biz/search-result/page-1.html';
-			break;
-		default:
-			head_hide('.toggle_rent');
-			head_hide('.toggle_buysell');
-			head_hide('.toggle_biz');
-			head_hide('.toggle_all');
-			url = '';
-	}
-	$('#search_header_form').attr('action', url);
-});
-function head_show(pselector) {
-	$(pselector).show();
-	$(pselector).find("textarea, input, select").prop("disabled", false);
-}
-function head_hide(pselector) {
-	$(pselector).hide();
-	$(pselector).find("textarea, input, select").prop("disabled", true);
-}
-
-// 物件種別選択
-var sel = $('#search_syubetsu');
-var num = 0;
-let service_order = ["rent","buysell","biz"];
-sel.append($("<option>").val('').text('(必須)種別を選択してください'));
-sel.addClass('no_selected');
-
-service_order.forEach(function( value ) {
-	switch(value){
-		case 'rent':
-		break;
-
-		case 'buysell':
-	num = 2;
-	sel.append($("<option>").val('2').text('売買'));
-		break;
-
-		case 'biz':
-	}//switch
-});//forEach
-sel.change(function(){
-	if ( $(this).val() === '') {//種別未選択なら 
-		sel.addClass('no_selected');
-	} else {
-		sel.removeClass('no_selected');
-	}
-});
-
-
-	sel.val(num);
-	sel.change();
-	//$('#search_syubetsu_container').hide();
-
-	// 賃貸は移動不要 $('#move_moto_rent').insertAfter('#move_saki_rent');
-	$('#move_moto_buysell').insertAfter('#move_saki_buysell');
-	$('#move_moto_biz').insertAfter('#move_saki_biz');
-
-
-
-})
-
-
-
-//売買物件用スクリプト
-/*
-ヘッダーの物件種別が変更されたら or ページ切替時get値から
-駅とエリア検索BOXの中身を変更
-*/
-// ブラウザバック時、ブラウザが勝手にフォーム値を補完するのをリセット
-// 物件種別選択状態は保持する
-window.addEventListener("pageshow", function() {
-	var vvv = $('#search_syubetsu').val();
-	document.getElementById("search_header_form").reset();
-	$('#search_syubetsu').val(vvv);
-
-
-
-
-
-});
-
-
-
-
-
-$(function() {
-	// ページ読込時にサーチボックス作成
-	making_search_box();
-
-	// 物件種別が選択されたら、サーチボックス作成
-	$(".header_estate_type").change(function(){
-		making_search_box();
-	});
-
-	// ajaxで物件データ（エリアと駅の検索結果）を取得、divの中身の書き換える
-	function making_search_box(){
-		// 物件種別を取得
-		let type = "";
-		type = $('.header_estate_type:checked').val();
-
-		$.ajax({
-			url: "https://rebels.co.jp/ajax_header_search_area_beblo.php"
-			,cache: false
-			,data:{
-					"mode":"header"//検索機能がヘッダー検索かカンタン検索か
-					,"type":type//物件種別
-			}
-			,dataType: 'html'
-		}).done(function(data){
-			$("#ajax_header_search_area").html(data);
-		}).fail(function(data){
-		});
-
-		$.ajax({
-			url: "https://rebels.co.jp/ajax_search_station_beblo.php"
-			,cache: false
-			,data:{
-					"mode":"header"//検索機能がヘッダー検索かカンタン検索か
-					,"type":type//物件種別
-			}
-			,dataType: 'html'
-		}).done(function(data){
-			$("#ajax_header_search_station").html(data);
-		}).fail(function(data){
-		});
-
-		// 条件追加
-		$.ajax({
-			url: "https://rebels.co.jp/ajax_search_detail_condition_beblo.php"
-			,cache: false
-			,data:{
-					"type":type//物件種別
-					,"cl_id":4235			}
-			,dataType: 'html'
-		}).done(function(data){
-			$("#ajax_header_search_detail_condition").html(data);
-		}).fail(function(data){
-			//
-		});
-	}
-});
-
-
-
-
-
-function fn_header_search(pthis) {
-	if ($('#search_syubetsu').val() == '') {
-		alert('お探しの物件種別を選択してください。');
-		return false;
-	}
-
-	if ($('#search_syubetsu').val() == '2' && $('.header_estate_type:checked').val() === undefined) {
-		alert('物件種別を選択してください。');
-		return false;
-	}
-
-	pthis.form.submit();
-}
-</script>
-
-
-
-
-<form action="" method="get" name="search_header_form" id="search_header_form" class="search-box-form">
-	<div id="search-window">
-		<div class="sw-overlay"></div>
-		<div class="search-window-inner">
-			<button id="search-window-close" class="close-btn btn" type="button" name="button"></button>
-			<div class="search-heading">
-				<p class="search-title"><span>SEARCH</span>検索</p>
-			</div>
-
-			<div class="search-body">
-				<div class="search-select-list">
-					<div class="search-select" style="width:32%; display:none;" id="search_syubetsu_container">
-						<div class="select-wrap" style="width:100%;">
-							<span class="i-syubetsu"></span>
-							<span class="select-price">
-								<select id="search_syubetsu">
-
-								</select>
-							</span>
-						</div>
-					</div>
-
-					<div class="select-wrap toggle_buysell" id="move_moto_buysell">
-						<p class="select i-syubetsu no_selected" ><span>(必須)物件種別を選択してください</span></p>
-						<div class="select-inner">
-							<span class="i-build">種別選択</span>
-							<button class="select-box-close close-btn btn" type="button" name="button"></button>
-							<div class="select-inner-scroll">
-								<ul class="select-items">
-									<li class="select-layout">
-										<div class="select-items-inner">
-											<ul class="select-items-list">
-																								<li class="buy-sell-build-type-apartment">
-													<input type="radio" id="typeheader-マンション" class="search-checkbox header_estate_type" name="type" value="1999">
-													<label class="checklabel search-checklabel" for="typeheader-マンション">マンション</label>
-												</li>
-																																				<li class="buy-sell-build-type-separatehouse">
-													<input type="radio" id="typeheader-一戸建て" class="search-checkbox header_estate_type" name="type" value="2999">
-													<label class="checklabel search-checklabel" for="typeheader-一戸建て">一戸建て</label>
-												</li>
-																																				<li class="buy-sell-build-type-land">
-													<input type="radio" id="typeheader-土地" class="search-checkbox header_estate_type" name="type" value="3000">
-													<label class="checklabel search-checklabel" for="typeheader-土地">土地</label>
-												</li>
-																																				<li class="buy-sell-build-type-business">
-													<input type="radio" id="typeheader-店舗・事務所・倉庫・工場・その他" class="search-checkbox header_estate_type" name="type" value="4999">
-													<label class="checklabel search-checklabel" for="typeheader-店舗・事務所・倉庫・工場・その他">店舗・事務所・倉庫・工場・その他</label>
-												</li>
-																																				<li class="buy-sell-build-type-investment">
-													<input type="radio" id="typeheader-投資物件" class="search-checkbox header_estate_type" name="type" value="5999">
-													<label class="checklabel search-checklabel" for="typeheader-投資物件">投資物件</label>
-												</li>
-																							</ul>
-										</div>
-									</li>
-								</ul>
-							</div>
-							<div class="enter-area">
-								<button class="enter-btn btn" type="button" name="enter-button">決定する</button>
-							</div>
-						</div>
-					</div>
-				</div>
-
-
-
-
-				<div class="search-select-box toggle_buysell">
-					<span id="move_saki_buysell"></span>
-					<div class="select-wrap">
-						<p class="select i-station sw-icon">駅を選択してください</p>
-						<div class="select-inner">
-							<span class="i-station">駅選択 <a href="#" class="lift-btn sel_cancel_station">選択解除</a></span>
-							<button class="select-box-close close-btn btn" type="button" name="button"></button>
-							<div class="select-inner-scroll">
-								<ul class="select-items">
-									<li class="select-station">
-									<!-- ajaxで作成 -->
-									<div class="select-items-inner" id="ajax_header_search_station">
-									</div>
-									</li>
-								</ul>
-							</div>
-							<div class="enter-area">
-								<button class="enter-btn btn" type="button" name="enter-button">決定する</button>
-							</div>
-						</div>
-					</div>
-
-					<div class="select-wrap">
-						<p class="select i-area sw-icon">エリアを選択してください</p>
-						<div class="select-inner">
-							<span class="i-area">エリア選択 <a href="#" class="lift-btn sel_cancel_area">選択解除</a></span>
-							<button class="select-box-close close-btn btn" type="button" name="button"></button>
-							<div class="select-inner-scroll">
-								<ul class="select-items">
-									<li class="select-area">
-									<!-- ajaxで作成 -->
-									<div class="select-items-inner" id="ajax_header_search_area">
-									</div>
-									</li>
-								</ul>
-							</div>
-							<div class="enter-area">
-								<button class="enter-btn btn" type="button" name="enter-button">決定する</button>
-							</div>
-						</div>
-					</div>
-				</div>
-
-
-
-				<div class="search-cost-box toggle_buysell">
-					<div class="search-cost-input-wrap">
-						<input type="text" name="search_price" class="search-input" value="" placeholder="金額（下限を入力してください）" onblur="RepNum(this);">万円~
-					</div>
-					<div class="search-cost-input-wrap">
-						<input type="text" name="search_price_limit" class="search-input" value="" placeholder="金額（上限を入力してください）" onblur="RepNum(this);">万円
-					</div>
-					<div class="search-cost-input-wrap">
-						<input type="checkbox" id="header_price_down" name="search_equip[]" class="sw-checkbox" value="210030" data-synchro="out_modal">
-						<label class="checklabel sw-checklabel" for="header_price_down">値下げ物件</label>
-					</div>
-				</div>
-
-
-
-
-				<div class="search-text-box">
-					<div class="search-input-wrap">
-						<input type="text" name="search_word" class="search-input" placeholder="フリーワード（駅名・町名・物件名など）">
-					</div>
-				</div>
-				<div class="search-count-btn-area">
-					<div class="search-btn-area">
-						<button class="sw-add-btn btn toggle_all" type="button" name="button" onclick="synchroCheckStatus('out_modal','in_modal','search_header_form')"><span>条件の追加</span></button>
-						<button class="sw-submit-btn btn" type="button" name="search-button" onclick="fn_header_search(this);">検索する</button>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-	<!-- モーダルウィンドウ -->
-	<div id="sw-search-filter" class="search-filter">
-		<div class="search-filter-inner">
-			<div>
-				<div class="search-filter-head">
-					<button class="search-filter-close close-btn close btn" type="button" name="button"></button>
-					<p class="search-filter-heading"><span class="i-filter"></span>絞り込み条件</p>
-				</div>
-				<div id="sw-filterScroll" class="sw-filterScroll">
-					<div class="search-filter-body-scroll toggle_rent_biz">
-
-						<div class="filter-list modal-ft-build">
-							<div class="filter-list-heading"><span>建物種別</span></div>
-							<div class="filter-list-content">
-								<ul class="filter-checkbox-list toggle_rent">
-									<li class="build_type2"><input type="checkbox" name="search_type[]" id="rent_build_type_header-マンション" class="filter-checkbox" value="2"><label class="checklabel filter-checklabel" for="rent_build_type_header-マンション">マンション</label></li>
-<li class="build_type1"><input type="checkbox" name="search_type[]" id="rent_build_type_header-アパート" class="filter-checkbox" value="1"><label class="checklabel filter-checklabel" for="rent_build_type_header-アパート">アパート</label></li>
-<li class="build_type5"><input type="checkbox" name="search_type[]" id="rent_build_type_header-戸建" class="filter-checkbox" value="5"><label class="checklabel filter-checklabel" for="rent_build_type_header-戸建">戸建</label></li>
-<li class="build_type3"><input type="checkbox" name="search_type[]" id="rent_build_type_header-テラスハウス" class="filter-checkbox" value="3"><label class="checklabel filter-checklabel" for="rent_build_type_header-テラスハウス">テラスハウス</label></li>
-<li class="build_type10"><input type="checkbox" name="search_type[]" id="rent_build_type_header-ハイツ" class="filter-checkbox" value="10"><label class="checklabel filter-checklabel" for="rent_build_type_header-ハイツ">ハイツ</label></li>
-<li class="build_type6"><input type="checkbox" name="search_type[]" id="rent_build_type_header-店舗" class="filter-checkbox" value="6"><label class="checklabel filter-checklabel" for="rent_build_type_header-店舗">店舗</label></li>
-<li class="build_type7"><input type="checkbox" name="search_type[]" id="rent_build_type_header-事務所" class="filter-checkbox" value="7"><label class="checklabel filter-checklabel" for="rent_build_type_header-事務所">事務所</label></li>
-<li class="build_type11"><input type="checkbox" name="search_type[]" id="rent_build_type_header-コーポ" class="filter-checkbox" value="11"><label class="checklabel filter-checklabel" for="rent_build_type_header-コーポ">コーポ</label></li>
-<li class="build_type4"><input type="checkbox" name="search_type[]" id="rent_build_type_header-タウンハウス" class="filter-checkbox" value="4"><label class="checklabel filter-checklabel" for="rent_build_type_header-タウンハウス">タウンハウス</label></li>
-<li class="build_type14"><input type="checkbox" name="search_type[]" id="rent_build_type_header-下宿" class="filter-checkbox" value="14"><label class="checklabel filter-checklabel" for="rent_build_type_header-下宿">下宿</label></li>
-<li class="build_type12"><input type="checkbox" name="search_type[]" id="rent_build_type_header-貸家" class="filter-checkbox" value="12"><label class="checklabel filter-checklabel" for="rent_build_type_header-貸家">貸家</label></li>
-<li class="build_type13"><input type="checkbox" name="search_type[]" id="rent_build_type_header-長屋" class="filter-checkbox" value="13"><label class="checklabel filter-checklabel" for="rent_build_type_header-長屋">長屋</label></li>
-<li class="build_type9"><input type="checkbox" name="search_type[]" id="rent_build_type_header-学生会館" class="filter-checkbox" value="9"><label class="checklabel filter-checklabel" for="rent_build_type_header-学生会館">学生会館</label></li>
-<li class="build_type8"><input type="checkbox" name="search_type[]" id="rent_build_type_header-学生マンション" class="filter-checkbox" value="8"><label class="checklabel filter-checklabel" for="rent_build_type_header-学生マンション">学生マンション</label></li>
-<li class="build_type15"><input type="checkbox" name="search_type[]" id="rent_build_type_header-駐車場" class="filter-checkbox" value="15"><label class="checklabel filter-checklabel" for="rent_build_type_header-駐車場">駐車場</label></li>
-<li class="build_type99"><input type="checkbox" name="search_type[]" id="rent_build_type_header-その他" class="filter-checkbox" value="99"><label class="checklabel filter-checklabel" for="rent_build_type_header-その他">その他</label></li>
-								</ul>
-								<ul class="filter-checkbox-list toggle_biz">
-									<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-賃貸オフィス・事務所" value="1"><label class="checklabel filter-checklabel" for="biz_room_type_header-賃貸オフィス・事務所">賃貸オフィス・事務所</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-SOHOオフィス" value="2"><label class="checklabel filter-checklabel" for="biz_room_type_header-SOHOオフィス">SOHOオフィス</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-レンタルオフィス" value="3"><label class="checklabel filter-checklabel" for="biz_room_type_header-レンタルオフィス">レンタルオフィス</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-一棟貸し" value="4"><label class="checklabel filter-checklabel" for="biz_room_type_header-一棟貸し">一棟貸し</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-貸店舗" value="5"><label class="checklabel filter-checklabel" for="biz_room_type_header-貸店舗">貸店舗</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-路面店舗" value="6"><label class="checklabel filter-checklabel" for="biz_room_type_header-路面店舗">路面店舗</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-飲食可店舗" value="7"><label class="checklabel filter-checklabel" for="biz_room_type_header-飲食可店舗">飲食可店舗</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-居抜店舗" value="8"><label class="checklabel filter-checklabel" for="biz_room_type_header-居抜店舗">居抜店舗</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-貸倉庫" value="9"><label class="checklabel filter-checklabel" for="biz_room_type_header-貸倉庫">貸倉庫</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-倉庫付事務所" value="10"><label class="checklabel filter-checklabel" for="biz_room_type_header-倉庫付事務所">倉庫付事務所</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-貸し土地" value="11"><label class="checklabel filter-checklabel" for="biz_room_type_header-貸し土地">貸し土地</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-工場" value="12"><label class="checklabel filter-checklabel" for="biz_room_type_header-工場">工場</label></li>
-<li><input type="checkbox" class="filter-checkbox" name="search_type[]" id="biz_room_type_header-駐車場" value="13"><label class="checklabel filter-checklabel" for="biz_room_type_header-駐車場">駐車場</label></li>
-								</ul>
-							</div>
-						</div>
-
-						<div class="filter-list toggle_rent modal-ft-nfa">
-							<div class="filter-list-heading"><span>専有面積</span></div>
-							<div class="filter-list-content">
-								<div class="filter-select-list">
-								<div class="filter-select">
-									<div class="select-wrap">
-										<select class="" name="search_area">
-											<option class="area1" value="0">下限無し</option>
-<option class="area2" value="20">20㎡以上</option>
-<option class="area3" value="25">25㎡以上</option>
-<option class="area4" value="30">30㎡以上</option>
-<option class="area5" value="40">40㎡以上</option>
-<option class="area6" value="50">50㎡以上</option>
-<option class="area7" value="60">60㎡以上</option>
-<option class="area8" value="70">70㎡以上</option>
-<option class="area9" value="80">80㎡以上</option>
-<option class="area10" value="90">90㎡以上</option>
-<option class="area11" value="100">100㎡以上</option>
-										</select>
-									</div>
-									<span class="range">&#xFF5E;</span>
-									<div class="select-wrap">
-										<select class="" name="search_area_limit">
-											<option class="area_limit1" value="20" >20㎡未満</option>
-<option class="area_limit2" value="25" >25㎡未満</option>
-<option class="area_limit3" value="30" >30㎡未満</option>
-<option class="area_limit4" value="40" >40㎡未満</option>
-<option class="area_limit5" value="50" >50㎡未満</option>
-<option class="area_limit6" value="60" >60㎡未満</option>
-<option class="area_limit7" value="70" >70㎡未満</option>
-<option class="area_limit8" value="80" >80㎡未満</option>
-<option class="area_limit9" value="90" >90㎡未満</option>
-<option class="area_limit10" value="100" >100㎡未満</option>
-<option class="area_limit11" value="0"  selected>上限無し</option>
-										</select>
-									</div>
-								</div>
-								</div>
-							</div>
-						</div>
-
-						<div class="filter-list toggle_rent sf-other-option modal-ft-option">
-							<div class="filter-list-heading"><span>画像</span></div>
-							<div class="filter-list-content">
-								<ul class="filter-checkbox-list">
-								<li class="option3"><input type="checkbox" name="search_option[]" class="filter-checkbox" id="rent_header-オプションパノラマあり" value="3" /><label class="checklabel filter-checklabel" for="rent_header-オプションパノラマあり">パノラマあり</label></li>
-								</ul>
-							</div>
-						</div>
-
-						<div class="filter-list fmodal-t-swalk">
-							<div class="filter-list-heading"><span>駅徒歩</span></div>
-							<div class="filter-list-content">
-								<ul class="filter-radiobox-list">
-								  <li class="station1"><input type="radio" name="search_station" id="1分以内" class="filter-radiobox" value="1"><label class="checklabel filter-radiolabel" for="1分以内">1分以内</label></li>
-  <li class="station2"><input type="radio" name="search_station" id="5分以内" class="filter-radiobox" value="5"><label class="checklabel filter-radiolabel" for="5分以内">5分以内</label></li>
-  <li class="station3"><input type="radio" name="search_station" id="7分以内" class="filter-radiobox" value="7"><label class="checklabel filter-radiolabel" for="7分以内">7分以内</label></li>
-  <li class="station4"><input type="radio" name="search_station" id="10分以内" class="filter-radiobox" value="10"><label class="checklabel filter-radiolabel" for="10分以内">10分以内</label></li>
-  <li class="station5"><input type="radio" name="search_station" id="15分以内" class="filter-radiobox" value="15"><label class="checklabel filter-radiolabel" for="15分以内">15分以内</label></li>
-  <li class="station6"><input type="radio" name="search_station" id="指定しない" class="filter-radiobox" value="0" checked><label class="checklabel filter-radiolabel" for="指定しない">指定しない</label></li>
-								</ul>
-							</div>
-						</div>
-
-						<div class="filter-list toggle_biz">
-							<div class="filter-list-heading"><span>坪単価</span></div>
-							<div class="filter-list-content">
-								<input type="text" class="filter-list-keyword" name="search_feet_price" value="" style="width:20%" > 円
-								<span class="range">&#xFF5E;</span>
-								<input type="text" class="filter-list-keyword" name="search_feet_price_limit" value="" style="width:20%" >  円
-								<span style="color:red;">　※ 半角数値で入力</span>
-							</div>
-						</div>
-
-						<div class="filter-list modal-ft-age">
-							<div class="filter-list-heading">
-								<span class="toggle_rent">築年数</span>
-								<span class="toggle_biz">竣工</span>
-							</div>
-							<div class="filter-list-content">
-								<ul class="filter-radiobox-list">
-									<li class="date1"><input type="radio" name="search_date" id="築年数新築／1年未満" class="filter-radiobox" value="202512" /><label class="checklabel filter-radiolabel" for="築年数新築／1年未満">新築／1年未満</label></li>
-<li class="date2"><input type="radio" name="search_date" id="築年数3年以内" class="filter-radiobox" value="202312" /><label class="checklabel filter-radiolabel" for="築年数3年以内">3年以内</label></li>
-<li class="date3"><input type="radio" name="search_date" id="築年数5年以内" class="filter-radiobox" value="202112" /><label class="checklabel filter-radiolabel" for="築年数5年以内">5年以内</label></li>
-<li class="date4"><input type="radio" name="search_date" id="築年数10年以内" class="filter-radiobox" value="201612" /><label class="checklabel filter-radiolabel" for="築年数10年以内">10年以内</label></li>
-<li class="date5"><input type="radio" name="search_date" id="築年数指定しない" class="filter-radiobox" value="0" checked /><label class="checklabel filter-radiolabel" for="築年数指定しない">指定しない</label></li>
-								</ul>
-							</div>
-						</div>
-
-						<div class="filter-list modal-ft-equipment toggle_rent">
-							<div class="filter-list-heading"><span>設備</span></div>
-							<div class="filter-list-content">
-								<ul class="filter-checkbox-list toggle_rent">
-								<ul class="filter-checkbox-list equipment-type-1010">
-<li class="equip-title">室内設備</li>
-<li class="equip25" ><input type="checkbox" name="search_equip[]" id="設備フローリング" class="filter-checkbox" value="25" /><label class="checklabel filter-checklabel" for="設備フローリング">フローリング</label></li>
-<li class="equip110010" ><input type="checkbox" name="search_equip[]" id="設備全居室フローリング" class="filter-checkbox" value="110010" /><label class="checklabel filter-checklabel" for="設備全居室フローリング">全居室フローリング</label></li>
-<li class="equip120010" ><input type="checkbox" name="search_equip[]" id="設備全居室洋室" class="filter-checkbox" value="120010" /><label class="checklabel filter-checklabel" for="設備全居室洋室">全居室洋室</label></li>
-<li class="equip26" ><input type="checkbox" name="search_equip[]" id="設備クローゼット" class="filter-checkbox" value="26" /><label class="checklabel filter-checklabel" for="設備クローゼット">クローゼット</label></li>
-<li class="equip130010" ><input type="checkbox" name="search_equip[]" id="設備ウォークインクローゼット" class="filter-checkbox" value="130010" /><label class="checklabel filter-checklabel" for="設備ウォークインクローゼット">ウォークインクローゼット</label></li>
-<li class="equip7" ><input type="checkbox" name="search_equip[]" id="設備シューズボックス" class="filter-checkbox" value="7" /><label class="checklabel filter-checklabel" for="設備シューズボックス">シューズボックス</label></li>
-<li class="equip130070" ><input type="checkbox" name="search_equip[]" id="設備シューズインクローゼット" class="filter-checkbox" value="130070" /><label class="checklabel filter-checklabel" for="設備シューズインクローゼット">シューズインクローゼット</label></li>
-<li class="equip6" ><input type="checkbox" name="search_equip[]" id="設備室内洗濯機置場" class="filter-checkbox" value="6" /><label class="checklabel filter-checklabel" for="設備室内洗濯機置場">室内洗濯機置場</label></li>
-<li class="equip2" ><input type="checkbox" name="search_equip[]" id="設備ロフト" class="filter-checkbox" value="2" /><label class="checklabel filter-checklabel" for="設備ロフト">ロフト</label></li>
-<li class="equip1" ><input type="checkbox" name="search_equip[]" id="設備エアコン" class="filter-checkbox" value="1" /><label class="checklabel filter-checklabel" for="設備エアコン">エアコン</label></li>
-<li class="equip150030" ><input type="checkbox" name="search_equip[]" id="設備エアコン2台" class="filter-checkbox" value="150030" /><label class="checklabel filter-checklabel" for="設備エアコン2台">エアコン2台</label></li>
-<li class="equip150060" ><input type="checkbox" name="search_equip[]" id="設備エアコン全室" class="filter-checkbox" value="150060" /><label class="checklabel filter-checklabel" for="設備エアコン全室">エアコン全室</label></li>
-<li class="equip23" ><input type="checkbox" name="search_equip[]" id="設備照明器具付き" class="filter-checkbox" value="23" /><label class="checklabel filter-checklabel" for="設備照明器具付き">照明器具付き</label></li>
-</ul>
-<ul class="filter-checkbox-list equipment-type-1020">
-<li class="equip-title">建物設備</li>
-<li class="equip4" ><input type="checkbox" name="search_equip[]" id="設備バルコニー" class="filter-checkbox" value="4" /><label class="checklabel filter-checklabel" for="設備バルコニー">バルコニー</label></li>
-<li class="equip5" ><input type="checkbox" name="search_equip[]" id="設備専用庭" class="filter-checkbox" value="5" /><label class="checklabel filter-checklabel" for="設備専用庭">専用庭</label></li>
-<li class="equip180020" ><input type="checkbox" name="search_equip[]" id="設備都市ガス" class="filter-checkbox" value="180020" /><label class="checklabel filter-checklabel" for="設備都市ガス">都市ガス</label></li>
-<li class="equip180030" ><input type="checkbox" name="search_equip[]" id="設備プロパンガス" class="filter-checkbox" value="180030" /><label class="checklabel filter-checklabel" for="設備プロパンガス">プロパンガス</label></li>
-<li class="equip8" ><input type="checkbox" name="search_equip[]" id="設備宅配ボックス" class="filter-checkbox" value="8" /><label class="checklabel filter-checklabel" for="設備宅配ボックス">宅配ボックス</label></li>
-<li class="equip3" ><input type="checkbox" name="search_equip[]" id="設備エレベータ" class="filter-checkbox" value="3" /><label class="checklabel filter-checklabel" for="設備エレベータ">エレベータ</label></li>
-<li class="equip180080" ><input type="checkbox" name="search_equip[]" id="設備敷地内ごみ置き場" class="filter-checkbox" value="180080" /><label class="checklabel filter-checklabel" for="設備敷地内ごみ置き場">敷地内ごみ置き場</label></li>
-<li class="equip31" ><input type="checkbox" name="search_equip[]" id="設備駐車場有" class="filter-checkbox" value="31" /><label class="checklabel filter-checklabel" for="設備駐車場有">駐車場有</label></li>
-<li class="equip190065" ><input type="checkbox" name="search_equip[]" id="設備駐車場無料" class="filter-checkbox" value="190065" /><label class="checklabel filter-checklabel" for="設備駐車場無料">駐車場無料</label></li>
-</ul>
-<ul class="filter-checkbox-list equipment-type-2010">
-<li class="equip-title">入居条件</li>
-<li class="equip200010" ><input type="checkbox" name="search_equip[]" id="設備保証人不要" class="filter-checkbox" value="200010" /><label class="checklabel filter-checklabel" for="設備保証人不要">保証人不要</label></li>
-<li class="equip33" ><input type="checkbox" name="search_equip[]" id="設備楽器相談" class="filter-checkbox" value="33" /><label class="checklabel filter-checklabel" for="設備楽器相談">楽器相談</label></li>
-<li class="equip32" ><input type="checkbox" name="search_equip[]" id="設備ペット相談" class="filter-checkbox" value="32" /><label class="checklabel filter-checklabel" for="設備ペット相談">ペット相談</label></li>
-</ul>
-<ul class="filter-checkbox-list equipment-type-2020">
-<li class="equip-title">特徴・立地</li>
-<li class="equip210010" ><input type="checkbox" name="search_equip[]" id="設備デザイナーズ物件" class="filter-checkbox" value="210010" /><label class="checklabel filter-checklabel" for="設備デザイナーズ物件">デザイナーズ物件</label></li>
-<li class="equip210030" ><input type="checkbox" name="search_equip[]" id="設備当社管理物件" class="filter-checkbox" value="210030" /><label class="checklabel filter-checklabel" for="設備当社管理物件">当社管理物件</label></li>
-<li class="equip35" ><input type="checkbox" name="search_equip[]" id="設備分譲賃貸" class="filter-checkbox" value="35" /><label class="checklabel filter-checklabel" for="設備分譲賃貸">分譲賃貸</label></li>
-<li class="equip210100" ><input type="checkbox" name="search_equip[]" id="設備IT重説 対応物件" class="filter-checkbox" value="210100" /><label class="checklabel filter-checklabel" for="設備IT重説 対応物件">IT重説 対応物件</label></li>
-<li class="equip29" ><input type="checkbox" name="search_equip[]" id="設備2階以上" class="filter-checkbox" value="29" /><label class="checklabel filter-checklabel" for="設備2階以上">2階以上</label></li>
-<li class="equip27" ><input type="checkbox" name="search_equip[]" id="設備駅近" class="filter-checkbox" value="27" /><label class="checklabel filter-checklabel" for="設備駅近">駅近</label></li>
-<li class="equip28" ><input type="checkbox" name="search_equip[]" id="設備コンビニ近" class="filter-checkbox" value="28" /><label class="checklabel filter-checklabel" for="設備コンビニ近">コンビニ近</label></li>
-<li class="equip34" ><input type="checkbox" name="search_equip[]" id="設備角部屋" class="filter-checkbox" value="34" /><label class="checklabel filter-checklabel" for="設備角部屋">角部屋</label></li>
-<li class="equip30" ><input type="checkbox" name="search_equip[]" id="設備最上階" class="filter-checkbox" value="30" /><label class="checklabel filter-checklabel" for="設備最上階">最上階</label></li>
-</ul>
-<ul class="filter-checkbox-list equipment-type-3010">
-<li class="equip-title">キッチン</li>
-<li class="equip15" ><input type="checkbox" name="search_equip[]" id="設備システムキッチン" class="filter-checkbox" value="15" /><label class="checklabel filter-checklabel" for="設備システムキッチン">システムキッチン</label></li>
-<li class="equip230010" ><input type="checkbox" name="search_equip[]" id="設備カウンターキッチン" class="filter-checkbox" value="230010" /><label class="checklabel filter-checklabel" for="設備カウンターキッチン">カウンターキッチン</label></li>
-<li class="equip16" ><input type="checkbox" name="search_equip[]" id="設備ガスコンロ対応" class="filter-checkbox" value="16" /><label class="checklabel filter-checklabel" for="設備ガスコンロ対応">ガスコンロ対応</label></li>
-<li class="equip240020" ><input type="checkbox" name="search_equip[]" id="設備2口コンロ" class="filter-checkbox" value="240020" /><label class="checklabel filter-checklabel" for="設備2口コンロ">2口コンロ</label></li>
-<li class="equip240030" ><input type="checkbox" name="search_equip[]" id="設備3口コンロ" class="filter-checkbox" value="240030" /><label class="checklabel filter-checklabel" for="設備3口コンロ">3口コンロ</label></li>
-</ul>
-<ul class="filter-checkbox-list equipment-type-3020">
-<li class="equip-title">バス・トイレ</li>
-<li class="equip9" ><input type="checkbox" name="search_equip[]" id="設備バス・トイレ別" class="filter-checkbox" value="9" /><label class="checklabel filter-checklabel" for="設備バス・トイレ別">バス・トイレ別</label></li>
-<li class="equip12" ><input type="checkbox" name="search_equip[]" id="設備温水洗浄便座" class="filter-checkbox" value="12" /><label class="checklabel filter-checklabel" for="設備温水洗浄便座">温水洗浄便座</label></li>
-<li class="equip10" ><input type="checkbox" name="search_equip[]" id="設備追焚機能" class="filter-checkbox" value="10" /><label class="checklabel filter-checklabel" for="設備追焚機能">追焚機能</label></li>
-<li class="equip11" ><input type="checkbox" name="search_equip[]" id="設備浴室乾燥機" class="filter-checkbox" value="11" /><label class="checklabel filter-checklabel" for="設備浴室乾燥機">浴室乾燥機</label></li>
-<li class="equip13" ><input type="checkbox" name="search_equip[]" id="設備独立洗面" class="filter-checkbox" value="13" /><label class="checklabel filter-checklabel" for="設備独立洗面">独立洗面</label></li>
-<li class="equip270010" ><input type="checkbox" name="search_equip[]" id="設備洗面台" class="filter-checkbox" value="270010" /><label class="checklabel filter-checklabel" for="設備洗面台">洗面台</label></li>
-<li class="equip270020" ><input type="checkbox" name="search_equip[]" id="設備洗面化粧台" class="filter-checkbox" value="270020" /><label class="checklabel filter-checklabel" for="設備洗面化粧台">洗面化粧台</label></li>
-<li class="equip14" ><input type="checkbox" name="search_equip[]" id="設備洗髪洗面化粧台" class="filter-checkbox" value="14" /><label class="checklabel filter-checklabel" for="設備洗髪洗面化粧台">洗髪洗面化粧台</label></li>
-</ul>
-<ul class="filter-checkbox-list equipment-type-9010">
-<li class="equip-title">テレビ・通信</li>
-<li class="equip19" ><input type="checkbox" name="search_equip[]" id="設備インターネット対応" class="filter-checkbox" value="19" /><label class="checklabel filter-checklabel" for="設備インターネット対応">インターネット対応</label></li>
-<li class="equip22" ><input type="checkbox" name="search_equip[]" id="設備CATV" class="filter-checkbox" value="22" /><label class="checklabel filter-checklabel" for="設備CATV">CATV</label></li>
-<li class="equip21" ><input type="checkbox" name="search_equip[]" id="設備CS" class="filter-checkbox" value="21" /><label class="checklabel filter-checklabel" for="設備CS">CS</label></li>
-<li class="equip20" ><input type="checkbox" name="search_equip[]" id="設備BS" class="filter-checkbox" value="20" /><label class="checklabel filter-checklabel" for="設備BS">BS</label></li>
-</ul>
-<ul class="filter-checkbox-list equipment-type-9020">
-<li class="equip-title">セキュリティ・サービス</li>
-<li class="equip17" ><input type="checkbox" name="search_equip[]" id="設備オートロック" class="filter-checkbox" value="17" /><label class="checklabel filter-checklabel" for="設備オートロック">オートロック</label></li>
-<li class="equip290010" ><input type="checkbox" name="search_equip[]" id="設備モニター付きオートロック" class="filter-checkbox" value="290010" /><label class="checklabel filter-checklabel" for="設備モニター付きオートロック">モニター付きオートロック</label></li>
-<li class="equip18" ><input type="checkbox" name="search_equip[]" id="設備モニター付きインターホン" class="filter-checkbox" value="18" /><label class="checklabel filter-checklabel" for="設備モニター付きインターホン">モニター付きインターホン</label></li>
-</ul>
-<ul class="filter-checkbox-list equipment-type-9090">
-<li class="equip-title">その他</li>
-<li class="equip24" ><input type="checkbox" name="search_equip[]" id="設備南向き" class="filter-checkbox" value="24" /><label class="checklabel filter-checklabel" for="設備南向き">南向き</label></li>
-<li class="equip340020" ><input type="checkbox" name="search_equip[]" id="設備内装リフォーム済み" class="filter-checkbox" value="340020" /><label class="checklabel filter-checklabel" for="設備内装リフォーム済み">内装リフォーム済み</label></li>
-<li class="equip340030" ><input type="checkbox" name="search_equip[]" id="設備外装リフォーム済み" class="filter-checkbox" value="340030" /><label class="checklabel filter-checklabel" for="設備外装リフォーム済み">外装リフォーム済み</label></li>
-<li class="equip340040" ><input type="checkbox" name="search_equip[]" id="設備内外装リフォーム済み" class="filter-checkbox" value="340040" /><label class="checklabel filter-checklabel" for="設備内外装リフォーム済み">内外装リフォーム済み</label></li>
-<li class="equip340050" ><input type="checkbox" name="search_equip[]" id="設備リノベーション" class="filter-checkbox" value="340050" /><label class="checklabel filter-checklabel" for="設備リノベーション">リノベーション</label></li>
-</ul>
-								</ul>
-							</div>
-						</div>
-
-						
-						<div class="filter-list toggle_rent sf-contract modal-ft-contract">
-							<div class="filter-list-heading"><span>契約内容</span></div>
-							<div class="filter-list-content">
-								<ul class="filter-radiobox-list">
-								<li class="teiki2"><input type="radio" name="search_teiki" class="filter-radiobox" id="teiki_2" value="2" /><label class="checklabel filter-radiolabel" for="teiki_2">普通借家</label></li>
-<li class="teiki3"><input type="radio" name="search_teiki" class="filter-radiobox" id="teiki_3" value="3" /><label class="checklabel filter-radiolabel" for="teiki_3">定期借家</label></li>
-<li class="teiki0"><input type="radio" name="search_teiki" class="filter-radiobox" id="teiki_" value="" checked /><label class="checklabel filter-radiolabel" for="teiki_">指定しない</label></li>
-								</ul>
-							</div>
-						</div>
-
-						
-												
-					</div>
-
-
-
-					<div class="search-filter-body-scroll toggle_buysell" id="ajax_header_search_detail_condition">
-						<!--詳細条件 ajaxで作成-->
-					</div>
-
-				</div>
-				<div class="search-filter-btn">
-					<div class="search-btn">
-						<button class="cancel-btn" type="button" name="button" onclick="synchroCheckStatus('in_modal','out_modal','search_header_form')">キャンセル</button>
-						<button class="submit-btn btn" type="button" name="button" onclick="synchroCheckStatus('in_modal','out_modal','search_header_form');document.search_header_form.submit();"><span class="i-search"></span>検索する</button>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</form>
-
-<!-- /header_search_rent.tpl -->
-
-
-
-  <div id="wrapper">
-    <header role="banner">
-      <div id="header-title">
-        <h1 id="company-page-h1">
-        渋谷の中古マンション買取・リノベーション・売却なら株式会社レベルズ        </h1>
+<body class="page-body ">
+
+
+<!--===== PRELOADER STARTS =======-->
+<div
+  class="preloader"
+  data-preloader
+  data-min-visible-ms="200"
+>
+  <div class="loading-container">
+    <div class="loading"></div>
+    <div id="loading-icon"><img src="/assets/img/logo/preloader.png" alt="KNOCK OUT"/></div>
+  </div>
+</div>
+<!--===== PRELOADER ENDS =======-->
+
+
+  <!--===== PAGE PROGRESS START=======-->
+<div class="progress-wrap" x-data="scrollProgress" x-init="init()" @click="scrollToTop">
+  <svg class="progress-circle" width="100%" height="100%" viewBox="0 0 100 100">
+    <path d="M50,1 a49,49 0 1,1 -0.1,0" stroke-width="4" fill="none"/>
+  </svg>
+</div>
+<!--===== PAGE PROGRESS END=======-->
+
+      <!--=====HEADER START=======-->
+<header>
+  <div x-data="stickyHeader"
+       x-init="init()"
+       x-bind:class="{ 'sticky': isSticky }"
+       class="header-area header header-sticky hidden lg:block"
+       id="header"
+  >
+    <div class="container">
+      <div class="flex flex-wrap">
+        <div class="w-full">
+          
+          <div class="menu-top-area">
+    <div class="flex flex-wrap items-center justify-between top-menu-area">
+      <div class="w-full lg:w-1/2 next-event-title">ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～ @ 国立代々木競技場 第二体育館</div>
+      <div class="w-full lg:w-1/3 next-event-countdown">
+        <p>2026年12月30日（水）</p>
+        <ul x-data="countdownTimer('2026-12-30T13:00:00')" x-init="start()">
+          <li>あと</li>
+          <li>
+            <span x-text="days" class="countdown-num"></span><span>日</span>
+          </li>
+          <li>
+            <span x-text="hours" class="countdown-num"></span><span>時間</span>
+          </li>
+          <li>
+            <span x-text="minutes" class="countdown-num"></span><span>分</span>
+          </li>
+          <li>
+            <span x-text="seconds" class="countdown-num"></span><span>秒</span>
+          </li>
+        </ul>
       </div>
-      <div id="header-main">
-        <div class="header-inner">
-          <div id="header-logo" itemscope itemtype="http://schema.org/Organization">
-            <a href="https://rebels.co.jp/" itemprop="url"><img itemprop="logo" src="https://image.reblo.net/img_thumb.php?x=400&y=150&f=./cl_img/blog_logo_img/cl_logo_4235.gif" alt="株式会社レベルズ " width="100%" height="auto"></a>
-                      </div>
-          <div id="header-link">
-            <ul>
-              <li class="footer-search"><a id="search-link" class="i-search" href="javascript:void(0);">物件検索</a></li>
-              <li class="footer-favo"><a class="i-favo" href="https://rebels.co.jp/box_list.php">お気に入り</a><span class="favo_count">0</span></li>
-              <li class="footer-history"><a class="i-history" href="https://rebels.co.jp/history/">最近見た物件</a></li>
-              <li class="footer-mail"><a class="i-mail" href="javascript:void(0);" onclick="location.href='https://rebels.co.jp/inquiry/index.php';">お問い合わせ</a></li>
-	
+      <div class="w-full lg:w-1/6 next-event-detail">
+        <a class="buy-ticket-btn" href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026">
+                    <span x-data="ticketWiggle" x-init="init()" x-on:destroy="destroy()" class="icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="white">
+                        <path stroke-linecap="round" stroke-linejoin="round" fill="none" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                      </svg>
+                    </span>
+          <span class="text">詳細はコチラ</span>
+        </a>
+      </div>
+    </div>
+  </div>
+          
+          <div class="header-elements flex items-center justify-between">
+            <div class="site-logo">
+              <a href="/"><img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ロゴ"/></a>
+            </div>
+            <nav class="main-menu" aria-label="メインメニュー">
+              <ul>
+                                   
+                  <li>
+                                                                  <a href="https://knockoutkb.com/news">NEWS</a>
+                                                            </li>
+                                   
+                  <li>
+                                          <span >KOについて <i class="fa-solid fa-angle-down"></i></span>
+                      <ul class="dropdown-padding">
+                                                                           
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/knockout">KNOCK OUT について</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/guide">観戦ガイド</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/rules">ルール について</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/rebels">REBELS について</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/ko-girls">KNOCK OUT ガールズ</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/about/faq">よくある質問</a>
+                                                      </li>
+                                              </ul>
+                                      </li>
+                                   
+                  <li>
+                                                                                            <span class="current">大会情報</span>
+                                                                                    </li>
+                                   
+                  <li>
+                                          <span >選手 <i class="fa-solid fa-angle-down"></i></span>
+                      <ul class="dropdown-padding">
+                                                                           
+                          <li>
+                                                          <a href="https://knockoutkb.com/fighters/champions">チャンピオン</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fighters/list">選手一覧</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fighters/prize-ranking">賞金ランキング</a>
+                                                      </li>
+                                                                        </ul>
+                                      </li>
+                                   
+                  <li>
+                                                                  <a href="https://knockoutkb.com/sponsors">スポンサー</a>
+                                                            </li>
+                                   
+                  <li>
+                                          <span >ファンクラブ <i class="fa-solid fa-angle-down"></i></span>
+                      <ul class="dropdown-padding">
+                                                                           
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/about">ファンクラブについて</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/kov">勝敗予想ゲーム (KOV)</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/score_ranking"><i class="fa-solid fa-user-lock"></i> スコアランキング</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/news">お知らせ</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/mypage"><i class="fa-solid fa-user-lock"></i> マイページ</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/kov_current"><i class="fa-solid fa-user-lock"></i> 直近のKOV</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/fanclub/kov_ranking"><i class="fa-solid fa-user-lock"></i> KOV ランキング</a>
+                                                      </li>
+                                              </ul>
+                                      </li>
+                                   
+                  <li>
+                                          <span >アマチュア大会 <i class="fa-solid fa-angle-down"></i></span>
+                      <ul class="dropdown-padding">
+                                                                           
+                          <li>
+                                                          <a href="https://knockoutkb.com/amateur/about">アマチュア大会について</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/amateur/schedule">開催スケジュール</a>
+                                                      </li>
+                                                   
+                          <li>
+                                                          <a href="https://knockoutkb.com/amateur/champions">アマチュア大会チャンピオン</a>
+                                                      </li>
+                                              </ul>
+                                      </li>
+                                   
+                  <li>
+                                          <span >お問い合わせ <i class="fa-solid fa-angle-down"></i></span>
+                      <ul class="dropdown-padding">
+                                                  <li><a href="https://knockoutkb.com/contact">お問い合わせフォーム</a></li>
+                                                  <li><a href="https://knockoutkb.com/application">プロ選手応募フォーム</a></li>
+                                                  <li><a href="https://knockoutkb.com/kog-application">ラウンドガール応募フォーム</a></li>
+                                                                                                </ul>
+                                      </li>
+                                                                                                           
+                  <li>
+                                                                  <a href="https://knockoutkb.com/shop">ショップ</a>
+                                                            </li>
+                                <li>
+                                  <a href="https://knockoutkb.com/mypage"
+                                      ><i class="fa-solid fa-right-to-bracket"></i> FCログイン</a>
+                                </li>
+              </ul>
+            </nav>
 
+            <div class="header-search-form-wrapper">
+              <div class="tx-search-close tx-close"><i class="fa-solid fa-xmark"></i></div>
+              <div class="header-search-container">
+                <form role="search" class="search-form">
+                  <input type="search" class="search-field" placeholder="Search …" value="" name="s"/>
+                  <button type="submit" class="search-submit"><img src="/assets/img/icons/search1.svg" alt="検索"/></button>
+                </form>
+              </div>
+            </div>
+            <div class="body-overlay"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<!--=====HEADER END =======-->
+  
 
+  <!--===== MOBILE HEADER STARTS =======-->
+<div x-data="{ mobileMenuOpen: false }">
 
-              <li class="footer-tel">
-                <div id="head-companyName">
-                  <h2>
-                    <span class="c-name">株式会社レベルズ</span>
-                                      </h2>
-                </div>
-				                <a href="tel:03-6450-6788" onclick="return fn_telcnt(6);">
-                  <div id="header-tel">
-                    <p class="tel-num"><span class="i-phone"></span><span class="tel">03-6450-6788</span><span class="tel-txt">電話する</span></p>
-                    <span class="txt business_hours">営業時間：10:00 〜 18:00</span>
-                    <br>
-                    <span class="txt regularholiday">定休日：水曜日</span>
-                  </div>
+  <!-- モバイルヘッダー（ロゴとハンバーガー） -->
+  <div class="mobile-header block lg:hidden">
+    <div class="mobile-header-elements">
+      <div class="mobile-logo">
+        <a href="/"><img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ロゴ"></a>
+      </div>
+      <div class="mobile-nav-icon" @click="mobileMenuOpen = true">
+        <i class="fa-solid fa-bars-staggered"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- モバイルサイドバー -->
+  <div class="mobile-sidebar"
+       x-bind:class="{ 'mobile-menu-active': mobileMenuOpen }"
+       x-cloak
+       @keydown.escape.window="mobileMenuOpen = false"
+  >
+    <!-- ロゴ＆閉じる -->
+    <div class="logos-icon-area">
+      <div class="logos">
+        <img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ロゴ"/>
+      </div>
+      <div class="menu-close" @click="mobileMenuOpen = false">
+        <i class="fa-solid fa-xmark"></i>
+      </div>
+    </div>
+
+    <!-- メインメニュー -->
+    <nav class="mobile-nav">
+      <ul class="mobile-nav-list">
+                   
+                      <li>
+                              <a href="https://knockoutkb.com/news">NEWS</a>
+                          </li>
+                             
+                      <li x-data="mobileSubmenu">
+              <div @click="toggle" class="menu-item submenu-toggle-row">
+                <span >KOについて</span>
+                <span class="submenu-toggle">
+                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
+                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
+                </span>
+              </div>
+              <template x-if="open">
+                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
+                                                         
+                    <li>
+                                              <a href="https://knockoutkb.com/about/knockout">KNOCK OUT について</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/about/guide">観戦ガイド</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/about/rules">ルール について</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/about/rebels">REBELS について</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/about/ko-girls">KNOCK OUT ガールズ</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/about/faq">よくある質問</a>
+                                          </li>
+                                  </ul>
+              </template>
+            </li>
+                             
+                      <li>
+                                                <span class="current">大会情報</span>
+                                          </li>
+                             
+                      <li x-data="mobileSubmenu">
+              <div @click="toggle" class="menu-item submenu-toggle-row">
+                <span >選手</span>
+                <span class="submenu-toggle">
+                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
+                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
+                </span>
+              </div>
+              <template x-if="open">
+                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
+                                                         
+                    <li>
+                                              <a href="https://knockoutkb.com/fighters/champions">チャンピオン</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fighters/list">選手一覧</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fighters/prize-ranking">賞金ランキング</a>
+                                          </li>
+                                                      </ul>
+              </template>
+            </li>
+                             
+                      <li>
+                              <a href="https://knockoutkb.com/sponsors">スポンサー</a>
+                          </li>
+                             
+                      <li x-data="mobileSubmenu">
+              <div @click="toggle" class="menu-item submenu-toggle-row">
+                <span >ファンクラブ</span>
+                <span class="submenu-toggle">
+                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
+                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
+                </span>
+              </div>
+              <template x-if="open">
+                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
+                                                         
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/about">ファンクラブについて</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/kov">勝敗予想ゲーム (KOV)</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/score_ranking"><i class="fa-solid fa-user-lock"></i> スコアランキング</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/news">お知らせ</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/mypage"><i class="fa-solid fa-user-lock"></i> マイページ</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/kov_current"><i class="fa-solid fa-user-lock"></i> 直近のKOV</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/fanclub/kov_ranking"><i class="fa-solid fa-user-lock"></i> KOV ランキング</a>
+                                          </li>
+                                  </ul>
+              </template>
+            </li>
+                             
+                      <li x-data="mobileSubmenu">
+              <div @click="toggle" class="menu-item submenu-toggle-row">
+                <span >アマチュア大会</span>
+                <span class="submenu-toggle">
+                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
+                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
+                </span>
+              </div>
+              <template x-if="open">
+                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
+                                                         
+                    <li>
+                                              <a href="https://knockoutkb.com/amateur/about">アマチュア大会について</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/amateur/schedule">開催スケジュール</a>
+                                          </li>
+                                       
+                    <li>
+                                              <a href="https://knockoutkb.com/amateur/champions">アマチュア大会チャンピオン</a>
+                                          </li>
+                                  </ul>
+              </template>
+            </li>
+                             
+                      <li x-data="mobileSubmenu">
+              <div @click="toggle" class="menu-item submenu-toggle-row">
+                <span >お問い合わせ</span>
+                <span class="submenu-toggle">
+                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
+                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
+                </span>
+              </div>
+              <template x-if="open">
+                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
+                                      <li><a href="https://knockoutkb.com/contact">お問い合わせフォーム</a></li>
+                                      <li><a href="https://knockoutkb.com/application">プロ選手応募フォーム</a></li>
+                                      <li><a href="https://knockoutkb.com/kog-application">ラウンドガール応募フォーム</a></li>
+                                                                        </ul>
+              </template>
+            </li>
+                                                                     
+                      <li>
+                              <a href="https://knockoutkb.com/shop">ショップ</a>
+                          </li>
+                          <li>
+                              <a href="https://knockoutkb.com/mypage">FCログイン</a>
+                          </li>
+      </ul>
+    </nav>
+
+    
+      <!-- セパレータ -->
+      <div class="glove-divider">
+        <div class="line-left"></div>
+        <span class="glove glove-left">🥊</span>
+        <span class="glove-text">💥</span>
+        <span class="glove glove-right">🥊</span>
+        <div class="line-right"></div>
+      </div>
+
+      <!-- メニュー以外 -->
+      <div class="single-footer">
+
+        <div class="event-header-row">
+          <h3>Next Event</h3>
+          <a class="buy-ticket-btn" href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026">
+            <span x-data="ticketWiggle" x-init="init()" x-on:destroy="destroy()" class="icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" fill="none" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+              </svg>
+            </span>
+            <span class="text">詳細はコチラ</span>
+          </a>
+        </div>
+
+        <div class="h-2.5"></div>
+
+        <div class="event-info">
+          <div class="event-date">
+            <span class="icon"><i class="fa-solid fa-calendar-day"></i></span>
+            <span class="value">2026.12.30</span>
+            <span class="dow-3">(水)</span>
+            <div class="event-time">
+              <div class="open">
+                <span class="icon"><i class="fa-solid fa-clock"></i></span>
+                <span class="value">13:00</span>
+              </div>
+              <div class="start">
+                <span class="icon"><i class="fa-solid fa-bell-concierge"></i></span>
+                <span class="value">14:00</span>
+              </div>
+            </div>
+          </div>
+          <div class="event-title">
+            <span class="icon"><i class="fa-solid fa-bolt-lightning"></i></span>
+            <span class="value">ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～</span>
+          </div>
+          <div class="event-venue">
+            <span class="icon"><i class="fa-solid fa-location-dot"></i></span>
+            <span class="value">国立代々木競技場 第二体育館</span>
+          </div>
+        </div>
+      </div>
+
+    
+    <!-- セパレータ -->
+    <div class="glove-divider">
+      <div class="line-left"></div>
+      <span class="glove glove-left">🥊</span>
+      <span class="glove-text">💥</span>
+      <span class="glove glove-right">🥊</span>
+      <div class="line-right"></div>
+    </div>
+
+    <div class="single-footer">
+      <div class="social-links">
+        <h3>Follow us !</h3>
+        <div class="sns-links sns-list">
+          <ul>
+                          <li>
+                <a
+                  href="https://www.youtube.com/channel/UCdKXH8g9PqVo_22zPjSWWFg"
+                  target="_blank"
+                ><i class="fa-brands fa-youtube"></i>
                 </a>
               </li>
-
-
-            </ul>
-          </div>
+                          <li>
+                <a
+                  href="https://www.instagram.com/kb_knockout/"
+                  target="_blank"
+                ><i class="fa-brands fa-instagram"></i>
+                </a>
+              </li>
+                          <li>
+                <a
+                  href="https://www.tiktok.com/@kb_knockout"
+                  target="_blank"
+                ><i class="fa-brands fa-tiktok"></i>
+                </a>
+              </li>
+                          <li>
+                <a
+                  href="https://x.com/kb_knockout"
+                  target="_blank"
+                ><i class="fa-brands fa-x-twitter"></i>
+                </a>
+              </li>
+                          <li>
+                <a
+                  href="https://www.facebook.com/kbknockout/"
+                  target="_blank"
+                ><i class="fa-brands fa-facebook-f"></i>
+                </a>
+              </li>
+                      </ul>
         </div>
       </div>
-      <div id="header-menu">
-        <nav id="header-nav">
-          <ul id="header-nav-items">
-			<li id="gnav_item1" class="header-nav-item">
-				<a href="https://reblo.net/rebels/" class="topcell"  target="_self"  >
-	 				<p>トップページ</p>
-	 				<!-- <span>Top page</span> -->
-				</a>
-			</li>
-			<li id="gnav_item2" class="header-nav-item">
-				<a href="https://reblo.net/rebels/company/" class="topcell"  target="_self"  >
-	 				<p>会社概要</p>
-	 				<!-- <span></span> -->
-				</a>
-			</li>
-			<li id="gnav_item3" class="header-nav-item">
-				<a href="https://rebels.co.jp/buysell/assessment/" class="topcell"  target="_self"  >
-	 				<p>査定依頼・売却相談</p>
-	 				<!-- <span></span> -->
-				</a>
-			</li>
-			<li id="gnav_item4" class="header-nav-item">
-				<a href="https://reblo.net/rebels/inquiry/index.php" class="topcell"  target="_self"  >
-	 				<p>お問合わせ</p>
-	 				<!-- <span>Contact us</span> -->
-				</a>
-			</li>
-		</ul>
-	</nav>
-	</nav>
-          </ul>
-        </nav>
-
-      </div>
-    </header>
-
-
-
-
-
-
-<!-- /header.tpl -->
-
-	<main id="main" role="main">
-
-
-<div id="content-top">
-
-
-	<section id="freehtmlarea">
-
-
-
-		<!-- 自由HTML領域 トップページB -->
-		<div class="free_html_area free_html_area"><link href="//reblo.net/rebels/cl_img/file_list/4235/39945.css" rel="stylesheet" type="text/css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hina+Mincho&display=swap" rel="stylesheet">
-
-<style type="text/css">
-.header-inner {
-    max-width: 1420px;
-    width: calc(100% - 40px);
-}
-	/**************-1024px***************/
-	@media screen and (min-width:1024px){
-        div#header-logo {margin-top: 20px;}}
-</style>
-
-<div id="orig-main">
-  <div class="mv-wrap">
-    <div class="-inner">
-      <h2>私たちは不動産を通じた<br>全てのご縁に感謝します。</h2>
-      <a href="https://reblo.net/rebels/company/" ><div class="c-link"><p>会社概要</p></div></a>
     </div>
-  </div><!--mv-wrap-->
 
-  <section class="cw cw-00">
-    <div class="cw__inner cw__inner01">
-        <div class="cw__box">
-          <div class="cw__img">
-            <img src="//reblo.net/rebels/cl_img/img_list/4235/200114.jpg" alt="content-img01" title="content-img01" width="852" height="590" loading="lazy"/>
-          </div>
-          <div class="cw__txt">
-            <p class="-txt01">A second-hand apartment</p>
-            <h4 class="-txt02">中古マンションの買取​/<span class="span-br">リノベーション/</span><span class="span-br">販売</span></h4>
-            <p class="-txt03">売主様の様々な事情を考慮した中古マンションの買取をしております。
-<br>また、不動産が持つ価値を最大限に引き出すリノベーションを行い、物件価値を向上させ、再度供給し、
-お客様が安心・納得してご購入いただけるご提案をしております。</p>
-          </div>
-        </div>
-        <div class="bg-item"></div>
-    </div><!--cw__inner-->
-
-    <div class="cw__inner cw__inner02">
-        <div class="cw__box">
-          <div class="cw__txt">
-            <p class="-txt01">Property appraisal and <br>sales consultation</p>
-            <h4 class="-txt02">物件査定・売却相談</h4>
-            <p class="-txt03"></p>
-            <a href="https://rebels.co.jp/buysell/assessment/" ><div class="c-link"><p>Click</p></div></a>
-          </div>
-          <div class="cw__img">
-            <img src="//reblo.net/rebels/cl_img/img_list/4235/200115.jpg" alt="content-img02" title="content-img02" width="787" height="589" loading="lazy"/>
-          </div>
-        </div>
-    </div><!--cw__inner-->
-
-  </section><!--cw-->
-
-
-  
-
-  <div class="cw contact-wrap">
-    <div class="cw__box">
-      <div class="c-ttl">
-          <p>Contact</p>
-          <h3>お問い合わせ</h3>
-      </div>
-
-      <div class="cw__txt">
-        <p>不動産に関する悩み・ご質問など、<span class="span-br">お気軽にご相談・お問い合わせください</span></p>
-      </div>
-
-      <a href="03-6450-6788" class="cw__tel">
-        <p>03-6450-6788</p>
-      </a>
-
-      <a href="https://reblo.net/rebels/inquiry/index.php" class="cw__mail">
-        <p>メールでの<span class="span-br">お問い合わせはこちら</span></p>
-      </a>
-    </div>
-  </div><!--cw-->
-</div><!--orig-main-->
+  </div>
 </div>
-		<!-- /自由HTML領域 トップページB -->
-	</section>
-
-	</div>
-<div id="content-bottom" class="content-bottom"></div>
+<!--===== MOBILE HEADER END =======-->
 
 
+<!--===== HEADER =====-->
+  <div class="inner-page-header">
+    <div class="container mx-auto px-4">
+      <h1>EVENT</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+                <li class="depth-1" >
+                                        <a href="https://knockoutkb.com">HOME</a>
+                        </li>
+                <li class="depth-2"  aria-current="page" >
+                  <span class="current">大会情報</span>
+              </li>
+      </ol>
+</nav>
+    </div>
+  </div>
+  <!--===== HEADER // =====-->
 
+  <!--===== BEFORE EVENTS SLIDER =====-->
+  <section class="container mx-auto py-12 px-4" id="beforeEvents">
+    <div class="text-center mb-8 lg:mb-16">
+      <h2 class="section-title">開催予定の大会</h2>
+    </div>
 
-
-
-
-		<!-- 自由HTML領域（トップページ下用） -->
-		<div class="free_html_area free_html_area"></div>
-		<!-- /自由HTML領域（トップページ下用） -->
-
-	</main>
-	<div id="overlay"></div>
-	<!-- include footer.tpl -->
-    <footer role="contentinfo">
-      <div id="footer-info">
-        <div class="footer-inner">
-          <div id="footer-tel">
-
-
-
-            <p class="tel-num">
-              <span class="i-phone"></span>
-                            <a href="tel:03-6450-6788" onclick="return fn_telcnt(7);">03-6450-6788</a>
-            </p>
-            <span class="txt business_hours">営業時間：10:00-18:00</span>
-            <br>
-            <span class="txt regularholiday">定休日：水曜日</span>
-
-
-
-          </div>
-          <div id="contact-btn">
-            <button class="contact-btn btn i-mail btn" type="button" name="button" onclick="location.href='https://rebels.co.jp/inquiry/index.php';"><span>お問い合わせ</span></button>
-          </div>
-          <p id="footer-text">
-          渋谷の中古マンション買取・売却なら株式会社レベルズ。中古マンションの買取からリノベーション・販売、物件査定、売却相談、売買仲介まで幅広く対応。不動産の価値を最大限に引き出し、お客様に最適なご提案をいたします。          </p>
-        </div>
+    <!-- swiper SCHEDULE -->
+    <div class="swiper schedule-slider">
+      <!-- ナビゲーション -->
+      <div class="swiper-navi-arrows">
+        <button class="schedule-slider-prev custom-swiper-button" aria-label="前のスライド">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256">
+            <path fill="currentColor"
+                  d="M160,80v96a8,8,0,0,1-8,8H128v40a8,8,0,0,1-13.66,5.66l-96-96a8,8,0,0,1,0-11.32l96-96A8,8,0,0,1,128,32V72h24A8,8,0,0,1,160,80Zm24-8a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,184,72Zm32,0a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,216,72Z"/>
+          </svg>
+        </button>
+        <button class="schedule-slider-next custom-swiper-button" aria-label="次のスライド">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256">
+            <path fill="currentColor"
+                  d="M48,80v96a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0Zm24-8a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,72,72Zm165.66,50.34-96-96A8,8,0,0,0,128,32V72H104a8,8,0,0,0-8,8v96a8,8,0,0,0,8,8h24v40a8,8,0,0,0,13.66,5.66l96-96A8,8,0,0,0,237.66,122.34Z"/>
+          </svg>
+        </button>
       </div>
-      <div id="footer-nav">
-        <div class="footer-inner">
-          <ul>
-          
-          
-            <li class="top-page"><a href="https://rebels.co.jp/">トップページ</a></li>
+      <div class="swiper-wrapper">
+                  <div class="swiper-slide slide-schedule">
+            <div class="poster shine-effect">
+              <!-- ポスター -->
+              <a href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026">
+                <img src="/images/event/000097/0ed509cb-fe06-4c48-92c9-3f984d596510.jpg" alt="ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～">
+              </a>
+            </div>
+            <!-- イベント情報 -->
+            <div class="event-overlay">
+              <div class="event-info">
+                <div class="event-date">
+                  <span class="icon"><i class="fa-solid fa-calendar-day"></i></span>
+                  <span class="value">2026.12.30</span>
+                  <span class="dow-3">(水)</span>
+                  <div class="event-time">
+                    <div class="open">
+                      <span class="icon"><i class="fa-solid fa-clock"></i></span>
+                      <span class="value">13:00</span>
+                    </div>
+                    <div class="start">
+                      <span class="icon"><i class="fa-solid fa-bell-concierge"></i></span>
+                      <span class="value">14:00</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="event-title">
+                  <span class="icon"><i class="fa-solid fa-bolt-lightning"></i></span>
+                  <span class="value">ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～</span>
+                </div>
+                <div class="event-venue">
+                  <span class="icon"><i class="fa-solid fa-location-dot"></i></span>
+                  <span class="value">国立代々木競技場 第二体育館</span>
+                </div>
+              </div>
+            </div>
+          </div>
+              </div>
+    </div>
+  </section>
+  <!--===== // BEFORE EVENTS SLIDER =====-->
 
-
-            
-    <li class="kodawari-all"><a href="https://rebels.co.jp/buysell/fw/">こだわり検索一覧</a></li>
+  <!--===== EVENT SCHEDULE =====-->
   
+  <section id="schedule" class="koc-section py-16">
+    <div class="container mx-auto px-4">
+
+      <div class="section-header text-center mb-8 lg:mb-16">
+        <h2 class="section-title">開催スケジュール</h2>
+      </div>
+
+      <div class="mt-10 space-y-16">
+
+        
+        <div aria-labelledby="this-year-heading">
+          <div class="flex items-baseline gap-4">
+            <h3 id="this-year-heading" class="text-2xl font-bold text-slate-900">今年のスケジュール</h3>
+            <span class="text-sm text-slate-500">
+            2026
+          </span>
+          </div>
+
+                      <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out61"
+                      aria-label="MAROOMS presents KNOCK OUT.61"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/2/15（日） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out62"
+                      aria-label="MAROOMS presents KNOCK OUT.62"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/3/14（土） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebels_series9"
+                      aria-label="KNOCK OUT REBELS SERIES.9"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/3/22（日） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/unext_presents_the_knock_out_fighter7"
+                      aria-label="U-NEXT presents THE KNOCK OUT FIGHTER.7"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/4/4（土） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out63_spring_fes_in_okinawa"
+                      aria-label="REMY presents KNOCK OUT.63 KNOCK OUT SPRING FES in OKINAWA"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/4/18（土） 沖縄・沖縄コンベンションセンター
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebls_sries10"
+                      aria-label="KNOCK OUT REBELS SERIES.10"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/5/10（日） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out64"
+                      aria-label="MAROOMS presents KNOCK OUT.64"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/5/15（金） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebels_series11"
+                      aria-label="KNOCK OUT REBELS SERIES.11"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/6/7（日） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/remy_presents_knock_out65_the_knock_out_2026"
+                      aria-label="REMY presents KNOCK OUT.65 ～THE KNOCK OUT 2026～"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/6/21（日） 東京・国立代々木競技場第二体育館
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/_presents_knock_out_mx_live"
+                      aria-label="にゃんこ大戦争 presents KNOCK OUT MX LIVE"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/7/5（日）福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebls_series12"
+                      aria-label="KNOCK OUT REBELS SERIES.12"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/7/20（月・祝）福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out66"
+                      aria-label="MAROOMS presents KNOCK OUT.66"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/8/2（日） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out67_knock_out_summer_jam_in_osaka"
+                      aria-label="REMY presents KNOCK OUT.67 ～KNOCK OUT SUMMER JAM in OSAKA～"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/8/8（土） 大阪・タケダハムはびきのコロセアム
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/remy_presents_knock_out68_knockin_on_the_world"
+                      aria-label="REMY presents KNOCK OUT.68 ～KNOCKIN&#039; on the WORLD～"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/9/5（土） 神奈川・横浜武道館
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/_presents_knock_out_mx_live2"
+                      aria-label="MOTHER VEGETABLE presents KNOCK OUT MX LIVE.2"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/9/20日（日）福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebls_series13"
+                      aria-label="KNOCK OUT REBELS SERIES.13"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/9/27（日） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebels_series14"
+                      aria-label="KNOCK OUT REBELS SERIES.14"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/10/12（月・祝） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out69"
+                      aria-label="MAROOMS presents KNOCK OUT.69"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/10/23（金） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebls_series15"
+                      aria-label="KNOCK OUT REBELS SERIES.15"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/11/3（火・祝） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/marooms_presents_knock_out70"
+                      aria-label="MAROOMS presents KNOCK OUT.70"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/11/15（日） 東京・後楽園ホール
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_mx_live3"
+                      aria-label="MOTHER VEGETABLE presents KNOCK OUT MX LIVE.3"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/11/22（日）福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/knock_out_rebels_series16"
+                      aria-label="KNOCK OUT REBELS SERIES.16"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/12/5（土） 福島・KNOCK OUT 常葉アリーナ
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <a
+                      href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026"
+                      aria-label="ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～"
+                      class="block h-full"
+                    >
+                      <article
+                        class="event-card group h-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <div class="p-5 flex gap-3">
+                          <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                          <p class="event-line text-slate-900 group-hover:text-red-600">
+                            2026/12/30（水） 東京・国立代々木競技場第二体育館
+                          </p>
+                        </div>
+                      </article>
+                    </a>
+                                  </li>
+                          </ul>
+                  </div>
+
+        
+        <div aria-labelledby="next-year-heading">
+          <div class="flex items-baseline gap-4">
+            <h3 id="next-year-heading" class="text-2xl font-bold text-slate-900">来年のスケジュール</h3>
+            <span class="text-sm text-slate-500">
+            2027
+          </span>
+          </div>
+
+                      <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/2/27（土）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/3/22（月・祝）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/4/29（木・祝）EBARA WAVE アリーナおおた
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/5/23（日）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/6/19（土）国立代々木競技場 第二体育館
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/7/09（金）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/8/21（土）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/8/29（日）調整中（大阪府大阪市予定）
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/9/11（土）EBARA WAVE アリーナおおた
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/9/26（日）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/10/16（土）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/11/12（金）後楽園ホール
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/11/28（日）調整中（中国地方予定）
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                              <li class="h-full">
+                                      
+                    <article
+                      class="event-card h-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    >
+                      <div class="p-5 flex gap-3">
+                        <i class="fa-solid fa-calendar-days text-red-600 mt-0.5"></i>
+                        <p class="event-line text-slate-900">
+                          2027/12/30（木）国立代々木競技場 第二体育館
+                        </p>
+                      </div>
+                    </article>
+                                  </li>
+                          </ul>
+                  </div>
+
+      </div>
+    </div>
+  </section>
+  <!--===== // EVENT SCHEDULE =====-->
+
+  <!--===== PAST EVENTS LIST =====-->
+  <section class="container mx-auto py-12 px-4" id="pastEvents">
+    <div class="container mx-auto px-4">
+
+      <div class="section-header text-center mb-8 lg:mb-16">
+        <h2 class="section-title">終了した大会</h2>
+      </div>
+
+      <!-- 終了大会一覧 -->
+      <form method="get"
+            action="https://knockoutkb.com/events"
+            x-ref="form"
+            x-data="eventFilter({
+                    initial: {
+                      year: null,
+                      venue: null,
+                      keyword: null,
+                    }
+                  })"
+            @submit.prevent="normalizeAndSubmit()">
+
+        <div class="flex flex-col md:flex-row md:items-start gap-4">
+
+          
+          <div class="w-full md:w-40">
+            <label class="block text-sm font-medium text-gray-700 mb-1">開催年</label>
+            <div class="relative">
+              <select
+                name="year"
+                x-model="year"
+                @change="normalizeAndSubmit()"
+                class="w-full border border-gray-300 rounded-2xl px-4 py-3
+                       hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400/50">
+                <option value="">すべて</option>
+                                  <option value="2026">2026</option>
+                                  <option value="2025">2025</option>
+                                  <option value="2024">2024</option>
+                                  <option value="2023">2023</option>
+                                  <option value="2022">2022</option>
+                                  <option value="2021">2021</option>
+                              </select>
+            </div>
+          </div>
+
+          
+          <div class="w-full md:flex-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">開催場所</label>
+            <div class="relative">
+              <select
+                name="venue"
+                x-model="venue"
+                @change="normalizeAndSubmit()"
+                class="w-full border border-gray-300 rounded-2xl px-4 py-3
+                       hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400/50">
+                <option value="">すべて</option>
+                                  <option value="KNOCK OUT TRAINING CAMP 常葉">KNOCK OUT TRAINING CAMP 常葉</option>
+                                  <option value="KNOCK OUT 常葉アリーナ">KNOCK OUT 常葉アリーナ</option>
+                                  <option value="KNOCK OUT常葉アリーナ">KNOCK OUT常葉アリーナ</option>
+                                  <option value="アクロス福岡イベントホール">アクロス福岡イベントホール</option>
+                                  <option value="タケダハムはびきのコロセアム">タケダハムはびきのコロセアム</option>
+                                  <option value="国立代々木競技場 第二体育館">国立代々木競技場 第二体育館</option>
+                                  <option value="国立代々木競技場第二体育館">国立代々木競技場第二体育館</option>
+                                  <option value="後楽園ホール">後楽園ホール</option>
+                                  <option value="新宿FACE">新宿FACE</option>
+                                  <option value="横浜武道館">横浜武道館</option>
+                                  <option value="沖縄コンベンションセンター 展示棟">沖縄コンベンションセンター 展示棟</option>
+                              </select>
+            </div>
+          </div>
+
+          
+          <div class="w-full md:w-[28rem]">
+            <label for="keyword" class="block text-sm font-medium text-gray-700 mb-1">イベント名</label>
+
+            <div class="relative border border-gray-300 rounded-2xl bg-white
+                  hover:border-gray-400 focus-within:ring-2 focus-within:ring-blue-400/50 transition-colors">
+              <input id="keyword" type="search" inputmode="search" placeholder="イベント名を入力"
+                     name="keyword" x-model="keyword"
+                     @keydown.enter.prevent="normalizeAndSubmit()"
+                     class="w-full rounded-2xl pl-4 pr-24 py-3 bg-transparent border-0
+                      focus:ring-0 focus:outline-none"/>
+
+              
+              <button type="button" x-show="year || venue || keyword"
+                      @click="clearAll()"
+                      class="absolute right-10 top-1/2 -translate-y-1/2 h-9 w-9 grid place-items-center
+                       rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400/50"
+                      aria-label="条件をクリア">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+
+              
+              <button type="submit"
+                      class="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 grid place-items-center
+                       rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400/50"
+                      aria-label="検索を送信">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5 text-gray-600" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+    <div class="pt-10"></div>
+
+    <div class="event-listing-card">
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/sacred_force_presents_knock_outex_2021_vol3_red_fight" aria-label="SACRED FORCE presents KNOCK OUT-EX 2021 vol.3 ～RED FIGHT～">
+                                  <img src="/images/event/000036/249846bc-162c-476c-9296-6d32f06c0c18.jpg" alt="SACRED FORCE presents KNOCK OUT-EX 2021 vol.3 ～RED FIGHT～" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2021-08-22">
+                2021.08.22（日）
+                12:00
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>SACRED FORCE presents KNOCK OUT-EX 2021 vol.3 ～RED FIGHT～</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>新宿FACE</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/sacred_force_presents_knock_outex_2021_vol4_black_fight" aria-label="SACRED FORCE presents KNOCK OUT-EX 2021 vol.4 ～BLACK FIGHT～">
+                                  <img src="/images/event/000035/19a920ee-0fce-43ef-ac32-761f2fe2df41.jpg" alt="SACRED FORCE presents KNOCK OUT-EX 2021 vol.4 ～BLACK FIGHT～" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2021-08-22">
+                2021.08.22（日）
+                17:30
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>SACRED FORCE presents KNOCK OUT-EX 2021 vol.4 ～BLACK FIGHT～</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>新宿FACE</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/knock_out_2021_vol3" aria-label="KNOCK OUT 2021 vol.3">
+                                  <img src="/images/event/000037/5743ceaa-962b-4335-85fb-9744538ccd41.jpeg" alt="KNOCK OUT 2021 vol.3" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2021-07-18">
+                2021.07.18（日）
+                17:00
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>KNOCK OUT 2021 vol.3</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>後楽園ホール</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/sacred_force_presents_knock_outex_2021_vol2" aria-label="SACRED FORCE presents KNOCK OUT-EX 2021 vol.2">
+                                  <img src="/images/event/000038/59359dbf-cb8e-4abe-9767-e86d2ca18556.jpg" alt="SACRED FORCE presents KNOCK OUT-EX 2021 vol.2" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2021-06-12">
+                2021.06.12（土）
+                17:30
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>SACRED FORCE presents KNOCK OUT-EX 2021 vol.2</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>新宿FACE</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/knock_out_2021_vol2" aria-label="KNOCK OUT 2021 vol.2">
+                                  <img src="/images/event/000039/3f6ac651-a937-4656-8a9e-85ba7bcb2ab4.jpg" alt="KNOCK OUT 2021 vol.2" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2021-05-22">
+                2021.05.22（土）
+                17:00
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>KNOCK OUT 2021 vol.2</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>後楽園ホール</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/sacred_force_presents_knock_outex_2021_vol1_20210404" aria-label="SACRED FORCE presents KNOCK OUT-EX 2021 vol.1 2021年04月04日（日）">
+                                  <img src="/images/event/000040/3fddedf9-371b-43e7-a2ce-06b75cb781e3.jpg" alt="SACRED FORCE presents KNOCK OUT-EX 2021 vol.1 2021年04月04日（日）" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2021-04-04">
+                2021.04.04（日）
+                12:00
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>SACRED FORCE presents KNOCK OUT-EX 2021 vol.1 2021年04月04日（日）</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>新宿FACE</span>
+              </div>
+                      </div>
+        </article>
+              <article class="event-list-card">
+          <div class="event-box-area">
+            <div class="event-thumb shine-effect ">
+              <a href="https://knockoutkb.com/events/knock_out_the_reborn" aria-label="KNOCK OUT ～The REBORN～">
+                                  <img src="/images/event/000041/24793458-2c6e-49af-adfd-fd9a0fe8f80e.jpg" alt="KNOCK OUT ～The REBORN～" loading="lazy"/>
+                              </a>
+            </div>
+          </div>
+
+          
+          <div class="card-body">
+            <div class="meta-row date">
+              <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+              <time datetime="2021-03-13">
+                2021.03.13（土）
+                16:45
+              </time>
+            </div>
+
+            <div class="meta-row title">
+              <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+              <span>KNOCK OUT ～The REBORN～</span>
+            </div>
+
+                          <div class="meta-row venue">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>後楽園ホール</span>
+              </div>
+                      </div>
+        </article>
+          </div>
+
+    <div class="mt-5">
+      <!-- Pagination -->
+<nav class="mt-8 mb-8" aria-label="Pagination">
+    <ul class="flex items-center justify-center gap-2">
+        <!-- first page -->
+        <li>
+            <a href="https://knockoutkb.com/events?page=1"
+               class="
+                    inline-flex
+                    items-center
+                    justify-center
+                    h-8 w-8 sm:h-10 sm:w-10
+                    rounded-full
+                    border
+                    border-gray-300/80
+                    bg-white
+                    text-gray-700
+                    hover:bg-gray-50
+                    focus:outline-none
+                    focus:ring
+                    focus:ring-offset-2
+                    focus:ring-gray-300
+                                    "
+               aria-label="First page"
+                           >
+                <svg viewBox="0 0 20 20" class="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true">
+                    <path d="M12.5 15 7.5 10l5-5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M8.5 15 3.5 10l5-5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>            </a>
+        </li>
+        <!-- Prev -->
+        <li>
+            <a href="https://knockoutkb.com/events?page=9"
+                class="
+                    inline-flex
+                    items-center
+                    justify-center
+                    h-8 w-8 sm:h-10 sm:w-10
+                    rounded-full
+                    border
+                    border-gray-300/80
+                    bg-white
+                    text-gray-700
+                    hover:bg-gray-50
+                    focus:outline-none
+                    focus:ring
+                    focus:ring-offset-2
+                    focus:ring-gray-300
+                                    "
+               aria-label="Previous page"
+                              tabindex="-1"
+            >
+                <svg viewBox="0 0 20 20" class="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true">
+                    <path d="M12.5 15 7.5 10l5-5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </a>
+        </li>
+
+        <!-- Pages -->
+                    <li>
+                <a href="https://knockoutkb.com/events?page=5"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    text-gray-700
+                            hover:bg-gray-100
+                                                
+                    "
+                                   >
+                                            5
+                                    </a>
+            </li>
+                    <li>
+                <a href="https://knockoutkb.com/events?page=6"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    text-gray-700
+                            hover:bg-gray-100
+                                                
+                    "
+                                   >
+                                            6
+                                    </a>
+            </li>
+                    <li>
+                <a href="https://knockoutkb.com/events?page=7"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    text-gray-700
+                            hover:bg-gray-100
+                                                
+                    "
+                                   >
+                                            7
+                                    </a>
+            </li>
+                    <li>
+                <a href="https://knockoutkb.com/events?page=8"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    text-gray-700
+                            hover:bg-gray-100
+                                                
+                    "
+                                   >
+                                            8
+                                    </a>
+            </li>
+                    <li>
+                <a href="https://knockoutkb.com/events?page=9"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    text-gray-700
+                            hover:bg-gray-100
+                                                
+                    "
+                                   >
+                                            9
+                                    </a>
+            </li>
+                    <li>
+                <a href="https://knockoutkb.com/events?page=10"
+                    class="
+                        inline-flex
+                        items-center
+                        justify-center
+                        h-8 w-8 sm:h-10 sm:w-10
+                        px-3
+                        rounded-full
+                        focus:outline-none
+                        focus:ring
+                        focus:ring-offset-2
+                        focus:ring-gray-300
+                                                    bg-gray-900
+                            text-white
+                            font-medium
+                                                
+                    "
+                                          aria-current="page"
+                                   >
+                                            10
+                                    </a>
+            </li>
+        
+        <!-- Next -->
+        <li>
+            <a href=""
+                class="
+                    inline-flex
+                    items-center
+                    justify-center
+                    h-8 w-8 sm:h-10 sm:w-10
+                    rounded-full
+                    border
+                    border-gray-300/80
+                    bg-white
+                    text-gray-700
+                    hover:bg-gray-50
+                    focus:outline-none
+                    focus:ring
+                    focus:ring-offset-2
+                    focus:ring-gray-300
+                                            aria-disabled:opacity-50
+                        aria-disabled:pointer-events-none
+                                    "
+               aria-label="Next page"
+               aria-disabled="true"             >
+                <svg viewBox="0 0 20 20" class="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true">
+                    <path d="M7.5 5 12.5 10l-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </a>
+        </li>
+
+        <!-- Last -->
+        <li>
+            <a href="https://knockoutkb.com/events?page=10"
+                class="
+                    inline-flex
+                    items-center
+                    justify-center
+                    h-8 w-8 sm:h-10 sm:w-10
+                    rounded-full
+                    border
+                    border-gray-300/80
+                    bg-white
+                    text-gray-700
+                    hover:bg-gray-50
+                    focus:outline-none
+                    focus:ring
+                    focus:ring-offset-2
+                    focus:ring-gray-300
+                                            aria-disabled:opacity-50
+                        aria-disabled:pointer-events-none
+                                    "
+               aria-label="Last page"
+               aria-disabled="true"             >
+                <svg viewBox="0 0 20 20" class="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true">
+                    <path d="M7.5 5 12.5 10l-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M11.5 5 16.5 10l-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </a>
+        </li>
+
+    </ul>
+</nav>
+    </div>
+  </section>
+
+  <script>
+        // ページロード時に pastEvents までスクロール（URLにフラグメントが無くても移動）
+    window.addEventListener('DOMContentLoaded', () => {
+      const el = document.getElementById('pastEvents');
+      if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+        // Alpine が start される前に data を登録する
+    document.addEventListener('alpine:init', () => {
+      window.Alpine.data('eventFilter', ({initial}) => ({
+        year: initial.year ?? '',
+        venue: initial.venue ?? '',
+        keyword: initial.keyword ?? '',
+        async normalizeAndSubmit() {
+          this.keyword = (this.keyword ?? '').replace(/\u3000/g, ' ').trim();
+          await this.$nextTick();
+          this.$refs.form.submit();
+        },
+        async clearAll() {
+          this.year = '';
+          this.venue = '';
+          this.keyword = '';
+          await this.$nextTick();
+          this.$refs.form.submit();
+        }
+      }));
+    });
+  </script>
 
 
-            <li class="archive-page"><a href="https://rebels.co.jp/build-archive/">取り扱い物件（過去の実績含む）</a></li>
-            <li class="area-search"><a href="https://rebels.co.jp/buysell/search-typearea/">エリアで探す</a></li>
-            <li class="line-search"><a href="https://rebels.co.jp/buysell/search-typeline/">沿線・駅で探す</a></li>
+  <!--===== FOOTER STARTS =======-->
+<div class="footer-area">
+  <div class="container">
 
+    <div class="flex flex-wrap -mx-4 mb-8">
 
+      <div class="w-full md:w-1/2 lg:w-1/4 px-4">
 
-<li class="inquiry-page"><a href="https://rebels.co.jp/sitemap/" > サイトマップ </a></li>
+        <div class="footer-logo-area">
+          <img src="/assets/img/logo/logo_w.png" alt="KNOCK OUT ロゴ"/>
+          <div class="h-4"></div>
+          <p>
+            <b>KNOCK OUT (ノックアウト)</b>は、“観る者すべてを魅了する格闘技”を掲げるキックボクシングイベント。
+            唯一無二の演出とルールで選手たちの魂がぶつかり合うステージを創り出します。
+            ぜひ、その熱狂を体感してください。
+          </p>
+        </div>
 
+        <div class="h-6"></div>
 
+        <div class="sns-links sns-list">
+          <ul>
+            <li>
+              <a
+                href="https://www.youtube.com/channel/UCdKXH8g9PqVo_22zPjSWWFg"
+                target="_blank"
+              ><i class="fa-brands fa-youtube"></i>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.instagram.com/kb_knockout/"
+                target="_blank"
+              ><i class="fa-brands fa-instagram"></i>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.tiktok.com/@kb_knockout"
+                target="_blank"
+              ><i class="fa-brands fa-tiktok"></i>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://x.com/kb_knockout"
+                target="_blank"
+              ><i class="fa-brands fa-x-twitter"></i>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.facebook.com/kbknockout/"
+                target="_blank"
+              ><i class="fa-brands fa-square-facebook"></i>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- ご案内 -->
+      <div class="w-full md:w-1/2 lg:w-1/4 px-4">
+        <div class="link-content">
+          <h3>ご案内</h3>
+          <ul>
+            <li><a href="https://knockoutkb.com/contact">お問い合わせ</a></li>
+            <li><a href="https://knockoutkb.com/info/term">利用規約</a></li>
+            <li><a href="https://knockoutkb.com/info/policy">プライバシーポリシー</a></li>
+            <li><a href="https://knockoutkb.com/info/about_us">運営会社概要</a></li>
+            <li><a href="https://knockoutkb.com/info/recruit">採用情報</a></li>
+            <li><a href="https://knockoutkb.com/info/sitemap">サイトマップ</a></li>
           </ul>
         </div>
       </div>
-      <div id="footer-link">
-        <div class="footer-inner">
-          <ul id="footer-link-left">
-            <li class="inquiry-page"><a href="https://rebels.co.jp/inquiry/index.php" target="_self">お問い合わせ</a></li>
-            <li class="company-page"><a href="https://rebels.co.jp/company/">会社概要</a></li>
 
-            <li class="kojinjyoho-hogo"><a href="https://rebels.co.jp/kojin/">個人情報保護方針</a></li>
+      <!-- ピックアップ -->
+      <div class="w-full lg:w-2/4 px-4">
+        <div class="footer-recommend-box">
+          <h3>ピックアップ</h3>
 
+          <div class="h-3"></div>
 
-
-          </ul>
-
-<ul id="footer-link-right">
-  <li><a href="http://www.s-lash.co.jp/reblo.html"  target="_blank" title="不動産ホームページ作成"><img src="//rebels.co.jp/share/images/logo_slash.gif" alt="不動産ホームページ作成" class="copy" width="123" height="24" ></a>　</li>
-  <li><a href="http://reblo.net/"  target="_blank" title="リブロ"><img src="//rebels.co.jp/share/images/footer_logo.gif" alt="リブロ" width="50" height="30" ></a>　</li>
-  <li><a href="http://beblo.net/"  target="_blank" title="中古マンション新築一戸建て"><img src="//rebels.co.jp/share/images/footer_logo_b.gif" alt="中古マンション新築一戸建て" width="50" height="30" ></a>　</li>
-  <li><a href="http://reblo.biz/"  target="_blank" title="貸事務所 貸店舗 テナント"><img src="//rebels.co.jp/share/images/footer_logo_c.gif" alt="貸事務所 貸店舗 テナント" width="50" height="30" ></a></li>
-  　<li><a href="http://reblo.jp/"  target="_blank" title="リブロ 不動産ホームページ制作"><img src="//rebels.co.jp/share/images/footer_logo_jp.gif" alt="リブロ 不動産ホームページ制作" width="50" height="30" ></a></li>
-</ul>
-
-
-
+          <div class="flex flex-wrap -mx-2">
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2284" target="_blank">
+                    <img src="/images/article/thumbnail/002284/c639ea9f-e8e2-40b0-bdb8-31f70caee410.jpg" alt="ISAMI presents 第一回 KNOCK OUT 全日本選手権│アマチュアUNLIMITED-63.0kg1DAYトーナメント開催！"/>
+                  </a>
+                </div>
+              </div>
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2273" target="_blank">
+                    <img src="/images/article/thumbnail/002273/df317a9b-3657-4b48-8594-9fd72784c567.jpg" alt="12.30 KNOCK OUT.71 ～K.O CLIMAX 2026～| 冠スポンサー決定！"/>
+                  </a>
+                </div>
+              </div>
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2271" target="_blank">
+                    <img src="/images/article/thumbnail/002271/378e0dd7-8f5f-4b89-ace9-82f7fc404079.jpg" alt="落合陽一氏・成澤俊輔氏と共に企画・開発する、光と音で視覚障がい者と晴眼者が戦うインクルーシブ格闘技「Low Vision Boxing」の開催が決定‼"/>
+                  </a>
+                </div>
+              </div>
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2192" target="_blank">
+                    <img src="/images/article/thumbnail/002192/9bc96679-b242-4440-b5a5-fdf199ec3316.png" alt="KNOCK OUT 公式オンラインショップ リニューアルオープンのお知らせ"/>
+                  </a>
+                </div>
+              </div>
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2161" target="_blank">
+                    <img src="/images/article/thumbnail/002161/9212271d-6214-4771-8d8d-ac85b7b1a2cf.png" alt="KNOCK OUT公式LINEアカウント開設のお知らせ"/>
+                  </a>
+                </div>
+              </div>
+                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
+                <div class="img-recommend">
+                  <a href="https://knockoutkb.com/news/2349" target="_blank">
+                    <img src="/images/article/thumbnail/002349/e9ce5009-38a9-4e0f-863e-569dba94d76c.jpg" alt="12.5 KNOCK OUT REBELS SERIES.16｜選手欠場に伴う試合中止のお知らせ"/>
+                  </a>
+                </div>
+              </div>
+                      </div>
         </div>
       </div>
-    </footer>
+    </div>
+
+    <div class="h-4"></div>
+
+    <div class="copyright text-center">
+      <p>&copy; 2025 KNOCKOUT MANAGEMENT Inc. All rights reserved.</p>
+    </div>
+
+  </div>
+</div>
+<!--===== FOOTER ENDS =======-->
 
 
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/result.js?d=20261209"></script>
+<!--===== JS SCRIPT LINK =======-->
+<!-- js -->
+<link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/event-BvU9uESS.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/swiperFactory-CbiXq0b_.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/scheduleSlider-C8Q59MnH.js" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" data-navigate-track="reload" /><script type="module" src="https://knockoutkb.com/build-web/assets/event-BvU9uESS.js" data-navigate-track="reload"></script>
 
 
-<script>
-function rewrite(mode){
-	if (mode=='login'){
-		document.getElementById('member_box_id').value = document.getElementById('login_id').value;
-		document.getElementById('member_box_pw').value = document.getElementById('login_pw').value;
-		document.forms['member_login'].submit();
-	}else if(mode=='logout'){
-		document.getElementById('member_box_out').value = 1;
-		document.forms['member_logout'].submit();
-	}
-}
-</script>
+  <div
+  x-data="floatingPanel({
+            storageKey: 'fp:v2',          
+            ttlMs: 86400000  
+          })"
+  x-init="init()"
+  class="fixed bottom-2 top-auto left-2 right-auto sm:bottom-auto sm:top-24 sm:left-auto sm:right-4 z-50"
+  x-cloak
+>
+  
+  <div
+    x-show="open"
+    x-ref="panel"
+    role="region"
+    aria-label="フローティングパネル"
+    class="relative w-52 aspect-[3/1] border border-amber-400 shadow-lg rounded-lg
+          origin-bottom-left will-change-transform"
+    :inert="!open"
+    style="display: none;"
+  >
 
-<form name="member_login" action="" method="post">
-	<input type="hidden" id="member_box_id" name="login[id]" value="">
-	<input type="hidden" id="member_box_pw" name="login[pw]" value="">
-</form>
-<form name="member_logout" action="" method="post">
-	<input type="hidden" id="member_box_out" name="login[out]" value="">
-</form>
-<form name="form_member" action="https://rebels.co.jp/member/" method="post" style="margin:0; padding:0">
-  <input type="hidden" name="ses" value="gcvq8fc8ao3q3c4i5ronpj7qfd">
-</form>
-<form name="form_mypage" action="https://rebels.co.jp/mypage/mypage_top.php" method="post" style="margin:0; padding:0">
-  <input type="hidden" name="ses" value="gcvq8fc8ao3q3c4i5ronpj7qfd">
-</form>
-<form name="form_reminder" action="https://rebels.co.jp/reminder/" method="post" style="margin:0; padding:0">
-  <input type="hidden" name="ses" value="gcvq8fc8ao3q3c4i5ronpj7qfd">
-</form>
-<!-- /include footer.tpl -->	</div><!--#wrapper-->
-	<p id="pageTop"><a href="#wrapper"><span class="pageTop-arrow"></span><span class="pageTop-text">TOP</span></a></p>
-<script type="text/javascript" src="//rebels.co.jp/share/js_responsive/property.js?d=20261209"></script>
-<!-- common_footer.tpl -->
-<!-- /common_footer.tpl -->
+    <div class="w-52 aspect-[3/1] overflow-hidden rounded-lg shadow-md">
+      <div class="opacity-60 hover:opacity-100 relative h-full">
+        
+        <div x-ref="swiper" class="swiper h-full">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide">
+              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/fanclub/kov_current">
+                <img
+                  src="https://knockoutkb.com/build-web/assets/banner_kov-Bm3M_iVl.webp"
+                  alt="KNOCK OUT VISION"
+                  class="w-full h-full object-cover pointer-events-none select-none"
+                >
+              </a>
+            </div>
 
-</body>
+            <div class="swiper-slide">
+              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/application">
+                <img
+                  src="https://knockoutkb.com/build-web/assets/banner_join_fighter-D5HcrV5G.webp"
+                  alt="出場選手募集中"
+                  class="w-full h-full object-cover pointer-events-none select-none"
+                >
+              </a>
+            </div>
+
+            <div class="swiper-slide">
+              
+              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/shop" >
+                <img
+                  src="https://knockoutkb.com/build-web/assets/banner_shop-BosECaCX.webp"
+                  alt="オフィシャルショップサイト"
+                  class="w-full h-full object-cover pointer-events-none select-none"
+                >
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="absolute -left-2 -top-2 sm:left-auto sm:-right-2
+                flex flex-col items-center gap-1 select-none z-10 opacity-75"
+    >
+      <button
+        type="button"
+        @click="close()"
+        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
+         items-center justify-center text-sm leading-none
+         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
+        aria-label="パネルを閉じる"
+      ><span class="pointer-events-none">×</span></button>
+
+      <button
+        type="button"
+        x-ref="prev"
+        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
+         items-center justify-center text-sm leading-none
+         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
+        aria-label="前へ"
+      ><span class="pointer-events-none">↑</span></button>
+
+      <button
+        type="button"
+        x-ref="next"
+        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
+         items-center justify-center text-sm leading-none
+         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
+        aria-label="次へ"
+      ><span class="pointer-events-none">↓</span></button>
+    </div>
+
+  </div>
+
+  
+  <button
+    x-show="!open"
+    x-transition.opacity
+    type="button"
+    @click="reopen()"
+    class="focus:outline-none hover:ring-2 hover:ring-gray-300 rounded-md w-10"
+  >
+    <img
+      class="opacity-40 w-full h-auto"
+      src="https://knockoutkb.com/build-web/assets/knockout-CyofX9km.png"
+      alt="パネルを再表示"
+    >
+  </button>
+</div>
+
+<link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/preloader-standalone-vPyUT18l.js" /><script type="module" src="https://knockoutkb.com/build-web/assets/preloader-standalone-vPyUT18l.js" data-navigate-track="reload"></script></body>
 </html>
