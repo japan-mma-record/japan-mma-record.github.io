@@ -84,9 +84,29 @@ def fighter(x):
     return MK[m[1]], name, gym
 
 
+def oldform(lines):
+    """2017年ごろまでの古い形の記事（見出しに▼が無く「第1試合 …」、負けた選手は「山口裕人●」と印が後ろ、所属は次の行の「(…)」）を新しい形にそろえる。"""
+    if any(x.startswith('▼') for x in lines):
+        return lines
+    out = []
+    for x in lines:
+        if re.match(r'^(第\s*\d+\s*試合|メインイベント|セミファイナル|ダブルメインイベント)', x):
+            out.append('▼' + x)
+            continue
+        m = re.match(r'^(.+?)\s*([○〇◯◎●×✕△])$', x)
+        if m and len(m[1]) <= 30 and not re.search(r'[○〇◯◎●×✕△]', m[1]):
+            x = m[2] + m[1]
+        if x.startswith('(') and out and out[-1][:1] in MK and '(' not in out[-1]:
+            out[-1] += x
+            continue
+        out.append(x)
+    return out
+
+
 def parse(lines, sb_id):
     """記事の行 → (大会, 試合)"""
     from rise import parse_method
+    lines = oldform(lines)
     ev = {'sb_id': sb_id, 'date': '', 'name': '', 'venue': ''}
     for i, x in enumerate(lines[:12]):
         m = re.match(r'^(\d{4})年(\d{1,2})月(\d{1,2})日\s*(?:\([^)]*\))?\s*(.*)$', x)

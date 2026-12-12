@@ -545,6 +545,10 @@ _e, _b = efight_kick.parse(efight_kick.body_lines(read('efight_majkf_tekken12.ht
 assert (_e['date'], _e['venue']) == ('2019-07-07', '千葉・ハミルトンホテル上総') and len(_b) == 8, (_e, len(_b))   # エキシビション2試合は入れない
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('島野浩太朗', '菅原道場', 'ウ・スンボム', '1', 'KO', '1', '2:51'), _b[0]
 assert _b[2]['winner'] == 'draw' and _b[3]['winner'] == '2'
+_e, _b = efight_kick.parse(efight_kick.body_lines(read('efight_knockout_20170212.html')), 'x')   # 2017年ごろの古い形（印が名前の後ろ・所属が次の行）
+assert _e['name'] == 'KNOCK OUT vol.1' and len(_b) == 7, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('不可思', 'クロスポイント大泉', '山口裕人', '1', 'KO', '3', '1:50'), _b[0]
+assert _b[3]['winner'] == 'draw' and _b[6]['method'] == '判定3-0'
 print('eFight の試合結果の記事: 正常')
 
 # BOUTREVIEW の試合結果の記事（boutreview_kick.py、91回目に足した。公式に結果の一覧が無いキックの団体・大会）
