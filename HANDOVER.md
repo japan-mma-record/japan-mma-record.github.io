@@ -71,6 +71,11 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 5. 「!!! 読めた大会が前より大きく少ないので書き込まない」（シュートボクシング公式・巌流島公式）、「!!! 読めた行が前より大きく少ないので書き込まない」（Wikipedia の戦績表）で赤い×になったときは、相手のサイトの作りが変わって読めなくなったので、今までの表を消さないように止めたということです（2026年12月10日から。`fetchers/common.py` の `shrank`：読めた数が今の表の半分より少ないと書き込まない）。サイトには前の表のまま載り続けます。2. と同じように直してください。本当に大会が減った（相手のサイトが古い結果を消した）ときは、その回だけ `fetchers/common.py` の `shrank` の ratio を小さくして動かします。毎月1日の Wikipedia の通算戦績（wiki_fetch.py）は、同じ場合に前の表のまま進みます（毎日の更新は止めない）。
 6. 「取り込みプログラムの自己チェック」の段で `fetchers/test_all.py` が「AssertionError」で止まったときは、直前に保存したプログラムの直し間違いです。その保存を元に戻すか、AI に記録を渡して直してもらう。
 7. 直したら、手元で `python3 build.py` → `python3 fetchers/test_all.py` が全部「正常」になってから保存する。
+8. **二重の大会の直し方**（2026年12月12日・93回目）：`fetchers/test_all.py` が「注意: 同じ大会が二重かもしれない」と出したら、同じ大会が2つの出典（団体公式・GBR・eFight・BOUTREVIEW・2つの団体の合同興行など）から別々の大会として入っています（毎日の更新は止まりません）。直し方は次のどれか：
+   - 両方とも手で入れた大会（番号が e…）：`data/event_fixes.tsv` に `消す方の番号<TAB>merge<TAB>残す方の番号<TAB>理由`。試合は残す方に移る（`data/fixes.tsv`・`data/gyms.tsv` の行は残す方の番号のものだけ当たるので、消す方の番号の行は残す方の番号に書き換える）。
+   - 片方が公式の一覧から入った大会（rs…・k1g…・nj…・dk… など）：残す方の大会に `data/event_fixes.tsv` で `残す方の番号<TAB>source<TAB>もう片方の公式の結果ページの住所<TAB>理由` を足すと、その公式のページの試合は残す方にまとまる（残す方が先に読まれる団体のときだけ。build.py の「for SRCDIR, PKEY …」の一覧で上にある方が先）。
+   - 片方の試合がもう片方に全部あるとき：`data/exclude.tsv` に `消す方の番号<TAB><TAB><TAB>理由`（大会ごと外す）。1試合だけなら選手名も書く。
+   - 同じ日に同じ団体の別の大会がある（昼と夜の部など）なら直さなくてよい。
 
 ### データの置き場所（手で直すのは data/ の上のほうの表だけ）
 
@@ -1278,3 +1283,9 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - eFight の記事の日付が曜日と合わないとき（BOM ouroboros 2021 の「2021年9月25日(日)」。BOUTREVIEW は9月26日(日)）、`efight_kick.fix_day()` で曜日の合う前後1日に直すようにした（テストを足した）。
   - 残したもの：NJKF 公式の「Muay Thai Open 18」（2011年12月4日、result2011/1204-3.html）と「Muay Thai Open 19」（2012年3月25日、result2012/0325-4.html）が同じ13試合の中身で、公式のどちらかのページの写し間違い。どちらが正しいか出典が見つからないので両方残している。もまだ確かめていない。REBELS.63×KNOCK OUT（2019年10月6日、rebels と knockout の2つの団体で二重）は data/exclude.tsv で BOUTREVIEW の方を外した。
   - 次の回に残したもの（92回目）：①別の団体で同じ大会が二重に入っているもの（組み合わせが同じで日付が3日以内の大会を探すと出る。KHAOS は build.py の SAMEDAY で同じ日の Krush 公式の大会にまとめるようにした）：K-1 WORLD MAX 2025（k1_max と k1）、RISE WORLD SERIES / SHOOTBOXING-KINGS 2022・THE MATCH 2022・SRS.2011（合同興行）、Krush の2008〜2009年（GBR の ajkf と Krush 公式）、Bigbang1（GBR の makick と Bigbang 公式）、Ground Zero Fukuoka 2005。②KNOCK OUT vol.4（2017年8月20日）・KING OF KNOCK OUT 2017（12月10日）は結果の一覧の出典が見つからない（eFight は1試合ごとの result_s- の記事だけ）。③Stand up の King of Rookie がアマチュアの大会かどうか。④Muay Thai Open 18/19 の写し間違い（上）。⑤シュートボクシングの1985〜1999年・UWF系の残り（第2次UWF は prowrestlingdata の記事25大会が全部）。
+- 93回目（2026年12月12日）：
+  - **キックの大会の二重を直した**：2008〜2009年の Krush 3大会（GBR の速報は全日本キックの大会として載せていた）を K-1 公式の Krush の大会にまとめた（build.py の SAMEDAY に `'ajkf': ('ajkf', 'krush')`）。ジャパンキックボクシング協会の公式の結果一覧には所属選手が出た他団体の大会（RISE182・NJKF・ONE Friday Fights など）も1〜2試合で載っているので、同じ日の別の大会に同じ組み合わせがあればその試合を外すようにした（build.py、exclude.tsv の前）。Bigbang1（GBR の MA日本キック）・THE MATCH 2022（RISE 公式の方）・WPMF×REBELS 2大会・BOM×ムエローク（eFight の記事の2試合）を exclude.tsv で外し、K-1 GENKI 2026 の第1部の6試合が第2部にも入っていたのを外した。GROUND ZERO FUKUOKA 2005（3つ）を e01191 に、SRS.2011・RISE WORLD SERIES/SB-KINGS 2022・K-1 WORLD MAX 2025・ミネルヴァOSAKA 2021・RKS競拳 vol.1 を1つの大会にまとめた。
+  - `data/event_fixes.tsv` の source の行を、先に別の公式の一覧から入った大会（nj… など）にも当てるようにした（後から読む公式の一覧の同じ大会をまとめるため）。
+  - `fetchers/test_all.py` に「二重の大会の見張り」を足した（前後3日の別の大会に同じ組み合わせが4試合以上。知らせるだけで止めない）。直し方は「止まったときの直し方」の8。
+  - eFight は GitHub Actions から WordPress の検索（https://efight.jp/wp-json/wp/v2/posts?search=語）が読める（linkprobe.yml で確かめた。`&` を含む住所は linkprobe.yml では使えない）。REBELS の2013〜2017年の大会は eFight の記事がメインの2試合だけで、全試合の出典はまだ無い。
+

@@ -291,6 +291,31 @@ if os.path.exists(_bj):
             assert _e[5] == ['海外の記録サイト'] or '海外の記録サイト' in _e[5], _e
     print('あちらの記録から足した大会の重なり: なし')
 
+# 同じ大会が2つの大会として入っていないか（93回目）：前後3日の別の大会に、同じ組み合わせの試合が4つ以上あれば知らせる。
+# 柔術・アマチュア・UWF の巡業は同じ選手どうしが続けて当たるので見ない。新しい公式の取り込みで二重ができても毎日の更新は止めない（知らせるだけ）。
+# 直し方：HANDOVER.md の「二重の大会の直し方」（data/event_fixes.tsv の merge・source、data/exclude.tsv、build.py の SAMEDAY）
+if os.path.exists(_bj):
+    _B = _json.load(open(_bj, encoding='utf-8'))
+    _ED = {_e[0]: _e for _e in _E}
+    _idx = _co.defaultdict(set)
+    for _k, _bl in _B.items():
+        _e = _ED.get(_k)
+        if not _e or _e[2] in ('jbjjf', 'asjjf', 'ibjjf', 'uwf_1st', 'uwf', 'uwf_inter', 'pwfg') or _e[2].endswith('_ama') or _e[2] in ('jmmaf', 'asian_games'):
+            continue
+        for _x in _bl:
+            _idx[frozenset((_x[1], _x[3]))].add(_k)
+    _cnt = _co.Counter()
+    for _ks in _idx.values():
+        _ks = sorted(_ks)
+        for _i in range(len(_ks)):
+            for _j in range(_i + 1, len(_ks)):
+                if abs((_dt3.date.fromisoformat(_ED[_ks[_i]][1]) - _dt3.date.fromisoformat(_ED[_ks[_j]][1])).days) <= 3:
+                    _cnt[(_ks[_i], _ks[_j])] += 1
+    _dup = [(a, b, n) for (a, b), n in _cnt.items() if n >= 4]
+    for a, b, n in _dup:
+        print('注意: 同じ大会が二重かもしれない', a, _ED[a][1], _ED[a][3], '／', b, _ED[b][1], _ED[b][3], f'（同じ組み合わせ {n} 試合）')
+    print(f'二重の大会の見張り: {len(_dup)} 組')
+
 # JBJJF の【公式結果】の記事のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py、jbjjf.yml が毎日読む。66回目）：
 # 結果一覧から【公式結果】の記事を取り、記事から大会名・日付・会場・スプレッドシート・優勝者を読めること。2日に分かれた大会は日付を空にする
 import jbjjf_auto
