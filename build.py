@@ -405,7 +405,9 @@ def load():
                                              ('gbr_ajkf', 'ajkf', 'gaj', 'キック', True), ('gbr_shinnihon', 'new_japan_kickboxing', 'gsn', 'キック', True),
                                              ('gbr_majkf', 'martial_arts_japan_kickboxing_federation', 'gmj', 'キック', True), ('gbr_njkf', 'njkf', 'gnj', 'キック', True),
                                              ('gbr_jnetwork', 'j_network', 'gjn', 'キック', True), ('gbr_nkb', 'nkb', 'gnk', 'キック', True),
-                                             ('gbr_sb', 'shoot_boxing', 'gsb', 'キック', True), ('gbr_rise', 'rise', 'grs', 'キック', True)):
+                                             ('gbr_sb', 'shoot_boxing', 'gsb', 'キック', True), ('gbr_rise', 'rise', 'grs', 'キック', True),
+                                             ('gbr_rebels', 'rebels', 'grb', 'キック', True), ('gbr_muaylok', 'muay_lok', 'gml', 'キック', True),
+                                             ('gbr_nagoyakick', 'nagoya_kick', 'gnk2', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
@@ -784,7 +786,11 @@ def load():
                 main = o
                 continue
             n0 = len(bouts[main['event_id']])
+            # 同じ日の同じ名前の大会（RISE 公式に同じ大会の結果ページが2つある RISE WEST.12 など）は、同じ組み合わせの試合を重ねない（91回目）
+            have = {frozenset((norm(x['fighter1']), norm(x['fighter2']))) for x in bouts[main['event_id']]} if gap == 0 else set()
             for i, x in enumerate(bouts.pop(o['event_id'], [])):
+                if frozenset((norm(x['fighter1']), norm(x['fighter2']))) in have:
+                    continue
                 x['event_id'] = main['event_id']
                 if str(x.get('match_no') or '').isdigit():
                     x['match_no'] = str(n0 + i + 1)

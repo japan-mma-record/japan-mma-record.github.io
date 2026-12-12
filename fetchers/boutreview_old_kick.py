@@ -41,7 +41,7 @@ ORGS = [
 URLORG = [(r'all-japan-kick|aj-kick|/\d{4}all/', 'bro_ajkf'), (r'shin-nihon-kick|/\d{4}new/|/\d{4}nj/', 'bro_shinnihon'), (r'/\d{6}ma\.html|/\d{4}ma/', 'bro_majkf'),
           (r'njkf', 'bro_njkf'), (r'shootboxing|/\d{4}sb/', 'bro_sb'), (r'jnet|j-network', 'bro_jnetwork'), (r'/\d{4}nihon/|/nihon-kick|\d{6}nihon-kick', 'bro_nkb'),
           (r'rise', 'bro_rise'), (r'ikusa', 'bro_ikusa'), (r'nkb', 'bro_nkb')]
-DEFNAME = {'gbr_ajkf': '全日本キック', 'gbr_shinnihon': '新日本キック', 'gbr_majkf': 'MA日本キック', 'gbr_njkf': 'NJKF', 'gbr_sb': 'シュートボクシング',
+DEFNAME = {'gbr_rebels': 'REBELS', 'gbr_muaylok': 'ムエローク', 'gbr_nagoyakick': 'NAGOYA KICK', 'gbr_ajkf': '全日本キック', 'gbr_shinnihon': '新日本キック', 'gbr_majkf': 'MA日本キック', 'gbr_njkf': 'NJKF', 'gbr_sb': 'シュートボクシング',
            'gbr_jnetwork': 'J-NETWORK', 'gbr_rise': 'R.I.S.E.', 'gbr_nkb': 'NKB',
            'bro_ajkf': '全日本キック', 'bro_shinnihon': '新日本キック', 'bro_majkf': 'MA日本キック', 'bro_njkf': 'NJKF', 'bro_sb': 'シュートボクシング',
            'bro_jnetwork': 'J-NETWORK', 'bro_rise': 'R.I.S.E.', 'bro_ikusa': 'IKUSA', 'bro_nkb': 'NKB'}
@@ -156,10 +156,15 @@ def parse_table(t):
 # 公式の取り込みがある団体は公式に無い年だけ（NJKF は2009年から公式、シュートボクシングは2010年から公式）
 GBR = {'ajkick': ('gbr_ajkf', ''), 'shinkick': ('gbr_shinnihon', ''), 'makick': ('gbr_majkf', ''), 'njkf': ('gbr_njkf', '2009-01-01'),
        'j-net': ('gbr_jnetwork', ''), 'j-girls': ('gbr_jnetwork', ''), 'nkb': ('gbr_nkb', '2019-01-01'), 'sb': ('gbr_sb', '2010-01-01'),
-       'rise': ('gbr_rise', '2003-01-01')}
+       'rise': ('gbr_rise', '2003-01-01'), 'njkick': ('gbr_shinnihon', ''), 'rebels': ('gbr_rebels', ''), 'muaylok': ('gbr_muaylok', ''),
+       'nagoyakick': ('gbr_nagoyakick', '')}
+# 読まないページ（アマチュアの大会）
+SKIP = {'https://gbring.com/sokuho/result/result2012_04/0401_rebels.htm'}
 
 
 def gbr_org(url):
+    if url in SKIP:
+        return None
     m = re.search(r'gbring\.com/sokuho/result/.*/\d{4}_([a-z0-9-]+?)(?:_\d+)?\.htm', url)
     return GBR.get(m[1]) if m else None
 

@@ -130,8 +130,8 @@ def parse(lines):
             cur.append(x)
     for blk in blocks:
         head = re.sub(r'^▼\s*', '', blk[0]).strip()
-        if re.search(r'エキシ|アマチュア|ジュニア|キッズ|U-?1\d|Jr\.?', head):
-            continue
+        if re.search(r'エキシ|アマチュア|ジュニア|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合', head):
+            continue   # キックの大会の中の柔術・MMA の試合も入れない
         fs, meth = [], ''
         for x in blk[1:12]:
             f = fighter(x)

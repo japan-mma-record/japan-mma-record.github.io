@@ -232,6 +232,8 @@ def parse_event(page, url):
                 continue
             method, rd, tm = parse_method(mline, title)
             (m1, n1, g1), (m2, n2, g2) = fs
+            if '名前' in (n1, n2):
+                continue   # 公式のページの作りかけのひな形の行（「名前 vs 名前」。91回目）
             winner = ''
             if m1 == 'w' and m2 == 'l':
                 winner = '1'
