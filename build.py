@@ -355,7 +355,12 @@ def load():
     # 公式の大会ページの試合で、まだない試合を足し、ある試合は空いている勝敗・決まり手・R・時間・階級を埋める。所属は SBGYM に入れる
     sbn = lambda x: re.sub(r'[\s　“”"・･•.．]', '', x or '').lower()   # 「ポー．アビシット」と「ポー.アビシット」、「ソー．ウドムソン」と「ソーウドムソン」も同じ
     # 公式サイトから取り込む団体（data/<フォルダ>/events.tsv・bouts.tsv）：フォルダ, 団体キー, 新しい大会の番号の頭, 試合のルール欄, 所属を使うか
-    for SRCDIR, PKEY, EPRE, RULE, GYMOK in (('shootboxing', 'shoot_boxing', 'sb', 'キック', True), ('ganryujima', 'ganryujima', 'gr', '', False)):
+    # K-1 JAPAN GROUP 公式（fetchers/k1group.py。K-1 WGP・Krush・Krush-EX）も同じ形で取り込む（管理者の指示 2026-12-12「日本の主なキックの団体も網羅して」）
+    SAMEDAY = {'k1': ('k1', 'k1_max'), 'krush': ('krush',)}
+    for SRCDIR, PKEY, EPRE, RULE, GYMOK in (('shootboxing', 'shoot_boxing', 'sb', 'キック', True), ('ganryujima', 'ganryujima', 'gr', '', False),
+                                             ('k1wgp', 'k1', 'k1g', 'キック', False), ('krush', 'krush', 'kr', 'キック', False), ('krush_ex', 'krush', 'kx', 'キック', False),
+                                             # UWF系（fetchers/uwf.py。プロレス試合結果データベースの各大会の記事）。UWFルールの試合は MMA の戦績に数えない（管理者の指示 2026-12-12「これも入れて」）
+                                             ('pw_uwf_1st', 'uwf_1st', 'u1', 'UWF', False), ('pw_uwf', 'uwf', 'u2', 'UWF', False), ('pw_pwfg', 'pwfg', 'fg', 'UWF', False), ('pw_uwf_inter', 'uwf_inter', 'ui', 'UWF', False)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
@@ -365,7 +370,7 @@ def load():
                 by_src[u] = eid
         sb_day = collections.defaultdict(list)
         for eid, e in events.items():
-            if e.get('promotion') == PKEY:
+            if e.get('promotion') in SAMEDAY.get(PKEY, (PKEY,)):
                 sb_day[e['date']].append(eid)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'events.tsv')):
             eid = by_src.get(r['url']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 else '')
@@ -380,7 +385,9 @@ def load():
             have = {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))): b for b in cur}
             nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
             for x in sbb.get(r['sb_id'], []):
-                f1, f2 = alias(x['fighter1']), alias(x['fighter2'])
+                # K-1 公式は「森川 絆」「ケンジ ザノリニ」のように名前の間に空白がある。このサイトの書き方（森川絆・ケンジ・ザノリニ）にそろえる
+                jn = lambda n: re.sub(r'(?<=[ァ-ヶー])[ 　]+(?=[ァ-ヶ])', '・', re.sub(r'(?<=[一-龥ぁ-んァ-ヶ々ー])[ 　]+(?=[一-龥ぁ-ん々])|(?<=[一-龥々])[ 　]+(?=[ァ-ヶ])', '', (n or '').strip()))
+                f1, f2 = alias(jn(x['fighter1'])), alias(jn(x['fighter2']))
                 ama = bool(re.search(r'アマチュア|STC|Jr|ジュニア|キッズ|U-?1[0-9]', x['title'] or ''))
                 wt = (x['title'] or '').split(' / ')[0] if re.search(r'kg|㎏|級', (x['title'] or '').split(' / ')[0]) else ''
                 ob = have.get(frozenset((sbn(f1), sbn(f2))))
@@ -411,6 +418,8 @@ def load():
                     for k, v in (('winner', w), ('method', x['method']), ('round', x['round']), ('time', x['time']), ('weight', wt)):
                         if v and not ob.get(k):
                             ob[k] = v
+                    if x.get('video'):
+                        OFFVID[(eid, str(ob.get('match_no') or ''), sbn(ob.get('fighter1')))] = x['video']
                     mno = ob.get('match_no')
                     g1, g2 = (x['gym2'], x['gym1']) if flip else (x['gym1'], x['gym2'])
                     if GYMOK:
@@ -428,6 +437,8 @@ def load():
                     if len(hit) == 1:
                         b[f'fighter{k}_id'] = hit[0]
                 cur.append(b)
+                if x.get('video'):
+                    OFFVID[(eid, str(nmax), sbn(f1))] = x['video']
                 if GYMOK:
                     SBGYM.append((eid, str(nmax), f1, x['gym1']))
                     SBGYM.append((eid, str(nmax), f2, x['gym2']))
@@ -1084,6 +1095,7 @@ EVFIXMISS = []   # data/event_fixes.tsv で、大会番号が見つからなか�
 FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
 SDBIRTH = {}
 SBGYM = []
+OFFVID = {}   # 公式の結果ページの試合動画（大会id, 試合番号, 選手1の名前）→ URL
 GNAME = lambda x: x
 MERGED = {}   # 消えた選手番号 → まとめ先の選手番号（Wikipediaの記録の付け替えに使う）
 
@@ -1308,7 +1320,7 @@ def main():
         vids[(r.get('date', ''), frozenset((norm(r.get('fighter1')), norm(r.get('fighter2')))))] = u
     for e in ev:
         for b in bouts[e['event_id']]:
-            b['video'] = vids.get((e['date'], frozenset((norm(b['fighter1']), norm(b['fighter2'])))), '')
+            b['video'] = vids.get((e['date'], frozenset((norm(b['fighter1']), norm(b['fighter2'])))), '') or OFFVID.get((e['event_id'], str(b.get('match_no') or ''), re.sub(r'[\s　“”"・･•.．]', '', b.get('fighter1') or '').lower()), '')   # 公式の結果ページの動画（K-1 公式チャンネル）
     # 団体公式チャンネルの動画の一覧（data/yt/list.tsv、fetchers/yt_videos.py）：題名に両方の選手名が入っていて、
     # その団体の試合で当てはまるのが1試合だけのとき、その試合の公式動画にする
     used = set(vids.values())
@@ -2301,7 +2313,7 @@ def main():
                 c, t = RS.get(x[1], ('o', '—'))
                 rows.append((x[0], f'<tr><td><span class="rs {c}">{t}</span></td><td><span class="nb">{html.escape(x[2])}</span></td><td>{html.escape(x[4])}<span class="unc">{'Wikipedia' if r0.get('wiki_title') else '海外の大会'}</span></td>'
                                    f'<td class="num">{html.escape(x[0])}</td><td>{html.escape(x[3])}</td><td class="num"></td></tr>'))
-        SPORT = {'': '総合格闘技', 'キック': 'キックボクシング', 'グラップリング': 'グラップリング', '柔術': '柔術', 'ボクシング': 'ボクシング', 'ラウェイ': 'ラウェイ', '空道・その他': '空道'}
+        SPORT = {'': '総合格闘技', 'キック': 'キックボクシング', 'グラップリング': 'グラップリング', '柔術': '柔術', 'ボクシング': 'ボクシング', 'ラウェイ': 'ラウェイ', '空道・その他': '空道', 'UWF': 'UWF', '異種格闘技戦': '異種格闘技戦'}
         sc = collections.Counter(SPORT[b.get('rule') or ''] for e, b, s in lst if (b.get('rule') or '') in SPORT)
         sport = '・'.join(k for k, v in sc.most_common(2) if v * 4 >= max(sc.values())) if sc else '総合格闘技'
         base_u = site['base_url'].rstrip('/') + '/'
