@@ -687,8 +687,9 @@ def load():
            ('njkf', 'nj', r'ニュージャパンキック|NJKF'), ('j_network', 'jn', r'J-NETWORK|J－NETWORK'), ('nkb', 'nk', r'(?<![全新ツA])日本キックボクシング連盟|NKB'),
            ('m1_muaythai', 'm1', r'M-1 ?FAIRTEX|M-1ムエタイ|M-1 ムエタイ'), ('ikusa', 'ik', r'IKUSA'),
            ('rebels', 're', r'REBELS'), ('knockout', 'ko', r'KNOCK OUT'), ('wpmf_japan', 'wp', r'WPMF'), ('japan_kickboxing_innovation', 'in', r'INNOVATION|イノベーション'), ('japan_kickboxing_association', 'ja', r'ジャパンキック'),
-           ('k1', '', r'K-1')]   # K-1 は団体名の欄で海外の大会と分けられないので、その日（前後1日）に K-1 の大会があるときだけそこに足す（大会は作らない）
-    KWSAME = {'k1': ('k1', 'k1_max')}
+           ('k1', '', r'K-1'), ('deep_kick', '', r'DEEP☆KICK'), ('bigbang', '', r'Bigbang|BigBang|ビッグバン'),
+           ('hoost_cup', '', r'HOOST CUP'), ('bom', '', r'BOM|The Battle Of Muaythai'), ('muay_lok', '', r'ムエローク|Muay Lok')]   # 大会を作らず、その日の大会に足すだけ（略が空）   # K-1 は団体名の欄で海外の大会と分けられないので、その日（前後1日）に K-1 の大会があるときだけそこに足す（大会は作らない）
+    KWSAME = {'k1': ('k1', 'k1_max')}   # Krush・RISE は公式の結果が全部あるので足さない
     kwk = {}
     kwn = collections.Counter((r['page'], r.get('date') or '') for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')))
     for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
@@ -720,6 +721,11 @@ def load():
     day_all = collections.defaultdict(list)
     for eid, e in events.items():
         day_all[e['date']].append(eid)
+        mnd = re.search(r'(\d{4})年(\d{1,2})月(\d{1,2})日', e.get('name') or '')   # Krush-EX の公式の日付が大会名の日付と違うもの（後で大会名の日付に直る）
+        if mnd:
+            dn = f'{mnd[1]}-{int(mnd[2]):02d}-{int(mnd[3]):02d}'
+            if dn != e['date']:
+                day_all[dn].append(eid)
     nkw = collections.Counter()
     kw_added = {}
     KW_LOG = []
