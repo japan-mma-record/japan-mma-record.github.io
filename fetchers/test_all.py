@@ -514,3 +514,17 @@ assert (_e['date'], _e['name'], _e['venue']) == ('2026-07-26', 'HOOST CUP CENTRA
 assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('大岩竜世', '1', '判定3-0') and _b[1]['winner'] == '2' and _b[5]['winner'] == 'draw', _b[:2]
 assert (_b[6]['method'], _b[6]['round'], _b[6]['time']) == ('KO', '2', '1:43') and not any('xxx' in x['fighter1'] for x in _b), _b[6]
 print('HOOST CUP 公式: 正常')
+
+# NKB 公式（nkb.py、90回目に足した）：印が名前の前・後ろ、「本戦 判定ドロー」「延長 判定3-0」で印が両方△の試合は入れない、2019年の「●」（勝ち）と「×」
+import nkb
+_d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'nkb_posts.json'), encoding='utf-8'))
+_p = [x for x in _d if '鐡人' in x['title']['rendered']][0]
+_b = nkb.parse_post(_p['content']['rendered'], 'x')
+assert nkb.event_of(_p)['date'] == '2026-10-10' and nkb.event_of(_p)['venue'] == '後楽園ホール'
+_x = _b[0]
+assert (_x['fighter1'], _x['gym1'], _x['fighter2'], _x['winner'], _x['method'], _x['round'], _x['time']) == ('大月慎也', 'Team arco iris', '健吾', '2', 'KO', '2', '1:35'), _x
+assert not any(x['fighter1'] == '堀井幸輝' for x in _b) and not any(x['fighter1'] == '中澤花道' for x in _b)
+_p = [x for x in _d if x['title']['rendered'].startswith('2019')][0]
+_b = nkb.parse_post(_p['content']['rendered'], 'x')
+assert (_b[0]['fighter1'], _b[0]['fighter2'], _b[0]['winner']) == ('ひろあき', '髙橋亮', '2'), _b[0]
+print('NKB 公式: 正常')
