@@ -455,7 +455,9 @@ def load():
                                              ('efs_shuken', 'shuken', 'ssh', 'キック', True), ('efs_wpmf', 'wpmf_japan', 'swp', 'キック', True),
                                              ('efs_lok', 'legend_of_kickboxer', 'slk', 'キック', True), ('efs_kos', 'king_of_strikers', 'sks', 'キック', True),
                                              ('efs_nknl', 'no_kick_no_life', 'snk', 'キック', True), ('efs_rebels', 'rebels', 'srb', 'キック', True),
-                                             ('efs_highspeed', 'high_speed', 'shs', 'キック', True), ('efs_fg', 'fg', 'sfg', 'キック', True)):
+                                             ('efs_highspeed', 'high_speed', 'shs', 'キック', True), ('efs_fg', 'fg', 'sfg', 'キック', True),
+                                             ('efs_windy', 'windy_super_fight', 'swd', 'キック', True),
+                                             ('efs_kickclasico', 'kick_clasico', 'skc', 'キック', True), ('efs_doonesbest', 'do_ones_best', 'sob', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
