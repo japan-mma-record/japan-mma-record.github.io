@@ -10,6 +10,7 @@
 大会の団体はページの頭の団体名で決め、下の ORGS に無い団体（ムエタイの海外の大会・K-1 など）は入れない。
 
 使い方: python3 fetchers/boutreview_old_kick.py 保存したページのフォルダ（probe-web の probe/out と index.txt）
+  eFight の試合結果の記事（index.txt の5列目に見出しの【】の中を書いておく。data/efh_<団体>/ に書く）も読める。
   GBR（gbring.com）の速報の試合結果のページ（▼見出し・○●の印。BOUTREVIEW の今の形と同じに読める）も読める（data/gbr_<団体>/ に書く）。
   data/bro_<団体>/events.tsv・bouts.tsv に書く（build.py の「for SRCDIR, PKEY, EPRE, RULE, GYMOK in (...)」の一覧で取り込む）。
   前に書いた行は残し、同じ大会（出典の URL）は新しく読んだものに置き換える。
@@ -41,7 +42,9 @@ ORGS = [
 URLORG = [(r'all-japan-kick|aj-kick|/\d{4}all/', 'bro_ajkf'), (r'shin-nihon-kick|/\d{4}new/|/\d{4}nj/', 'bro_shinnihon'), (r'/\d{6}ma\.html|/\d{4}ma/', 'bro_majkf'),
           (r'njkf', 'bro_njkf'), (r'shootboxing|/\d{4}sb/', 'bro_sb'), (r'jnet|j-network', 'bro_jnetwork'), (r'/\d{4}nihon/|/nihon-kick|\d{6}nihon-kick', 'bro_nkb'),
           (r'rise', 'bro_rise'), (r'ikusa', 'bro_ikusa'), (r'nkb', 'bro_nkb')]
-DEFNAME = {'gbr_rebels': 'REBELS', 'gbr_muaylok': 'ムエローク', 'gbr_nagoyakick': 'NAGOYA KICK', 'gbr_ajkf': '全日本キック', 'gbr_shinnihon': '新日本キック', 'gbr_majkf': 'MA日本キック', 'gbr_njkf': 'NJKF', 'gbr_sb': 'シュートボクシング',
+DEFNAME = {'efh_rebels': 'REBELS', 'efh_hoostcup': 'HOOST CUP', 'efh_innovation': 'INNOVATION', 'efh_jka': 'ジャパンキック', 'efh_knockout': 'KNOCK OUT',
+           'efh_bom': 'BOM', 'efh_muaylok': 'ムエローク', 'efh_shuken': '蹴拳', 'efh_mtopen': 'ムエタイオープン', 'efh_khaos': 'KHAOS', 'efh_wpmf': 'WPMF',
+           'gbr_rebels': 'REBELS', 'gbr_muaylok': 'ムエローク', 'gbr_nagoyakick': 'NAGOYA KICK', 'gbr_ajkf': '全日本キック', 'gbr_shinnihon': '新日本キック', 'gbr_majkf': 'MA日本キック', 'gbr_njkf': 'NJKF', 'gbr_sb': 'シュートボクシング',
            'gbr_jnetwork': 'J-NETWORK', 'gbr_rise': 'R.I.S.E.', 'gbr_nkb': 'NKB',
            'bro_ajkf': '全日本キック', 'bro_shinnihon': '新日本キック', 'bro_majkf': 'MA日本キック', 'bro_njkf': 'NJKF', 'bro_sb': 'シュートボクシング',
            'bro_jnetwork': 'J-NETWORK', 'bro_rise': 'R.I.S.E.', 'bro_ikusa': 'IKUSA', 'bro_nkb': 'NKB'}
@@ -169,7 +172,25 @@ def gbr_org(url):
     return GBR.get(m[1]) if m else None
 
 
+# eFight の試合結果の記事（probe-web の履歴に残っていたもの。見出しの【】で団体を決める）→ (フォルダ, この日より前の大会だけ)
+EFH = [(r'レベルス|REBELS', 'efh_rebels', '2021-01-01'), (r'新日本キック', 'efh_shinnihon', ''), (r'^NJKF$|ニュージャパンキック', 'efh_njkf', '2009-01-01'),
+       (r'J-NETWORK|J-GIRLS', 'efh_jnetwork', ''), (r'MA日本キック|MAキック', 'efh_majkf', ''), (r'ホーストカップ|HOOST', 'efh_hoostcup', '2022-12-01'),
+       (r'イノベーション|INNOVATION', 'efh_innovation', ''), (r'^NKB$', 'efh_nkb', '2019-01-01'), (r'ジャパンキック', 'efh_jka', '2019-01-01'),
+       (r'KNOCK OUT', 'efh_knockout', '2021-01-01'), (r'^BOM$', 'efh_bom', ''), (r'ムエローク', 'efh_muaylok', ''), (r'蹴拳', 'efh_shuken', ''),
+       (r'ムエタイオープン', 'efh_mtopen', ''), (r'全日本キック', 'efh_ajkf', '2011-01-01'), (r'KHAOS', 'efh_khaos', ''), (r'WPMF', 'efh_wpmf', '')]
+
+
+def efh_org(tag):
+    for rx, f, until in EFH:
+        if re.search(rx, tag or ''):
+            return f, until
+    return None
+
+
 def org_of(url, text):
+    if 'efight.jp' in url:
+        g = efh_org(text)
+        return g[0] if g else ''
     if 'gbring.com' in url:
         g = gbr_org(url)
         return g[0] if g else ''
@@ -182,18 +203,46 @@ def org_of(url, text):
     return ''
 
 
+def add_event(res, folder, date, name, venue, url, bouts):
+    name = re.sub(r'\s+', ' ', name.replace('"', ' ')).strip()
+    if re.match(r'^「[^「」]*」$', name):
+        name = name[1:-1]
+    if not name or len(name) > 70 or re.match(r'^開場|^\d', name):
+        name = DEFNAME.get(folder) or DEFNAME.get('bro_' + folder.split('_', 1)[1], '') or folder.split('_', 1)[1].upper()
+    sid = date.replace('-', '')
+    cur = res.setdefault(folder, {}).setdefault(sid, {'ev': {'sb_id': sid, 'date': date, 'name': name, 'venue': venue, 'url': url}, 'bouts': []})
+    have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
+    if len(bouts) > len(cur['bouts']):
+        cur['ev'] = {'sb_id': sid, 'date': date, 'name': name, 'venue': venue or cur['ev']['venue'], 'url': url}
+    for x in bouts:
+        if frozenset((x['fighter1'], x['fighter2'])) not in have:
+            x['sb_id'] = sid
+            cur['bouts'].append(x)
+
+
 def main(d):
-    idx = {}
+    idx, tags = {}, {}
     for l in open(os.path.join(d, 'index.txt'), encoding='utf-8'):
         p = l.split()
         if len(p) >= 4 and p[1] == '200':
             idx[p[0]] = p[3]
+            tags[p[0]] = ' '.join(p[4:])
     res = {}
     for n, url in idx.items():
         path = os.path.join(d, n + '.html')
         if not os.path.exists(path):
             continue
         t = dec(open(path, 'rb').read())
+        if 'efight.jp' in url:
+            import efight_kick
+            g = efh_org(tags.get(n))
+            if not g:
+                continue
+            e, bouts = efight_kick.parse(efight_kick.body_lines(t), '')
+            if not e['date'] or not bouts or (g[1] and e['date'] >= g[1]) or re.search(r'アマチュア|記者会見', e['name']):
+                continue
+            add_event(res, g[0], e['date'], e['name'] or DEFNAME.get(g[0], ''), e['venue'], url, bouts)
+            continue
         date, name, venue, around, abroad = head_info(t, url)
         if not date or abroad or re.search(r'アマチュア|記者会見', name):
             continue
@@ -210,20 +259,7 @@ def main(d):
         if not bouts:
             continue
         name = re.sub(r'^\(?(レポ|結果|速報)[^)]*\)?\s*', '', name).strip()
-        name = re.sub(r'\s+', ' ', name.replace('"', ' ')).strip()
-        if re.match(r'^「[^「」]*」$', name):
-            name = name[1:-1]
-        if not name or len(name) > 70 or re.match(r'^開場|^\d', name):
-            name = DEFNAME[folder]
-        sid = date.replace('-', '')
-        cur = res.setdefault(folder, {}).setdefault(sid, {'ev': {'sb_id': sid, 'date': date, 'name': name, 'venue': venue, 'url': url}, 'bouts': []})
-        have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
-        if len(bouts) > len(cur['bouts']):
-            cur['ev'] = {'sb_id': sid, 'date': date, 'name': name, 'venue': venue or cur['ev']['venue'], 'url': url}
-        for x in bouts:
-            if frozenset((x['fighter1'], x['fighter2'])) not in have:
-                x['sb_id'] = sid
-                cur['bouts'].append(x)
+        add_event(res, folder, date, name, venue, url, bouts)
     for folder, days in res.items():
         path = os.path.join(ROOT, 'data', folder)
         os.makedirs(path, exist_ok=True)

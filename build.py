@@ -407,7 +407,17 @@ def load():
                                              ('gbr_jnetwork', 'j_network', 'gjn', 'キック', True), ('gbr_nkb', 'nkb', 'gnk', 'キック', True),
                                              ('gbr_sb', 'shoot_boxing', 'gsb', 'キック', True), ('gbr_rise', 'rise', 'grs', 'キック', True),
                                              ('gbr_rebels', 'rebels', 'grb', 'キック', True), ('gbr_muaylok', 'muay_lok', 'gml', 'キック', True),
-                                             ('gbr_nagoyakick', 'nagoya_kick', 'gnk2', 'キック', True)):
+                                             ('gbr_nagoyakick', 'nagoya_kick', 'gnk2', 'キック', True),
+                                             # eFight の試合結果の記事のうち probe-web の履歴に残っていたもの（タグの付いていない古い記事を含む。fetchers/boutreview_old_kick.py。毎週は動かさない）
+                                             ('efh_rebels', 'rebels', 'hrb', 'キック', True), ('efh_shinnihon', 'new_japan_kickboxing', 'hsn', 'キック', True),
+                                             ('efh_njkf', 'njkf', 'hnj', 'キック', True), ('efh_jnetwork', 'j_network', 'hjn', 'キック', True),
+                                             ('efh_majkf', 'martial_arts_japan_kickboxing_federation', 'hmj', 'キック', True), ('efh_hoostcup', 'hoost_cup', 'hhc', 'キック', True),
+                                             ('efh_innovation', 'japan_kickboxing_innovation', 'hin', 'キック', True), ('efh_nkb', 'nkb', 'hnk', 'キック', True),
+                                             ('efh_jka', 'japan_kickboxing_association', 'hja', 'キック', True), ('efh_knockout', 'knockout', 'hko', 'キック', True),
+                                             ('efh_bom', 'bom', 'hbm', 'キック', True), ('efh_muaylok', 'muay_lok', 'hml', 'キック', True),
+                                             ('efh_shuken', 'shuken', 'hsh', 'キック', True), ('efh_mtopen', 'muaythai_open', 'hmo', 'キック', True),
+                                             ('efh_ajkf', 'ajkf', 'haj', 'キック', True), ('efh_khaos', 'khaos', 'hkh', 'キック', True),
+                                             ('efh_wpmf', 'wpmf_japan', 'hwp', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
@@ -449,7 +459,7 @@ def load():
                         if ob:
                             break
                 fzflip = None
-                if not ob and SRCDIR.startswith(('br_', 'bro_', 'gbr_')):
+                if not ob and SRCDIR.startswith(('br_', 'bro_', 'gbr_', 'efh_')):
                     # 記事から入る試合（BOUTREVIEW・GBR）は、同じ大会の別の出典と名前の字が少し違うことがある（「富樫龍一」と「冨樫龍一」、
                     # 「栗本直基」と「栗本直樹」）。片方の名前が同じで、もう片方がよく似ていれば同じ試合（91回目）
                     a1, a2 = sbn(f1), sbn(f2)
