@@ -395,7 +395,12 @@ def load():
                                              ('br_kpkb', 'kpkb', 'bkp', 'キック', True), ('br_zennihon', 'all_japan_kickboxing_association', 'bzn', 'キック', True),
                                              ('br_muaylok', 'muay_lok', 'bml', 'キック', True), ('br_mtopen', 'muaythai_open', 'bmo', 'キック', True),
                                              ('br_shuken', 'shuken', 'bsh', 'キック', True), ('br_nknl', 'no_kick_no_life', 'bnl', 'キック', True),
-                                             ('br_seiiki', 'seiiki', 'bse', 'キック', True), ('br_sbattle', 's_battle', 'bsb', 'キック', True)):
+                                             ('br_seiiki', 'seiiki', 'bse', 'キック', True), ('br_sbattle', 's_battle', 'bsb', 'キック', True),
+                                             # 古い BOUTREVIEW（1999〜2004年）のキックの大会のレポート（fetchers/boutreview_old_kick.py。一度だけ読んだもの。毎週は動かさない）。当時の「日本キック」は NKB
+                                             ('bro_ajkf', 'ajkf', 'oaj', 'キック', True), ('bro_shinnihon', 'new_japan_kickboxing', 'osn', 'キック', True),
+                                             ('bro_majkf', 'martial_arts_japan_kickboxing_federation', 'omj', 'キック', True), ('bro_njkf', 'njkf', 'onj', 'キック', True),
+                                             ('bro_sb', 'shoot_boxing', 'osb', 'キック', True), ('bro_jnetwork', 'j_network', 'ojn', 'キック', True),
+                                             ('bro_rise', 'rise', 'ors', 'キック', True), ('bro_ikusa', 'ikusa', 'oik', 'キック', True), ('bro_nkb', 'nkb', 'onk', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)

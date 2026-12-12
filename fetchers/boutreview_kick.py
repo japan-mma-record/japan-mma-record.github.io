@@ -78,8 +78,8 @@ def get(url):
 
 
 def body_lines(content):
-    t = re.sub(r'<script.*?</script>|<style.*?</style>', '', content, flags=re.S)
-    t = re.sub(r'<br\s*/?>|</p>|</div>|</h\d>|</li>|</td>|</tr>', '\n', t)
+    t = re.sub(r'<script.*?</script>|<style.*?</style>', '', content, flags=re.S | re.I)
+    t = re.sub(r'<br\s*/?>|</p>|</div>|</h\d>|</li>|</td>|</tr>', '\n', t, flags=re.I)
     t = H.unescape(re.sub(r'<[^>]+>', '', t)).replace('\xa0', ' ')
     out = []
     for x in t.split('\n'):
