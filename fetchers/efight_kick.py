@@ -35,14 +35,14 @@ BASE = 'https://efight.jp'
 # eFight のタグ → data/ のフォルダ（build.py の一覧にも同じフォルダを書く）
 # KNOCK OUT・REBELS は2021年から KNOCK OUT 公式（fetchers/knockout.py）にあるので、それより前の大会だけ（同じ大会を二重に入れない）
 # 大会名がこの形に合うものだけ入れる（knock-out のタグには、KNOCK OUT の前の「NO KICK NO LIFE」の大会も付いている）
-NAME_OK = {'knock-out': r'KNOCK OUT'}
+NAME_OK = {'knock-out': r'KNOCK OUT', 'm-1': r'ムエタイ|MUAY|Muay'}   # m-1 のタグには M-1 の総合格闘技の大会も付くので、ムエタイの大会（M-1ムエタイチャレンジ）だけ
 TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-01-01'), 'j-network': ('efight_jnetwork', ''), 'knock-out': ('efight_knockout', '2021-01-01'),
         '新日本キック': ('efight_shinnihon', ''), 'khaos': ('efight_khaos', ''), 'wpmf': ('efight_wpmf', ''),
         'nkb': ('efight_nkb', '2019-01-01'),
         'K-1甲子園': ('efight_k1koshien', ''), 'ジャパンキック': ('efight_jka', '2019-01-01'), 'イノベーション': ('efight_innovation', ''),
         # 92回目に足した：公式の取り込みがある団体は、公式に無い年だけ（シュートボクシングは2010年から・NJKF は2009年から公式）
         'shootboxing': ('efight_sb', '2010-01-01'), 'njkf': ('efight_njkf', '2009-01-01'), 'j-girls': ('efight_jgirls', ''),
-        '全日本キック': ('efight_ajkf', ''), 'ムエローク': ('efight_muaylok', ''), 'bom': ('efight_bom', '')}   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
+        '全日本キック': ('efight_ajkf', ''), 'ムエローク': ('efight_muaylok', ''), 'bom': ('efight_bom', ''), 'm-1': ('efight_m1muaythai', '')}   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 
 
@@ -192,7 +192,7 @@ def run(tag):
                                    'khaos': 'KHAOS', 'wpmf': 'WPMF', 'nkb': 'NKB',
                                    'K-1甲子園': 'K-1甲子園', 'ジャパンキック': 'ジャパンキック', 'イノベーション': 'INNOVATION',
                                    'shootboxing': 'シュートボクシング', 'njkf': 'NJKF', 'j-girls': 'J-GIRLS', '全日本キック': '全日本キック',
-                                   'ムエローク': 'ムエローク', 'bom': 'BOM'}.get(tag, tag)
+                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ'}.get(tag, tag)
         sid = e['date'].replace('-', '')
         cur = byday.setdefault(sid, {'ev': dict(e, sb_id=sid, url=BASE + u + '/'), 'bouts': []})
         have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
