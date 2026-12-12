@@ -65,7 +65,7 @@ for folder in sorted(glob.glob('data/efh_*')):
         ev,bs=EK.parse(lines,e['sb_id'])
         prev=[b for b in B if b['sb_id']==e['sb_id']]
         have={frozenset((b['fighter1'],b['fighter2'])) for b in prev}
-        add=[b for b in bs if not re.search(r'オヤジ|おやじ|中学生|小学|U-?1[0-9]|ジュニア|キッズ|アマチュア|エキシ',b['label']+b['title']) and b['fighter1'] and b['fighter2'] and frozenset((b['fighter1'],b['fighter2'])) not in have]
+        add=[b for b in bs if not re.search(r'オヤジ|おやじ|中学生|小学|U-?1[0-9]|ジュニア|キッズ|アマチュア|エキシ|JUNIOR|一般|[A-CＡ-Ｃ]クラス|セミプロ|空手マッチ|防具|ヘッドギア|ワンキャッチ|1R2分2R1分|NEW AGE',b['label']+b['title']) and b['fighter1'] and b['fighter2'] and frozenset((b['fighter1'],b['fighter2'])) not in have]
         if add:
             print(folder,e['sb_id'],e['name'],len(prev),'+',len(add), '' if ok else 'MISSING PAGES')
             added+=len(add)
