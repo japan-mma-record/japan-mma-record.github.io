@@ -635,8 +635,8 @@ def load():
                     dm = methods.tidy('引き分け ' + (b.get('method') or ''))
                     if dm.startswith('引き分け（判定') and re.search(r'\d', dm):
                         new['method'] = dm
-            elif sm and kind(sm) == kind(b.get('method')) and (b.get('method') or '').strip() in ('一本', 'TKO', 'KO') and '（' in sm:
-                # このサイトの決まり手が「一本」「TKO」「KO」だけで、あちらに技・打撃の中身があるときは、あちらの書き方にする（89回目）
+            elif sm and kind(sm) == kind(b.get('method')) and (b.get('method') or '').strip() in ('一本', 'TKO', 'KO', '判定') and '（' in sm:
+                # このサイトの決まり手が「一本」「TKO」「KO」「判定」だけで、あちらに技・打撃の中身（判定は全員一致・スプリットなど）があるときは、あちらの書き方にする（89回目）
                 new['method'] = sm
             for k, v in new.items():
                 if v and str(v) != str(b.get(k) or ''):
