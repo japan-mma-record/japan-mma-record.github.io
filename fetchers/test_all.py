@@ -434,3 +434,26 @@ _e, _b = gladiator.parse(text_lines(read('gladiator_036.html')), 'x')
 assert len(_b) == 18 and _b[1]['fighter1'] == '富士谷雅也' and _b[15]['fighter1'] == 'クォン・ミンス' and '次期タイトル戦決定戦' in _b[15]['weight'], [x['fighter1'] for x in _b]
 assert gladiator.method_of('2R 2分24秒 KO') == ('2', '2:24', 'KO') and gladiator.method_of('判定 2-1') == ('', '', '判定2-1')
 print('GLADIATOR 公式: 正常')
+
+# RISE 公式（rise.py、90回目に足した）：印（○〇◎×△）・所属（国名・肩書き・読み仮名を外す）・1つの枠に2試合・延長R
+import rise
+_e, _b = rise.parse_event(read('rise_192.html'), 'u')
+assert (_e['sb_id'], _e['date'], _e['name'], _e['venue']) == ('26494', '2025-10-19', 'RISE192', '東京・後楽園ホール') and len(_b) == 10, (_e, len(_b))
+_x = [x for x in _b if x['match_no'] == '10'][0]
+assert (_x['fighter1'], _x['gym1'], _x['fighter2'], _x['winner'], _x['method']) == ('常陸飛雄馬', 'TARGET SHIBUYA', 'GUMP', '1', '判定3-0') and _x['video'] == 'https://youtu.be/B0CMyLs-i3s', _x
+_x = [x for x in _b if x['match_no'] == '9'][0]
+assert (_x['fighter1'], _x['gym1'], _x['gym2']) == ('パヌワット・TGT', 'TARGET', 'team AKATSUKI'), _x   # 「タイ/TARGET／同級1位」
+_x = [x for x in _b if x['match_no'] == '3'][0]
+assert (_x['winner'], _x['method'], _x['round'], _x['time']) == ('2', 'KO（左フック）', '1', '1:35'), _x   # ◎ も勝ち
+_e, _b = rise.parse_event(read('rise_120.html'), 'u')
+assert len(_b) == 10 and sorted(int(x['match_no']) for x in _b) == list(range(1, 11)), [x['match_no'] for x in _b]
+_x = [x for x in _b if x['fighter1'] == '白井達也'][0]   # 1つの枠に2試合（2試合目の見出しが枠の中）
+assert (_x['match_no'], _x['fighter2'], _x['winner'], _x['round'], _x['time']) == ('4', '瑠夏', '2', '3', '1:24'), _x
+assert [x for x in _b if x['fighter2'] == '畠山岬'][0]['fighter1'] == '加藤雄'   # 「加藤 雄」の空白を詰める
+_e, _b = rise.parse_event(read('rise_west19.html'), 'u')
+_x = [x for x in _b if x['fighter1'] == '山元剣心'][0]
+assert (_x['winner'], _x['method'], _x['round'], _x['time']) == ('2', 'KO', '4', '0:33'), _x   # 3分3R延長1R の「延長R 0分33秒」→ 4R
+assert [x for x in _b if x['fighter1'] == '祐輝'][0]['winner'] == 'draw'
+assert rise.parse_method('2R反則勝ち') == ('反則', '2', '') and rise.parse_method('判定　2−0（30-29,29-29,30-28）') == ('判定2-0', '', '')
+assert rise.event_links('<a href="https://rise-rc.com/result/rise192_result/">x</a><a href="https://rise-rc.com/result/resultyear/2025/">') == ['https://rise-rc.com/result/rise192_result/']
+print('RISE 公式: 正常')

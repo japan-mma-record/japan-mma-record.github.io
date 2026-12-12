@@ -360,7 +360,9 @@ def load():
     for SRCDIR, PKEY, EPRE, RULE, GYMOK in (('shootboxing', 'shoot_boxing', 'sb', 'キック', True), ('ganryujima', 'ganryujima', 'gr', '', False),
                                              ('k1wgp', 'k1', 'k1g', 'キック', False), ('krush', 'krush', 'kr', 'キック', False), ('krush_ex', 'krush', 'kx', 'キック', False),
                                              # UWF系（fetchers/uwf.py。プロレス試合結果データベースの各大会の記事）。UWFルールの試合は MMA の戦績に数えない（管理者の指示 2026-12-12「これも入れて」）
-                                             ('pw_uwf_1st', 'uwf_1st', 'u1', 'UWF', False), ('pw_uwf', 'uwf', 'u2', 'UWF', False), ('pw_pwfg', 'pwfg', 'fg', 'UWF', False), ('pw_uwf_inter', 'uwf_inter', 'ui', 'UWF', False)):
+                                             ('pw_uwf_1st', 'uwf_1st', 'u1', 'UWF', False), ('pw_uwf', 'uwf', 'u2', 'UWF', False), ('pw_pwfg', 'pwfg', 'fg', 'UWF', False), ('pw_uwf_inter', 'uwf_inter', 'ui', 'UWF', False),
+                                             # RISE 公式（fetchers/rise.py。2003年の R.I.S.E. からの全大会。毎週）。所属は公式の結果ページの（ ）の中
+                                             ('rise', 'rise', 'rs', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
