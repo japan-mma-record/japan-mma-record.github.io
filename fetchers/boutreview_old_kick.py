@@ -46,6 +46,7 @@ DEFNAME = {'efh_rebels': 'REBELS', 'efh_hoostcup': 'HOOST CUP', 'efh_innovation'
            'efh_bom': 'BOM', 'efh_muaylok': 'ムエローク', 'efh_shuken': '蹴拳', 'efh_mtopen': 'ムエタイオープン', 'efh_khaos': 'KHAOS', 'efh_wpmf': 'WPMF',
            'gbr_rebels': 'REBELS', 'gbr_muaylok': 'ムエローク', 'gbr_nagoyakick': 'NAGOYA KICK', 'gbr_ajkf': '全日本キック', 'gbr_shinnihon': '新日本キック', 'gbr_majkf': 'MA日本キック', 'gbr_njkf': 'NJKF', 'gbr_sb': 'シュートボクシング',
            'gbr_jnetwork': 'J-NETWORK', 'gbr_rise': 'R.I.S.E.', 'gbr_nkb': 'NKB',
+           'gbr_survivor': 'Survivor', 'gbr_sukdaawrung': 'Suk Daawrung Muay Thai',
            'bro_ajkf': '全日本キック', 'bro_shinnihon': '新日本キック', 'bro_majkf': 'MA日本キック', 'bro_njkf': 'NJKF', 'bro_sb': 'シュートボクシング',
            'bro_jnetwork': 'J-NETWORK', 'bro_rise': 'R.I.S.E.', 'bro_ikusa': 'IKUSA', 'bro_nkb': 'NKB'}
 MK = {'○': 'w', '〇': 'w', '●': 'l', '×': 'l', '△': 'd'}
@@ -179,7 +180,9 @@ GBR = {'ajkick': ('gbr_ajkf', ''), 'shinkick': ('gbr_shinnihon', ''), 'makick': 
        'm-1': ('gbr_m1muaythai', ''), 'jnet': ('gbr_jnetwork', ''), 'muaylook': ('gbr_muaylok', ''),
        'titans': ('gbr_shinnihon', ''), 'syuken': ('gbr_shuken', ''), 'shuken': ('gbr_shuken', ''),
        'newkick': ('gbr_shinnihon', ''), 'ma': ('gbr_majkf', ''), 'nagoya': ('gbr_nagoyakick', ''), 'rebelsex': ('gbr_rebels', ''),
-       'kick': ('gbr_kos', '')}   # kick の住所は KING OF STRIKERS（福岡）だけ入れる（下の main）
+       'kick': ('gbr_kos', ''),
+       # 94回目に足した：小林聡プロデュースの Survivor（新宿FACE、2009〜2011年）、横浜のムエタイ（Suk Daawrung Muay Thai・Muay Thai Wave from YOKOHAMA）（沖縄の琉球かきだみし（kakidamishi）はおやじバトル・アマチュアの試合が混ざり見分けがつかないので入れていない）
+       'survivor': ('gbr_survivor', ''), 'yokohama': ('gbr_sukdaawrung', ''), 'muay': ('gbr_sukdaawrung', '')}   # kick の住所は KING OF STRIKERS（福岡）だけ入れる（下の main）
 # 読まないページ（アマチュアの大会）
 SKIP = {'https://gbring.com/sokuho/result/result2012_04/0401_rebels.htm'}
 
