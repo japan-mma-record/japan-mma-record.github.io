@@ -8,7 +8,7 @@ def pg(u):
     k=idx.get(u) or idx.get(u+'/')
     return subprocess.run(['git','show',f'{k[0]}:probe/out/{k[1]}.html'],capture_output=True,text=True).stdout if k else None
 folder='data/'+sys.argv[1]; urls=sys.argv[2].split(','); name=sys.argv[3] if len(sys.argv)>3 else ''
-SK=r'MMA|総合|DEMOLITIONルール|オヤジ|中学生|小学|U-?1[0-9]|ジュニア|キッズ|アマチュア|エキシ|JUNIOR|一般|[A-C]クラス|セミプロ|空手マッチ|防具|ヘッドギア|ワンキャッチ|NEW AGE'
+SK=r'MMA|総合|DEMOLITIONルール|ヤングファイト|チャレンジマッチ|オヤジ|中学生|小学|U-?1[0-9]|ジュニア|キッズ|アマチュア|エキシ|JUNIOR|一般|[A-C]クラス|セミプロ|空手マッチ|防具|ヘッドギア|ワンキャッチ|NEW AGE'
 ev=None; bouts=[]
 for u in urls:
     t=pg(u); lines=EK.body_lines(t)
