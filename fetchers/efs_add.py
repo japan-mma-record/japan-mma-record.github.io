@@ -9,13 +9,32 @@ def pg(u):
     return subprocess.run(['git','show',f'{k[0]}:probe/out/{k[1]}.html'],capture_output=True,text=True).stdout if k else None
 folder='data/'+sys.argv[1]; urls=sys.argv[2].split(','); name=sys.argv[3] if len(sys.argv)>3 else ''
 SK=r'セミプロ|MMA|総合|DEMOLITIONルール|ヤングファイト|チャレンジマッチ|オヤジ|中学生|小学|U-?1[0-9]|ジュニア|キッズ|アマチュア|エキシ|JUNIOR|一般|[A-C]クラス|セミプロ|空手マッチ|防具|ヘッドギア|ワンキャッチ|NEW AGE'
+def vert(lines):
+    """2021年ごろの eFight の記事の縦の形（名前／(所属)／◯／決まり手／※…／【写真…】／●／名前／(所属)）を「◯名前(所属)」の行にする（96回目）"""
+    L=[l for l in lines if not re.match(r'^【写真',l)]
+    out=[]; i=0; pend=None
+    while i<len(L):
+        x=L[i]
+        if re.fullmatch(r'[○〇◯◎●×✕△]',x):
+            if pend is not None:                     # 名前・所属のあとに印
+                out[pend]=x+out[pend]; pend=None
+            elif i+1<len(L) and not L[i+1].startswith('▼'):   # 印のあとに名前・所属
+                g=L[i+2] if i+2<len(L) and re.match(r'^\(.*\)$',L[i+2]) else ''
+                out.append(x+L[i+1]+g); i+=2+(1 if g else 0); continue
+            i+=1; continue
+        if i+2<len(L) and re.match(r'^\(.*\)$',L[i+1]) and re.fullmatch(r'[○〇◯◎●×✕△]',L[i+2]) and not x.startswith('▼'):
+            out.append(x+L[i+1]); pend=len(out)-1; i+=2; continue
+        out.append(x); i+=1
+    return out
 ev=None; bouts=[]
 for u in urls:
     t=pg(u); lines=EK.body_lines(t)
     for k in range(2,12):
         if f'{u}/{k}/' in t:
-            t2=pg(f'{u}/{k}'); assert t2, f'missing {u}/{k}'
+            t2=pg(f'{u}/{k}')
+            if not t2: print('missing',f'{u}/{k}'); continue
             lines+=EK.body_lines(t2)
+    if any(re.fullmatch(r'[○〇◯◎●×✕△]',l) for l in lines): lines=vert(lines)
     e,b=EK.parse(lines,'')
     if not e['date']:   # 「9月23日(木・祝)テクスピア大阪」のように年の無い日付の行（年は記事の住所の日付から。記事は大会の数日後。95回目）
         for l in lines[:15]:
