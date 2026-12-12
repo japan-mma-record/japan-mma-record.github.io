@@ -112,9 +112,9 @@ def parse_table(t):
     import shootboxing
     out = []
     # 見出し（<STRONG>第4試合</STRONG> 全日本ウェルター級ランキング戦／５回戦）の位置
-    heads = [(m.start(), clean(m[1] + ' ' + m[2])) for m in re.finditer(r'<STRONG>([^<]*(?:試合|メイン|セミ)[^<]*)</STRONG>([^<]*)', t, re.I)]
-    pat = re.compile(r'<!--勝敗-->\s*([^<\s]*)(.*?)<!--選手名-->(.*?)(?:<!--所属-->(.*?))?<!--時間-->(.*?)<!--決まり手-->(.*?)</TABLE>'
-                     r'(.*?)<!--選手名-->(.*?)(?:<!--所属-->(.*?))?<!--勝敗-->\s*([^<\s]*)', re.S | re.I)
+    heads = [(m.start(), clean(m[1] + ' ' + m[2])) for m in re.finditer(r'<STRONG>(?:<FONT[^>]*>)?([^<]*(?:試合|メイン|セミ)[^<]*)(?:</FONT>)?</STRONG>([^<]*)', t, re.I)]
+    pat = re.compile(r'<!--勝敗-->\s*([^<\s]*)(.*?)<!--(?:選手名|名前)-->(.*?)(?:<!--所属-->(.*?))?<!--時間-->(.*?)<!--決まり手-->(.*?)</TABLE>'
+                     r'(.*?)<!--(?:選手名|名前)-->(.*?)(?:<!--所属-->(.*?))?<!--勝敗-->\s*([^<\s]*)', re.S | re.I)
     for m in pat.finditer(t):
         k1, k2 = MK.get(clean(m[1])), MK.get(clean(m[10]))
         if not k1 or not k2:
@@ -142,7 +142,8 @@ def parse_table(t):
             if r[2] or r[3]:
                 tim = f'{int(r[2] or 0)}:{int(r[3] or 0):02d}'
         if re.match(r'^判定|^ドロー|^引', tm) or re.match(r'^判定', mt):
-            method = '判定' + (re.search(r'\d-\d', tm + ' ' + mt)[0] if re.search(r'\d-\d', tm + ' ' + mt) and re.match(r'^判定', tm + mt) else '')
+            sc = re.search(r'(?<![\d-])[0-3]-[0-3](?![\d-])', tm) or re.search(r'^判定\s*([0-3]-[0-3])(?![\d-])', mt)
+            method = '判定' + ((sc[1] if sc.lastindex else sc[0]) if sc else '')
             rd = tim = ''
         else:
             method, _, _ = parse_method(mt, head)
@@ -252,7 +253,7 @@ def main(d):
         folder = org_of(url, around + ' ' + name)
         if not folder:
             continue
-        if '<!--選手名-->' in t:
+        if '<!--選手名-->' in t or '<!--名前-->' in t:   # 1999年のページは <!--名前-->
             bouts = parse_table(t)
         else:
             _, bouts = BK.parse(BK.body_lines(t))
