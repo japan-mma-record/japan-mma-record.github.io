@@ -46,7 +46,7 @@ DEFNAME = {'efh_rebels': 'REBELS', 'efh_hoostcup': 'HOOST CUP', 'efh_innovation'
            'efh_bom': 'BOM', 'efh_muaylok': 'ムエローク', 'efh_shuken': '蹴拳', 'efh_mtopen': 'ムエタイオープン', 'efh_khaos': 'KHAOS', 'efh_wpmf': 'WPMF',
            'gbr_rebels': 'REBELS', 'gbr_muaylok': 'ムエローク', 'gbr_nagoyakick': 'NAGOYA KICK', 'gbr_ajkf': '全日本キック', 'gbr_shinnihon': '新日本キック', 'gbr_majkf': 'MA日本キック', 'gbr_njkf': 'NJKF', 'gbr_sb': 'シュートボクシング',
            'gbr_jnetwork': 'J-NETWORK', 'gbr_rise': 'R.I.S.E.', 'gbr_nkb': 'NKB',
-           'gbr_survivor': 'Survivor', 'gbr_sukdaawrung': 'Suk Daawrung Muay Thai', 'gbr_tenku': '天空', 'gbr_roots': 'KICK the ROOTS', 'gbr_apkf': 'APKF', 'gbr_realdeal': 'BATTLE EVENT REALDEAL', 'gbr_fujiwara': '藤原祭り', 'gbr_tenkaichi': 'TENKAICHI Fight',
+           'gbr_survivor': 'Survivor', 'gbr_sukdaawrung': 'Suk Daawrung Muay Thai', 'gbr_tenku': '天空', 'gbr_roots': 'KICK the ROOTS', 'gbr_apkf': 'APKF', 'gbr_realdeal': 'BATTLE EVENT REALDEAL', 'gbr_fujiwara': '藤原祭り', 'gbr_tenkaichi': 'TENKAICHI Fight', 'gbr_legend': 'レジェンド',
            'bro_ajkf': '全日本キック', 'bro_shinnihon': '新日本キック', 'bro_majkf': 'MA日本キック', 'bro_njkf': 'NJKF', 'bro_sb': 'シュートボクシング',
            'bro_jnetwork': 'J-NETWORK', 'bro_rise': 'R.I.S.E.', 'bro_ikusa': 'IKUSA', 'bro_nkb': 'NKB'}
 MK = {'○': 'w', '〇': 'w', '●': 'l', '×': 'l', '△': 'd'}
@@ -187,7 +187,8 @@ GBR = {'ajkick': ('gbr_ajkf', ''), 'shinkick': ('gbr_shinnihon', ''), 'makick': 
        'tenku': ('gbr_tenku', ''), 'roots': ('gbr_roots', ''), 'apkf': ('gbr_apkf', ''),
        'realdeal': ('gbr_realdeal', ''),
        'fujiwara': ('gbr_fujiwara', ''),
-       'tenkaichi': ('gbr_tenkaichi', '')}   # 沖縄の TENKAICHI のキックの試合（総合の試合は海外の記録サイトから入っている。build の後でキックの見出しの無い試合は外した）   # 藤原祭り（2009年以降。2008年までは全日本キックの大会として入っている）   # 福岡の BATTLE EVENT REALDEAL（2006〜2012年）。ジム対抗戦・プロ査定試合・トライアウトなどは build の後で外した（94回目）
+       'tenkaichi': ('gbr_tenkaichi', ''),
+       'legend': ('gbr_legend', '')}   # 宝塚の「レジェンド」（キックと空手の大会）のキックの試合だけ（熊本の LEGEND は総合の団体 legend_japan として入っているので、94回目は宝塚の会場のページだけ読んだ）   # 沖縄の TENKAICHI のキックの試合（総合の試合は海外の記録サイトから入っている。build の後でキックの見出しの無い試合は外した）   # 藤原祭り（2009年以降。2008年までは全日本キックの大会として入っている）   # 福岡の BATTLE EVENT REALDEAL（2006〜2012年）。ジム対抗戦・プロ査定試合・トライアウトなどは build の後で外した（94回目）
 # 団体の名前が住所に無いページ（住所の団体名がほかの団体と同じ）を、住所ごとに決める（94回目）
 GBR_URL = {'https://gbring.com/sokuho/result/result2010_08/0808_muaythai.htm': ('gbr_sukdaawrung', ''),   # MuayThai Wave from YOKOHAMA 9
            'https://gbring.com/sokuho/result/result2012_08/0805_muaythai.htm': ('gbr_sukdaawrung', ''),   # Muay Thai Wave from YOKOHAMA 11
