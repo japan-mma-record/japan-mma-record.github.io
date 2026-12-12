@@ -1,0 +1,202 @@
+"""DEEP☆KICK 公式（deep-kick.com）の試合結果を全部取り込む（2009年の旗揚げから。DEEP☆KICK・ZERO・特別大会）。
+
+一覧 https://www.deep-kick.com/result/?dk_series=all&dk_page=N の「試合結果を読む」の記事を読み、
+data/deepkick/events.tsv（sb_id, date, name, venue, url）と
+data/deepkick/bouts.tsv（sb_id, match_no, label, title, fighter1, gym1, fighter2, gym2, winner, method, round, time, video）に書く
+（K-1・RISE と同じ形。build.py が同じ方法で取り込む）。sb_id は記事の URL の日付と名前（2026/10/01/deepkick80-result → 20261001_deepkick80-result）。
+
+記事の形（2009年から同じ）：
+  ▼第2試合 DEEP☆KICK-53kg契約 3分3R
+  ○須々田蓮（team Bonds）
+  ×勝部晴大（VALIENTE）
+  判定 3-0（20-19、20-18、20-19）
+勝者は印（○◎⚪︎＝勝ち、×＝負け、△＝引き分け）だけで決める（推測しない）。所属は（ ）の中（国名・肩書きは外す）。
+開催日は本文の「2010年 4月4日（日）」、無ければ題名の「9.20」と記事の年。
+
+使い方: python3 fetchers/deepkick.py
+"""
+import csv
+import html as H
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+BASE = 'https://www.deep-kick.com'
+FOLDER = os.path.join(ROOT, 'data', 'deepkick')
+WIN, LOSE, DRAW = '○◯〇◎⚪', '×✕●', '△'
+
+
+def get(url):
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ja'})
+            return urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'replace')
+        except Exception:
+            time.sleep(5)
+    return ''
+
+
+def lines_of(page):
+    t = re.sub(r'<script.*?</script>|<style.*?</style>', '', page, flags=re.S)
+    i = t.find('<article')
+    t = t[i:] if i >= 0 else t
+    t = t.split('</article>')[0]
+    t = re.sub(r'<br\s*/?>|</p>|</div>|</h\d>|</li>', '\n', t)
+    t = H.unescape(re.sub(r'<[^>]+>', '', t))
+    return [re.sub(r'[ \t　\xa0]+', ' ', x).strip() for x in t.split('\n') if x.strip()]
+
+
+def list_links(page):
+    out = []
+    for u in re.findall(r'class="results-list-card" href="([^"]+)"', page):
+        if u not in out:
+            out.append(u)
+    return out
+
+
+def gym(s):
+    import shootboxing
+    s = unicodedata.normalize('NFKC', s or '')
+    parts = [x.strip() for x in re.split(r'[/／]', s) if x.strip() and not re.fullmatch(r'[ぁ-んー\s]+', x.strip())]
+    g = shootboxing.gym('/'.join(parts)) if parts else ''
+    return '' if re.search(r'級|王者|優勝|位$|メダル|選手権|改名', g) else g
+
+
+def fighter(line):
+    x = unicodedata.normalize('NFKC', line).replace('︎', '').replace('️', '').strip()
+    if not x or not (x[0] in WIN or x[0] in LOSE or x[0] in DRAW):
+        return None
+    mark = 'w' if x[0] in WIN else 'l' if x[0] in LOSE else 'd'
+    x = x[1:].strip()
+    x = re.sub(r'\s*※.*$', '', x)
+    m = re.match(r'^(.+?)\s*\((.*)\)\s*$', x)
+    from rise import norm_name
+    if m:
+        return mark, norm_name(m[1]), gym(m[2])
+    return mark, norm_name(x), ''
+
+
+def method_of(s, title=''):
+    import rise
+    s = unicodedata.normalize('NFKC', s)
+    s = re.sub(r"(\d+)'(\d{2})\"", r'\1分\2秒', s)   # 「KO 2R 0'28"」
+    m = re.match(r'^(\d+)\s*R\s*(\d+分\d+秒)\s*(T?KO)(.*)$', s)   # 「1R 0'46" KO ※パンチ」
+    if m:
+        s = f'{m[3]} {m[1]}R{m[2]}{m[4]}'
+    s = re.sub(r'\s*※.*$', '', s)
+    s = re.sub(r'\s*レフェリーストップ|\s*ドクターストップ', '', s) if re.match(r'T?KO', s) else s
+    return rise.parse_method(s, title)
+
+
+def parse(page, sb_id, year=''):
+    lines = lines_of(page)
+    bouts = []
+    head, fs = '', []
+    for x in lines:
+        f = fighter(x)
+        if f:
+            fs.append(f)
+            continue
+        if len(fs) == 2:
+            t = unicodedata.normalize('NFKC', x)
+            if not t.startswith('※'):
+                (m1, n1, g1), (m2, n2, g2) = fs
+                fs = []
+                if re.search(r'不戦|中止|エキシ|空手', t + head):   # フルコンタクト空手の試合はキックではないので入れない
+                    continue
+                method, rd, tm = method_of(t, head)
+                winner = '1' if (m1, m2) == ('w', 'l') else '2' if (m1, m2) == ('l', 'w') else 'draw' if (m1, m2) == ('d', 'd') else ''
+                if re.search(r'無効|ノーコンテスト', t):
+                    winner, method = 'nc', '無効試合'
+                if not winner:
+                    continue
+                mno = re.search(r'第\s*(\d+)\s*試合', head)
+                op = bool(re.search(r'OP|オープニング', head))
+                lab = re.match(r'^▼?\s*(\S+)', head)
+                bouts.append({'sb_id': sb_id, 'match_no': ('' if op or not mno else mno[1]), 'label': lab[1] if lab else '',
+                              'title': re.sub(r'^▼?\s*\S+\s*', '', head), 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2,
+                              'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+            continue
+        fs = []
+        if x.startswith('▼'):
+            head = unicodedata.normalize('NFKC', x).lstrip('▼').strip()
+        elif head and len(x) < 60 and re.search(r'\d+分\d*R|タイトルマッチ|kg|契約', x) and not re.search(r'[。、]', x):
+            head = (head + ' ' + unicodedata.normalize('NFKC', x)).strip()   # 「▼ダブルメインイベント2」の次の行のルール
+    # 試合番号：見出しに番号の無い試合（メイン・オープニングファイト）は、出てきた順に下から振り直す
+    nums = [b['match_no'] for b in bouts]
+    if not all(nums) or len(set(nums)) < len(nums):
+        for i, b in enumerate(bouts):
+            b['match_no'] = str(len(bouts) - i)
+    # 開催日・会場・大会名
+    t = re.search(r'<h1[^>]*>(.*?)</h1>', page, re.S)
+    title = unicodedata.normalize('NFKC', H.unescape(re.sub(r'<[^>]+>', '', t[1])).strip()) if t else ''
+    date, venue = '', ''
+    for i, x in enumerate(lines[:30]):
+        x = unicodedata.normalize('NFKC', x)
+        m = re.match(r'^(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日', x)
+        if m:
+            date = f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}'
+            if i + 1 < len(lines) and re.search(r'・', lines[i + 1]) and not re.search(r'OPEN|START|\d+:\d+|▼', lines[i + 1]):
+                venue = unicodedata.normalize('NFKC', lines[i + 1])
+            break
+    if not date:
+        m = re.match(r'^(\d{1,2})\.(\d{1,2})\s', title)
+        if m and year:
+            y, pm = int(year[:4]), int(year[4:6] or 0)
+            y = y - 1 if pm and int(m[1]) > pm + 1 else y   # 12月の大会の記事が1月に出たとき
+            date = f'{y}-{int(m[1]):02d}-{int(m[2]):02d}'
+    name = re.sub(r'^\d{1,2}\.\d{1,2}\s+\S+\s+', '', title)
+    name = re.sub(r'\s*(試合)?結果\s*$', '', name).strip()
+    return {'sb_id': sb_id, 'date': date, 'name': name, 'venue': venue}, bouts
+
+
+def run():
+    import common
+    os.makedirs(FOLDER, exist_ok=True)
+    links, last, n = [], 1, 0
+    while n < min(last, 60):
+        n += 1
+        page = get(f'{BASE}/result/?dk_series=all&dk_page={n}')
+        last = max([last] + [int(x) for x in re.findall(r'dk_page=(\d+)', page)])
+        links.extend(u for u in list_links(page) if u not in links)
+        time.sleep(1)
+    print('DEEP☆KICK 試合結果の記事', len(links))
+    evs, bs = [], []
+    for u in links:
+        m = re.search(r'/(\d{4})/(\d{2})/(\d{2})/([^/]+)/?$', u)
+        if not m:
+            continue
+        sb_id = f'{m[1]}{m[2]}{m[3]}_{m[4]}'
+        page = get(u)
+        if not page:
+            print('読み取り失敗', u)
+            continue
+        e, b = parse(page, sb_id, m[1] + m[2])
+        if e['date'] and b:
+            e['url'] = u
+            evs.append(e)
+            bs.extend(b)
+        time.sleep(0.7)
+    evs.sort(key=lambda e: (e['date'], e['sb_id']))
+    if common.shrank(os.path.join(FOLDER, 'events.tsv'), len(evs)):
+        print('!!! 読めた大会が前より大きく少ないので書き込まない', len(evs))
+        sys.exit(1)
+    with open(os.path.join(FOLDER, 'events.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.DictWriter(fp, ['sb_id', 'date', 'name', 'venue', 'url'], delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(evs)
+    with open(os.path.join(FOLDER, 'bouts.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.DictWriter(fp, ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video'], delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(bs)
+    print('DEEP☆KICK 大会', len(evs), '試合', len(bs), '勝者あり', sum(1 for b in bs if b['winner']))
+
+
+if __name__ == '__main__':
+    run()

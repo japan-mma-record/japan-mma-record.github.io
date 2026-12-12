@@ -482,3 +482,15 @@ assert len(_b) == 16 and (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) =
 assert njkf.find_date(njkf.lines_of(_d[3]['content']['rendered']), _d[3]['title']['rendered'], '2026') == '2026-10-24'   # 本文の選手の生年月日を開催日にしない
 assert njkf.event_name('2009年02月08日 試合結果 ROAD TO REAL KING 7【GO FOR BROKE】') == 'ROAD TO REAL KING 7【GO FOR BROKE】'
 print('NJKF 公式: 正常')
+
+# DEEP☆KICK 公式（deepkick.py、90回目に足した）：印（○◎⚪︎×△）・「2'14"」の時間・本文の開催日と会場・題名の「9.20」
+import deepkick
+_e, _b = deepkick.parse(read('deepkick_1.html'), 'x', '200907')
+assert (_e['date'], _e['name'], _e['venue']) == ('2009-07-05', 'DEEP☆KICK 旗揚げ興行', '大阪市・Zepp Osaka'), _e
+_x = [x for x in _b if x['fighter1'] == '中嶋平八'][0]
+assert (_x['gym1'], _x['fighter2'], _x['gym2'], _x['winner'], _x['method'], _x['round'], _x['time']) == ('NJKF・誠至会', 'ヨックタイ・シスオー', '', '1', 'KO', '2', '0:28'), _x
+assert [x for x in _b if x['fighter1'] == '北野大和'][0]['winner'] == '2' and not any('空手' in x['title'] for x in _b)
+_e, _b = deepkick.parse(read('deepkick_80.html'), 'x', '202610')
+assert _e['date'] == '2026-09-20' and _e['name'] == '株式会社アドバンス presents DEEP☆KICK 80' and len(_b) == 5, (_e, len(_b))
+assert (_b[1]['fighter2'], _b[1]['winner'], _b[1]['method']) == ('鉢田歩揮', '2', '判定3-0'), _b[1]   # 「⚪︎」も勝ち
+print('DEEP☆KICK 公式: 正常')
