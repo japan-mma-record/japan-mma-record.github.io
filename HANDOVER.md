@@ -41,7 +41,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | HOOST CUP 公式（hoostcup.yml） | 毎週水曜 6:50 | fetchers/hoostcup.py（hoostcup.com/13fight/。Shift_JIS） | data/hoostcup/ | あり（2026年7月26日） |
 | NKB 公式（nkb.yml） | 毎週水曜 7:10 | fetchers/nkb.py（nkb-r.com の WordPress の記事。2019年から） | data/nkb/ | あり（2026年10月10日・2019年6月15日） |
 | ジャパンキックボクシング協会 公式（jka.yml） | 毎週水曜 7:30 | fetchers/jka.py（jka-japan-kickboxing-association.jp/result/。2019年から） | data/jka/ | あり（KICK Insist26・10） |
-| eFight の記事からキック（efight_kick.yml） | 毎週水曜 7:50 | fetchers/efight_kick.py（eFight のタグ majapankick・rebels・j-network・knock-out の「試合結果」の記事。公式に結果の一覧が無い MA日本キック・REBELS・J-NETWORK・2020年までの KNOCK OUT） | data/efight_majkf/・efight_rebels/・efight_jnetwork/・efight_knockout/ | あり（MA日本キック 鐵拳12） |
+| eFight の記事からキック（efight_kick.yml） | 毎週水曜 7:50 | fetchers/efight_kick.py（eFight のタグのページの「試合結果」の記事。公式に結果の一覧が無い団体：MA日本キック・REBELS（2020年まで）・J-NETWORK・KNOCK OUT（2020年まで）・新日本キック・KHAOS・WPMF・NKB（2018年まで）・K-1甲子園・ジャパンキック（2018年まで）・INNOVATION。タグは TAGS に足す。手で動かすときは「tags」に読むタグを空白区切りで書ける） | data/efight_*/ | あり（MA日本キック 鐵拳12） |
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
 | 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | あり（投稿文の作り方だけ。87回目。Buffer への送信は確かめない） |
@@ -1242,7 +1242,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - **90回目（2026年12月12日 10:25〜）**（管理者の指示 12/12「日本の主なキックの団体も網羅して」）
   - 最初に：GitHub Actions の自動の取り込みは、どれも最後の回が成功。
   - **キックの団体の公式の結果を毎週自動で取り込むしくみを足した**（どれも `fetchers/<名前>.py` と `.github/workflows/<名前>.yml`、毎週水曜。読み取りのテストは fetchers/test_all.py）：RISE（rise-rc.com、2003年の R.I.S.E. から約350大会・約3,450試合、所属つき）・KNOCK OUT（knockoutkb.com、2021年から79大会・730試合）・NJKF（njkf.info の WordPress の記事、2009年から約250大会・約2,700試合、所属つき）・DEEP☆KICK（2009年から約105大会・約1,350試合）・Bigbang（2010年から69大会・約930試合）・HOOST CUP（2022年から18大会）・NKB（2019年から49大会・約540試合）・ジャパンキックボクシング協会（2019年から49大会・約310試合）。
-  - **公式に結果の一覧が無い団体は eFight の試合結果の記事から**（`fetchers/efight_kick.py`。eFight のタグ majapankick・rebels・j-network・knock-out・新日本キック・khaos・wpmf・nkb）：MA日本キック・REBELS（2020年まで）・J-NETWORK・2020年までの KNOCK OUT・新日本キック・KHAOS・WPMF・2018年以前の NKB。1つの大会に記事が何本かあるときは日付でまとめる。
+  - **公式に結果の一覧が無い団体は eFight の試合結果の記事から**（`fetchers/efight_kick.py`。eFight のタグ majapankick・rebels・j-network・knock-out・新日本キック・khaos・wpmf・nkb・K-1甲子園・ジャパンキック・イノベーション）：MA日本キック・REBELS（2020年まで）・J-NETWORK・2020年までの KNOCK OUT・新日本キック・KHAOS・WPMF・2018年以前の NKB・K-1甲子園・2018年以前のジャパンキック・INNOVATION。knock-out のタグには前身の「NO KICK NO LIFE」の大会も付いているので、大会名に KNOCK OUT が無いものは入れない。1つの大会に記事が何本かあるときは日付でまとめる。
   - **build.py**：公式の結果ページが別々の大会は、同じ日・同じ団体でも1つにまとめないようにした（`_offsrc`。RISE と RISE ZERO、NJKF の昼と夜、Krush と Krush-EX など）。
   - 団体ごとの進み具合・出典・残りは `data/kick_progress.tsv`。completion.tsv に「キックの試合数」の列を足した（fetchers/completion.py）。
   - 巌流島の5行の直し（data/fixes.tsv）の選手名が、取り込みの名前の書き方（空白なし）と違って当たっていなかったので直した。
