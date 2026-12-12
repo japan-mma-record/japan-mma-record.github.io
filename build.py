@@ -1835,7 +1835,7 @@ def main():
         os.makedirs(os.path.join(OUT, 'data'), exist_ok=True)
         shutil.copy(os.path.join(DATA, 'buffer_oauth.json'), os.path.join(OUT, 'data', 'buffer_oauth.json'))
     body = open(os.path.join(TPL, 'body.html'), encoding='utf-8').read()
-    desc = f'1989年の修斗から最新の大会まで、日本の総合格闘技（MMA）{len(ev_list):,}興行・{n_b:,}試合の記録を出典つきで検索できるデータベース。'
+    desc = f'1989年の修斗から最新の大会まで、日本の総合格闘技（MMA）・キックボクシング・柔術など{len(ev_list):,}興行・{n_b:,}試合の記録を出典つきで検索できるデータベース。'
     with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as fp:
         fp.write(head(site, '日本格闘技戦績録', desc, '', '', [
             {'@context': 'https://schema.org', '@type': 'WebSite', 'name': '日本格闘技戦績録', 'alternateName': 'JAPAN FIGHT RECORD',

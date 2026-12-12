@@ -92,8 +92,8 @@ function vTop(){
   return `
   <section class="hero"><p class="bgnum" aria-hidden="true">1989—${y1}</p><div class="wrap">
     <p class="eyebrow">EVERY FIGHT SINCE 1989</p>
-    <h1>日本の総合格闘技、<br><em>全試合。</em></h1>
-    <p class="lead">修斗の旗揚げから今週末の大会まで。勝敗・決まり手・時間を、公式記録と当時の報道で確かめ、出典つきで一試合ずつ残しています。</p>
+    <h1>日本の格闘技、<br><em>全試合。</em></h1>
+    <p class="lead">総合格闘技・キックボクシング・柔術・グラップリング。修斗の旗揚げから今週末の大会まで、勝敗・決まり手・時間を、公式記録と当時の報道で確かめ、出典つきで一試合ずつ残しています。</p>
     <form class="bigsearch" id="bform" role="search"><label for="bq" style="position:absolute;left:-9999px">選手名・大会名で検索</label>
       <input id="bq" type="search" placeholder="選手名・大会名で検索　例：桜庭和志、PRIDE.1" autocomplete="off"><button type="submit">検索</button></form>
     <div class="stats">
