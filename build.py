@@ -441,7 +441,9 @@ def load():
                                              ('efh_ajkf', 'ajkf', 'haj', 'キック', True), ('efh_khaos', 'khaos', 'hkh', 'キック', True),
                                              ('efh_wpmf', 'wpmf_japan', 'hwp', 'キック', True),
                                              # バトル・ニュースの【試合結果】の記事（fetchers/battlenews_kick.py。一度だけ読んだもの。KNOCK OUT vol.0・vol.2）
-                                             ('bn_knockout', 'knockout', 'bnko', 'キック', True)):
+                                             ('bn_knockout', 'knockout', 'bnko', 'キック', True),
+                                             # eFight の試合結果の記事（WordPress の検索 API で一覧を取ったうちまだ読んでいなかったもの。93回目、一度だけ）：Stand up・TRIBELATE（2014年）
+                                             ('efh_standup', 'stand_up', 'hsu', 'キック', True), ('efh_tribelate', 'tribelate', 'htr', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
