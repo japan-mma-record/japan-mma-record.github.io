@@ -364,7 +364,9 @@ def load():
                                              # RISE 公式（fetchers/rise.py。2003年の R.I.S.E. からの全大会。毎週）。所属は公式の結果ページの（ ）の中
                                              ('rise', 'rise', 'rs', 'キック', True),
                                              # KNOCK OUT 公式（fetchers/knockout.py。公式サイトにある2021年からの全大会。毎週）。所属はページに無い
-                                             ('knockout', 'knockout', 'ko', 'キック', False)):
+                                             ('knockout', 'knockout', 'ko', 'キック', False),
+                                             # NJKF 公式（fetchers/njkf.py。2009年からの試合結果の記事。毎週）。所属は記事の（ ）の中
+                                             ('njkf', 'njkf', 'nj', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)

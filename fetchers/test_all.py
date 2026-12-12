@@ -468,3 +468,17 @@ _x = [x for x in _b if x['match_no'] == '4'][0]
 assert (_x['winner'], _x['method']) == ('2', '判定2-1'), _x   # 「28-29｜29-28｜28-29」
 assert [x for x in _b if x['match_no'] == '1'][0]['winner'] == 'draw'
 print('KNOCK OUT 公式: 正常')
+
+# NJKF 公式（njkf.py、90回目に足した）：WordPress の記事の本文。印・「VS」の行・「VS」の無い年（2021年の west）・「0-3判定」・題名の日付
+import njkf, json as _json
+_d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'njkf_posts.json'), encoding='utf-8'))
+_b = njkf.parse_post(_d[0]['content']['rendered'], 'x')
+assert len(_b) == 11 and njkf.find_date(njkf.lines_of(_d[0]['content']['rendered']), _d[0]['title']['rendered'], '2009') == '2009-02-08', len(_b)
+_x = _b[0]
+assert (_x['match_no'], _x['fighter1'], _x['gym1'], _x['fighter2'], _x['winner'], _x['method']) == ('11', 'HANAWA', 'ブリザード', 'KING皇兵', '1', '判定2-0'), _x
+assert (_b[2]['winner'], _b[3]['method'], _b[3]['round'], _b[3]['time']) == ('draw', 'KO', '2', '0:56'), _b[3]
+_b = njkf.parse_post(_d[2]['content']['rendered'], 'x')
+assert len(_b) == 16 and (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('泉丈成', '1', '判定3-0') and (_b[2]['round'], _b[2]['time']) == ('1', '0:25'), _b[:3]
+assert njkf.find_date(njkf.lines_of(_d[3]['content']['rendered']), _d[3]['title']['rendered'], '2026') == '2026-10-24'   # 本文の選手の生年月日を開催日にしない
+assert njkf.event_name('2009年02月08日 試合結果 ROAD TO REAL KING 7【GO FOR BROKE】') == 'ROAD TO REAL KING 7【GO FOR BROKE】'
+print('NJKF 公式: 正常')

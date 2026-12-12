@@ -1,0 +1,223 @@
+"""NJKF 公式（njkf.info）の試合結果を全部取り込む（2009年から。NJKF・DUEL・NJKF CHALLENGER・west・ミネルヴァ など）。
+
+公式サイトは WordPress で、試合結果の記事は「試合結果」「試合結果2021年以前」「result2009」〜「result2026」の分類に入っている。
+WordPress の公開の API（/wp-json/wp/v2/posts?categories=…）で記事の本文を読み、
+data/njkf/events.tsv（sb_id, date, name, venue, url）と
+data/njkf/bouts.tsv（sb_id, match_no, label, title, fighter1, gym1, fighter2, gym2, winner, method, round, time, video）に書く
+（K-1・RISE と同じ形。build.py が同じ方法で取り込む）。sb_id は記事の番号。
+
+記事の本文の形（年によって少し違う）：
+  メインイベント ライト級 3分5R            ← 見出し（▼ が付くこともある）
+  ○ HANAWA (ブリザード) NJKFライト級2位    ← 印・名前・（所属）・肩書き
+  VS 判定2-0 (49-48、47-47、48-47)         ← 決まり手（「VS」だけの行の次の行に書くこともある）
+  × KING皇兵 (S.F.K)
+勝者は印（○◎＝勝ち、×＝負け、△＝引き分け）だけで決める（推測しない）。印の無い試合・「－」の試合（エキシビション）は入れない。
+所属は（ ）の中（「タイ」などの国名は外す）。
+
+使い方: python3 fetchers/njkf.py
+"""
+import csv
+import html as H
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+BASE = 'https://www.njkf.info'
+FOLDER = os.path.join(ROOT, 'data', 'njkf')
+MARKS = {'○': 'w', '◯': 'w', '〇': 'w', '◎': 'w', '×': 'l', '✕': 'l', '●': 'l', '△': 'd', '－': '-', 'ー': '-', '-': '-', '―': '-'}
+FIGHTER = re.compile(r'^([○◯〇◎×✕●△－ー\-―])\s*(.+?)\s*[（(]([^()（）]*)[)）]\s*(.*)$')
+FIGHTER_NOGYM = re.compile(r'^([○◯〇◎×✕●△])\s*(\S+)\s*$')
+
+
+def get(url):
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ja'})
+            return urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'replace')
+        except Exception:
+            time.sleep(5)
+    return ''
+
+
+def lines_of(h):
+    h = re.sub(r'<br\s*/?>|</p>|</div>|</h\d>|</li>|</tr>|</td>', '\n', h or '')
+    h = re.sub(r'<[^>]+>', ' ', h)
+    h = H.unescape(h)
+    return [re.sub(r'[ \t　\xa0]+', ' ', x).strip() for x in h.split('\n') if x.strip()]
+
+
+def event_name(title):
+    t = unicodedata.normalize('NFKC', H.unescape(title or '')).strip()
+    t = re.sub(r'^\s*(\d{4}年)?\s*\d{1,2}月\s*\d{1,2}\s*日?\s*(\([^)]*\))?\s*', '', t)
+    t = re.sub(r'^\s*\d{1,2}\.\d{1,2}\s*(\([^)]*\))?\s*', '', t)   # 「2.2(日) NJKF CHALLENGER 7 試合結果」
+    t = re.sub(r'\s*日?\s*試合結果\s*', ' ', t).strip()
+    return re.sub(r'\s+', ' ', t)
+
+
+def _ok(y, m, d):
+    import datetime
+    try:
+        datetime.date(int(y), int(m), int(d))
+        return f'{int(y)}-{int(m):02d}-{int(d):02d}'
+    except ValueError:
+        return ''
+
+
+def find_date(lines, title, year_hint):
+    """開催日。題名の「2009年02月08日」→ 本文の「日時：」→ 題名の「11月7日」「2.2(日)」と年の分類 → 本文の「2021年11月7日(日) 会場」の行（年が分類と近いもの）"""
+    t = unicodedata.normalize('NFKC', H.unescape(title or ''))
+    m = re.search(r'(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})', t)
+    if m and _ok(*m.groups()):
+        return _ok(*m.groups())
+    for x in lines:
+        x = unicodedata.normalize('NFKC', x)
+        if re.search(r'日時|開催日', x):
+            m = re.search(r'(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日', x)
+            if m and _ok(*m.groups()):
+                return _ok(*m.groups())
+    m = re.search(r'(\d{1,2})月\s*(\d{1,2})日', t) or re.search(r'^(\d{1,2})\.(\d{1,2})', t.strip())
+    if m and year_hint and _ok(year_hint, m[1], m[2]):
+        return _ok(year_hint, m[1], m[2])
+    for x in lines[:40]:
+        x = unicodedata.normalize('NFKC', x)
+        m = re.match(r'^(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日', x)
+        if m and (not year_hint or abs(int(m[1]) - int(year_hint)) <= 1) and _ok(*m.groups()):
+            return _ok(*m.groups())
+    return ''
+
+
+def find_venue(lines):
+    for x in lines[:60]:
+        x = unicodedata.normalize('NFKC', x)
+        m = re.match(r'^(?:場所|会場)\s*[:：]\s*(.+)$', x)
+        if m:
+            return m[1].strip()
+        m = re.match(r'^\d{4}年\s*\d{1,2}月\s*\d{1,2}日\s*(?:\([^)]*\))?\s+(\S.*)$', x)
+        if m and not re.search(r'OPEN|START|開場|開始|\d+:\d+', m[1]):
+            return m[1].strip()
+    return ''
+
+
+def parse_post(content, sb_id):
+    import rise
+    lines = lines_of(content)
+    bouts = []
+    head, f1, meth, vs = '', None, '', False
+    for raw in lines:
+        x = unicodedata.normalize('NFKC', raw).strip()
+        x = re.sub(r'^(\d)\s*-\s*(\d)\s*判定', r'判定\1-\2', x)   # 「0-3判定（29-30、…）」
+        x = re.sub(r'(\d+)\s*R\s*(\d+)\s*秒', r'\1R0分\2秒', x)    # 「KO 1R 25秒」
+        fm = FIGHTER.match(x) or FIGHTER_NOGYM.match(x)
+        if fm:
+            mark = MARKS.get(fm[1], '')
+            name = rise.norm_name(fm[2])
+            gym = rise.gym_of(fm[3]) if fm.re is FIGHTER else ''
+            if f1 is None or not (vs or meth):
+                f1, meth, vs = (mark, name, gym), '', False
+                continue
+            m1, n1, g1 = f1
+            m2, n2, g2 = mark, name, gym
+            f1, vs = None, False
+            if '-' in (m1, m2) or not meth or re.search(r'エキシ|勝敗なし|中止', meth + head):
+                continue
+            method, rd, tm = rise.parse_method(meth, head)
+            winner = ''
+            if m1 == 'w' and m2 == 'l':
+                winner = '1'
+            elif m1 == 'l' and m2 == 'w':
+                winner = '2'
+            elif m1 == 'd' and m2 == 'd':
+                winner = 'draw'
+                if method.startswith('判定') or method == '':
+                    method = method or '引き分け'
+            if re.search(r'無効|ノーコンテスト', meth):
+                winner, method = 'nc', '無効試合'
+            if not winner:
+                continue
+            lab = re.match(r'^▼?\s*(\S+)', head)
+            mno = re.search(r'第\s*(\d+)\s*試合', head)
+            bouts.append({'sb_id': sb_id, 'match_no': mno[1] if mno else '', 'label': lab[1] if lab else '', 'title': re.sub(r'^▼?\s*\S+\s*', '', head),
+                          'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2, 'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+            continue
+        vm = re.match(r'^(?:VS|vs|Vs|V\.S\.)\s*(.*)$', x)
+        if vm and f1 is not None:
+            vs = True
+            meth = vm[1].strip()
+            continue
+        if f1 is not None and vs and not meth:
+            meth = x   # 「VS」だけの行の次の行が決まり手
+            continue
+        if f1 is not None and not meth and re.match(r'^(延長|負傷)?判定|^T?KO|^反則|^失格|^ドロー|^引き?分|^無効|^ノーコンテスト|^\d+R', x):
+            meth = x   # 「VS」の行が無く、決まり手の行だけのもの（2021年の west）
+            continue
+        if f1 is None:
+            head = x
+    # 試合番号：見出しの「第N試合」が無い試合（メイン・セミなど、上に書かれる）は、いちばん大きい番号の上に順に振る
+    nums = [int(b['match_no']) for b in bouts if b['match_no']]
+    if len(set(nums)) < len(nums):
+        for i, b in enumerate(bouts):
+            b['match_no'] = str(len(bouts) - i)
+    else:
+        miss = [b for b in bouts if not b['match_no']]
+        top = max(nums or [0])
+        for i, b in enumerate(miss):
+            b['match_no'] = str(top + len(miss) - i)
+    return bouts
+
+
+def run():
+    import common
+    os.makedirs(FOLDER, exist_ok=True)
+    cats = json.loads(get(BASE + '/wp-json/wp/v2/categories?per_page=100') or '[]')
+    ids = {c['id']: c['slug'] for c in cats if re.fullmatch(r'result\d{4}|result|rb2021', c.get('slug', ''))}
+    print('分類', sorted(ids.values()))
+    posts = {}
+    for cid, slug in ids.items():
+        for page in range(1, 20):
+            d = get(f'{BASE}/wp-json/wp/v2/posts?categories={cid}&per_page=100&page={page}')
+            try:
+                d = json.loads(d)
+            except Exception:
+                d = []
+            if not isinstance(d, list) or not d:
+                break
+            for p in d:
+                p['_year'] = slug[6:] if re.fullmatch(r'result\d{4}', slug) else ''
+                if p['id'] not in posts or p['_year']:
+                    posts[p['id']] = p
+            time.sleep(1)
+    print('記事', len(posts))
+    evs, bs = [], []
+    for pid, p in posts.items():
+        lines = lines_of(p['content']['rendered'])
+        year = p['_year'] or (re.search(r'/result(\d{4})/', p['link']) or [None, p['date'][:4]])[1]
+        date = find_date(lines, p['title']['rendered'], year)
+        b = parse_post(p['content']['rendered'], str(pid))
+        if not date or not b:
+            continue
+        evs.append({'sb_id': str(pid), 'date': date, 'name': event_name(p['title']['rendered']), 'venue': find_venue(lines), 'url': p['link']})
+        bs.extend(b)
+    evs.sort(key=lambda e: (e['date'], int(e['sb_id'])))
+    if common.shrank(os.path.join(FOLDER, 'events.tsv'), len(evs)):
+        print('!!! 読めた大会が前より大きく少ないので書き込まない', len(evs))
+        sys.exit(1)
+    with open(os.path.join(FOLDER, 'events.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.DictWriter(fp, ['sb_id', 'date', 'name', 'venue', 'url'], delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(evs)
+    with open(os.path.join(FOLDER, 'bouts.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.DictWriter(fp, ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video'], delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(bs)
+    print('NJKF 大会', len(evs), '試合', len(bs), '勝者あり', sum(1 for b in bs if b['winner']))
+
+
+if __name__ == '__main__':
+    run()
