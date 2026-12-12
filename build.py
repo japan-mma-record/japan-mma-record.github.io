@@ -466,7 +466,15 @@ def load():
                                              ('efs_mat', 'mat_muaythai', 'smt', 'キック', True), ('efs_wml', 'ukf_japan', 'swm', 'キック', True),
                                              ('efs_kbfes', 'kickboxing_fes', 'skf', 'キック', True), ('gbr_tenkaichi', 'tenkaichi_fight', 'gtn', 'キック', True),
                                              ('gbr_legend', 'legend_takarazuka', 'glg', 'キック', True),
-                                             ('gbr_windy', 'windy_super_fight', 'gwd', 'キック', True)):
+                                             ('gbr_windy', 'windy_super_fight', 'gwd', 'キック', True),
+                                             # 95回目：GBR の速報から（fetchers/gbr_add.py、一度だけ）
+                                             ('gbr_bout', 'bout', 'gbo', 'キック', True), ('gbr_chakuriki', 'chakuriki', 'gck', 'キック', True),
+                                             ('gbr_utsunomiya', 'utsunomiya_shukenden', 'gut', 'キック', True), ('gbr_prokick', 'japan_pro_kickboxing', 'gpk', 'キック', True),
+                                             ('gbr_dragon', 'breathless_muaythai', 'gbm', 'キック', True), ('gbr_ikusa', 'ikusa', 'gik', 'キック', True),
+                                             ('gbr_angels', 'new_japan_kickboxing', 'gan', 'キック', True), ('gbr_hachioji', 'hachioji_kakuto_matsuri', 'ghc', 'キック', True),
+                                             ('gbr_hamako', 'suk_daawrung', 'ghm', 'キック', True), ('gbr_rideontime', 'ride_on_time', 'gro', 'キック', True),
+                                             ('gbr_oraora', 'oraora_colosseum', 'goc', 'キック', True),
+                                             ('gbr_legend2', 'legend_takarazuka', 'glt', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
