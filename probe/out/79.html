@@ -1,296 +1,165 @@
-<!DOCTYPE html>
-<html lang="ja">
+<html>
 <head>
-<meta charset="utf-8" />
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.1/css/all.css" integrity="sha384-gfdkjb5BdAXd+lj+gudLWI+BXq4IuLW5IT+brZEZsLFm++aCMlF1V92rMkPaX4PP" crossorigin="anonymous">
-<link rel="stylesheet" href="https://www.pancrase.co.jp/amateur/wp/wp-content/themes/p2019/style.css" />
-<meta name="viewport" content="width=device-width,user-scalable=yes,maximum-scale=1.6" />
-<script src="//code.jquery.com/jquery.js"></script>
-<meta name="keywords" content="ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹ã‚¢ãƒãƒãƒ¥ã‚¢,ã€è©¦åˆçµæœã€‘2021å¹´5æœˆ9æ—¥(æ—¥) ä¸Šå°¾ã‚±ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒˆ16 æ±é–¢æ±é¸æ‰‹æ¨©Sã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ&amp;ï¼¡ã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒï¼šPUREBRED | amateurPANCRASE,ãƒ‹ãƒ¥ãƒ¼ã‚¹,åŸ¼ç‰" />
-	<style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
-	
-		<!-- All in One SEO 5.0.6.2 - aioseo.com -->
-		<title>ã€è©¦åˆçµæœã€‘2021å¹´5æœˆ9æ—¥(æ—¥) ä¸Šå°¾ã‚±ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒˆ16 æ±é–¢æ±é¸æ‰‹æ¨©Sã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ&amp;ï¼¡ã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒï¼šPUREBRED | amateurPANCRASE</title>
-	<meta name="description" content="æ±é–¢æ±é¸æ‰‹æ¨©Sã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ ãƒ•ãƒ©ã‚¤ç´š ä¸€å›æˆ¦ æ¤æ¾æ´‹è²´(NEVERQUIT) â—‹ 2R1:19" />
-	<meta name="robots" content="max-image-preview:large" />
-	<meta name="author" content="pancrase"/>
-	<link rel="canonical" href="https://www.pancrase.co.jp/amateur/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80/" />
-		<meta name="generator" content="All in One SEO (AIOSEO) 5.0.6.2" />
-		<meta property="og:locale" content="ja_JP" />
-		<meta property="og:site_name" content="amateurPANCRASE |" />
-		<meta property="og:type" content="article" />
-		<meta property="og:title" content="ã€è©¦åˆçµæœã€‘2021å¹´5æœˆ9æ—¥(æ—¥) ä¸Šå°¾ã‚±ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒˆ16 æ±é–¢æ±é¸æ‰‹æ¨©Sã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ&amp;ï¼¡ã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒï¼šPUREBRED | amateurPANCRASE" />
-		<meta property="og:description" content="æ±é–¢æ±é¸æ‰‹æ¨©Sã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ ãƒ•ãƒ©ã‚¤ç´š ä¸€å›æˆ¦ æ¤æ¾æ´‹è²´(NEVERQUIT) â—‹ 2R1:19" />
-		<meta property="og:url" content="https://www.pancrase.co.jp/amateur/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80/" />
-		<meta property="article:published_time" content="2021-04-27T06:00:21+00:00" />
-		<meta property="article:modified_time" content="2021-05-13T04:01:07+00:00" />
-		<meta name="twitter:card" content="summary" />
-		<meta name="twitter:title" content="ã€è©¦åˆçµæœã€‘2021å¹´5æœˆ9æ—¥(æ—¥) ä¸Šå°¾ã‚±ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒˆ16 æ±é–¢æ±é¸æ‰‹æ¨©Sã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ&amp;ï¼¡ã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒï¼šPUREBRED | amateurPANCRASE" />
-		<meta name="twitter:description" content="æ±é–¢æ±é¸æ‰‹æ¨©Sã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ ãƒ•ãƒ©ã‚¤ç´š ä¸€å›æˆ¦ æ¤æ¾æ´‹è²´(NEVERQUIT) â—‹ 2R1:19" />
-		<script type="application/ld+json" class="aioseo-schema">
-			{"@context":"https:\/\/schema.org","@graph":[{"@type":"Article","@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#article","name":"\u3010\u8a66\u5408\u7d50\u679c\u30112021\u5e745\u67089\u65e5(\u65e5) \u4e0a\u5c3e\u30b1\u30fc\u30b8\u30d5\u30a1\u30a4\u30c816 \u6771\u95a2\u6771\u9078\u624b\u6a29S\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30c8\u30fc\u30ca\u30e1\u30f3\u30c8&\uff21\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30ef\u30f3\u30de\u30c3\u30c1\uff1aPUREBRED | amateurPANCRASE","headline":"\u3010\u8a66\u5408\u7d50\u679c\u30112021\u5e745\u67089\u65e5(\u65e5)\u3000\u4e0a\u5c3e\u30b1\u30fc\u30b8\u30d5\u30a1\u30a4\u30c816\u3000\u6771\u95a2\u6771\u9078\u624b\u6a29S\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30c8\u30fc\u30ca\u30e1\u30f3\u30c8&#038;\uff21\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30ef\u30f3\u30de\u30c3\u30c1\uff1aPUREBRED","author":{"@id":"https:\/\/www.pancrase.co.jp\/amateur\/author\/pancrase\/#author"},"publisher":{"@id":"https:\/\/www.pancrase.co.jp\/amateur\/#organization"},"image":{"@type":"ImageObject","url":"\/amateur\/wp\/wp-content\/uploads\/2021\/03\/ACF16\u30d0\u30ca\u30fc_page-0001.jpg","width":1238,"height":697},"datePublished":"2021-04-27T15:00:21+09:00","dateModified":"2021-05-13T13:01:07+09:00","inLanguage":"ja","mainEntityOfPage":{"@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#webpage"},"isPartOf":{"@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#webpage"},"articleSection":"\u30cb\u30e5\u30fc\u30b9, \u8a66\u5408\u7d50\u679c, \u57fc\u7389"},{"@type":"BreadcrumbList","@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#breadcrumblist","itemListElement":[{"@type":"ListItem","@id":"https:\/\/www.pancrase.co.jp\/amateur\/#listItem","position":1,"name":"\u30db\u30fc\u30e0","item":"https:\/\/www.pancrase.co.jp\/amateur\/","nextItem":{"@type":"ListItem","@id":"https:\/\/www.pancrase.co.jp\/amateur\/category\/news\/#listItem","name":"\u30cb\u30e5\u30fc\u30b9"}},{"@type":"ListItem","@id":"https:\/\/www.pancrase.co.jp\/amateur\/category\/news\/#listItem","position":2,"name":"\u30cb\u30e5\u30fc\u30b9","item":"https:\/\/www.pancrase.co.jp\/amateur\/category\/news\/","nextItem":{"@type":"ListItem","@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#listItem","name":"\u3010\u8a66\u5408\u7d50\u679c\u30112021\u5e745\u67089\u65e5(\u65e5)\u3000\u4e0a\u5c3e\u30b1\u30fc\u30b8\u30d5\u30a1\u30a4\u30c816\u3000\u6771\u95a2\u6771\u9078\u624b\u6a29S\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30c8\u30fc\u30ca\u30e1\u30f3\u30c8&#038;\uff21\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30ef\u30f3\u30de\u30c3\u30c1\uff1aPUREBRED"},"previousItem":{"@type":"ListItem","@id":"https:\/\/www.pancrase.co.jp\/amateur\/#listItem","name":"\u30db\u30fc\u30e0"}},{"@type":"ListItem","@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#listItem","position":3,"name":"\u3010\u8a66\u5408\u7d50\u679c\u30112021\u5e745\u67089\u65e5(\u65e5)\u3000\u4e0a\u5c3e\u30b1\u30fc\u30b8\u30d5\u30a1\u30a4\u30c816\u3000\u6771\u95a2\u6771\u9078\u624b\u6a29S\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30c8\u30fc\u30ca\u30e1\u30f3\u30c8&#038;\uff21\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30ef\u30f3\u30de\u30c3\u30c1\uff1aPUREBRED","previousItem":{"@type":"ListItem","@id":"https:\/\/www.pancrase.co.jp\/amateur\/category\/news\/#listItem","name":"\u30cb\u30e5\u30fc\u30b9"}}]},{"@type":"Organization","@id":"https:\/\/www.pancrase.co.jp\/amateur\/#organization","name":"amateurPANCRASE","url":"https:\/\/www.pancrase.co.jp\/amateur\/"},{"@type":"Person","@id":"https:\/\/www.pancrase.co.jp\/amateur\/author\/pancrase\/#author","url":"https:\/\/www.pancrase.co.jp\/amateur\/author\/pancrase\/","name":"pancrase","image":{"@type":"ImageObject","@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#authorImage","url":"https:\/\/secure.gravatar.com\/avatar\/6ec32ad5e78443d612dc49a63e41371d610feb244b3e162602f21bc696c76994?s=96&d=mm&r=g","width":96,"height":96,"caption":"pancrase"}},{"@type":"WebPage","@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#webpage","url":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/","name":"\u3010\u8a66\u5408\u7d50\u679c\u30112021\u5e745\u67089\u65e5(\u65e5) \u4e0a\u5c3e\u30b1\u30fc\u30b8\u30d5\u30a1\u30a4\u30c816 \u6771\u95a2\u6771\u9078\u624b\u6a29S\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30c8\u30fc\u30ca\u30e1\u30f3\u30c8&\uff21\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30ef\u30f3\u30de\u30c3\u30c1\uff1aPUREBRED | amateurPANCRASE","description":"\u6771\u95a2\u6771\u9078\u624b\u6a29S\u30af\u30e9\u30b9\u30eb\u30fc\u30eb\u30c8\u30fc\u30ca\u30e1\u30f3\u30c8 \u30d5\u30e9\u30a4\u7d1a \u4e00\u56de\u6226 \u690d\u677e\u6d0b\u8cb4(NEVERQUIT) \u25cb 2R1:19","inLanguage":"ja","isPartOf":{"@id":"https:\/\/www.pancrase.co.jp\/amateur\/#website"},"breadcrumb":{"@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#breadcrumblist"},"author":{"@id":"https:\/\/www.pancrase.co.jp\/amateur\/author\/pancrase\/#author"},"creator":{"@id":"https:\/\/www.pancrase.co.jp\/amateur\/author\/pancrase\/#author"},"image":{"@type":"ImageObject","url":"\/amateur\/wp\/wp-content\/uploads\/2021\/03\/ACF16\u30d0\u30ca\u30fc_page-0001.jpg","@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#mainImage","width":1238,"height":697},"primaryImageOfPage":{"@id":"https:\/\/www.pancrase.co.jp\/amateur\/%e3%80%90%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816%e3%80%80\/#mainImage"},"datePublished":"2021-04-27T15:00:21+09:00","dateModified":"2021-05-13T13:01:07+09:00"},{"@type":"WebSite","@id":"https:\/\/www.pancrase.co.jp\/amateur\/#website","url":"https:\/\/www.pancrase.co.jp\/amateur\/","name":"amateurPANCRASE","inLanguage":"ja","publisher":{"@id":"https:\/\/www.pancrase.co.jp\/amateur\/#organization"}}]}
-		</script>
-		<!-- All in One SEO -->
-
-<link rel='dns-prefetch' href='//www.googletagmanager.com' />
-		<!-- This site uses the Google Analytics by MonsterInsights plugin v11.3.1 - Using Analytics tracking - https://www.monsterinsights.com/ -->
-		<!-- Note: MonsterInsights is not currently configured on this site. The site owner needs to authenticate with Google Analytics in the MonsterInsights settings panel. -->
-					<!-- No tracking code set -->
-				<!-- / Google Analytics by MonsterInsights -->
-		<link rel='stylesheet' id='wp-block-library-css' href='https://www.pancrase.co.jp/amateur/wp/wp-includes/css/dist/block-library/style.min.css?ver=6.8.13' type='text/css' media='all' />
-<style id='classic-theme-styles-inline-css' type='text/css'>
-/*! This file is auto-generated */
-.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
-</style>
-<link rel='stylesheet' id='aioseo/css/src/vue/standalone/blocks/table-of-contents/global.scss-css' href='https://www.pancrase.co.jp/amateur/wp/wp-content/plugins/all-in-one-seo-pack/dist/Lite/assets/css/table-of-contents/global.e90f6d47.css?ver=5.0.6.2' type='text/css' media='all' />
-<style id='global-styles-inline-css' type='text/css'>
-:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgba(255, 255, 255, 1), 6px 6px rgba(0, 0, 0, 1);--wp--preset--shadow--crisp: 6px 6px 0px rgba(0, 0, 0, 1);}:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
-:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
-:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
-:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
-</style>
-<script type="text/javascript" src="https://www.pancrase.co.jp/amateur/wp/wp-includes/js/jquery/jquery.min.js?ver=3.7.1" id="jquery-core-js"></script>
-<script type="text/javascript" src="https://www.pancrase.co.jp/amateur/wp/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1" id="jquery-migrate-js"></script>
-<script type="text/javascript" src="https://www.pancrase.co.jp/amateur/wp/wp-content/themes/p2019/js/navbtn.js?ver=6.8.13" id="navbtn-script-js"></script>
-
-<!-- Google ã‚¿ã‚° (gtag.js) ã‚¹ãƒ‹ãƒšãƒƒãƒˆ (Site Kit ãŒè¿½åŠ ) -->
-<!-- Google ã‚¢ãƒŠãƒªãƒ†ã‚£ã‚¯ã‚¹ ã‚¹ãƒ‹ãƒšãƒƒãƒˆ (Site Kit ãŒè¿½åŠ ) -->
-<script type="text/javascript" src="https://www.googletagmanager.com/gtag/js?id=GT-KDB2RCCW" id="google_gtagjs-js" async></script>
-<script type="text/javascript" id="google_gtagjs-js-after">
-/* <![CDATA[ */
-window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}
-gtag("set","linker",{"domains":["www.pancrase.co.jp"]});
-gtag("js", new Date());
-gtag("set", "developer_id.dZTNiMT", true);
-gtag("config", "GT-KDB2RCCW");
- window._googlesitekit = window._googlesitekit || {}; window._googlesitekit.throttledEvents = []; window._googlesitekit.gtagEvent = (name, data) => { var key = JSON.stringify( { name, data } ); if ( !! window._googlesitekit.throttledEvents[ key ] ) { return; } window._googlesitekit.throttledEvents[ key ] = true; setTimeout( () => { delete window._googlesitekit.throttledEvents[ key ]; }, 5 ); gtag( "event", name, { ...data, event_source: "site-kit", ...( data && data.user_data ? {"developer_id.dZjRkOT":true} : {} ) } ); }; 
-/* ]]> */
-</script>
-<link rel="https://api.w.org/" href="https://www.pancrase.co.jp/amateur/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://www.pancrase.co.jp/amateur/wp-json/wp/v2/posts/499" /><link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://www.pancrase.co.jp/amateur/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.pancrase.co.jp%2Famateur%2F%25e3%2580%2590%25e8%25a9%25a6%25e5%2590%2588%25e7%25b5%2590%25e6%259e%259c%25e3%2580%25912021%25e5%25b9%25b45%25e6%259c%25889%25e6%2597%25a5%25e6%2597%25a5%25e3%2580%2580%25e4%25b8%258a%25e5%25b0%25be%25e3%2582%25b1%25e3%2583%25bc%25e3%2582%25b8%25e3%2583%2595%25e3%2582%25a1%25e3%2582%25a4%25e3%2583%258816%25e3%2580%2580%2F" />
-<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://www.pancrase.co.jp/amateur/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.pancrase.co.jp%2Famateur%2F%25e3%2580%2590%25e8%25a9%25a6%25e5%2590%2588%25e7%25b5%2590%25e6%259e%259c%25e3%2580%25912021%25e5%25b9%25b45%25e6%259c%25889%25e6%2597%25a5%25e6%2597%25a5%25e3%2580%2580%25e4%25b8%258a%25e5%25b0%25be%25e3%2582%25b1%25e3%2583%25bc%25e3%2582%25b8%25e3%2583%2595%25e3%2582%25a1%25e3%2582%25a4%25e3%2583%258816%25e3%2580%2580%2F&#038;format=xml" />
-<meta name="generator" content="Site Kit by Google 1.193.0" /><meta name="google-site-verification" content="-bT4zrn_yuhGqceG1tPGcNuQGEl1tD89lZl8iYZbcZQ"><link rel="stylesheet" href="https://www.pancrase.co.jp/amateur/wp/wp-content/themes/p2019/js/to-top.css"/>
-<script type="text/javascript" src="https://www.pancrase.co.jp/amateur/wp/wp-content/themes/p2019/js/years.js"></script>
-<script src="https://www.pancrase.co.jp/amateur/wp/wp-content/themes/p2019/js/to-top.js"></script>
-
+<title>(ƒŒƒ|&Ê^) [K-1 WGP] 6.14 L“‡FƒTƒbƒvAƒWƒƒƒpƒ“GP‚ğæøçW</title>
+<meta http-equiv="Content-Type" content="text/html; charset=Shift_JIS">
+<LINK REV="home" HREF="http://www.boutreview.com/">
+<link rel="stylesheet" href="/style.css">
+<meta name="update-time" content="1118758985">
 </head>
-<body data-rsssl=1>
-<div class="wrap">
 
-<div id="menubar">
-<ul>
-<li><a href="https://www.pancrase.co.jp/amateur/"><i class="fas fa-home fa-2x"></i></a></li>
-<li><a href="#"><i class="fas fa-angle-double-up fa-2x"></i></a></li>
-
-<li><a href="#searchtag"><i class="fas fa-search  fa-2x"></i></a></li>
-</ul>
-<!--toggle button-->
-<div class="togglearea">
-<div class="button"><a href="#"><i class="fa fa-bars"></i> menu</a></div>
-<div class="togglebtn">
-<div class="togglemenu">
-<ul>
-<li><a href="https://www.pancrase.co.jp/amateur/"><i class="fa fa-home  fa-fw"></i>HOME</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur//list"><i class="fas fa-list-ul fa-fw"></i>è¨˜äº‹ä¸€è¦§</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur//schedule">ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ«</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/category/news/">ãƒ‹ãƒ¥ãƒ¼ã‚¹</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/category/event/">å¤§ä¼šæƒ…å ±</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/category/fightcard/">å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/category/result/">è©¦åˆçµæœ</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/category/professional/">ãƒ—ãƒ­æ˜‡æ ¼é¸æ‰‹ã®ç™ºè¡¨</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/%e3%82%a2%e3%83%9e%e3%83%81%e3%83%a5%e3%82%a2%e3%83%91%e3%83%b3%e3%82%af%e3%83%a9%e3%82%b9%e3%83%ab%e3%83%bc%e3%83%ab%e3%80%80amateurpancrase-rules/">ãƒ«ãƒ¼ãƒ«</a></li>	
-<li><a href="https://www.pancrase.co.jp/" target="_blank">ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹å…¬å¼ã‚µã‚¤ãƒˆ</a></li>
-</ul>
-</div>
-</div>
-</div>
-<!--toggle button-->
-</div>
+<BODY TEXT="#dddddd" BGCOLOR="#000000" LINK="#00aa00" VLINK="#669900" ALINK="#ff0000" topmargin="2" leftmargin="2">
 
 
-<div id="container">
-<div id="headerwrapper">
-<div id="header">
-<a href="https://www.pancrase.co.jp/amateur/">
-<img src="https://www.pancrase.co.jp/amateur/wp/wp-content/themes/p2019/img/spc.png" class="toplink" />
-</a>
-</div>
-</div>
 
 
-<div id="menu">
-<ul>
-<li><a href="https://www.pancrase.co.jp/amateur/"><i class="fa fa-home"></i></a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/list"><i class="fas fa-list-ul fa-fw"></i>è¨˜äº‹ä¸€è¦§</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur//schedule">ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ«</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/category/news/">ãƒ‹ãƒ¥ãƒ¼ã‚¹</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/category/event/">å¤§ä¼šæƒ…å ±</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/category/fightcard/">å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/category/result/">è©¦åˆçµæœ</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/category/professional/">ãƒ—ãƒ­æ˜‡æ ¼é¸æ‰‹ã®ç™ºè¡¨</a></li>
-<li><a href="https://www.pancrase.co.jp/amateur/%e3%82%a2%e3%83%9e%e3%83%81%e3%83%a5%e3%82%a2%e3%83%91%e3%83%b3%e3%82%af%e3%83%a9%e3%82%b9%e3%83%ab%e3%83%bc%e3%83%ab%e3%80%80amateurpancrase-rules/">ãƒ«ãƒ¼ãƒ«</a></li>	
-<li><a href="https://www.pancrase.co.jp/" target="_blank">ãƒ‘ãƒ³ã‚¯ãƒ©ã‚¹å…¬å¼ã‚µã‚¤ãƒˆ</a></li>
-</ul>
-</div>
-<h1>
-	ã€è©¦åˆçµæœã€‘2021å¹´5æœˆ9æ—¥(æ—¥)ã€€ä¸Šå°¾ã‚±ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒˆ16ã€€æ±é–¢æ±é¸æ‰‹æ¨©Sã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ&#038;ï¼¡ã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒï¼šPUREBRED</h1>
-<div class="area"><a href="https://www.pancrase.co.jp/amateur/category/news/" rel="category tag">ãƒ‹ãƒ¥ãƒ¼ã‚¹</a> <a href="https://www.pancrase.co.jp/amateur/category/result/" rel="category tag">è©¦åˆçµæœ</a></div>
+<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="3" ALIGN="center">
+<TR>
+<TD VALIGN="middle" ALIGN="right" BGCOLOR="#000000" WIDTH = "170">
+<!-- ƒƒSƒ}[ƒN -->
+<A HREF="/index.html">
+<IMG SRC = "/img/99/mainlogo-s.gif" WIDTH = "165" HEIGHT = "109" border="0" ALT = "BoutReview"></A>
+<!-- ¶ƒe[ƒuƒ‹˜g‚±‚±‚Ü‚Å -->
+</TD>
+<TD VALIGN="middle" ALIGN="left" BGCOLOR="#000000">
+<!-- ‰Eƒe[ƒuƒ‹˜g‚±‚±‚©‚ç -->
 
-<div class="section-contents">
-<p><img fetchpriority="high" decoding="async" class="alignnone size-full wp-image-500" src="/amateur/wp/wp-content/uploads/2021/05/IMG_8744-e1620705161788.jpg" alt="" width="1512" height="1511" srcset="https://www.pancrase.co.jp/amateur/wp/wp-content/uploads/2021/05/IMG_8744-e1620705161788.jpg 1512w, https://www.pancrase.co.jp/amateur/wp/wp-content/uploads/2021/05/IMG_8744-e1620705161788-300x300.jpg 300w, https://www.pancrase.co.jp/amateur/wp/wp-content/uploads/2021/05/IMG_8744-e1620705161788-768x767.jpg 768w, https://www.pancrase.co.jp/amateur/wp/wp-content/uploads/2021/05/IMG_8744-e1620705161788-1024x1024.jpg 1024w" sizes="(max-width: 1512px) 100vw, 1512px" /></p>
-<p><strong>æ±é–¢æ±é¸æ‰‹æ¨©</strong><strong>S</strong><strong>ã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ</strong></p>
-<p><strong>Â </strong></p>
-<p><strong>ãƒ•ãƒ©ã‚¤ç´š</strong></p>
-<p><strong>ä¸€å›æˆ¦</strong></p>
-<p><strong>æ¤æ¾æ´‹è²´</strong><strong>(NEVERQUIT)</strong><strong>ã€€â—‹ã€€</strong><strong>2R1:19TKO</strong><strong>ã€€æ ¹äº•äº®ç™»</strong><strong>(</strong><strong>ãƒ‘ãƒ©ã‚¨ã‚¹ãƒˆãƒ©åƒè‘‰</strong><strong>)</strong></p>
-<p><strong>æ±ºå‹æˆ¦</strong></p>
-<p><strong>æ¤æ¾æ´‹è²´</strong><strong>(NEVERQUIT)</strong><strong>ã€€â—‹ã€€</strong><strong>3R</strong><strong>åˆ¤å®š</strong><strong>3-0</strong><strong>ã€€é›£æ³¢æ­£æ¨¹</strong><strong>(KRAZYBEE)</strong></p>
-<p><strong>Â </strong></p>
-<p><strong>ãƒãƒ³ã‚¿ãƒ ç´š</strong></p>
-<p><strong>ä¸€å›æˆ¦</strong></p>
-<p><strong>è—¤ç”°å®—æ»´</strong><strong>(SUBMITMMA)</strong><strong>ã€€â—‹ã€€</strong><strong>1R0:51RNC</strong><strong>ã€€ãƒ¦ã‚»ãƒ•ã‚¢ãƒ©ãƒ©ã‚¦ã‚£</strong><strong>(</strong><strong>ç·åˆæ ¼é—˜æŠ€ã‚¸ãƒ </strong><strong>MIBURO)</strong></p>
-<p><strong>ä»²å†…å’Œè¼</strong><strong>(WIZARDGYMMMA)</strong><strong>ã€€</strong><strong>2R0:46</strong><strong>ã€€</strong><strong>TKO</strong><strong>ã€€â—‹ã€€å¶ºå¤§åŸº</strong><strong>(KRAZYBEE)</strong></p>
-<p><strong>æ±ºå‹æˆ¦</strong></p>
-<p><strong>è—¤ç”°å®—æ»´</strong><strong>(SUBMITMMA)</strong><strong>ã€€â—‹ã€€</strong><strong>3R</strong><strong>åˆ¤å®š</strong><strong>3-0</strong><strong>ã€€</strong> <strong>å¶ºå¤§åŸº</strong><strong>(KRAZYBEE)</strong></p>
-<p><strong>Â </strong></p>
-<p><strong>ãƒ•ã‚§ã‚¶ãƒ¼ç´š</strong></p>
-<p><strong>ä¸€å›æˆ¦</strong></p>
-<p><strong>ä½è—¤è¡å®</strong><strong>(FourRhombus) </strong><strong>ã€€</strong><strong>1R0:19</strong><strong>ã€€</strong><strong>TKO</strong><strong>ã€€â—‹ã€€ä¸­é‡å‰›è²´</strong><strong>(KRAZYBEE)</strong></p>
-<p><strong>æº–æ±ºå‹æˆ¦</strong></p>
-<p><strong>å¹³äº•è£•å¹³</strong><strong>(</strong><strong>è¶Šè°·</strong><strong>KRAZYBEE)</strong><strong>ã€€</strong><strong>1R2:46</strong><strong>ã€€è…•åå­—</strong> <strong>â—‹</strong> <strong>å±±æœ¬æœ‰äºº</strong><strong>(</strong><strong>ãƒªãƒãƒ¼ã‚µãƒ«ã‚¸ãƒ æ±äº¬ã‚¹ã‚¿ãƒ³ãƒ‰ã‚¢ã‚¦ãƒˆ</strong><strong>)</strong></p>
-<p><strong>ä¸­é‡å‰›è²´</strong><strong>(KRAZYBEE)</strong><strong>ã€€â—‹ã€€</strong><strong>1R0:50</strong><strong>ã€€</strong><strong>TKO</strong><strong>ã€€å‰ç”°é–‹å¨</strong><strong>(</strong><strong>ç©ºæ‰‹é“æŸ”æµæ˜æ­¦é¤¨</strong><strong>)</strong></p>
-<p><strong>æ±ºå‹æˆ¦</strong></p>
-<p><strong>å±±æœ¬æœ‰äºº</strong><strong>(</strong><strong>ãƒªãƒãƒ¼ã‚µãƒ«ã‚¸ãƒ æ±äº¬ã‚¹ã‚¿ãƒ³ãƒ‰ã‚¢ã‚¦ãƒˆ</strong><strong>) </strong><strong>ã€€</strong><strong>1R2:56</strong><strong>ã€€</strong><strong>TKO</strong><strong>ã€€â—‹ã€€ä¸­é‡å‰›è²´</strong><strong>(KRAZYBEE)</strong></p>
-<p><strong>Â </strong></p>
-<p><strong>ãƒ©ã‚¤ãƒˆç´š</strong></p>
-<p><strong>ä¸€å›æˆ¦</strong></p>
-<p><strong>è—¤å´æµ·ä»</strong><strong>(ALLIANCE)</strong><strong>ã€€â—‹ã€€</strong><strong>2R1:59</strong><strong>ã€€ã‚¢ãƒ¼ãƒ ãƒ­ãƒƒã‚¯ã€€</strong> <strong>ç¨²æœ¬ç›´æ™ƒ</strong><strong>(</strong><strong>ã‚·ã‚¹ãƒ†ãƒå‰ç¥¥å¯º</strong><strong>)</strong></p>
-<p><strong>æ±ºå‹æˆ¦</strong></p>
-<p><strong>è—¤å´æµ·ä»</strong><strong>(ALLIANCE)</strong><strong>ã€€</strong><strong>3R</strong><strong>åˆ¤å®š</strong><strong>0-3</strong><strong>ã€€â—‹ã€€ä¸­é‡è¬™</strong><strong>(</strong><strong>ãƒªãƒãƒ¼ã‚µãƒ«ã‚¸ãƒ æ±äº¬ã‚¹ã‚¿ãƒ³ãƒ‰ã‚¢ã‚¦ãƒˆ</strong><strong>)</strong></p>
-<p><strong>Â </strong></p>
-<p><strong>ã‚¦ã‚§ãƒ«ã‚¿ãƒ¼ç´š</strong></p>
-<p><strong>æ±ºå‹æˆ¦</strong></p>
-<p><strong>æœ‰è³€å¤§æ‚Ÿ</strong><strong>(PUREBRED)</strong><strong>ã€€â—‹ã€€</strong><strong>3R</strong><strong>åˆ¤å®š</strong><strong>3-0</strong><strong>ã€€é«˜æ©‹æ”»èª </strong><strong>(</strong><strong>ãƒ©ã‚¤ãƒˆã‚·ãƒ³ã‚°ã‚¢ã‚«ãƒ‡ãƒŸãƒ¼</strong><strong>)</strong></p>
-<p><strong>Â </strong></p>
-<p><strong>Â </strong></p>
-<p><strong>Â </strong></p>
-<p><strong>A</strong><strong>ã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒ</strong></p>
-<p><strong>ç¬¬</strong><strong>1</strong><strong>è©¦åˆã€€ãƒ•ã‚§ã‚¶ãƒ¼ç´š</strong></p>
-<p>æœ¨æœ¬æµ·äºº(CAVE)ã€€<strong>â—‹ã€€</strong><strong>1R1:13</strong><strong>ã€€ãƒãƒƒã‚¯ã‚·ã‚¶ãƒ¼ã‚¹</strong>ã€€æ—å„ªä½œ(GLORIAMMAGYM)</p>
-<p><strong>ç¬¬</strong><strong>2</strong><strong>è©¦åˆã€€å¥³å­ã‚¹ãƒˆãƒ­ãƒ¼ç´š</strong></p>
-<p>é‡æ‘æ¢¨ä¹ƒ(PUREBRED)ã€€<strong>â—‹ã€€</strong><strong>2R</strong><strong>åˆ¤å®š</strong><strong>3-0</strong>ã€€çŸ³å·çµµç¾(FREEDOM@OZ)</p>
-<p><strong>ç¬¬</strong><strong>3</strong><strong>è©¦åˆã€€ã‚¹ãƒˆãƒ­ãƒ¼ç´š</strong></p>
-<p>èˆ¹ç”°ä¾ƒå¿—(å’Œè¡“æ…§èˆŸæœƒHEARTS)ã€€<strong>â—‹ã€€</strong><strong>1R2:54</strong><strong>ã€€è…•åå­—</strong>ã€€è¿‘è—¤å„ªå¸Œ(æ–°æ½Ÿã‚¤ã‚¨ãƒ­ãƒ¼ãƒãƒ³ã‚º)</p>
-<p><strong>ç¬¬</strong><strong>4</strong><strong>è©¦åˆã€€ãƒ•ãƒ©ã‚¤ç´š</strong></p>
-<p>é•·è°·å·æ™ƒå²éƒ(GRABAKA)ã€€<strong>1R2:43</strong><strong>ã€€ä¸‰è§’çµã‚ã€€â—‹</strong>ã€€åŠ è—¤æ¥“åŸº(æ–°æ½Ÿã‚¤ã‚¨ãƒ­ãƒ¼ãƒãƒ³ã‚º)</p>
-<p><strong>ç¬¬</strong><strong>5</strong><strong>è©¦åˆã€€ãƒ•ãƒ©ã‚¤ç´š</strong></p>
-<p>æºå£é”ä¹Ÿ(PUREBRED)ã€€<strong>2R</strong><strong>åˆ¤å®š</strong><strong>0-3</strong><strong>ã€€â—‹</strong>ã€€å¤§å’Œç”°å…‰å¤ªéƒ(ãƒ‘ãƒ©ã‚¨ã‚¹ãƒˆãƒ©å…«ç‹å­)</p>
-<p><strong>ç¬¬</strong><strong>6</strong><strong>è©¦åˆã€€ãƒãƒ³ã‚¿ãƒ ç´š</strong></p>
-<p>å¢—ç”°æ¶¼å¤ª(NEVERQUIT)ã€€<strong>â—‹ã€€</strong><strong>1R0:25</strong><strong>ã€€åå‰‡</strong>ã€€æ­¦è—¤æ”¿æ¨¹(ãƒ‘ãƒ©ã‚¨ã‚¹ãƒˆãƒ©æŸ)</p>
-<p><strong>ç¬¬</strong><strong>7</strong><strong>è©¦åˆã€€ãƒãƒ³ã‚¿ãƒ ç´š</strong></p>
-<p>ä»Šç”°å…­é¢¯å£«(CAVE) ã€€<strong>â—‹ã€€</strong><strong>1R2:01</strong><strong>ã€€</strong><strong>KO</strong>ã€€æ–°æµ·ç¿¼(ç·åˆæ ¼é—˜æŠ€ã‚¸ãƒ move)</p>
-<p><strong>ç¬¬</strong><strong>8</strong><strong>è©¦åˆã€€ãƒ•ã‚§ã‚¶ãƒ¼ç´š</strong></p>
-<p>ä¸‰æµ¦é§¿å¤ªéƒ(ãƒ‘ãƒ©ã‚¨ã‚¹ãƒˆãƒ©å‰ç¥¥å¯º)ã€€<strong>â—‹ã€€</strong><strong>2R</strong><strong>åˆ¤å®š</strong><strong>2-1</strong>ã€€å°å±±æ•¬å¸(ãƒ‘ãƒ©ã‚¨ã‚¹ãƒˆãƒ©å…«ç‹å­)</p>
-<p><strong>ç¬¬</strong><strong>9</strong><strong>è©¦åˆã€€ãƒ•ã‚§ã‚¶ãƒ¼ç´š</strong></p>
-<p>æ°´å³¶å’Œç£¨(KASHIMADOJO)ã€€<strong>â—‹ã€€</strong><strong>2R2:35</strong><strong>ã€€</strong><strong>TKO</strong>ã€€æ©‹æœ¬è–å¸(ç·åˆæ ¼é—˜æŠ€ã‚¸ãƒ move)</p>
-<p><strong>ç¬¬</strong><strong>10</strong><strong>è©¦åˆã€€ãƒ•ã‚§ã‚¶ãƒ¼ç´š</strong></p>
-<p>é¶´å·»ç¨”å·±(ç·åˆæ ¼é—˜æŠ€é“å ´CROWN)ã€€<strong>â—‹ã€€</strong><strong>2R</strong><strong>åˆ¤å®š</strong><strong>2-0</strong>ã€€æ¢¶æœ¬ä¿å¸Œ(ãƒ‘ãƒ©ã‚¨ã‚¹ãƒˆãƒ©å…«ç‹å­)</p>
-<p><strong>ç¬¬</strong><strong>11</strong><strong>è©¦åˆã€€ãƒ•ã‚§ã‚¶ãƒ¼ç´š</strong></p>
-<p>æœ¨æœ¬æµ·äºº(CAVE)ã€€<strong>2R</strong><strong>åˆ¤å®š</strong><strong>1-2</strong><strong>ã€€â—‹</strong>ã€€ç¬¹å´å¥å¸(ãƒãƒƒãƒé“å ´)</p>
-<p><strong>ç¬¬</strong><strong>12</strong><strong>è©¦åˆã€€ãƒ©ã‚¤ãƒˆç´š</strong></p>
-<p>ä½è—¤æ…¶ä»‹(ç·åˆæ ¼é—˜æŠ€é“å ´CROWN)ã€€<strong>â—‹ã€€</strong><strong>1R1:17</strong><strong>ã€€</strong><strong>KO</strong>ã€€æ‰æœ¬å¤§è¼”(FREEDOM@OZ)</p>
-<p><strong>ç¬¬</strong><strong>13</strong><strong>è©¦åˆã€€ãƒ©ã‚¤ãƒˆç´š</strong></p>
-<p>æ—©è¦‹å’Œç¥¥(CAVE)ã€€<strong>2R0:31</strong><strong>ã€€ãƒ•ãƒ­ãƒ³ãƒˆãƒãƒ§ãƒ¼ã‚¯ã€€â—‹</strong>ã€€é¶´å·»é¼å¤ª(ãƒ‘ãƒ©ã‚¨ã‚¹ãƒ©å…«ç‹å­)</p>
-<p><strong>ç¬¬</strong><strong>14</strong><strong>è©¦åˆã€€ã‚¦ã‚§ãƒ«ã‚¿ãƒ¼ç´š</strong></p>
-<p>å°æ—å¹¸å¸(CAVE)ã€€<strong>â—‹ã€€</strong><strong>2R0:49</strong><strong>ã€€ã‚¢ãƒ¼ãƒ ãƒ­ãƒƒã‚¯</strong>ã€€å¤§æ©‹ç”Ÿå®—(ç·åˆæ ¼é—˜æŠ€é“å ´CROWN)</p>
-<p><strong>ç¬¬</strong><strong>15</strong><strong>è©¦åˆã€€ã‚¦ã‚§ãƒ«ã‚¿ãƒ¼ç´š</strong></p>
-<p>ç”°ä¸­å¤§æ¸¡(T-BLOOD)ã€€<strong>2R</strong><strong>åˆ¤å®š</strong><strong>0-3</strong><strong>ã€€â—‹</strong>ã€€åŒ—é‡æµæ–—(ç·åˆæ ¼é—˜æŠ€é—‡æ„šç¾…)</p>
-<!--[googlesitekit-end-of-content]-->
-<div class="pageupdatetime">
-	update: 2021å¹´4æœˆ27æ—¥3:00 pm	</div>
-</div>
+<!-- ‹L–ŒŸõ‘‹ -->
+<form method=GET action="http://www.google.co.jp/search">
+<B> ‹L–ŒŸõ</B> 
+<input type=hidden name="hl" value="ja">
+<input type=hidden name=ie value=Shift_JIS>
+<input type=hidden name=domains value="www.boutreview.com">
+<input type=hidden name=sitesearch value="www.boutreview.com">
+<input type="text" name="q" size="22" maxlength="256" value="">
+<input type="submit" name="btnG" value="Search">
+<SMALL> by </SMALL>
+<a href="http://www.google.co.jp/" target="google">
+<IMG SRC = "/img/01/Logo_25blk.gif" WIDTH = "75" HEIGHT = "32" ALT = "Google" ALIGN="middle" border="0" vspace="1">
+</a><br clear="all">
+
+<!-- CustomClick_START -->
+<IFRAME SRC="http://ww2.custom-click.com/cgi-bin/bf.cgi?MID=m160810&FL=1&BGCOLOR=FFFFFF" WIDTH="468" HEIGHT="60" SCROLLING="NO" FRAMEBORDER="0" MARGINWIDTH="0" MARGINHEIGHT="0" BORDER="0">
+<A TARGET="_blank" HREF="http://ww2.custom-click.com/cgi-bin/cn.cgi?MID=m160810&FL=1"><IMG SRC="http://ww2.custom-click.com/cgi-bin/vn.cgi?MID=m160810&FL=1" WIDTH="468" HEIGHT="60" BORDER="0"></A>
+</IFRAME>
+<!-- CustomClick_END -->
+
+</form>
+
+ 
+<!-- ‰Eƒe[ƒuƒ‹˜g‚±‚±‚Ü‚Å -->
+</TD>
+</TR>
+<!-- 
+  <TR>
+    <TD VALIGN="TOP" BGCOLOR="#222222" ALIGN="CENTER" COLSPAN="2"><IMG SRC = "/img/99/head_news.gif" WIDTH = "63" HEIGHT = "14" ALT = "news" VSPACE="3"></TD>
+  </TR>
+ -->
+</TABLE>
+
+<br clear="all">
+<CENTER>
+
+<table width="90%"><TR><TD>
+<!--from-->
+<h2 class=title>(ƒŒƒ|&Ê^) [K-1 WGP] 6.14 L“‡FƒTƒbƒvAƒWƒƒƒpƒ“GP‚ğæøçW</h2>
+<p class=column><b><a href="http://www.so-net.ne.jp/feg/" target="FEG">FEG</a> "FieLDS K-1 WORLD GP 2005 in HIROSHIMA TSSŠJ‹Ç30ü”N‹L”O"</b><br>2005”N6Œ14“ú(‰Î) L“‡EL“‡ƒOƒŠ[ƒ“ƒAƒŠ[ƒi <br><br>@@Text Fˆä“c‰p“oAˆäŒ´–F“¿i‘¬•ñj@Photo Fˆä“c‰p“o@@<a href="/data/news05/050614k1wgp.html">y¨ƒJ[ƒhĞ‰î‹L–z</a>@<a href="/cgi-bin/hyperbbs/hyperbbs.cgi?mode=view;Code=10">y¨Œf¦”ÂƒXƒŒƒbƒhz</a><br><br><br><b>Ÿ K-1ƒWƒƒƒpƒ“GP</b></p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118872430.jpg" align="left" name="a-column"><B>‘æ1‡@ˆê‰ñíAƒuƒƒbƒN(1) 3•ª3R(‰„’·1R)<br>~“V“cƒqƒƒ~iTENKA510j<br>›•x•½’C•¶iSQUAREj<br>4R ”»’è1-2  (9-10/9-10/10-9)</B><br>3R ”»’è1-1 (30-30/30-29/29-30)<br><br>@•x•½‚Í“V“c‚Ì¶•G‚Ì— ‚Ìƒe[ƒsƒ“ƒO‚ğ‚µ‚Ä‚¢‚é•”•ª‚ğ‘_‚Á‚Ä‰Eƒ[‚ğ•ú‚Â‚ªAƒNƒŠ[ƒ“ƒqƒbƒg‚Í­‚È‚¢B“V“c‚àƒpƒ“ƒ`‚ğ•Ô‚·‚ªAŒİ‚¢‚ÉŒˆ’è‘Å‚ÉŒ‡‚«‰„’·í‚ÖBƒ_ƒ[ƒW‚Ì·‚Å•x•½‚ªŸ‚Á‚½‚ªAƒ|ƒCƒ“ƒg‚ğ•t‚¯‚é‚Ì‚ª“ï‚µ‚¢‰„’·ƒ‰ƒEƒ“ƒh‚¾‚Á‚½B<br><br>@–}í‚Æ‚È‚Á‚½——R‚É‚Â‚¢‚ÄA”s‚ê‚½“V“c‚Íu1R‚ªI‚í‚Á‚½’iŠK‚ÅŸ‚Á‚½‚Æv‚¢‚ñ‚¾Bƒ|ƒCƒ“ƒg‚ÌŒvZƒ~ƒXv‚Æ—‰ğ‚µ“ï‚¢ƒRƒƒ“ƒg‚ğc‚µ‚Ä‚¢‚éB‚Ü‚½ÅI“I‚É€—DŸ‚Ü‚ÅŸ‚¿ã‚ª‚Á‚½•x•½‚àu“V“c‚³‚ñ‚à‘Ì’²‚ªˆ«‚©‚Á‚½‚İ‚½‚¢‚¾‚µA–l‚à‚Ü‚¾ƒGƒ“ƒWƒ“‚ª‚©‚©‚èØ‚ç‚È‚©‚Á‚½‚Ì‚ÅA‚ ‚Ü‚èv‚Á‚½‚æ‚¤‚È‡‚É‚È‚ç‚È‚©‚Á‚½v‚ÆAŒê‚Á‚Ä‚¨‚èA’á’²‚¾‚Á‚½‚±‚Æ‚ğ”F‚ß‚Ä‚¢‚éB‚¢‚¸‚ê‚É‚¹‚æAƒg[ƒiƒƒ“ƒgƒI[ƒvƒjƒ“ƒOƒ}ƒbƒ`‚Æ‚µ‚Ä‚Ì”e‹C‚ÍˆêØŠ´‚¶‚ç‚ê‚È‚¢‡B<br><br>@K-1ƒWƒƒƒpƒ“‚Æ‚¢‚¤•‘‘ä‚ªÁ–Å‚µ‚½–‚ÅA“V“c‚È‚Ç‚Íğ”N‚ÌGP”eÒ‚Å‚ ‚è‚È‚ª‚ç¡”N‚Í‚±‚ê‚ª‰‡B‰ºè‚ğ‚·‚ê‚Î—ˆ”N‚ÌƒWƒƒƒpƒ“GP‚Ü‚Åo”Ô‚ª–³‚­‚Ä‚à‰½‚Ì•sv‹c‚à–³‚¢ó‘Ô‚Å‚Í‚È‚¢‚©B‚»‚Ì‹Md‚Èƒ`ƒƒƒ“ƒX‚É‚±‚Ì‹C‚Ì”²‚¯‚½‡‚Ô‚è‚ÍA‚ ‚Ü‚è‚Éî‚¯‚È‚¢Bƒg[ƒiƒƒ“ƒgOí‚ğŸ‚¿”²‚©‚Ë‚Î‚È‚ç‚È‚¢‚Æ‚¢‚¤–À‚ğD‚è‚ñ‚¾ã‚Å‚ÌgÈ—Íìíh‚É‚µ‚Ä‚àA‚Ç‚±‚ÉŸ‹@‚ª‚ ‚Á‚½‚Ì‚©–â‚¢‚½‚¢‹C‚É‚È‚éB<br><br>@•‘ ‚ªƒV[ƒh˜g‚Ìí˜A‚Æ‚È‚èAuK-1ƒWƒƒƒpƒ“v‚Æ‚¢‚¤ƒVƒŠ[ƒY‚àÁ‚¦‚½B‚»‚Ì–‚Å‚©‚Â‚Ä‚ÌuK-1ƒWƒƒƒpƒ“v‘Iè‚½‚¿‚ÍA‚à‚Á‚Æƒnƒ“ƒOƒŠ[‚É‚È‚ç‚È‚¯‚ê‚Î‚È‚ç‚È‚¢—§ê‚Ì‚Í‚¸B–Ÿ‘R‚Æ‚±‚ñ‚È‡‚Î‚©‚è‚ğŒ©‚¹‚ç‚ê‚é‚æ‚¤‚Å‚ ‚ê‚ÎA“ú–{l‘ã•\˜g‘IlƒWƒƒƒpƒ“GP‚Æ‚¢‚¤ƒRƒ“ƒZƒvƒg‚³‚¦‚àA‚à‚¤‰ğ‘Ì‚µ‚Ä‚µ‚Ü‚Á‚Ä\‚í‚È‚¢‚Ì‚Å‚Í‚È‚¢‚©‚Æv‚í‚¹‚éŠJ–‹‚¾‚Á‚½B<br>@<br clear=all></p>
+<p class=column> </p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118874735.jpg" align="left" name="a-column"><B>‘æ2‡@ˆê‰ñíAƒuƒƒbƒN(2) 3•ª3R(‰„’·1R)<br>›“¡–{—S‰îiMONSTER FACTORYj<br>~XŒû@—³i‹É^‰ïŠÙj<br>”»’è3-0 (30-27/30-28/30-28)</B><br><br>@ƒpƒŠGP‚Å‚Ì•‰‚ª‹¿‚¢‚ÄAƒmƒuƒnƒ„ƒV‚ªŒ‡êB‹}ç¯‘ã‘Å‚ÅƒGƒ“ƒgƒŠ[‚ğ‰Ê‚½‚µ‚½XŒû‚¾‚ªA‘å‰ï“ñTŠÔ‘O‚ÌƒIƒtƒ@[‚Å‚ÌoŒ‚‚ÅAdã‚ª‚è‚ªŒœ”O‚³‚ê‚éŠB‚µ‚©‚µA‹óè‰Æ‚ç‚µ‚­×‚©‚¢ƒ[‚ğd‚Ë‚ÄA¡‰ñ—DŸŒó•â‚ÌÅ‰E—ƒ‚É‹“‚°‚ç‚ê‚Ä‚¢‚½“¡–{‚ğ‹ê‚µ‚ß‚½B<br><br>@1R‚©‚ç“¡–{‚ªƒpƒ“ƒ`‚ÅƒvƒŒƒbƒVƒƒ[‚ğ‚©‚¯‚Â‚ÂA‰s‚¢‰Eƒ[‚ğ’…À‚É“–‚ÄU¨B‚¾‚ª“¡–{‚àXŒû‚Ì‰Eƒ[‚ğ­‚µ‚¸‚Â‚à‚ç‚¤‚¤‚¿A¶‚Ì“¥‚İ‚İ‚ª‚¬‚±‚¿‚È‚­‚È‚Á‚Ä‚­‚éB2R‚Ü‚Å‚ÌU¨“_‚ÅA•¶‹å–³‚µ‚Ì”»’èŸ‚¿‚ğ‚¨‚³‚ß‚½“¡–{‚¾‚Á‚½‚ªAƒmƒu‚Ì‘ã–ğ‚Åoê‚µ‚½XŒû‚ğ“|‚µ‚«‚ê‚È‚©‚Á‚½‚¹‚¢‚à‚ ‚èAÎŠç‚Í–³‚©‚Á‚½B<br><br>u‘Sˆõ‚ğƒWƒƒƒu‚ÅKO‚·‚é–‚ÉˆÓ–¡‚ª‚ ‚év‚Æ‹Œê‚µ‚Ä¡‰ñ‚Ìƒg[ƒiƒƒ“ƒg‚É—Õ‚ñ‚¾“¡–{‚¾‚ªA©‚ç‚Ìƒpƒ“ƒ`‚ÌˆĞ—Í‚ğ‰ßM‚µ‚·‚¬‚½Š´‚ª‚ ‚éB’†”ÕˆÈ~Aƒ€ƒL‚É‚È‚Á‚ÄU‚è‰ñ‚³‚È‚¯‚ê‚ÎA‹t‚ÉƒRƒR‚Ü‚Å”S‚ç‚ê‚é–‚à‚È‚©‚Á‚½‚Ì‚Å‚Í‚È‚¢‚©B<br><br>@gƒuƒ“ƒuƒ“ŠÛh‚Æ‚¿ã‚°‚ç‚êAŠˆ‚«‚Ì—Ç‚³‚ğ”„‚è•¨‚É‚Å‚«‚½‚Ì‚Íƒ‹[ƒL[‘ã‚¾‚¯‚Ì˜bB30Î‚É‚É‚È‚ë‚¤‚Æ‚¢‚¤¡A“¡–{‚É‹‚ß‚ç‚ê‚é‚Ì‚ÍA‚¿‘O‚Ìƒpƒ[‚ğŠmÀ‚ÉKO‚ÉŒ‹‚Ñ‚Â‚¯‚éó‹µ•ªÍ—Í‚âAƒQ[ƒ€ƒƒCƒN‚ÌƒZƒ“ƒX‚Ì‚Í‚¸B“|‚ê‚È‚¢‘Šè‚Éñ‚ğ‚Ğ‚Ë‚è‚È‚ª‚çA’P’²‚ÈUŒ‚‚ğŒJ‚è•Ô‚·‚¾‚¯‚Ì‘Iè‚Éu“ú–{‚Ìl”Ô‘ÅÒv‚ÌÀ‚Í„‚Á‚Ä‚­‚é‚Ü‚¢B<br><br>@”Ş‚Éuˆ¤‚·‚×‚«OU‰¤v‚Ì“¹‚ğ•à‚Ü‚¹‚é‚Æ‚µ‚½‚çAˆç¬w‚ÍƒeƒŒƒrå“±‚ÌƒCƒ[ƒWí—ª‚É—x‚ç‚³‚ê‚Ä‚¢‚é‚É‰ß‚¬‚È‚¢B‘½­AƒZƒR‚­‚È‚Á‚Ä‚àu¬‘‚ç‚µ‚­“–‚Ä‚Ä‚­‚éOŠ„‘ÅÒv‚ğƒCƒ[ƒW‚µ‚ÄA‚à‚Á‚Æãk–§‚È‹Zp‚ğ‚Á‚½‘Iè‚Éˆç‚Ä‚éiˆç‚Âj“w—Í‚ª—~‚µ‚¢B‚»‚ê‚È‚ç•‘ ‚ªŠù‚É‹‚é‚Å‚Í‚È‚¢‚©‚Æ‚¢‚¤º‚à‚ ‚é‚¾‚ë‚¤‚ªAOŠ„‚Ì‚·‚×‚Ä‚ªƒz[ƒ€ƒ‰ƒ“‚È‚çA’N‚à•¶‹å‚ÍŒ¾‚í‚È‚­‚È‚éB“Ëo‚·‚é‚Æ‚ÍAƒG[ƒX‚Æ‚Í‚»‚ê‚®‚ç‚¢‚Ìg‹É’[h‚ğÀŒ»‚·‚é‘Iè‚Ì‚Í‚¸‚¾B<br clear=all></p>
+<p class=column> </p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118877229.jpg" align="left" name="a-column"><B>‘æ3‡@ˆê‰ñíBƒuƒƒbƒN(1) 3•ª3R(‰„’·1R)<br>›ƒ{ƒuEƒTƒbƒviƒAƒƒŠƒJ^ƒ`[ƒ€Eƒr[ƒXƒgj<br>~’†”ö–FLiƒtƒŠ[j<br>”»’è3-0 (30-29/30-27/29-26)</B><br><br>@ƒI[ƒXƒgƒ‰ƒŠƒA‚ÌƒTƒ€EƒOƒŒƒR‚ÌŒ³‚Å–ñ‚Pƒ–ŒCs‚µ‚Ä‚«‚½ƒTƒbƒv‚ÍAÅ‹ß‚Ì‡“¯—lA¡‰ñ‚àˆê‹C‚ÉU‚ß‚ŞƒXƒ^ƒCƒ‹‚ğ••ˆóBTd‚Èƒtƒ@ƒCƒg‚ğŒJ‚èL‚°‚éB’P”­‚È‚ª‚ç‚àd‚¢R‚è‚ğ‚à‚ç‚¢‘±‚¯‚é’†”ö‚ÍA“|‚³‚ê‚Í‚µ‚È‚¢‚à‚Ì‚ÌƒTƒbƒv‚Ìˆ³—Í‚ğ‘O‚ÉU‚ß‚«‚ê‚¸BƒtƒbƒN‚Å”ò‚Ñ‚ñ‚¾‚èAº‚ğã‚°‚Ä’§”­‚µ‚½‚èA‚³‚ç‚É‚ÍƒhƒƒbƒvƒLƒbƒN‚ào‚µ‚½‚ªAÅŒã‚Ü‚Åƒr[ƒXƒg‚Ì‰åé‚ğ•ö‚¹‚È‚©‚Á‚½B<br><br>@K-1‚Æ‚¢‚¤u‹£‹Zv‚ğv‚¤‚ÉA’†”ö‚Ì“¬‚¢‚Ô‚è‚ğ‚à‚Á‚Ä‹y‘æ“_‚ğo‚·‚Ì‚Í‚³‚·‚ª‚É“ï‚µ‚©‚ë‚¤BƒLƒbƒN‚ÆŒ¾‚¤‚æ‚èƒPƒ“ƒJ‚Å‚ ‚èA’P”­‚Ìƒpƒ“ƒ`‚ÉIn‚·‚éUŒ‚‚Å‚ ‚èA‚¨‚æ‚»‚±‚ÌƒWƒƒƒ“ƒ‹‚Ì‹KŠi‚Å‹Zp‚ğ‹£‚¢‡‚¤‚½‚ß‚ÉƒŠƒ“ƒO‚É‚ ‚ª‚Á‚½‘Iè‚Å‚Í‚È‚¢B<br><br>@‚½‚¾AƒTƒbƒv‚ÆŒ¾‚¤‹KŠiŠO‚Ì‘Ì‹ë‚ğ‚Á‚½‘Šè‚ÌA’Ã”g‚Ì‚æ‚¤‚È‚Ô‚¿‚©‚Ü‚µƒtƒ@ƒCƒg‚É‘Î‚µA³–Ê‚©‚ç—§‚¿Œü‚©‚¤p¨‚Í‰À‚µ‚Æ‚µ‚½‚¢B‚±‚ê‚Ü‚ÅƒTƒbƒv‚ğ‘O‚É‚µ‚½“ú–{l‘Iè‚ªu‚«”ò‚Î‚³‚ê‚évu‚©‚¢‚­‚®‚év‚©‚Ì‚¢‚¸‚ê‚µ‚©‘Îˆ‚Ì•û–@‚ğ‚½‚È‚©‚Á‚½‚í‚¯‚ÅA‰¼‚É‚à“ú–{l‚Ì‘Iè‚ªu“¦‚°‚à‰B‚ê‚àv‚µ‚È‚¢‚ÅA‹C”—–Ê‚Å‚à‘ÌŠi–Ê‚Å‚à“–‚½‚è•‰‚¯‚µ‚È‚¢‚Æ‚¢‚¤AuŠG–Êv‚ğì‚èo‚µ‚½‚Ì‚¾‚©‚çB¡Œã‚à’†”ö‚ªAK-1ƒ‹[ƒ‹‚Å‚Ìí‚¢‚ğ‘±‚¯‚é‚ÆŒ¾‚¤‚Ì‚Å‚ ‚ê‚ÎA˜b‚Í‚Ü‚½ˆá‚¤‚ªB<br clear=all></p>
+<p class=column>@‚±‚Ì“úƒTƒbƒv‚ªŒ©‚¹‚½R‚è‚àA’†”ö‚ÌƒLƒbƒN‚Ì‹Z—Ê‚ª’á‚©‚Á‚½‚©‚ç‚±‚»A”hè‚É”ò‚Ño‚·ƒ`ƒƒƒ“ƒX‚ğ“¾‚½‚í‚¯‚¾BƒTƒbƒv‚ÌŒÂl“I‚È‰Û‘è‚Æ‚µ‚ÄuƒLƒbƒN‹Zp‚ÌK“¾v‚Í‚à‚¤“ñ”N‚Î‚©‚è‚¸‚Á‚ÆŒ¾‚í‚ê‘±‚¯‚Ä—ˆ‚½h‘è‚Å‚ ‚éB‚»‚ê‚ğ‡‚Ì’†‚ÅÀŒ»‚Å‚«‚½‚Ì‚¾‚©‚çAˆê’è‚Ì•]‰¿‚Í—^‚¦‚Ä‚à\‚¤‚Ü‚¢B<br><br><br>@–³˜_AK-1‘S‘Ì‚Ì…€‚©‚ç‚İ‚ê‚ÎA‚±‚ê‚ÍŒˆ‚µ‚Äu‚¢‚¢‡v‚Å‚Í‚È‚¢B”ß‚µ‚¢‚©‚È—¼Ò‚ÉK-1ƒ}ƒbƒ`‚Æ‚µ‚Ä—v‹‚·‚é‚à‚Ì‚ª’á‚¢ŒÌ‚Ì^«‚Æ‚È‚Á‚Ä‚µ‚Ü‚¤‚í‚¯‚¾‚ªAƒg[ƒiƒƒ“ƒgˆê‰ñí‚Ìƒ_ƒ‰ƒ_ƒ‰‚Æ‚µ‚½“ñ‚Â‚Ì‡‚ÌŒã‚±‚Ì‡‚ÅA‰ïê‚ÍŠmÀ‚É‘§‚ğ‚«•Ô‚µ‚½B‚±‚ê‚®‚ç‚¢‚Ì”hè‚ÅAƒKƒ`ƒƒƒKƒ`ƒƒ‚µ‚½“à—e‚¾‚Á‚½‚©‚ç‚±‚»A‹t‚ÉuƒJƒ“ƒtƒ‹Üv‚Æ‚È‚è‚¦‚½–À‚Í–³‹‚Å‚«‚È‚¢B<br><br>@ŠÏ‹q˜_“I‚É‚Íu‹y‘ævA‡“à—e‚Íu‰ÂvA‹»s‘S‘Ì‚Ö‚Ì”g‹y“x‚Å‚Íu—Çv‚Æ‚¢‚Á‚½‚Æ‚±‚ë‚¾‚ë‚¤B–lŒÂl‚ÌŠ´‘z‚ÅŒ¾‚¦‚ÎAƒTƒbƒv‚Ì‘«‚ªˆÓŠO‚É_“î‚É‚‚­ã‚ª‚Á‚½–‚ÆA‚»‚ÌR‚è‘«‚Ì‘¬“x‚Ì‘¬‚³iƒ‚[ƒVƒ‡ƒ“‚ğ‹N‚±‚·‚Ü‚Å‚Íu1,2,3v‚Æ”q‚ğæ‚Á‚Ä‚¢‚é‚Ì‚ªƒ‚ƒ”»‚è‚ÌAƒ‚ƒ^ƒ‚ƒ^ƒ‚[ƒh‚È‚Ì‚¾‚ªj‚É‹Á‚¢‚½B</p>
+<p class=column> </p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118884685.jpg" align="left" name="a-column"><B>‘æ4‡@ˆê‰ñíBƒuƒƒbƒN(2) 3•ª3R(‰„’·1R)<br>~’†”—@„iZEBRA244j<br>›–x@Œ[iƒ`[ƒ€Eƒhƒ‰ƒSƒ“j<br>”»’è0-3 (29-30/28-29/28-30)</B><br><br><br>@ƒTƒbƒv‚ğœ‚¢‚ÄA¡‰ñ‚Ìƒg[ƒiƒƒ“ƒg‚Åå–ğ‚É‚È‚ç‚È‚¯‚ê‚Î‚È‚ç‚È‚©‚Á‚½‚Ì‚ÍA–x‚¾‚ë‚¤BuK-1ƒWƒƒƒpƒ“v‘æˆê¢‘ã‚Ì“V“ci32jA’†”—i31j‚ç‚ÍŠù‚É30‚ğ‰z‚¦‚Ä‚¢‚éB’xç‚«‚Ì“¡–{‚à¡”N30B‚»‚Ì‚È‚©‚Å–x‚Í—Bˆê1980”N‘ã¶‚Ü‚ê‚Ì23ÎBL‚Ñ·‚è‚ÅAƒ‹ƒbƒNƒX‚àƒVƒƒ[ƒvB198ƒZƒ“ƒ`‚ÌŒb‚Ü‚ê‚½‘ÌŠi‚à‚¿‡‚í‚¹‚½‚±‚ÌÂ”N‚ªå–ğ‹‰‚Ì‘Iè‚É‚Ì‚µã‚ª‚Á‚Ä‚­‚ê‚ê‚ÎA’á–À‚·‚éuƒWƒƒƒpƒ“v‚ÌƒV[ƒ“‚Éˆêğ‚ÌŒõ‚ª·‚·B<br><br>@‚¾‚ªA‚»‚ÌŠš‚Ü‚¹Œ¢‚Ì‚æ‚¤‚ÉŒ¾‚í‚ê‚é‚É‚ÍA’†”—‚Æ‚¢‚¤‘Iè‚Ìƒvƒ‰ƒCƒh‚Í‚‚·‚¬‚éB‚±‚±””N‚Åƒ‰ƒCƒoƒ‹‚¾‚Á‚½•‘ ‚ÉA–¾”’‚È·‚ğ‚Â‚¯‚ç‚ê‚½‚Æ‚ÍŒ¾‚¦AuK-1ƒWƒƒƒpƒ“vƒXƒ^[ƒg‚É‚Í•‘ ‚Æ‚Ìƒ_ƒuƒ‹ƒG[ƒX‚Æ‚µ‚Ä‚¿ã‚°‚ç‚êA2002”N‚ÌGP‚É‚Í‚»‚Ì•‘ ‚Æ—DŸ‚ğ‘ˆ‚¤‚Æ‚±‚ëu¢ŠE‚Ìˆê•àè‘Ov‚Ü‚Åi‚ñ‚¾–‚ª‚ ‚é‚Ì‚¾B<br><br>@‚¢‚í‚Î¡‚Ì–x‚Ìƒ|ƒWƒVƒ‡ƒ“‚Í‚©‚Â‚Ä‚Ì’†”—‚Ì•¨‚¾‚Á‚½‚Ì‚¾B<br><br>@‚¾‚ªAgƒz[ƒvh‚Ìõ–½‚Í’Z‚¢BŒÜ”N‚ÌŠÔ‚ÉA’†”—‚Ì—§ê‚ÍuŒ‹‰Ê‚Ì‚Å‚È‚¢’†Œ˜v‚Ö‚Æ’Ç‚¢‚â‚ç‚êA‚Â‚¢‚Éğ“ú‚Ì©•ª‚ğœf˜Å‚Æ‚³‚¹‚é‚æ‚¤‚ÈgŸ¢‘ã‚Ìƒz[ƒvh‚ª”w’†‚ğf‚¤‚æ‚¤‚É‚È‚Á‚½Bƒ}ƒXƒRƒ~‚Í“–‘R‚Ì‚æ‚¤‚Éu¢‘ãŒğ‘ãv‚ğŒ¾‚¢—§‚ÄA‚Ü‚é‚Å‚à‚¤–x‚ÌŸ—˜‚ª”¼‚Î‰^–½‚Æ‚µ‚Ä’è‚ß‚ç‚ê‚Ä‚¢‚é‚©‚Ì‚æ‚¤‚ÉŒê‚éB‰â‚É•—Œü‚«‚ÍŒã•û‚É‚È‚Ñ‚«n‚ß‚½B’†”—‚ÌS’†‚Í‰¸‚â‚©‚Å‚Í‚ ‚é‚Ü‚¢B<br><br>@‡ŠJn‘O‚©‚çA”¼‚Î”¼Šá‚É‚È‚Á‚½‹¥‘Š‚Å–x‚ğáÉ‚İ‚Â‚¯A‘S‚­–Ú‚ğ”½‚ç‚»‚¤‚Æ‚µ‚È‚©‚Á‚½’†”—B‚©‚Â‚ÄA‡‘O‚É“V‚ğ‹Â‚¬Œˆ‚µ‚Ä‘Îí‘Šè‚Æ–Ú‚ğ‡‚í‚¹‚æ‚¤‚Æ‚µ‚È‚©‚Á‚½A‚ ‚éí©ŒÈ–‘«“I‚Èƒ|[ƒY‚ÍŒ©‚ç‚ê‚È‚¢B–{“–‚É‘Šè‚Ì‚Ì‚Ç“J‚ÉH‚¢‚Â‚«‚©‚Ë‚È‚¢A‹¥ˆ«‚È–Ú•t‚«‚ÍA”Ş‚ª‚±‚ê‚Ü‚Å‹Uˆ«“I‚É‰‰‚¶‚Ä—ˆ‚½gƒq[ƒ‹‚²‚Á‚±h“I‚È•¨‚Å‚Í‚È‚¢BƒŠƒAƒ‹‚È‘ˆ«AƒŠƒAƒ‹‚È¹“i‚ª•‚‚©‚Ñã‚ª‚Á‚½g‚¢‚¢•\îh‚¾‚Æv‚¤B<br>@<br>@‡‚Ô‚è‚àAƒm[ƒK[ƒh‹C–¡‚É’§”­‚ğŒJ‚è•Ô‚µA–x‚É‘Å‚½‚¹‚é‚¾‚¯‘Å‚½‚¹‚ÄƒJƒEƒ“ƒ^[‚ÌƒXƒgƒŒ[ƒg‚ğƒAƒS‚É‚Ô‚¿‚ñ‚Ås‚­A”ñí‚Ég«Ši‚Ìˆ«‚¢h‚à‚ÌBá‚¢–x‚ªƒ€ƒL‚É‚È‚ê‚Î‚È‚é‚Ù‚ÇA’†”—‚Ìƒ^ƒ`‚Ìˆ«‚¢Å‚ç‚µ‚ªÛ—§‚ÂB<br><br>@2R“r’†‚Ü‚Å‚Í‚»‚ñ‚È’²q‚ÅÚí‚¾‚Á‚½‚ªA‘Å‚¿‡‚¢‚ÌÛ‚ÌƒoƒbƒeƒBƒ“ƒO‚Å’†”—‚ª‰E‚Ü‚Ô‚½‚ğƒJƒbƒg‚µ‘åoŒŒ‚µ‚ÄA–¾‚ç‚©‚É—¬‚ê‚ª•Ï‚í‚éB’†”—‚Í‰E‚©‚ç‚ÌUŒ‚‚ª”¼‚ÎŒ©‚¦‚È‚­‚È‚Á‚½‚Æ‚¢‚¤B‚±‚±‚ÅƒK[ƒh‚ğŒÅ‚ß‚Ä“ï‚ğ”ğ‚¯‚é–‚Í—eˆÕ‚¢B<br><br>@‚µ‚©‚µ’†”—‚Í‚ ‚¦‚ÄƒK[ƒh‚ğ‰º‚°A–x‚ğ’§”­‚·‚éƒ|[ƒY‚ğ‚³‚ç‚Éi‚ß‚éB‚Ü‚é‚Åª«å‹`‚ÌŒ ‰»‚Ì‚æ‚¤‚ÉA‘Å‚½‚¹‚Ä‚¨‚¢‚Äu—ˆ‚¢v‚ÆŠ«‚«U‚ç‚µ‚½‚Ì‚¾B¸_˜_“I‚È‰ğß‚ÅA‚±‚Ìg’§”­h‚ğ‘¨‚¦‚é‚Ì‚à‚¢‚¢‚ªA’†”—‚Ì‡Œã‚ÌŒ¾‚¢•ª‚Å‚ÍuR‚è‚ª‰E”¼•ªŒ©‚¦‚È‚¢‚©‚çAƒCƒ“ƒtƒ@ƒCƒg‚ğ‚â‚é‚µ‚©–³‚©‚Á‚½v‚Æ‚È‚éBá‚¢–x‚É‘Î‚µ‚ÄAg‰£‚Á‚Ä‚à‰£‚Á‚Ä‚à“|‚ê‚Ä‚­‚ê‚È‚¢ƒNƒ\‚¶‚¶‚¢h‚Æ‚µ‚Ä‘Îˆ‚µAƒCƒ“ƒtƒ@ƒCƒg‚Ì“Dd‡‚ÉŠª‚«‚Şìí‚Å‚ ‚éB‚¾‚Æ‚·‚ê‚ÎA’†”—‚Í‚Ü‚é‚Å”M‚­‚È‚Á‚Ä‚¢‚½‚Ì‚Å‚Í‚È‚­AŒ™‚İ‚È‚Ù‚Ç—âÃ‚¾‚Á‚½–‚É‚È‚éB•MÒ‚Æ‚µ‚Ä‚ÍAŒãÒ‚Ìg«Ši‚Ìˆ«‚³h‚ªÛ‚¾‚Á‚½‰ğß‚ğæ‚è‚½‚¢B–ÀAè”‚Í–x‚ªŸ‚Á‚½‚É‚µ‚ëA‹ß‹——£‚Å‚¢‚¢ƒpƒ“ƒ`‚ğ“–‚Ä‚Ä‚¢‚½‚Ì‚Í’†”—‚¾‚Á‚½‚©‚ç‚¾B<br><br>@‚³‚ç‚ÉA3R‚É‚Í–x‚à¶‚Ü‚Ô‚½‚ğƒJƒbƒg‚·‚éƒAƒNƒVƒfƒ“ƒg”­¶BgŒŒ‚ÅŒŒ‚ğô‚¤h“WŠJ‚Æ‚È‚Á‚½‚í‚¯‚¾‚ªA‚±‚ê‚ÅğŒ‚ÍƒC[ƒuƒ“B’†”—‚Í‚±‚±‚ÅŠó–]’Ê‚èA–x‚Æ“¯ğŒ‚Å‚ÌƒCƒ“ƒtƒ@ƒCƒg‚ğ“WŠJ‚Å‚«‚é‚æ‚¤‚É‚È‚Á‚½B‚±‚Ìƒ‰ƒEƒ“ƒhA‰EƒAƒbƒp[‚ğ˜A‘±‚Å“–‚Äˆê‹C‚É“|‚µ‚Éo‚éB‚µ‚©‚µA–x‚ÍŠù‚É‚»‚ê‚Ü‚Å‚É’†”—‚Ìƒm[ƒK[ƒh‚Éæ‚¶‚ÄAƒnƒC‚â•G‚ğ“–‚Ä‘±‚¯‚Ä‚¢‚éB”»’è‚É‚È‚ê‚ÎŸ‚Ä‚È‚¢B‚±‚±‚Å“|‚µ‚É‚«‚ê‚È‚©‚Á‚½’†”—‚ÍA‚±‚ê‚Ü‚Å’Ê‚è‹l‚ß‚ÌŠÃ‚³‚ª‚â‚Í‚èo‚Ä‚µ‚Ü‚Á‚½Œ`BÉ‚µ‚¢B<br><br>@‚½‚¾A‰ö‰ä‚ÌƒAƒNƒVƒfƒ“ƒg‚ÍAˆÓŠO‚É‚àŒ©Š‚Ì‘½‚¢‡‚ğ‰‰o‚µ‚½B‚±‚Ì‡‚ÅŒ©‚¹‚½’†”—‚Ì¹“iS‚âˆÓ’n‚Ìˆ«‚³A“y’dê‚Å‚Ì‰¶Û‚Ìˆ«‚³‚È‚ÇA–l‚ÍŒˆ‚µ‚ÄŒ™‚¢‚Å‚Í‚È‚¢B•\‘w“I‚ÈƒLƒƒƒ‰‚Æ‚µ‚ÄãŠŠ‚è‚·‚é––³‚­Aãè‚Éƒtƒ@ƒCƒgƒXƒ^ƒCƒ‹‚Æ‚µ‚Ä’è’…‚³‚¹‚é–‚ªo—ˆ‚ê‚ÎA’†”—‚Æ‚¢‚¤‘Iè‚Í–Ê”’‚¢‘¶İ‚É‚È‚Á‚Ä‚¢‚­‚©‚à‚µ‚ê‚È‚¢B<br clear=all></p>
+<p class=column> </p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118908840.jpg" align="left" name="a-column"><B>‘æ6‡@€ŒˆŸ(1) 3•ª3R(‰„’·1R)<br>›•x•½’C•¶iSQUAREj<br>~“¡–{—S‰îiMONSTER FACTORYj<br>1R 2'39" KO (‰EƒnƒCƒLƒbƒN)</B><br><br>@‡‚ÍAˆê”­‚ÌƒnƒCƒLƒbƒN‚ÅŒˆ‚µ‚½B˜”Õ‚ÌÃ‚©‚È‹——£‚Ìæ‚è‡‚¢‚©‚ç‚µ‚ÄA’·‚¢‡‚É‚È‚é‚¾‚ë‚¤‚Æ‚¢‚¤—\Š´‚ÍŒ©–‚É— Ø‚ç‚ê‚½B“ñ•ª‰ß‚¬A“¡–{‚Ì¶ƒWƒƒƒu‚ÉA•x•½‚Ì‰EƒnƒC‚ªƒNƒŠ[ƒ“ƒqƒbƒgB‹C‚ª”²‚¯‚½‚æ‚¤‚ÉƒRƒƒ“‚Æ“|‚ê‚½“¡–{‚ÍAl‚Â‚ñ”‡‚¢‚ÉB‚»‚ÌŒãAƒ_ƒEƒ“ƒJƒEƒ“ƒg‚ÌÅ’†‚ÉˆÓ¯‚ğæ‚è–ß‚µ‚Ä—§‚Æ‚¤‚Æ‚µ‚½‚ªA˜‚ª”²‚¯‚½‘Ô‚ÅA‚»‚Ì‚Ü‚Ü—§‚¿ã‚ª‚ê‚¸B‚»‚Ì•\î‚É‚Í”q”²‚¯‚µ‚½‚æ‚¤‚ÈAÎŠç‚ª•‚‚©‚ñ‚Å‚¢‚½B<br><br>u—ûK‚Å‚ÍŒ‹\Aƒpƒ“ƒ`‚ğ“–‚Ä‚Ä“|‚µ‚½‚è‚à‚µ‚Ä‚½‚ñ‚ÅAŠ®‘S‚Éär‚ß‚Ä‚Ü‚µ‚½‚Ëv‚Æ”¼‚Î•ğ‘R‚Æ‚µ‚½Î‚¢‚ğ•‚‚©‚×‚ÄA‡Œã‚Ì‹LÒ‰ïŒ©‚É—Õ‚ñ‚¾“¡–{B<br><br>@‘åã‚Ì³“¹‰ïŠÙ–{•”“¹ê‚Å‚¸‚Á‚Æ—ûK’‡ŠÔ‚Å‚ ‚Á‚½—¼Ò‚ÍA”N—î‚à“¯‚¶‚ÌD“Gè‚Æ‚¢‚Á‚½‚Æ‚±‚ë‚¾‚Á‚½‚í‚¯‚¾B“¯–å‘ÎŒˆ‚Ì‚È‚ê‡‚¢‚Æ‚¢‚¤‚æ‚è‚ÍAèD‚Ì’m‚ê‚½‘Šè‚Ì—Í—Ê‚É‘Î‚·‚é“Ç‚İˆá‚¢‚ªA‡‚ğ¶‰E‚µ‚½‚Æ‚¢‚¤Š´‚¶‚È‚Ì‚¾‚ë‚¤B<br><br>@‡ŒãA•x•½‚ÍƒŠƒ“ƒOã‚Å“¡–{‚Éu–{”Ô‚Å‚Í‹­‚¢‚Å‚µ‚åv‚Æš‘‚¢‚½‚Æ‚¢‚¤B‹É^og‚ÅŒã‚ÉK-1Qí‚Ì‚½‚ß‚É³“¹‰ïŠÙ‚ÉˆÚĞ‚µ‚½•x•½‚É‚Æ‚Á‚ÄA³“¹‚Ìg’„qh‚Å‚ ‚é“¡–{‚É‚Í‚Ç‚±‚©‚Éˆø‚¯–Ú‚à‚ ‚èA“¯‚É¹“i‚Ì‚æ‚¤‚ÈŠ´î‚à‚ ‚Á‚½‚Ì‚©‚à‚µ‚ê‚È‚¢B”ñí‚ÉlŠÔL‚­A‹»–¡[‚¢–‹Ø‚ê‚ÌƒqƒgƒRƒg‚Å‚Í‚ ‚éB<br clear=all></p>
+<p class=column> </p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118958667.jpg" align="left" name="a-column"><B>‘æ7‡@€ŒˆŸ(1) 3•ª3R(‰„’·1R)<br>›ƒ{ƒuEƒTƒbƒviƒAƒƒŠƒJ^ƒ`[ƒ€Eƒr[ƒXƒgj<br>~–x@Œ[iƒ`[ƒ€Eƒhƒ‰ƒSƒ“j<br>2R 1'27" KO (2ƒ_ƒEƒ“F‰EƒtƒbƒN)</B><br><br>@‘å‰ï‘OuƒWƒƒƒpƒ“¨‚Í‘Šè‚¶‚á‚È‚¢BƒxƒXƒg16‚Æ“¬‚¤v‚Æ‚¤‚»‚Ô‚¢‚½–x‚É‚Æ‚Á‚ÄAƒTƒbƒv‚Í‚Ü‚³‚Ég¢ŠEƒNƒ‰ƒXh‚Æ“¬‚¤‚½‚ß‚ÌÅ‰‚Ì•Ç‚Æ‚È‚éB¡‰ñAƒTƒbƒv‚ªƒWƒƒƒpƒ“GP‚Ög•Ò“üh‚³‚ê‚½ˆÓ‹`‚à‚»‚±‚É‚ ‚éB<br><br>@‹t‚ÉA‚»‚ÌgƒxƒXƒg16h‚É•œ‹A‚µ‚Ä‚¢‚©‚Ë‚Î‚È‚ç‚È‚¢AƒTƒbƒv‘¤‚Ì—§ê‚©‚ç‚·‚ê‚ÎA–x‚Ìg’§íh‚É‹¹‚ğ‘İ‚µ‚Ä‚â‚é—]—T‚Í–³‚¢Bˆê‰ñí‚ÌTdƒtƒ@ƒCƒg‚Æ‚Í‘Å‚Á‚Ä•Ï‚í‚Á‚½A‚Ô‚¿‚©‚Ü‚µ‚Ì‚æ‚¤‚Èg“Ëiƒtƒ@ƒCƒgh‚ÅAƒŠƒ“ƒO‹·‚µ‚Æ–x‚ğ’Ç‚¢‚©‚¯‰ñ‚·BR‚èå‘Ì‚Å‚ ‚èAƒŠ[ƒ`‚Ì‚ ‚é–x‚É‹——£‚ğì‚ç‚¹‚È‚¢ìí‚¾B<br><br>@–híˆê•û‚Æ‚È‚Á‚½A–x‚Íˆê‰ñí‚ÅØ‚Á‚½¶‚Ü‚Ô‚½‚©‚çÄoŒŒB‚Q“x‚ÌƒhƒNƒ^[ƒ`ƒFƒbƒN‚ğó‚¯A£ŒËÛ‚É’Ç‚¢‚±‚Ü‚ê‚éB<br><br>@‚¾‚ªAŠù‚ÉƒTƒbƒv‚Íˆê‰ñí‚Åƒtƒ‹ƒ‰ƒEƒ“ƒh“¬‚Á‚½ã‚Å‚Ì‚±‚ÆAŸ‘æ‚Ég“Ëih‚ÌŠÔ‡‚¢‚ª‹ó‚«n‚ßA‚æ‚¤‚â‚­–x‚É‚àUŒ‚‚Ìƒ`ƒƒƒ“ƒX‚ª„‚Á‚Ä‚­‚éBƒƒ“ƒc[‚©‚çAR‚è‚ÌƒRƒ“ƒrƒl[ƒVƒ‡ƒ“‚ğ“–‚Ä‚é‚ÆAƒTƒbƒv‚Ì“®‚«‚ª~‚Ü‚éB<br><br>@2R‚É“ü‚é‚ÆAƒTƒbƒv‚Í‘§Ø‚ê‚à‚ ‚Á‚Ä‚©A“Ëi‚Ç‚±‚ë‚©–_—§‚¿‚Å‘O‚Éo‚ç‚ê‚È‚¢ƒV[ƒ“‚ª–Ú—§‚¿n‚ß‚éB–x‚Éƒ`ƒƒƒ“ƒX“—ˆ‚©‚Æ‚¢‚¤“WŠJ‚¾‚ªA‚»‚±‚Í‰»‚¯•¨‚¶‚İ‚½‘ÌŠi‚ğŒÖ‚éƒTƒbƒv‚Ì–AˆêŒ‚‚ª“–‚½‚ê‚Î‚»‚Ì”j‰ó—Í‚Í”²ŒQBˆÅ‰_U‚è‰ñ‚µ‚½‰EƒtƒbƒN‚ÌAè‚Ì‚Ğ‚ç‚Ì•”•ª‚ªƒNƒŠ[ƒ“ƒqƒbƒgB‚±‚ÌˆêŒ‚‚Å–x‚Íƒtƒ‰ƒtƒ‰‚ÉBƒTƒbƒv‚ª‰EƒtƒbƒN‚Å‚Q˜A‘±ƒ_ƒEƒ“‚ğ’D‚¢A‚©‚ë‚¤‚¶‚ÄŒˆŸ‚É‹î‚ği‚ß‚é‚±‚Æ‚É¬Œ÷‚µ‚½B<br><br clear=all></p>
+<p class=column> </p>
+<p class=column> </p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118960947.jpg" align="left" name="a-column"><B>‘æ9‡@ŒˆŸ 3•ª3R(‰„’·2R)<br>~•x•½’C•¶iSQUAREj<br>›ƒ{ƒuEƒTƒbƒviƒAƒƒŠƒJ^ƒ`[ƒ€Eƒr[ƒXƒgj<br>”»’è0-3 (27-30/27-30/27-29)</B><br>¦1R‚Éƒpƒ“ƒ`‚Å•x•½‚É2ƒ_ƒEƒ“<br>¦ƒTƒbƒv‚ªƒ[ƒ‹ƒhGPŠJ–‹íoêŒ Šl“¾<br><br>@u“ú–{ÅŒã‚ÌÔv‚Æ‚È‚Á‚½•x•½‚¾‚Á‚½‚ªA‚â‚Í‚èƒTƒbƒv‚Ì”š”­“I‘Ì‹ë‚ğ‰Ÿ‚³‚¦‚Şè’i‚Í‚È‚©‚Á‚½‚æ‚¤‚¾B<br><br>@‡Œã‰ïŒ©ê‚ÉŒ»‚ê‚½•x•½‚ÍŠJŒûˆê”Ôuƒ{ƒu‚Éæ‚ç‚ê‚½‚Ì‚Í‰÷‚µ‚¢‚Å‚·‚ËBÓ”C‚ğŠ´‚¶‚Ü‚·B‹É^‚Ì‘å‰ï‚¾‚Á‚½‚çg• ‚ğØ‚éh‚Á‚Ä‚Æ‚±‚ë‚Å‚·‚Ëv‚ÆŒê‚èA2001”N‚ÌƒjƒRƒ‰ƒXEƒyƒ^ƒXˆÈ—ˆ“ñl–Ú‚ÌŠOl‰¤Ò’a¶‚É•\î‚ğ˜c‚Ü‚¹‚½B<br><br>@‚¾‚ªA‚±‚Ìƒg[ƒiƒƒ“ƒg‚ÅƒTƒbƒv‚ÍA—^‚¦‚ç‚ê‚½ƒe[ƒ}‚ğ\•ª‚±‚È‚µ‚½B<br>@‚ ‚Ì‹‘Ì‚Í”Ş‚Éæ‚Á‚ÄÅ‘å‚Ì•Ší‚Å‚à‚ ‚é‚ªA“¯‚ÉƒLƒbƒN‹£‹Z‚Ì×‚©‚¢ƒeƒNƒjƒbƒN‚ğK“¾‚·‚é‚½‚ß‚É‚ÍÅ‘å‚Ì“G‚Å‚à‚ ‚éB‹Ø“÷‚Ì‰ò‚Å‚ ‚é‘«‚ÍA‚µ‚È‚â‚©‚É•Ú‚Ì‚æ‚¤‚ÈƒLƒbƒN‚ğ•ú‚Â‚Ì‚É‚Í“K‚µ‚Ä‚¢‚È‚¢Bu”­—Í‚Í‚ ‚Á‚Ä‚àAƒRƒ“ƒrƒl[ƒVƒ‡ƒ“‚Ì‚½‚ß‚Ég‘ÌŠeŠ‚Ì‹Ø“÷‚ğ•¡G‚É“®‚©‚·“®ì‚ÍA”Ş‚Ì‚æ‚¤‚ÈˆÙí‚È‹Ø“÷‚Ì‚¿å‚É‚Í‚Ç‚ê‚¾‚¯‘å•Ï‚È‚±‚Æ‚©B<br><br>@‚µ‚©‚µAƒI[ƒXƒgƒ‰ƒŠƒA‚ÌƒTƒ€EƒOƒŒƒR‚ÌƒWƒ€‚Åˆêƒ–ŒAƒLƒbƒN’Ğ‚¯‚Ì¶Šˆ‚ğ‘—‚Á‚½‚ÆŒ¾‚¤ƒTƒbƒv‚ÍA‹È‚ª‚è‚È‚è‚É‚àƒnƒC‚âƒ~ƒhƒ‹‚ğ‡’†‚ÉŒJ‚èo‚¹‚é…€‚É‚Ü‚Å©•ª‚ğdã‚°‚Ä—ˆ‚½B‚»‚Ì–‚Í•]‰¿‚¹‚Ë‚Î‚È‚ç‚È‚¢B<br><br>@ŒˆŸ‚àƒTƒbƒv‚Í–xí“¯—lA‘Šè‚ğ“{Ÿ·‚Ìƒpƒ“ƒ`ƒ‰ƒbƒVƒ…‚Åƒ[ƒvÛ‚Ü‚Å‚«”ò‚Î‚µ‚Äs‚­í–@‚É‚Å‚½B‘Å“_‚Ì‚‚¢ƒqƒU‚Ü‚ÅŒJ‚èo‚µAÕ“ñ–³“ñ‚Ì’ZŠúŒˆí‚Å‚ ‚éB‚±‚ê‚ÍŒ÷‚ğ‘t‚µ‚ÄA•x•½‚©‚ç˜A‘±‚µ‚Ä‚Q“x‚Ìƒ_ƒEƒ“‚ğ’D‚¤B‚Â‚¢‚ÉŸ•‰‚ ‚Á‚½‚©H@‚Æv‚í‚ê‚½ƒV[ƒ“‚¾‚ªA‚±‚±‚Í•x•½‚àˆÓ’n‚ğŒ©‚¹‚Ä“¥‚İ‚Æ‚Ç‚Ü‚éBTKO‚Ü‚Å‚ ‚ÆˆêŒÂ‚Ìƒ_ƒEƒ“‚ğ’D‚¤‚±‚Æ‚ª‚Å‚«‚¸A2R‚É“Ë“ü‚·‚éB<br><br>@‚±‚Ìƒ‰ƒEƒ“ƒhAƒTƒbƒv‚ÍƒR[ƒi[‚ğ”w•‰‚Á‚ÄA“®‚«‚ğ~‚ß‚Ä‚µ‚Ü‚Á‚½B‚Ü‚½‚à‚âAgã’ƒTƒbƒvh‚ÌÄ‰‰‚©H@‘§‚ğ‚«•Ô‚µ‚½•x•½‚Ìƒ[‚É”½Œ‚‚³‚êA‘«‚ª~‚Ü‚Á‚Ä‚µ‚Ü‚¤B‚¾‚ªA‚±‚ê‚ÍƒTƒbƒv‚Ììí‚¾‚Á‚½‚Ì‚¾B<br><br>uƒg[ƒiƒƒ“ƒg‚ğ“¬‚Á‚Ä‚¢‚é‚¤‚¿‚É‘O‚Éo‚é‚Æ‘Šè‚ª•ø‚«‚Â‚¢‚Ä‡‚ª‘Ø‚Á‚Ä‚µ‚Ü‚¤‚Æ‚¢‚¤‚±‚Æ‚É‹C•t‚¢‚½‚©‚çB–³‘Ê‚ÉƒXƒ^ƒ~ƒi‚ğg‚¢‚½‚­‚È‚©‚Á‚½‚ñ‚¾B‚½‚µ‚©‚É”æ‚ê‚Ä‚¢‚½‚Ì‚à‚ ‚Á‚½‚¯‚ÇA‘Šè‚ª—ˆ‚é‚Ì‚ğ‘Ò‚Á‚Ä‚¢‚½Bƒ^ƒCƒ~ƒ“ƒO‚ğ‡‚í‚¹‚ÄƒWƒƒƒu‚ğo‚»‚¤‚Æ‚µ‚½‚ñ‚¾v<br><br>@©•ª‚ÌgƒXƒ^ƒ~ƒiØ‚êhƒCƒ[ƒW‚ğ—˜—p‚µ‚½Ì‚Äg‚Ììí‚Å‚ ‚éB‚½‚¾‚µA•x•½‚à‘Š“–ƒOƒƒbƒL[ó‘Ô‚Å‚ ‚èA‚±‚ÌƒJƒEƒ“ƒ^[‘Ò‚¿‚ª\•ª¬Œ÷‚µ‚½‚Æ‚ÍŒ¾‚¢“ï‚¢‚ªB‚©‚ë‚¤‚¶‚Ä3R‚ğ“¦‚°Ø‚è—DŸ‚ğè‚É‚µ‚½ƒTƒbƒv‚¾‚ªAƒxƒXƒg16¨‚ª‘Šè‚Æ‚È‚ê‚ÎA¡“ú‚Ì‚æ‚¤‚ÈƒAƒhƒoƒ“ƒe[ƒW‚Íˆ¬‚ê‚Ü‚¢B‚±‚ÌŒã‚àÄ‚ÑƒI[ƒXƒgƒ‰ƒŠƒA‚É–ß‚Á‚ÄAÄ“x’n–‚Ì“ÁŒP‚Éæ‚è‘g‚Ş‚ÆŒ¾‚¤BƒOƒŒƒR‚Æ‚Ì“ñlO‹r‚Å‚Ç‚±‚Ü‚Å‚Ì¬‰Ê‚ªc‚¹‚é‚©B‚Ü‚¾•]‰¿‚Ì’fŠRâ•Ç‚Í‘±‚¢‚Ä‚¢‚éB<br><br>@‘å‰ïŒãA‹LÒ‚Ì‘O‚ÉŒ»‚ê‚½’Jì’å¡K-1ƒCƒxƒ“ƒgƒvƒƒfƒ…[ƒT[‚ÍA€—DŸ‚É‚±‚¬’…‚¯‚½•x•½‚Ìí‚¢‚Ô‚è‚ğ•]‰¿B‚WŒ‚Ìƒ‰ƒXƒxƒKƒX‚ÌÅI—\‘I‚Ìƒ`ƒƒƒ“ƒX‚ğ—^‚¦‚½‚¢l‚¦‚ğ¦‚µ‚Ä‚¢‚éB<br clear=all></p>
+<p class=column> </p>
+<p class=column> </p>
+<p class=column>@</p>
+<p class=column><b>Ÿ ƒƒ“ƒ}ƒbƒ`</b></p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118961338.jpg" align="right" name="a-column"><B>‘æ8‡@ƒX[ƒp[ƒtƒ@ƒCƒg@3•ª3R(‰„’·2R)<br>›ƒŒƒCEƒZƒtƒH[iƒjƒ…[ƒW[ƒ‰ƒ“ƒh^ƒŒƒCEƒZƒtƒH[Eƒtƒ@ƒCƒgƒAƒJƒfƒ~[j<br>~ƒ‹ƒXƒ‰ƒ“EƒJƒ‰ƒGƒtiƒƒVƒA^ƒ}ƒ‹ƒvƒƒWƒ€j<br>1R 0'37" TKO (ƒ^ƒIƒ‹“Š“üF‰EƒtƒbƒN‚Åƒ_ƒEƒ“Œã)</B><br><br>@ŠJn‘XAƒJƒ‰ƒGƒt‚Í‘f‘‚­L‚Ñ‚Ì‚ ‚é‰E•G‚Æ‰EƒnƒC‚ÅƒZƒtƒH[‚ğƒqƒ„ƒŠ‚Æ‚³‚¹A‘f¿‚Ì‚‚³‚ğŒ©‚¹‚Â‚¯‚éB‚¾‚ªƒZƒtƒH[‚Íˆê‹C‚É‹——£‚ğ‹l‚ß‘Å‚¿‡‚¢‚É‚¿‚Ş‚ÆAƒVƒ‡[ƒg‚Ì¶ƒtƒbƒNˆê”­‚Åƒ_ƒEƒ“‚ğææB‚³‚ç‚ÉƒtƒbƒN‚Ì˜A‘Å‚ğ“–‚Äƒ_ƒEƒ“‚ğ’D‚Á‚½‚Æ‚±‚ë‚ÅAƒJƒ‰ƒGƒtw‰c‚©‚çƒ^ƒIƒ‹‚ª“Š“ü‚³‚ê‚½B<br clear=all></p>
+<p class=column> </p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118961491.jpg" align="right" name="a-column"><B>‘æ5‡@ƒX[ƒp[ƒtƒ@ƒCƒg@3•ª3R(‰„’·2R)<br>›ƒ`ƒFEƒzƒ“ƒ}ƒ“iŠØ‘^ƒtƒŠ[j<br>~ƒgƒ€Eƒnƒ[ƒhiƒAƒƒŠƒJ^UPWEƒVƒƒ[ƒNƒ^ƒ“ƒNj<br>1R 2'11" KO (¶•GR‚è)</B><br><br>@ƒ`ƒF‚ÍƒXƒeƒbƒv‚ÆƒWƒƒƒu‚ğI‚İ‚Ég‚¢‚±‚È‚¹‚é‚æ‚¤‚Éi‰»B‚RŒ‚ÌƒAƒWƒAGP‚Ìƒvƒƒfƒrƒ…[í‚Ì‚æ‚è‚à‚³‚ç‚É‘Ì‚Ì‘å‚«‚³‚ğŠˆ‚©‚¹‚é‚æ‚¤‚É‚È‚Á‚Ä‚¢‚éBƒnƒ[ƒh‚ÉƒvƒŒƒbƒVƒƒ[‚ğ‚©‚¯‘±‚¯AÅŒã‚Íñ‘Š–o‚ÅƒKƒbƒ`ƒŠ‚Â‚©‚Ü‚¦‚Ä‚Ì¶•GR‚èˆê”­B•’Ê‚Ìl‚È‚çŒy‚­‘«‚ğã‚°‚½’ö“x‚Ì‚‚³‚¾‚ªAƒ`ƒF‚ª•ú‚Ä‚ÎL‚Ñ‚Æ”j‰ó—Í‚ªˆá‚¤B^Œã‚ë‚Éƒ_ƒEƒ“‚µ‚½ƒnƒ[ƒh‚ÌŠz‚ªƒpƒbƒNƒŠ‚ÆŠ„‚êA‡I—¹‚Æ‚È‚Á‚½BH‚ÌGPŠJ–‹í‚Ì ‚É‚ÍA‚³‚ç‚Éi‰»‚µ‚»‚¤‚ÅŠy‚µ‚İ‚¾B<br clear=all></p>
+<p class=column> </p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118962208.jpg" align="right" name="a-column"><B>ƒI[ƒvƒjƒ“ƒOƒtƒ@ƒCƒg@3•ª3R<br>~R–{—D–íi‘S“ú–{ƒLƒbƒNEBOOCH BEAT^‘S“ú–{ƒEƒFƒ‹ƒ^[‹‰1ˆÊj<br>›à_èˆê‹PiƒVƒ‹ƒo[ƒAƒbƒNƒXj <br>2R 2'20" TKO (ƒŒƒtƒFƒŠ[ƒXƒgƒbƒvFƒpƒ“ƒ`˜A‘Å)</B><br><br>@1RA—D–í‚ªƒXƒeƒbƒv‚ğg‚¢‰Eƒ~ƒhƒ‹Aà_è‚ª‘O‚Éo‚Äƒpƒ“ƒ`‚ÅU‚ß‚éˆêiˆê‘Ş‚Ì“WŠJB2R‚É‚È‚é‚ÆAà_è‚ÍR‚è‚àŠˆ—pB¶ƒtƒbƒN‚Å‚®‚ç‚Â‚©‚¹‚½ŒãA‰EƒnƒC‚Åƒ_ƒEƒ“‚ğææ‚·‚éB‚³‚ç‚Éƒpƒ“ƒ`ƒ‰ƒbƒVƒ…‚Åà_è‚ªU‚ß‚é‚ÆAƒŒƒtƒFƒŠ[‚ª‡‚ğƒXƒgƒbƒvB—D–í‚ÍŒÌ‹½ŠMù‡‚ğ”’¯‚Åü‚é‚±‚Æ‚ª‚Å‚«‚È‚©‚Á‚½B<br clear=all></p>
+<p class=column> </p>
+<p class=column><img src="http://www.boutreview.com/data/img/1118962502.jpg" align="right" name="a-column"><B>ƒWƒƒƒpƒ“GPƒŠƒU[ƒuƒtƒ@ƒCƒg@3•ª3R(‰„’·1R)<br>›ƒ^ƒPƒ‹i³“¹‰ïŠÙj<br>~V‘º—D‹MiV‹óèE‘å½mj<br>”»’è2-0 (30-28/30-30/30-28)</B><br clear=all></p>
+
+<!--to-->
+<p align="right"><!--writer_include--></p>
+<p align="right">Last Update : 06/14 23:23</p>
+</TD></TR></TABLE>
 
 
-	<div class="taglist">
-		<ul><li><a href="https://www.pancrase.co.jp/amateur/tag/saitama/" rel="tag">åŸ¼ç‰</a></li></ul>	</div>
-<div class="pagenation">
-<div class="oldpage"><i class="fas fa-arrow-alt-circle-left"></i> <a href="https://www.pancrase.co.jp/amateur/%e3%80%90%e5%af%be%e6%88%a6%e3%82%ab%e3%83%bc%e3%83%89%e3%80%912021%e5%b9%b45%e6%9c%889%e6%97%a5%e6%97%a5%e3%80%80%e4%b8%8a%e5%b0%be%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4%e3%83%8816/" rel="prev">ã€å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰ã€‘2021å¹´5æœˆ9æ—¥(æ—¥)ã€€ä¸Šå°¾ã‚±ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒˆ16ã€€æ±é–¢æ±é¸æ‰‹æ¨©Sã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ&#038;Aã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒï¼šPUREBRED</a></div>
-<div class="nextpage"><a href="https://www.pancrase.co.jp/amateur/%e3%80%90%e5%a4%a7%e4%bc%9a%e6%83%85%e5%a0%b1%e3%80%912021%e5%b9%b46%e6%9c%886%e6%97%a5%ef%bc%88%e6%97%a5%ef%bc%89%e5%90%8d%e5%8f%a4%e5%b1%8b%e3%82%b1%e3%83%bc%e3%82%b8%e3%83%95%e3%82%a1%e3%82%a4/" rel="next">ã€å¤§ä¼šæƒ…å ±ã€‘2021å¹´6æœˆ6æ—¥ï¼ˆæ—¥ï¼‰åå¤å±‹ã‚±ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒˆ05ã€€æ±æµ·é¸æ‰‹æ¨©Sã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ&#038;Aã‚¯ãƒ©ã‚¹ãƒ«ãƒ¼ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒï¼šæ„›çŸ¥</a> <i class="fas fa-arrow-alt-circle-right"></i></div>
-</div>
+[ <a href="javascript:history.back()">Back  (‘O‚Ì‰æ–Ê‚É–ß‚é)</a>] 
+<p>
+</center>
 
-<div id="main">
 
-<div class="section_top list">
 
-<ul>
-<li>
+<HR>
 
-	
+<P align="center">
 
-<div id="place" class="linkheight"></div>
-<h4>Category</h4>
-	<div class="menutaglist100">
-<ul>
-		<li class="cat-item cat-item-15"><a href="https://www.pancrase.co.jp/amateur/category/topics/">TOPICS</a> (1)
-</li>
-	<li class="cat-item cat-item-19"><a href="https://www.pancrase.co.jp/amateur/category/%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/">ãŠçŸ¥ã‚‰ã›</a> (57)
-</li>
-	<li class="cat-item cat-item-4"><a href="https://www.pancrase.co.jp/amateur/category/news/">ãƒ‹ãƒ¥ãƒ¼ã‚¹</a> (306)
-</li>
-	<li class="cat-item cat-item-7"><a href="https://www.pancrase.co.jp/amateur/category/professional/">ãƒ—ãƒ­æ˜‡æ ¼é¸æ‰‹ã®ç™ºè¡¨</a> (11)
-</li>
-	<li class="cat-item cat-item-1"><a href="https://www.pancrase.co.jp/amateur/category/event/">å¤§ä¼šæƒ…å ±</a> (100)
-</li>
-	<li class="cat-item cat-item-5"><a href="https://www.pancrase.co.jp/amateur/category/fightcard/">å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰</a> (81)
-</li>
-	<li class="cat-item cat-item-6"><a href="https://www.pancrase.co.jp/amateur/category/result/">è©¦åˆçµæœ</a> (85)
-</li>
-</ul>
-	</div>
+<!-- VC active -->
+<SCRIPT LANGUAGE="JavaScript">
+<!--
+// ValueParameters
+ValueHost = "hs0036457";
+ValueLoaded = false;
+ValueID = "pagebuster";
+ValueVersion = "1.1";
+ValueBannerType = "std";
 
-	</li>
-<li>
+ValueWidth = 468;
+ValueHeight = 60;
+      
+ValueNoText = 1;
 
-<div id="keywordtag" class="linkheight"></div>
-<h4>ã‚­ãƒ¼ãƒ¯ãƒ¼ãƒ‰ã§é¸ã¶</h4>
-	<div class="menutaglist100">
-	<ul>
-<li><a href="https://www.pancrase.co.jp/amateur/tag/jmmaf/">JMMAF</a> (1)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/hokkaido/">åŒ—æµ·é“</a> (26)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/%e5%90%8d%e5%8f%a4%e5%b1%8b/">åå¤å±‹</a> (6)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/saitama/">åŸ¼ç‰</a> (63)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/osaka/">å¤§é˜ª</a> (14)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/%e6%84%9b%e7%9f%a5/">æ„›çŸ¥</a> (18)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/tokyo/">æ±äº¬</a> (66)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/kanagawa/">ç¥å¥ˆå·</a> (52)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/%e7%a6%8f%e5%b2%a1/">ç¦å²¡</a> (5)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/%e9%95%b7%e9%87%8e/">é•·é‡</a> (11)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/aomori/">é’æ£®</a> (27)</li><li><a href="https://www.pancrase.co.jp/amateur/tag/kagoshima/">é¹¿å…å³¶</a> (4)</li></ul>	
-	</div>
-</li>
-<li class="ranking">
+//-->
+</SCRIPT>
+<SCRIPT LANGUAGE="Javascript" SRC="http://oz.valueclick.ne.jp/jsmaster"></SCRIPT>
+<SCRIPT LANGUAGE="JavaScript">
+<!--
+if (ValueLoaded) ValueShowAd();
+//-->
+</SCRIPT>
 
-<div id="searchtag" class="linkheight"></div>
-<h4>æ¤œç´¢ã¯ã“ã“ã‹ã‚‰</h4>
-<div id="subinfo">
-	<form role="search" method="get" class="search-form" action="https://www.pancrase.co.jp/amateur/">
-				<label>
-					<span class="screen-reader-text">æ¤œç´¢:</span>
-					<input type="search" class="search-field" placeholder="æ¤œç´¢&hellip;" value="" name="s" />
-				</label>
-				<input type="submit" class="search-submit" value="æ¤œç´¢" />
-			</form>	 </div>
-	
-		
-</li>
-</ul>
-</div>
-<div id="footer_top">
-<div class="share">
-<ul>
-<li><a href="https://twitter.com/AmateurPANCRASE" class="share-tw"><i class="fab fa-twitter"></i> twitter</a></li>
-<li class="footertxt"><a href="https://www.pancrase.co.jp/amateur/"><span><i class="fas fa-home"></i> TOP</span></a></li>
-<li class="footertxt"><a href="mailto:amateur_pancrase_mma@yahoo.co.jp"><span><i class="far fa-envelope"></i> ãŠå•ã„åˆã‚ã›</span></a></li>
-</ul>
-</div>
 
-</div>
-</div>
+<NOSCRIPT>
 
-<div id="page-top">
-<p><a id="move-page-top">â–²</a></p>
-</div>
+<A HREF="http://oz.valueclick.ne.jp/redirect?host=hs0036457&size=468x60&t=std&b=newslow&noscript=1&v=0" TARGET="_top"><IMG BORDER="0" WIDTH="468" HEIGHT="60" ALT="Click here to visit our sponsor"
+SRC="http://oz.valueclick.ne.jp/cycle?host=hs0036457&size=468x60&t=std&b=newslow&noscript=1"></A>
 
-</body>
-</html>
+</NOSCRIPT>
+<!-- vc active -->
+
+</P>
+
+
+
+<HR>
+
+<P><CENTER><A HREF="/index.html" TARGET="_top">TOPPAGE</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/report/index.html" TARGET="_top">REPORT</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/calendar.html" TARGET="_top">CALENDAR</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/review/index.html" TARGET="_top">REVIEW</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/XX/index.html" TARGET="_top">XX</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/express/index.html" TARGET="_top">EXpress</A><FONT
+ COLOR="#666666"> | </FONT><A HREF="/bbs/index.html"
+TARGET="_top">BBS</A><FONT COLOR="#666666"> | </FONT><A HREF="/poll/index.html"
+TARGET="_top">POLL</A><FONT COLOR="#666666"> | </FONT><A HREF="/mmamtop10/index.html"
+TARGET="_top">TOP10</A><FONT COLOR="#666666"> | </FONT><A HREF="/shop/index.html"
+TARGET="_top">SHOP</A><FONT COLOR="#666666"> | </FONT><A HREF="/staff/index.html"
+TARGET="_top">STAFF</A></CENTER></P>
+
+<P><CENTER><A NAME="copyright"></A><FONT COLOR="#ffff00" SIZE="-1">Copyright(c) 1997-2005 MuscleBrain's. All right reserved </FONT><FONT SIZE="-1"><BR>
+BoutReview‚ÉŒfÚ‚Ì‹L–EÊ^E}•\‚È‚Ç‚Ì–³’f“]Ú‚ğ‹Ö~‚µ‚Ü‚·B<BR>
+’˜ìŒ ‚Íƒ}ƒbƒXƒ‹ƒuƒŒƒCƒ“ƒY‚É‘®‚µ‚Ü‚·B</FONT></CENTER></P>
+
+</body></html>
