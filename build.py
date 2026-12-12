@@ -686,15 +686,17 @@ def load():
            ('ajkf', 'aj', r'全日本キックボクシング連盟|全日本キック(?!ボクシング協会)'), ('new_japan_kickboxing', 'sn', r'新日本キック'),
            ('njkf', 'nj', r'ニュージャパンキック|NJKF'), ('j_network', 'jn', r'J-NETWORK|J－NETWORK'), ('nkb', 'nk', r'(?<![全新ツA])日本キックボクシング連盟|NKB'),
            ('m1_muaythai', 'm1', r'M-1 ?FAIRTEX|M-1ムエタイ|M-1 ムエタイ'), ('ikusa', 'ik', r'IKUSA'),
-           ('rebels', 're', r'REBELS'), ('knockout', 'ko', r'KNOCK OUT'), ('wpmf_japan', 'wp', r'WPMF'), ('japan_kickboxing_innovation', 'in', r'INNOVATION|イノベーション'), ('japan_kickboxing_association', 'ja', r'ジャパンキック')]
+           ('rebels', 're', r'REBELS'), ('knockout', 'ko', r'KNOCK OUT'), ('wpmf_japan', 'wp', r'WPMF'), ('japan_kickboxing_innovation', 'in', r'INNOVATION|イノベーション'), ('japan_kickboxing_association', 'ja', r'ジャパンキック'),
+           ('k1', '', r'K-1')]   # K-1 は団体名の欄で海外の大会と分けられないので、その日（前後1日）に K-1 の大会があるときだけそこに足す（大会は作らない）
+    KWSAME = {'k1': ('k1', 'k1_max')}
     kwk = {}
     kwn = collections.Counter((r['page'], r.get('date') or '') for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')))
     for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
         d, evn = r.get('date') or '', re.sub(r'\s*【[^】]*】\s*', ' ', r.get('event') or '').strip()
-        if not d or d >= '2021-01-01' or SBK.search(evn) or re.search(r'総合|MMA|プロレス', r.get('section') or '') or re.search(r'K-1|海外|タイ・|[（(]タイ|バンコク|ラジャダムナンスタジアム|ルンピニースタジアム|オランダ|イタリア|韓国|中国|アメリカ|フランス|ラスベガス|カナダ|Capitale', evn):
+        if not d or d >= '2021-01-01' or (d >= '2014-01-01' and re.search(r'K-1', evn)) or SBK.search(evn) or re.search(r'総合|MMA|プロレス', r.get('section') or '') or re.search(r'K-1甲子園|海外|タイ・|[（(]タイ|バンコク|ラジャダムナンスタジアム|ルンピニースタジアム|オランダ|イタリア|韓国|中国|アメリカ|フランス|ラスベガス|カナダ|Capitale', evn):
             continue
         pr = next(((p, ab) for p, ab, rx in KWP if re.search(rx, evn)), None)
-        if not pr or re.search(r'アマ|ヤング|Young|記者会見|エキシ|ジュニア|キッズ', evn + ' ' + (r.get('section') or '')) or re.search(r'不戦|判定なし|エキシ|ノーコンテスト|無効', r.get('method') or '') or kwn[(r['page'], d)] >= (3 if d >= '2010' else 4):
+        if not pr or re.search(r'アマ|ヤング|Young|記者会見|エキシ|ジュニア|キッズ', evn + ' ' + (r.get('section') or '')) or re.search(r'不戦|判定なし|エキシ|ノーコンテスト|無効|一本|固め|絞め|チョーク|タップ', r.get('method') or '') or kwn[(r['page'], d)] >= (3 if d >= '2010' else 4):
             continue   # アマチュア・エキシビション・不戦勝は入れない。同じ記事の同じ日に3試合以上（2010年以降）はアマチュアのトーナメントが多いので入れない
         a, b0 = pn(r['page']), pn(re.sub(r'^[\W_]*\s', '', r.get('opponent') or '').strip())
         if not a or not b0:
@@ -757,7 +759,14 @@ def load():
             return any(simr(p, q) for p in (a1, a2) for q in (c1, c2))
         if any(dup(b) for de in profiles.near(d) for e0 in day_all.get(de, ()) for b in bouts[e0]):
             continue
-        eid = next((e0 for de in profiles.near(d) for e0 in day_all.get(de, ()) if events[e0].get('promotion') == promo), '')
+        eid = next((e0 for de in profiles.near(d) for e0 in day_all.get(de, ()) if events[e0].get('promotion') in KWSAME.get(promo, (promo,))), '')
+        if not ab:   # K-1：その日の K-1 の大会のうち、大会名に同じ言葉（地名・副題など）のある大会だけ（同じ日に別の国の K-1 の大会がある）
+            CW = {'WORLD', 'GRAND', 'PRIX', 'FIGHTING', 'NETWORK', 'FINAL', 'ROUND', 'TOURNAMENT', '開幕戦', '決勝戦', '世界', '予選', '大会', '日本', '世界最強', '決定'}
+            tok = lambda t: {w for w in re.findall(r'[A-Z]{4,}|[ァ-ヶ一-龥]{2,}', unicodedata.normalize('NFKC', t or '').upper()) if w not in CW}
+            wt = tok(x['ev'].most_common(1)[0][0] if x['ev'] else '')
+            eid = next((e0 for de in profiles.near(d) for e0 in day_all.get(de, ()) if events[e0].get('promotion') in KWSAME.get(promo, (promo,)) and wt & tok(events[e0].get('name'))), '')
+            if not eid:
+                continue
         if not eid:   # 記事の日付が数日ずれていることがある（REBELS.54）：前後7日に同じ団体の、大会名の番号まで同じ大会があればそこに入れる
             evk = re.sub(r'[^0-9A-Za-z]', '', unicodedata.normalize('NFKC', x['ev'].most_common(1)[0][0] if x['ev'] else '')).upper()
             dd0 = datetime.date.fromisoformat(d)
