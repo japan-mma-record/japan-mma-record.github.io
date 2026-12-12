@@ -781,6 +781,9 @@ def load():
                     nk0 = re.sub(r'[^0-9A-Za-z]', '', unicodedata.normalize('NFKC', events[e0].get('name') or '')).upper()
                     if events[e0].get('promotion') == promo and len(nk0) >= 6 and re.search(r'\d', nk0) and (nk0 in evk or evk in nk0) and not eid:
                         eid = e0
+            if not eid:   # 2つの団体の合同の大会（「KICK the KICK 1999 Stage III」が全日本キックと J-NETWORK の記事に別々に書かれている）：同じ日に Wikipedia から作った名前の似た大会があればそこに入れる
+                nm0 = re.sub(r'[^0-9A-Za-z]', '', unicodedata.normalize('NFKC', x['ev'].most_common(1)[0][0] if x['ev'] else '')).upper()
+                eid = next((e0 for e0 in day_all.get(d, ()) if e0.startswith('kw') and len(nm0) >= 8 and difflib.SequenceMatcher(None, nm0, re.sub(r'[^0-9A-Za-z]', '', unicodedata.normalize('NFKC', events[e0].get('name') or '')).upper()).ratio() >= 0.7), '')
             if eid and any(dup(b) for b in bouts[eid]):
                 continue
         if not eid:
