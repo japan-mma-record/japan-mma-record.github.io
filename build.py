@@ -2107,6 +2107,7 @@ def main():
             for k, o in (('1', '2'), ('2', '1')):
                 DOPP[(e['date'], norm(alias(b.get(f'fighter{o}') or '')))].append((b.get(f'fighter{k}_id') or '', norm(alias(b.get(f'fighter{k}') or ''))))
     wopp = lambda w: norm(alias(re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', re.sub(r'^[\W_]*\s', '', w.get('opponent') or '')).strip()))
+    TODAY_JST = (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
     for fid, r in PRO.items():
         have = set(fdates.get(fid, ()))
         have.update(x[0] for x in wextra.get(fid, []))
@@ -2124,13 +2125,15 @@ def main():
             xs = profiles.extras(r, have)
             got = {x0[0] for x0 in xs} | have
             for w in r.get('w', []):
-                if w['date'] in got:
+                if w['date'] in got or w['date'] > TODAY_JST:   # 同じ日の試合を2回出さない・まだ行われていない試合（記事の「試合前」）は出さない
                     continue
+                got.add(w['date'])
                 meth = w.get('method') or ''
                 rd = re.search(r'(\d+)R\s*(\d+:\d{2})?', meth)
                 sec = w.get('section') or ''
                 kind = '総合' if re.search(r'総合|MMA', sec) else 'キック' if re.search(r'キック|シュート|ムエタイ', sec) else ''
                 xs.append([w['date'], WRES.get((w.get('result') or '')[:1], ''), re.sub(r'^[\W_]*\s', '', w.get('opponent') or '').strip(), meth, re.sub(r'\s*【[^】]*】', '', w.get('event') or '').strip(), '', kind, 'w'])
+            xs = [x0 for x0 in xs if (x0[0] or '') <= TODAY_JST]   # まだ行われていない試合は出さない
             xs.sort(reverse=True)
             json.dump({'p': pr, 's': sorted(set(r['src'])), 'x': xs}, fp, ensure_ascii=False, separators=(',', ':'))
 
