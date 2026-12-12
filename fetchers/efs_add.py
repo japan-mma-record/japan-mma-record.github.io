@@ -1,0 +1,40 @@
+"""eFight の試合結果の記事（何ページかに分かれていれば全部）を probe-web の履歴から読み、data/<フォルダ>/ に1大会として書く（94回目。手で一度だけ動かす。
+先に python3 fetchers/efh_paged.py --index で probe-web の履歴の表を作っておく）。オヤジファイト・ジュニア・アマチュア・セミプロなどの試合は入れない。"""
+# usage: efs.py folder url[,url2...] [name_override]  -> appends event to data/<folder>
+import json,subprocess,sys,csv,os,re
+sys.path.insert(0,'fetchers'); import efight_kick as EK
+idx=json.load(open('/tmp/claude-0/w/idx.json'))
+def pg(u):
+    k=idx.get(u) or idx.get(u+'/')
+    return subprocess.run(['git','show',f'{k[0]}:probe/out/{k[1]}.html'],capture_output=True,text=True).stdout if k else None
+folder='data/'+sys.argv[1]; urls=sys.argv[2].split(','); name=sys.argv[3] if len(sys.argv)>3 else ''
+SK=r'オヤジ|中学生|小学|U-?1[0-9]|ジュニア|キッズ|アマチュア|エキシ|JUNIOR|一般|[A-C]クラス|セミプロ|空手マッチ|防具|ヘッドギア|ワンキャッチ|NEW AGE'
+ev=None; bouts=[]
+for u in urls:
+    t=pg(u); lines=EK.body_lines(t)
+    for k in range(2,12):
+        if f'{u}/{k}/' in t:
+            t2=pg(f'{u}/{k}'); assert t2, f'missing {u}/{k}'
+            lines+=EK.body_lines(t2)
+    e,b=EK.parse(lines,'')
+    if ev is None: ev=dict(e,url=u+'/')
+    have={frozenset((x['fighter1'],x['fighter2'])) for x in bouts}
+    bouts+=[x for x in b if frozenset((x['fighter1'],x['fighter2'])) not in have and not re.search(SK,x['label']+x['title'])]
+sid=ev['date'].replace('-','')
+ev['sb_id']=sid; ev['name']=name or ev['name']
+nums=[x['match_no'] for x in bouts]
+if not all(nums) or len(set(nums))<len(nums):
+    for i,x in enumerate(bouts): x['match_no']=str(len(bouts)-i)
+for x in bouts: x['sb_id']=sid
+os.makedirs(folder,exist_ok=True)
+E=list(csv.DictReader(open(folder+'/events.tsv'),delimiter='\t')) if os.path.exists(folder+'/events.tsv') else []
+B=list(csv.DictReader(open(folder+'/bouts.tsv'),delimiter='\t')) if os.path.exists(folder+'/bouts.tsv') else []
+E=[x for x in E if x['sb_id']!=sid]+[{k:ev[k] for k in ['sb_id','date','name','venue','url']}]
+B=[x for x in B if x['sb_id']!=sid]+bouts
+F=['sb_id','match_no','label','title','fighter1','gym1','fighter2','gym2','winner','method','round','time','video']
+with open(folder+'/events.tsv','w',newline='') as f:
+    w=csv.DictWriter(f,['sb_id','date','name','venue','url'],delimiter='\t',lineterminator='\n'); w.writeheader(); w.writerows(sorted(E,key=lambda x:x['sb_id']))
+with open(folder+'/bouts.tsv','w',newline='') as f:
+    w=csv.DictWriter(f,F,delimiter='\t',lineterminator='\n',extrasaction='ignore'); w.writeheader(); w.writerows(sorted(B,key=lambda x:x['sb_id']))
+print(ev); 
+for x in bouts: print(x['match_no'],x['label'],x['title'][:40],'|',x['fighter1'],x['gym1'],'vs',x['fighter2'],x['gym2'],x['winner'],x['method'],x['round'],x['time'])

@@ -448,7 +448,8 @@ def load():
                                              ('efs_knockout', 'knockout', 'sko', 'キック', True), ('efs_nariagari', 'nariagari', 'sna', 'キック', True),
                                              ('efs_rws', 'rws_japan', 'srw', 'キック', True), ('efs_kwc', 'kickboxing_world_cup', 'skw', 'キック', True),
                                              ('efs_msf', 'muaythai_super_fight', 'smsf', 'キック', True), ('efs_njkf', 'njkf', 'snj', 'キック', True),
-                                             ('efs_senjo', 'senjo', 'ssj', 'キック', True), ('efs_kspirit', 'k_spirit', 'ksp', 'キック', True)):
+                                             ('efs_senjo', 'senjo', 'ssj', 'キック', True), ('efs_kspirit', 'k_spirit', 'ksp', 'キック', True),
+                                             ('efs_glory', 'glory', 'sgl', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
