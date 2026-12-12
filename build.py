@@ -357,6 +357,7 @@ def load():
     # 公式サイトから取り込む団体（data/<フォルダ>/events.tsv・bouts.tsv）：フォルダ, 団体キー, 新しい大会の番号の頭, 試合のルール欄, 所属を使うか
     # K-1 JAPAN GROUP 公式（fetchers/k1group.py。K-1 WGP・Krush・Krush-EX）も同じ形で取り込む（管理者の指示 2026-12-12「日本の主なキックの団体も網羅して」）
     EVFIX_SRC = [(r.get('event_id'), r.get('value') or '') for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')) if r.get('field') == 'source']
+    EVFIX_SEP = {r.get('value') or '' for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')) if r.get('field') == 'separate'}
     SAMEDAY = {'k1': ('k1', 'k1_max'), 'krush': ('krush',), 'khaos': ('khaos', 'krush'),
                'ajkf': ('ajkf', 'krush')}   # 2008〜2009年の Krush は全日本キックの主催で、GBR の速報は ajkf として載せている（K-1 公式の Krush の大会にまとめる。93回目）
     # KHAOS は K-1 公式では Krush-EX の一覧にある（eFight・BOUTREVIEW の記事の KHAOS は同じ日の公式の大会にまとめる。92回目）
@@ -510,7 +511,8 @@ def load():
             if e.get('promotion') in SAMEDAY.get(PKEY, (PKEY,)):
                 sb_day[e['date']].append(eid)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'events.tsv')):
-            eid = by_src.get(r['url']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 else '')
+            # data/event_fixes.tsv の field=separate の行の出典（同じ日の同じ団体の別の大会。2025年3月16日の NJKF 堺と東京のミネルヴァ など。97回目）は、その日の大会にまとめない
+            eid = by_src.get(r['url']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 and r['url'] not in EVFIX_SEP else '')
             if not eid:
                 eid = EPRE + r['sb_id']
                 events[eid] = {'event_id': eid, 'promotion': PKEY, 'date': r['date'], 'name': methods.event_name(r['name']), 'venue': r['venue'], 'sources': r['url']}
