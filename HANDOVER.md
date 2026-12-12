@@ -1239,3 +1239,10 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - AMMAC 拝島#8（12月6日）の結果ページ（result_20261206）はまだ 404（12月12日 9時半）。AMMAC の大会一覧に「AMMAC RDX CUP 2026 - WINTER BLAST -」（日付は未確認）が出ている。
   - 進み具合（data/completion.tsv の89回目の行）：R・時間が空 10,840→10,805、ほかの数は変わらず（大会・試合を足していない）。決まり手が「一本」だけ 2,700→793、「TKO」だけ 3,628→3,457、「KO」だけ 2,820→2,673（completion.tsv の「決まり手が空」には入らない数。K-1 の eFight の結果ページ「※左フック」、BOUTREVIEW の結果記事からも約100試合）。決まり手の中身を探すときは、出典ページを probe-web で読み、2人の名前の近くの「※」「＊」の行を見る（GBR の速報はほとんど書かれていない）。
   - 次の回に残したもの（89回目）：AMMAC 拝島#8（12月6日）・KROSS×OVER.38 と AMATEUR SHOOT BOXING 2026 全日本（12月13日）・DEEP 135 IMPACT（自動）・PANCRASE 369・修斗 FINAL in OSAKA・KROSS×OVER.39・PFC.43（12月20日）・DEEP OSAKA（12月26日）・超RIZIN.6（12月31日）の結果。Fighting NEXUS vol.46（12月20日）と次の GLADIATOR は自動で入るはず（入ったら data/auto/events.tsv に a-nexus-…・a-gladiator-… の行ができる。手で data/core に足さない）。決まり手が「一本」だけの残り（海外の大会の Oktagon・ACA・Cage Warriors・Brave CF・ONE（出典が ufcalendar・公式で技が無い）、巌流島（自動）、アマチュア修斗の残り約220）。アマチュア修斗の判定の試合の R・時間（見出しにルールが無いページが多く、ページの上のほうにも書かれていない）。
+- **90回目（2026年12月12日 10:25〜）**（管理者の指示 12/12「日本の主なキックの団体も網羅して」）
+  - 最初に：GitHub Actions の自動の取り込みは、どれも最後の回が成功。
+  - **キックの団体の公式の結果を毎週自動で取り込むしくみを足した**（どれも `fetchers/<名前>.py` と `.github/workflows/<名前>.yml`、毎週水曜。読み取りのテストは fetchers/test_all.py）：RISE（rise-rc.com、2003年の R.I.S.E. から約350大会・約3,450試合、所属つき）・KNOCK OUT（knockoutkb.com、2021年から79大会・730試合）・NJKF（njkf.info の WordPress の記事、2009年から約250大会・約2,700試合、所属つき）・DEEP☆KICK（2009年から約105大会・約1,350試合）・Bigbang（2010年から69大会・約930試合）・HOOST CUP（2022年から18大会）・NKB（2019年から49大会・約540試合）・ジャパンキックボクシング協会（2019年から49大会・約310試合）。
+  - **公式に結果の一覧が無い団体は eFight の試合結果の記事から**（`fetchers/efight_kick.py`。eFight のタグ majapankick・rebels・j-network・knock-out・新日本キック・khaos・wpmf・nkb）：MA日本キック・REBELS（2020年まで）・J-NETWORK・2020年までの KNOCK OUT・新日本キック・KHAOS・WPMF・2018年以前の NKB。1つの大会に記事が何本かあるときは日付でまとめる。
+  - **build.py**：公式の結果ページが別々の大会は、同じ日・同じ団体でも1つにまとめないようにした（`_offsrc`。RISE と RISE ZERO、NJKF の昼と夜、Krush と Krush-EX など）。
+  - 団体ごとの進み具合・出典・残りは `data/kick_progress.tsv`。completion.tsv に「キックの試合数」の列を足した（fetchers/completion.py）。
+  - 巌流島の5行の直し（data/fixes.tsv）の選手名が、取り込みの名前の書き方（空白なし）と違って当たっていなかったので直した。
