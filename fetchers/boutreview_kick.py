@@ -73,7 +73,6 @@ PROMOS = [
     (r'AJKN', 'br_ajkn', 'AJKN', ''),
     (r'いぶすキック', 'br_ibusukick', 'いぶすキック', ''),
     (r'OCEANS', 'br_oceans', 'OCEANS', ''),
-    (r'TTF CHALLENGE', 'br_ttf', 'TTF CHALLENGE', ''),
     (r'RKS GOLD RUSH', 'br_rks', 'RKS GOLD RUSH', ''),
 ]
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}

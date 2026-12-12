@@ -409,11 +409,10 @@ def load():
                                              ('br_chakuriki', 'chakuriki', 'bck', 'キック', True),
                                              ('br_strikenexus', 'strike_nexus', 'bstn', 'キック', True),
                                              ('br_shizuokakick', 'shizuoka_kick', 'bszk', 'キック', True),
-                                             ('br_jcupkick', 'japan_cup_kick', 'bjck', 'キック', True),
+                                             ('br_jcupkick', 'martial_arts_japan_kickboxing_federation', 'bjck', 'キック', True),
                                              ('br_ajkn', 'ajkn', 'bajn', 'キック', True),
                                              ('br_ibusukick', 'ibusu_kick', 'bibk', 'キック', True),
                                              ('br_oceans', 'oceans', 'boc', 'キック', True),
-                                             ('br_ttf', 'ttf_challenge', 'bttf', 'キック', True),
                                              ('br_rks', 'rks', 'brks', 'キック', True),
                                              # 古い BOUTREVIEW（1999〜2004年）のキックの大会のレポート（fetchers/boutreview_old_kick.py。一度だけ読んだもの。毎週は動かさない）。当時の「日本キック」は NKB
                                              ('bro_ajkf', 'ajkf', 'oaj', 'キック', True), ('bro_shinnihon', 'new_japan_kickboxing', 'osn', 'キック', True),
