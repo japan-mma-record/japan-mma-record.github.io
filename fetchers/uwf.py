@@ -125,7 +125,9 @@ def main():
             got = []
             for h in re.findall(r'href="(https://prowrestlingdata\.com/[^"]+/)"', page):
                 d = urllib.parse.unquote(h)
-                if '/category/' in d or '/page/' in d or '/amp/' in d or not re.search(r'\d{4}年\d{1,2}月\d{1,2}日', d):
+                # 記事の住所が長いと日付の前で切れている（「…ワールドトーナメ-4/」）ので、カテゴリの下の記事なら日付が無くても読む（日付は題名から取る）
+                incat = d.lower().startswith('https://prowrestlingdata.com/' + slug.lower() + '/')
+                if '/category/' in d or '/page/' in d or '/amp/' in d or not (incat or re.search(r'\d{4}年\d{1,2}月\d{1,2}日', d)):
                     continue
                 if h not in links and h not in got:
                     got.append(h)
