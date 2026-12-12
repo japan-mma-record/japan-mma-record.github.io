@@ -1,0 +1,257 @@
+"""公式サイトに結果の一覧が無いキックの団体・大会の試合結果を、BOUTREVIEW（www.boutreview.com）の「試合結果」の記事から取り込む（91回目）。
+
+BOUTREVIEW は WordPress で、「試合結果」のカテゴリ（番号2、2018年からの約3,800件）の記事は
+  https://www.boutreview.com/3/wp-json/wp/v2/posts?categories=2&per_page=50&page=N&_fields=date,link,title,content
+で本文ごとまとめて取れる。記事の題名の頭（「KNOCK OUT 12.5 常葉（レポ）：…」「ホーストカップ 12.23 名古屋…」）で団体を決め、
+下の PROMOS の団体の記事だけ読んで data/br_<フォルダ>/events.tsv（sb_id, date, name, venue, url）と
+bouts.tsv（sb_id, match_no, label, title, fighter1, gym1, fighter2, gym2, winner, method, round, time, video）に書く
+（K-1・RISE・eFight と同じ形。build.py の「for SRCDIR, PKEY, EPRE, RULE, GYMOK in (...)」の一覧で取り込む）。
+
+記事の形：
+  アーネストホーストジムJAPAN「… HOOST CUP KINGS NAGOYA 5」      ← 大会名（日付の前の行）
+  2018年12月23日(日/祝)　名古屋国際会議場 イベントホール           ← 日付と会場
+  第11試合メインイベント　ISKA世界ムエタイSライト級タイトルマッチ3分5R
+  〇大石駿介（OISHI GYM/ISKA世界ムエタイSライト級王者・王者）
+  判定 3-0　48-47、49-46×2                                         ← 決まり手は2人の間か後ろ
+  ×ウナイ・カロ［Unai Caro］（スペイン/ISKAムエタイヨーロッパSライト級王者・挑戦者)
+勝者は名前の前の印（○〇◯◎＝勝ち、●×＝負け、△＝引き分け）だけで決める（推測しない）。
+エキシビション・アマチュア・ジュニアの試合、アマチュアの大会は入れない。同じ日の同じ団体の記事（「結果」と「レポ」）は1つの大会にまとめる。
+公式の取り込み（fetchers/knockout.py・hoostcup.py・nkb.py・jka.py）がある団体は、公式に無い年だけ（PROMOS の until）。
+
+使い方: python3 fetchers/boutreview_kick.py [フォルダ ...]（空なら全部）
+"""
+import csv
+import html as H
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+API = 'https://www.boutreview.com/3/wp-json/wp/v2/posts?categories=2&per_page=50&page={}&_fields=date,link,title,content'
+# 題名の頭（正規表現）, data/ のフォルダ, 大会名が読めないときの名前, この日より前の大会だけ（公式の取り込みがある団体）
+# build.py の一覧にも同じフォルダと団体のキーを書く
+PROMOS = [
+    (r'KNOCK OUT(?! MX)', 'br_knockout', 'KNOCK OUT', '2021-01-01'),
+    (r'REBELS', 'br_rebels', 'REBELS', '2021-01-01'),
+    (r'ホーストカップ|HOOST CUP', 'br_hoostcup', 'HOOST CUP', '2022-12-01'),
+    (r'新日本キック', 'br_shinnihon', '新日本キック', ''),
+    (r'MAキック|MA日本キック', 'br_majkf', 'MA日本キック', ''),
+    (r'J-NETWORK', 'br_jnetwork', 'J-NETWORK', ''),
+    (r'NKB', 'br_nkb', 'NKB', '2019-01-01'),
+    (r'ジャパンキック', 'br_jka', 'ジャパンキック', '2019-01-01'),
+    (r'INNOVATION', 'br_innovation', 'INNOVATION', ''),
+    (r'KHAOS', 'br_khaos', 'KHAOS', ''),
+    (r'K-1甲子園', 'br_k1koshien', 'K-1甲子園', ''),
+    (r'BOM\b', 'br_bom', 'BOM', ''),
+    (r'スック・ワンキントーン', 'br_suk', 'スック・ワンキントーン', ''),
+    (r'KING OF STRIKERS', 'br_kos', 'KING OF STRIKERS', ''),
+    (r'KPKB|九州プロキック', 'br_kpkb', '九州プロキック', ''),
+    (r'全日本キックボクシング協会', 'br_zennihon', '全日本キックボクシング協会', ''),
+    (r'ムエローク', 'br_muaylok', 'ムエローク', ''),
+    (r'ムエタイオープン', 'br_mtopen', 'ムエタイオープン', ''),
+    (r'蹴拳', 'br_shuken', '蹴拳', ''),
+    (r'NO KICK NO LIFE', 'br_nknl', 'NO KICK NO LIFE', ''),
+    (r'聖域', 'br_seiiki', '聖域', ''),
+    (r'S-BATTLE', 'br_sbattle', 'S-BATTLE', ''),
+]
+MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
+HEAD = re.compile(r'^(?:▼\s*)?第\s*\d+\s*試合|^▼')
+METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d)')
+
+
+def get(url):
+    for i in range(4):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ja'})
+            return urllib.request.urlopen(req, timeout=90).read().decode('utf-8', 'replace')
+        except Exception as ex:
+            if '400' in str(ex):   # ページの終わり（rest_post_invalid_page_number）
+                return ''
+            time.sleep(8)
+    return None
+
+
+def body_lines(content):
+    t = re.sub(r'<script.*?</script>|<style.*?</style>', '', content, flags=re.S)
+    t = re.sub(r'<br\s*/?>|</p>|</div>|</h\d>|</li>|</td>|</tr>', '\n', t)
+    t = H.unescape(re.sub(r'<[^>]+>', '', t)).replace('\xa0', ' ')
+    out = []
+    for x in t.split('\n'):
+        x = unicodedata.normalize('NFKC', re.sub(r'[ \t　]+', ' ', x)).strip()
+        if x and 'adsbygoogle' not in x:
+            out.append(x)
+    return out
+
+
+def fighter(x):
+    m = re.match(r'^([○〇◯◎●×✕△])\s*(.+?)\s*(?:\((.*)\)?)?\s*$', x)
+    if not m:
+        return None
+    import shootboxing
+    from rise import norm_name
+    name = norm_name(re.sub(r'\s*\(.*$', '', m[2]))
+    if not name or len(name) > 30 or '。' in name:
+        return None
+    gym = shootboxing.gym(m[3] or '')
+    if re.search(r'級|王者|位$|選抜', gym):
+        gym = ''
+    return MK[m[1]], name, gym
+
+
+def parse(lines):
+    """記事の行 → (大会, 試合)"""
+    from rise import parse_method
+    ev = {'date': '', 'name': '', 'venue': ''}
+    for i, x in enumerate(lines[:40]):
+        m = re.match(r'^(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日\s*(?:\([^)]*\))?\s*(.*)$', x)
+        if m:
+            ev['date'] = f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}'
+            ev['venue'] = re.sub(r'^[・\s]+', '', m[4]).strip()
+            if len(ev['venue']) > 60 or '。' in ev['venue']:
+                ev['venue'] = ''
+            if i > 0 and len(lines[i - 1]) <= 80 and '。' not in lines[i - 1] and 'GYM VILLAGE' not in lines[i - 1]:
+                nm = lines[i - 1]
+                q = re.search(r'[『「]([^』」]+)[』」]', nm)
+                ev['name'] = (q[1] if q else nm).strip()
+            break
+    bouts = []
+    blocks, cur = [], None
+    for x in lines:
+        if HEAD.match(x):
+            cur = [x]
+            blocks.append(cur)
+        elif cur is not None:
+            cur.append(x)
+    for blk in blocks:
+        head = re.sub(r'^▼\s*', '', blk[0]).strip()
+        if re.search(r'エキシ|アマチュア|ジュニア|キッズ|U-?1\d|Jr\.?', head):
+            continue
+        fs, meth = [], ''
+        for x in blk[1:12]:
+            f = fighter(x)
+            if f:
+                fs.append(f)
+                if len(fs) == 2 and meth:
+                    break
+                continue
+            if fs and not meth and METH.match(x):
+                meth = x
+                if len(fs) == 2:
+                    break
+        if len(fs) < 2 or not meth:
+            continue
+        (k1, n1, g1), (k2, n2, g2) = fs[:2]
+        if re.search(r'エキシ|アマチュア|勝敗な|不戦|中止', meth):
+            continue
+        winner = '1' if (k1, k2) == ('w', 'l') else '2' if (k1, k2) == ('l', 'w') else 'draw' if (k1, k2) == ('d', 'd') else ''
+        if re.search(r'無効|ノーコンテスト', meth) and k1 == k2:
+            winner = 'nc'
+        if not winner:
+            continue
+        mt = re.sub(r'\s*※.*$', '', meth)
+        # 「1R 2’38” KO」「4R 1'34\" TKO」の形 → 「KO 1R2分38秒」
+        mt = re.sub(r'^(\d+)\s*R\s*(\d+)\s*[’\'′]\s*(\d+)\s*[”"″]?\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\4 \1R\2分\3秒', mt)
+        mt = re.sub(r'^(T?KO)\s*(\d+)\s*R\s*(\d+)分(\d+)秒', r'\1 \2R\3分\4秒', mt)
+        method, rd, tm = parse_method(mt, head)
+        if not rd:
+            r2 = re.search(r'(\d+)\s*R', mt)
+            rd = r2[1] if r2 and not method.startswith('判定') else ''
+        if winner == 'draw' and method in ('', 'ドロー', '判定'):
+            method = '引き分け'
+        mno = re.search(r'第\s*(\d+)\s*試合', head)
+        rest = re.sub(r'^第\s*\d+\s*試合\s*', '', head)
+        lab = re.match(r'^(メインイベント|セミファイナル|ダブルメインイベント)', rest)
+        bouts.append({'match_no': mno[1] if mno else '', 'label': lab[1] if lab else '', 'title': rest,
+                      'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2, 'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+    return ev, bouts
+
+
+def fetch_all():
+    posts = []
+    for n in range(1, 200):
+        page = get(API.format(n))
+        if page is None:
+            print('!!! 読めないページ', n)
+            return None
+        if not page.strip():
+            break
+        try:
+            d = json.loads(page)
+        except Exception:
+            print('!!! JSON でないページ', n, page[:200])
+            return None
+        if not d:
+            break
+        posts.extend(d)
+        time.sleep(1)
+    print('試合結果の記事', len(posts))
+    return posts
+
+
+def run(posts, only):
+    import common
+    ok = True
+    for rx, folder, defname, until in PROMOS:
+        if only and folder not in only:
+            continue
+        byday = {}
+        for p in posts:
+            title = H.unescape(re.sub(r'<[^>]+>', '', p['title']['rendered']))
+            title = unicodedata.normalize('NFKC', title)
+            if not re.match(rx, title) or re.search(r'アマ(チュア)?キック|アマチュア大会|アマ大会|記者会見', title):
+                continue
+            e, b = parse(body_lines(p['content']['rendered']))
+            if not e['date'] or not b or (until and e['date'] >= until):
+                continue
+            if abs(int(p['date'][:4]) - int(e['date'][:4])) > 1:   # 記事の日付と大会の日付が離れすぎ（読み違い）
+                continue
+            if re.search(r'アマチュア|記者会見', e['name']):
+                continue
+            e['name'] = e['name'] or defname
+            sid = e['date'].replace('-', '')
+            cur = byday.setdefault(sid, {'ev': dict(e, sb_id=sid, url=p['link']), 'bouts': []})
+            have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
+            add = [x for x in b if frozenset((x['fighter1'], x['fighter2'])) not in have]
+            if len(b) > len(cur['bouts']):   # 試合の多い記事を大会の出典にする
+                cur['ev'] = dict(e, sb_id=sid, url=p['link'], venue=e['venue'] or cur['ev']['venue'])
+            for x in add:
+                x['sb_id'] = sid
+            cur['bouts'] += add
+        evs, bs = [], []
+        for sid, v in sorted(byday.items()):
+            nums = [x['match_no'] for x in v['bouts']]
+            if not all(nums) or len(set(nums)) < len(nums):
+                for i, x in enumerate(v['bouts']):
+                    x['match_no'] = str(len(v['bouts']) - i)
+            evs.append(v['ev'])
+            bs.extend(v['bouts'])
+        path = os.path.join(ROOT, 'data', folder)
+        if common.shrank(os.path.join(path, 'events.tsv'), len(evs), least=5):
+            print('!!! 読めた大会が前より大きく少ないので書き込まない', folder, len(evs))
+            ok = False
+            continue
+        os.makedirs(path, exist_ok=True)
+        with open(os.path.join(path, 'events.tsv'), 'w', encoding='utf-8', newline='') as fp:
+            w = csv.DictWriter(fp, ['sb_id', 'date', 'name', 'venue', 'url'], delimiter='\t', lineterminator='\n')
+            w.writeheader()
+            w.writerows(evs)
+        with open(os.path.join(path, 'bouts.tsv'), 'w', encoding='utf-8', newline='') as fp:
+            w = csv.DictWriter(fp, ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video'], delimiter='\t', lineterminator='\n')
+            w.writeheader()
+            w.writerows(bs)
+        print(folder, '大会', len(evs), '試合', len(bs))
+    return ok
+
+
+if __name__ == '__main__':
+    posts = fetch_all()
+    if not posts or len(posts) < 1000:
+        print('!!! 記事が少なすぎるので書き込まない')
+        sys.exit(1)
+    sys.exit(0 if run(posts, set(sys.argv[1:])) else 1)

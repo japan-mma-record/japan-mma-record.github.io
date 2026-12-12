@@ -547,6 +547,16 @@ assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b
 assert _b[2]['winner'] == 'draw' and _b[3]['winner'] == '2'
 print('eFight の試合結果の記事: 正常')
 
+# BOUTREVIEW の試合結果の記事（boutreview_kick.py、91回目に足した。公式に結果の一覧が無いキックの団体・大会）
+import boutreview_kick
+_e, _b = boutreview_kick.parse(boutreview_kick.body_lines(read('boutreview_hoostcup_20181223.html')))
+assert (_e['date'], _e['name'], _e['venue']) == ('2018-12-23', 'グループエスカラデーPRESENTS HOOST CUP KINGS NAGOYA 5', '名古屋国際会議場 イベントホール'), _e
+assert len(_b) == 11 and (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method']) == ('大石駿介', 'OISHI GYM', 'ウナイ・カロ', '1', '判定3-0'), _b[0]
+assert (_b[2]['method'], _b[2]['round'], _b[2]['time']) == ('KO', '1', '1:23') and _b[6]['winner'] == 'draw', _b[2]
+_e, _b = boutreview_kick.parse(boutreview_kick.body_lines(read('boutreview_bom_20181209.html')))
+assert _e['date'] == '2018-12-09' and (_b[3]['fighter2'], _b[3]['winner'], _b[3]['method'], _b[3]['round'], _b[3]['time']) == ('一航', '2', 'KO', '1', '2:38'), _b[3]
+print('BOUTREVIEW の試合結果の記事: 正常')
+
 # K-1 JAPAN GROUP 公式（k1group.py）：Krush.193 の結果ページ（勝敗の印・決まり手・R・時間・動画）
 import k1group
 _e, _b = k1group.parse_event(read('k1group_krush193.html'), '16676', 'u')

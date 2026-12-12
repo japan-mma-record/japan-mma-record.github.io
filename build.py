@@ -383,7 +383,19 @@ def load():
                                              ('efight_shinnihon', 'new_japan_kickboxing', 'es', 'キック', True), ('efight_khaos', 'khaos', 'eh', 'キック', True),
                                              ('efight_wpmf', 'wpmf_japan', 'ew', 'キック', True), ('efight_nkb', 'nkb', 'en', 'キック', True),
                                              ('efight_k1koshien', 'k1_koshien', 'eg', 'キック', True), ('efight_jka', 'japan_kickboxing_association', 'ea', 'キック', True),
-                                             ('efight_innovation', 'japan_kickboxing_innovation', 'ei', 'キック', True)):
+                                             ('efight_innovation', 'japan_kickboxing_innovation', 'ei', 'キック', True),
+                                             # 公式に結果の一覧が無い団体・大会：BOUTREVIEW の試合結果の記事（fetchers/boutreview_kick.py。2018年から。毎週）
+                                             ('br_knockout', 'knockout', 'bko', 'キック', True), ('br_rebels', 'rebels', 'bre', 'キック', True),
+                                             ('br_hoostcup', 'hoost_cup', 'bhc', 'キック', True), ('br_shinnihon', 'new_japan_kickboxing', 'bsn', 'キック', True),
+                                             ('br_majkf', 'martial_arts_japan_kickboxing_federation', 'bmj', 'キック', True), ('br_jnetwork', 'j_network', 'bjn', 'キック', True),
+                                             ('br_nkb', 'nkb', 'bnk', 'キック', True), ('br_jka', 'japan_kickboxing_association', 'bja', 'キック', True),
+                                             ('br_innovation', 'japan_kickboxing_innovation', 'bin', 'キック', True), ('br_khaos', 'khaos', 'bkh', 'キック', True),
+                                             ('br_k1koshien', 'k1_koshien', 'bkk', 'キック', True), ('br_bom', 'bom', 'bom', 'キック', True),
+                                             ('br_suk', 'suk_wankingthong', 'bsk', 'キック', True), ('br_kos', 'king_of_strikers', 'bks', 'キック', True),
+                                             ('br_kpkb', 'kpkb', 'bkp', 'キック', True), ('br_zennihon', 'all_japan_kickboxing_association', 'bzn', 'キック', True),
+                                             ('br_muaylok', 'muay_lok', 'bml', 'キック', True), ('br_mtopen', 'muaythai_open', 'bmo', 'キック', True),
+                                             ('br_shuken', 'shuken', 'bsh', 'キック', True), ('br_nknl', 'no_kick_no_life', 'bnl', 'キック', True),
+                                             ('br_seiiki', 'seiiki', 'bse', 'キック', True), ('br_sbattle', 's_battle', 'bsb', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
