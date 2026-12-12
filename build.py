@@ -478,7 +478,10 @@ def load():
                                              # 95回目：eFight の記事から（fetchers/efs_add.py、一度だけ）
                                              ('efs_bungeling', 'bungeling_bay', 'sbg', 'キック', True), ('efs_fujiwara', 'fujiwara_matsuri', 'sfj', 'キック', True),
                                              ('efs_norainu', 'norainu_matsuri', 'snr', 'キック', True), ('efs_bout', 'bout', 'sbo', 'キック', True),
-                                             ('efs_hoost', 'hoost_cup', 'shc', 'キック', True), ('efs_standup', 'stand_up', 'ssu', 'キック', True)):
+                                             ('efs_hoost', 'hoost_cup', 'shc', 'キック', True), ('efs_standup', 'stand_up', 'ssu', 'キック', True),
+                                             ('efs_nkb', 'nkb', 'snb', 'キック', True), ('efs_skt', 'suk_wankingthong', 'swk', 'キック', True),
+                                             ('efs_bigbang', 'bigbang', 'sbb', 'キック', True), ('efs_legend', 'road_to_legend', 'sle', 'キック', True),
+                                             ('efs_jambull', 'korakuen_jambull', 'sjb', 'キック', True), ('efs_ajk', 'all_japan_kickboxing_association', 'saj', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)

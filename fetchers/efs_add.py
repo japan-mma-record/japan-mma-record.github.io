@@ -17,9 +17,23 @@ for u in urls:
             t2=pg(f'{u}/{k}'); assert t2, f'missing {u}/{k}'
             lines+=EK.body_lines(t2)
     e,b=EK.parse(lines,'')
+    if not e['date']:   # 「9月23日(木・祝)テクスピア大阪」のように年の無い日付の行（年は記事の住所の日付から。記事は大会の数日後。95回目）
+        for l in lines[:15]:
+            m=re.match(r'^(?:\d{4}年\s*)?(\d{1,2})月(\d{1,2})日[（(][^)）]*[)）]\s*(.*)$',l)
+            uy=re.search(r'result-(\d{4})(\d{2})(\d{2})_',u)
+            if m and uy:
+                y=int(uy[1])-(1 if int(m[1])>int(uy[2]) else 0)
+                e=dict(e,date=f'{y}-{int(m[1]):02d}-{int(m[2]):02d}',venue=e['venue'] or m[3].strip())
+                if not e['name']:
+                    nm=[x for x in lines[:lines.index(l)] if re.match(r'^[『「].*[』」]',x)]
+                    e['name']=re.sub(r'^[『「]|[』」].*$','',nm[-1]) if nm else ''
+                break
     if ev is None: ev=dict(e,url=u+'/')
     have={frozenset((x['fighter1'],x['fighter2'])) for x in bouts}
-    bouts+=[x for x in b if frozenset((x['fighter1'],x['fighter2'])) not in have and not re.search(SK,x['label']+x['title'])]
+    for x in b:   # 同じ記事の中で同じ試合が2回出ることがある（1ページ目と2ページ目に同じ試合。95回目）
+        k=frozenset((x['fighter1'],x['fighter2']))
+        if k not in have and not re.search(SK,x['label']+x['title']):
+            have.add(k); bouts.append(x)
 sid=ev['date'].replace('-','')
 ev['sb_id']=sid; ev['name']=name or ev['name']
 nums=[x['match_no'] for x in bouts]
