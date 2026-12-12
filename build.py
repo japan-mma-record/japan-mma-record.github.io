@@ -679,20 +679,23 @@ def load():
         wk_added[id(b)] = x['src']
         nwk += 1
     print(f'Wikipedia の戦績表から足したシュートボクシングの試合: {nwk}')
-    # 同じように、2009年以前の日本のキックの団体（全日本キック・新日本キック・MA日本キック・NJKF・J-NETWORK・NKB）の試合も Wikipedia の選手の記事の戦績表から足す（96回目）。
+    # 同じように、2020年以前の日本のキックの団体（全日本キック・新日本キック・MA日本キック・NJKF・J-NETWORK・NKB・REBELS・KNOCK OUT など KWP の団体）の試合も Wikipedia の選手の記事の戦績表から足す（96回目）。
     # 大会名の欄に団体名が書かれている行だけ。その日のキックの大会のどれかに同じ組み合わせ（似た名前を含む）があれば足さない。
     # 両方の選手の記事に載っていて勝敗が食い違えば勝者を空にする。その日のその団体の大会が無ければ大会を作る（大会番号 kw＋団体の略＋日付）
     KWP = [('martial_arts_japan_kickboxing_federation', 'ma', r'MA日本キック|マーシャルアーツ日本キック|MAキック'),
            ('ajkf', 'aj', r'全日本キックボクシング連盟|全日本キック(?!ボクシング協会)'), ('new_japan_kickboxing', 'sn', r'新日本キック'),
-           ('njkf', 'nj', r'ニュージャパンキック|NJKF'), ('j_network', 'jn', r'J-NETWORK|J－NETWORK'), ('nkb', 'nk', r'(?<![全新ツA])日本キックボクシング連盟|NKB')]
+           ('njkf', 'nj', r'ニュージャパンキック|NJKF'), ('j_network', 'jn', r'J-NETWORK|J－NETWORK'), ('nkb', 'nk', r'(?<![全新ツA])日本キックボクシング連盟|NKB'),
+           ('m1_muaythai', 'm1', r'M-1 ?FAIRTEX|M-1ムエタイ|M-1 ムエタイ'), ('ikusa', 'ik', r'IKUSA'),
+           ('rebels', 're', r'REBELS'), ('knockout', 'ko', r'KNOCK OUT'), ('wpmf_japan', 'wp', r'WPMF'), ('japan_kickboxing_innovation', 'in', r'INNOVATION|イノベーション'), ('japan_kickboxing_association', 'ja', r'ジャパンキック')]
     kwk = {}
+    kwn = collections.Counter((r['page'], r.get('date') or '') for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')))
     for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
         d, evn = r.get('date') or '', re.sub(r'\s*【[^】]*】\s*', ' ', r.get('event') or '').strip()
-        if not d or d >= '2010-01-01' or SBK.search(evn) or re.search(r'総合|MMA|プロレス', r.get('section') or '') or re.search(r'K-1|海外|タイ・|[（(]タイ|バンコク|ラジャダムナンスタジアム|ルンピニースタジアム|オランダ|イタリア|韓国|中国|アメリカ|フランス|ラスベガス', evn):
+        if not d or d >= '2021-01-01' or SBK.search(evn) or re.search(r'総合|MMA|プロレス', r.get('section') or '') or re.search(r'K-1|海外|タイ・|[（(]タイ|バンコク|ラジャダムナンスタジアム|ルンピニースタジアム|オランダ|イタリア|韓国|中国|アメリカ|フランス|ラスベガス|カナダ|Capitale', evn):
             continue
         pr = next(((p, ab) for p, ab, rx in KWP if re.search(rx, evn)), None)
-        if not pr:
-            continue
+        if not pr or re.search(r'アマ|ヤング|Young|記者会見|エキシ|ジュニア|キッズ', evn + ' ' + (r.get('section') or '')) or re.search(r'不戦|判定なし|エキシ|ノーコンテスト|無効', r.get('method') or '') or kwn[(r['page'], d)] >= (3 if d >= '2010' else 4):
+            continue   # アマチュア・エキシビション・不戦勝は入れない。同じ記事の同じ日に3試合以上（2010年以降）はアマチュアのトーナメントが多いので入れない
         a, b0 = pn(r['page']), pn(re.sub(r'^[\W_]*\s', '', r.get('opponent') or '').strip())
         if not a or not b0:
             continue
@@ -755,6 +758,16 @@ def load():
         if any(dup(b) for de in profiles.near(d) for e0 in day_all.get(de, ()) for b in bouts[e0]):
             continue
         eid = next((e0 for de in profiles.near(d) for e0 in day_all.get(de, ()) if events[e0].get('promotion') == promo), '')
+        if not eid:   # 記事の日付が数日ずれていることがある（REBELS.54）：前後7日に同じ団体の、大会名の番号まで同じ大会があればそこに入れる
+            evk = re.sub(r'[^0-9A-Za-z]', '', unicodedata.normalize('NFKC', x['ev'].most_common(1)[0][0] if x['ev'] else '')).upper()
+            dd0 = datetime.date.fromisoformat(d)
+            for k0 in range(-7, 8):
+                for e0 in day_all.get((dd0 + datetime.timedelta(days=k0)).isoformat(), ()):
+                    nk0 = re.sub(r'[^0-9A-Za-z]', '', unicodedata.normalize('NFKC', events[e0].get('name') or '')).upper()
+                    if events[e0].get('promotion') == promo and len(nk0) >= 6 and re.search(r'\d', nk0) and (nk0 in evk or evk in nk0) and not eid:
+                        eid = e0
+            if eid and any(dup(b) for b in bouts[eid]):
+                continue
         if not eid:
             eid = 'kw' + ab + d.replace('-', '')
             events[eid] = {'event_id': eid, 'promotion': promo, 'date': d, 'name': methods.event_name(x['ev'].most_common(1)[0][0]) if x['ev'] else '', 'venue': '', 'sources': ''}
@@ -775,7 +788,7 @@ def load():
         kw_added[id(b)] = x['src']
         nkw[promo] += 1
         KW_LOG.append((eid, events[eid]['date'], events[eid].get('name') or '', b['fighter1'], b['fighter2'], w, b['method'], ' '.join(sorted(x['src']))))
-    print(f'Wikipedia の戦績表から足した2009年以前のキックの団体の試合: {sum(nkw.values())} {dict(nkw)}')
+    print(f'Wikipedia の戦績表から足した2020年以前のキックの団体の試合: {sum(nkw.values())} {dict(nkw)}')
     globals()['KW_LOG'] = KW_LOG
     # 判定の数字は勝った選手の側を先に書く（「判定0-3」で青の勝ちなら「判定3-0」）
     for bl in bouts.values():
