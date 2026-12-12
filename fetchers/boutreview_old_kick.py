@@ -46,7 +46,7 @@ DEFNAME = {'efh_rebels': 'REBELS', 'efh_hoostcup': 'HOOST CUP', 'efh_innovation'
            'efh_bom': 'BOM', 'efh_muaylok': 'ムエローク', 'efh_shuken': '蹴拳', 'efh_mtopen': 'ムエタイオープン', 'efh_khaos': 'KHAOS', 'efh_wpmf': 'WPMF',
            'gbr_rebels': 'REBELS', 'gbr_muaylok': 'ムエローク', 'gbr_nagoyakick': 'NAGOYA KICK', 'gbr_ajkf': '全日本キック', 'gbr_shinnihon': '新日本キック', 'gbr_majkf': 'MA日本キック', 'gbr_njkf': 'NJKF', 'gbr_sb': 'シュートボクシング',
            'gbr_jnetwork': 'J-NETWORK', 'gbr_rise': 'R.I.S.E.', 'gbr_nkb': 'NKB',
-           'gbr_survivor': 'Survivor', 'gbr_sukdaawrung': 'Suk Daawrung Muay Thai', 'gbr_tenku': '天空', 'gbr_roots': 'KICK the ROOTS', 'gbr_apkf': 'APKF', 'gbr_realdeal': 'BATTLE EVENT REALDEAL', 'gbr_fujiwara': '藤原祭り', 'gbr_tenkaichi': 'TENKAICHI Fight', 'gbr_legend': 'レジェンド',
+           'gbr_survivor': 'Survivor', 'gbr_sukdaawrung': 'Suk Daawrung Muay Thai', 'gbr_tenku': '天空', 'gbr_roots': 'KICK the ROOTS', 'gbr_apkf': 'APKF', 'gbr_realdeal': 'BATTLE EVENT REALDEAL', 'gbr_fujiwara': '藤原祭り', 'gbr_tenkaichi': 'TENKAICHI Fight', 'gbr_legend': 'レジェンド', 'gbr_windy': 'Muay Thai WINDY Super Fight',
            'bro_ajkf': '全日本キック', 'bro_shinnihon': '新日本キック', 'bro_majkf': 'MA日本キック', 'bro_njkf': 'NJKF', 'bro_sb': 'シュートボクシング',
            'bro_jnetwork': 'J-NETWORK', 'bro_rise': 'R.I.S.E.', 'bro_ikusa': 'IKUSA', 'bro_nkb': 'NKB'}
 MK = {'○': 'w', '〇': 'w', '●': 'l', '×': 'l', '△': 'd'}
@@ -192,7 +192,11 @@ GBR = {'ajkick': ('gbr_ajkf', ''), 'shinkick': ('gbr_shinnihon', ''), 'makick': 
 # 団体の名前が住所に無いページ（住所の団体名がほかの団体と同じ）を、住所ごとに決める（94回目）
 GBR_URL = {'https://gbring.com/sokuho/result/result2010_08/0808_muaythai.htm': ('gbr_sukdaawrung', ''),   # MuayThai Wave from YOKOHAMA 9
            'https://gbring.com/sokuho/result/result2012_08/0805_muaythai.htm': ('gbr_sukdaawrung', ''),   # Muay Thai Wave from YOKOHAMA 11
-           'https://gbring.com/sokuho/result/result2009_10/1012_krush_02.htm': ('gbr_survivor', '')}       # 小林聡プロデュース 中村高明引退記念興行   # kick の住所は KING OF STRIKERS（福岡）だけ入れる（下の main）
+           'https://gbring.com/sokuho/result/result2009_10/1012_krush_02.htm': ('gbr_survivor', ''),       # 小林聡プロデュース 中村高明引退記念興行
+           # Muay Thai WINDY Super Fight vol.3・4・5・7・10（住所は _family。ジュニア・アマチュアの大会のページは入れない）
+           'https://gbring.com/sokuho/result/result2010_06/0613_family.htm': ('gbr_windy', ''), 'https://gbring.com/sokuho/result/result2010_09/0919_family.htm': ('gbr_windy', ''),
+           'https://gbring.com/sokuho/result/result2010_11/1107_family.htm': ('gbr_windy', ''), 'https://gbring.com/sokuho/result/result2011_06/0619_family.htm': ('gbr_windy', ''),
+           'https://gbring.com/sokuho/result/result2011_12/1218_family.htm': ('gbr_windy', '')}   # kick の住所は KING OF STRIKERS（福岡）だけ入れる（下の main）
 # 読まないページ（アマチュアの大会）
 SKIP = {'https://gbring.com/sokuho/result/result2012_04/0401_rebels.htm'}
 
