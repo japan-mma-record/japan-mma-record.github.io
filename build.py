@@ -482,7 +482,10 @@ def load():
                                              ('efs_nkb', 'nkb', 'snb', 'キック', True), ('efs_skt', 'suk_wankingthong', 'swk', 'キック', True),
                                              ('efs_bigbang', 'bigbang', 'sbb', 'キック', True), ('efs_legend', 'road_to_legend', 'sle', 'キック', True),
                                              ('efs_jambull', 'korakuen_jambull', 'sjb', 'キック', True), ('efs_ajk', 'all_japan_kickboxing_association', 'saj', 'キック', True),
-                                             ('efs_zaimax', 'zaimax_muaythai', 'szm', 'キック', True)):
+                                             ('efs_zaimax', 'zaimax_muaythai', 'szm', 'キック', True),
+                                             # 95回目：BOUTREVIEW の記事から（fetchers/br_add.py、一度だけ）
+                                             ('br95_rws', 'rws_japan', 'b9r', 'キック', True), ('br95_minerva', 'njkf', 'b9m', 'キック', True),
+                                             ('br95_innovation', 'japan_kickboxing_innovation', 'b9i', 'キック', True), ('br95_gladiator', 'gladiator_kick', 'b9g', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
