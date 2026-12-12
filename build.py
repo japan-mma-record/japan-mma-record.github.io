@@ -417,7 +417,9 @@ def load():
                                              ('efh_bom', 'bom', 'hbm', 'キック', True), ('efh_muaylok', 'muay_lok', 'hml', 'キック', True),
                                              ('efh_shuken', 'shuken', 'hsh', 'キック', True), ('efh_mtopen', 'muaythai_open', 'hmo', 'キック', True),
                                              ('efh_ajkf', 'ajkf', 'haj', 'キック', True), ('efh_khaos', 'khaos', 'hkh', 'キック', True),
-                                             ('efh_wpmf', 'wpmf_japan', 'hwp', 'キック', True)):
+                                             ('efh_wpmf', 'wpmf_japan', 'hwp', 'キック', True),
+                                             # バトル・ニュースの【試合結果】の記事（fetchers/battlenews_kick.py。一度だけ読んだもの。KNOCK OUT vol.0・vol.2）
+                                             ('bn_knockout', 'knockout', 'bnko', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)

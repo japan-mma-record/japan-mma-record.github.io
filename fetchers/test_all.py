@@ -579,3 +579,11 @@ assert (_k['fighter2'], _k['winner'], _k['round'], _k['time']) == ('ケリー・
 _e, _b = uwf.parse('藤原組「旗揚げ戦」1991年3月4日　後楽園ホール　試合結果', '<p>▼30分1本勝負<br>①〇臼田勝美D0E3（11分6秒　腕ひしぎ逆十字固め）×船木勝一D2E4<br>②田中稔D0E5注5（11分30秒　足首固め）×小野武志</p>')
 assert [(x['fighter1'], x['fighter2'], x['winner']) for x in _b] == [('臼田勝美', '船木勝一', '1'), ('田中稔', '小野武志', '1')], _b
 print('UWF系の取り込み: 正常')
+
+# バトル・ニュースの【試合結果】の記事（battlenews_kick.py、92回目）
+import battlenews_kick
+_e, _b = efight_kick.parse(battlenews_kick.lines(read('battlenews_knockout_20170401.html')), 'x')
+assert (_e['date'], _e['name'], _e['venue']) == ('2017-04-01', 'KNOCK OUT vol.2', '大田区総合体育館') and len(_b) == 6, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('不可思', 'クロスポイント吉祥寺', '1', 'TKO', '4', '1:01'), _b[0]
+assert (_b[4]['winner'], _b[4]['method']) == ('2', '判定2-0') and (_b[5]['method'], _b[5]['round'], _b[5]['time']) == ('KO', '2', '0:18')
+print('バトル・ニュースの試合結果の記事: 正常')
