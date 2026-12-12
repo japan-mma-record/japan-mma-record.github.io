@@ -65,7 +65,7 @@ def clean_name(n):
 
 
 def parse(title, content):
-    title = H.unescape(re.sub(r'<[^>]+>', '', title))
+    title = H.unescape(re.sub(r'<[^>]+>', '', title)).split('|')[0].strip()
     dm = re.search(r'(\d{4})年(\d{1,2})月(\d{1,2})日', title)
     if not dm:
         return None, []
@@ -73,7 +73,8 @@ def parse(title, content):
     name = re.sub(r'\s*試合結果\s*$', '', title)
     name = name[:dm.start()].strip() if dm.start() > 0 else name
     venue = re.sub(r'\s*試合結果\s*$', '', title[dm.end():]).strip('　 ')
-    text = H.unescape(re.sub(r'<br\s*/?>|</p>', '\n', content))
+    content = re.sub(r'<(script|style)[^>]*>.*?</\1>', '', content, flags=re.S)
+    text = H.unescape(re.sub(r'<br\s*/?>|</p>|</div>|</li>', '\n', content))
     text = re.sub(r'<[^>]+>', '', text)
     bouts, cur_title = [], ''
     for line in text.split('\n'):
@@ -112,34 +113,45 @@ def parse(title, content):
 
 
 def main():
+    # 公開 API は 403 なので、カテゴリの一覧ページ（/category/<スラッグ>/page/N/）から記事を集め、記事のページ（AMP 版）を読む
     for slug, pkey in CATS.items():
         evs, bs = [], []
-        ids = cat_ids(slug)
-        print(slug, 'カテゴリ', len(ids))
-        if not ids:
-            continue
-        posts = {}
-        for page in range(1, 40):
-            j = getj(API + f'posts?per_page=100&page={page}&categories=' + ','.join(map(str, ids)) + '&_fields=id,link,title,content')
-            if not j or not isinstance(j, list):
+        links = []
+        for n in range(1, 60):
+            url = 'https://prowrestlingdata.com/category/' + urllib.parse.quote(slug) + '/' + (f'page/{n}/' if n > 1 else '')
+            page = get(url)
+            if not page:
                 break
-            for p in j:
-                posts[p['id']] = p
-            if len(j) < 100:
+            got = []
+            for h in re.findall(r'href="(https://prowrestlingdata\.com/[^"]+/)"', page):
+                d = urllib.parse.unquote(h)
+                if '/category/' in d or '/page/' in d or '/amp/' in d or not re.search(r'\d{4}年\d{1,2}月\d{1,2}日', d):
+                    continue
+                if h not in links and h not in got:
+                    got.append(h)
+            if not got:
                 break
+            links += got
             time.sleep(1)
+        print(slug, '記事', len(links))
         n = 0
-        for pid, p in sorted(posts.items()):
-            e, b = parse(p['title']['rendered'], p['content']['rendered'])
+        for h in links:
+            page = get(h + 'amp/') or get(h)
+            if not page:
+                continue
+            t = re.search(r'<title>(.*?)</title>', page, re.S)
+            body = page.split('<body', 1)[-1]
+            e, b = parse(t.group(1) if t else '', body)
             if not e or not b:
                 continue
-            sid = f'{pkey}-{pid}'
-            evs.append({'sb_id': sid, 'date': e['date'], 'name': e['name'], 'venue': e['venue'], 'url': p['link'], 'promotion': pkey})
+            sid = f'{pkey}-{len(evs) + 1}'
+            evs.append({'sb_id': sid, 'date': e['date'], 'name': e['name'], 'venue': e['venue'], 'url': h})
             for x in b:
                 x['sb_id'] = sid
                 bs.append(x)
             n += 1
-        print(slug, '記事', len(posts), '大会', n, '試合', len(bs))
+            time.sleep(1)
+        print(slug, '大会', n, '試合', len(bs), '勝者あり', sum(1 for x in bs if x['winner']))
         if not evs:
             continue
         out = os.path.join(ROOT, 'data', 'pw_' + pkey)
