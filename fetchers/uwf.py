@@ -1,0 +1,159 @@
+"""UWF 系（第1次UWF・第2次UWF（新生UWF）・藤原組・UWFインター）の全大会の結果を取り込む。
+
+出典：プロレス試合結果データベース（prowrestlingdata.com）の各大会の「試合結果」の記事。
+WordPress の公開 API（/wp-json/wp/v2/）でカテゴリごとに記事を読み、本文の
+「①○星名浩（6分22秒　腕ひしぎ逆十字固め）×安生洋二」のような行を試合にする。
+勝者は記事の ○（勝ち）× （負け）の印だけで決める。「引き分け」と書かれた試合は引き分け。推測しない。
+タッグマッチ（「＆」「、」で2人以上）は個人の戦績にならないので入れない。
+
+data/pw_<団体>/events.tsv（sb_id, date, name, venue, url）と
+data/pw_<団体>/bouts.tsv（sb_id, match_no, label, title, fighter1, gym1, fighter2, gym2, winner, method, round, time）に書く。
+"""
+import csv
+import html as H
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+API = 'https://prowrestlingdata.com/wp-json/wp/v2/'
+CATS = {'第1次uwf': 'uwf_1st', 'uwf': 'uwf', '藤原組': 'pwfg', 'uwfインター': 'uwf_inter'}   # カテゴリのスラッグ → このサイトの団体
+
+
+def get(url):
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA})
+            return urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'replace')
+        except Exception as ex:
+            print('  再試行', url[:100], ex)
+            time.sleep(5)
+    return ''
+
+
+def getj(url):
+    t = get(url)
+    try:
+        return json.loads(t)
+    except Exception:
+        return []
+
+
+def cat_ids(slug):
+    top = getj(API + 'categories?per_page=100&slug=' + urllib.parse.quote(slug))
+    if not top:
+        return []
+    ids, todo = [], [top[0]['id']]
+    while todo:
+        c = todo.pop()
+        ids.append(c)
+        for ch in getj(API + f'categories?per_page=100&parent={c}'):
+            todo.append(ch['id'])
+    return ids
+
+
+CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
+
+
+def clean_name(n):
+    n = re.sub(r'＜[^＞]*＞|<[^>]*>|［[^］]*］|\[[^\]]*\]', '', n)
+    return re.sub(r'\s+', '', n).strip('　 ')
+
+
+def parse(title, content):
+    title = H.unescape(re.sub(r'<[^>]+>', '', title))
+    dm = re.search(r'(\d{4})年(\d{1,2})月(\d{1,2})日', title)
+    if not dm:
+        return None, []
+    date = f'{dm.group(1)}-{int(dm.group(2)):02d}-{int(dm.group(3)):02d}'
+    name = re.sub(r'\s*試合結果\s*$', '', title)
+    name = name[:dm.start()].strip() if dm.start() > 0 else name
+    venue = re.sub(r'\s*試合結果\s*$', '', title[dm.end():]).strip('　 ')
+    text = H.unescape(re.sub(r'<br\s*/?>|</p>', '\n', content))
+    text = re.sub(r'<[^>]+>', '', text)
+    bouts, cur_title = [], ''
+    for line in text.split('\n'):
+        line = line.strip()
+        if line.startswith('▼'):
+            cur_title = line.lstrip('▼').strip()
+            continue
+        m = re.match('([' + CIRC + r'])\s*(.*)$', line)
+        if not m:
+            continue
+        no = CIRC.index(m.group(1)) + 1
+        body = m.group(2)
+        bm = re.match(r'(○|×|△)?\s*(.+?)\s*（(.*?)）\s*(○|×|△)?\s*(.+)$', body)
+        if not bm:
+            continue
+        m1, a, mid, m2, b = bm.groups()
+        if re.search(r'[＆&、・]\s*\S', a + b) and ('＆' in a + b or '&' in a + b or '、' in a + b):
+            continue   # タッグマッチ
+        a, b = clean_name(a), clean_name(b)
+        if not a or not b:
+            continue
+        winner = '1' if m1 == '○' else '2' if m2 == '○' or m1 == '×' else ''
+        if '引き分け' in mid or (m1 == '△'):
+            winner = 'draw'
+        if '無効' in mid or 'ノーコンテスト' in mid:
+            winner = 'nc'
+        rd, tm = '', ''
+        tmm = re.search(r'(?:(\d+)R\s*)?(\d+)分(\d+)秒', mid)
+        if tmm:
+            rd = tmm.group(1) or ''
+            tm = f'{int(tmm.group(2))}:{int(tmm.group(3)):02d}'
+        meth = re.sub(r'(\d+R\s*)?\d+分\d+秒', '', mid).strip('　 、')
+        bouts.append({'match_no': str(no), 'label': f'第{no}試合', 'title': cur_title, 'fighter1': a, 'gym1': '', 'fighter2': b, 'gym2': '',
+                      'winner': winner, 'method': meth, 'round': rd, 'time': tm})
+    return {'date': date, 'name': name, 'venue': venue}, bouts
+
+
+def main():
+    for slug, pkey in CATS.items():
+        evs, bs = [], []
+        ids = cat_ids(slug)
+        print(slug, 'カテゴリ', len(ids))
+        if not ids:
+            continue
+        posts = {}
+        for page in range(1, 40):
+            j = getj(API + f'posts?per_page=100&page={page}&categories=' + ','.join(map(str, ids)) + '&_fields=id,link,title,content')
+            if not j or not isinstance(j, list):
+                break
+            for p in j:
+                posts[p['id']] = p
+            if len(j) < 100:
+                break
+            time.sleep(1)
+        n = 0
+        for pid, p in sorted(posts.items()):
+            e, b = parse(p['title']['rendered'], p['content']['rendered'])
+            if not e or not b:
+                continue
+            sid = f'{pkey}-{pid}'
+            evs.append({'sb_id': sid, 'date': e['date'], 'name': e['name'], 'venue': e['venue'], 'url': p['link'], 'promotion': pkey})
+            for x in b:
+                x['sb_id'] = sid
+                bs.append(x)
+            n += 1
+        print(slug, '記事', len(posts), '大会', n, '試合', len(bs))
+        if not evs:
+            continue
+        out = os.path.join(ROOT, 'data', 'pw_' + pkey)
+        os.makedirs(out, exist_ok=True)
+        evs.sort(key=lambda e: (e['date'], e['sb_id']))
+        with open(os.path.join(out, 'events.tsv'), 'w', encoding='utf-8', newline='') as fp:
+            w = csv.DictWriter(fp, ['sb_id', 'date', 'name', 'venue', 'url'], delimiter='\t', lineterminator='\n', extrasaction='ignore')
+            w.writeheader()
+            w.writerows(evs)
+        with open(os.path.join(out, 'bouts.tsv'), 'w', encoding='utf-8', newline='') as fp:
+            w = csv.DictWriter(fp, ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time'], delimiter='\t', lineterminator='\n')
+            w.writeheader()
+            w.writerows(bs)
+
+
+if __name__ == '__main__':
+    main()
