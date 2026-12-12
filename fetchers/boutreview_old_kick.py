@@ -1,9 +1,10 @@
-"""古い BOUTREVIEW（1999〜2004年）のキックの大会のレポートから試合結果を取り込む（91回目。一度だけ動かす。古いページは変わらないので毎週は動かさない）。
+"""古い BOUTREVIEW（1999〜2009年）のキックの大会のレポートから試合結果を取り込む（91回目。一度だけ動かす。古いページは変わらないので毎週は動かさない）。
 
 ページは2つの形がある：
   1) report/kick/YY/MMDD名前/index.html（1999〜2002年）：1試合ごとの表。HTML のコメントの印
      <!--勝敗-->○ … <!--選手名-->名前 … <!--所属-->(所属) … <!--時間-->3R2分54秒 … <!--決まり手-->KO … <!--選手名-->名前 … <!--勝敗-->×
-  2) data/reports/YYMMDD名前.html（2002〜2004年）：今の BOUTREVIEW と同じ「第N試合…／○名前（所属／肩書き）／×名前（…）／判定3-0」の形
+  2) data/reports/YYMMDD名前.html（2002〜2004年）・data/reports05/YYMMDD名前.html（2005〜2009年。一覧が無いので、前に取ったページのリンクと
+     対戦カードの記事 data/news05/ の名前から住所を作る。aj-kick・sn-kick・ma-kick・njkf・jnetwork・nkb・shootboxing・rise・ikusa）：今の BOUTREVIEW と同じ「第N試合…／○名前（所属／肩書き）／×名前（…）／判定3-0」の形
      （fetchers/boutreview_kick.py の parse で読む）
 勝者は名前の横の印（○＝勝ち、×＝負け、△＝引き分け）だけで決める（推測しない）。
 大会の団体はページの頭の団体名で決め、下の ORGS に無い団体（ムエタイの海外の大会・K-1 など）は入れない。
@@ -170,7 +171,7 @@ def main(d):
             continue
         t = dec(open(path, 'rb').read())
         date, name, venue, around, abroad = head_info(t, url)
-        if not date or abroad:
+        if not date or abroad or re.search(r'アマチュア|記者会見', name):
             continue
         folder = org_of(url, around + ' ' + name)
         if not folder:
