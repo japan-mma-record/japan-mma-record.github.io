@@ -93,7 +93,7 @@ def parse(lines, sb_id):
             ev['date'] = f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}'
             ev['venue'] = m[4].strip()
             if i > 0 and len(lines[i - 1]) <= 60 and '。' not in lines[i - 1]:
-                ev['name'] = re.sub(r'^[『「](.*)[』」]$', r'\1', lines[i - 1]).strip()
+                ev['name'] = re.sub(r'^[『「](.*)[』」]$', r'\1', lines[i - 1]).strip().strip('『』「」')
             break
     bouts, head, fs, meth = [], '', [], ''
     for x in lines:
@@ -160,7 +160,7 @@ def run(tag):
             lines += body_lines(get(f'{BASE}{u}/{k}/'))
             time.sleep(0.5)
         e, b = parse(lines, '')
-        if not e['date'] or not b or (until and e['date'] >= until) or '記者会見' in e['name']:
+        if not e['date'] or not b or (until and e['date'] >= until) or re.search(r'記者会見|アマチュア', e['name']):
             continue
         if tag in NAME_OK and not re.search(NAME_OK[tag], e['name']):
             continue
