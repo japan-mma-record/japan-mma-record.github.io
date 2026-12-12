@@ -236,6 +236,8 @@ def run(posts, only):
             if not re.match(rx, title) or re.search(r'アマ(チュア)?キック|アマチュア大会|アマ大会|記者会見', title):
                 continue
             e, b = parse(body_lines(p['content']['rendered']))
+            if bool(e['date']) != bool(b):
+                print('読めなかった記事（日付か試合の片方だけ読めた）', p['link'], e['date'], len(b or []))   # 見落としを見つけるため（97回目）
             if not e['date'] or not b or (until and e['date'] >= until):
                 continue
             e['date'] = fix_year(e['date'], p['date'])

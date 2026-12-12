@@ -202,6 +202,8 @@ def run(tag):
             lines += body_lines(get(f'{BASE}{u}/{k}/'))
             time.sleep(0.5)
         e, b = parse(lines, '')
+        if bool(e['date']) != bool(b):
+            print('読めなかった記事（日付か試合の片方だけ読めた）', u, e['date'], len(b or []))   # 見落としを見つけるため（97回目）
         if not e['date'] or not b or (until and e['date'] >= until) or re.search(r'記者会見|アマチュア', e['name']):
             continue
         if tag in NAME_OK and not re.search(NAME_OK[tag], e['name']):
