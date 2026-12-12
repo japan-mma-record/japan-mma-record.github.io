@@ -212,6 +212,7 @@ def run():
         date = find_date(lines, p['title']['rendered'], year)
         b = parse_post(p['content']['rendered'], str(pid))
         if not date or not b:
+            print('読めなかった記事（日付か試合が無い）', p['link'], '日付' if date else '日付なし', len(b or []))   # 見落としを見つけるため（97回目）
             continue
         evs.append({'sb_id': str(pid), 'date': date, 'name': event_name(p['title']['rendered']), 'venue': find_venue(lines), 'url': p['link']})
         bs.extend(b)

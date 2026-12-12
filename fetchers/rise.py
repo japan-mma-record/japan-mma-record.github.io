@@ -273,6 +273,8 @@ def run():
             print('読み取り失敗', url)
             continue
         e, b = parse_event(page, urllib.parse.unquote(url))
+        if not e['date'] or not e['sb_id'] or not b:
+            print('読めなかった結果ページ（日付か試合が無い）', url, e['date'], len(b or []))   # RISE170 のような見落としを見つけるため（97回目）
         if not e['date'] or not e['sb_id'] or e['sb_id'] in seen or not b:
             continue
         seen.add(e['sb_id'])

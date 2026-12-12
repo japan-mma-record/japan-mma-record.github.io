@@ -140,6 +140,8 @@ def run():
             print('読み取り失敗', u)
             continue
         e, b = parse(page, slug)
+        if not e['date'] or not b:
+            print('読めなかった結果ページ（日付か試合が無い）', u, e['date'], len(b or []))   # 見落としを見つけるため（97回目）
         if not e['date'] or not b or (e['date'], e['name']) in seen:
             continue
         seen.add((e['date'], e['name']))

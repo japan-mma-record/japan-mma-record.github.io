@@ -163,6 +163,8 @@ def run():
         if not e:
             continue
         b = parse_post(p['content']['rendered'], e['sb_id'])
+        if not b:
+            print('読めなかった記事（試合が無い）', p.get('link'), e.get('date'))   # 見落としを見つけるため（97回目）
         if b:
             evs.append(e)
             bs.extend(b)

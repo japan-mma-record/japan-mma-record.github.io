@@ -181,6 +181,8 @@ def run():
             print('読み取り失敗', u)
             continue
         e, b = parse(page, sb_id, m[1] + m[2])
+        if not (e['date'] and b):
+            print('読めなかった結果ページ（日付か試合が無い）', e.get('url') or locals().get('u') or locals().get('s'), e['date'], len(b or []))   # 見落としを見つけるため（97回目）
         if e['date'] and b:
             e['url'] = u
             evs.append(e)
