@@ -581,6 +581,11 @@ assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['winner'], _b[0]['method']) == (
 assert (_b[2]['method'], _b[2]['round'], _b[2]['time']) == ('KO', '1', '2:18') and _b[5]['winner'] == 'draw' and not any(x['fighter1'] == '西原茉生' for x in _b)
 _e, _b = jka.parse(read('jka_insist10.html'), 'x')
 assert _e['date'] == '2020-11-22' and len(_b) == 10 and (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('瀧澤博人', '1', '判定2-1'), _b[0]
+# 2019〜2023年ごろの「<7・ダブルメインイベント2 …>」「○名前(肩書き/所属)」・決まり手・「●名前(…)」の形（97回目）
+_e, _b = jka.parse(read('jka_kick_insist15.html'), 'x')
+assert (_e['date'], _e['name']) == ('2023-03-19', 'KICK Insist15') and len(_b) == 14, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('永澤サムエル聖光', 'ビクトリー', '1', 'KO', '1', '2:48'), _b[0]
+assert _b[1]['fighter1'] == '睦雅' and _b[3]['winner'] == '2' and _b[4]['winner'] == 'draw', _b[1:5]
 print('ジャパンキックボクシング協会 公式: 正常')
 
 # eFight の試合結果の記事（efight_kick.py、90回目に足した。公式に結果の一覧が無い MA日本キック・REBELS・J-NETWORK・2020年までの KNOCK OUT）
