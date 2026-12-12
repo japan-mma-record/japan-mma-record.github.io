@@ -104,7 +104,7 @@ def split_fighter(line):
         mark = '-'
     else:
         return None
-    t = t[1:].strip()
+    t = re.sub(r'\)\]$', ')', t[1:].strip())   # 「小池空(IDEAL GYM)]」
     m = re.match(r'^(.+?)\s*[（(](.*)[）)]\s*$', t)
     if m:
         name, g = m[1], gym_of(m[2])

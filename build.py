@@ -368,7 +368,11 @@ def load():
                                              # NJKF 公式（fetchers/njkf.py。2009年からの試合結果の記事。毎週）。所属は記事の（ ）の中
                                              ('njkf', 'njkf', 'nj', 'キック', True),
                                              # DEEP☆KICK 公式（fetchers/deepkick.py。2009年の旗揚げからの試合結果の記事。毎週）
-                                             ('deepkick', 'deep_kick', 'dk', 'キック', True)):
+                                             ('deepkick', 'deep_kick', 'dk', 'キック', True),
+                                             # Bigbang 公式（fetchers/bigbang.py。2010年の Bigbang1 からの結果ページ。毎週）。所属はページに無い
+                                             ('bigbang', 'bigbang', 'bb', 'キック', False),
+                                             # HOOST CUP 公式（fetchers/hoostcup.py。公式サイトにある2023年からの大会。毎週）
+                                             ('hoostcup', 'hoost_cup', 'hc', 'キック', False)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
@@ -389,6 +393,7 @@ def load():
                 events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + r['url']).strip()
             if not events[eid].get('venue') and r.get('venue'):
                 events[eid]['venue'] = r['venue']
+            events[eid].setdefault('_offsrc', r['url'])   # 公式の結果ページ（同じ日の同じ団体の別の大会をまとめないため）
             cur = bouts[eid]
             have = {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))): b for b in cur}
             nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
@@ -685,6 +690,9 @@ def load():
             # ただし片方が海外、片方が国内の会場の大会（2003年4月6日の K-1 山形とオランダの地区予選 など）はまとめない
             FRX = r'^(オランダ|アメリカ|米国|韓国|フランス|イタリア|スウェーデン|ロシア|オーストラリア|ドイツ|スイス|ブラジル|中国|タイ|イギリス|ポーランド|スペイン|ベルギー|チェコ|ハンガリー|クロアチア|ニュージーランド|ルーマニア|トルコ)'
             if same_su and o.get('venue') and main.get('venue') and bool(re.match(FRX, o['venue'])) != bool(re.match(FRX, main['venue'])):
+                continue
+            # 公式の結果ページが別々の大会（RISE と RISE ZERO が同じ日、NJKF の昼と夜の大会 など）はまとめない（90回目）
+            if o.get('_offsrc') and main.get('_offsrc') and o['_offsrc'] != main['_offsrc']:
                 continue
             if not same_su and not (src(o) & src(main)) and src(o) and ' - ' not in o['name'] + main['name'] and not methods.headline(o['name']) and len(o['name'].strip()) > 4:
                 continue

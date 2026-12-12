@@ -494,3 +494,23 @@ _e, _b = deepkick.parse(read('deepkick_80.html'), 'x', '202610')
 assert _e['date'] == '2026-09-20' and _e['name'] == '株式会社アドバンス presents DEEP☆KICK 80' and len(_b) == 5, (_e, len(_b))
 assert (_b[1]['fighter2'], _b[1]['winner'], _b[1]['method']) == ('鉢田歩揮', '2', '判定3-0'), _b[1]   # 「⚪︎」も勝ち
 print('DEEP☆KICK 公式: 正常')
+
+# Bigbang 公式（bigbang.py、90回目に足した）：「勝者 名前」と対戦の名前を照らす・「勝者 城戸康裕（防衛1）」・引き分け・不戦勝は入れない
+import bigbang
+_e, _b = bigbang.parse(read('bigbang_20.html'), 'x')
+assert (_e['date'], _e['name'], _e['venue']) == ('2015-02-15', 'Bigbang20', 'ディファ有明') and len(_b) == 17, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('城戸康裕', '1', '判定3-0'), _b[0]
+_x = [x for x in _b if x['fighter1'] == '笹谷淳'][0]
+assert (_x['winner'], _x['method'], _x['round'], _x['time']) == ('1', 'TKO', '2', '1:05'), _x
+assert [x for x in _b if x['fighter1'] == '宮崎勇樹'][0]['winner'] == 'draw'
+_e, _b = bigbang.parse(read('bigbang_58.html'), 'x')
+assert len(_b) == 12 and not any(x['fighter1'].startswith('ボーンチャンナロン') for x in _b) and [x for x in _b if x['fighter2'] == '小林海優'][0]['winner'] == '2'
+print('Bigbang 公式: 正常')
+
+# HOOST CUP 公式（hoostcup.py、90回目に足した）：Shift_JIS・「【勝者：大岩】」（名字だけ）・昼の部と夜の部・「2R KO 1’43”」
+import hoostcup
+_e, _b = hoostcup.parse(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'hoostcup_20260726.html'), 'rb').read().decode('cp932', 'replace'), '20260726-hoostcup')
+assert (_e['date'], _e['name'], _e['venue']) == ('2026-07-26', 'HOOST CUP CENTRAL KICK Vol.1', '名古屋ダイヤモンドホール') and len(_b) == 14, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('大岩竜世', '1', '判定3-0') and _b[1]['winner'] == '2' and _b[5]['winner'] == 'draw', _b[:2]
+assert (_b[6]['method'], _b[6]['round'], _b[6]['time']) == ('KO', '2', '1:43') and not any('xxx' in x['fighter1'] for x in _b), _b[6]
+print('HOOST CUP 公式: 正常')

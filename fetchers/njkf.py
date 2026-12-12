@@ -125,8 +125,10 @@ def parse_post(content, sb_id):
             m1, n1, g1 = f1
             m2, n2, g2 = mark, name, gym
             f1, vs = None, False
-            if '-' in (m1, m2) or not meth or re.search(r'エキシ|勝敗なし|中止', meth + head):
+            if '-' in (m1, m2) or not meth or re.search(r'エキシ|勝敗なし|中止|不戦', meth + head):
                 continue
+            meth = re.sub(r'^(\d+R\s*\d+分\d+秒)\s*(T?KO)', r'\2 \1', meth)   # 「1R0分45秒 TKO」
+            meth = re.sub(r'^延長\s*(\d\s*-\s*\d)', r'延長判定\1', meth)
             method, rd, tm = rise.parse_method(meth, head)
             winner = ''
             if m1 == 'w' and m2 == 'l':
