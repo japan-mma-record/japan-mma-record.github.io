@@ -10,7 +10,7 @@ NJKF	249	2711	2009-2026	njkf.info（WordPress の記事。試合結果・result2
 NKB（日本キックボクシング連盟）	49	538	2019-2026	nkb-r.com/main（WordPress の記事）	fetchers/nkb.py（毎週水曜、90回目）	2018年以前は公式サイトに無い
 J-NETWORK	96	1213		eFight のタグ j-network の試合結果の記事（公式サイトが無くなった）	fetchers/efight_kick.py（毎週水曜、90回目）	eFight に記事の無い大会は残り
 Bigbang	69	932	2010-2026	bigbang-kick.com/result/	fetchers/bigbang.py（毎週水曜、90回目）	アマチュア大会は入れていない
-HOOST CUP	18	248	2022-2026	hoostcup.com/13fight/（公式にあるのは2022年12月から）	fetchers/hoostcup.py（毎週水曜、90回目）	それ以前は公式に無い
+HOOST CUP	50	695	2014-2026	hoostcup.com/13fight/（2014年から。2022年11月より前は古い形のページ）	fetchers/hoostcup.py（毎週水曜、90回目。古い形は97回目）	
 DEEP☆KICK	105	1355	2009-2026	deep-kick.com/result/	fetchers/deepkick.py（毎週水曜、90回目）	フルコンタクト空手の試合は入れない
 ジャパンキックボクシング協会	49	313	2019-2026	jka-japan-kickboxing-association.jp/result/	fetchers/jka.py（毎週水曜、90回目）	2018年以前は公式に無い
 MA日本キック（MAJKF）	88	919		eFight のタグ majapankick の試合結果の記事（公式 ma-kickboxing.com に結果の一覧は無い）	fetchers/efight_kick.py（毎週水曜、90回目）	
@@ -48,3 +48,5 @@ eFight の記事から足した大会（95回目の後半）	約30	約300	2016-2
 BOUTREVIEW の記事から足した大会（95回目の最後）	4	40	2025-2026	https://www.boutreview.com/3/reports/item_124987.html ほか（BOUTREVIEW の WordPress の検索で探した）	fetchers/br_add.py（手で、一度だけ）	Road to Rajadamnern（2025年4月20日）・GODDESS OF VICTORY IV（NJKF ミネルヴァ）・KAKUMEI KICKBOXING（2025年4月13日）・GLADIATOR KICK 001
 Wikipedia の選手の記事の戦績表から足した2020年以前の試合（96回目、build.py が毎回）	新しい大会240（ほかは既にある大会に足した）	573	1988-2018	ja.wikipedia.org の選手の記事（data/sb_wiki/rows.tsv。大会名の欄に全日本キック・新日本キック・MA日本キック・NJKF・J-NETWORK・NKB・M-1・IKUSA・REBELS・KNOCK OUT・WPMF・INNOVATION・ジャパンキックと書かれた行）	足した試合の一覧は _site/data/wiki_kick_added.tsv。その日（前後1日）にどちらかの選手の試合があれば足さない（リングネームの違い）。アマチュア・エキシビション・不戦勝・同じ記事の同じ日に3試合以上（2010年以降）は入れない。海外の大会は入れない。会場は空
 eFight の KNOCK OUT 2021〜2022年の記事（96回目）	（既にある大会に足した）6	約30	2021-2022	https://efight.jp/result-20210313_518283/ ほか5本（WordPress の検索 API で探した）	fetchers/efs_add.py に2021年ごろの縦の形（名前／(所属)／◯／決まり手）の読み取りを足した。公式 knockoutkb.com の2021年の大会は試合が3〜6しか載っていなかった。KNOCK OUT 2021 vol.4（9月25日）・KNOCK OUT-EX 2021 は eFight の結果記事が見つからない
+BOUTREVIEW の試合結果の記事の一覧との突き合わせで足した大会（97回目）	17	約120	2018-2026	https://www.boutreview.com/3/reports/item_149808.html ほか（HANDOVER.md の97回目）	data/br97_*（手で、一度だけ）	KING OF STRIKERS 43・51、KAKUMEI 2024年12月、NJKF 4大会、BOUT 62、HKF 2026、BURST、JANJIRA SPIRIT、全日本キックボクシング協会 参ノ陣、LEGEND 8・9、TENKAICHI 2大会、LEGION☆KICK 001
+公式の取り込みの見落とし（97回目）	RISE +2・HOOST CUP +32・DEEP☆KICK +15	約+650	2014-2023	公式の結果ページ（読めなかったページをログに出すようにした）	fetchers/rise.py・hoostcup.py・deepkick.py	残りは HANDOVER.md の97回目
