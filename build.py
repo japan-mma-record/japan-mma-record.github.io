@@ -488,7 +488,10 @@ def load():
                                              ('br95_innovation', 'japan_kickboxing_innovation', 'b9i', 'キック', True), ('br95_gladiator', 'gladiator_kick', 'b9g', 'キック', True),
                                              # 97回目：BOUTREVIEW の記事から（手で書いた。「A vs B／判定3-0 勝者 A」の形・【判定】の形で br_add.py が読めない記事）
                                              ('br97_kos', 'king_of_strikers', 'b7k', 'キック', True), ('br97_innovation', 'japan_kickboxing_innovation', 'b7i', 'キック', True),
-                                             ('br97_bout', 'bout', 'b7b', 'キック', True), ('br97_hkf', 'hkf', 'b7h', 'キック', True), ('br97_njkf', 'njkf', 'b7n', 'キック', True)):
+                                             ('br97_bout', 'bout', 'b7b', 'キック', True), ('br97_hkf', 'hkf', 'b7h', 'キック', True), ('br97_njkf', 'njkf', 'b7n', 'キック', True),
+                                             ('br97_burst', 'burst', 'b7u', 'キック', True), ('br97_janjira', 'janjira_spirit', 'b7j', 'キック', True),
+                                             ('br97_ajka', 'all_japan_kickboxing_association', 'b7a', 'キック', True), ('br97_legend', 'legend_japan', 'b7l', 'キック', True),
+                                             ('br97_tenkaichi', 'tenkaichi_fight', 'b7t', 'キック', True), ('br97_legion', 'legion_japan', 'b7g', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
