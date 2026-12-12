@@ -94,14 +94,22 @@ def find_date(lines, title, year_hint):
 
 
 def find_venue(lines):
+    """会場。「場所：東京・後楽園ホール」「会場 堺市産業振興センター イベントホール 大阪府堺市…」「2009年02月08日(日) 東京・ゴールドジム…」「東京・後楽園ホール」の行"""
+    for x in lines:
+        x = unicodedata.normalize('NFKC', x)
+        m = re.match(r'^(?:場所|会場)\s*(?:[:：]\s*|\s+)(\S.+)$', x)
+        if m:
+            v = re.sub(r'\s+(?:東京都|北海道|大阪府|京都府|\S{2,3}県)\S*.*$', '', m[1]).strip()   # 後ろの住所
+            return re.sub(r'\s*〒.*$', '', v)
     for x in lines[:60]:
         x = unicodedata.normalize('NFKC', x)
-        m = re.match(r'^(?:場所|会場)\s*[:：]\s*(.+)$', x)
-        if m:
-            return m[1].strip()
         m = re.match(r'^\d{4}年\s*\d{1,2}月\s*\d{1,2}日\s*(?:\([^)]*\))?\s+(\S.*)$', x)
         if m and not re.search(r'OPEN|START|開場|開始|\d+:\d+', m[1]):
             return m[1].strip()
+    for x in lines[:15]:
+        x = unicodedata.normalize('NFKC', x)
+        if len(x) <= 25 and re.fullmatch(r'\S{1,4}・\S*(ホール|センター|アリーナ|体育館|会館|ジム|FACE|ドーム)\S*', x):
+            return x
     return ''
 
 

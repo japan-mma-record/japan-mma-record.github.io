@@ -151,6 +151,9 @@ def parse(page, sb_id, year=''):
             y, pm = int(year[:4]), int(year[4:6] or 0)
             y = y - 1 if pm and int(m[1]) > pm + 1 else y   # 12月の大会の記事が1月に出たとき
             date = f'{y}-{int(m[1]):02d}-{int(m[2]):02d}'
+    if not venue:   # 「株式会社アドバンス presents DEEP☆KICK 80（9月20日･テクスピア大阪）」
+        vm = re.search(r'[（(]\d{1,2}月\d{1,2}日\s*[･・、]\s*([^）)、]{2,25})[）)]', '\n'.join(lines[:40]))
+        venue = unicodedata.normalize('NFKC', vm[1]).strip() if vm else ''
     name = re.sub(r'^\d{1,2}\.\d{1,2}\s+\S+\s+', '', title)
     name = re.sub(r'\s*(試合)?結果\s*$', '', name).strip()
     return {'sb_id': sb_id, 'date': date, 'name': name, 'venue': venue}, bouts
