@@ -125,6 +125,8 @@ def run(brand):
         if not page:
             continue
         e, b = parse_event(page, eid, url)
+        if not e['date'] or not b:
+            print('読めなかった結果ページ（日付か試合が無い）', url, e['date'], len(b or []))   # 見落としを見つけるため（97回目）
         if not e['date']:
             continue
         evs.append(e)
