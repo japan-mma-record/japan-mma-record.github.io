@@ -104,6 +104,20 @@ def fighter(x):
     return MK[m[1]], name, gym
 
 
+def fix_year(d, posted):
+    """記事の本文の年の書き違い（2022年3月13日の大会の記事に「2021年3月13日」）を、記事を出した日の年に直す。
+    本文の日付が記事を出した日より60日以上前で、年だけ記事の年にすると記事を出した日の0〜14日前になるときだけ直す。"""
+    import datetime
+    try:
+        a, p = datetime.date.fromisoformat(d), datetime.date.fromisoformat(posted[:10])
+        b = a.replace(year=p.year)
+    except ValueError:
+        return d
+    if (p - a).days > 60 and 0 <= (p - b).days <= 14:
+        return b.isoformat()
+    return d
+
+
 def parse(lines):
     """記事の行 → (大会, 試合)"""
     from rise import parse_method
@@ -209,6 +223,7 @@ def run(posts, only):
             e, b = parse(body_lines(p['content']['rendered']))
             if not e['date'] or not b or (until and e['date'] >= until):
                 continue
+            e['date'] = fix_year(e['date'], p['date'])
             if abs(int(p['date'][:4]) - int(e['date'][:4])) > 1:   # 記事の日付と大会の日付が離れすぎ（読み違い）
                 continue
             if re.search(r'アマチュア|記者会見', e['name']):

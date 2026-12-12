@@ -587,3 +587,5 @@ assert (_e['date'], _e['name'], _e['venue']) == ('2017-04-01', 'KNOCK OUT vol.2'
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('不可思', 'クロスポイント吉祥寺', '1', 'TKO', '4', '1:01'), _b[0]
 assert (_b[4]['winner'], _b[4]['method']) == ('2', '判定2-0') and (_b[5]['method'], _b[5]['round'], _b[5]['time']) == ('KO', '2', '0:18')
 print('バトル・ニュースの試合結果の記事: 正常')
+assert boutreview_kick.fix_year('2021-03-13', '2022-03-14T09:00:00') == '2022-03-13' and boutreview_kick.fix_year('2021-12-30', '2022-01-02T00:00:00') == '2021-12-30'
+print('BOUTREVIEW の記事の年の書き違い: 正常')
