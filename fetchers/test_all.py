@@ -546,3 +546,11 @@ assert (_e['date'], _e['venue']) == ('2019-07-07', '千葉・ハミルトンホ�
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('島野浩太朗', '菅原道場', 'ウ・スンボム', '1', 'KO', '1', '2:51'), _b[0]
 assert _b[2]['winner'] == 'draw' and _b[3]['winner'] == '2'
 print('eFight の試合結果の記事: 正常')
+
+# K-1 JAPAN GROUP 公式（k1group.py）：Krush.193 の結果ページ（勝敗の印・決まり手・R・時間・動画）
+import k1group
+_e, _b = k1group.parse_event(read('k1group_krush193.html'), '16676', 'u')
+assert (_e['date'], _e['name'], _e['venue']) == ('2026-10-31', 'Krush.193', '後楽園ホール') and len(_b) == 12, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time'], _b[0]['video']) == ('ケンジ・ザノリニ', '1', 'KO', '2', '0:54', 'https://youtu.be/oE9rCBqccis'), _b[0]
+assert (_b[2]['winner'], _b[2]['method']) == ('2', '判定3-0')
+print('K-1 JAPAN GROUP 公式: 正常')

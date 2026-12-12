@@ -110,7 +110,7 @@ def run(brand):
     seen = set()
     for n in range(1, 60):
         page = get(f'{BASE}/{brand}/result' + (f'?page={n}' if n > 1 else ''))
-        got = [x for x in re.findall(rf'{re.escape(BASE)}/{re.escape(brand)}/result/(\d+)"', page) if x not in seen]
+        got = [x for x in dict.fromkeys(re.findall(rf'{re.escape(BASE)}/{re.escape(brand)}/result/(\d+)"', page)) if x not in seen]   # 同じページに同じ大会が2回出ても1回だけ
         if not got:
             break
         for x in got:
