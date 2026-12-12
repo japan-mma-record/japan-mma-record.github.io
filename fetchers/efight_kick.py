@@ -34,6 +34,8 @@ UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 BASE = 'https://efight.jp'
 # eFight のタグ → data/ のフォルダ（build.py の一覧にも同じフォルダを書く）
 # KNOCK OUT・REBELS は2021年から KNOCK OUT 公式（fetchers/knockout.py）にあるので、それより前の大会だけ（同じ大会を二重に入れない）
+# 大会名がこの形に合うものだけ入れる（knock-out のタグには、KNOCK OUT の前の「NO KICK NO LIFE」の大会も付いている）
+NAME_OK = {'knock-out': r'KNOCK OUT'}
 TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-01-01'), 'j-network': ('efight_jnetwork', ''), 'knock-out': ('efight_knockout', '2021-01-01'),
         '新日本キック': ('efight_shinnihon', ''), 'khaos': ('efight_khaos', ''), 'wpmf': ('efight_wpmf', ''),
         'nkb': ('efight_nkb', '2019-01-01')}   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
@@ -90,7 +92,7 @@ def parse(lines, sb_id):
         if m:
             ev['date'] = f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}'
             ev['venue'] = m[4].strip()
-            if i > 0:
+            if i > 0 and len(lines[i - 1]) <= 60 and '。' not in lines[i - 1]:
                 ev['name'] = re.sub(r'^[『「](.*)[』」]$', r'\1', lines[i - 1]).strip()
             break
     bouts, head, fs, meth = [], '', [], ''
@@ -158,8 +160,12 @@ def run(tag):
             lines += body_lines(get(f'{BASE}{u}/{k}/'))
             time.sleep(0.5)
         e, b = parse(lines, '')
-        if not e['date'] or not b or (until and e['date'] >= until):
+        if not e['date'] or not b or (until and e['date'] >= until) or '記者会見' in e['name']:
             continue
+        if tag in NAME_OK and not re.search(NAME_OK[tag], e['name']):
+            continue
+        e['name'] = e['name'] or {'majapankick': 'MA日本キック', 'rebels': 'REBELS', 'j-network': 'J-NETWORK', '新日本キック': '新日本キック',
+                                   'khaos': 'KHAOS', 'wpmf': 'WPMF', 'nkb': 'NKB'}.get(tag, tag)
         sid = e['date'].replace('-', '')
         cur = byday.setdefault(sid, {'ev': dict(e, sb_id=sid, url=BASE + u + '/'), 'bouts': []})
         have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
