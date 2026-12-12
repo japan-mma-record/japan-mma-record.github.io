@@ -538,3 +538,11 @@ assert (_b[2]['method'], _b[2]['round'], _b[2]['time']) == ('KO', '1', '2:18') a
 _e, _b = jka.parse(read('jka_insist10.html'), 'x')
 assert _e['date'] == '2020-11-22' and len(_b) == 10 and (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('瀧澤博人', '1', '判定2-1'), _b[0]
 print('ジャパンキックボクシング協会 公式: 正常')
+
+# eFight の試合結果の記事（efight_kick.py、90回目に足した。公式に結果の一覧が無い MA日本キック・REBELS・J-NETWORK・2020年までの KNOCK OUT）
+import efight_kick
+_e, _b = efight_kick.parse(efight_kick.body_lines(read('efight_majkf_tekken12.html')), 'x')
+assert (_e['date'], _e['venue']) == ('2019-07-07', '千葉・ハミルトンホテル上総') and len(_b) == 8, (_e, len(_b))   # エキシビション2試合は入れない
+assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('島野浩太朗', '菅原道場', 'ウ・スンボム', '1', 'KO', '1', '2:51'), _b[0]
+assert _b[2]['winner'] == 'draw' and _b[3]['winner'] == '2'
+print('eFight の試合結果の記事: 正常')

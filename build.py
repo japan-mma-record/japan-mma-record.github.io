@@ -376,7 +376,10 @@ def load():
                                              # NKB（日本キックボクシング連盟）公式（fetchers/nkb.py。公式サイトにある2019年からの大会。毎週）
                                              ('nkb', 'nkb', 'nk', 'キック', True),
                                              # ジャパンキックボクシング協会 公式（fetchers/jka.py。KICK Insist など。毎週）
-                                             ('jka', 'japan_kickboxing_association', 'ja', 'キック', True)):
+                                             ('jka', 'japan_kickboxing_association', 'ja', 'キック', True),
+                                             # 公式に結果の一覧が無い団体：eFight の試合結果の記事（fetchers/efight_kick.py。毎週）。KNOCK OUT・REBELS は2020年まで（2021年からは上の KNOCK OUT 公式）
+                                             ('efight_majkf', 'martial_arts_japan_kickboxing_federation', 'em', 'キック', True), ('efight_rebels', 'rebels', 'er', 'キック', True),
+                                             ('efight_jnetwork', 'j_network', 'ej', 'キック', True), ('efight_knockout', 'knockout', 'ek', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)

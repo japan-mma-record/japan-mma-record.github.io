@@ -1,0 +1,195 @@
+"""公式サイトに結果の一覧が無いキックの団体の試合結果を、eFight（efight.jp）の試合結果の記事から取り込む。
+
+団体ごとの eFight のタグのページ（https://efight.jp/t/<タグ>/page/N）にある「result-」の記事を全部読み、
+data/efight_<フォルダ>/events.tsv（sb_id, date, name, venue, url）と
+data/efight_<フォルダ>/bouts.tsv（sb_id, match_no, label, title, fighter1, gym1, fighter2, gym2, winner, method, round, time, video）に書く
+（K-1・RISE と同じ形。build.py が同じ方法で取り込む）。1つの大会に記事が何本かあるとき（メインだけの速報と全試合の記事）は、
+大会の日付ごとに1つにまとめ、同じ組み合わせの試合は重ねない。sb_id は大会の日付（YYYYMMDD）。
+
+記事の形：
+  『KING OF SOUL: Vol.8.5（EX）』
+  2025年10月19日（日）大阪・世界館
+  ▼第23試合　…　3分3R
+  〇ヤン・マイケル（ルーマニア/フリー/KROSS×OVER）
+  判定3－0　※30－26、30－26、29－26
+  ●サム“タンク”エマニュエル（グアム/Guam Muay Thai/KING OF SOUL）
+勝者は印（○〇◎＝勝ち、●×＝負け、△＝引き分け）だけで決める（推測しない）。記事が何ページかに分かれていれば全部読む。
+エキシビション・アマチュアの試合は入れない。
+
+使い方: python3 fetchers/efight_kick.py [タグ ...]
+"""
+import csv
+import html as H
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+BASE = 'https://efight.jp'
+# eFight のタグ → data/ のフォルダ（build.py の一覧にも同じフォルダを書く）
+# KNOCK OUT・REBELS は2021年から KNOCK OUT 公式（fetchers/knockout.py）にあるので、それより前の大会だけ（同じ大会を二重に入れない）
+TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-01-01'), 'j-network': ('efight_jnetwork', ''), 'knock-out': ('efight_knockout', '2021-01-01')}
+MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
+
+
+def get(url):
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ja'})
+            return urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'replace')
+        except Exception:
+            time.sleep(5)
+    return ''
+
+
+def body_lines(page):
+    t = re.sub(r'<script.*?</script>|<style.*?</style>', '', page, flags=re.S)
+    i = t.find('（最終更新')
+    t = t[i:] if i >= 0 else t
+    t = t.split('ツイート')[0]
+    t = re.sub(r'<br\s*/?>|</p>|</div>|</h\d>|</li>|</td>|</tr>', '\n', t)
+    t = H.unescape(re.sub(r'<[^>]+>', '', t)).replace('\xa0', ' ')
+    return [unicodedata.normalize('NFKC', re.sub(r'[ \t　]+', ' ', x)).strip() for x in t.split('\n') if x.strip()]
+
+
+def article_links(page):
+    out = []
+    for u in re.findall(r'href="(?:https://efight\.jp)?(/result-\d{8}_\d+)/?"', page):
+        if u not in out:
+            out.append(u)
+    return out
+
+
+def fighter(x):
+    m = re.match(r'^([○〇◯◎●×✕△])\s*(.+?)\s*(?:\((.*)\))?\s*$', x)
+    if not m:
+        return None
+    import shootboxing
+    from rise import norm_name
+    name = norm_name(re.sub(r'\s*\(.*$', '', m[2]))
+    gym = shootboxing.gym(m[3] or '')
+    if re.search(r'級|王者|位$', gym):
+        gym = ''
+    return MK[m[1]], name, gym
+
+
+def parse(lines, sb_id):
+    """記事の行 → (大会, 試合)"""
+    from rise import parse_method
+    ev = {'sb_id': sb_id, 'date': '', 'name': '', 'venue': ''}
+    for i, x in enumerate(lines[:12]):
+        m = re.match(r'^(\d{4})年(\d{1,2})月(\d{1,2})日\s*(?:\([^)]*\))?\s*(.*)$', x)
+        if m:
+            ev['date'] = f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}'
+            ev['venue'] = m[4].strip()
+            if i > 0:
+                ev['name'] = re.sub(r'^[『「](.*)[』」]$', r'\1', lines[i - 1]).strip()
+            break
+    bouts, head, fs, meth = [], '', [], ''
+    for x in lines:
+        if x.startswith('▼'):
+            head, fs, meth = x.lstrip('▼').strip(), [], ''
+            continue
+        f = fighter(x)
+        if f and head:
+            fs.append(f)
+            if len(fs) == 2:
+                (k1, n1, g1), (k2, n2, g2) = fs
+                fs = []
+                if not meth or re.search(r'エキシ|アマチュア|勝敗な|不戦|中止', meth + head):
+                    meth = ''
+                    continue
+                winner = '1' if (k1, k2) == ('w', 'l') else '2' if (k1, k2) == ('l', 'w') else 'draw' if (k1, k2) == ('d', 'd') else ''
+                if re.search(r'無効|ノーコンテスト', meth):
+                    winner = 'nc'
+                if winner:
+                    mt = re.sub(r'\s*※.*$', '', meth)
+                    mt = re.sub(r'^(T?KO)\s*(\d+)\s*R\s*(\d+)分(\d+)秒', r'\1 \2R\3分\4秒', mt)
+                    method, rd, tm = parse_method(mt, head)
+                    if not rd:
+                        r2 = re.search(r'(\d+)\s*R', mt)
+                        rd = r2[1] if r2 and not method.startswith('判定') else ''
+                    if winner == 'draw' and method in ('', 'ドロー', '判定'):
+                        method = '引き分け'
+                    mno = re.search(r'第\s*(\d+)\s*試合', head)
+                    lab = re.match(r'^(\S+)', head)
+                    bouts.append({'sb_id': sb_id, 'match_no': mno[1] if mno else '', 'label': lab[1] if lab else '', 'title': re.sub(r'^\S+\s*', '', head),
+                                  'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2, 'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+                meth = ''
+            continue
+        if len(fs) == 1 and not meth and re.match(r'^(延長|負傷|本戦)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|\d+\s*R|一本)', x):
+            meth = x
+    return ev, bouts
+
+
+def run(tag):
+    import common
+    folder = os.path.join(ROOT, 'data', TAGS[tag][0])
+    until = TAGS[tag][1]
+    os.makedirs(folder, exist_ok=True)
+    arts = []
+    for n in range(1, 80):
+        page = get(f'{BASE}/t/{tag}' + (f'/page/{n}' if n > 1 else ''))
+        got = [u for u in article_links(page) if u not in arts]
+        if not page or ('/page/' + str(n + 1)) not in page and not got:
+            break
+        arts.extend(got)
+        if ('/page/' + str(n + 1)) not in page:
+            break
+        time.sleep(1)
+    print(tag, '試合結果の記事', len(arts))
+    byday = {}
+    for u in arts:
+        page = get(BASE + u + '/')
+        if not page:
+            continue
+        lines = body_lines(page)
+        for k in range(2, 8):   # 何ページかに分かれた記事
+            if f'{u}/{k}/' not in page:
+                break
+            lines += body_lines(get(f'{BASE}{u}/{k}/'))
+            time.sleep(0.5)
+        e, b = parse(lines, '')
+        if not e['date'] or not b or (until and e['date'] >= until):
+            continue
+        sid = e['date'].replace('-', '')
+        cur = byday.setdefault(sid, {'ev': dict(e, sb_id=sid, url=BASE + u + '/'), 'bouts': []})
+        have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
+        add = [x for x in b if frozenset((x['fighter1'], x['fighter2'])) not in have]
+        if len(b) > len(cur['bouts']):   # 試合の多い記事（全試合の結果）を大会の出典にする
+            cur['ev'] = dict(e, sb_id=sid, url=BASE + u + '/')
+        for x in add:
+            x['sb_id'] = sid
+        cur['bouts'] += add
+        time.sleep(0.7)
+    evs, bs = [], []
+    for sid, v in sorted(byday.items()):
+        nums = [x['match_no'] for x in v['bouts']]
+        if not all(nums) or len(set(nums)) < len(nums):
+            for i, x in enumerate(v['bouts']):
+                x['match_no'] = str(len(v['bouts']) - i)
+        evs.append(v['ev'])
+        bs.extend(v['bouts'])
+    if common.shrank(os.path.join(folder, 'events.tsv'), len(evs), least=5):
+        print('!!! 読めた大会が前より大きく少ないので書き込まない', tag, len(evs))
+        return False
+    with open(os.path.join(folder, 'events.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.DictWriter(fp, ['sb_id', 'date', 'name', 'venue', 'url'], delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(evs)
+    with open(os.path.join(folder, 'bouts.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.DictWriter(fp, ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video'], delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(bs)
+    print(tag, '大会', len(evs), '試合', len(bs))
+    return True
+
+
+if __name__ == '__main__':
+    ok = all([run(t) for t in (sys.argv[1:] or list(TAGS))])
+    sys.exit(0 if ok else 1)
