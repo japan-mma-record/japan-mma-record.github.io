@@ -459,7 +459,8 @@ def load():
                                              ('efs_windy', 'windy_super_fight', 'swd', 'キック', True),
                                              ('efs_kickclasico', 'kick_clasico', 'skc', 'キック', True), ('efs_doonesbest', 'do_ones_best', 'sob', 'キック', True),
                                              ('gbr_survivor', 'survivor_kick', 'gsv', 'キック', True), ('gbr_sukdaawrung', 'suk_daawrung', 'gsd', 'キック', True),
-                                             ('gbr_tenku', 'tenku', 'gtk', 'キック', True), ('gbr_roots', 'kick_the_roots', 'grt', 'キック', True), ('gbr_apkf', 'apkf', 'gap', 'キック', True)):
+                                             ('gbr_tenku', 'tenku', 'gtk', 'キック', True), ('gbr_roots', 'kick_the_roots', 'grt', 'キック', True), ('gbr_apkf', 'apkf', 'gap', 'キック', True),
+                                             ('gbr_realdeal', 'realdeal_fukuoka', 'grd', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
