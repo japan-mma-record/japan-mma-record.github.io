@@ -58,6 +58,7 @@ def event_name(title):
     t = re.sub(r'^\s*(\d{4}年)?\s*\d{1,2}月\s*\d{1,2}\s*日?\s*(\([^)]*\))?\s*', '', t)
     t = re.sub(r'^\s*\d{1,2}\.\d{1,2}\s*(\([^)]*\))?\s*', '', t)   # 「2.2(日) NJKF CHALLENGER 7 試合結果」
     t = re.sub(r'\s*日?\s*試合結果\s*', ' ', t).strip()
+    t = re.sub(r'^\d\s+(?=\D)', '', t)   # 題名の日付の後ろの「2」（「2010年10月17日2 熱風 零九 Part2」）
     return re.sub(r'\s+', ' ', t)
 
 
