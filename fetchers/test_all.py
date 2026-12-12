@@ -479,6 +479,7 @@ _e, _b = rise.parse_event(read('rise_west19.html'), 'u')
 _x = [x for x in _b if x['fighter1'] == '山元剣心'][0]
 assert (_x['winner'], _x['method'], _x['round'], _x['time']) == ('2', 'KO', '4', '0:33'), _x   # 3分3R延長1R の「延長R 0分33秒」→ 4R
 assert [x for x in _b if x['fighter1'] == '祐輝'][0]['winner'] == 'draw'
+assert rise.split_fighter('⚪︎松本天志（HAWK GYM／同級2位）') == ('w', '松本天志', 'HAWK GYM')   # RISE170 の勝ちの印「⚪︎」（97回目）
 assert rise.parse_method('2R反則勝ち') == ('反則', '2', '') and rise.parse_method('判定　2−0（30-29,29-29,30-28）') == ('判定2-0', '', '')
 assert rise.event_links('<a href="https://rise-rc.com/result/rise192_result/">x</a><a href="https://rise-rc.com/result/resultyear/2025/">') == ['https://rise-rc.com/result/rise192_result/']
 print('RISE 公式: 正常')

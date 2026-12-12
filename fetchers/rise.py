@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 BASE = 'https://rise-rc.com'
 FOLDER = os.path.join(ROOT, 'data', 'rise')
-WIN, LOSE, DRAW = '○〇◯◎', '×✕●', '△'
+WIN, LOSE, DRAW = '○〇◯◎⚪', '×✕●⚫', '△'   # ⚪︎（RISE170 の公式ページの勝ちの印。97回目）
 
 
 def get(url):
@@ -112,7 +112,7 @@ def split_fighter(line):
         mark = '-'
     else:
         return None
-    t = re.sub(r'\)\]$', ')', t[1:].strip())   # 「小池空(IDEAL GYM)]」
+    t = re.sub(r'\)\]$', ')', t[1:].lstrip('\ufe0e\ufe0f').strip())   # 「小池空(IDEAL GYM)]」
     t = re.sub(r'\s*[\d.]+\s*(kg|㎏)\s*$', '', t)   # 「白石舜（TEAM TEPPEN／同級14位） 57.4kg」の計量
     m = re.match(r'^(.+?)\s*[（(](.*)[）)]\s*$', t)
     if m:
