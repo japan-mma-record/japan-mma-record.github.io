@@ -46,7 +46,7 @@ DEFNAME = {'efh_rebels': 'REBELS', 'efh_hoostcup': 'HOOST CUP', 'efh_innovation'
            'efh_bom': 'BOM', 'efh_muaylok': 'ムエローク', 'efh_shuken': '蹴拳', 'efh_mtopen': 'ムエタイオープン', 'efh_khaos': 'KHAOS', 'efh_wpmf': 'WPMF',
            'gbr_rebels': 'REBELS', 'gbr_muaylok': 'ムエローク', 'gbr_nagoyakick': 'NAGOYA KICK', 'gbr_ajkf': '全日本キック', 'gbr_shinnihon': '新日本キック', 'gbr_majkf': 'MA日本キック', 'gbr_njkf': 'NJKF', 'gbr_sb': 'シュートボクシング',
            'gbr_jnetwork': 'J-NETWORK', 'gbr_rise': 'R.I.S.E.', 'gbr_nkb': 'NKB',
-           'gbr_survivor': 'Survivor', 'gbr_sukdaawrung': 'Suk Daawrung Muay Thai', 'gbr_tenku': '天空', 'gbr_roots': 'KICK the ROOTS', 'gbr_apkf': 'APKF', 'gbr_realdeal': 'BATTLE EVENT REALDEAL',
+           'gbr_survivor': 'Survivor', 'gbr_sukdaawrung': 'Suk Daawrung Muay Thai', 'gbr_tenku': '天空', 'gbr_roots': 'KICK the ROOTS', 'gbr_apkf': 'APKF', 'gbr_realdeal': 'BATTLE EVENT REALDEAL', 'gbr_fujiwara': '藤原祭り',
            'bro_ajkf': '全日本キック', 'bro_shinnihon': '新日本キック', 'bro_majkf': 'MA日本キック', 'bro_njkf': 'NJKF', 'bro_sb': 'シュートボクシング',
            'bro_jnetwork': 'J-NETWORK', 'bro_rise': 'R.I.S.E.', 'bro_ikusa': 'IKUSA', 'bro_nkb': 'NKB'}
 MK = {'○': 'w', '〇': 'w', '●': 'l', '×': 'l', '△': 'd'}
@@ -185,7 +185,8 @@ GBR = {'ajkick': ('gbr_ajkf', ''), 'shinkick': ('gbr_shinnihon', ''), 'makick': 
        'survivor': ('gbr_survivor', ''), 'yokohama': ('gbr_sukdaawrung', ''), 'muay': ('gbr_sukdaawrung', ''),
        # 女子キックの天空（2005〜2007年）、KICK the ROOTS（2010〜2011年）、APKF（アジア太平洋キックボクシング連盟。THE SUPER KICKBOXING）
        'tenku': ('gbr_tenku', ''), 'roots': ('gbr_roots', ''), 'apkf': ('gbr_apkf', ''),
-       'realdeal': ('gbr_realdeal', '')}   # 福岡の BATTLE EVENT REALDEAL（2006〜2012年）。ジム対抗戦・プロ査定試合・トライアウトなどは build の後で外した（94回目）
+       'realdeal': ('gbr_realdeal', ''),
+       'fujiwara': ('gbr_fujiwara', '')}   # 藤原祭り（2009年以降。2008年までは全日本キックの大会として入っている）   # 福岡の BATTLE EVENT REALDEAL（2006〜2012年）。ジム対抗戦・プロ査定試合・トライアウトなどは build の後で外した（94回目）
 # 団体の名前が住所に無いページ（住所の団体名がほかの団体と同じ）を、住所ごとに決める（94回目）
 GBR_URL = {'https://gbring.com/sokuho/result/result2010_08/0808_muaythai.htm': ('gbr_sukdaawrung', ''),   # MuayThai Wave from YOKOHAMA 9
            'https://gbring.com/sokuho/result/result2012_08/0805_muaythai.htm': ('gbr_sukdaawrung', ''),   # Muay Thai Wave from YOKOHAMA 11
