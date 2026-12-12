@@ -457,3 +457,14 @@ assert [x for x in _b if x['fighter1'] == '祐輝'][0]['winner'] == 'draw'
 assert rise.parse_method('2R反則勝ち') == ('反則', '2', '') and rise.parse_method('判定　2−0（30-29,29-29,30-28）') == ('判定2-0', '', '')
 assert rise.event_links('<a href="https://rise-rc.com/result/rise192_result/">x</a><a href="https://rise-rc.com/result/resultyear/2025/">') == ['https://rise-rc.com/result/rise192_result/']
 print('RISE 公式: 正常')
+
+# KNOCK OUT 公式（knockout.py、90回目に足した）：勝敗の印・判定の数（採点の表から）・引き分け
+import knockout
+_e, _b = knockout.parse_event(read('knockout_70.html'), 'marooms_presents_knock_out70')
+assert (_e['date'], _e['name'], _e['venue']) == ('2026-11-15', 'MAROOMS presents KNOCK OUT.70', '後楽園ホール') and len(_b) == 11, (_e, len(_b))
+_x = [x for x in _b if x['match_no'] == '11'][0]
+assert (_x['fighter1'], _x['fighter2'], _x['winner'], _x['method'], _x['round'], _x['time']) == ('木村“フィリップ”ミノル', '高塩竜司', '1', 'KO', '1', '1:08'), _x
+_x = [x for x in _b if x['match_no'] == '4'][0]
+assert (_x['winner'], _x['method']) == ('2', '判定2-1'), _x   # 「28-29｜29-28｜28-29」
+assert [x for x in _b if x['match_no'] == '1'][0]['winner'] == 'draw'
+print('KNOCK OUT 公式: 正常')
