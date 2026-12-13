@@ -29,6 +29,30 @@ if os.environ.get('BUILD_TIMING'):   # BUILD_TIMING=1 python3 build.py で、出
     builtins.print = lambda *a, **k: _p0(f'[{_t.time() - _t0:7.1f}s]', *a, **k)
 
 
+
+def dec_full_time(title, method, winner):
+    """判定（延長なし）で終わった試合の最終ラウンドと終了時間を、出典の見出しのルール（「3分3R」「1分30秒3R」）から出す（99回目）。
+    HANDOVER.md の「空のラウンド・時間を埋めるとき」の決まりのとおり：見出しにルールが1つだけはっきり書かれていて、決まり手が「判定…」
+    （延長・負傷・テクニカル・途中・ドクター・反則・ポイント・優勢・減点の無いもの）の試合だけ。ラウンドで時間が違うルール（「1R3分2R2分」）・
+    延長のあるルールで勝者がいるのに採点が2票に届かないもの（延長で決まったかもしれない）は出さない。"""
+    t = re.sub(r'\s', '', unicodedata.normalize('NFKC', title or ''))
+    m = re.sub(r'\s', '', unicodedata.normalize('NFKC', method or ''))
+    if not m.startswith('判定') or re.search(r'延長|負傷|テクニカル|途中|ドクター|反則|ポイント|優勢|減点|没収|無効|失格|一本|KO', m):
+        return '', ''
+    if re.search(r'\dR\d+分|R目|ラウンド毎|ラウンドごと|最終R|1R目', t):
+        return '', ''
+    rr = set(re.findall(r'(\d{1,2})分(?:(\d{1,2})秒)?(\d{1,2})R', t))
+    if len(rr) != 1:
+        return '', ''
+    mi, se, n = rr.pop()
+    if int(n) < 1 or int(n) > 12 or int(mi) > 10:
+        return '', ''
+    if '延長' in t and winner in ('1', '2'):
+        sc = re.search(r'(\d)[-‐−–](\d)', m)
+        if not sc or max(int(sc.group(1)), int(sc.group(2))) < 2:
+            return '', ''
+    return str(int(n)), '%d:%02d' % (int(mi), int(se or 0))
+
 def read_tsv(path):
     if not os.path.exists(path):
         return []
@@ -526,6 +550,10 @@ def load():
             have = {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))): b for b in cur}
             nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
             for x in sbb.get(r['sb_id'], []):
+                if not x.get('round') and not x.get('time'):
+                    _r, _t = dec_full_time(x.get('title'), x.get('method'), x.get('winner'))
+                    if _r:
+                        x = dict(x, round=_r, time=_t, _decfill=1)
                 # K-1 公式は「森川 絆」「ケンジ ザノリニ」のように名前の間に空白がある。このサイトの書き方（森川絆・ケンジ・ザノリニ）にそろえる
                 jn = lambda n: re.sub(r'(?<=[ァ-ヶー])[ 　]+(?=[ァ-ヶ])', '・', re.sub(r'(?<=[一-龥ぁ-んァ-ヶ々ー])[ 　]+(?=[一-龥ぁ-ん々])|(?<=[一-龥々])[ 　]+(?=[ァ-ヶ])', '', (n or '').strip()))
                 f1, f2 = alias(jn(x['fighter1'])), alias(jn(x['fighter2']))
@@ -572,6 +600,8 @@ def load():
                                     ob['round'], ob['time'] = x['round'], x['time']
                         ob['note'] = ''
                     for k, v in (('winner', w), ('method', x['method']), ('round', x['round']), ('time', x['time']), ('weight', wt)):
+                        if k in ('round', 'time') and x.get('_decfill') and (ob.get('round') or ob.get('time') or (ob.get('method') and ob.get('method') != x['method'])):
+                            continue   # 見出しのルールから出した R・時間は、ほかの出典の R・時間・決まり手がある試合には入れない（99回目）
                         if v and not ob.get(k):
                             ob[k] = v
                     if x.get('video'):

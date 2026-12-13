@@ -664,3 +664,18 @@ if os.path.exists(_p):
                 _bad.append((_a['event_id'], _a['fighter1'], _a['fighter2'], _b0[2], _b0[4]))
     assert not _bad, _bad[:5]
     print('Wikipedia の戦績表から足したキックの試合の二重: なし')
+# build.py の dec_full_time：判定の試合の最終ラウンド・終了時間を見出しのルールから出す（99回目）
+import re as _re, unicodedata as _ud
+_src = open(os.path.join(os.path.dirname(here), 'build.py'), encoding='utf-8').read()
+_i = _src.index('def dec_full_time'); _ns = {'re': _re, 'unicodedata': _ud}
+exec(_src[_i:_src.index('\ndef ', _i + 5)], _ns); _dft = _ns['dec_full_time']
+assert _dft('K-1スーパー・ライト級(-65kg)/3分3R・延長1R', '判定3-0', '1') == ('3', '3:00')
+assert _dft('30kg 級 1 分 30 秒 3R', '判定2-1', '1') == ('3', '1:30')
+assert _dft('3分5R', '判定3－0', '2') == ('5', '3:00')
+assert _dft('3分3R', '判定1-1', 'draw') == ('3', '3:00')
+assert _dft('3分3R 延長1R', '判定0-0', '1') == ('', '')        # 延長で決まったかもしれない
+assert _dft('3分3R', '延長判定3-0', '1') == ('', '')
+assert _dft('1R3分2R2分', '判定3-0', '1') == ('', '')
+assert _dft('', '判定3-0', '1') == ('', '')
+assert _dft('3分3R', 'KO', '1') == ('', '')
+print('dec_full_time ok')
