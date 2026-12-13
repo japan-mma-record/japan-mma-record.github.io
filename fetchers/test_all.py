@@ -512,6 +512,8 @@ assert njkf.event_name('2009年02月08日 試合結果 ROAD TO REAL KING 7【GO 
 assert njkf.find_date(['大会情報', '2026 年 4 月 5 日(日)', '東京・後楽園ホール'], '4.5(日) NJKF×CHALLENGER 13 試合結果', '2025') == '2026-04-05' and njkf.find_venue(['大会情報', '2026 年 4 月 5 日(日)', '東京・後楽園ホール']) == '東京・後楽園ホール'   # 分類の年が違う記事・空白の入った日付（98回目）
 assert njkf.find_venue(["「NJKF2020 west Young Fight」", "2020年12月6日（日）", "岡山・FIGHT CLUB拳之会", "OPEN 12:30 / START 13:00", "第5試合　交流戦　100kg契約　3分3R"]) == "岡山・FIGHT CLUB拳之会"   # 日付だけの行の次の会場（101回目）
 assert njkf.find_date(["ROAD TO REAL KING 14", "NJKF主催興行", "2009年11月28日(土)　東京・後楽園ホール", "OPEN：16時45分"], "2010年11月28日 試合結果 ROAD TO REAL KING 14", "2009") == "2009-11-28"   # 題名の日付が間違っている記事は本文の曜日つきの日付（101回目）
+_b = njkf.parse_post(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'njkf_2015_6th.html'), encoding='utf-8').read(), 'x')   # 「VS 判定0-3 … ○ 名前」が1行につながった記事（NJKF 2015 6th。101回目）
+assert len(_b) == 2 and (_b[0]['fighter2'], _b[0]['winner'], _b[1]['fighter1'], _b[1]['method'], _b[1]['round'], _b[1]['time']) == ('アランチャイ・ギャットパッタラパン', '2', 'Alexis Barateau', 'KO', '2', '3:04'), _b
 print('NJKF 公式: 正常')
 
 # DEEP☆KICK 公式（deepkick.py、90回目に足した）：印（○◎⚪︎×△）・「2'14"」の時間・本文の開催日と会場・題名の「9.20」

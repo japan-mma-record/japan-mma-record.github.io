@@ -141,7 +141,11 @@ def find_venue(lines):
 
 def parse_post(content, sb_id):
     import rise
-    lines = lines_of(content)
+    lines = []
+    for raw in lines_of(content):
+        # 「VS 判定0-3 (46-49、…) ○ アランチャイ (タイ) …」のように、VS・決まり手・2人目が1行につながった記事（NJKF 2015 6th。101回目）
+        sm = re.match(r'^((?:VS|vs|Vs|V\.S\.)\s*\S.*?)\s+([○◯〇◎×✕●△－ー\-―])\s*(\S.*\(.*)$', unicodedata.normalize('NFKC', raw).strip())
+        lines += [sm[1], sm[2] + ' ' + sm[3]] if sm else [raw]
     bouts = []
     head, f1, meth, vs = '', None, '', False
     for raw in lines:
