@@ -38,7 +38,7 @@ API = 'https://www.boutreview.com/3/wp-json/wp/v2/posts?categories=2&per_page=50
 # build.py の一覧にも同じフォルダと団体のキーを書く
 PROMOS = [
     (r'KNOCK OUT(?! MX)', 'br_knockout', 'KNOCK OUT', '2021-01-01'),
-    (r'REBELS', 'br_rebels', 'REBELS', '2021-01-01'),
+    (r'REBELS', 'br_rebels', 'REBELS', '2021-03-01'),   # 2021年1・2月の REBELS（1.11 New Year Festival・2.28 The FINAL）は KNOCK OUT 公式に無い（103回目）
     (r'ホーストカップ|HOOST CUP', 'br_hoostcup', 'HOOST CUP', '2022-12-01'),
     (r'新日本キック', 'br_shinnihon', '新日本キック', ''),
     (r'MAキック|MA日本キック', 'br_majkf', 'MA日本キック', ''),
