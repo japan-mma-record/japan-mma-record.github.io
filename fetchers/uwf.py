@@ -22,8 +22,8 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 API = 'https://prowrestlingdata.com/wp-json/wp/v2/'
-CATS = {'第1次uwf': 'uwf_1st', 'uwf': 'uwf', '藤原組': 'pwfg', 'uwfインター': 'uwf_inter', 'リングス': 'rings'}   # カテゴリのスラッグ → このサイトの団体
-# リングス（99回目に足した）：build.py は、このサイトにまだ無い日のリングスの大会だけ入れる（海外の記録サイトから入った大会と二重にしない）
+CATS = {'第1次uwf': 'uwf_1st', 'uwf': 'uwf', '藤原組': 'pwfg', 'uwfインター': 'uwf_inter', 'リングス': 'rings', 'キングダム': 'kingdom_uwf'}   # カテゴリのスラッグ → このサイトの団体
+# リングス・キングダム（1997〜1998年、UWFインターの後の団体）（99回目に足した）。リングスは、build.py は、このサイトにまだ無い日のリングスの大会だけ入れる（海外の記録サイトから入った大会と二重にしない）
 
 
 def get(url):
