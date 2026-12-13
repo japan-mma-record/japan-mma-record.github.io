@@ -530,6 +530,8 @@ def load():
                                              # 100回目：BOUTREVIEW の記事で、見出しに「第N試合」が無くて毎週の取り込みが読めなかったもの（fetchers/br_free.py、一度だけ）。K-1甲子園の（ ）は高校名なので所属にしない
                                              ('br100_norainu', 'norainu_matsuri', 'b100n', 'キック', True), ('br100_chakuriki', 'chakuriki', 'b100c', 'キック', True),
                                              ('br100_k1koshien', 'k1_koshien', 'b100k', 'キック', False),
+                                             # 100回目：K-1 アマチュア公式の大会ページ（img.k-1.co.jp/ama/event/番号）の K-1甲子園の試合（fetchers/k1koshien.py、一度だけ。2016〜2020年。所属はページに無い）
+                                             ('k1ama_koshien', 'k1_koshien', 'k1a', 'キック', False),
                                              ('br97_jka', 'japan_kickboxing_association', 'b7c', 'キック', True), ('br97_nkb', 'nkb', 'b7e', 'キック', True), ('br97_bigbang', 'bigbang', 'b7f', 'キック', True), ('br97_hoostcup', 'hoost_cup', 'b7q', 'キック', True), ('br97_rise', 'rise', 'b7r', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
