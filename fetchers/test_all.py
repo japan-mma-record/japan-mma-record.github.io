@@ -510,6 +510,7 @@ assert len(_b) == 16 and (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) =
 assert njkf.find_date(njkf.lines_of(_d[3]['content']['rendered']), _d[3]['title']['rendered'], '2026') == '2026-10-24'   # 本文の選手の生年月日を開催日にしない
 assert njkf.event_name('2009年02月08日 試合結果 ROAD TO REAL KING 7【GO FOR BROKE】') == 'ROAD TO REAL KING 7【GO FOR BROKE】'
 assert njkf.find_date(['大会情報', '2026 年 4 月 5 日(日)', '東京・後楽園ホール'], '4.5(日) NJKF×CHALLENGER 13 試合結果', '2025') == '2026-04-05' and njkf.find_venue(['大会情報', '2026 年 4 月 5 日(日)', '東京・後楽園ホール']) == '東京・後楽園ホール'   # 分類の年が違う記事・空白の入った日付（98回目）
+assert njkf.find_venue(["「NJKF2020 west Young Fight」", "2020年12月6日（日）", "岡山・FIGHT CLUB拳之会", "OPEN 12:30 / START 13:00", "第5試合　交流戦　100kg契約　3分3R"]) == "岡山・FIGHT CLUB拳之会"   # 日付だけの行の次の会場（101回目）
 print('NJKF 公式: 正常')
 
 # DEEP☆KICK 公式（deepkick.py、90回目に足した）：印（○◎⚪︎×△）・「2'14"」の時間・本文の開催日と会場・題名の「9.20」

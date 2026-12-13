@@ -118,6 +118,10 @@ def find_venue(lines):
         y = unicodedata.normalize('NFKC', lines[i + 1]).strip()
         if re.match(r'^\d{4}\s+年\s*\d{1,2}\s*月\s*\d{1,2}\s*日', x) and len(y) <= 30 and re.fullmatch(r'\S{1,4}・\S.*(ホール|センター|アリーナ|体育館|会館|ジム|FACE|ドーム|スタジオ|プラザ)\S*', y):
             return y
+        # 「2020年12月6日（日）」だけの行の次の行「岡山・FIGHT CLUB拳之会」（101回目。NJKF2020 west Young Fight）
+        if (i < 60 and re.fullmatch(r'\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日\s*(?:\([^)]*\))?', x.strip()) and len(y) <= 30
+                and re.fullmatch(r'\S{1,4}・\S.*', y) and not re.search(r'\d|OPEN|START|開場|開始|VS|vs|[○●×〇△]', y)):
+            return y
     for x in lines[:15]:
         x = unicodedata.normalize('NFKC', x)
         if len(x) <= 25 and re.fullmatch(r'\S{1,4}・\S*(ホール|センター|アリーナ|体育館|会館|ジム|FACE|ドーム)\S*', x):
