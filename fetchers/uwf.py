@@ -70,6 +70,14 @@ def clean_name(n):
     return n
 
 
+def is_team(n):
+    """「藤原喜明　木戸修」「ビターゼ・タリエル　グロム・ザザ　ビターゼ・アミラン」のように、名前が空白で2人以上並んでいるか。
+    後ろのダウン・エスケープの数（「安生洋二 D0E3」）や（ ）の中は数えない。"""
+    n = re.sub(r'（[^）]*）|\([^)]*\)|＜[^＞]*＞|<[^>]*>', ' ', n)
+    toks = [t for t in re.split(r'[\s　]+', n.strip()) if t and not re.fullmatch(r'(?:[DEYRS]\d+|注意?\d*|警告?\d*)+(?:[=＝]\d+点)?', t)]
+    return len([t for t in toks if len(re.findall(r'[ぁ-んァ-ヶ一-龥々A-Za-z]', t)) >= 2]) >= 2
+
+
 def parse(title, content):
     title = H.unescape(re.sub(r'<[^>]+>', '', title)).split('|')[0].strip()
     dm = re.search(r'(\d{4})年(\d{1,2})月(\d{1,2})日', title)
@@ -102,6 +110,8 @@ def parse(title, content):
             continue   # 印が名前の途中にある行（読み違いになるので入れない）
         if re.search(r'[＆&、・]\s*\S', a + b) and ('＆' in a + b or '&' in a + b or '、' in a + b):
             continue   # タッグマッチ
+        if is_team(a) or is_team(b):
+            continue   # タッグマッチ・団体戦（「藤原喜明　木戸修」のように名前が空白で並ぶ）（99回目）
         a, b = clean_name(a), clean_name(b)
         if not a or not b:
             continue
