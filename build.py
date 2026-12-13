@@ -1444,7 +1444,7 @@ def load():
         if r in EVFIXMISS:
             EVFIXMISS.remove(r)
         v = (r.get('value') or '').strip()
-        if r.get('field') in ('name', 'date', 'venue') and v:
+        if r.get('field') in ('name', 'date', 'venue', 'promotion') and v:   # promotion も（102回目。ジャパンキック公式の ja… の大会）
             e[r['field']] = v
             u = (r.get('source') or '').strip()
             if u.startswith('http') and u not in (e.get('sources') or '').split():
