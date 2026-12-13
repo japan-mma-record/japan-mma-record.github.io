@@ -600,7 +600,7 @@ def load():
                                     ob['round'], ob['time'] = x['round'], x['time']
                         ob['note'] = ''
                     for k, v in (('winner', w), ('method', x['method']), ('round', x['round']), ('time', x['time']), ('weight', wt)):
-                        if k in ('round', 'time') and x.get('_decfill') and (ob.get('round') or ob.get('time') or (ob.get('method') and ob.get('method') != x['method'])):
+                        if k in ('round', 'time') and x.get('_decfill') and ((ob.get('round') and str(ob.get('round')) != x['round']) or ob.get('time') or (ob.get('method') and ob.get('method') != x['method'])):
                             continue   # 見出しのルールから出した R・時間は、ほかの出典の R・時間・決まり手がある試合には入れない（99回目）
                         if v and not ob.get(k):
                             ob[k] = v
