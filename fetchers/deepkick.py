@@ -161,6 +161,14 @@ def parse(page, sb_id, year=''):
                 date = f'{y}-{int(m[1]):02d}-{int(m[2]):02d}'
                 venue = venue or m[3].strip()
                 break
+    if not venue and date:   # ページの下の「大会情報 ◎DEEP☆KICK 81」「2026年12月6日（日）」「泉大津市・テクスピア大阪」（開催日が同じものだけ。次の大会の案内もあるので。98回目）
+        for i, x in enumerate(lines[:-1]):
+            x = unicodedata.normalize('NFKC', x)
+            m = re.match(r'^(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日', x)
+            y = unicodedata.normalize('NFKC', lines[i + 1]).strip()
+            if m and f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}' == date and '・' in y and len(y) <= 30 and not re.search(r'OPEN|START|\d+:\d+|▼|〒', y):
+                venue = y
+                break
     if not venue:   # 「株式会社アドバンス presents DEEP☆KICK 80（9月20日･テクスピア大阪）」
         vm = re.search(r'[（(]\d{1,2}月\d{1,2}日\s*[･・、]\s*([^）)、]{2,25})[）)]', '\n'.join(lines[:40]))
         venue = unicodedata.normalize('NFKC', vm[1]).strip() if vm else ''

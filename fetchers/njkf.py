@@ -84,6 +84,12 @@ def find_date(lines, title, year_hint):
             if m and _ok(*m.groups()):
                 return _ok(*m.groups())
     m = re.search(r'(\d{1,2})月\s*(\d{1,2})日', t) or re.search(r'^(\d{1,2})\.(\d{1,2})', t.strip())
+    if m:   # 題名は月日だけ：本文の「大会情報 2026 年 4 月 5 日(日)」（数字と年の間に空白）の同じ月日の年を使う（分類の年が違う記事がある。NJKF×CHALLENGER 13。98回目）
+        for x in lines:
+            x = unicodedata.normalize('NFKC', x)
+            f = re.match(r'^(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日', x)
+            if f and int(f[2]) == int(m[1]) and int(f[3]) == int(m[2]) and _ok(*f.groups()):
+                return _ok(*f.groups())
     if m and year_hint and _ok(year_hint, m[1], m[2]):
         return _ok(year_hint, m[1], m[2])
     for x in lines[:40]:
@@ -107,6 +113,11 @@ def find_venue(lines):
         m = re.match(r'^\d{4}年\s*\d{1,2}月\s*\d{1,2}日\s*(?:\([^)]*\))?\s+(\S.*)$', x)
         if m and not re.search(r'OPEN|START|開場|開始|\d+:\d+', m[1]):
             return m[1].strip()
+    for i, x in enumerate(lines[:-1]):   # 「大会情報」の「2026 年 2 月 8 日(日)」の次の行「東京・後楽園ホール」（98回目）
+        x = unicodedata.normalize('NFKC', x)
+        y = unicodedata.normalize('NFKC', lines[i + 1]).strip()
+        if re.match(r'^\d{4}\s+年\s*\d{1,2}\s*月\s*\d{1,2}\s*日', x) and len(y) <= 30 and re.fullmatch(r'\S{1,4}・\S.*(ホール|センター|アリーナ|体育館|会館|ジム|FACE|ドーム|スタジオ|プラザ)\S*', y):
+            return y
     for x in lines[:15]:
         x = unicodedata.normalize('NFKC', x)
         if len(x) <= 25 and re.fullmatch(r'\S{1,4}・\S*(ホール|センター|アリーナ|体育館|会館|ジム|FACE|ドーム)\S*', x):

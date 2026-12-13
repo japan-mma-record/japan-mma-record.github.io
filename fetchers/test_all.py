@@ -509,6 +509,7 @@ _b = njkf.parse_post(_d[2]['content']['rendered'], 'x')
 assert len(_b) == 16 and (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('泉丈成', '1', '判定3-0') and (_b[2]['round'], _b[2]['time']) == ('1', '0:25'), _b[:3]
 assert njkf.find_date(njkf.lines_of(_d[3]['content']['rendered']), _d[3]['title']['rendered'], '2026') == '2026-10-24'   # 本文の選手の生年月日を開催日にしない
 assert njkf.event_name('2009年02月08日 試合結果 ROAD TO REAL KING 7【GO FOR BROKE】') == 'ROAD TO REAL KING 7【GO FOR BROKE】'
+assert njkf.find_date(['大会情報', '2026 年 4 月 5 日(日)', '東京・後楽園ホール'], '4.5(日) NJKF×CHALLENGER 13 試合結果', '2025') == '2026-04-05' and njkf.find_venue(['大会情報', '2026 年 4 月 5 日(日)', '東京・後楽園ホール']) == '東京・後楽園ホール'   # 分類の年が違う記事・空白の入った日付（98回目）
 print('NJKF 公式: 正常')
 
 # DEEP☆KICK 公式（deepkick.py、90回目に足した）：印（○◎⚪︎×△）・「2'14"」の時間・本文の開催日と会場・題名の「9.20」
@@ -526,6 +527,8 @@ _e, _b = deepkick.parse(read('deepkick_39.html'), 'x', '201904')
 assert (_e['date'], _e['name'], _e['venue']) == ('2019-04-07', 'DEEP☆KICK 39', 'テクスピア大阪') and len(_b) == 18, (_e, len(_b))
 _e, _b = deepkick.parse(read('deepkick_zero_20190609.html'), 'x', '201906')
 assert (_e['date'], _e['name'], _e['venue']) == ('2019-06-09', 'DEEP☆KICK ZERO', '大阪市・平野区民ホール') and len(_b) == 11, (_e, len(_b))
+_e, _b = deepkick.parse(read('deepkick_81.html'), 'x', '20261213')
+assert (_e['date'], _e['venue']) == ('2026-12-06', '泉大津市・テクスピア大阪') and len(_b) == 12, (_e, len(_b))   # ページの下の「大会情報」の会場（次の大会の案内は使わない。98回目）
 print('DEEP☆KICK 公式: 正常')
 
 # Bigbang 公式（bigbang.py、90回目に足した）：「勝者 名前」と対戦の名前を照らす・「勝者 城戸康裕（防衛1）」・引き分け・不戦勝は入れない
