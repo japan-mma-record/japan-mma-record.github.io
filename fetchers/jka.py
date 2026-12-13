@@ -139,6 +139,8 @@ def parse(page, sb_id):
         bouts = parse_multi(lines, sb_id)
     if not bouts:
         bouts = parse_angle(lines, sb_id)
+    if not bouts:   # 見出しが「9.メインイベント …」で、選手の行・「(決まり手)」の行・選手の行が別々の形（Road to KING、2023年5月21日。103回目）
+        bouts = parse_angle(lines, sb_id, r'^(\d{1,2})\s*[.．]\s*(.+?)\s*$')
     if len({b['match_no'] for b in bouts}) < len(bouts):
         for n, b in enumerate(bouts):
             b['match_no'] = str(len(bouts) - n)
@@ -175,14 +177,14 @@ def parse_multi(lines, sb_id):
     return bouts
 
 
-def parse_angle(lines, sb_id):
+def parse_angle(lines, sb_id, HD=None):
     """2019〜2023年ごろの書き方（97回目）：「<7・ダブルメインイベント2 日泰国際戦 62.5kg契約3分5R>」「<第11試合ダブルメインイベント …>」の見出し、
     「○名前(肩書き/所属)」・決まり手の行・「●名前(…)」。勝者は印（○●△）だけで決める"""
     import shootboxing
     from rise import norm_name
     bouts, head, fs, meth = [], '', [], ''
     for x in lines:
-        h = re.match(r'^[<＜]\s*(?:第\s*)?(\d+|OF)\s*(?:試合)?\s*[・･]?\s*(.*?)\s*[>＞]$', x)
+        h = re.match(HD or r'^[<＜]\s*(?:第\s*)?(\d+|OF)\s*(?:試合)?\s*[・･]?\s*(.*?)\s*[>＞]$', x)
         if h:
             head, fs, meth = h, [], ''
             continue
@@ -197,7 +199,10 @@ def parse_angle(lines, sb_id):
                 winner = '1' if (k1, k2) == ('w', 'l') else '2' if (k1, k2) == ('l', 'w') else 'draw' if (k1, k2) == ('d', 'd') else ''
                 if not winner:
                     continue
-                method, rd, tm = method_of(re.sub(r'([TK]?KO)\s*(\d+)分(\d+)秒', r'\1 \2:\3', re.sub(r'^(\d+)\s*R\s*(T?KO)\s*(\d+)\s*分\s*(\d+)\s*秒', r'\1R\3:\4\2', meth.split('※')[0].strip())))
+                mt = re.sub(r'[‐‑–−]', '-', meth.split('※')[0].strip())
+                if HD and re.fullmatch(r'\(.*\)', mt):   # 「(1RTKO/肘による出血の為、…)」「(判定3‐0)」（Road to KING。103回目）
+                    mt = re.sub(r'^(\d+)\s*R\s*(T?KO)\s*/\s*(.*)$', r'\1R\2（\3）', mt[1:-1].strip())
+                method, rd, tm = method_of(re.sub(r'([TK]?KO)\s*(\d+)分(\d+)秒', r'\1 \2:\3', re.sub(r'^(\d+)\s*R\s*(T?KO)\s*(\d+)\s*分\s*(\d+)\s*秒', r'\1R\3:\4\2', mt)))
                 if winner == 'draw' and method in ('判定', '引き分け', ''):
                     method = '引き分け'
                 bouts.append({'sb_id': sb_id, 'match_no': h0[1], 'label': f'第{h0[1]}試合', 'title': h0[2],

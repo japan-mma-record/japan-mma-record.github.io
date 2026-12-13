@@ -599,6 +599,10 @@ _e, _b = jka.parse(read('jka_kick_insist15.html'), 'x')
 assert (_e['date'], _e['name']) == ('2023-03-19', 'KICK Insist15') and len(_b) == 14, (_e, len(_b))
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('永澤サムエル聖光', 'ビクトリー', '1', 'KO', '1', '2:48'), _b[0]
 assert _b[1]['fighter1'] == '睦雅' and _b[3]['winner'] == '2' and _b[4]['winner'] == 'draw', _b[1:5]
+# 見出しが「9.メインイベント …」で、選手の行・「(決まり手)」の行・選手の行が別々の形（Road to KING、2023年5月21日。103回目）
+_e, _b = jka.parse(read('jka_road_to_king.html'), 'x')
+assert (_e['date'], _e['name']) == ('2023-05-21', 'Road to KING') and len(_b) == 7, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method'], _b[0]['round']) == ('睦雅', '1', 'TKO', '1') and _b[1]['winner'] == 'draw' and (_b[2]['method'], _b[5]['winner']) == ('判定3-0', '2'), _b[:3]
 print('ジャパンキックボクシング協会 公式: 正常')
 
 # eFight の試合結果の記事（efight_kick.py、90回目に足した。公式に結果の一覧が無い MA日本キック・REBELS・J-NETWORK・2020年までの KNOCK OUT）
