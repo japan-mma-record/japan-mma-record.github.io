@@ -74,6 +74,16 @@ def _ok(y, m, d):
 def find_date(lines, title, year_hint):
     """開催日。題名の「2009年02月08日」→ 本文の「日時：」→ 題名の「11月7日」「2.2(日)」と年の分類 → 本文の「2021年11月7日(日) 会場」の行（年が分類と近いもの）"""
     t = unicodedata.normalize('NFKC', H.unescape(title or ''))
+    # 本文の頭の「2009年11月28日(土)　東京・後楽園ホール」（曜日が合っているもの）を題名より先に見る。
+    # 題名の日付が間違っている記事がある（ROAD TO REAL KING 14 の題名は2010年11月28日、熱風 零九 は10月17日、Muay Thai Open 16 は8月21日。101回目）
+    import datetime as _dt
+    for x in lines[:12]:
+        x = unicodedata.normalize('NFKC', x).strip()
+        f = re.match(r'^(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*[(（]\s*([月火水木金土日])', x)
+        if f and _ok(*f.groups()[:3]):
+            d = _ok(*f.groups()[:3])
+            if '月火水木金土日'[_dt.date.fromisoformat(d).weekday()] == f[4]:
+                return d
     m = re.search(r'(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})', t)
     if m and _ok(*m.groups()):
         return _ok(*m.groups())

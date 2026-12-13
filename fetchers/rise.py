@@ -189,6 +189,15 @@ def parse_event(page, url):
     name = unicodedata.normalize('NFKC', txt(t[1])) if t else ''
     dm = re.search(r'class="-date">\s*(\d{4})年(\d{1,2})月(\d{1,2})日?', page)   # RISE60 は「2009年11月22（日）」（日が無い。97回目）
     date = f'{dm[1]}-{int(dm[2]):02d}-{int(dm[3]):02d}' if dm else ''
+    # 曜日が日付と合わない結果ページをログに出す（RISE61 は「2011年1月24日（日）」だが本当は2010年。直すのは data/event_fixes.tsv で手で。101回目）
+    wm = re.search(r'class="-date">[^<]*?[（(]\s*([月火水木金土日])', page)
+    if date and wm:
+        try:
+            import datetime as _dt
+            if '月火水木金土日'[_dt.date.fromisoformat(date).weekday()] != wm[1]:
+                print('曜日が合わない結果ページ（data/event_fixes.tsv で日付を確かめる）', url, date, wm[1], flush=True)
+        except ValueError:
+            pass
     lm = re.search(r'class="-location">(.*?)</span>', page, re.S)
     venue = txt(lm[1]) if lm else ''
     sb_id = pid[1] if pid else ''
