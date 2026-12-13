@@ -493,7 +493,7 @@ def load():
                                              ('br97_burst', 'burst', 'b7u', 'キック', True), ('br97_janjira', 'janjira_spirit', 'b7j', 'キック', True),
                                              ('br97_ajka', 'all_japan_kickboxing_association', 'b7a', 'キック', True), ('br97_legend', 'legend_japan', 'b7l', 'キック', True),
                                              ('br97_tenkaichi', 'tenkaichi_fight', 'b7t', 'キック', True), ('br97_legion', 'legion_japan', 'b7g', 'キック', True), ('br97_kpkb', 'kpkb', 'b7p', 'キック', True), ('br97_knockout', 'knockout', 'b7o', 'キック', True),
-                                             ('br97_jka', 'japan_kickboxing_association', 'b7c', 'キック', True), ('br97_nkb', 'nkb', 'b7e', 'キック', True), ('br97_bigbang', 'bigbang', 'b7f', 'キック', True), ('br97_hoostcup', 'hoost_cup', 'b7q', 'キック', True)):
+                                             ('br97_jka', 'japan_kickboxing_association', 'b7c', 'キック', True), ('br97_nkb', 'nkb', 'b7e', 'キック', True), ('br97_bigbang', 'bigbang', 'b7f', 'キック', True), ('br97_hoostcup', 'hoost_cup', 'b7q', 'キック', True), ('br97_rise', 'rise', 'b7r', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             sbb[r['sb_id']].append(r)
