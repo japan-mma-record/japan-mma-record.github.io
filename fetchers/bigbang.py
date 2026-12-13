@@ -34,7 +34,8 @@ FOLDER = os.path.join(ROOT, 'data', 'bigbang')
 def get(url):
     for i in range(3):
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ja'})
+            # 住所に日本語がそのまま書かれた結果ページ（「super-bigbang-2022-2022年11月13日-横浜武道館」）は % の形に直さないと読めない（103回目）
+            req = urllib.request.Request(urllib.parse.quote(url, safe=':/?&=%#'), headers={'User-Agent': UA, 'Accept-Language': 'ja'})
             return urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'replace')
         except Exception:
             time.sleep(5)
