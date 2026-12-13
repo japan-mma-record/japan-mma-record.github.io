@@ -227,6 +227,8 @@ def load():
     auto_b = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'auto', 'bouts.tsv')):
         r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
+        if not r.get('round') and not r.get('time'):   # 判定の試合の R・時間を見出しのルール（weight 列の「DEEPフェザー級 5分2R」など）から（99回目）
+            r['round'], r['time'] = dec_full_time(r.get('weight'), r.get('method'), r.get('winner'))
         auto_b[r['event_id']].append(r)
     for e in auto_ev:
         if e.get('promotion') == 'groundimpact':
