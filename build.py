@@ -538,6 +538,8 @@ def load():
                                              ('gbr_koshien', 'k1_koshien', 'gbk', 'キック', True),
                                              # 100回目：GBR の速報で、毎週の取り込みの範囲の外で抜けていた大会（fetchers/gbr_one.py、一度だけ）：RISE 61（2010年1月24日。RISE 公式の一覧に無い）、仙台キックネットワーク FIGHTING SPIRITS 2009 IN SENDAI（2009年11月23日）
                                              ('gbr100_rise', 'rise', 'g1r', 'キック', True), ('gbr100_sendai', 'sendai_kick_network', 'g1s', 'キック', True),
+                                             # 103回目：GBR の速報で、どの団体の目次にも当たらず抜けていた大会（fetchers/gbr_one.py、一度だけ）：バンゲリングベイの THE SMOKER’S PARTY（2008年5月23日・7月25日・10月31日 恵比寿。チーム対抗戦。所属の欄はチーム名が先なので入れない）
+                                             ('gbr103_smokers', 'bungeling_bay', 'g3s', 'キック', False),
                                              # 100回目：GBR の Muay Thai WINDY Super Fight の vol.1（2009年12月6日）・vol.9・vol.11（住所は _family。2分2R・47kg以下・バチバチルール・ラウンドの無い試合は入れない）
                                              ('gbr100_windy', 'windy_super_fight', 'g1w', 'キック', True),
                                              ('br97_jka', 'japan_kickboxing_association', 'b7c', 'キック', True), ('br97_nkb', 'nkb', 'b7e', 'キック', True), ('br97_bigbang', 'bigbang', 'b7f', 'キック', True), ('br97_hoostcup', 'hoost_cup', 'b7q', 'キック', True), ('br97_rise', 'rise', 'b7r', 'キック', True)):
