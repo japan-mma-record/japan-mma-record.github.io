@@ -103,34 +103,38 @@ def parse(page, sb_id):
     i = next((k for k, x in enumerate(lines) if x.startswith('試合結果 >')), -1)
     if i >= 0:
         ev['name'] = re.sub(r'^試合結果\s*>\s*', '', lines[i]).strip()
-    bouts, head = [], ''
-    for x in lines:
-        h = re.match(r'^(\d{1,2}|OF)\s*[・.．]\s*(.*)$', x)
-        if h and '【' not in x:
-            head = x
-            continue
-        m = LINE.match(x)
-        if not m or not head:
-            continue
-        hh = re.match(r'^(\d{1,2}|OF)\s*[・.．]\s*(.*)$', head)
-        if not hh or hh[1] == 'OF' or re.search(r'アマチュア|エキシ', head):
-            continue
-        meth = m[4]
-        if re.search(r'中止|不戦|無効試合扱い', meth):
-            continue
-        k1, k2 = MK.get(m[1] or '', ''), MK.get(m[7] or '', '')
-        winner = '1' if (k1, k2) == ('w', 'l') else '2' if (k1, k2) == ('l', 'w') else 'draw' if (k1, k2) == ('d', 'd') else ''
-        if re.search(r'ノーコンテスト|無効', meth):
-            winner = 'nc'
-        if not winner:
-            continue
-        method, rd, tm = method_of(meth)
-        if winner == 'draw' and method in ('判定', '引き分け', ''):
-            method = '引き分け'
-        lab = re.split(r'\s', hh[2])[0]
-        bouts.append({'sb_id': sb_id, 'match_no': hh[1], 'label': lab, 'title': hh[2][len(lab):].strip(),
-                      'fighter1': norm_name(m[2]), 'gym1': shootboxing.gym(m[3]), 'fighter2': norm_name(m[5]), 'gym2': shootboxing.gym(m[6]),
-                      'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+    def one(HD):
+        bouts, head = [], ''
+        for x in lines:
+            h = re.match(HD, x)
+            if h and '【' not in x:
+                head = x
+                continue
+            m = LINE.match(x)
+            if not m or not head:
+                continue
+            hh = re.match(HD, head)
+            if not hh or hh[1] == 'OF' or re.search(r'アマチュア|エキシ', head):
+                continue
+            meth = m[4]
+            if re.search(r'中止|不戦|無効試合扱い', meth):
+                continue
+            k1, k2 = MK.get(m[1] or '', ''), MK.get(m[7] or '', '')
+            winner = '1' if (k1, k2) == ('w', 'l') else '2' if (k1, k2) == ('l', 'w') else 'draw' if (k1, k2) == ('d', 'd') else ''
+            if re.search(r'ノーコンテスト|無効', meth):
+                winner = 'nc'
+            if not winner:
+                continue
+            method, rd, tm = method_of(meth)
+            if winner == 'draw' and method in ('判定', '引き分け', ''):
+                method = '引き分け'
+            lab = re.split(r'\s', hh[2])[0]
+            bouts.append({'sb_id': sb_id, 'match_no': hh[1], 'label': lab, 'title': hh[2][len(lab):].strip(),
+                          'fighter1': norm_name(m[2]), 'gym1': shootboxing.gym(m[3]), 'fighter2': norm_name(m[5]), 'gym2': shootboxing.gym(m[6]),
+                          'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+        return bouts
+    # 見出しは「9・メインイベント」。それで読めないときだけ「9.ダブルメインイベント2」（Challenger6。101回目）も見出しにする
+    bouts = one(r'^(\d+|OF)\s*・\s*(.*)$') or one(r'^(\d{1,2}|OF)\s*[・.．]\s*(.*)$')
     if not bouts:
         bouts = parse_multi(lines, sb_id)
     if not bouts:
