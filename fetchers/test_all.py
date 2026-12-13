@@ -679,3 +679,8 @@ assert _dft('1R3分2R2分', '判定3-0', '1') == ('', '')
 assert _dft('', '判定3-0', '1') == ('', '')
 assert _dft('3分3R', 'KO', '1') == ('', '')
 print('dec_full_time ok')
+# fetchers/uwf.py：名前の後ろのダウン・エスケープ・カードの数を外す（99回目）
+import uwf as _uwf
+assert _uwf.clean_name('リー・ハスデルD0E0Y1') == 'リー・ハスデル' and _uwf.clean_name('坂田亘D4E0警告1') == '坂田亘'
+assert _uwf.clean_name('安生洋二D0E3S0注') == '安生洋二' and _uwf.clean_name('MS1') == 'MS1'
+print('uwf.clean_name ok')

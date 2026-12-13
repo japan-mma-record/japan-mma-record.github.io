@@ -389,6 +389,8 @@ def load():
                                              ('k1wgp', 'k1', 'k1g', 'キック', False), ('krush', 'krush', 'kr', 'キック', False), ('krush_ex', 'krush', 'kx', 'キック', False),
                                              # UWF系（fetchers/uwf.py。プロレス試合結果データベースの各大会の記事）。UWFルールの試合は MMA の戦績に数えない（管理者の指示 2026-12-12「これも入れて」）
                                              ('pw_uwf_1st', 'uwf_1st', 'u1', 'UWF', False), ('pw_uwf', 'uwf', 'u2', 'UWF', False), ('pw_pwfg', 'pwfg', 'fg', 'UWF', False), ('pw_uwf_inter', 'uwf_inter', 'ui', 'UWF', False),
+                                             # リングス（99回目）：プロレス試合結果データベースの記事。このサイトにまだ無い日（前後1日）の大会だけ入れる（海外の記録サイトから入った MMA の大会と二重にしない）
+                                             ('pw_rings', 'rings', 'rg', 'UWF', False),
                                              # RISE 公式（fetchers/rise.py。2003年の R.I.S.E. からの全大会。毎週）。所属は公式の結果ページの（ ）の中
                                              ('rise', 'rise', 'rs', 'キック', True),
                                              # KNOCK OUT 公式（fetchers/knockout.py。公式サイトにある2021年からの全大会。毎週）。所属はページに無い
@@ -544,6 +546,10 @@ def load():
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'events.tsv')):
             # data/event_fixes.tsv の field=separate の行の出典（同じ日の同じ団体の別の大会。2025年3月16日の NJKF 堺と東京のミネルヴァ など。97回目）は、その日の大会にまとめない
             eid = by_src.get(r['url']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 and r['url'] not in EVFIX_SEP else '')
+            if SRCDIR == 'pw_rings' and not eid and any(sb_day.get((datetime.date.fromisoformat(r['date']) + datetime.timedelta(days=k)).isoformat()) for k in (-1, 0, 1)):
+                continue
+            if SRCDIR == 'pw_rings' and eid:
+                continue
             if not eid:
                 eid = EPRE + r['sb_id']
                 events[eid] = {'event_id': eid, 'promotion': PKEY, 'date': r['date'], 'name': methods.event_name(r['name']), 'venue': r['venue'], 'sources': r['url']}
