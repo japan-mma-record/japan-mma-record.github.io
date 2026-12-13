@@ -66,7 +66,7 @@ def clean_name(n):
     n = re.sub(r'\s+', '', n).strip('　 ')
     # 藤原組・UWFインターの記事の「臼田勝美D0E3」（ダウン・エスケープの数）・「田中稔D0E5注5」（注の番号）は名前に入れない
     # リングスの記事は「リー・ハスデルD0E0Y1」「山本健一D2E0Y1R1」「ウィリー・ピータースD0E1注1警1」（ダウン・エスケープ・イエローカード・レッドカード・警告の数）（99回目）
-    n = re.sub(r'(?<=[ぁ-んァ-ヶー一-龥々])(?:[DEYRS]\d+|注意?\d*|警告?\d*)+(?:[=＝]\d+点)?$', '', n)   # 「MS1」のような英字の名前は切らない。キングダムの記事は「安生洋二D0E0=5点」（ポイント）
+    n = re.sub(r'(?<=[ぁ-んァ-ヶー一-龥々])(?:[DEYRS]\d+|注意?\d*|警告?\d*|減点\d*)+(?:[=＝]\d+点)?$', '', n)   # 「MS1」のような英字の名前は切らない。キングダムの記事は「安生洋二D0E0=5点」（ポイント）
     return n
 
 
@@ -74,8 +74,8 @@ def is_team(n):
     """「藤原喜明　木戸修」「ビターゼ・タリエル　グロム・ザザ　ビターゼ・アミラン」のように、名前が空白で2人以上並んでいるか。
     後ろのダウン・エスケープの数（「安生洋二 D0E3」）や（ ）の中は数えない。"""
     n = re.sub(r'（[^）]*）|\([^)]*\)|＜[^＞]*＞|<[^>]*>', ' ', n)
-    toks = [t for t in re.split(r'[\s　]+', n.strip()) if t and not re.fullmatch(r'(?:[DEYRS]\d+|注意?\d*|警告?\d*)+(?:[=＝]\d+点)?', t)]
-    return len([t for t in toks if len(re.findall(r'[ぁ-んァ-ヶ一-龥々A-Za-z]', t)) >= 2]) >= 2
+    toks = [t for t in re.split(r'[\s　]+', n.strip()) if t and not re.fullmatch(r'(?:[DEYRS]\d+|注意?\d*|警告?\d*|減点\d*)+(?:[=＝]\d+点)?', t)]
+    return len([t for t in toks if len(re.findall(r'[ぁ-んァ-ヶ一-龥々]', t)) >= 2]) >= 2   # 「ウィルキンス Jr」の Jr は数えない
 
 
 def parse(title, content):

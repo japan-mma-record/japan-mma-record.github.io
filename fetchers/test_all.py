@@ -684,7 +684,7 @@ import uwf as _uwf
 assert _uwf.clean_name('リー・ハスデルD0E0Y1') == 'リー・ハスデル' and _uwf.clean_name('坂田亘D4E0警告1') == '坂田亘'
 assert _uwf.clean_name('安生洋二D0E3S0注') == '安生洋二' and _uwf.clean_name('安生洋二D0E0=5点') == '安生洋二' and _uwf.clean_name('MS1') == 'MS1'
 print('uwf.clean_name ok')
-assert _uwf.is_team('藤原喜明　木戸修') and _uwf.is_team('ビターゼ・タリエル　グロム・ザザ　ビターゼ・アミラン') and not _uwf.is_team('安生洋二 D0E3') and not _uwf.is_team('スーパー・タイガー')
+assert _uwf.is_team('藤原喜明　木戸修') and _uwf.is_team('ビターゼ・タリエル　グロム・ザザ　ビターゼ・アミラン') and not _uwf.is_team('安生洋二 D0E3') and not _uwf.is_team('スーパー・タイガー') and not _uwf.is_team('ウェリントン・ウィルキンス Jr') and not _uwf.is_team('上山龍紀 減点1') and _uwf.clean_name('折原昌夫D3E2S2減点3') == '折原昌夫'
 _e, _b = _uwf.parse('UWF「格闘技オリンピア」開幕戦1985年5月18日　山口・下関 試合結果', '<p>⑥○藤原喜明　木戸修（22分59秒　アキレス腱固め）×スーパー・タイガー　ジョー・ソルコフ</p><p>①○山崎一夫（5分1秒　腕固め）×中野龍雄</p>')
 assert _e['date'] == '1985-05-18' and [(x['fighter1'], x['fighter2'], x['time']) for x in _b] == [('山崎一夫', '中野龍雄', '5:01')], _b
 print('uwf タッグマッチ ok')
