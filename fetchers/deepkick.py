@@ -89,6 +89,7 @@ def method_of(s, title=''):
     m = re.match(r'^(\d+)\s*R\s*(\d+分\d+秒)\s*(T?KO)(.*)$', s)   # 「1R 0'46" KO ※パンチ」
     if m:
         s = f'{m[3]} {m[1]}R{m[2]}{m[4]}'
+    s = re.sub(r'^(T?KO)\s*(\d+)\s*R\s*(\d+)秒', r'\1 \2R0分\3秒', s)   # 「KO 2R20秒」（DEEP☆KICK 40。103回目）
     s = re.sub(r'\s*※.*$', '', s)
     s = re.sub(r'\s*レフェリーストップ|\s*ドクターストップ', '', s) if re.match(r'T?KO', s) else s
     return rise.parse_method(s, title)
@@ -97,33 +98,45 @@ def method_of(s, title=''):
 def parse(page, sb_id, year=''):
     lines = lines_of(page)
     bouts = []
-    head, fs = '', []
+    head, fs, pend = '', [], None
+
+    def add(t):
+        (m1, n1, g1), (m2, n2, g2) = fs
+        if re.search(r'不戦|中止|エキシ|空手', t + head):   # フルコンタクト空手の試合はキックではないので入れない
+            return
+        method, rd, tm = method_of(t, head)
+        winner = '1' if (m1, m2) == ('w', 'l') else '2' if (m1, m2) == ('l', 'w') else 'draw' if (m1, m2) == ('d', 'd') else ''
+        if re.search(r'無効|ノーコンテスト', t):
+            winner, method = 'nc', '無効試合'
+        if not winner:
+            return
+        mno = re.search(r'第\s*(\d+)\s*試合', head)
+        op = bool(re.search(r'OP|オープニング', head))
+        lab = re.match(r'^▼?\s*(\S+)', head)
+        bouts.append({'sb_id': sb_id, 'match_no': ('' if op or not mno else mno[1]), 'label': lab[1] if lab else '',
+                      'title': re.sub(r'^▼?\s*\S+\s*', '', head), 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2,
+                      'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+
     for x in lines:
         f = fighter(x)
         if f:
             fs.append(f)
+            if len(fs) == 2 and pend is not None:   # 「〇名前（所属）」・決まり手の行・「×名前（所属）」の形（DEEP☆KICK 40、2019年。103回目）
+                add(pend)
+                fs, pend = [], None
             continue
+        if len(fs) == 1 and pend is None:
+            t = unicodedata.normalize('NFKC', x)
+            if re.match(r'^(判定|延長|KO|TKO|ドロー|引き?分|不戦|無効|ノーコンテスト|\d+R)', t):
+                pend = t
+                continue
         if len(fs) == 2:
             t = unicodedata.normalize('NFKC', x)
             if not t.startswith('※'):
-                (m1, n1, g1), (m2, n2, g2) = fs
+                add(t)
                 fs = []
-                if re.search(r'不戦|中止|エキシ|空手', t + head):   # フルコンタクト空手の試合はキックではないので入れない
-                    continue
-                method, rd, tm = method_of(t, head)
-                winner = '1' if (m1, m2) == ('w', 'l') else '2' if (m1, m2) == ('l', 'w') else 'draw' if (m1, m2) == ('d', 'd') else ''
-                if re.search(r'無効|ノーコンテスト', t):
-                    winner, method = 'nc', '無効試合'
-                if not winner:
-                    continue
-                mno = re.search(r'第\s*(\d+)\s*試合', head)
-                op = bool(re.search(r'OP|オープニング', head))
-                lab = re.match(r'^▼?\s*(\S+)', head)
-                bouts.append({'sb_id': sb_id, 'match_no': ('' if op or not mno else mno[1]), 'label': lab[1] if lab else '',
-                              'title': re.sub(r'^▼?\s*\S+\s*', '', head), 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2,
-                              'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
             continue
-        fs = []
+        fs, pend = [], None
         if x.startswith('▼'):
             head = unicodedata.normalize('NFKC', x).lstrip('▼').strip()
         elif head and len(x) < 60 and re.search(r'\d+分\d*R|タイトルマッチ|kg|契約', x) and not re.search(r'[。、]', x):
@@ -176,6 +189,17 @@ def parse(page, sb_id, year=''):
                 elif '同日開催' in y and last:
                     date = last
                 break
+    if not date:   # ページの下の大会情報が「DEEP☆KICK 40」「〜10周年40回記念大会〜」「2019年 9月15日（日）」の形（◎が無い。103回目）
+        key = re.sub(r'\s|結果', '', title)
+        for i, x in enumerate(lines):
+            if key and re.sub(r'\s', '', unicodedata.normalize('NFKC', x)) == key:
+                for y in lines[i + 1:i + 3]:
+                    dm = re.match(r'^(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日', unicodedata.normalize('NFKC', y).strip())
+                    if dm:
+                        date = f'{dm[1]}-{int(dm[2]):02d}-{int(dm[3]):02d}'
+                        break
+                if date:
+                    break
     if not venue and date:   # ページの下の「大会情報 ◎DEEP☆KICK 81」「2026年12月6日（日）」「泉大津市・テクスピア大阪」（開催日が同じものだけ。次の大会の案内もあるので。98回目）
         for i, x in enumerate(lines[:-1]):
             x = unicodedata.normalize('NFKC', x)
@@ -187,6 +211,7 @@ def parse(page, sb_id, year=''):
     if not venue:   # 「株式会社アドバンス presents DEEP☆KICK 80（9月20日･テクスピア大阪）」
         vm = re.search(r'[（(]\d{1,2}月\d{1,2}日\s*[･・、]\s*([^）)、]{2,25})[）)]', '\n'.join(lines[:40]))
         venue = unicodedata.normalize('NFKC', vm[1]).strip() if vm else ''
+    venue = re.sub(r'\s*[(（][^()（）]*[都道府県市町村][^()（）]*\d[^()（）]*[)）]\s*$', '', venue)   # 会場の後ろの住所「(大阪府泉大津市旭町22-45)」は外す（103回目）
     name = re.sub(r'^\d{1,2}\.\d{1,2}\s+\S+\s+', '', title)
     name = re.sub(r'\s*(試合)?結果\s*$', '', name).strip()
     name = re.sub(r'^\d{1,2}\.\d{1,2}\s*(大阪|東京|徳島|石川|金沢|名古屋|福岡)?\s*(?=DEEP)', '', name)   # 「6.9大阪DEEP☆KICK ZERO試合結果」（97回目）

@@ -518,6 +518,10 @@ print('NJKF 公式: 正常')
 
 # DEEP☆KICK 公式（deepkick.py、90回目に足した）：印（○◎⚪︎×△）・「2'14"」の時間・本文の開催日と会場・題名の「9.20」
 import deepkick
+# 「〇名前（所属）」・決まり手の行・「×名前（所属）」の形、開催日はページの下の「DEEP☆KICK 40」の次の行、「KO 2R20秒」（103回目）
+_e, _b = deepkick.parse(read('deepkick40.html'), 'x', '201909')
+assert (_e['date'], _e['name'], _e['venue']) == ('2019-09-15', 'DEEP☆KICK 40', '泉大津市・テクスピア大阪') and len(_b) == 12, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('滉大', '1', '判定3-0') and (_b[1]['method'], _b[1]['round'], _b[1]['time']) == ('KO', '2', '0:20') and _b[7]['winner'] == 'draw', _b[:2]
 _e, _b = deepkick.parse(read('deepkick_1.html'), 'x', '200907')
 assert (_e['date'], _e['name'], _e['venue']) == ('2009-07-05', 'DEEP☆KICK 旗揚げ興行', '大阪市・Zepp Osaka'), _e
 _x = [x for x in _b if x['fighter1'] == '中嶋平八'][0]
