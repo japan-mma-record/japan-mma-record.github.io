@@ -527,6 +527,9 @@ def load():
                                              ('br99_majkf', 'martial_arts_japan_kickboxing_federation', 'b99m', 'キック', True), ('br99_heat', 'heat', 'b99h', 'キック', True),
                                              # BOUTREVIEW の記事の本文は「2021年2月20日（日）」だが、題名の「2022 THE FIRST」・曜日・記事の日付（2022年2月21日）から2022年2月20日（99回目）
                                              ('br99_suk', 'suk_wankingthong', 'b99s', 'キック', True),
+                                             # 100回目：BOUTREVIEW の記事で、見出しに「第N試合」が無くて毎週の取り込みが読めなかったもの（fetchers/br_free.py、一度だけ）。K-1甲子園の（ ）は高校名なので所属にしない
+                                             ('br100_norainu', 'norainu_matsuri', 'b100n', 'キック', True), ('br100_chakuriki', 'chakuriki', 'b100c', 'キック', True),
+                                             ('br100_k1koshien', 'k1_koshien', 'b100k', 'キック', False),
                                              ('br97_jka', 'japan_kickboxing_association', 'b7c', 'キック', True), ('br97_nkb', 'nkb', 'b7e', 'キック', True), ('br97_bigbang', 'bigbang', 'b7f', 'キック', True), ('br97_hoostcup', 'hoost_cup', 'b7q', 'キック', True), ('br97_rise', 'rise', 'b7r', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
