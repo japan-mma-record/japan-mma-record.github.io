@@ -607,6 +607,9 @@ print('ジャパンキックボクシング協会 公式: 正常')
 
 # eFight の試合結果の記事（efight_kick.py、90回目に足した。公式に結果の一覧が無い MA日本キック・REBELS・J-NETWORK・2020年までの KNOCK OUT）
 import efight_kick
+# 年の無い日付の行「10月23日(日)東京・後楽園ホール」は記事が出た日の年（103回目）
+_e, _b = efight_kick.parse(efight_kick.body_lines(read('efight_titans31.html')), 'x', '2022-10-24')
+assert (_e['date'], _e['name'], _e['venue']) == ('2022-10-23', 'TITANS NEOS 31', '東京・後楽園ホール') and _b and _b[0]['fighter1'] == '重森陽太', (_e, _b[:1])
 _e, _b = efight_kick.parse(efight_kick.body_lines(read('efight_majkf_tekken12.html')), 'x')
 assert (_e['date'], _e['venue']) == ('2019-07-07', '千葉・ハミルトンホテル上総') and len(_b) == 8, (_e, len(_b))   # エキシビション2試合は入れない
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('島野浩太朗', '菅原道場', 'ウ・スンボム', '1', 'KO', '1', '2:51'), _b[0]

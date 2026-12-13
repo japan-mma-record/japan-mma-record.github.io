@@ -141,6 +141,16 @@ def parse(lines, sb_id, pub=''):
             if i > 0 and len(lines[i - 1]) <= 60 and '。' not in lines[i - 1]:
                 ev['name'] = re.sub(r'^[『「](.*)[』」]$', r'\1', lines[i - 1]).strip().strip('『』「」')
             break
+    if not ev['date'] and pub:   # 年の無い日付の行「10月23日(日)東京・後楽園ホール」（TITANS NEOS 31 など）。年は記事が出た日から（記事は大会の数日後。103回目）
+        for i, x in enumerate(lines[:12]):
+            m = re.match(r'^(\d{1,2})月(\d{1,2})日\s*(?:\(([^)]*)\))?\s*(.*)$', x)
+            if m and len(m[4]) <= 40 and '。' not in m[4]:
+                y = int(pub[:4]) - (1 if f'{pub[:4]}-{int(m[1]):02d}-{int(m[2]):02d}' > pub else 0)
+                ev['date'] = fix_day(f'{y}-{int(m[1]):02d}-{int(m[2]):02d}', m[3] or '', pub)
+                ev['venue'] = m[4].strip()
+                if i > 0 and len(lines[i - 1]) <= 60 and '。' not in lines[i - 1]:
+                    ev['name'] = re.sub(r'^[『「](.*)[』」]$', r'\1', lines[i - 1]).strip().strip('『』「」')
+                break
     bouts, head, fs, meth = [], '', [], ''
     for x in lines:
         if x.startswith('▼'):
