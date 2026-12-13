@@ -16,8 +16,10 @@ permissions:
   pages: write
   id-token: write
 
+# 記録を直して送ったとき（push）と、決まった時刻・手動の取り込みは別の順番待ちにする。
+# 同じ順番待ちだと、push が続くと待っている取り込みが取り消され、新しい大会結果が入らなくなる（2026-12-13 に実際に起きた）。
 concurrency:
-  group: pages
+  group: update-${{ github.event_name == 'push' && 'push' || 'fetch' }}
   cancel-in-progress: false
 
 jobs:
