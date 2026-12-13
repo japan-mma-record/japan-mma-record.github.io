@@ -1,0 +1,4148 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <title>K-1甲子園・K-1カレッジ2022特設サイト</title>
+  <!--"description/keywords-->
+  <meta name="description" content="" />
+  <meta name="keywords" content="K-1,ケーワン,甲子園,高校生,学生,新宿FACE,さいたまスーパーアリーナ" />
+  <!--viewport-->
+  <meta name="viewport" content="width=640">
+  <!--webアイコン-->
+  <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!--css-->
+  <link rel="stylesheet" href="lib/css/base.css" type="text/css" />
+  <link rel="stylesheet" href="lib/css/common.css" type="text/css" />
+  <!--jquery-->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+  <!--swiper-->
+  <link rel="stylesheet" href="lib/js/Swiper/css/swiper.min.css" type="text/css" />
+  <script src="lib/js/Swiper/js/swiper.min.js"></script>
+  <script src="lib/js/modal.js"></script>
+  <!--スクロール-->
+  <script>
+    $(function() {
+      $('a[href^="#"]').click(function() {
+        var speed = 500;
+        var href = $(this).attr("href");
+        var target = $(href == "#" || href == "" ? 'html' : href);
+        var position = target.offset().top;
+        $("html, body").animate({
+          scrollTop: position
+        }, speed, "swing");
+        return false;
+      });
+    });
+  </script>
+  <!--/スクロール-->
+</head>
+
+<body>
+  <!--header-->
+  <div class="header">
+    <h1 class="logo">
+      <div class="inner">
+        <a href="/ama/koshien2022/">
+          <img src="lib/img/logo_pc.png" alt="K-1甲子園・カレッジ2022特設サイト" class="pc">
+          <img src="lib/img/logo_sp.png" alt="K-1甲子園・カレッジ2022特設サイト" class="sp">
+        </a>
+      </div>
+    </h1>
+    <div class="nav">
+      <div class="inner clearfix">
+        <div class="nav-01">
+          <ul>
+            <li><a href="#supporter">応援サポーター&amp;<br class="sp">PR大使</a>
+            </li>
+            <li><a href="#fighter_area">出場選手</a>
+            </li>
+            <li><a href="#card_area">対戦カード</a>
+            </li>
+            <li><a href="#champ_area">歴代王者</a>
+            </li>
+            <li class="pc"><a href="#date_area">大会日程</a>
+            </li>
+          </ul>
+        </div>
+        <div class="nav-02 pc">
+          <a href="https://www.k-1.co.jp/ama/" target="_blank"><i class="fa fa-angle-double-right"></i> K-1アマチュア公式サイト</a>
+        </div>
+      </div>
+    </div>
+    <div class="sp" style="display: none;">
+      <a data-target="menu01" class="modal-open">MENU</a>
+
+      <div id="menu01" class="modal-content">
+        <p class="close_bottom"><a class="modal-close">閉じる</a></p>
+        <ul>
+          <li class="lavel"><a href="#">MENU</a></li>
+          <ul class="nav_box">
+            <!--
+      <li><a href="#supporter">応援サポーター&amp;PR大使</a></li>-->
+            <li><a href="#card_area">対戦カード</a></li>
+            <li><a href="#champ_area">歴代王者</a></li>
+            <li><a href="#date_area">大会日程</a></li>
+          </ul><!-- /.nav_box -->
+
+        </ul>
+
+
+      </div><!-- /.modal-content -->
+    </div>
+  </div>
+  <!--/header-->
+
+  <!--wrap-->
+  <div class="wrap">
+    <!--slider-->
+    <div class="mainvisual">
+      <img src="lib/img/kv.png" alt="K-1甲子園2022特設サイト" style="width: 100%;" class="pc">
+      <img src="lib/img/kv_sp.png" alt="K-1甲子園2022特設サイト" style="width: 100%;" class="sp">
+    </div><!-- .mainvisual -->
+    <script>
+      var mySwiper = new Swiper('.swiper-container', {
+        loop: true,
+        speeds: 4000,
+        slidesPerView: 0, //複数は１
+        spaceBetween: 0,
+        autoplay: true,
+        paginationClickable: true,
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true,
+        },
+        nextButton: '.swiper-button-next',
+        prevButton: '.swiper-button-prev',
+        navigation: {
+          nextEl: '.swiper-button-next',
+          prevEl: '.swiper-button-prev',
+        },
+      })
+    </script>
+    <!--/swiper js-->
+    <script type="text/javascript">
+      //YouTube Player API　を読み込みます。
+      var tag = document.createElement('script');
+      tag.src = "https://www.youtube.com/iframe_api";
+      var firstScriptTag = document.getElementsByTagName('script')[0];
+      firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+      var player;
+
+      function onYouTubeIframeAPIReady() {
+        player = new YT.Player("movie_player", { //"player"の箇所がHTMLのID名を指定
+          width: "1000", //動画の横幅
+          height: "563", //動画の縦幅
+          videoId: "Ze8sKiRDDv4", //動画のID（URLの「v=〇〇〇〇」の〇〇〇〇部分）
+          wmode: 'transparent',
+          // パラメータの設定
+          playerVars: {
+            rel: 0, // 再生終了後に関連動画を表示するかどうか設定
+            autoplay: 1, // 自動再生するかどうか設定
+            controls: 0, // コントロールバーを表示しない
+            showinfo: 0 // 動画情報を表示しない			 
+          }
+        });
+      }
+
+      function onPlayerReady(event) {}
+
+      function onPlayerStateChange(event) {}
+    </script>
+    <!--/slider-->
+
+    <!--bnr-->
+    <div class="section bg_gray bnr-area">
+      <ul class="bnr">
+        <li>
+          <a href="https://www.k-1.co.jp/ama/event/91/">
+            <img src="lib/img/logo_koshien-mini.png">
+            <div>西日本予選<span>トーナメント</span></div>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.k-1.co.jp/ama/event/93/">
+            <img src="lib/img/logo_koshien-mini.png">
+            <div>東日本予選<span>トーナメント</span></div>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.k-1.co.jp/ama/event/95/">
+            <img src="lib/img/logo_koshien-mini.png">
+            <div>高校生日本一決定<span>トーナメント</span></div>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.k-1.co.jp/ama/event/96/">
+            <img src="lib/img/logo_college-mini.png">
+            <div>大学生日本一決定<span>トーナメント</span></div>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <!--/bnr-->
+
+    <!--news-->
+    <div class="bg_news">
+      <div class="section news">
+        <h2 class="color_blk">新着情報</h2>
+        <ul class="clearfix">
+          <!--記事-->
+                                <li>
+              <a href="/ama/news/37185/">
+                <img src="https://img.k-1.co.jp/image?image_path=lib%2Fuploads%2Fnews%2F37185_image_o.jpg&width=960&height=540" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.09.02</div>
+                  <div class="txt">
+                    9月10日(土)16:30～「ABEMA」にて、「K-1甲子園2022&K-1カレッジ2022」大会の模様を放送！れあぱぴさんがナビゲーターで登場！                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="/ama/news/37095">
+                <img src="https://img.k-1.co.jp/image?image_path=lib%2Fuploads%2Fnews%2F37095_image_o.jpg&width=960&height=540" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.22</div>
+                  <div class="txt">
+                    「K-1甲子園＆カレッジ2022」8.21(日)GENスポーツパレス　応援サポーター・れあぱぴさんが「同世代の選手たちが熱くメラメラ戦っていて、私自身これからのパワーになりました！」と高校生＆大学生の熱戦に大興奮                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="/ama/news/37093">
+                <img src="https://img.k-1.co.jp/image?image_path=lib%2Fuploads%2Fnews%2F37093_image_o.jpg&width=960&height=540" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.21</div>
+                  <div class="txt">
+                    「K-1甲子園2022」8.21(日)東京・GENスポーツパレス　激戦区-55kgは大鹿統毅が制覇！-60kgは橋本雷汰、-65kgは上田咲也が優勝                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="/ama/news/37094">
+                <img src="https://img.k-1.co.jp/image?image_path=lib%2Fuploads%2Fnews%2F37094_image_o.jpg&width=960&height=540" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.21</div>
+                  <div class="txt">
+                    「K-1カレッジ2022」8.21(日)東京・GENスポーツパレス　-55kgはK-1アマチュア・甲子園経験者の太田黎が優勝、-60kgは橋本健太郎が接戦を制し、-65kgはハイキックを決めた北原有起が優勝                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="/ama/news/37084">
+                <img src="https://img.k-1.co.jp/image?image_path=lib%2Fuploads%2Fnews%2F37084_image_o.jpg&width=960&height=540" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.20</div>
+                  <div class="txt">
+                    「K-1甲子園＆K-1カレッジ2022」8.21(日)東京・GSP　歴代王者たちが激励メッセージ                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="/ama/news/37081">
+                <img src="https://img.k-1.co.jp/image?image_path=lib%2Fuploads%2Fnews%2F37081_image_o.jpg&width=960&height=540" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.20</div>
+                  <div class="txt">
+                    「K-1カレッジ2022」8.21(日)GSP＜特別コラム＞K-1の未来はK-1甲子園だけじゃない！K-1カレッジにも注目せよ「僕はK-1カレッジで優勝して、格闘技で生計を立てられるようになって、人生が変わった」（第8代Krushバンタム級王者・池田幸司）                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="/ama/news/37076">
+                <img src="https://img.k-1.co.jp/image?image_path=lib%2Fuploads%2Fnews%2F37076_image_o.png&width=1920&height=1080" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.19</div>
+                  <div class="txt">
+                    「K-1甲子園＆K-1カレッジ2022」8.21(日)東京・GSP　表彰式プレゼンターに軍司泰斗が決定＆サイン会も開催！                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="/ama/news/37072">
+                <img src="https://img.k-1.co.jp/image?image_path=lib%2Fuploads%2Fnews%2F37072_image_o.jpg&width=960&height=540" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.18</div>
+                  <div class="txt">
+                    「K-1甲子園＆K-1カレッジ2022＆第48回K-1アマチュア」8.21(日)東京・GSP YouTubeチャンネルにて、全試合・完全生中継！                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/news/37068/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/37068_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.18</div>
+                  <div class="txt">
+                    「K-1甲子園2022」8.21(日)GSP＜特別コラム＞あの選手とK-1王者が夢の対戦、K-1日本最強決定トーナメントがすでに実現…K-1甲子園はK-1の未来だ！                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/37060/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/37060_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.16</div>
+                  <div class="txt">
+                    「K-1甲子園＆K-1カレッジ2022＆第48回K-1アマチュア」8.21(日)東京・GSP 　 当日券情報のお知らせ                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/37058/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/37058_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.16</div>
+                  <div class="txt">
+                    「K-1甲子園＆K-1カレッジ2022」8.21(日)東京・GSP 　【公式】YouTubeチャンネルにて特集動画を配信！                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/37040/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/37040_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.08.13</div>
+                  <div class="txt">
+                    「K-1甲子園＆K-1カレッジ2022＆第48回K-1アマチュア」8.21(日)東京・GSP 　対戦表、タイムスケジュールが決定！チケット発売中！                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/36896/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/36896_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.07.27</div>
+                  <div class="txt">
+                    「K-1甲子園＆K-1カレッジ2022＆第48回K-1アマチュア」8.21(日)東京・GSP 「K-1.SHOP」にてチケット発売中！                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/36872/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/36872_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.07.25</div>
+                  <div class="txt">
+                    「K-1甲子園2022・東日本予選」7.24(日)東京・GENスポーツパレス　横山巧＆朋哉の弟・晏輝が-60kgを制覇！プロ無敗の大鹿統毅が-55kg、田澤瑠唯が-65kgで優勝                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/36874/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/36874_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.07.25</div>
+                  <div class="txt">
+                    「K-1甲子園2022・東日本予選」7.24(日)東京・GENスポーツパレス　PR大使・壬生狼一輝が現役高校生たちを激励「バチバチの試合が見られてよかったわ。決勝大会に向けて自己PR動画も期待しとるぞ！」                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/36850/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/36850_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.07.21</div>
+                  <div class="txt">
+                    「K-1甲子園 東日本予選＆第47回K-1アマチュア」7.24(日)東京・GSP YouTubeチャンネルにて、全試合・完全生中継！                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/36849/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/36849_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.07.21</div>
+                  <div class="txt">
+                    「K-1甲子園 東日本予選」7.24(日)7.24(日)東京・GSP 出場選手決定！出場者自己PR動画＆プロフィールを公開！                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/36837/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/36837_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.07.19</div>
+                  <div class="txt">
+                    「K-1甲子園 東日本予選＆第47回K-1アマチュア」7.24(日)東京・GSP 当日券情報のお知らせ                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/36812/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/36812_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.07.14</div>
+                  <div class="txt">
+                    「K-1甲子園 東日本予選＆第47回K-1アマチュア」7.24(日)東京・GSP　対戦表、タイムスケジュールが決定！チケット発売中！                  </div>
+                </div>
+              </a>
+            </li>
+                      <li>
+              <a href="https://www.k-1.co.jp/ama/news/36758/">
+                <img src="https://img.k-1.co.jp/lib/image2/data/news/900x458/36758_image_o.jpg" alt="">
+                <div class="sp-txt">
+                  <div class="date">2022.07.04</div>
+                  <div class="txt">
+                    「K-1甲子園2022・西日本予選」7.3(日)大阪・176BOX　15歳・松本海翔がK-1アマチュア全日本大会に続いてK-1甲子園・西日本予選-55kgも制覇！-60kgは橋本雷汰、-65kgは上田咲也が優勝                  </div>
+                </div>
+              </a>
+            </li>
+                    <!--記事-->
+
+                  </ul>
+      </div>
+    </div>
+    <!--/news-->
+
+    <!--サポーター-->
+    <div id="supporter">
+      <div class="bg_beige">
+        <div class="section">
+          <h2 class="color_blk">応援サポーター&amp;PR大使</h2>
+
+          <div class="sup-rgt">
+            <div class="img">
+              <img src="lib/img/supImg.jpg" alt="">
+            </div>
+          </div>
+
+          <div class="sup-wrap wth">
+            <!--01-->
+            <div class="sup-one">
+              <div class="img">
+                <img src="lib/img/sup01_2022.jpg" alt="れあぱぴ">
+              </div>
+              <div class="txt_area">
+                <div class="name flex">
+
+                  <div class="bold">
+                    <div class="tantou">K-1甲子園2022＆K-1カレッジ2022応援サポーター</div>
+                    れあぱぴ<span>/ れあぱぴ(権隨玲｜ごんずいれあ)</span>
+                  </div>
+                  <ul class="follow-me">
+                    <li><a href="https://twitter.com/_rea00318_?s=21" target="_blank"><i class="fa fa-fw fa-twitter"></i></a></li>
+                    <li><a href="https://www.instagram.com/rea__room/" target="_blank"><i class="fa fa-fw fa-instagram"></i></a></li>
+                    <li><a href="https://www.youtube.com/channel/UCj8idUaW0llAe95GJ6-1JWw" target="_blank"><i class="fa fa-fw fa-youtube"></i></a></li>
+                  </ul>
+                </div>
+                <div class="txt">
+                  2005年3月18日生まれ　京都府出身<br>
+                  モデル、タレント<br>
+                  雑誌『Popteen』の専属モデルやAbemaTVの大人気恋愛リアリティーショー『恋する週末ホームステイ』などに出演しZ世代を中心に注目を集めている。
+                </div>
+              </div>
+            </div>
+            <!--02-->
+            <div class="sup-one">
+              <div class="img">
+                <img src="lib/img/sup02_2022.jpg" alt="壬生狼一輝">
+              </div>
+              <div class="txt_area">
+                <div class="name flex">
+
+                  <div class="bold">
+                    <div class="tantou">K-1甲子園2022＆K-1カレッジ2022 PR大使</div>
+                    壬生狼 一輝<span>/ みぶろかずき</span>
+                  </div>
+                  <ul class="follow-me">
+                    <li><a href="https://twitter.com/Kazuki47445690" target="_blank"><i class="fa fa-fw fa-twitter"></i></a></li>
+                    <li><a href="https://www.instagram.com/kazuk_imatumoto/" target="_blank"><i class="fa fa-fw fa-instagram"></i></a></li>
+                  </ul>
+                </div>
+                <div class="txt">
+                  2001年9月28日生まれ　福岡県出身<br>
+                  第7代Krushバンタム級王者<br>
+                  K-1 WORLD GP 2021 K-1バンタム級日本最強決定トーナメント準優勝<br>
+                  2018年にK-1甲子園に出場。2020年からK-1 JAPAN GROUPに参戦し、2021年3月にプロ無敗のまま第7代Krushバンタム級王座に就く。K-1・Krushバンタム級のトップファイターとして活躍する。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--/サポーター-->
+
+    <!--movie-->
+    <div id="movie">
+      <div class="section movie">
+        <h2 class="color_blk">動画</h2>
+        <!--
+         <div class="coming">COMING SOON!</div>
+          -->
+        <div class="movie-box clearfix">
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/q9UbrxSGfNA" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/H9V77Hs-7Ok" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/_6mZBSTlUs8" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/zA8VH4pfl30" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/gNt7Nvk-QOA" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/ZXRY89OJnsQ" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/IVrN0_x7C78" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/v_wahyPOYQA" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/16K-AhdUbEg" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+
+
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/YeEx_kjDulc" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/fWLj-ucyb18" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/8gGoDQNIVAE" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/ANjEEZgMcoI" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="one-movie">
+            <div class="movie-wrap">
+              <iframe width="370" height="124" src="https://www.youtube.com/embed/6zNHFXeBJ4I" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+
+
+
+      </div>
+    </div>
+    <!--/movie-->
+
+    <!--ポスター
+    <div id="poster_area">
+      <div class="section card">
+        <h2 class="color_blk">ポスター紹介</h2>
+        <p class="txt">今年の「K-1甲子園2021」「K-1カレッジ2021」では、初の試みとしてポスターデザインを全国の学生の皆様から一般募集いたしました。<br>
+          応募作品の中から、修成建設専門学校　建築学科2年坂本七星さんがデザインされた作品が採用となりました！</p>
+        <div class="img img_flex">
+          <img src="lib/img/Poster01.jpg" alt="" width="450">
+          <img src="lib/img/img02_210623.jpg" alt="" width="450">
+        </div>
+
+        <p class="img_txt name mb10">採用作品<br>修成建設専門学校　建築学科2年 坂本七星さん</p>
+        <p class="txt">作品イメージ&nbsp;:<br>「試合のときに繰り出される一発一発の攻撃は、日々の努力の積み重ねから生み出されるものだと思います。<br>その一撃の一瞬に、困難な壁、努力、厳しさを越えてきた数々の想いが込められていることを表現しています。<br>
+          ポスターのように後悔の無い一撃を放って勝利してほしいです！」
+        </p>
+      </div>
+    </div>
+    -->
+
+    <!--v-card-->
+
+    <div id="fighter_area">
+      <div class="bg_beige">
+        <div class="section card">
+          <h2>出場選手</h2>
+          <!--
+          <div class="coming">COMING SOON!</div>
+          -->
+          <div class="champion-wrap col04">
+
+            <div class="mb40">
+              <div class="question">
+                ①出場を決めた理由｜②好きなプロファイター｜<br class="sp">③将来の目標｜④意気込み
+              </div>
+
+
+              <!-- koko -->
+
+              <div class="match-name">甲子園全日本大会 -55kg</div>
+
+              <div class="mb40">
+                <p class="match-area">K-1甲子園2022～高校生日本一決定トーナメント～</p>
+
+                <div class="champ-wrap flex">
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/71.jpg" alt="松本 海翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">松本 海翔</div>
+                      <div class="txt">
+                        <div class="school">芦屋学園高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1甲子園タイトルもとってプロになりたいからです。</li>
+                          <li>②篠原悠人選手</li>
+                          <li>③格闘技界で名を残す</li>
+                          <li>④特にありません</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/72.jpg" alt="波戸 慶心">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">波戸 慶心</div>
+                      <div class="txt">
+                        <div class="school">都立板橋有徳高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①中学時代からK-1甲子園に出場する事が夢の一つでした。将来の目標を目指す為の大事な第一歩です。</li>
+                          <li>②軍司泰斗選手、芦澤竜誠選手、卜部功也選手、野杁正明選手、武尊選手</li>
+                          <li>③K-1 WORLD GPチャンピオン</li>
+                          <li>④キックを始めて間もないですがバックボーンのフルコン空手を武器に全力で挑みます！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/73.jpg" alt="長谷川 煌">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">長谷川 煌</div>
+                      <div class="txt">
+                        <div class="school">岐阜県立可児工業高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①プロになるため</li>
+                          <li>②武尊選手</li>
+                          <li>③チャンピオンになる</li>
+                          <li>④どんどん前に出ていい試合をします！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/74.jpg" alt="永谷 龍希">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">永谷 龍希</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立横浜修悠館高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①去年の甲子園の映像を見て絶対に自分が優勝できる自信があるので出場を決めました、絶対優勝します。</li>
+                          <li>②武尊選手</li>
+                          <li>③世界で一番強くてカッコいい男になる</li>
+                          <li>④絶対優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/75.jpg" alt="松葉 斗哉">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">松葉 斗哉</div>
+                      <div class="txt">
+                        <div class="school">大阪体育大学浪商高等学校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1に出たいから</li>
+                          <li>②古宮晴選手</li>
+                          <li>③K-1王者</li>
+                          <li>④スピードとテクニックを活かして優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/76.jpg" alt="植草 秀斗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">植草 秀斗</div>
+                      <div class="txt">
+                        <div class="school">関東国際高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①夢だった</li>
+                          <li>②武尊選手</li>
+                          <li>③甲子園で結果を残して格闘技を世界中に拡げたい</li>
+                          <li>④根性見せます。押忍</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/77.jpg" alt="大倉 虎太朗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">大倉 虎太朗</div>
+                      <div class="txt">
+                        <div class="school">ルネサンス大阪高等学校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①選ばれちゃったから</li>
+                          <li>②金子晃大選手</li>
+                          <li>③K‐1王者</li>
+                          <li>④自信はある全員ぶっ飛ばすよ</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/78.jpg" alt="川野 龍輝">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">川野 龍輝</div>
+                      <div class="txt">
+                        <div class="school">都立荻窪高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1甲子園で優勝する為に頑張って練習してきました！実力を出し切って優勝したいです！</li>
+                          <li>②武尊選手</li>
+                          <li>③プロキックボクサー</li>
+                          <li>④蹴り技が得意です。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/79.jpg" alt="安尾 瑠輝">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">安尾 瑠輝</div>
+                      <div class="txt">
+                        <div class="school">兵庫県立青雲高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①高校生日本一になれる最後のチャンスだから</li>
+                          <li>②K-1ジム心斎橋のプロの先輩方</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④最後のK-1甲子園なので悔いが残らない様に自分らしい戦いをしてベルトを巻きます。応援よろしくお願いいたします。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/80.jpg" alt="髙見 海凪">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">髙見 海凪</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立横浜旭陵高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①プロ選手が沢山出場しているから</li>
+                          <li>②里見柚己選手、龍斗選手</li>
+                          <li>③K-1世界王者</li>
+                          <li>④スターダストレフティー直伝の左ストレート</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/81.jpg" alt="酒寄 珠玲葵">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">酒寄 珠玲葵</div>
+                      <div class="txt">
+                        <div class="school">茨城県立下館第二高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1甲子園に出場するのが小さい頃からの夢だったから</li>
+                          <li>②野杁正明選手</li>
+                          <li>③消防士</li>
+                          <li>④印象に残る試合をします</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/82.jpg" alt="壷井 龍翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">壷井 龍翔</div>
+                      <div class="txt">
+                        <div class="school">大阪府立桃谷高等学校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①高校生最強になるため</li>
+                          <li>②保井広輝選手､森川勇哉選手､美伶選手</li>
+                          <li>③チャンピオン</li>
+                          <li>④全員KOできます</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/83.jpg" alt="吉村 匠">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">吉村 匠</div>
+                      <div class="txt">
+                        <div class="school">STYLE高等学院 <br class="sp">3年</div>
+                        <ul>
+                          <li>①高校生No1になりたいからです。</li>
+                          <li>②野田蒼選手</li>
+                          <li>③K-1チャンピオンになる事です。</li>
+                          <li>④今年が高校生ラストなので絶対にチャンピオンになります。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/84.jpg" alt="高橋 玲音">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">高橋 玲音</div>
+                      <div class="txt">
+                        <div class="school">目黒日本大学高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1甲子園のタイトルが欲しいから</li>
+                          <li>②玖村将史選手</li>
+                          <li>③世界チャンピオン</li>
+                          <li>④必ず優勝します。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/85.jpg" alt="杉上 聖南">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">杉上 聖南</div>
+                      <div class="txt">
+                        <div class="school">福岡県久留米市立南筑高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①今回は、最後のK-1甲子園なので必ず優勝したいと思ったからです。</li>
+                          <li>②朝久裕貴選手・朝久泰央選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④一番面白い試合をして必ず優勝します！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/86.jpg" alt="大鹿 統毅">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">大鹿 統毅</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立西浜高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①高校生のうちにしか出られないK-1甲子園に出ないで後悔する事のない様にと思い今回出場を決めました。</li>
+                          <li>②秋元皓貴選手</li>
+                          <li>③K-1のベルトを巻きたいです。</li>
+                          <li>④しっかりと倒して優勝したいです。応援よろしくお願いします。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+
+              <!-- koko -->
+
+              <div class="match-name">甲子園全日本大会 -60kg</div>
+
+              <div class="mb40">
+                <p class="match-area">K-1甲子園2022～高校生日本一決定トーナメント～</p>
+
+                <div class="champ-wrap flex">
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/87.jpg" alt="雨宮 琉空">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">雨宮 琉空</div>
+                      <div class="txt">
+                        <div class="school">宮城県富谷高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1甲子園に出場するのが夢だったから</li>
+                          <li>②ピーターアーツ選手</li>
+                          <li>③プロキックボクサー</li>
+                          <li>④蹴りが得意なので試合でも活かしたい</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/88.jpg" alt="吉田 晄成">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">吉田 晄成</div>
+                      <div class="txt">
+                        <div class="school">福岡県立早良高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①自分の実力を試したい</li>
+                          <li>②那須川天心選手</li>
+                          <li>③大舞台で活躍したい</li>
+                          <li>④自分の持ち味を活かして勝ちます</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/89.jpg" alt="野中 大翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">野中 大翔</div>
+                      <div class="txt">
+                        <div class="school">福岡県立玄洋高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1甲子園で優勝することが目標の一つであるから。</li>
+                          <li>②平本蓮選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④根性見せます。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/90.jpg" alt="原田 翔貴">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">原田 翔貴</div>
+                      <div class="txt">
+                        <div class="school">大阪府立長野高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1世界チャンピオンになるため。</li>
+                          <li>②玖村将史選手</li>
+                          <li>③K-1の世界チャンピオンになること。</li>
+                          <li>④パンチと距離のとり方が上手い。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/91.jpg" alt="橋本 雷汰">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">橋本 雷汰</div>
+                      <div class="txt">
+                        <div class="school">三重県立松阪工業高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①僕たち双子が最強ってことを証明したいから</li>
+                          <li>②野杁正明選手</li>
+                          <li>③最強になる</li>
+                          <li>④左ストレートぶちこみます</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/92.jpg" alt="橋本 楓汰">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">橋本 楓汰</div>
+                      <div class="txt">
+                        <div class="school">三重県立松阪工業高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①僕たち双子が最強なのを証明したいから。</li>
+                          <li>②野杁正明選手</li>
+                          <li>③誰よりも強くなること。</li>
+                          <li>④パンチの連打</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/93.jpg" alt="大倉 虎太朗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">今泉 瑛司</div>
+                      <div class="txt">
+                        <div class="school">桜丘高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①プロ選手になりたい</li>
+                          <li>②武尊選手</li>
+                          <li>③人を熱くさせる事が出来るプロ選手になりたい。</li>
+                          <li>④手足の長さを活かして戦います！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/94.jpg" alt="横山 晏輝">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">横山 晏輝</div>
+                      <div class="txt">
+                        <div class="school">群馬県立新田暁高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①高校生日本一になるため</li>
+                          <li>②朝久泰央選手</li>
+                          <li>③K-1王者</li>
+                          <li>④右ストレートが得意です</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/95.jpg" alt="小野寺 隼">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">小野寺 隼</div>
+                      <div class="txt">
+                        <div class="school">宇都宮短期大学附属高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1甲子園のベルトが欲しいから。</li>
+                          <li>②大久保琉唯、壬生狼一輝、野田蒼</li>
+                          <li>③K-1、Krushのチャンピオン</li>
+                          <li>④気持ちでは絶対負けません。必ず優勝します！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/96.jpg" alt="菅 誠真">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">菅 誠真</div>
+                      <div class="txt">
+                        <div class="school">都立足立高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①優勝したいからです！</li>
+                          <li>②金子晃大選手</li>
+                          <li>③とりあえずK‐1甲子園優勝することです！</li>
+                          <li>④優勝できるようにがんばります！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/97.jpg" alt="宮本 那月">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">宮本 那月</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立神奈川工業高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1のベルトがほしいからです</li>
+                          <li>②武尊選手です</li>
+                          <li>③k-1ファイター</li>
+                          <li>④蹴りが得意です</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/98.jpg" alt="早田 吏喜">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">早田 吏喜</div>
+                      <div class="txt">
+                        <div class="school">STYLE高等学院 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1チャンピオンになる為</li>
+                          <li>②マハムード・サッタリ選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④強くなる為に福岡から大阪にきたので、ここで絶対勝ちます。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                </div>
+              </div>
+
+
+              <!-- koko -->
+
+              <div class="match-name">甲子園全日本大会 -65kg</div>
+
+              <div class="mb40">
+                <p class="match-area">K-1甲子園2022～高校生日本一決定トーナメント～</p>
+
+                <div class="champ-wrap flex">
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/99.jpg" alt="猪瀬 尚希">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">猪瀬 尚希</div>
+                      <div class="txt">
+                        <div class="school">東京都立中野工業高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①子供の頃からの夢を叶える為</li>
+                          <li>②璃明武選手</li>
+                          <li>③K-1チャンピオンになること</li>
+                          <li>④前回悔しい思いをしたのでそれを糧に頑張ります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/100.jpg" alt="竹本 嵐舞">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">竹本 嵐舞</div>
+                      <div class="txt">
+                        <div class="school">高知県立須崎総合高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①優勝したいから</li>
+                          <li>②武尊選手</li>
+                          <li>③チャンピオン</li>
+                          <li>④絶対優勝します。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/101.jpg" alt="三浦 柊哉">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">三浦 柊哉</div>
+                      <div class="txt">
+                        <div class="school">東北学院榴ケ岡高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①優勝するため</li>
+                          <li>②平本蓮選手</li>
+                          <li>③世界一</li>
+                          <li>④頑張ります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/102.jpg" alt="松田 桜太朗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">松田 桜太朗</div>
+                      <div class="txt">
+                        <div class="school">東北学院高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1のプロファイターになるため</li>
+                          <li>②野杁正明選手</li>
+                          <li>③名の知られているプロファイター</li>
+                          <li>④諦めない気持ち</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/103.jpg" alt="田澤 瑠唯">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">田澤 瑠唯</div>
+                      <div class="txt">
+                        <div class="school">高崎商科大学附属高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①日本一になるため</li>
+                          <li>②横山巧選手、横山朋哉選手</li>
+                          <li>③世界チャンピオン</li>
+                          <li>④必ず優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/104.jpg" alt="桑野 浩輝">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">桑野 浩輝</div>
+                      <div class="txt">
+                        <div class="school">千葉県立茂原高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①優勝したいから</li>
+                          <li>②瀧谷渉太選手</li>
+                          <li>③今よりも強くなること</li>
+                          <li>④前回よりも気合いを入れて頑張ります。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/105.jpg" alt="上田 咲也">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">上田 咲也</div>
+                      <div class="txt">
+                        <div class="school">大阪府立茨木西高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1に出たいから</li>
+                          <li>②野田蒼選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④今年は必ず優勝しますので見ていてください。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                </div>
+              </div>
+
+
+
+
+              <div class="match-name">欠場</div>
+
+              <div class="mb40">
+                <p class="match-area">K-1甲子園2022～高校生日本一決定トーナメント～</p>
+
+                <div class="champ-wrap flex">
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/106.jpg" alt="柳谷 涼太">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">柳谷 涼太</div>
+                      <div class="txt">
+                        <div class="school">兵庫県立川西明峰高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①前の試合で負けて悔しかったから</li>
+                          <li>②特になし</li>
+                          <li>③キックボクシングの指導者</li>
+                          <li>④素早い動きができる</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+                </div>
+              </div>
+
+
+
+
+              <!-- koko -->
+
+              <div class="match-name">K-1カレッジ -55kg</div>
+
+              <div class="mb40">
+
+                <div class="champ-wrap flex">
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/107.jpg" alt="加藤 虎之慎">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">加藤 虎之慎</div>
+                      <div class="txt">
+                        <div class="school">慶応義塾大学 <br class="sp">3年</div>
+                        <ul>
+                          <li>①大学生日本一になりたい！</li>
+                          <li>②ブアカーオ選手</li>
+                          <li>③家族や友達を幸せにする！</li>
+                          <li>④パンチもキックも両方得意です！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/108.jpg" alt="西川 絢悟">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">西川 絢悟</div>
+                      <div class="txt">
+                        <div class="school">摂南大学 <br class="sp">4年</div>
+                        <ul>
+                          <li>①大学生最後の年に頑張ろうと思ったから。</li>
+                          <li>②武尊選手</li>
+                          <li>③好きなことが出来ること。</li>
+                          <li>④必ず全力を出し切ります。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/109.jpg" alt="古川 在冴都">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">古川 在冴都</div>
+                      <div class="txt">
+                        <div class="school">東京健康科学専門学校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①優勝してベルトを巻きたいから</li>
+                          <li>②武尊選手</li>
+                          <li>③ベルトを巻く</li>
+                          <li>④まだ、始めて1年しか経ってないけど気持ちでは負けません。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/110.jpg" alt="太田 黎">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">太田 黎</div>
+                      <div class="txt">
+                        <div class="school">中央工学校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①自分の実力を確かめるため</li>
+                          <li>②朝久兄弟</li>
+                          <li>③建築士</li>
+                          <li>④がんばり屋です</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/111.jpg" alt="新見 晏士">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">新見 晏士</div>
+                      <div class="txt">
+                        <div class="school">大原簿記情報専門学校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1カレッジで優勝したかったから。</li>
+                          <li>②武尊選手</li>
+                          <li>③今はとにかく、K-1カレッジで勝つこと。</li>
+                          <li>④来年から就職するので、キックボクシングに打ち込めるのは今年でラストになるので、とにかく楽しんで、その後に結果がついてくると思うので全力で頑張ります。是非応援よろしくお願いします。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/112.jpg" alt="安田 健志">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">安田 健志</div>
+                      <div class="txt">
+                        <div class="school">関西大学 <br class="sp">4年</div>
+                        <ul>
+                          <li>①大学生がもう終わるので、何か本気になって成し遂げたいと思ったからです。</li>
+                          <li>②武尊選手</li>
+                          <li>③多くの人を支えれる人になる事</li>
+                          <li>④大学生最後なので、がむしゃらに面白い試合をしたいと思います。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/113.jpg" alt="加藤 潤一">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">加藤 潤一</div>
+                      <div class="txt">
+                        <div class="school">文教大学 <br class="sp">2年</div>
+                        <ul>
+                          <li>①幼稚園の頃から小学生まで水泳を行い、中高とバレーボールをし、高校３年でK-1を初めて、カレッジのチャンピオンになりたかったから。</li>
+                          <li>②武尊選手</li>
+                          <li>③K-１カレッジの王者になってからキャリアプランを練っていきます</li>
+                          <li>④私は幼いころからずっとスポーツをしてきたので、運動神経、パワーともに自信があります。楽しみに強いていてください！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/114.jpg" alt="坂本 侑生">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">坂本 侑生</div>
+                      <div class="txt">
+                        <div class="school">東京農業大学 <br class="sp">4年</div>
+                        <ul>
+                          <li>①自分が初めてキックボクシングを見たのがK-1の両国国技館大会です。そこで熱い試合に感銘を受けキックボクシングを始めました。そして始めてからK-1カレッジという大会があることを知り自分も出場し、優勝してプロK-1ファイターになりたいと思い出場を決めました。</li>
+                          <li>②皇治選手</li>
+                          <li>③プロK-1ファイター</li>
+                          <li>④自分には飛び抜けた才能やセンスはありません。ですが努力する才能や根性は誰にも負けない自信があります。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/115.jpg" alt="西島 恭平">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">西島 恭平</div>
+                      <div class="txt">
+                        <div class="school">市立室蘭看護専門学院 <br class="sp">2年</div>
+                        <ul>
+                          <li>①去年の借りを返す為</li>
+                          <li>②武尊選手</li>
+                          <li>③看護師とスーパースター</li>
+                          <li>④去年も一昨年も準決勝で敗退しているので今年はしっかり優勝してベルトを北海道に持ち帰ります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                </div>
+              </div>
+
+
+
+              <!-- koko -->
+
+              <div class="match-name">K-1カレッジ -60kg</div>
+
+              <div class="mb40">
+
+                <div class="champ-wrap flex">
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/116.jpg" alt="安 晟太">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">安 晟太</div>
+                      <div class="txt">
+                        <div class="school">中央大学 <br class="sp">4年</div>
+                        <ul>
+                          <li>①試合がしたかったので。</li>
+                          <li>②いません</li>
+                          <li>③世界チャンピオンです。</li>
+                          <li>④勝つのは最低限なのでしっかり内容にこだわって戦います。普通に二連覇します。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/117.jpg" alt="古田 侑雅">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">古田 侑雅</div>
+                      <div class="txt">
+                        <div class="school">日本大学 <br class="sp">2年</div>
+                        <ul>
+                          <li>①大学生日本一のタイトルが欲しいから</li>
+                          <li>②武尊選手</li>
+                          <li>③K-1世界王者</li>
+                          <li>④スピードとテクニック</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/118.jpg" alt="石津 龍一">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">石津 龍一</div>
+                      <div class="txt">
+                        <div class="school">秋田大学 <br class="sp">4年</div>
+                        <ul>
+                          <li>①プロ契約を勝ち取るため・後悔しないため</li>
+                          <li>②武居由樹選手</li>
+                          <li>③無敗でチャンピオン</li>
+                          <li>④スピードでは誰にも負けない自信があり、スピードを活かして相手の出鼻を挫き試合を支配できる</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/119.jpg" alt="田中 陽太">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">田中 陽太</div>
+                      <div class="txt">
+                        <div class="school">目白大学 <br class="sp">4年</div>
+                        <ul>
+                          <li>①大学生でキックボクシングを始めてからこの大会だけを目標に頑張っていて結果を残したいから</li>
+                          <li>②里見柚己選手、龍斗選手</li>
+                          <li>③K-1で活躍する選手になる</li>
+                          <li>④K-1カレッジは大学4年で最後のチャンスなので必ず勝つ</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/120.jpg" alt="松島 遥心">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">松島 遥心</div>
+                      <div class="txt">
+                        <div class="school">日本大学 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1チャンピオンになるため</li>
+                          <li>②野杁正明選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④精密に倒しに行く試合をするのでよろしくお願いします</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/121.jpg" alt="中村 愛翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">中村 愛翔</div>
+                      <div class="txt">
+                        <div class="school">東京理科大学 <br class="sp">2年</div>
+                        <ul>
+                          <li>①去年のリベンジで優勝したいから</li>
+                          <li>②特になし</li>
+                          <li>③自分の限界までやること</li>
+                          <li>④去年とは違うところを見せます</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/122.jpg" alt="利根川 仁">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">利根川 仁</div>
+                      <div class="txt">
+                        <div class="school">帝京大学 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1でプロデビューしたいから</li>
+                          <li>②平本蓮選手、池田幸司選手</li>
+                          <li>③誰もが知ってる強い男になる</li>
+                          <li>④根性あります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/123.jpg" alt="橋本 健太郎">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">橋本 健太郎</div>
+                      <div class="txt">
+                        <div class="school">大谷大学 <br class="sp">4年</div>
+                        <ul>
+                          <li>①大学生で日本一を決めるところに魅力を感じたからです。</li>
+                          <li>②武尊選手</li>
+                          <li>③キックボクシングを続ける</li>
+                          <li>④蹴りに自信がある</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                </div>
+              </div>
+
+
+
+              <!-- koko -->
+
+              <div class="match-name">K-1カレッジ -65kg</div>
+
+              <div class="mb40">
+
+                <div class="champ-wrap flex">
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/124.jpg" alt="石川 慶">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">石川 慶</div>
+                      <div class="txt">
+                        <div class="school">神奈川大学 <br class="sp">3年</div>
+                        <ul>
+                          <li>①先輩のようなK-1ファイターになりたいから。</li>
+                          <li>②里見柚己選手、龍斗選手</li>
+                          <li>③K-1ファイター</li>
+                          <li>④持ち前の気持ちの強さと圧力で戦います。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/125.jpg" alt="千葉 昇平">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">千葉 昇平</div>
+                      <div class="txt">
+                        <div class="school">日本体育大学 <br class="sp">2年</div>
+                        <ul>
+                          <li>①自分を試したい。</li>
+                          <li>②山崎秀晃選手</li>
+                          <li>③戦う消防士。</li>
+                          <li>④キックを始めて間もないですが、根性だけは誰にも負けません。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/126.jpg" alt="北原 有起">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">北原 有起</div>
+                      <div class="txt">
+                        <div class="school">国士舘大学 <br class="sp">2年</div>
+                        <ul>
+                          <li>①カレッジのチャンピオンペルトが欲しい。</li>
+                          <li>②不可思選手</li>
+                          <li>③K-1チャンピオンになる事。</li>
+                          <li>④面白い試合をするので応援よろしくお願いします。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/127.jpg" alt="坂口 絢弥">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">坂口 絢弥</div>
+                      <div class="txt">
+                        <div class="school">西南学院大学 <br class="sp">3年</div>
+                        <ul>
+                          <li>①強い大学生相手に自分を試してみたいから。</li>
+                          <li>②木村フィリップミノル選手</li>
+                          <li>③強い選手になりたい。</li>
+                          <li>④大学生になってから始めて、期間は短いですがやる気は誰にも負けないです。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/128.jpg" alt="川上 一樹">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">川上 一樹</div>
+                      <div class="txt">
+                        <div class="school">帝京平成大学 <br class="sp">4年</div>
+                        <ul>
+                          <li>①K-1との契約を勝ち取るため</li>
+                          <li>②ロッキーバルボア選手、寺尾新選手</li>
+                          <li>③格闘王</li>
+                          <li>④K-1との契約の為に勝ち進みます。優勝して八王子にベルトを持ち帰ります！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                </div>
+              </div>
+
+
+              <!-- koko -->
+
+              <div class="match-name">欠場</div>
+
+              <div class="mb40">
+
+                <div class="champ-wrap flex">
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/129.jpg" alt="井原 優之">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">井原 優之</div>
+                      <div class="txt">
+                        <div class="school">専修大学 <br class="sp">3年</div>
+                        <ul>
+                          <li>①高校を卒業してから大学での部活と相模大野クレストで練習をしており、プロのK-1ファイターになるという目標のために自分のレベルアップと試合で結果を残すという点から出場を決めた。</li>
+                          <li>②野杁正明選手</li>
+                          <li>③現在K-1で活躍されている選手と肩を並べられる存在になりたい</li>
+                          <li>④身体能力と身長、リーチを生かして戦いたいと思っている。自分の成長のためにも熱い試合をして勝ちをもぎ取れるように頑張りたい。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+                </div>
+              </div>
+
+
+              <div class="match-name">K-1甲子園 -55kg</div>
+
+              <div class="mb40">
+                <p class="match-area">東日本予選トーナメント</p>
+
+                <div class="champ-wrap flex">
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/33.jpg" alt="永谷 龍希">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">永谷 龍希</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立横浜修悠館高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①去年のK-1甲子園の映像を見て絶対に自分が優勝できる自信があるので出場を決めました。</li>
+                          <li>②武尊選手</li>
+                          <li>③K-1世界王者。世界で一番強くてかっこいい男になる</li>
+                          <li>④絶対、俺が優勝する。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/34.jpg" alt="植草 秀斗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">植草 秀斗</div>
+                      <div class="txt">
+                        <div class="school">関東国際高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①夢だった</li>
+                          <li>②武尊選手</li>
+                          <li>③甲子園で結果を残して格闘技を世界中に拡げたい</li>
+                          <li>④根性見せます。押忍</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/35.jpg" alt="原 観大">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">原 観大</div>
+                      <div class="txt">
+                        <div class="school">わせがく高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K‐1チャンピオンになりたいため</li>
+                          <li>②横山巧選手、横山朋哉選手</li>
+                          <li>③K‐1チャンピオン</li>
+                          <li>④初出場なので、精一杯頑張ります！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/36.jpg" alt="中村 理貴人">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">中村 理貴人</div>
+                      <div class="txt">
+                        <div class="school">身延山高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①強くなりたいから。</li>
+                          <li>②武尊選手</li>
+                          <li>③格闘家</li>
+                          <li>④頑張ります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/37.jpg" alt="波戸 慶心">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">波戸 慶心</div>
+                      <div class="txt">
+                        <div class="school">都立板橋有徳高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①中学時代からK-1甲子園に出場する事が夢の一つでした。将来の目標を目指す為の大事な第一歩です。</li>
+                          <li>②軍司泰斗選手、芦澤竜誠選手、卜部功也選手野杁正明選手　武尊選手</li>
+                          <li>③K-1 WORLD GPチャンピオン</li>
+                          <li>④キックを始めて間もないですがバックボーンのフルコン空手を武器に全力で挑みます！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/38.jpg" alt="菊地 海斗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">菊地 海斗</div>
+                      <div class="txt">
+                        <div class="school">松本国際高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①有名になるため。自分の実力を知るため</li>
+                          <li>②野杁正明選手</li>
+                          <li>③誰よりも強くなること</li>
+                          <li>④K-1が好きです</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/39.jpg" alt="神山 世成">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">神山 世成</div>
+                      <div class="txt">
+                        <div class="school">飛鳥未来高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①プロになりたいから</li>
+                          <li>②佐々木大蔵選手</li>
+                          <li>③K‐1ファイター</li>
+                          <li>④面白い試合をします</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/40.jpg" alt="川野 龍輝">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">川野 龍輝</div>
+                      <div class="txt">
+                        <div class="school">都立荻窪高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1甲子園で優勝したい。</li>
+                          <li>②武尊選手</li>
+                          <li>③プロになってK-1のベルトを取る。</li>
+                          <li>④蹴り技が得意です。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/41.jpg" alt="塚田 麗王">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">塚田 麗王</div>
+                      <div class="txt">
+                        <div class="school">茨城県立下妻第二高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①プロになるため</li>
+                          <li>②野杁正明選手</li>
+                          <li>③チャンピオンベルトを巻くこと</li>
+                          <li>④絶対優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/42.jpg" alt="酒寄 珠玲葵">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">酒寄 珠玲葵</div>
+                      <div class="txt">
+                        <div class="school">茨城県立下館第二高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1甲子園に出場するのが小さい頃からの夢だったから</li>
+                          <li>②野杁正明選手</li>
+                          <li>③消防士</li>
+                          <li>④印象に残る試合をします</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/43.jpg" alt="渡部 慎之介">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">渡部 慎之介</div>
+                      <div class="txt">
+                        <div class="school">武蔵越生高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①世界を取るために強いひとと戦いたいから</li>
+                          <li>②レオナペタス選手</li>
+                          <li>③世界一強い格闘家</li>
+                          <li>④気合いがあります。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/44.jpg" alt="小川 叶翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">小川 叶翔</div>
+                      <div class="txt">
+                        <div class="school">東北学院榴ヶ岡高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①自分の夢に近づくため</li>
+                          <li>②武尊選手</li>
+                          <li>③K-1世界チャンピオン</li>
+                          <li>④自分の力を最大限に発揮して優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/45.jpg" alt="髙見 海凪">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">髙見 海凪</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立横浜旭陵高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1ファイターが皆んな出場して優勝してるから。</li>
+                          <li>②里見柚己選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④スターダストレフティ直伝の左ストレート</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/46.jpg" alt="高橋 玲音">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">高橋 玲音</div>
+                      <div class="txt">
+                        <div class="school">目黒日本大学高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①チャンピオンになるため</li>
+                          <li>②玖村将史選手</li>
+                          <li>③世界で通用するチャンピオン</li>
+                          <li>④チャンピオンになるので応援よろしくお願いします</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/47.jpg" alt="結城 優">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">結城 優</div>
+                      <div class="txt">
+                        <div class="school">埼玉県立八潮南高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1甲子園はプロの登竜門なので。</li>
+                          <li>②野杁正明選手</li>
+                          <li>③K-1のベルトを獲ること。</li>
+                          <li>④中学時代はタイなどで試合もしましたが、中学最後のトーナメントで結果が出せず、ここまで頑張ってきました。宜しくお願い致します。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/48.jpg" alt="黒田 真夏">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">黒田 真夏</div>
+                      <div class="txt">
+                        <div class="school">日本体育大学荏原高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①プロのK-1リングに一歩近づく為</li>
+                          <li>②武尊選手</li>
+                          <li>③K-1・Krush王者</li>
+                          <li>④空手で培ってきた多才な足技を見て頂きたい。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/49.jpg" alt="上田 絢斗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">上田 絢斗</div>
+                      <div class="txt">
+                        <div class="school">静岡県立静岡東高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①自分の悔いのないように本気で戦いたいから。</li>
+                          <li>②武尊選手</li>
+                          <li>③この試合を経てメンタルの強い人間になる。</li>
+                          <li>④蹴りが得意です。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/50.jpg" alt="大鹿 統毅">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">大鹿 統毅</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立西浜高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①高校最後の年にK-1甲子園に挑戦して優勝したいとおもったからです。</li>
+                          <li>②秋元皓貴選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④幼少より父に鍛えられ空手　キックをやってきました。K-１甲子園で優勝できるようがんばります。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+
+              <div class="mb40">
+
+                <p class="match-area">西日本予選トーナメント</p>
+                <div class="champ-wrap flex">
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/01.jpg" alt="﨑野 大志">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">﨑野 大志</div>
+                      <div class="txt">
+                        <div class="school">福岡県立田川科学技術高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1に出たいからです。</li>
+                          <li>②壬生狼一輝選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④やる気と元気です</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/02.jpg" alt="大倉 虎太朗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">大倉 虎太朗</div>
+                      <div class="txt">
+                        <div class="school">ルネサンス大阪高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①優勝するため</li>
+                          <li>②金子晃大選手</li>
+                          <li>③K‐1王者</li>
+                          <li>④強いです</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/03.jpg" alt="鈴木 瑠星">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">鈴木 瑠星</div>
+                      <div class="txt">
+                        <div class="school">N高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①今後K-1で活躍したいと思ったので出場を決めました。</li>
+                          <li>②玖村将史選手</li>
+                          <li>③世界で活躍する選手になりたいです。</li>
+                          <li>④スピードとパワーには自信があります！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/04.jpg" alt="松葉 斗哉">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">松葉 斗哉</div>
+                      <div class="txt">
+                        <div class="school">大阪体育大学浪商高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1に出たいから</li>
+                          <li>②古宮晴選手</li>
+                          <li>③チャンピオン</li>
+                          <li>④スピードを活かして優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/05.jpg" alt="壷井 龍翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">壷井 龍翔</div>
+                      <div class="txt">
+                        <div class="school">大阪府立桃谷高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①日本一になるためです。</li>
+                          <li>②武尊選手</li>
+                          <li>③世界一</li>
+                          <li>④高校1年生で優勝します！宜しくお願いします！！！押忍</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/06.jpg" alt="サガエ マテウス">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">サガエ マテウス</div>
+                      <div class="txt">
+                        <div class="school">岐阜県立八百津高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①兄を超えるため</li>
+                          <li>②木村“フィリップ”ミノル選手</li>
+                          <li>③チャンピオン</li>
+                          <li>④スピードとテクニック</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/07.jpg" alt="杉上 聖南">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">杉上 聖南</div>
+                      <div class="txt">
+                        <div class="school">福岡県久留米市立南筑高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①今回は、最後のK-1甲子園なので必ず優勝したいと思ったからです。</li>
+                          <li>②朝久裕貴選手・朝久泰央選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④一番面白い試合をして、必ず優勝します！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/08.jpg" alt="浦田 陸翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">浦田 陸翔</div>
+                      <div class="txt">
+                        <div class="school">STYLE高等学院 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1甲子園で優勝しK-1に出場したいから</li>
+                          <li>②武尊選手・元氣選手</li>
+                          <li>③K-1王者</li>
+                          <li>④僕のファイトスタイルは、ぶっ倒すためのスタイルなので全戦KOで優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/09.jpg" alt="吉村 匠">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">吉村 匠</div>
+                      <div class="txt">
+                        <div class="school">STYLE高等学院 <br class="sp">3年</div>
+                        <ul>
+                          <li>①日本一になる為。</li>
+                          <li>②野田蒼選手</li>
+                          <li>③K-1の世界チャンピオンになる！</li>
+                          <li>④今年が甲子園最後なので必ず優勝します！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/10.jpg" alt="安尾 瑠輝">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">安尾 瑠輝</div>
+                      <div class="txt">
+                        <div class="school">兵庫県立青雲高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①中学生では、極真空手全日本優勝したので、今度は、高校生でK-1甲子園で優勝したいからです</li>
+                          <li>②ｋ１心斎橋全てのプロ選手</li>
+                          <li>③K-1のリングで活躍したい</li>
+                          <li>④去年は、全日本K-1甲子園３位だったので今年は優勝。今までの練習と自分を信じて頂点まで登りつめる</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/11.jpg" alt="安枝 唯斗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">安枝 唯斗</div>
+                      <div class="txt">
+                        <div class="school">大阪府立大塚高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①強くなって有名になりたいからです</li>
+                          <li>②野杁正明選手</li>
+                          <li>③K-1ファイター</li>
+                          <li>④得意のパンチで相手を倒します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/12.jpg" alt="片川 稟翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">片川 稟翔</div>
+                      <div class="txt">
+                        <div class="school">福岡県立早良高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1甲子園チャンピオンになりたいからです。</li>
+                          <li>②堀口恭司選手</li>
+                          <li>③世界最強です。</li>
+                          <li>④僕が1番強いと信じています。誰にも負けません。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/13.jpg" alt="長谷川 煌">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">長谷川 煌</div>
+                      <div class="txt">
+                        <div class="school">岐阜県立可児工業高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①プロデビューしたいから</li>
+                          <li>②武尊選手</li>
+                          <li>③チャンピオンになる</li>
+                          <li>④どんどん前に出て面白い試合をします</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/14.jpg" alt="松本 海翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">松本 海翔</div>
+                      <div class="txt">
+                        <div class="school">芦屋学園高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①キックボクシングを始めた時からK-1甲子園で優勝してK-1選手になる事が目標でした。</li>
+                          <li>②篠原悠人選手</li>
+                          <li>③もちろん世界チャンピオンです！</li>
+                          <li>④アピールは特にありませんが、パンチも蹴りの技術も年齢関係無く人一倍だと思います。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                </div>
+
+              </div>
+
+
+
+              <div class="match-name">K-1甲子園 -60kg</div>
+
+
+              <div class="mb40">
+                <p class="match-area">東日本予選トーナメント</p>
+                <div class="champ-wrap flex">
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/51.jpg" alt="菅 誠真">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">菅 誠真</div>
+                      <div class="txt">
+                        <div class="school">都立足立高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①優勝したかったからです</li>
+                          <li>②金子晃大選手</li>
+                          <li>③特になし</li>
+                          <li>④優勝します！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/52.jpg" alt="雨宮 琉空">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">雨宮 琉空</div>
+                      <div class="txt">
+                        <div class="school">宮城県富谷高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①優勝したいから</li>
+                          <li>②武尊選手</li>
+                          <li>③プロキックボクサー</li>
+                          <li>④全力で頑張ります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/53.jpg" alt="柳田 竜弥">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">柳田 竜弥</div>
+                      <div class="txt">
+                        <div class="school">埼玉県立伊奈学園総合高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①小学生の頃からK-1甲子園に出場したいと思っていたからです</li>
+                          <li>②須藤元気選手</li>
+                          <li>③K-1ファイター</li>
+                          <li>④気持ちの強さと打たれ強さで頑張ります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/54.jpg" alt="髙尾 凌生">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">髙尾 凌生</div>
+                      <div class="txt">
+                        <div class="school">目黒日本大学高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①優勝してプロで活躍するために上京をしてきたから</li>
+                          <li>②武尊選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④全試合圧倒的に勝って優勝するので注目しててください！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/55.jpg" alt="小野寺 隼">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">小野寺 隼</div>
+                      <div class="txt">
+                        <div class="school">宇都宮短期大学附属高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①甲子園のベルトが欲しいから</li>
+                          <li>②大久保琉唯選手、野田蒼選手、壬生狼一輝選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④気持ちでは絶対負けないので注目してください</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/56.jpg" alt="吉田 圭伍">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">吉田 圭伍</div>
+                      <div class="txt">
+                        <div class="school">八洲学園高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1に出場したいから</li>
+                          <li>②芦澤竜誠選手</li>
+                          <li>③K-1ファイター</li>
+                          <li>④頑張ります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/57.jpg" alt="熊木 秀芽">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">熊木 秀芽</div>
+                      <div class="txt">
+                        <div class="school">長野県丸子修学館高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①キックボクシングが好きだから！</li>
+                          <li>②野杁正明選手</li>
+                          <li>③たくさん勝てる選手</li>
+                          <li>④気持ち</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/58.jpg" alt="高野 優也">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">高野 優也</div>
+                      <div class="txt">
+                        <div class="school">山梨県立韮崎工業高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①プロの試合を見て憧れたから</li>
+                          <li>②松本和樹選手</li>
+                          <li>③プロで活躍してお世話になった方々に恩返しをする</li>
+                          <li>④パンチに自信があるので注目してほしいです</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/59.png" alt="遠山 明彦">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">遠山 明彦</div>
+                      <div class="txt">
+                        <div class="school">第一学院高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K‐1プロファイターになりたいから！</li>
+                          <li>②武尊選手</li>
+                          <li>③K‐1を背負うチャンピオン！</li>
+                          <li>④リーチを活かした攻撃が得意です！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/60.jpg" alt="宮本 那月">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">宮本 那月</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立神奈川工業高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1甲子園で勝ちたいからです</li>
+                          <li>②武尊選手</li>
+                          <li>③K-1ファイターになることです</li>
+                          <li>④得意の蹴りで勝ちたいです</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/61.jpg" alt="横山 晏輝">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">横山 晏輝</div>
+                      <div class="txt">
+                        <div class="school">群馬県立新田暁高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①高校生日本一になるため</li>
+                          <li>②朝久泰央選手</li>
+                          <li>③K-1王者</li>
+                          <li>④ラストの甲子園圧倒して必ず優勝します！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+                </div>
+
+              </div>
+
+
+
+
+
+
+              <div class="mb40">
+                <p class="match-area">西日本予選トーナメント</p>
+                <div class="champ-wrap flex">
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/15.jpg" alt="早田 吏喜">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">早田 吏喜</div>
+                      <div class="txt">
+                        <div class="school">STYLE高等学院 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1チャンピオンになりたいため</li>
+                          <li>②マハムード・サッタリ選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④K-1の舞台で活躍することを目標に、福岡から引っ越して格闘技を学べるSTYLE高等学院に入学しました。絶対優勝します。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/16.jpg" alt="大土 慶治朗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">大土 慶治朗</div>
+                      <div class="txt">
+                        <div class="school">大阪市立都島工業高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①実力を確かめるため</li>
+                          <li>②黒田斗真選手</li>
+                          <li>③電気関係の会社で働く</li>
+                          <li>④今年でラストなので絶対に勝ちます</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/17.jpg" alt="今泉 瑛司">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">今泉 瑛司</div>
+                      <div class="txt">
+                        <div class="school">桜丘高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①日本一になりたい</li>
+                          <li>②武尊選手</li>
+                          <li>③プロの格闘家</li>
+                          <li>④日本一になるために日々練習しています。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/18.jpg" alt="原田 翔貴">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">原田 翔貴</div>
+                      <div class="txt">
+                        <div class="school">大阪府立長野高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1甲子園でチャンピオンになりたいから。</li>
+                          <li>②玖村将史選手</li>
+                          <li>③K-1で世界チャンピオンになる事。</li>
+                          <li>④相手の攻撃を貰わず自分の攻撃を当てれる事です。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/19.jpg" alt="吉田 晄成">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">吉田 晄成</div>
+                      <div class="txt">
+                        <div class="school">福岡県立早良高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①自分がどこまでやれるか試したい</li>
+                          <li>②那須川天心選手</li>
+                          <li>③大舞台で活躍する</li>
+                          <li>④持ち味を活かして勝ちます</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/20.jpg" alt="野中 大翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">野中 大翔</div>
+                      <div class="txt">
+                        <div class="school">福岡県立玄洋高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1甲子園で優勝する事が目標だから</li>
+                          <li>②平本蓮選手</li>
+                          <li>③プロキックボクサー</li>
+                          <li>④自分の良いところをいかす試合をして優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/21.jpg" alt="金城　樹">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">金城　樹</div>
+                      <div class="txt">
+                        <div class="school">沖縄県立豊見城南高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①高校最後に華を咲かせる為！</li>
+                          <li>②芦澤竜誠選手</li>
+                          <li>③プロサッカー選手</li>
+                          <li>④がむしゃらな男！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/22.jpg" alt="橋本 雷汰">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">橋本 雷汰</div>
+                      <div class="txt">
+                        <div class="school">三重県立松阪工業高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①これから活躍するために優勝しなければならないから</li>
+                          <li>②野杁正明選手</li>
+                          <li>③最強になる</li>
+                          <li>左ストレートぶちこみます</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/23.jpg" alt="橋本 楓汰">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">橋本 楓汰</div>
+                      <div class="txt">
+                        <div class="school">三重県立松阪工業高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1チャンピオン目指したいからです。</li>
+                          <li>②野杁正明選手</li>
+                          <li>③誰よりも強くなる。</li>
+                          <li>④根性と打ち合いだけは負けません。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/24.jpg" alt="安部 篤輝">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">安部 篤輝</div>
+                      <div class="txt">
+                        <div class="school">小出美容専門学校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①自分の実力がしりたく</li>
+                          <li>②皇治選手</li>
+                          <li>③プロキックボクサー</li>
+                          <li>④パンチ力には自信あります　絶対的に負けず嫌いです</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/25.jpg" alt="茅野 颯太">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">茅野 颯太</div>
+                      <div class="txt">
+                        <div class="school">大阪府立枚方なぎさ高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①高校最後の思い出作り</li>
+                          <li>②芦澤竜誠選手</li>
+                          <li>③K-1で活躍する</li>
+                          <li>④頑張ります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/26.jpg" alt="川口 颯大">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">川口 颯大</div>
+                      <div class="txt">
+                        <div class="school">鹿島学園高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①大きい大会なのは分かってるけど俺なら1番盛り上がる試合が出来ると思ったからです</li>
+                          <li>②武尊選手</li>
+                          <li>③無敗の世界王者全試合ko</li>
+                          <li>④攻撃的なファイトスタイル</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                </div>
+
+              </div>
+
+
+
+              <div class="match-name">K-1甲子園 -65kg</div>
+              <div class="mb40">
+                <p class="match-area">東日本予選トーナメント</p>
+                <div class="champ-wrap flex">
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/62.jpg" alt="会田 生琉">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">会田 生琉</div>
+                      <div class="txt">
+                        <div class="school">埼玉県立富士見高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①プロになるために出場を決めた</li>
+                          <li>②コナーマクレガー選手</li>
+                          <li>③プロになって有名になる</li>
+                          <li>④誰よりも強い自信がある</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/63.jpg" alt="三浦 柊哉">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">三浦 柊哉</div>
+                      <div class="txt">
+                        <div class="school">東北学院榴ケ岡高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①優勝するため</li>
+                          <li>②平本蓮選手</li>
+                          <li>③世界一</li>
+                          <li>④蹴りが得意</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/64.jpg" alt="山田 昂生">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">山田 昂生</div>
+                      <div class="txt">
+                        <div class="school">千葉県立津田沼高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①強くなるため</li>
+                          <li>②桜庭和志選手</li>
+                          <li>③強くなる</li>
+                          <li>④スタミナと気持ちで勝負します!</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/65.jpg" alt="猪瀬 尚希">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">猪瀬 尚希</div>
+                      <div class="txt">
+                        <div class="school">東京都立中野工業高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①キックボクシング始めた頃からの夢だったから。</li>
+                          <li>②璃明武選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④キックボクシング始めた頃からの夢だったK-1甲子園にやっと出場できるので今までやってきた練習を思う存分発揮出来るように頑張ります。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/66.jpg" alt="松田 桜太朗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">松田 桜太朗</div>
+                      <div class="txt">
+                        <div class="school">東北学院高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①自分の実力でどこまで目指せるのか試したいから。今までの努力を目に見えるかたちで周りの方たちにみせたい。</li>
+                          <li>②野杁正明選手</li>
+                          <li>③みんなから知られるプロキックボクサー</li>
+                          <li>④最後まで諦めず前に出続ける気持ち</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/67.jpg" alt="桑野 浩輝">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">桑野 浩輝</div>
+                      <div class="txt">
+                        <div class="school">千葉県立茂原高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①去年と違う試合をしたいからです。</li>
+                          <li>②瀧谷渉太選手</li>
+                          <li>③今より強くなる事です。</li>
+                          <li>④今年の僕は去年と違うという事を試合で出していきます。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/68.jpg" alt="田澤 瑠唯">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">田澤 瑠唯</div>
+                      <div class="txt">
+                        <div class="school">高崎商科大学附属高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①日本一になるため</li>
+                          <li>②横山巧選手、横山朋哉選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④テクニックで負けても気持ちで勝ちます</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+
+                </div>
+
+              </div>
+
+
+              <div class="mb40">
+                <p class="match-area">西日本予選トーナメント</p>
+                <div class="champ-wrap flex">
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/27.jpg" alt="柳谷 涼太">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">柳谷 涼太</div>
+                      <div class="txt">
+                        <div class="school">兵庫県立川西明峰高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①前の試合て負けて悔しかったから</li>
+                          <li>②特になし</li>
+                          <li>③キックボクシングの指導者</li>
+                          <li>④素早い動きができる</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/28.jpg" alt="竹本 嵐舞">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">竹本 嵐舞</div>
+                      <div class="txt">
+                        <div class="school">高知県立須崎総合高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①優勝したいから</li>
+                          <li>②武尊選手</li>
+                          <li>③チャンピオン</li>
+                          <li>④絶対優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/29.jpg" alt="上田 咲也">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">上田 咲也</div>
+                      <div class="txt">
+                        <div class="school">大阪府立茨木西高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①前回3位だったので今年は優勝したい。</li>
+                          <li>②野田蒼選手</li>
+                          <li>③K-1でベルトを獲る。</li>
+                          <li>④去年より強くなっているので今年は必ず優勝したい。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/30.jpg" alt="武内 天我">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">武内 天我</div>
+                      <div class="txt">
+                        <div class="school">三重高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①経験が大切だと思うから。</li>
+                          <li>②朝倉未来選手</li>
+                          <li>③毎日を笑って過ごすこと。</li>
+                          <li>④気持ちだけは負けない。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+
+
+
+              <div class="match-name">女子</div>
+
+              <div class="mb40">
+                <p class="match-area">東日本予選トーナメント</p>
+                <div class="champ-wrap flex">
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/69.jpg" alt="青木 麻那花">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">青木 麻那花</div>
+                      <div class="txt">
+                        <div class="school">群馬県立前橋高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①今しかできないことに挑戦して、未来に繋がる結果を残したいからです。</li>
+                          <li>②武尊選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④自分を信じて全力で戦い抜きます。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/70.jpg" alt="西村 来帆梨">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">西村 来帆梨</div>
+                      <div class="txt">
+                        <div class="school">埼玉県立与野高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K‐1甲子園に出場したいと思っていたから</li>
+                          <li>②MOE選手</li>
+                          <li>③K‐1のプロリングに立つこと</li>
+                          <li>④一生懸命闘います。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+
+
+              <div class="mb40">
+                <p class="match-area">西日本予選トーナメント</p>
+                <div class="champ-wrap flex">
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/31.jpg" alt="坂尻 桃音">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">坂尻 桃音</div>
+                      <div class="txt">
+                        <div class="school">石川県立伏見高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①経験を積みたいから。</li>
+                          <li>②菅原美優選手</li>
+                          <li>③プロ選手</li>
+                          <li>④とにかく攻めます。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/32.jpg" alt="末松 晄">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">末松 晄</div>
+                      <div class="txt">
+                        <div class="school">福岡県立玄洋高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①K-1の舞台に出るための、第一歩だと思ったからです</li>
+                          <li>②武尊選手</li>
+                          <li>③世界チャンピオンになりたいです</li>
+                          <li>④印象付けられるような試合ができるように精一杯頑張ります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+
+
+              <div class="match-name">K-1甲子園 -55kg</div>
+
+              <div class="mb40">
+                <p class="match-area">東日本予選トーナメント</p>
+
+                <div class="champ-wrap flex">
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/33.jpg" alt="永谷 龍希">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">永谷 龍希</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立横浜修悠館高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①去年のK-1甲子園の映像を見て絶対に自分が優勝できる自信があるので出場を決めました。</li>
+                          <li>②武尊選手</li>
+                          <li>③K-1世界王者。世界で一番強くてかっこいい男になる</li>
+                          <li>④絶対、俺が優勝する。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/34.jpg" alt="植草 秀斗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">植草 秀斗</div>
+                      <div class="txt">
+                        <div class="school">関東国際高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①夢だった</li>
+                          <li>②武尊選手</li>
+                          <li>③甲子園で結果を残して格闘技を世界中に拡げたい</li>
+                          <li>④根性見せます。押忍</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/35.jpg" alt="原 観大">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">原 観大</div>
+                      <div class="txt">
+                        <div class="school">わせがく高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K‐1チャンピオンになりたいため</li>
+                          <li>②横山巧選手、横山朋哉選手</li>
+                          <li>③K‐1チャンピオン</li>
+                          <li>④初出場なので、精一杯頑張ります！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/36.jpg" alt="中村 理貴人">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">中村 理貴人</div>
+                      <div class="txt">
+                        <div class="school">身延山高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①強くなりたいから。</li>
+                          <li>②武尊選手</li>
+                          <li>③格闘家</li>
+                          <li>④頑張ります</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/37.jpg" alt="波戸 慶心">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">波戸 慶心</div>
+                      <div class="txt">
+                        <div class="school">都立板橋有徳高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①中学時代からK-1甲子園に出場する事が夢の一つでした。将来の目標を目指す為の大事な第一歩です。</li>
+                          <li>②軍司泰斗選手、芦澤竜誠選手、卜部功也選手野杁正明選手　武尊選手</li>
+                          <li>③K-1 WORLD GPチャンピオン</li>
+                          <li>④キックを始めて間もないですがバックボーンのフルコン空手を武器に全力で挑みます！</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/38.jpg" alt="菊地 海斗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">菊地 海斗</div>
+                      <div class="txt">
+                        <div class="school">松本国際高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①有名になるため。自分の実力を知るため</li>
+                          <li>②野杁正明選手</li>
+                          <li>③誰よりも強くなること</li>
+                          <li>④K-1が好きです</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/39.jpg" alt="神山 世成">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">神山 世成</div>
+                      <div class="txt">
+                        <div class="school">飛鳥未来高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①プロになりたいから</li>
+                          <li>②佐々木大蔵選手</li>
+                          <li>③K‐1ファイター</li>
+                          <li>④面白い試合をします</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/40.jpg" alt="川野 龍輝">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">川野 龍輝</div>
+                      <div class="txt">
+                        <div class="school">都立荻窪高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1甲子園で優勝したい。</li>
+                          <li>②武尊選手</li>
+                          <li>③プロになってK-1のベルトを取る。</li>
+                          <li>④蹴り技が得意です。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/41.jpg" alt="塚田 麗王">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">塚田 麗王</div>
+                      <div class="txt">
+                        <div class="school">茨城県立下妻第二高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①プロになるため</li>
+                          <li>②野杁正明選手</li>
+                          <li>③チャンピオンベルトを巻くこと</li>
+                          <li>④絶対優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/42.jpg" alt="酒寄 珠玲葵">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">酒寄 珠玲葵</div>
+                      <div class="txt">
+                        <div class="school">茨城県立下館第二高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1甲子園に出場するのが小さい頃からの夢だったから</li>
+                          <li>②野杁正明選手</li>
+                          <li>③消防士</li>
+                          <li>④印象に残る試合をします</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/43.jpg" alt="渡部 慎之介">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">渡部 慎之介</div>
+                      <div class="txt">
+                        <div class="school">武蔵越生高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①世界を取るために強いひとと戦いたいから</li>
+                          <li>②レオナペタス選手</li>
+                          <li>③世界一強い格闘家</li>
+                          <li>④気合いがあります。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/44.jpg" alt="小川 叶翔">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">小川 叶翔</div>
+                      <div class="txt">
+                        <div class="school">東北学院榴ヶ岡高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①自分の夢に近づくため</li>
+                          <li>②武尊選手</li>
+                          <li>③K-1世界チャンピオン</li>
+                          <li>④自分の力を最大限に発揮して優勝します</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/45.jpg" alt="髙見 海凪">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">髙見 海凪</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立横浜旭陵高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①K-1ファイターが皆んな出場して優勝してるから。</li>
+                          <li>②里見柚己選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④スターダストレフティ直伝の左ストレート</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/46.jpg" alt="高橋 玲音">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">高橋 玲音</div>
+                      <div class="txt">
+                        <div class="school">目黒日本大学高校 <br class="sp">1年</div>
+                        <ul>
+                          <li>①チャンピオンになるため</li>
+                          <li>②玖村将史選手</li>
+                          <li>③世界で通用するチャンピオン</li>
+                          <li>④チャンピオンになるので応援よろしくお願いします</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/47.jpg" alt="結城 優">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">結城 優</div>
+                      <div class="txt">
+                        <div class="school">埼玉県立八潮南高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①K-1甲子園はプロの登竜門なので。</li>
+                          <li>②野杁正明選手</li>
+                          <li>③K-1のベルトを獲ること。</li>
+                          <li>④中学時代はタイなどで試合もしましたが、中学最後のトーナメントで結果が出せず、ここまで頑張ってきました。宜しくお願い致します。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/48.jpg" alt="黒田 真夏">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">黒田 真夏</div>
+                      <div class="txt">
+                        <div class="school">日本体育大学荏原高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①プロのK-1リングに一歩近づく為</li>
+                          <li>②武尊選手</li>
+                          <li>③K-1・Krush王者</li>
+                          <li>④空手で培ってきた多才な足技を見て頂きたい。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/49.jpg" alt="上田 絢斗">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">上田 絢斗</div>
+                      <div class="txt">
+                        <div class="school">静岡県立静岡東高校 <br class="sp">2年</div>
+                        <ul>
+                          <li>①自分の悔いのないように本気で戦いたいから。</li>
+                          <li>②武尊選手</li>
+                          <li>③この試合を経てメンタルの強い人間になる。</li>
+                          <li>④蹴りが得意です。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="champ-one">
+                    <div class="img">
+                      <img src="lib/img/fighter/2022/50.jpg" alt="大鹿 統毅">
+                    </div>
+                    <div class="txt_area">
+                      <div class="name">大鹿 統毅</div>
+                      <div class="txt">
+                        <div class="school">神奈川県立西浜高校 <br class="sp">3年</div>
+                        <ul>
+                          <li>①高校最後の年にK-1甲子園に挑戦して優勝したいとおもったからです。</li>
+                          <li>②秋元皓貴選手</li>
+                          <li>③K-1チャンピオン</li>
+                          <li>④幼少より父に鍛えられ空手　キックをやってきました。K-１甲子園で優勝できるようがんばります。</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+
+
+
+
+
+
+
+
+
+
+
+            </div>
+
+          </div>
+
+
+
+
+        </div>
+      </div>
+    </div>
+    <!--/v-card-->
+
+
+    <!--card-->
+    <div id="card_area">
+      <div class="section card bg_gold color_w" style="text-align: center;">
+        <div class="champion-wrap col04">
+          <h2>対戦カード</h2>
+          <!--
+          <div class="coming">COMING SOON!</div>
+          -->
+
+          <p class="card_area_img">
+            <img src="lib/img/koshien001.jpg" alt="">
+            <img src="lib/img/college001.jpg" alt="">
+          </p>
+
+          <div>
+            <ul>
+              <li><a href="lib/img/koushien_tournament2022.pdf" class="link">【K-1甲子園】<br><span>西日本トーナメント表</span></a></li>
+              <li><a href="lib/img/koushien_tournament2022_02.pdf" class="link">【K-1甲子園】<br><span>東日本トーナメント表</span></a></li>
+              <!--
+              <li><a href="lib/img/pdf/koshien_onematch-tournament.pdf">【K-1甲子園】<br><span>ワンマッチトーナメント表</a></li>
+              </span><li><a href="lib/img/pdf/college_tournament.pdf">【K-1カレッジ】<br><span>トーナメント表</span></a></li>
+              <li><a href="lib/img/pdf/college_onematch-tournament.pdf">【K-1カレッジ】<br><span>ワンマッチトーナメント表</span></a></li>  
+              <li><a href="lib/img/pdf/schedule.pdf"><span>タイムスケジュール</span></a></li>
+            -->
+            </ul>
+          </div>
+
+
+        </div>
+      </div>
+    </div>
+
+    <!--歴代王者-->
+    <div id="champ_area">
+      <div class="section champ bg_champ">
+        <h2 class="color_blk">歴代王者<span>(2014年〜)</span></h2>
+
+        <div class="champion-wrap col04">
+          <div class="mb40">
+            <div class="match-name">K-1甲子園</div>
+            <!--選手-->
+            <div class="champ-wrap flex">
+              <!--2021-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2021_01.jpg" alt="大久保琉唯">
+                </div>
+                <div class="txt_area">
+                  <div class="name">大久保 琉唯<span></span></div>
+                  <div class="year">K-1甲子園2021 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2021_02.jpg" alt="天野颯大">
+                </div>
+                <div class="txt_area">
+                  <div class="name">天野 颯大<span></span></div>
+                  <div class="year">K-1甲子園2021 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2021_03.jpg" alt="古宮晴">
+                </div>
+                <div class="txt_area">
+                  <div class="name">古宮 晴<span></span></div>
+                  <div class="year">K-1甲子園2021 -65kg王者</div>
+                </div>
+              </div>
+              <!--2020-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2020_01.jpg" alt="野田 蒼">
+                </div>
+                <div class="txt_area">
+                  <div class="name">野田 蒼 <span></span></div>
+                  <div class="year">K-1甲子園2020 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2020_02.jpg" alt="松山 勇汰">
+                </div>
+                <div class="txt_area">
+                  <div class="name">松山勇汰<span></span></div>
+                  <div class="year">K-1甲子園2020 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2020_03.jpg" alt="大庭 龍華">
+                </div>
+                <div class="txt_area">
+                  <div class="name">大庭 龍華 <span></span></div>
+                  <div class="year">K-1甲子園2020 -65kg王者</div>
+                </div>
+              </div>
+              <!--2019-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2019_01.jpg" alt="山脇飛翼">
+                </div>
+                <div class="txt_area">
+                  <div class="name">山脇 飛翼 <span>Takuda Kazuma</span></div>
+                  <div class="year">K-1甲子園2019 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2019_02.jpg" alt="石田 龍大">
+                </div>
+                <div class="txt_area">
+                  <div class="name">石田 龍大 <span>Yamaura Rikiya</span></div>
+                  <div class="year">K-1甲子園2019 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2019_03.jpg" alt="大庭 龍華">
+                </div>
+                <div class="txt_area">
+                  <div class="name">大庭 龍華 <span>Kondo Kaisei</span></div>
+                  <div class="year">K-1甲子園2019 -65kg王者</div>
+                </div>
+              </div>
+              <!--2018-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2018_01.jpg" alt="多久田和馬">
+                </div>
+                <div class="txt_area">
+                  <div class="name">多久田 和馬 <span>Takuda Kazuma</span></div>
+                  <div class="year">K-1甲子園2018 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2018_02.jpg" alt="山浦力也">
+                </div>
+                <div class="txt_area">
+                  <div class="name">山浦 力也 <span>Yamaura Rikiya</span></div>
+                  <div class="year">K-1甲子園2018 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2018_03.jpg" alt="近藤魁成">
+                </div>
+                <div class="txt_area">
+                  <div class="name">近藤 魁成 <span>Kondo Kaisei</span></div>
+                  <div class="year">K-1甲子園2018 -65kg王者</div>
+                </div>
+              </div>
+              <!--2017-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2017_01.jpg" alt="椿原龍矢">
+                </div>
+                <div class="txt_area">
+                  <div class="name">椿原 龍矢 <span>Tsubakihara Tatsuya</span></div>
+                  <div class="year">K-1甲子園2017 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2017_02.jpg" alt="兼田将暉">
+                </div>
+                <div class="txt_area">
+                  <div class="name">兼田 将暉 <span>Kaneda Shoki</span></div>
+                  <div class="year">K-1甲子園2017 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2017_03.jpg" alt="近藤魁成">
+                </div>
+                <div class="txt_area">
+                  <div class="name">近藤 魁成 <span>Kondo Kaisei</span></div>
+                  <div class="year">K-1甲子園2017 -65kg王者</div>
+                </div>
+              </div>
+              <!--2016-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2016_01.jpg" alt="軍司泰斗">
+                </div>
+                <div class="txt_area">
+                  <div class="name">軍司 泰斗 <span>Gunji Taito</span></div>
+                  <div class="year">K-1甲子園2016 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2016_02.jpg" alt="西京佑馬">
+                </div>
+                <div class="txt_area">
+                  <div class="name">西京 佑馬 <span>/ Saikyo Yuma</span></div>
+                  <div class="year">K-1甲子園2016 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2016_03.jpg" alt="近藤拳成">
+                </div>
+                <div class="txt_area">
+                  <div class="name">近藤 拳成 <span>Kondo Kensei</span></div>
+                  <div class="year">K-1甲子園2016 -65kg王者</div>
+                </div>
+              </div>
+              <!--2015-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2015_01.jpg" alt="西京 春馬">
+                </div>
+                <div class="txt_area">
+                  <div class="name">西京 春馬 <span>Saikyo Haruma</span></div>
+                  <div class="year">K-1甲子園2015 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2015_02.jpg" alt="篠原悠人">
+                </div>
+                <div class="txt_area">
+                  <div class="name">篠原 悠人 <span>Shinohara Yuto</span></div>
+                  <div class="year">K-1甲子園2015 -65kg王者</div>
+                </div>
+              </div>
+              <!--2014-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champ2014_01.jpg" alt="平本蓮">
+                </div>
+                <div class="txt_area">
+                  <div class="name">平本 蓮 <span>Hiramoto Ren</span></div>
+                  <div class="year">K-1甲子園2014王者</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="college">
+            <div class="match-name">K-1カレッジ</div>
+            <div class="champ-wrap flex">
+              <!--2021-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2021_01.jpg" alt="内田竜斗">
+                </div>
+                <div class="txt_area">
+                  <div class="name">内田 竜斗</div>
+                  <div class="year">K-1カレッジ2021 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2021_02.jpg" alt="安晟太">
+                </div>
+                <div class="txt_area">
+                  <div class="name">安 晟太</div>
+                  <div class="year">K-1カレッジ2021 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2021_03.jpg" alt="切詰大貴">
+                </div>
+                <div class="txt_area">
+                  <div class="name">切詰 大貴</div>
+                  <div class="year">K-1カレッジ2021 -65kg王者</div>
+                </div>
+              </div>
+              <!--2020-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2020_01.jpg" alt="前薗輝久">
+                </div>
+                <div class="txt_area">
+                  <div class="name">前薗 輝久</div>
+                  <div class="year">K-1カレッジ2020 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2020_02.jpg" alt="寺島想">
+                </div>
+                <div class="txt_area">
+                  <div class="name">寺島 想</div>
+                  <div class="year">K-1カレッジ2020 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2020_03.jpg" alt="田中志龍">
+                </div>
+                <div class="txt_area">
+                  <div class="name">田中 志龍</div>
+                  <div class="year">K-1カレッジ2020 -65kg王者</div>
+                </div>
+              </div>
+              <!--2019-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2019_01.jpg" alt="池田幸司">
+                </div>
+                <div class="txt_area">
+                  <div class="name">池田 幸司</div>
+                  <div class="year">K-1カレッジ2019 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2019_02.jpg" alt="豊田優輝">
+                </div>
+                <div class="txt_area">
+                  <div class="name">豊田 優輝</div>
+                  <div class="year">K-1カレッジ2019 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2019_03.jpg" alt="那須梨緒弥">
+                </div>
+                <div class="txt_area">
+                  <div class="name">那須 梨緒弥</div>
+                  <div class="year">K-1カレッジ2019 -65kg王者</div>
+                </div>
+              </div>
+              <!--2018-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2018_01.jpg" alt="松本日向">
+                </div>
+                <div class="txt_area">
+                  <div class="name">松本 日向</div>
+                  <div class="year">K-1カレッジ2018 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2018_02.jpg" alt="提髪和希">
+                </div>
+                <div class="txt_area">
+                  <div class="name">提髪 和希</div>
+                  <div class="year">K-1カレッジ2018 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2018_03.jpg" alt="山本 真一郎">
+                </div>
+                <div class="txt_area">
+                  <div class="name">山本 真一郎</div>
+                  <div class="year">K-1カレッジ2018 -65kg王者</div>
+                </div>
+              </div>
+              <!--2017-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2017_01.jpg" alt="野村優">
+                </div>
+                <div class="txt_area">
+                  <div class="name">野村 優</div>
+                  <div class="year">K-1カレッジ2017 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2017_02.jpg" alt="内田道隆">
+                </div>
+                <div class="txt_area">
+                  <div class="name">内田 道隆</div>
+                  <div class="year">K-1カレッジ2017 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2017_03.jpg" alt="佐野純平">
+                </div>
+                <div class="txt_area">
+                  <div class="name">佐野 純平</div>
+                  <div class="year">K-1カレッジ2017 -65kg王者</div>
+                </div>
+              </div>
+              <!--2016-->
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2016_01.jpg" alt="桑田裕太">
+                </div>
+                <div class="txt_area">
+                  <div class="name">桑田 裕太</div>
+                  <div class="year">K-1カレッジ2016 -55kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2016_02.jpg" alt="森井洸介">
+                </div>
+                <div class="txt_area">
+                  <div class="name">森井 洸介</div>
+                  <div class="year">K-1カレッジ2016 -60kg王者</div>
+                </div>
+              </div>
+              <div class="champ-one">
+                <div class="img">
+                  <img src="lib/img/champ/champC2016_03.jpg" alt="近藤拳成">
+                </div>
+                <div class="txt_area">
+                  <div class="name">森 香津眞</div>
+                  <div class="year">K-1カレッジ2016 -65kg王者</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--/歴代王者-->
+
+    <!--大会日程-->
+    <div id="date_area">
+      <div class="section detail">
+        <h2 class="color_blk">大会日程</h2>
+
+        <div class="detail-wrap">
+          <div class="yosen-ttl">
+            会場
+          </div>
+          <table>
+            <tr>
+              <th>大会名</th>
+              <td>K-1甲子園2022～西日本予選トーナメント～</td>
+            </tr>
+            <tr>
+              <th>日程</th>
+              <td>2022年07月03日(日) </td>
+            </tr>
+            <tr>
+              <th>会場</th>
+              <td>大阪・176BOX</td>
+            </tr>
+            <tr>
+              <th>アクセス</th>
+              <td>
+                〒561-0831 大阪府豊中市庄内東町5丁目7-25
+              </td>
+            </tr>
+          </table>
+          <div class="ggmap">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3278.301285421968!2d135.47569151523962!3d34.74800258042236!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6000e508a1028e6b%3A0xf4eb8be1c411d800!2z44CSNTYxLTA4MzEg5aSn6Ziq5bqc6LGK5Lit5biC5bqE5YaF5p2x55S677yV5LiB55uu77yX4oiS77yS77yV!5e0!3m2!1sja!2sjp!4v1616394976672!5m2!1sja!2sjp" width="960" height="460" frameborder="0" style="border:0;" allowfullscreen="" aria-hidden="false" tabindex="0"></iframe>
+          </div>
+        </div>
+
+        <br>
+        <div class="detail-wrap">
+          <div class="yosen-ttl">
+            会場
+          </div>
+          <table>
+            <tr>
+              <th>大会名</th>
+              <td>K-1甲子園2022～東日本予選トーナメント～</td>
+            </tr>
+            <tr>
+              <th>日程</th>
+              <td>2022年07月24日(日) </td>
+            </tr>
+            <tr>
+              <th>会場</th>
+              <td>東京・GENスポーツパレス</td>
+            </tr>
+            <tr>
+              <th>アクセス</th>
+              <td>
+                〒169-0073 東京都新宿区百人町2-23-25
+              </td>
+            </tr>
+          </table>
+          <div class="ggmap">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3239.8962321273602!2d139.69438641526557!3d35.70417108018895!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188d31fea05bc1%3A0xfcc6db6b3394c4af!2z44CSMTY5LTAwNzMg5p2x5Lqs6YO95paw5a6_5Yy655m-5Lq655S677yS5LiB55uu77yS77yT4oiS77yS77yV!5e0!3m2!1sja!2sjp!4v1616395185581!5m2!1sja!2sjp" width="960" height="460" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+          </div>
+        </div>
+
+        <br>
+        <div class="detail-wrap">
+          <div class="yosen-ttl">
+            会場
+          </div>
+          <table>
+            <tr>
+              <th>大会名</th>
+              <td>K-1甲子園2022～高校生日本一決定トーナメント～</td>
+            </tr>
+            <tr>
+              <th>日程</th>
+              <td>2022年08月21日(日) </td>
+            </tr>
+            <tr>
+              <th>会場</th>
+              <td>東京・GENスポーツパレス</td>
+            </tr>
+            <tr>
+              <th>アクセス</th>
+              <td>
+                〒169-0073 東京都新宿区百人町2-23-25
+              </td>
+            </tr>
+          </table>
+          <div class="ggmap">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3239.8962321273602!2d139.69438641526557!3d35.70417108018895!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188d31fea05bc1%3A0xfcc6db6b3394c4af!2z44CSMTY5LTAwNzMg5p2x5Lqs6YO95paw5a6_5Yy655m-5Lq655S677yS5LiB55uu77yS77yT4oiS77yS77yV!5e0!3m2!1sja!2sjp!4v1616395185581!5m2!1sja!2sjp" width="960" height="460" frameborder="0" style="border:0;" allowfullscreen="" aria-hidden="false" tabindex="0"></iframe>
+          </div>
+        </div>
+        <br>
+        <div class="detail-wrap">
+          <div class="yosen-ttl">
+            会場
+          </div>
+          <table>
+            <tr>
+              <th>大会名</th>
+              <td>K-1カレッジ2022～大学生日本一決定トーナメント～</td>
+            </tr>
+            <tr>
+              <th>日程</th>
+              <td>2022年08月21日(日) </td>
+            </tr>
+            <tr>
+              <th>会場</th>
+              <td>東京・GENスポーツパレス</td>
+            </tr>
+            <tr>
+              <th>アクセス</th>
+              <td>
+                〒169-0073 東京都新宿区百人町2-23-25
+              </td>
+            </tr>
+          </table>
+          <div class="ggmap">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3239.8962321273602!2d139.69438641526557!3d35.70417108018895!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188d31fea05bc1%3A0xfcc6db6b3394c4af!2z44CSMTY5LTAwNzMg5p2x5Lqs6YO95paw5a6_5Yy655m-5Lq655S677yS5LiB55uu77yS77yT4oiS77yS77yV!5e0!3m2!1sja!2sjp!4v1616395185581!5m2!1sja!2sjp" width="960" height="460" frameborder="0" style="border:0;" allowfullscreen="" aria-hidden="false" tabindex="0"></iframe>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+    <!--/大会概要-->
+
+
+
+
+    <!--スポンサー
+<div class="section sponsor bg_gray">
+	<h2>協賛</h2>
+	<p><a href="http://www.saisan.net/" target="_blank"><img src="lib/img/sponsor.png" alt="Gas One" class="links"></a></p>
+</div>
+-->
+    <!--/スポンサー-->
+
+    <!--LINK-->
+    <div class="section link">
+      <ul>
+        <li><a href="/" target="_blank">
+            <img src="lib/img/bnr/bnr01.png" alt="K-1" class="links">
+          </a></li>
+        <li><a href="/ama/" target="_blank">
+            <img src="lib/img/bnr/bnr05.png" alt="K-1アマチュア" class="links">
+          </a></li>
+        <li><a href="https://www.k-1gym.com/" target="_blank">
+            <img src="lib/img/bnr/bnr06.png" alt="K-1 GYM" class="links">
+          </a></li>
+      </ul>
+    </div>
+    <!--/LINK-->
+  </div>
+  <!--/wrap-->
+
+
+  <!--TOP戻る-->
+  <script>
+    $(function() {
+      var showFlag = false;
+      var topBtn = $('#page-top');
+      topBtn.css('bottom', '-100px');
+      var showFlag = false;
+      //スクロールが100に達したらボタン表示 40→66
+      $(window).scroll(function() {
+        if ($(this).scrollTop() > 100) {
+          if (showFlag == false) {
+            showFlag = true;
+            topBtn.stop().animate({
+              'bottom': '66px'
+            }, 200);
+          }
+        } else {
+          if (showFlag) {
+            showFlag = false;
+            topBtn.stop().animate({
+              'bottom': '-200px'
+            }, 200);
+          }
+        }
+      });
+      //スクロールしてトップ
+      topBtn.on('touchend click', function() {
+        // topBtn.click(function () {
+        $('body,html').animate({
+          scrollTop: 0
+        }, 500);
+        return false;
+      });
+    });
+  </script>
+
+  <p id="page-top"><a href="#">
+      <img src="/lib/img/_icon/back-top.png" class="pc">
+      <img src="/lib/img/_icon/back-top_sp.png" class="sp">
+    </a></p>
+  <!--/TOP戻る-->
+
+
+
+  <!--footer-->
+  <div class="footer">
+    <p>©2019.M-1 Sports Media Co.,Ltd.All Rights Reserved.</p>
+  </div>
+  <!--/footer-->
+  <div class="sp">
+    <div class="under-link">
+      <a href="#date_area">大会日程</a>
+    </div>
+  </div>
+  <!--アナリティクス-->
+  <script>
+    (function(i, s, o, g, r, a, m) {
+      i['GoogleAnalyticsObject'] = r;
+      i[r] = i[r] || function() {
+        (i[r].q = i[r].q || []).push(arguments)
+      }, i[r].l = 1 * new Date();
+      a = s.createElement(o),
+        m = s.getElementsByTagName(o)[0];
+      a.async = 1;
+      a.src = g;
+      m.parentNode.insertBefore(a, m)
+    })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
+
+    ga('create', 'UA-102211448-1', 'auto');
+    ga('send', 'pageview');
+  </script>
+</body>
+
+</html>
