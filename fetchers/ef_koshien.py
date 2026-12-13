@@ -28,7 +28,7 @@ def gym_of(g):
     if len(parts) < 2:
         return ''
     x = parts[-1]
-    if re.search(r'同校|高校|高等|学校|学園|学院|大学|部$', x):
+    if re.search(r'同校|高校|高等|学校|学園|学院|大学|(?<!支)部$', x):
         return ''
     return x
 

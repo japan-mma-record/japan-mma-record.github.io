@@ -534,6 +534,8 @@ def load():
                                              ('k1ama_koshien', 'k1_koshien', 'k1a', 'キック', False),
                                              # 100回目：eFight の【K-1甲子園】の全試合結果の記事（fetchers/ef_koshien.py、一度だけ。2011年の東日本ラウンド）。所属は（高校/ジム）のジムだけ
                                              ('efk_koshien', 'k1_koshien', 'efk', 'キック', True),
+                                             # 100回目：GBR の K-1甲子園の地区予選（fetchers/gbr_koshien.py、一度だけ。2009年6月28日 関東地区予選の特別試合・査定試合、2010年8月25日 東日本ラウンド）
+                                             ('gbr_koshien', 'k1_koshien', 'gbk', 'キック', True),
                                              ('br97_jka', 'japan_kickboxing_association', 'b7c', 'キック', True), ('br97_nkb', 'nkb', 'b7e', 'キック', True), ('br97_bigbang', 'bigbang', 'b7f', 'キック', True), ('br97_hoostcup', 'hoost_cup', 'b7q', 'キック', True), ('br97_rise', 'rise', 'b7r', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
