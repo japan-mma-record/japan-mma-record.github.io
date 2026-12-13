@@ -1121,6 +1121,16 @@ def load():
         elif k in bouts:
             pair = frozenset((norm(x['fighter1']), norm(x['fighter2'])))
             n0 = len(bouts[k])
+            if (x.get('keep_first') or '').strip():   # 5列目 keep_first に何か書くと、同じ組み合わせの最初の1試合を残して2つ目以降だけを外す（同じ試合が二重のとき。102回目）
+                kept, nb = False, []
+                for b in bouts[k]:
+                    if frozenset((norm(b['fighter1']), norm(b['fighter2']))) == pair:
+                        if kept:
+                            continue
+                        kept = True
+                    nb.append(b)
+                bouts[k] = nb
+                continue
             bouts[k] = [b for b in bouts[k] if frozenset((norm(b['fighter1']), norm(b['fighter2']))) != pair]
             if n0 - len(bouts[k]) >= 2:   # 名前の書き方をそろえた（aliases.tsv）あとに、残すほうの試合まで消していないか
                 print(f'注意: data/exclude.tsv の {k} {x["fighter1"]} vs {x["fighter2"]} で {n0 - len(bouts[k])} 試合を消した（重複を外すつもりなら残すほうも消えている）')
