@@ -76,8 +76,8 @@ PROMOS = [
     (r'RKS GOLD RUSH', 'br_rks', 'RKS GOLD RUSH', ''),
 ]
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
-HEAD = re.compile(r'^(?:▼\s*)?第\s*\d+\s*試合|^▼')
-METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d)')
+HEAD = re.compile(r'^(?:▼\s*)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「メインイベント(第16試合)」（103回目）
+METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d|\d+\s*R\s*(?:T?KO|判定|一本))')   # 「1R KO」「4R 判定0-3」（KING OF STRIKERS。103回目）
 
 
 def get(url):
@@ -187,6 +187,8 @@ def parse(lines):
         # 「1R 2’38” KO」「4R 1'34\" TKO」の形 → 「KO 1R2分38秒」
         mt = re.sub(r'^(\d+)\s*R\s*(\d+)\s*[’\'′]\s*(\d+)\s*[”"″]?\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\4 \1R\2分\3秒', mt)
         mt = re.sub(r'^(T?KO)\s*(\d+)\s*R\s*(\d+)分(\d+)秒', r'\1 \2R\3分\4秒', mt)
+        mt = re.sub(r'^(\d+)\s*R\s*(T?KO|一本)\s*$', r'\2 \1R', mt)   # 「1R KO」→「KO 1R」（時間は書かれていない。103回目）
+        mt = re.sub(r'^(\d+)\s*R\s*(判定.*)$', r'\2', mt)   # 「4R 判定0-3」（延長の判定。ラウンド・時間は入れない）
         method, rd, tm = parse_method(mt, head)
         if not rd:
             r2 = re.search(r'(\d+)\s*R', mt)

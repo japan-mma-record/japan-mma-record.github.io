@@ -626,6 +626,19 @@ print('eFight の試合結果の記事: 正常')
 
 # BOUTREVIEW の試合結果の記事（boutreview_kick.py、91回目に足した。公式に結果の一覧が無いキックの団体・大会）
 import boutreview_kick
+# 「1R KO」「4R 判定0-3」の決まり手（KING OF STRIKERS ROUND 49）、見出しが「メインイベント(第16試合)」（KING OF SOUL vol.7.5）（103回目）
+def _brp(n):
+    _L = boutreview_kick.body_lines(read(n))
+    _i = next(j for j, x in enumerate(_L) if re.match(r'^\d{4}年\s*\d{1,2}月\s*\d{1,2}日', x))
+    return boutreview_kick.parse(_L[max(0, _i - 2):])
+_e, _b = _brp('br_kos49.html')
+assert _e['date'] == '2026-02-15' and len(_b) == 11, (_e, len(_b))
+_x = [x for x in _b if x['fighter1'] == '百田海愛'][0]
+assert (_x['winner'], _x['method'], _x['round'], _x['time']) == ('1', 'KO', '1', ''), _x
+_x = [x for x in _b if x['fighter1'] == '山口唯翔'][0]
+assert (_x['winner'], _x['method'], _x['round']) == ('2', '判定3-0', ''), _x
+_e, _b = _brp('br_kos75.html')
+assert len(_b) == 3 and (_b[0]['label'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('メインイベント', '礼司', '2', 'TKO', '1', '1:43'), _b[:1]
 _e, _b = boutreview_kick.parse(boutreview_kick.body_lines(read('boutreview_hoostcup_20181223.html')))
 assert (_e['date'], _e['name'], _e['venue']) == ('2018-12-23', 'グループエスカラデーPRESENTS HOOST CUP KINGS NAGOYA 5', '名古屋国際会議場 イベントホール'), _e
 assert len(_b) == 11 and (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method']) == ('大石駿介', 'OISHI GYM', 'ウナイ・カロ', '1', '判定3-0'), _b[0]
