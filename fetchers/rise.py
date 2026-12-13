@@ -168,10 +168,10 @@ def parse_method(s, title=''):
         method = '反則'
     elif re.search(r'失格', main):
         method = '失格'
+    elif re.search(r'無効|ノーコンテスト', main):   # 「ノーコンテスト※偶然のローブローにより…ドクターストップ」は無効試合（98回目）
+        method = '無効試合'
     elif re.search(r'ドクターストップ', main):
         method = 'TKO（ドクターストップ）'
-    elif re.search(r'無効|ノーコンテスト', main):
-        method = '無効試合'
     elif re.search(r'引き?分', main):
         method = '引き分け'
     elif main.startswith('TKO') or main.startswith('KO'):
