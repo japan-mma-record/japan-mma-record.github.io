@@ -87,8 +87,10 @@ def fighter(x):
     return MK[m[1]], name, gym
 
 
-def fix_day(d, wd):
-    """記事の日付と曜日が合わないとき（BOM ouroboros 2021 の「2021年9月25日(日)」。9月25日は土曜）、曜日の合う前後1日に直す（92回目）。"""
+def fix_day(d, wd, pub=''):
+    """記事の日付と曜日が合わないとき（BOM ouroboros 2021 の「2021年9月25日(日)」。9月25日は土曜）、曜日の合う前後1日に直す（92回目）。
+    pub（記事の住所の日付＝記事が出た日。result-YYYYMMDD_番号）より後の日には直さない（NKB 武士シリーズ VOL.2 の「2016年4月16日（日）」は
+    4月16日に出た記事で、16日が正しかった。101回目）。"""
     import datetime
     W = '月火水木金土日'
     k = W.find(wd[:1]) if wd else -1
@@ -101,6 +103,8 @@ def fix_day(d, wd):
     for dd in (1, -1):
         b = a + datetime.timedelta(days=dd)
         if b.weekday() == k:
+            if pub and b.isoformat() > pub:
+                return d
             return b.isoformat()
     return d
 
@@ -124,7 +128,7 @@ def oldform(lines):
     return out
 
 
-def parse(lines, sb_id):
+def parse(lines, sb_id, pub=''):
     """記事の行 → (大会, 試合)"""
     from rise import parse_method
     lines = oldform(lines)
@@ -132,7 +136,7 @@ def parse(lines, sb_id):
     for i, x in enumerate(lines[:12]):
         m = re.match(r'^(\d{4})年(\d{1,2})月(\d{1,2})日\s*(?:\(([^)]*)\))?\s*(.*)$', x)
         if m:
-            ev['date'] = fix_day(f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}', m[4] or '')
+            ev['date'] = fix_day(f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}', m[4] or '', pub)
             ev['venue'] = m[5].strip()
             if i > 0 and len(lines[i - 1]) <= 60 and '。' not in lines[i - 1]:
                 ev['name'] = re.sub(r'^[『「](.*)[』」]$', r'\1', lines[i - 1]).strip().strip('『』「」')
@@ -201,7 +205,8 @@ def run(tag):
                 break
             lines += body_lines(get(f'{BASE}{u}/{k}/'))
             time.sleep(0.5)
-        e, b = parse(lines, '')
+        pm = re.search(r'result(?:_s)?-(\d{4})(\d{2})(\d{2})_(\d+)', u)   # 記事が出た日（記事番号が10万より小さい古い記事は日付があてにならないので使わない）
+        e, b = parse(lines, '', f'{pm[1]}-{pm[2]}-{pm[3]}' if pm and int(pm[4]) >= 100000 else '')
         if bool(e['date']) != bool(b):
             print('読めなかった記事（日付か試合の片方だけ読めた）', u, e['date'], len(b or []))   # 見落としを見つけるため（97回目）
         if not e['date'] or not b or (until and e['date'] >= until) or re.search(r'記者会見|アマチュア', e['name']):

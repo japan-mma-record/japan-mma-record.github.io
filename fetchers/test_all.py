@@ -646,6 +646,7 @@ assert boutreview_kick.fix_year('2021-03-13', '2022-03-14T09:00:00') == '2022-03
 print('BOUTREVIEW の記事の年の書き違い: 正常')
 _e, _b = efight_kick.parse(efight_kick.body_lines(read('efight_bom_20210926.html')), 'x')   # 「2021年9月25日(日)」は曜日の合う9月26日に直す
 assert _e['date'] == '2021-09-26' and efight_kick.fix_day('2021-09-25', '土') == '2021-09-25' and efight_kick.fix_day('2021-09-25', '') == '2021-09-25', _e
+assert efight_kick.fix_day('2016-04-16', '日', '2016-04-16') == '2016-04-16' and efight_kick.fix_day('2021-09-25', '日', '2021-09-27') == '2021-09-26'   # 記事が出た日より後の日には直さない（101回目）
 print('eFight の記事の日付と曜日の食い違い: 正常')
 
 # Wikipedia の戦績表から足したキックの試合（build.py の KWP、96回目）：同じ大会に、両方の名前が似た試合が2つ入っていないか
