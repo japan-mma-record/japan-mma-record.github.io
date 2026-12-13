@@ -390,7 +390,7 @@ def load():
                                              # UWF系（fetchers/uwf.py。プロレス試合結果データベースの各大会の記事）。UWFルールの試合は MMA の戦績に数えない（管理者の指示 2026-12-12「これも入れて」）
                                              ('pw_uwf_1st', 'uwf_1st', 'u1', 'UWF', False), ('pw_uwf', 'uwf', 'u2', 'UWF', False), ('pw_pwfg', 'pwfg', 'fg', 'UWF', False), ('pw_uwf_inter', 'uwf_inter', 'ui', 'UWF', False),
                                              # リングス（99回目）：プロレス試合結果データベースの記事。このサイトにまだ無い日（前後1日）の大会だけ入れる（海外の記録サイトから入った MMA の大会と二重にしない）
-                                             ('pw_rings', 'rings', 'rg', 'UWF', False),
+                                             ('pw_rings', 'rings', 'rg', 'UWF', False), ('pw_kingdom_uwf', 'kingdom_uwf', 'kd', 'UWF', False),   # キングダム（1997〜1998年、UWFインターの後の団体。99回目）
                                              # RISE 公式（fetchers/rise.py。2003年の R.I.S.E. からの全大会。毎週）。所属は公式の結果ページの（ ）の中
                                              ('rise', 'rise', 'rs', 'キック', True),
                                              # KNOCK OUT 公式（fetchers/knockout.py。公式サイトにある2021年からの全大会。毎週）。所属はページに無い
