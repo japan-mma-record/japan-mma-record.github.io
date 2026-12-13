@@ -63,6 +63,12 @@ def method_of(s):
     m = re.match(r'^(\d+)\s*R\s*(\d+):(\d{2})\s*(T?KO)(.*)$', s)   # 「1R2:18KO」
     if m:
         return m[4] + (('（' + m[5].strip(' ()') + '）') if m[5].strip(' ()') else ''), m[1], f'{int(m[2])}:{m[3]}'
+    m = re.match(r'^(\d+)\s*R\s*(\d+)\s*分\s*(\d+)\s*秒\s*(T?KO)(.*)$', s)   # 「2R1分19秒TKO」（Challenger6。101回目）
+    if m:
+        return m[4] + (('（' + m[5].strip(' ()') + '）') if m[5].strip(' ()') else ''), m[1], f'{int(m[2])}:{int(m[3]):02d}'
+    m = re.match(r'^(\d+)\s*R\s*(\d+)\s*秒\s*(T?KO)(.*)$', s)   # 「3R 21秒 TKO」（KICK Insist13。101回目）
+    if m:
+        return m[3] + (('（' + m[4].strip(' ()') + '）') if m[4].strip(' ()') else ''), m[1], f'0:{int(m[2]):02d}'
     m = re.match(r'^(T?KO)\s*(\d+)\s*R\s*(\d+):(\d{2})', s)   # 「TKO 2R2:36 レフェリーストップ(パンチ連打)」
     if m:
         return m[1], m[2], f'{int(m[3])}:{m[4]}'
@@ -99,14 +105,14 @@ def parse(page, sb_id):
         ev['name'] = re.sub(r'^試合結果\s*>\s*', '', lines[i]).strip()
     bouts, head = [], ''
     for x in lines:
-        h = re.match(r'^(\d+|OF)\s*・\s*(.*)$', x)
+        h = re.match(r'^(\d{1,2}|OF)\s*[・.．]\s*(.*)$', x)
         if h and '【' not in x:
             head = x
             continue
         m = LINE.match(x)
         if not m or not head:
             continue
-        hh = re.match(r'^(\d+|OF)\s*・\s*(.*)$', head)
+        hh = re.match(r'^(\d{1,2}|OF)\s*[・.．]\s*(.*)$', head)
         if not hh or hh[1] == 'OF' or re.search(r'アマチュア|エキシ', head):
             continue
         meth = m[4]

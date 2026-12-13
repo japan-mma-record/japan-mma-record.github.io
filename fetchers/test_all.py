@@ -589,6 +589,9 @@ _e, _b = jka.parse(read('jka_insist26.html'), 'x')
 assert (_e['date'], _e['name'], _e['venue']) == ('2026-03-15', 'KICK Insist26', '後楽園ホール') and len(_b) == 13, (_e, len(_b))
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['winner'], _b[0]['method']) == ('瀧澤博人', 'ビクトリージム', '2', '判定3-0'), _b[0]
 assert (_b[2]['method'], _b[2]['round'], _b[2]['time']) == ('KO', '1', '2:18') and _b[5]['winner'] == 'draw' and not any(x['fighter1'] == '西原茉生' for x in _b)
+_e, _b = jka.parse(read('jka_challenger6.html'), 'x')   # 見出しが「9.ダブルメインイベント2」（「・」でなく「.」）・「2R1分19秒TKO」（101回目）
+assert (_e['date'], _e['name']) == ('2022-09-18', 'Challenger6') and len(_b) == 9 and (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('モトヤスック', '1', 'TKO', '2', '1:19'), (_e, _b[:1])
+assert jka.method_of('3R 21秒 TKO') == ('TKO', '3', '0:21')
 _e, _b = jka.parse(read('jka_insist10.html'), 'x')
 assert _e['date'] == '2020-11-22' and len(_b) == 10 and (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('瀧澤博人', '1', '判定2-1'), _b[0]
 # 2019〜2023年ごろの「<7・ダブルメインイベント2 …>」「○名前(肩書き/所属)」・決まり手・「●名前(…)」の形（97回目）
