@@ -533,6 +533,8 @@ _e, _b = deepkick.parse(read('deepkick_zero_20190609.html'), 'x', '201906')
 assert (_e['date'], _e['name'], _e['venue']) == ('2019-06-09', 'DEEP☆KICK ZERO', '大阪市・平野区民ホール') and len(_b) == 11, (_e, len(_b))
 _e, _b = deepkick.parse(read('deepkick_81.html'), 'x', '20261213')
 assert (_e['date'], _e['venue']) == ('2026-12-06', '泉大津市・テクスピア大阪') and len(_b) == 12, (_e, len(_b))   # ページの下の「大会情報」の会場（次の大会の案内は使わない。98回目）
+_e, _b = deepkick.parse(read('deepkick_45.html'), 'x', '202008')
+assert (_e['date'], _e['name'], _e['venue']) == ('2020-07-26', 'DEEP☆KICK 45', '泉大津市・テクスピア大阪') and len(_b) == 10, (_e, len(_b))   # 本文に日付が無く、下の「大会情報」の「同日開催」（前の大会の日付）（101回目）
 print('DEEP☆KICK 公式: 正常')
 
 # Bigbang 公式（bigbang.py、90回目に足した）：「勝者 名前」と対戦の名前を照らす・「勝者 城戸康裕（防衛1）」・引き分け・不戦勝は入れない
