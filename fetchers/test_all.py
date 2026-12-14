@@ -743,3 +743,20 @@ assert (_e['bouts'][2]['fighter1'], _e['bouts'][2]['gym1']) == ('緑川創', '�
 _e = _rk.parse(read('rokusaisha_samurai5.html'))
 assert (_e['bouts'][0]['fighter2'], _e['bouts'][0]['winner']) == ('ソン・ジュンヒョク', '2') and (_e['bouts'][1]['method'], _e['bouts'][1]['time']) == ('KO', '1:58'), _e['bouts'][:2]
 print('rokusaisha ok')
+
+# 作業E：BreakingDown（eFight の全試合結果の記事。fetchers/breakingdown.py）。古い形（印が名前と別の行）と新しい形（〇名前）
+import breakingdown
+ev, b = breakingdown.parse(read('breakingdown_bd1.txt'))
+assert ev['date'] == '2021-07-04' and len(b) == 20, (ev, len(b))
+assert (b[0]['fighter1'], b[0]['fighter2'], b[0]['winner'], b[0]['method'], b[0]['round'], b[0]['time']) == ('菊野克紀', '野尻和暉', '1', 'KO', '1', '0:59'), b[0]
+assert [x for x in b if x['fighter1'] == 'ガンちゃん'][0]['winner'] == '2'
+ev, b = breakingdown.parse(read('breakingdown_bd22.txt'))
+assert ev['date'] == '2026-12-13' and ev['name'] == 'BreakingDown22' and len(b) == 39, (ev, len(b))
+assert b[0]['fighter1'] == 'YURA' and b[0]['winner'] == '1' and b[0]['method'] == '判定5-0'
+assert [x for x in b if x['fighter1'] == 'HIROTO'][0]['method'] == '判定4-1'   # 記事の票の並びにかかわらず多い方を先に
+assert [x for x in b if x['fighter1'] == '金剛駿'][0]['winner'] == 'nc'
+assert breakingdown.rule_of('バンタム級ワンマッチ MMAルール 61kg以下', '2026-12-13') == 'MMA'
+assert breakingdown.rule_of('ミドル級ワンマッチ 84kg以下', '2022-11-03') == 'MMA' and breakingdown.rule_of('バンタム級 ワンマッチ', '2025-05-10') == 'キック'
+assert breakingdown.method_of('一本 50秒 ※腕十字', '2') == ('一本（腕十字）', '', '0:50')
+assert breakingdown.method_of('延長0-3', '2') == ('延長判定3-0', '', '')
+print('breakingdown ok')

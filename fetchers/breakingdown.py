@@ -1,0 +1,353 @@
+"""BreakingDown（ブレイキングダウン、朝倉未来の1分間の格闘技大会）の全試合結果を、eFight（efight.jp）の「全試合結果」の記事から取り込む（作業E）。
+
+eFight の BreakingDown のタグ（WordPress のタグ番号 809）の記事を WordPress の JSON（/wp-json/wp/v2/posts?tags=809）でまとめて取り、
+住所が result- か breakingdown- で始まり、題名に「全」と「試合」がある記事（大会ごとの全試合結果）だけを読む。
+data/breakingdown/events.tsv（sb_id, date, name, venue, url）と data/breakingdown/bouts.tsv（sb_id, match_no, label, title, fighter1, gym1,
+fighter2, gym2, winner, method, round, time, video）に書く（K-1・RISE と同じ形。build.py が同じ方法で取り込む）。sb_id は大会の日付（YYYYMMDD）。
+
+記事の形（年によって2通り）：
+  ▼第27試合　キックルール　バンタム級（61kg以下）トーナメント凖々決勝
+  ○冨澤大智
+  KO 1R
+  ●虎之介
+または（2021〜2022年ごろ）
+  ▼第20試合　スーパーヘビー級 スペシャルワンマッチ　120kg超
+  菊野克紀
+  ◯
+  KO　1R 59秒
+  ●
+  野尻和暉
+勝者は印（○〇◯◎＝勝ち、●⚫＝負け、△＝引き分け、―＝無効試合）だけで決める（推測しない）。
+見出しに「MMAルール」があれば MMA、「キックルール」「立ち技」などがあればキック（build.py の一覧でこのフォルダの決まりはキック。
+見出しに MMA があると MMA になる）。見出しにルールが無い試合は、大会ごとの決まり（RULE_DEFAULT。Wikipedia の「BreakingDown」の記事の
+ルールの節：第1回〜第3回は「1分間のMMA大会」）による。選手名の後ろの（ ）は経歴・チーム名なので所属にしない。
+大会名・会場は Wikipedia の「BreakingDown」の記事の「大会一覧」の表（EVENTS）を使い、無い大会（新しい大会）は記事の『』の中の名前。
+第1回〜第3回（Wikipedia では「BREAKING DOWN 第N回大会」）は BreakingDown1〜3 と書く（4 からと同じ形。サイトではアマチュアの団体の
+「大会」と付く大会がトーナメントの表示になるため）。BreakingDown は data/site.json の amateur_promotions に入れてある
+（Wikipedia の選手の記事でも「アマチュア総合格闘技」の戦績。プロの戦績に数えない）。
+
+使い方: python3 fetchers/breakingdown.py [--jsonl ファイル]   （--jsonl は WordPress の JSON を前に保存したもの。調べもの用）
+"""
+import csv
+import html as H
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'data', 'breakingdown')
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+API = 'https://efight.jp/wp-json/wp/v2/posts?tags=809&per_page=100&page={}&_fields=id,date,link,title,content'
+
+# Wikipedia（日本語）「BreakingDown」の「大会一覧」（2026-12-14 に読んだもの）：日付 → (大会名, 会場)
+EVENTS = {
+    '2021-07-04': ('BreakingDown1', 'トライフォース赤坂'),
+    '2021-09-26': ('BreakingDown2', ''),
+    '2021-11-27': ('BreakingDown3', ''),
+    '2022-03-21': ('BreakingDown4', ''),
+    '2022-07-17': ('BreakingDown5', ''),
+    '2022-08-16': ('BreakingDown5.5', '都内某所'),
+    '2022-11-03': ('BreakingDown6', ''),
+    '2022-12-04': ('BreakingDown6.5', ''),
+    '2023-02-19': ('BreakingDown7', '幕張メッセ'),
+    '2023-03-31': ('BreakingDown7.5', ''),
+    '2023-05-21': ('BreakingDown8', '東京ドームシティ内プリズムホール'),
+    '2023-07-01': ('BreakingDown8.5', '都内某所'),
+    '2023-08-26': ('BreakingDown9', 'アリーナ立川立飛'),
+    '2023-10-08': ('BreakingDown9.5', '都内某所'),
+    '2023-11-23': ('BreakingDown10', 'さいたまスーパーアリーナ・コミュニティアリーナ'),
+    '2024-02-18': ('BreakingDown11', '東京ドームシティ内プリズムホール'),
+    '2024-03-30': ('BreakingDown11.5', '都内某所'),
+    '2024-06-02': ('BreakingDown12', 'アリーナ立川立飛'),
+    '2024-06-28': ('BreakingDown12.5', '都内某所'),
+    '2024-09-01': ('BreakingDown13', 'アリーナ立川立飛'),
+    '2024-10-05': ('BreakingDown13.5', '都内某所'),
+    '2024-12-08': ('BreakingDown14', 'さいたまスーパーアリーナ・コミュニティアリーナ'),
+    '2025-01-25': ('BreakingDown14.5', '都内某所'),
+    '2025-03-02': ('BreakingDown15', '東京ドームシティ内プリズムホール'),
+    '2025-05-10': ('BreakingDown15.5', '都内某所'),
+    '2025-07-13': ('BreakingDown16', 'おおきにアリーナ舞洲'),
+    '2025-08-10': ('BreakingDown16.5', '都内某所'),
+    '2025-09-27': ('BreakingDown17', 'アリーナ立川立飛'),
+    '2025-11-01': ('BreakingDown17.5', '都内某所'),
+    '2025-12-14': ('BreakingDown18', 'さいたまスーパーアリーナ・コミュニティアリーナ'),
+    '2026-01-24': ('BreakingDown18.5', '都内某所'),
+    '2026-03-20': ('BreakingDown19', 'IGアリーナ'),
+    '2026-05-09': ('BreakingDown19.5', '都内某所'),
+    '2026-06-14': ('BreakingDown20', 'マリンメッセ福岡A館'),
+    '2026-09-19': ('BreakingDown21', '真駒内セキスイハイムアイスアリーナ'),
+    '2026-10-31': ('BreakingDown LEGEND FIGHT', '都内某所'),
+    '2026-12-13': ('BreakingDown22', 'GLION ARENA KOBE'),
+}
+# 見出しにルールの無い試合の決まり（'MMA' か 'キック'）。第1回〜第3回は「1分間のMMA大会」（eFight の記事の題名・Wikipedia）
+# 第4回〜BreakingDown9.5（2023年10月8日）も記事の見出しにルールが無いが、一本・パウンドでの決着があり（BreakingDown4 の腕十字、5 のパウンド、7 の一本）、
+# グラウンドを10秒まで認める BreakingDown の MMA のルールなので MMA にする。BreakingDown10（2023年11月23日）からは見出しに「キックルール」が付き、
+# MMA の試合には「MMAルール」と書かれるので、それより後の書いていない試合はキックにする（rule_of）
+MMA_UNTIL = '2023-10-08'
+RULE_DEFAULT = {}
+WIN = '○〇◯◎'
+LOSE = '●⚫×✕'
+NC = '―－—ー–-'
+MK = {**{c: 'w' for c in WIN}, **{c: 'l' for c in LOSE}, '△': 'd', **{c: 'n' for c in NC}}
+METH = r'^(再々延長|再延長|延長|本戦)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|レフェリー|タオル|棄権|不戦|\d\s*[-−–]\s*\d|勝利)'
+
+
+def get(url):
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ja'})
+            return urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'replace')
+        except Exception:
+            time.sleep(5)
+    return ''
+
+
+def text(h):
+    h = re.sub(r'<script.*?</script>|<style.*?</style>', '', h, flags=re.S)
+    h = re.sub(r'<br\s*/?>|</p>|</div>|</h\d>|</li>|</td>|</tr>', '\n', h)
+    return H.unescape(re.sub(r'<[^>]+>', '', h))
+
+
+def posts(jsonl=''):
+    if jsonl:
+        return [json.loads(x) for x in open(jsonl, encoding='utf-8')]
+    out = []
+    for n in range(1, 80):
+        s = get(API.format(n))
+        if not s.strip().startswith('['):
+            break
+        js = json.loads(s)
+        if not js:
+            break
+        for p in js:
+            out.append({'date': p['date'], 'link': p['link'], 'title': H.unescape(p['title']['rendered']), 'text': text(p['content']['rendered'])})
+        time.sleep(1)
+    return out
+
+
+def clean(x):
+    x = unicodedata.normalize('NFKC', x.replace('　', ' ')).replace('\xa0', ' ')
+    return re.sub(r'\s+', ' ', x).strip()
+
+
+def name_of(x):
+    """選手名（後ろの（ ）は経歴やチーム名なので外す）"""
+    x = re.sub(r'\s*[(（].*$', '', x).strip()
+    x = re.sub(r'(?<=[一-龥ぁ-んァ-ヶ々ー])\s+(?=[一-龥ぁ-んァ-ヶ々])', '', x)
+    return x
+
+
+def method_of(m, winner):
+    """'KO 1R 59秒' → (決まり手, R, 時間)"""
+    m = clean(m)
+    note = ''
+    k = m.find('※')
+    if k >= 0:
+        note, m = m[k + 1:].strip(), m[:k].strip()
+    ext = re.match(r'^(再々延長|再延長|延長)', m)
+    ext = ext[1] if ext else ''
+    rd = tm = ''
+    r = re.search(r'(\d+)\s*R', m)
+    if r:
+        rd = r[1]
+    t = re.search(r'(\d+)\s*分\s*(\d+)\s*秒', m) or re.search(r'(\d+):(\d{2})', m)
+    if t:
+        tm = f'{int(t[1])}:{int(t[2]):02d}'
+    else:
+        t = re.search(r'(\d+)\s*秒', m)
+        if t and int(t[1]) < 600:
+            tm = f'{int(t[1]) // 60}:{int(t[1]) % 60:02d}'
+    if re.match(r'^(?:再々延長|再延長|延長|本戦)?\s*\d\s*[-−–]\s*\d', m):
+        m = re.sub(r'^((?:再々延長|再延長|延長|本戦)?\s*)', r'\1判定', m)
+    base = re.match(r'^(?:再々延長|再延長|延長|本戦)?\s*(判定|TKO|KO|反則|失格|ドクターストップ|ドクター|ドロー|引き?分け?|無効試合|無効|ノーコンテスト|一本|レフェリーストップ|タオル投入|タオル|棄権|不戦)', m)
+    kind = base[1] if base else ''
+    if kind in ('無効', 'ノーコンテスト'):
+        kind = '無効試合'
+    if kind in ('ドロー', '引分', '引き分', '引分け'):
+        kind = '引き分け'
+    if kind == '判定':
+        s = re.search(r'(\d)\s*[-−–―ー]\s*(\d)', m)
+        sc = ''
+        if s:
+            a, b = sorted((int(s[1]), int(s[2])), reverse=True)   # 記事によって勝者の票が先のものと左の選手の票が先のものがあるので、多い方を先に
+            sc = f'{a}-{b}'
+        kind = ext + '判定' + sc
+        rd = tm = ''
+    elif kind:
+        rest = m[base.end():] if base else m
+        exr = bool(ext) or bool(re.search(r'延長\s*R', rest))
+        rest = re.sub(r'\d+\s*R|\d+\s*分\s*\d+\s*秒|\d+:\d{2}|\d+\s*秒|再々延長\s*R?|再延長\s*R?|延長\s*R?|[()（）]', ' ', rest)
+        rest = clean(rest).strip(' ・')
+        det = '・'.join(x for x in (rest, note) if x)
+        if det:
+            kind = f'{kind}（{det}）'
+        if exr:
+            kind += f'（{ext or "延長"}R）'
+    else:
+        kind = ''   # 「延長勝利」など、決まり手の書いていないもの
+        rd = tm = ''
+    return kind, rd, tm
+
+
+def blocks(lines):
+    out, cur = [], None
+    for x in lines:
+        if x.startswith('▼'):
+            cur = [x.lstrip('▼').strip()]
+            out.append(cur)
+        elif cur is not None:
+            cur.append(x)
+    return out
+
+
+def parse_block(b):
+    head = b[0]
+    toks = []
+    for x in b[1:]:
+        if x.startswith('【') or x.startswith('▶') or x.startswith('※') or len(x) > 45 or '続きを読む' in x:
+            if toks and any(t[0] == 'X' for t in toks) and sum(t[0] == 'N' for t in toks) >= 2:
+                break
+            continue
+        if x.startswith('『') or re.match(r'^\d{4}年', x):
+            break
+        m = re.match(r'^([' + WIN + LOSE + '△' + re.escape(NC) + r'])\s*(\S.*)?$', x)
+        if m:
+            toks.append(('M', MK[m[1]]))
+            if (m[2] or '').strip():
+                toks.append(('N', m[2].strip()))
+            continue
+        m2 = re.match(r'^(.+?)\s*([' + WIN + LOSE + '△])$', x)   # 「山口裕人●」の形
+        if m2 and len(m2[1]) <= 30 and not re.match(METH, x):
+            toks.append(('N', m2[1].strip()))
+            toks.append(('M', MK[m2[2]]))
+            continue
+        if re.match(METH, x) or re.match(r'^\d+\s*R', x):
+            if not any(t[0] == 'X' for t in toks):
+                toks.append(('X', x))
+            continue
+        if x.startswith(('(', '（')):
+            continue   # 経歴・チーム名
+        if any(t[0] == 'X' for t in toks) and sum(t[0] == 'N' for t in toks) >= 2:
+            break
+        toks.append(('N', x))
+    names = [t[1] for t in toks if t[0] == 'N']
+    marks = [t[1] for t in toks if t[0] == 'M']
+    meth = [t[1] for t in toks if t[0] == 'X']
+    if len(names) != 2 or len(marks) != 2 or not meth:
+        return None
+    k1, k2 = marks
+    winner = '1' if (k1, k2) == ('w', 'l') else '2' if (k1, k2) == ('l', 'w') else 'draw' if (k1, k2) == ('d', 'd') else 'nc' if (k1, k2) == ('n', 'n') else ''
+    if re.search(r'無効|ノーコンテスト', meth[0]):
+        winner = 'nc'
+    if not winner:
+        return None
+    method, rd, tm = method_of(meth[0], winner)
+    if winner == 'draw' and (not method or method.startswith('判定')):
+        method = '引き分け'
+    return head, name_of(names[0]), name_of(names[1]), winner, method, rd, tm
+
+
+def parse(txt, date_hint=''):
+    lines = [clean(x) for x in txt.split('\n') if clean(x)]
+    ev = {'date': '', 'name': '', 'venue': ''}
+    for i, x in enumerate(lines[:30]):
+        m = re.match(r'^(\d{4})年(\d{1,2})月(\d{1,2})日\s*(?:\(([^)]*)\))?\s*(.*)$', x)
+        if m and len(x) < 60:
+            ev['date'] = f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}'
+            ev['venue'] = re.sub(r'^\S{2,3}・', '', m[5].strip())   # 「兵庫・GLION ARENA KOBE」の県名を外す
+            break
+    for x in lines[:30]:
+        m = re.search(r'『([^』]+)』', x)
+        if m and re.search(r'(?i)breaking', m[1]):
+            ev['name'] = m[1]
+            break
+    out = []
+    bl = blocks(lines)
+    for b in bl:
+        r = parse_block(b)
+        if not r:
+            continue
+        head, f1, f2, winner, method, rd, tm = r
+        if re.search(r'エキシ|勝敗な|中止|2on2|2対2|タッグ', head) or re.search(r'[&＆]', f1 + f2):
+            continue   # 2人対2人の試合は入れない
+        mno = re.search(r'第\s*(\d+)\s*試合', head)
+        lab = re.match(r'^(メインイベント|セミファイナル|オープニングファイト)', head)
+        h = re.sub(r'^(本戦)?[(【]?第\s*\d+\s*試合[)】]?\s*[:：]?\s*', '', head)
+        h = re.sub(r'^(メインイベント|セミファイナル)\s*[(（]第\s*\d+\s*試合[)）]\s*', '', h).strip()
+        out.append({'match_no': mno[1] if mno else '', 'label': lab[1] if lab else (f'第{mno[1]}試合' if mno else ''), 'head': h,
+                    'fighter1': f1, 'fighter2': f2, 'winner': winner, 'method': method, 'round': rd, 'time': tm})
+    return ev, out
+
+
+def rule_of(head, date):
+    if re.search(r'MMA|総合', head):
+        return 'MMA'
+    if re.search(r'キック|立ち技|ボクシング|ベアナックル', head):
+        return 'キック'
+    return RULE_DEFAULT.get(date) or ('MMA' if date <= MMA_UNTIL else 'キック')
+
+
+def run(jsonl=''):
+    ps = posts(jsonl)
+    print('記事', len(ps))
+    arts = [p for p in ps if re.search(r'efight\.jp/(result|breakingdown)-\d{8}_\d+', p['link']) and '全' in p['title'] and '試合' in p['title']]
+    byday = {}
+    unknown = []
+    for p in sorted(arts, key=lambda p: p['date']):
+        ev, bs = parse(p['text'])
+        d = ev['date'] or p['date'][:10]
+        if not bs:
+            print('試合が読めなかった記事', p['link'])
+            continue
+        name, venue = EVENTS.get(d, (ev['name'] or 'BreakingDown', ev['venue']))
+        venue = venue or ''
+        sid = d.replace('-', '')
+        cur = byday.setdefault(sid, {'ev': {'sb_id': sid, 'date': d, 'name': name, 'venue': venue, 'url': p['link']}, 'bouts': []})
+        have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
+        nums = [x['match_no'] for x in bs]
+        if not all(nums) or len(set(nums)) < len(nums):
+            for i, x in enumerate(bs):
+                x['match_no'] = str(len(bs) - i)
+        for x in bs:
+            if frozenset((x['fighter1'], x['fighter2'])) in have:
+                continue
+            rule = rule_of(x['head'], d)
+            if not re.search(r'MMA|総合|キック|立ち技|ボクシング|ベアナックル', x['head']):
+                unknown.append((d, rule, x['head']))
+            g = re.search(r'(無差別級|[^\s(（:：】]*級)', x['head'])
+            kg = re.search(r'(\d+(?:\.\d+)?)\s*[kK]g\s*(以下|超|未満)?', x['head'])
+            weight = ' '.join(v for v in ((g[1] if g else ''), (kg[1] + 'kg' + (kg[2] or '') if kg else '')) if v)
+            title = (weight + ' / ' if weight else '') + x['head'] + (' / MMAルール' if rule == 'MMA' and not re.search(r'MMA|総合', x['head']) else '')
+            cur['bouts'].append({'sb_id': sid, 'match_no': x['match_no'], 'label': x['label'], 'title': title, 'fighter1': x['fighter1'], 'gym1': '',
+                                 'fighter2': x['fighter2'], 'gym2': '', 'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'video': ''})
+    if unknown:
+        print('見出しにルールの書いていない試合（大会ごとの決まりで入る）', len(unknown))
+        for u in unknown[:20]:
+            print('  ', *u)
+    evs, bs = [], []
+    for sid, v in sorted(byday.items()):
+        evs.append(v['ev'])
+        bs.extend(v['bouts'])
+    if len(evs) < 20:
+        print('!!! 読めた大会が少ないので書き込まない', len(evs))
+        return False
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, 'events.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.DictWriter(fp, ['sb_id', 'date', 'name', 'venue', 'url'], delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(evs)
+    with open(os.path.join(OUT, 'bouts.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.DictWriter(fp, ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video'], delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(bs)
+    print('大会', len(evs), '試合', len(bs))
+    return True
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    sys.exit(0 if run(a[1] if a[:1] == ['--jsonl'] else '') else 1)
