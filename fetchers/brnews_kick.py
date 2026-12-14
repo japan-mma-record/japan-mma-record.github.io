@@ -6,12 +6,13 @@
 使い方：probe-web で取ったページのフォルダ（index.txt つき）の場所を下の D に書き、python3 fetchers/brnews_kick.py 出力.json。
 105回目は、その JSON のうち2000年4月27日・2001年2月18日の2つ（文章の中の1試合だけ）を外し、名前が文章になった2大会（1999年11月28日・2000年12月3日のラジャダムナン大会）の名前と会場を直して、
 data/bro_<団体>/events.tsv・bouts.tsv（sb_id は n＋日付＋団体、url はニュースのページ＃日付-団体。同じページに2つの団体の大会があるので、団体まで付けないと build.py が出典の URL で1つの大会にまとめてしまう）に足した。build.py が同じ日・同じ団体の大会（Wikipedia だけの kw… など）にまとめる。
+105回目の後半：「▼」の行が無く見出し「」に団体と日付があるもの・日付が「9.25」の形・APKF（data/core に手で入れた）も読むようにした。
 """
 import re, html, glob, unicodedata, os, sys, json
 D = '/tmp/claude-0/keep/brkick'
 idx = {l.split()[0]: l.split()[3] for l in open(D + '/index.txt')}
 ORG = [(r'全日本キック', 'bro_ajkf'), (r'新日本キック', 'bro_shinnihon'), (r'ニュージャパン|NJKF', 'bro_njkf'),
-       (r'マーシャルアーツ|MA日本|MAキック', 'bro_majkf'), (r'J-NETWORK|J-NET', 'bro_jnetwork'),
+       (r'マーシャルアーツ|MA日本|MAキック', 'bro_majkf'), (r'J-NETWORK|J-NET', 'bro_jnetwork'), (r'アジア太平洋|APKF', 'apkf'),
        (r'キックユニオン|K-U', 'bro_kickunion'), (r'シュートボクシング', 'bro_sb'), (r'日本キック', 'bro_nkb')]
 METH = r'(?:延長)?\s*(?:判定|KO|TKO|反則|失格|棄権|不戦勝|ドクターストップ|レフェリーストップ)'
 
@@ -69,13 +70,15 @@ for f in sorted(glob.glob(D + '/*.html')):
         lines = [l.strip() for l in blk.split('\n') if l.strip()]
         hi = next((i for i, l in enumerate(lines) if l.startswith('▼')), None)
         if hi is None:
-            continue
+            hi = next((i for i, l in enumerate(lines) if l.startswith('「')), None)
+            if hi is None:
+                continue
         hq = next((l for l in lines if l.startswith('「')), '')
         head = ' '.join(lines[hi:hi + 3]) + ' ' + hq
         org = next((o for p, o in ORG if re.search(p, ' '.join(lines[hi:hi + 3]))), None) or next((o for p, o in ORG if re.search(p, hq)), None)
         if not org:
             continue
-        dm = re.search(r'(?:(\d{4})年)?(\d{1,2})\s*[/月]\s*(\d{1,2})', head)
+        dm = re.search(r'(?:(\d{4})年)?(?<![\d.])(\d{1,2})\s*[/月.]\s*(\d{1,2})(?![\d.]*kg)', head)
         if not dm:
             continue
         mo, da = int(dm.group(2)), int(dm.group(3))
@@ -121,6 +124,6 @@ for f in sorted(glob.glob(D + '/*.html')):
             key = (org, date)
             if key in out and len(out[key][1]) >= len(bouts):
                 continue
-            out[key] = (dict(sb_id=f'n{date.replace("-", "")}{org[4:]}', date=date, name=name[:80], venue=venue, url=url + '#' + date.replace('-', '') + '-' + org[4:]), bouts)
+            out[key] = (dict(sb_id=f'n{date.replace("-", "")}{org[4:]}', date=date, name=name[:80], venue=venue, url=url + '#' + date.replace('-', '') + '-' + org.replace('bro_', '')), bouts)
 json.dump({f'{k[0]}|{k[1]}': v for k, v in out.items()}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
 print(len(out), sum(len(v[1]) for v in out.values()))
