@@ -8,6 +8,8 @@ EWT = [('ライトフェザー級', r'light[\s-]*feather|pluma'), ('ミディア
        ('スーパーヘビー級', r'super[\s-]*heavy|super[\s-]*pesado'), ('ウルトラヘビー級', r'ultra[\s-]*heavy|pesad[ií]ssimo'),
        ('オープンクラス', r'open|absolut'), ('ルースター級', r'rooster|\bgalo\b'), ('フェザー級', r'feather|\bpena\b'),
        ('ライト級', r'\blight\b|\bleve\b'), ('ミドル級', r'middle|m[eé]dio'), ('ヘビー級', r'heavy|pesado')]
+EWTN = [('rooster', 'ルースター級'), ('light feather', 'ライトフェザー級'), ('feather', 'フェザー級'), ('light', 'ライト級'), ('middle', 'ミドル級'),
+        ('medium heavy', 'ミディアムヘビー級'), ('heavy', 'ヘビー級'), ('super heavy', 'スーパーヘビー級'), ('ultra heavy', 'ウルトラヘビー級'), ('open', 'オープンクラス')]
 MAGE = {30: 1, 35: 2, 36: 2, 40: 3, 41: 3, 45: 4, 46: 4, 50: 5, 51: 5, 55: 6, 56: 6, 60: 7, 61: 7}
 
 
@@ -75,16 +77,27 @@ def div_ja(raw):
     kg = (re.search(r'\(([^)]*(?:kg|lb)[^)]*)\)', s, re.I) or [None, ''])[1]
     t = re.sub(r'\([^)]*\)', ' ', s)
     fem = re.search(r'\b(female|feminino|women)\b', t, re.I)
-    belt = next((j for j, r in EBELT if re.search(r, t, re.I)), '')
+    # 「White Blue Purple」のように帯が並ぶもの（ASJJF の柔術甲子園などの合同の区分）は「白/青/紫帯」（作業D 2026-12-14。前は最初の帯だけ）
+    _bs = sorted((m.start(), j) for j, r in EBELT for m in re.finditer(r, t, re.I))
+    belt = '/'.join(dict.fromkeys(j for _, j in _bs))
     wt = next((j for j, r in EWT if re.search(r, t, re.I)), '')
+    if not wt and s.endswith('..'):
+        # 区分名が「… Fe..」のように途中で切れているもの：頭の字で1つに決まる階級だけ（「Li..」は Light と Light Feather のどちらか分からないのでそのまま）
+        _tk = re.search(r'([A-Za-z]+)\.\.$', s)
+        if _tk:
+            _c = {j for n, j in EWTN if n.startswith(_tk.group(1).lower())}
+            wt = _c.pop() if len(_c) == 1 else _tk.group(1) + '..'
     age = ''
-    if m := re.search(r'\bmaster\s*(\d+)', t, re.I):
+    if len(_ms := re.findall(r'\bmaster\s*(\d+)', t, re.I)) > 1:
+        # 「Master 36 Master 41 Master 46」のように年代が並ぶ合同の区分（作業D 2026-12-14。前は最初の年代だけ）
+        age = 'マスター' + '/'.join(dict.fromkeys(str(MAGE.get(int(x), int(x))) for x in _ms))
+    elif m := re.search(r'\bmaster\s*(\d+)', t, re.I):
         age = 'マスター' + str(MAGE.get(int(m.group(1)), int(m.group(1))))
     elif re.search(r'\bmaster\b', t, re.I):
         age = 'マスター'
     elif m := re.search(r'\bsenior\s*(\d+)', t, re.I):
         age = 'シニア' + m.group(1)
-    elif m := re.search(r'\bjuvenil(?:e)?\s*(\d)?', t, re.I):
+    elif m := re.search(r'\bjuvenil(?:e)?\s*(\d(?![\d-]))?', t, re.I):
         age = 'ジュブナイル' + (m.group(1) or '')
     elif re.search(r'\b(adult|adulto)\b', t, re.I):
         age = 'アダルト'
