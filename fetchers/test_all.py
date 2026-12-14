@@ -796,3 +796,22 @@ assert _dj('Male White Blue Purple Juvenile 16-17 Fe..') == 'ジュブナイル�
 assert _dj('Male White Blue Purple Juvenile 16-17 Li..') == 'ジュブナイル白/青/紫帯 Li..'   # Light か Light Feather か決められない
 assert _dj('Male Black Master 36 Master 41 Master 46..') == 'マスター2/3/4黒帯'
 print('divja ok')
+
+# アマチュアの立ち技の試合を画面の「キック戦績」に数えないこと（107回目）：template/app.js の kickRows はルールの文字に
+# キック・ムエタイ・ボクシングがあれば数えるので、build.py が公開用の bouts.json でアマチュアの団体の試合と、プロの大会の中の
+# 「アマチュア」「NEXT☆LEVEL」などの試合のルールを「アマチュア（立ち技）」にしている
+if os.path.exists(_bj):
+    import re as _re7
+    _S7 = _json.load(open(os.path.join(_root, 'data', 'site.json'), encoding='utf-8'))
+    _A7 = set(_S7.get('amateur_promotions') or [])
+    _B7 = _json.load(open(_bj, encoding='utf-8'))
+    _E7 = _json.load(open(os.path.join(_root, '_site', 'data', 'events.json'), encoding='utf-8'))
+    _n7 = 0
+    for _e in _E7:
+        for _b in _B7.get(_e[0], []):
+            _k = bool(_re7.search('キック|ムエタイ|ボクシング', _b[11] or '')) and _b[11] != 'ボクシング'
+            if _e[2] in _A7 or _re7.search('アマチュア|NEXT[☆・]?LEVEL', (_b[9] or '') + ' ' + (_b[13] or '')):
+                assert not _k, ('アマチュアの試合がキック戦績に数えられる', _e[0], _b[2], _b[4], _b[11])
+            _n7 += _b[11] == 'アマチュア（立ち技）'
+    assert _n7 > 1000, _n7
+    print('アマチュアの立ち技の試合:', _n7)

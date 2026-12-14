@@ -2038,6 +2038,8 @@ def main():
     ngym = 0
     bout_out = {}
     used = set()
+    AMA_PROMOS = set(site.get('amateur_promotions') or [])
+    AMA_BOUT = re.compile(r'アマチュア|アマキック|NEXT[☆・]?LEVEL|キッズ|中学生')
     # タッグマッチ（名前が「A＆B」）の試合は、組んだ選手それぞれの戦績にも入れる（管理者の指示 2026-12-11）
     NAMEID = collections.defaultdict(set)
     for fid0, nm0 in fighters.items():
@@ -2085,10 +2087,20 @@ def main():
                     b[f'fighter{k}_id'] = sid
             ngym += bool(g1) + bool(g2)
             b['gym1'], b['gym2'] = g1, g2
+            # アマチュアの団体（data/site.json の amateur_promotions）の立ち技の試合は、画面の「キック戦績」（template/app.js の kickRows はルールの文字に
+            # キック・ムエタイ・ボクシングがあれば数える）に入らないように、公開用の bouts.json ではルールを「アマチュア（立ち技）」にする（107回目）。
+            # 選手の静的ページ（下の k1）は前からアマチュアの団体を数えていない。data/ の元の表と build.py の中の突き合わせは「キック」のまま。
+            _rule = b.get('rule') or ''
+            # プロの大会の中のアマチュアの試合（階級・題の欄に「アマチュア」「NEXT☆LEVEL」「キッズ」「中学生」などと書かれたもの。DEEP☆KICK の
+            # NEXT☆LEVEL 提供試合・NJKF のアマチュア王座決定戦・GRACHAN などの「キック(アマチュア)」）も同じにする。
+            # 「ジュニア」「Jr」は重さの階級（ジュニアカーディナル級・WMAF世界Jr王座など）のこともあるので見ない。「TOP☆RUN」もアマチュアか確かめていないので見ない。
+            if _rule and _rule != 'ボクシング' and re.search('キック|ムエタイ|ボクシング', _rule) and (
+                    e.get('promotion') in AMA_PROMOS or AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))):
+                _rule = 'アマチュア（立ち技）'
             rows.append([int(b['match_no']) if str(b.get('match_no') or '').isdigit() else 0,
                          b.get('fighter1_id') or '', b['fighter1'], b.get('fighter2_id') or '', b['fighter2'],
                          WIN.get(b.get('winner') or '', ''), b.get('method') or '', b.get('round') or '',
-                         b.get('time') or '', b.get('weight') or '', 1 if (b.get('note') or '') == 'uncertain' else 0, b.get('rule') or '', b.get('video') or '', b.get('title') or title_of(b.get('weight')), b.get('tnote') or '', b.get('mat') or '', g1, g2])
+                         b.get('time') or '', b.get('weight') or '', 1 if (b.get('note') or '') == 'uncertain' else 0, _rule, b.get('video') or '', b.get('title') or title_of(b.get('weight')), b.get('tnote') or '', b.get('mat') or '', g1, g2])
             t1, t2 = team_ids(b['fighter1']), team_ids(b['fighter2'])
             if t1 or t2:
                 b['team1'], b['team2'] = t1, t2
@@ -2729,7 +2741,7 @@ def main():
             ok = 'o'
             ama = e.get('promotion') in (site.get('amateur_promotions') or [])
             c1 = 0 if (b.get('rule') or ama) else 1          # 柔術・グラップリング・エキシビション・アマチュアは戦績に数えない
-            k1 = 1 if (not ama and b.get('rule') in ('キック', 'ボクシング', 'ラウェイ')) else 0
+            k1 = 1 if (not ama and b.get('rule') in ('キック', 'ボクシング', 'ラウェイ') and not AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))) else 0   # プロの大会の中のアマチュアの試合も数えない（107回目）
             if win == str(side): w += c1; kw['w'] += k1; r = '勝'; ok = 'w'
             elif win in ('1', '2'): l += c1; kw['l'] += k1; r = '負'; ok = 'l'
             elif win == 'draw': d += c1; kw['d'] += k1; r = '分'
