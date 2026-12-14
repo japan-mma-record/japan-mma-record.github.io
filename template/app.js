@@ -424,8 +424,8 @@ function vPromotions(){
     ${sec('世界の主要団体', W.map(k=>by[k]), '日本人選手が出た試合と、日本で開かれた大会の試合です')}
     ${sec('アマチュア', A.map(k=>by[k]), '総合格闘技と立ち技（キック・シュートボクシングなど）のアマチュア大会です')}
     ${sec('立ち技', S.filter(k=>!A.includes(k)).map(k=>by[k]), 'MMAの戦績には数えません')}
-    ${(()=>{ const BJ=['jbjjf','ibjjf','asjjf','sjjjf','sjjif'].filter(k=>by[k]), rest=G.concat(B).filter(k=>!BJ.includes(k));   // ブラジリアン柔術の連盟は別の見出しにする（管理者の指示 2026-12-15）
-      return sec('ブラジリアン柔術', BJ.map(k=>by[k]), '日本ブラジリアン柔術連盟（JBJJF）・国際ブラジリアン柔術連盟（IBJJF）などの大会の入賞者とトーナメント表です。MMAの戦績には数えません')
+    ${(()=>{ const BJ=['jbjjf','ibjjf'].filter(k=>by[k]), rest=G.concat(B).filter(k=>!BJ.includes(k));   // ブラジリアン柔術の連盟は別の見出しにする（管理者の指示 2026-12-15）
+      return sec('ブラジリアン柔術', BJ.map(k=>by[k]), '日本ブラジリアン柔術連盟（JBJJF）と国際ブラジリアン柔術連盟（IBJJF）の大会の入賞者とトーナメント表です。MMAの戦績には数えません')
         + sec('柔術・グラップリング', rest.map(k=>by[k]), 'プロ柔術（KIT・ART・IF-PROJECT Gi）、DEEP Xなどの組み技の大会、柔術の大会です。柔術の大会は、大人の部の入賞者とトーナメント表が残っている試合を載せています。MMAの戦績には数えません'); })()}</main>`;
 }
 function vPromotion(key){
