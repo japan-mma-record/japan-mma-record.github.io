@@ -550,12 +550,12 @@ def load():
                                              ('gbr103_rise', 'rise', 'g3r', 'キック', True),
                                              # 100回目：GBR の Muay Thai WINDY Super Fight の vol.1（2009年12月6日）・vol.9・vol.11（住所は _family。2分2R・47kg以下・バチバチルール・ラウンドの無い試合は入れない）
                                              ('gbr100_windy', 'windy_super_fight', 'g1w', 'キック', True),
+                                             ('br97_jka', 'japan_kickboxing_association', 'b7c', 'キック', True), ('br97_nkb', 'nkb', 'b7e', 'キック', True), ('br97_bigbang', 'bigbang', 'b7f', 'キック', True), ('br97_hoostcup', 'hoost_cup', 'b7q', 'キック', True), ('br97_rise', 'rise', 'b7r', 'キック', True),
                                              # 104回目：デジタル鹿砦社通信（堀田春樹さんの観戦記、2014年〜）の全試合結果（fetchers/rokusaisha.py・roku_add.py、一度だけ）。同じ日の同じ団体の大会にまとめ、無い試合だけ足す
                                              ('roku_njkf', 'njkf', 'rkn', 'キック', True), ('roku_mto', 'muaythai_open', 'rkm', 'キック', True),
                                              ('roku_shinnihon', 'new_japan_kickboxing', 'rks', 'キック', True), ('roku_ajka', 'all_japan_kickboxing_association', 'rka', 'キック', True),
                                              ('roku_nkb', 'nkb', 'rke', 'キック', True), ('roku_jka', 'japan_kickboxing_association', 'rkj', 'キック', True),
-                                             ('roku_wpmf', 'wpmf_japan', 'rkw', 'キック', True), ('roku_nknl', 'no_kick_no_life', 'rkl', 'キック', True), ('roku_chiba', 'chiba_kick', 'rkc', 'キック', True),
-                                             ('br97_jka', 'japan_kickboxing_association', 'b7c', 'キック', True), ('br97_nkb', 'nkb', 'b7e', 'キック', True), ('br97_bigbang', 'bigbang', 'b7f', 'キック', True), ('br97_hoostcup', 'hoost_cup', 'b7q', 'キック', True), ('br97_rise', 'rise', 'b7r', 'キック', True)):
+                                             ('roku_wpmf', 'wpmf_japan', 'rkw', 'キック', True), ('roku_nknl', 'no_kick_no_life', 'rkl', 'キック', True), ('roku_chiba', 'chiba_kick', 'rkc', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             if r.get('winner') == 'd':   # 引き分けを「d」と書いた取り込み（BOUTREVIEW の旧 DAGEKI・104回目）も「draw」として読む（作業B）
@@ -674,9 +674,13 @@ def load():
                         SBGYM.append((eid, str(mno or ''), ob.get('fighter1'), g1))
                         SBGYM.append((eid, str(mno or ''), ob.get('fighter2'), g2))
                     continue
-                if SRCDIR.startswith('roku_') and not newev and ncur0 * 2 >= len(sbb.get(r['sb_id'], [])) + 2:
-                    continue   # 鹿砦社通信の観戦記は、既にある大会には試合を足さない（選手名の前の肩書き・外国人の書き方の違いで二重になるため。足りない試合は手で足す。104回目）。
-                    # ただし既にある大会の試合が観戦記の半分に届かないとき（原点回帰 参ノ陣：2試合と11試合）は足す
+                if SRCDIR.startswith('roku_') and not newev:
+                    # 鹿砦社通信の観戦記（104回目）：既にある大会には、両方の選手とも、その大会のどの選手とも名前が似ていない、勝敗のある試合だけ足す
+                    # （選手名の前の肩書き・外国人の書き方の違いで同じ試合が二重にならないように）
+                    names0 = [sbn(b.get(k)) for b in cur for k in ('fighter1', 'fighter2')]
+                    near = lambda a: any(a and c and (a in c or c in a or difflib.SequenceMatcher(None, a, c).ratio() >= 0.6) for c in names0)
+                    if not x.get('winner') or near(sbn(f1)) or near(sbn(f2)):
+                        continue
                 nmax += 1
                 b = {'event_id': eid, 'match_no': str(nmax), 'fighter1': f1, 'fighter2': f2, 'fighter1_id': '', 'fighter2_id': '',
                      'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'weight': wt, 'note': '',

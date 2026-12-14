@@ -45,6 +45,7 @@ def fighter(line):
         name = name[p.end():]
     else:
         name = re.sub(r'^.*?(?:級|同級)\d+位\s*', '', name)
+    name = re.sub(r'^(?:選手権者|チャンピオン|挑戦者)\S*?(?:防衛戦|決定戦)', '', name)   # 「選手権者初防衛戦NANA」
     name = re.sub(r'\s+', '', name)
     rest = re.split(r'[）)]\s*(?:\d+戦|参考|$)', rest)[0]
     gyms = []
@@ -108,7 +109,12 @@ def parse(s):
         return None
     venue = re.split(r'\s*/?\s*\d{1,2}[:：]\d\d', m.group(5))[0].strip(' /　')
     ev = {'name': m.group(1).strip(), 'date': f'{y:04d}-{int(m.group(3)):02d}-{int(m.group(4)):02d}', 'venue': venue}
-    blocks = re.split(r'\n\s*◆\s*', t[m.end():])
+    body = t[m.end():]
+    # 1つの記事に2つの大会（「武士シリーズ vol.5 とSOUL IN THE RING 14」）が書かれていることがあるので、次の大会の行（◎）の前まで
+    nx = re.search(r'\n\s*◎(?!『|\s*amazon|鹿砦社|［|片岡)[^\n]*(?:\n\s*[^\n]*)?\d{1,2}[月.．]\d{1,2}', body)
+    if nx:
+        body = body[:nx.start()]
+    blocks = re.split(r'\n\s*◆\s*', body)
     for blk in blocks[1:]:
         lines = [l.strip() for l in blk.split('\n') if l.strip()]
         if not lines:

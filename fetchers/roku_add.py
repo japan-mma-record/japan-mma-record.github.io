@@ -96,7 +96,7 @@ def main(folder):
         for b in bl:
             if re.search(BSKIP, b['title']):
                 continue
-            if not all(b[k] and len(b[k]) <= 25 and not re.search(r'kg|㎏|\d+戦|出身|^\d|[（(）)]|^女子$', b[k]) for k in ('fighter1', 'fighter2')):
+            if not all(b[k] and len(b[k]) <= 25 and not re.search(r'kg|㎏|\d+戦|出身|^\d|[（(）)]|^女子$|級$', b[k]) for k in ('fighter1', 'fighter2')):
                 continue
             bts.append({'sb_id': pid.group(1), 'match_no': b['match_no'], 'label': '', 'title': re.sub(r'^第\d+試合\s*', '', b['title']),
                         'fighter1': b['fighter1'].replace('･', '・'), 'gym1': b['gym1'].replace('･', '・'), 'fighter2': b['fighter2'].replace('･', '・'), 'gym2': b['gym2'].replace('･', '・'),
