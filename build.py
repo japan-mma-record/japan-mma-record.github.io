@@ -580,10 +580,12 @@ def load():
                                              ('efight_chakuriki', 'chakuriki', 'eck', 'キック', True), ('efight_norainu', 'norainu_matsuri', 'enr', 'キック', True),
                                              ('efight_bungeling', 'bungeling_bay', 'ebg', 'キック', True), ('efight_tribelate', 'tribelate', 'etr', 'キック', True),
                                              ('efight_oraora', 'oraora_colosseum', 'eoc', 'キック', True), ('efight_apkf', 'apkf', 'eap', 'キック', True),
-                                             ('efight_blade', 'bigbang', 'ebl', 'キック', True)):
+                                             ('efight_blade', 'bigbang', 'ebl', 'キック', True),
+                                             # AROUSAL（茨城・しもつま。INNOVATION の大会。AROUSAL-11 は ジャパンキック公式にあるので data/exclude.tsv で外す）
+                                             ('efight_arousal', 'japan_kickboxing_innovation', 'ear', 'キック', True)):
         EFIGHT108 = {'efight_mtsf', 'efight_jambull', 'efight_goat', 'efight_burst', 'efight_tenkaichi', 'efight_bout1', 'efight_bout2', 'efight_zone',
                      'efight_nknl', 'efight_sbattle', 'efight_mone', 'efight_standup', 'efight_suk', 'efight_chakuriki', 'efight_norainu', 'efight_bungeling',
-                     'efight_tribelate', 'efight_oraora', 'efight_apkf', 'efight_blade'}
+                     'efight_tribelate', 'efight_oraora', 'efight_apkf', 'efight_blade', 'efight_arousal'}
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             if r.get('winner') == 'd':   # 引き分けを「d」と書いた取り込み（BOUTREVIEW の旧 DAGEKI・104回目）も「draw」として読む（作業B）
