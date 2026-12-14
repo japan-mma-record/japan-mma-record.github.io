@@ -28,6 +28,17 @@ BELT = re.compile(r'白|青|紫|茶|黒|灰|黄|橙|緑|オレンジ|グレー|�
 WEIGHT = re.compile(r'級|kg|lb|オープン|無差別|open|absolute|ルースター|フェザー|ライト|ミドル|ヘビー|ガロ|プルーマ|ペナ|レーヴィ|メジオ|ペサード|ブルーマ|super|light|feather|middle|heavy|rooster', re.I)
 
 
+# 子どもの部（プレミリン・ミリン・インファンチウなど）は、昔の JBJJF の大会では帯の区別が無く体重だけ（作業D 2026-12-14）
+KIDS = re.compile(r'プレミリン|ミリン|インファ|インファウティウ|ピーウィー|マイティー?マイト|キッズ|kids|mirim|infant|pee[\s-]*wee|mighty', re.I)
+
+
+def divok(d, promo=''):
+    d = unicodedata.normalize('NFKC', d or '')
+    if not WEIGHT.search(d):
+        return False
+    return bool(BELT.search(d) or promo == 'jjfj' or KIDS.search(d))   # JJFJ（JJIF の寝技）は全帯合同
+
+
 def read_tsv(p):
     if not os.path.exists(p):
         return []
@@ -139,7 +150,7 @@ def main():
             if ps and NOTE.get(nu(u), '').startswith('一部'):
                 st = f'入賞者の一部 {len(ps)}件（{NOTE[nu(u)]}）'
             elif ps:
-                miss = sum(1 for p in ps if not ((BELT.search(p[0]) or r['promotion'] == 'jjfj') and WEIGHT.search(p[0])))   # JJFJ（JJIF の寝技）は全帯合同
+                miss = sum(1 for p in ps if not divok(p[0], r['promotion']))
                 st = f'入賞者あり {len(ps)}件' + (f'・区分の抜け {miss}件' if miss else '') + (f'（{st}）' if st else '')
             else:
                 st = st or '入賞者なし'

@@ -776,3 +776,18 @@ assert len(_r) == 2 and (_r[0]['result'], _r[0]['opponent'], _r[0]['date'], _r[0
 assert _r[1]['opponent'] == '梅下' and _r[1]['event'] == '全日本キックボクシング連盟「KICK OVER-IX」' and _r[1]['src'].startswith('https://bout.fandom.com/ja/wiki/'), _r[1]
 assert fandom_wiki.parse('x', '#REDIRECT [[y]]') == []
 print('fandom_wiki ok')
+
+# 柔術の区分名を日本語の書き方にそろえる（divja.py）：昔の JBJJF の結果の書き方（作業D 2026-12-14）
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from divja import div_ja as _dj
+assert _dj('紫 アダルト ガロ') == 'アダルト紫帯 ルースター級'   # 帯の字が無い色だけの書き方（2000年）
+assert _dj('青 アダルトマスター ガロ') == 'マスター青帯 ルースター級'
+assert _dj('アダルト青帯ぺサード級') == 'アダルト青帯 ヘビー級'   # ひらがなの「ぺ」
+assert _dj('アダルト青帯スペルぺサード級') == 'アダルト青帯 スーパーヘビー級'
+assert _dj('アダルト白帯男子75kg未満') == 'アダルト白帯 75kg未満'   # 括弧の無い体重が落ちていた
+assert _dj('アダルト黒帯 -67.0kg') == 'アダルト黒帯 -67.0kg'
+assert _dj('アダルト茶帯アブソリュート級') == 'アダルト茶帯 オープンクラス'
+assert _dj('インファントジュベニウ男子73.0ｋｇ超') == 'ジュブナイル 73.0kg超'
+assert _dj('マスター2黒帯 フェザー級') == 'マスター2黒帯 フェザー級' and _dj('アダルト黒帯（-76kg）') == 'アダルト黒帯（-76kg）'
+assert _dj('Master 1 Black Feather') == 'マスター1黒帯 フェザー級'
+print('divja ok')

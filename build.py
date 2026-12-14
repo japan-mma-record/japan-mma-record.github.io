@@ -1497,6 +1497,29 @@ def load():
             dv = div_ja(r.get('division'))
             hit = [ci for ci in have.get((str(r.get('place')), norm(name).lower()), [])
                    if dn(PODIUM[ci[0]][ci[1]][0]) == dn(dv) or difflib.SequenceMatcher(None, dn(PODIUM[ci[0]][ci[1]][0]), dn(dv)).ratio() >= 0.8]
+            if not hit:
+                # 昔の JBJJF の大会（1998年など）で、BJJ MATCH LOG の名前が名前の後ろの部分だけ（「畠山 ジュン」が「ジュン」）・
+                # 区分が帯までのもの（「ジュブナイル白帯」）は、同じ順位・同じ所属で、名前の最後の語が同じ・区分がその続きの
+                # data/podium.tsv の入賞と同じもの（作業D 2026-12-14。重ねて出ていた）
+                _ws = lambda x: re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', x or '')).strip().lower()
+                _mn, _mt, _md = _ws(name), dn(r.get('team')), dn(dv)
+                if _mn:
+                    for c in sib:
+                        for i, p in enumerate(PODIUM[c]):
+                            if str(p[1]) != str(r.get('place')):
+                                continue
+                            _pn = _ws(p[2])
+                            if not (_pn == _mn or _pn.endswith(' ' + _mn) or _mn.startswith(_pn + ' ')):
+                                continue   # 「楠和久 Kusuki Kazuhisa」のようにローマ字が後ろに付いたものも
+                            if _pn != _mn and dn(p[3]) != _mt:
+                                continue
+                            if _md and dn(p[0]).startswith(_md):
+                                hit.append((c, i)); break
+                            # 区分に階級の無い行（「マスター」「キッズ」だけ）で、名前・順位・所属が同じ入賞があるもの（RIZIN FF 2018 など。区分の読み違い）
+                            if _pn == _mn and dn(p[3]) == _mt and _mt and not re.search(r'級|kg|オープン|open|absolute|無差別|クラス', _md, re.I):
+                                hit.append((c, i)); break
+                        if hit:
+                            break
             if hit:
                 if r.get('athlete_id'):
                     PAID[hit[0]] = r['athlete_id']
