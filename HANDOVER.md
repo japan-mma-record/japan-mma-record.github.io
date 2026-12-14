@@ -1462,6 +1462,15 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 試合の階級・題に「セミプロ」とある立ち技の試合も「アマチュア（立ち技）」として数える（build.py の AMA_BOUT。BURST・MuayThai SF・沖縄の大会などのセミプロファイト）。
   - 2026年11〜12月のゴング格闘技の大会の一覧（https://gonkaku.jp/events?event%5Bmonth%5D=11&event%5Byear%5D=2026・12月）と照らした：12月13日の Krush.194・HOOST CUP KINGS NAGOYA 20・BOM 52・KROSS×OVER.38 は水曜の毎週の取り込みで入る。2026年11月29日の Suk Wanchai MuayThai Super Fight vol.13 は eFight・BOUTREVIEW に結果の記事がまだ無い（出たら毎週の取り込みで入る）。2023年9月24日（日本選抜チームとの対抗戦）・2024年12月15日 新木場1stRING の MuayThai SF も結果の記事が見つからない。
 
+- 109回目（2026年12月14日 22:25〜。作業A。ページは probe-web3 の枝で取った（WebFetch は許可待ちで使えない）。WordPress の JSON で本文（content）ごと検索すると遅くて30分を超えるので、`_fields=date,link,title` で一覧だけ取ってから記事を取ること）
+  - 最初に：GitHub Actions の自動の取り込みはどれも最後の回が成功（update は動いている途中）。
+  - **KROSS×OVER のキックの試合**：BOUTREVIEW の「試合結果」の記事のうち題名が KROSS で始まる55本（`/3/wp-json/wp/v2/posts?categories=2&search=KROSS&per_page=100&_fields=date,link,title`）を取り、このサイトの同じ日の krossxover の大会と名前で照らして、無かった試合を data/br109_kross に入れた（88試合。build.py の「for SRCDIR…」の一覧に br109_kross を足した。同じ日の大会があればそこに入る）。このサイトに無かった KROSS×OVER 9（2020年10月25日）・10（2020年12月20日）・EXTRA.4（2023年7月2日）、キックの試合が全部抜けていた CAGE.7（2025年11月16日）・CAGE.11（2026年11月8日）、KROSS×OVER 11（2021年3月7日）のプロの試合15、.32（2025年9月28日）のメインなど。KROSS×OVER.25（2024年4月21日）は BOUTREVIEW に記事が無いので、公式ブログの結果（https://ameblo.jp/krossoverfighting/entry-12849412522.html）から24試合（同じ data/br109_kross）。ジュニア（JUNIOR・ジュニアムエタイ・「宿命」の対抗戦・KOUSHI CUP）・エキシビション・MMA（海外の記録サイトから入る）は入れていない。勝者は記事の○、判定の数字は勝った方から（記事は向きがまちまち）。R の書かれていない KO（「※2’06” KO」）は R・時間を空にした。
+  - **krossxover を data/site.json の keep_promotions に足した**：キック・グラップリングだけの KROSS×OVER の大会が、build.py の「MMA の試合が1つも無い大会は載せない」で消えていた（e04002 の2025年11月16日のキック・Level-G の12試合など）。
+  - コウシ・ウォーワンチャイ＝曽我昂史（data/aliases.tsv。BOUTREVIEW の2021年12月5日の記事に「曽我昂史【コウシ・ウォーワンチャイ】」、公式ブログに「コウシ・ウォーワンチャイこと曽我昂史」）。
+  - **手で入れた大会でキックの試合だけのものが消えていた**：data/core の大会で、MMA の試合が無く keep・standup の団体でもないものを洗い出し、同じ日の同じ大会（MMA の方）に data/event_fixes.tsv の merge でまとめた（SRC Soul of Fight 2010年12月30日のキック10試合、DREAM.18 & GLORY 4 の GLORY のキック5試合、W-カプセル、HEAT 2nd、GRACHAN1、JEWELS 4th・23rd RING、TBS黄金筋肉、約40試合）。JEWELS 8th・9th・15th RING（e05299・e02688・e08039）は英字・書き方違いの二重になるのでまとめていない。ONE の大会（ONE SAMURAI 1・ONE 172・173 など）は英字の二重で、試合は別の大会に入っている。ONE Friday Fights・ACB KB・OKTAGON UNDERGROUND のキックだけの大会は消えたまま（海外の大会。上の105回目の注意のとおり）。
+  - RISE（118本）・シュートボクシング（44本）の BOUTREVIEW の記事とも fetchers/br_gap.py で照らしたが、足りない試合は無かった（名前の書き方違いだけ）。
+  - 次の回に残したもの（109回目）：①KROSS×OVER のジュニアの試合（約200。入れるならアマチュアとして）。②KROSS×OVER の2018〜2019年の大会（BOUTREVIEW の記事は古い形で、このサイトにある試合と照らしただけ）。③106・107回目の残り。
+
 ### 作業B（2人目の担当。2026年12月14日から、作業A と並んで3時間ごと）
 - 担当：シュートボクシングの1985〜2009年 → 残りを減らす（勝敗不明・決まり手・R・時間・会場）→ Wikipedia との食い違い → JBJJF → 所属。コミットの頭に「（作業B）」。
 - ページの取得は作業A とぶつからないよう、`probe-web-b` ブランチ（使い方は probe-web と同じ。probe/urls.txt を書いてプッシュすると数分で probe/out に入る）を使う。fetchers/rt_fill_pages.py は probe-web と probe-web-b の両方の履歴のページを読む。
