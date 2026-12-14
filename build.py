@@ -555,6 +555,8 @@ def load():
                                              # 100回目：GBR の Muay Thai WINDY Super Fight の vol.1（2009年12月6日）・vol.9・vol.11（住所は _family。2分2R・47kg以下・バチバチルール・ラウンドの無い試合は入れない）
                                              ('gbr100_windy', 'windy_super_fight', 'g1w', 'キック', True),
                                              ('br97_jka', 'japan_kickboxing_association', 'b7c', 'キック', True), ('br97_nkb', 'nkb', 'b7e', 'キック', True), ('br97_bigbang', 'bigbang', 'b7f', 'キック', True), ('br97_hoostcup', 'hoost_cup', 'b7q', 'キック', True), ('br97_rise', 'rise', 'b7r', 'キック', True),
+                                             # 109回目：BOUTREVIEW の KROSS×OVER の結果記事で、このサイトに無かったキックの試合（ジュニアは入れない。手で、一度だけ。/tmp の kx.py で読んだ）
+                                             ('br109_kross', 'krossxover', 'b9k', 'キック', True),
                                              # 104回目：デジタル鹿砦社通信（堀田春樹さんの観戦記、2014年〜）の全試合結果（fetchers/rokusaisha.py・roku_add.py、一度だけ）。同じ日の同じ団体の大会にまとめ、無い試合だけ足す
                                              ('roku_njkf', 'njkf', 'rkn', 'キック', True), ('roku_mto', 'muaythai_open', 'rkm', 'キック', True),
                                              ('roku_shinnihon', 'new_japan_kickboxing', 'rks', 'キック', True), ('roku_ajka', 'all_japan_kickboxing_association', 'rka', 'キック', True),
