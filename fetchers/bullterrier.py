@@ -150,7 +150,11 @@ def main():
         date, name, venue, rows, skipped = p
         print(date, name, venue, '入賞', len(rows), '入れなかった行', skipped, u)
         if dry:
-            print('本文の最初:', ' / '.join(x for x in body_lines(fetch(u))[:6] if x))
+            _bl = [x for x in body_lines(fetch(u)) if x]
+            print('本文の最初:', ' / '.join(_bl[:6]))
+            if not rows:
+                for x in _bl[:40]:
+                    print('  行:', x)
             for r in rows:
                 print('\t'.join(r[3:8]))
             continue
