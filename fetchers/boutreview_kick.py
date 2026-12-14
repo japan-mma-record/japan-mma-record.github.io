@@ -92,8 +92,8 @@ PROMOS = [
     (r'PRINCE REVOLUTION', 'br_prince', 'PRINCE REVOLUTION', ''),
 ]
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
-HEAD = re.compile(r'^(?:▼\s*)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「メインイベント(第16試合)」（103回目）
-METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d|\d+\s*R\s*(?:T?KO|判定|一本))')   # 「1R KO」「4R 判定0-3」（KING OF STRIKERS。103回目）
+HEAD = re.compile(r'^(?:\[[A-Z ]+\]\s*)?(?:▼\s*)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*(?:第\s*\d+\s*試合)?\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「ダブルメインイベント第1試合（第10試合）」（110回目）   # 「メインイベント(第16試合)」（103回目）
+METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d|\d+\s*R\s*(?:T?KO|判定|一本)|\d+\s*ラウンド\s*(?:T?KO|一本))')   # 「1R KO」「4R 判定0-3」（KING OF STRIKERS。103回目）
 
 
 def get(url):
@@ -129,7 +129,11 @@ def fighter(x):
     name = norm_name(re.sub(r'\s*\(.*$', '', m[2])).lstrip('○〇◯◎●×✕△ ')
     if not name or len(name) > 30 or '。' in name:
         return None
-    gym = shootboxing.gym(m[3] or '')
+    g = m[3] or ''
+    if g.count(')') > g.count('('):   # 「(渡辺ジム/山梨) / INNOVATION・S.ウェルター級9位」→ 最初のかっこの中だけ（110回目）
+        g = g[:g.index(')')]
+    g = re.sub(r'\s*/\s*(北海道|青森|岩手|宮城|秋田|山形|福島|茨城|栃木|群馬|埼玉|千葉|東京|神奈川|新潟|富山|石川|福井|山梨|長野|岐阜|静岡|愛知|三重|滋賀|京都|大阪|兵庫|奈良|和歌山|鳥取|島根|岡山|広島|山口|徳島|香川|愛媛|高知|福岡|佐賀|長崎|熊本|大分|宮崎|鹿児島|沖縄)\s*$', '', g)
+    gym = shootboxing.gym(g)
     if re.search(r'級|王者|位$|選抜', gym):
         gym = ''
     return MK[m[1]], name, gym
@@ -147,6 +151,21 @@ def fix_year(d, posted):
     if (p - a).days > 60 and 0 <= (p - b).days <= 14:
         return b.isoformat()
     return d
+
+
+def paren_meth(x):
+    """かっこで書いた決まり手（PRO-KARATEDO達人の記事など、110回目）：「(4R0分43秒、TKO)」→「TKO 4R0分43秒」、「(判定3-0)※50-46、…」→「判定3-0」、
+    「(2R負傷判定3-0)」→「負傷判定3-0」、「(1-0ドロー)」→「ドロー1-0」。それ以外はそのまま"""
+    m = re.match(r'^\(\s*(\d+)\s*R\s*(\d+)分(\d+)秒\s*[、,]\s*(T?KO|一本)\s*\)', x)
+    if m:
+        return f'{m[4]} {m[1]}R{m[2]}分{m[3]}秒'
+    m = re.match(r'^\(\s*(?:\d+\s*R\s*)?((?:延長|負傷|本戦)?判定\s*\d-\d)\s*\)', x)
+    if m:
+        return m[1]
+    m = re.match(r'^\(\s*(\d-\d)\s*ドロー\s*\)', x)
+    if m:
+        return 'ドロー' + m[1]
+    return x
 
 
 def parse(lines):
@@ -175,7 +194,7 @@ def parse(lines):
             cur.append(x)
     for blk in blocks:
         head = re.sub(r'^▼\s*', '', blk[0]).strip()
-        if re.search(r'エキシ|アマチュア|ジュニア|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦', head):   # 「空手交流戦」は子どもの空手の試合（99回目）
+        if re.search(r'エキシ|アマチュア|ジュニア|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦|グローブ空手|オヤジファイト', head):   # 「空手交流戦」は子どもの空手の試合（99回目）
             continue   # キックの大会の中の柔術・MMA の試合も入れない
         fs, meth = [], ''
         for x in blk[1:12]:
@@ -185,6 +204,7 @@ def parse(lines):
                 if len(fs) == 2 and meth:
                     break
                 continue
+            x = paren_meth(x)
             if fs and not meth and METH.match(x):
                 meth = x
                 if len(fs) == 2:
@@ -200,6 +220,9 @@ def parse(lines):
         if not winner:
             continue
         mt = re.sub(r'\s*※.*$', '', meth)
+        # INNOVATION（山梨）の記事の形（110回目）：「1ラウンドTKO 1’17″・ローキックで…」「判定=0-3(28‐30 28‐30 28‐29)」
+        mt = re.sub(r'^(\d+)\s*ラウンド\s*(T?KO|一本)\s*(\d+)\s*[’\'′]\s*(\d+).*$', r'\2 \1R\3分\4秒', mt)
+        mt = re.sub(r'^((?:延長|負傷|本戦)?判定)\s*=\s*', r'\1 ', mt)
         # 「1R 2’38” KO」「4R 1'34\" TKO」の形 → 「KO 1R2分38秒」
         mt = re.sub(r'^(\d+)\s*R\s*(\d+)\s*[’\'′]\s*(\d+)\s*[”"″]?\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\4 \1R\2分\3秒', mt)
         mt = re.sub(r'^(T?KO)\s*(\d+)\s*R\s*(\d+)分(\d+)秒', r'\1 \2R\3分\4秒', mt)
@@ -211,7 +234,7 @@ def parse(lines):
             rd = r2[1] if r2 and not method.startswith('判定') else ''
         if winner == 'draw' and method in ('', 'ドロー', '判定'):
             method = '引き分け'
-        mno = re.search(r'第\s*(\d+)\s*試合', head)
+        mno = re.search(r'[(（]\s*第\s*(\d+)\s*試合', head) or re.search(r'第\s*(\d+)\s*試合', head)
         rest = re.sub(r'^第\s*\d+\s*試合\s*', '', head)
         lab = re.match(r'^(メインイベント|セミファイナル|ダブルメインイベント)', rest)
         bouts.append({'match_no': mno[1] if mno else '', 'label': lab[1] if lab else '', 'title': rest,

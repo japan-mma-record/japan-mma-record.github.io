@@ -857,3 +857,26 @@ assert [x[3:8] for x in _r[2]] == [['グラップリング（サブミッショ�
 assert _r[3] == 3   # （ ）の無い行・見出しが2回ある区分は入れない
 assert _lg.event_date('12／20東京オープン大会結果', '<time datetime="2027-01-05T') == '2026-12-20'
 print('Level-G のオープン大会の公式結果の読み取り ok')
+# BOUTREVIEW の INNOVATION（山梨）の記事の形（boutreview_kick.py、110回目）：「[MAIN EVENT] 第7試合/…」「1ラウンドTKO 1’17″・…」「判定=0-3(…)」「(所属/県) / 肩書き」
+_L = boutreview_kick.body_lines('JAPAN KICKBOXING INNOVATION「戦闘甲斐士29」<br>2025年5月25日(日)　山梨県流通センター<br>'
+                                '[MAIN EVENT] 第7試合/INNOVATION・ジム対抗戦/‐71.0kg契約/3分3R(SD1)<br>○磯谷幸貴 (渡辺ジム/山梨) / INNOVATION・S.ウェルター級9位<br>'
+                                '×☆HIRO☆ (VERSUS/鳥取) / 元同級8位<br>1ラウンドTKO 1’17″・ローキックで2ダウン、レフリーストップ<br>'
+                                '[SEMI FINAL] 第6試合/交流戦/S.フライ級(‐52.0kg契約)/3分3R(SD1)<br>×吉角 綾真 (マイウェイジム/山梨) / INNOVATION・フライ級6位<br>'
+                                '○煌 (KANALOA-GYM/岐阜)<br>判定=0-3(28‐30 28‐30 28‐29)<br>'
+                                'Opening Game1「戦闘甲斐士Jr.-32.0Kg級王座決定戦」/1:30×3R(SD1)<br>○小貝 春喜 (拳伸ジム/小6/千葉)<br>×林 琥白 (MWS-GYM /竜王小6/山梨)<br>判定=2-0(30‐28 30‐29 29‐29)')
+_e, _b = boutreview_kick.parse(_L)
+assert (_e['date'], _e['name'], _e['venue']) == ('2025-05-25', '戦闘甲斐士29', '山梨県流通センター'), _e
+assert [(x['match_no'], x['fighter1'], x['gym1'], x['fighter2'], x['gym2'], x['winner'], x['method'], x['round'], x['time']) for x in _b] == [
+    ('7', '磯谷幸貴', '渡辺ジム', '☆HIRO☆', 'VERSUS', '1', 'TKO', '1', '1:17'),
+    ('6', '吉角綾真', 'マイウェイジム', '煌', 'KANALOA-GYM', '2', '判定3-0', '', '')], _b
+print('BOUTREVIEW の INNOVATION の記事の読み取り ok')
+# BOUTREVIEW の PRO-KARATEDO達人の記事の形（boutreview_kick.py、110回目）：決まり手がかっこの中「（4R0分43秒、TKO）」「（判定3-0）※…」「（1-0ドロー）」
+_L = boutreview_kick.body_lines('PRO-KARATEDO 達人 NEO 4<br>2023年11月26日(日) エディオンアリーナ大阪 第2競技場<br>'
+                                'ダブルメインイベント第1試合（第10試合）<br>PRO-KARATEDO達人最強王者決定戦フェザー級（-63kg）　3分5R<br>○祖父江泰司（PKF理心塾）<br>（4R0分43秒、TKO）<br>×松崎亮磨（大阪キックT.B. NATION）<br>'
+                                '第7試合　PKF達人ルール　交流戦　フライ級（-55kg）　3分3R<br>△佐藤浩輝（PKF理心塾）<br>（1-0ドロー）※29-29、30-29、30-30<br>△YU斗（TOPGUN GYM）<br>'
+                                '第3試合　NJKF提供試合　バンタム級　3分3R　ヒジなし<br>○荒川大夢（NJKF心将塾）<br>（2R負傷判定3-0）※19-20、18-20、18-20<br>×児玉夢澪（NJKF理心塾）<br>'
+                                '第11試合　全日本グローブ空手道提供試合　-50kg以下　2分2R<br>○坂口眞悠（立志會館）<br>（判定3-0）※三者とも20-19<br>×大部玄太郎（TEAM BLOW）')
+_e, _b = boutreview_kick.parse(_L)
+assert [(x['match_no'], x['fighter1'], x['fighter2'], x['winner'], x['method'], x['round'], x['time']) for x in _b] == [
+    ('10', '祖父江泰司', '松崎亮磨', '1', 'TKO', '4', '0:43'), ('7', '佐藤浩輝', 'YU斗', 'draw', '判定1-0', '', ''), ('3', '荒川大夢', '児玉夢澪', '1', '負傷判定3-0', '', '')], _b
+print('BOUTREVIEW の PRO-KARATEDO達人の記事の読み取り ok')
