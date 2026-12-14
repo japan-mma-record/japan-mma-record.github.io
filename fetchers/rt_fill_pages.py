@@ -6,10 +6,10 @@ probe-web ブランチの履歴に保存したもの）から、その試合の 
   python3 fetchers/rt_fill_pages.py > /tmp/new_fixes.tsv     # 中身を見てから data/fixes.tsv の終わりに足す
 
 決まり（推測しない）：
-- 結果ページの中で、その試合の2人の名前が「第N試合」などの見出しをはさまずに近く（200字以内）に並んでいて、2人の名前のあいだ（または
-  2人目の名前のすぐ後ろ、次の見出しまで）に「1R 1分25秒」「2R1'25"」「1R 0:45」の形の R と時間が1つだけ書かれているときだけ入れる。
+- 結果ページの中で、その試合の2人の名前が「第N試合」「決勝」などの見出しをはさまずに近く（200字以内）に並んでいて、2人の名前のあいだ（または
+  2人目の名前のすぐ後ろ、次の選手の印（○×など）・次の見出しまで）に「1R 1分25秒」「2R1'25"」「1R 0:45」の形の R と時間が1つだけ書かれているときだけ入れる。
 - ページの中でその2人の組が2か所以上に出てきて、R・時間が食い違うときは入れない。同じ2人がその大会で2回戦っているときも入れない。
-- 決まり手が判定・ドロー・時間切れ・エキシビション・中止の試合は入れない。すでに R が入っていて、ページの R と違うときも入れない。
+- 決まり手が判定・ドロー・時間切れ・エキシビション・中止・ポイントの試合、「延長1R」と書かれた試合、「1R2R18秒」のような書き間違いは入れない。すでに R が入っていて、ページの R と違うときも入れない。
 - すでに data/fixes.tsv に同じ試合の round・time の行があるものは出さない。
 """
 import csv, html, json, os, re, sys, unicodedata, collections, subprocess
@@ -54,8 +54,9 @@ def nz(s):
 
 
 RT = re.compile(r'(?<![\d.])(\d{1,2})\s*R\s*[,、]?\s*(?:(\d{1,2})\s*(?:分|:|\'|’|′)\s*(\d{1,2})\s*(?:秒|"|”|″)?|(\d{1,2})\s*秒)')
-HEAD = re.compile(r'第\s*\d+\s*試合|メインイベント|セミファイナル|▼|◆|■|【')
-BAD = re.compile(r'判定|ドロー|時間切れ|エキシ|中止|無効|没収|引き分け|両者')
+HEAD = re.compile(r'第\s*[\d一二三四五六七八九十]+\s*試合|メインイベント|セミファイナル|決勝|準決勝|▼|◆|■|【')
+CUT = re.compile(r'[○●×◯✕△▲〇◎▼◆■【]|第\s*[\d一二三四五六七八九十]+\s*試合|VS|vs|メインイベント|セミファイナル|決勝')
+BAD = re.compile(r'判定|ドロー|時間切れ|エキシ|中止|無効|没収|引き分け|両者|ポイント')
 
 
 def find_rt(T, a, b):
@@ -72,11 +73,11 @@ def find_rt(T, a, b):
                 continue
             second_end = hi + (len(b) if hi == j else len(a))
             after = T[second_end:second_end + 80]
-            h = HEAD.search(after)
+            h = CUT.search(after)   # 2人目の名前の後ろは、次の選手の印（○×など）・次の見出しの前まで
             after = after[:h.start()] if h else after
             seg = mid + ' ' + after
             ms = RT.findall(seg)
-            if len(ms) != 1:
+            if len(ms) != 1 or re.search(r'延長\s*(第\s*)?\d?\s*R|\dR\s*\dR', seg):   # 「延長1R2'13"」は通しのラウンド数と違う・「TKO1R2R18秒」のような書き間違いも入れない
                 res.add(None); continue
             r, mi, se, so = ms[0]
             if so:
@@ -85,6 +86,8 @@ def find_rt(T, a, b):
                 res.add(None); continue
             res.add((str(int(r)), '%d:%02d' % (int(mi), int(se))))
     return res
+
+ALL = '--all' in sys.argv   # --all：BOUTREVIEW・eFight 以外の出典のページ（GBR の速報・公式の結果ページなど）も読む
 
 
 def main():
@@ -97,7 +100,7 @@ def main():
     for e in E:
         if e[0].startswith(('j', 'm')):
             continue
-        us = [u for u in e[5] if isinstance(u, str) and ('boutreview.com/3/reports' in u or 'efight.jp/result' in u)]
+        us = [u for u in e[5] if isinstance(u, str) and u.startswith('http') and 'wikipedia' not in u and (ALL or 'boutreview.com/3/reports' in u or 'efight.jp/result' in u)]
         us = [u for u in us if u in pm]
         if not us:
             continue
