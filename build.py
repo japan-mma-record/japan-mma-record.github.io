@@ -572,7 +572,10 @@ def load():
                                              ('br_burst', 'burst', 'bbu', 'キック', True), ('br_kbfes', 'kickboxing_fes', 'bkf', 'キック', True),
                                              # 108回目：eFight のタグ（fetchers/efight_kick.py。毎週）に足した団体。同じく一番後に読む
                                              ('efight_jambull', 'korakuen_jambull', 'ejb', 'キック', True), ('efight_goat', 'kickboxing_fes', 'egt', 'キック', True),
-                                             ('efight_burst', 'burst', 'ebu', 'キック', True)):
+                                             ('efight_burst', 'burst', 'ebu', 'キック', True),
+                                             ('efight_tenkaichi', 'tenkaichi_fight', 'etk', 'キック', True), ('efight_bout1', 'bout', 'eba', 'キック', True), ('efight_bout2', 'bout', 'ebt', 'キック', True),
+                                             ('efight_zone', 'zone_kick', 'ezn', 'キック', True), ('efight_nknl', 'no_kick_no_life', 'enl', 'キック', True),
+                                             ('efight_sbattle', 's_battle', 'esbt', 'キック', True), ('efight_mone', 'wpmf_japan', 'emo', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             if r.get('winner') == 'd':   # 引き分けを「d」と書いた取り込み（BOUTREVIEW の旧 DAGEKI・104回目）も「draw」として読む（作業B）

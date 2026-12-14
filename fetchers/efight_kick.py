@@ -44,7 +44,15 @@ TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-0
         'shootboxing': ('efight_sb', '2010-01-01'), 'njkf': ('efight_njkf', '2009-01-01'), 'j-girls': ('efight_jgirls', ''),
         '全日本キック': ('efight_ajkf', ''), 'ムエローク': ('efight_muaylok', ''), 'bom': ('efight_bom', ''), 'm-1': ('efight_m1muaythai', ''),
         'ムエタイsf': ('efight_mtsf', ''),   # 108回目：Suk Wanchai MuayThai Super Fight（名古屋。2015年から）
-        'korakuen-jambull': ('efight_jambull', ''), 'goat': ('efight_goat', ''), 'burst': ('efight_burst', '')}   # 108回目：後楽園ジャンブル・キックボクシングフェス（GOAT）・BURST（栃木）   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
+        'korakuen-jambull': ('efight_jambull', ''), 'goat': ('efight_goat', ''), 'burst': ('efight_burst', ''),   # 108回目：後楽園ジャンブル・キックボクシングフェス（GOAT）・BURST（栃木）
+        # 108回目：試合結果の記事の一覧（カテゴリ「試合結果」8,586本）で、このサイトに大会が無かったタグ
+        'tenkaichi': ('efight_tenkaichi', ''), 'バウト': ('efight_bout1', ''), 'bout': ('efight_bout2', ''), 'zone': ('efight_zone', ''),
+        'no-kick-no-life': ('efight_nknl', ''), 's-battle': ('efight_sbattle', ''), 'm-one': ('efight_mone', '')}
+# 108回目に足したタグ：海外の大会は入れない（会場で見る）。KICK_ONLY のタグは MMA・グラップリングの試合を入れない
+# （TENKAICHI・BOUT はその日の MMA の試合が海外の記録サイトから英字の名前で入っていて、二重になるため）
+NEW_TAGS = {'korakuen-jambull', 'goat', 'burst', 'tenkaichi', 'バウト', 'bout', 'zone', 'no-kick-no-life', 's-battle', 'm-one'}
+KICK_ONLY = {'tenkaichi', 'バウト', 'bout', 'zone', 'burst'}
+ABROAD = r'中国|タイ|韓国|香港|台湾|ミャンマー|カンボジア|アメリカ|オランダ|イタリア|フランス|ドイツ|ロシア|オーストラリア|シンガポール|マカオ|ベトナム|フィリピン|モンゴル|ウズベキスタン'   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 
 
@@ -228,11 +236,17 @@ def run(tag):
             continue
         if tag in NAME_OK and not re.search(NAME_OK[tag], e['name']):
             continue
+        if tag in NEW_TAGS and re.search(ABROAD, e['venue'] or ''):
+            continue
+        if tag in KICK_ONLY:
+            b = [x for x in b if not re.search(r'MMA|総合|修斗|パンクラス|グラップリング|柔術|ボクシングルール|プロボクシング|バーリ', (x['label'] or '') + ' ' + (x['title'] or ''))]
+            if not b:
+                continue
         e['name'] = e['name'] or {'majapankick': 'MA日本キック', 'rebels': 'REBELS', 'j-network': 'J-NETWORK', '新日本キック': '新日本キック',
                                    'khaos': 'KHAOS', 'wpmf': 'WPMF', 'nkb': 'NKB',
                                    'K-1甲子園': 'K-1甲子園', 'ジャパンキック': 'ジャパンキック', 'イノベーション': 'INNOVATION',
                                    'shootboxing': 'シュートボクシング', 'njkf': 'NJKF', 'j-girls': 'J-GIRLS', '全日本キック': '全日本キック',
-                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ', 'ムエタイsf': 'MuayThai Super Fight', 'korakuen-jambull': '後楽園ジャンブル', 'goat': 'キックボクシングフェス GOAT', 'burst': 'BURST'}.get(tag, tag)
+                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ', 'ムエタイsf': 'MuayThai Super Fight', 'korakuen-jambull': '後楽園ジャンブル', 'goat': 'キックボクシングフェス GOAT', 'burst': 'BURST', 'tenkaichi': 'TENKAICHI', 'バウト': 'BOUT', 'bout': 'BOUT', 'zone': 'ZONE', 'no-kick-no-life': 'NO KICK NO LIFE', 's-battle': 'S-BATTLE', 'm-one': 'M-ONE'}.get(tag, tag)
         sid = e['date'].replace('-', '')
         cur = byday.setdefault(sid, {'ev': dict(e, sb_id=sid, url=BASE + u + '/'), 'bouts': []})
         have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
