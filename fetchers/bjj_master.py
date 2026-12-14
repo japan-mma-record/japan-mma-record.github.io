@@ -181,6 +181,10 @@ def main():
             pass
         ps = pods(e[0])
         st = (f'入賞者あり {len(ps)}件' if ps else '入賞者なし') + '（公式の一覧で見つからない）'
+        nt = next((NOTE[nu(u)] for u in e[5] if NOTE.get(nu(u), '').startswith('一部')), '')
+        if ps and nt:
+            # 記事など一部だけの出典で作った大会（作業D 2026-12-15）
+            st = f'入賞者の一部 {len(ps)}件（{nt}）'
         out.append([e[2], e[1], e[3], e[4], ' '.join(e[5][:1]), e[0], st])
     out.sort(key=lambda x: (ORDER.index(x[0]) if x[0] in ORDER else 99, x[1], x[2]))
     with open(os.path.join(DATA, 'bjj_events_master.tsv'), 'w', encoding='utf-8') as f:
