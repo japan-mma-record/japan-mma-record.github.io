@@ -1373,6 +1373,8 @@ def load():
         u = r.get('source_url') or ''
         if u and u not in (e.get('sources') or '').split():
             e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
+        if (r.get('name_en') or '').strip():
+            _PODEN[(k, len(PODIUM[k]))] = r['name_en'].strip()   # ローマ字の名前（BJJ MATCH LOG の重なりを見つけるときだけ使う）
         PODIUM[k].append([div_ja(r.get('division', '')), r.get('place', ''), r.get('name_ja') or r.get('name_en', ''), r.get('team', ''), (r.get('entrants') or '').strip()])
     # 柔術の入賞記録（data/matchlog/：BJJ MATCH LOG の全大会。サイトの管理者の了解済みで、出典には各大会の公式ページを書く）
     # 同じ団体・同じ日の大会がすでにあればそこに足し（同じ区分・同じ順位・同じ名前の入賞は重ねない）、なければ新しい大会にする。
@@ -1509,6 +1511,9 @@ def load():
                             if str(p[1]) != str(r.get('place')):
                                 continue
                             _pn = _ws(p[2])
+                            _pe = _ws(_PODEN.get((c, i)))
+                            if _pe and _pn != _mn and (_pe == _mn or _pe.endswith(' ' + _mn) or _pe.startswith(_mn + ' ')):
+                                _pn = _mn if dn(p[3]) == _mt else _pn   # ローマ字の名前の名字・名前だけ（2015年の九州のキッズの「Fukuda」）。所属も同じもの
                             if not (_pn == _mn or _pn.endswith(' ' + _mn) or _mn.startswith(_pn + ' ')):
                                 continue   # 「楠和久 Kusuki Kazuhisa」のようにローマ字が後ろに付いたものも
                             if _pn != _mn and dn(p[3]) != _mt:
@@ -1570,6 +1575,7 @@ def load():
 
 
 PODIUM = {}
+_PODEN = {}   # 表彰台（data/podium.tsv）の入賞のローマ字の名前（大会, 何番目）
 PAID = {}
 LD = {}
 SAMEID = {}
