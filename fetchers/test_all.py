@@ -16,6 +16,8 @@ assert b[1]['fighter2'] == '新井丈' and b[1]['winner'] == '2' and b[1]['time'
 ev, b = deep.parse(text_lines(read('deep_134.html')), 'x')   # 勝ちの印が「￮」の大会
 assert ev['name'] == 'DEEP 134 IMPACT' and len(b) == 10 and all(x['winner'] in ('1', '2') for x in b), (ev, len(b))
 assert [x for x in b if x['match_no'] == 1][0]['method'] == '判定3-0'
+ev, b = deep.parse(text_lines(read('deep_tokyo_impact_2026_6th.html')), 'x')   # 番号の無い見出し「セミファイナルファイナル DEEPフェザー級 5分3R」（106回目）
+assert ev['date'] == '2026-12-13' and len(b) == 14 and [(x['match_no'], x['fighter2'], x['winner']) for x in b[:2]] == [(12, '石坂空志', '1'), (11, '透暉鷹', '2')], (ev, [(x['match_no'], x['fighter1']) for x in b])
 ev, b = shooto.parse(read('shooto_299.html'), 'x')
 assert ev['date'] == '2026-06-28' and len(b) == 10, (ev, len(b))
 assert b[0]['winner'] == '2' and b[1]['method'] == '一本（三角絞め）' and b[1]['time'] == '2:19'

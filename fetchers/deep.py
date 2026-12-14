@@ -7,6 +7,8 @@ from common import fetch, text_lines, links, known_sources, is_known, append, is
 PROMO = 'deep'
 LIST = 'https://www.deep2001.com/result/'
 HEAD = re.compile(r'第\s*(\d+)\s*試合\s*(.*)$')
+# 「セミファイナルファイナル DEEPフェザー級 5分3R」のように試合の番号が書かれていない見出し（DEEP TOKYO IMPACT 2026 6th ROUND。106回目）。番号は上の試合の番号から1引く
+HEADL = re.compile(r'^(?:ダブル|トリプル)?(?:メインイベント|セミファイナル|コーメインイベント)\S*\s*()(.*)$')
 MARK = '○●△×'
 
 
@@ -46,7 +48,7 @@ def parse(lines, url):
     ls = lines[lines.index('【試合結果】') + 1:]
     bouts, i = [], 0
     while i < len(ls):
-        h = HEAD.search(ls[i])
+        h = HEAD.search(ls[i]) or (HEADL.match(ls[i]) if i + 2 < len(ls) and ls[i + 1][:1] in MARK + '〇' and ls[i + 2][:1] in MARK + '〇' else None)
         if not h:
             if ls[i].startswith('【') or re.match(r'^\d{4}年\d{1,2}月', ls[i]):
                 break
@@ -81,9 +83,14 @@ def parse(lines, url):
         if re.search(r'ノーコンテスト|無効', meth):
             win = 'nc'
         rule = h.group(2).strip()
-        bouts.append({'match_no': int(h.group(1)), 'fighter1': clean_name(a[1:]), 'fighter2': clean_name(b[1:]),
+        bouts.append({'match_no': int(h.group(1)) if h.group(1) else None, 'fighter1': clean_name(a[1:]), 'fighter2': clean_name(b[1:]),
                       'winner': win, 'method': meth, 'round': rnd, 'time': tm, 'weight': rule,
                       'gym1': gym_of(a[1:]), 'gym2': gym_of(b[1:])})
+    for k, b in enumerate(bouts):   # 番号の無い見出しの試合：上の試合の番号から1引く（一番上なら下の試合の番号に1足す）
+        if b['match_no'] is None:
+            up = next((x['match_no'] for x in reversed(bouts[:k]) if x['match_no']), None)
+            dn = next((x['match_no'] for x in bouts[k + 1:] if x['match_no']), None)
+            b['match_no'] = up - 1 if up else (dn + 1 if dn else len(bouts) - k)
     return {'promotion': PROMO, 'date': date, 'name': name, 'venue': venue, 'sources': url}, bouts
 
 
