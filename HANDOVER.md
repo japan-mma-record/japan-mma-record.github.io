@@ -1468,6 +1468,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **krossxover を data/site.json の keep_promotions に足した**：キック・グラップリングだけの KROSS×OVER の大会が、build.py の「MMA の試合が1つも無い大会は載せない」で消えていた（e04002 の2025年11月16日のキック・Level-G の12試合など）。
   - コウシ・ウォーワンチャイ＝曽我昂史（data/aliases.tsv。BOUTREVIEW の2021年12月5日の記事に「曽我昂史【コウシ・ウォーワンチャイ】」、公式ブログに「コウシ・ウォーワンチャイこと曽我昂史」）。
   - **手で入れた大会でキックの試合だけのものが消えていた**：data/core の大会で、MMA の試合が無く keep・standup の団体でもないものを洗い出し、同じ日の同じ大会（MMA の方）に data/event_fixes.tsv の merge でまとめた（SRC Soul of Fight 2010年12月30日のキック10試合、DREAM.18 & GLORY 4 の GLORY のキック5試合、W-カプセル、HEAT 2nd、GRACHAN1、JEWELS 4th・23rd RING、TBS黄金筋肉、約40試合）。JEWELS 8th・9th・15th RING（e05299・e02688・e08039）は英字・書き方違いの二重になるのでまとめていない。ONE の大会（ONE SAMURAI 1・ONE 172・173 など）は英字の二重で、試合は別の大会に入っている。ONE Friday Fights・ACB KB・OKTAGON UNDERGROUND のキックだけの大会は消えたまま（海外の大会。上の105回目の注意のとおり）。
+  - **HEAT のキックの試合**：同じやり方で BOUTREVIEW の HEAT の結果記事14本（2019〜2026年）と照らし、HEAT 45・47・48・50・58 に無かったキックの28試合を data/br109_heat に入れた（総合・柔術・アマチュア・NEW AGE KICK・ジュニアは入れない）。2019年3月2日の記事は本文の日付が「2018年」と書き違っているので、題名の「HEAT 3.2」と記事の日付から決めた。HEAT 50（2022年5月7日）の皇治 vs ダウサコンは、題名の「※後日、皇治の本戦判定勝ちに裁定変更」に合わせて皇治の勝ちにした。heat も keep_promotions に足した（「for SRCDIR…」の一覧の団体で keep・standup に無かったのは heat だけだった）。
   - RISE（118本）・シュートボクシング（44本）の BOUTREVIEW の記事とも fetchers/br_gap.py で照らしたが、足りない試合は無かった（名前の書き方違いだけ）。
   - 次の回に残したもの（109回目）：①KROSS×OVER のジュニアの試合（約200。入れるならアマチュアとして）。②KROSS×OVER の2018〜2019年の大会（BOUTREVIEW の記事は古い形で、このサイトにある試合と照らしただけ）。③106・107回目の残り。
 
