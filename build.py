@@ -1567,6 +1567,10 @@ def load():
     for e in events.values():
         if e.get('promotion') == 'asjjf' and re.search(r'sjjjf', e.get('name') or '', re.I):
             e['promotion'] = 'sjjjf'
+    # RISE VOA（40歳以上の大会、1分30秒2R）は RISE 公式のサイトで「アマチュア」の欄にある大会なので、アマチュアの団体 rise_ama にする（キックの戦績に数えない。106回目）
+    for e in events.values():
+        if e.get('promotion') == 'rise' and re.match(r'RISE\s*VOA', e.get('name') or '', re.I):
+            e['promotion'] = 'rise_ama'
     # 公開を保留している団体（site.json の hidden_promotions）は載せない
     hide = set(site.get('hidden_promotions') or [])
     for k in [k for k, e in events.items() if e.get('promotion') in hide]:
