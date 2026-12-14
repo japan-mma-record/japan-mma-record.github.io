@@ -7,7 +7,7 @@
   3. 所属が日本のジム（data/ibjjf_gs/japan_teams.tsv）の入賞だけを残す。
      tier A：所属の名前だけで日本のジムと分かるもの（トライフォース・パラエストラ・カルペディエムの日本の支部 など）。
      tier B：海外に同じ名前のジムや支部がありうるもの（「Carpe Diem」だけ・「Over Limit BJJ」だけ・Impacto など）。選手のローマ字の名前が、
-             このサイトの日本の大会（ASJJF・SJJJF・IBJJF の日本の大会など）の入賞者のローマ字の名前と同じ（姓・名の順は問わない）か、
+             このサイトの日本の大会（ASJJF・SJJJF・IBJJF の日本の大会など）に日本のジムの所属で2つ以上の年に入賞した選手のローマ字の名前と同じ（姓・名の順は問わない）か、
              名前がどの語も日本語のローマ字の音でできている（ROMAJI）ときだけ入れる。
      一覧に無い所属でも、名前に日本の地名（Japan・Tokyo・Osaka など。JP_PLACE）が入っていれば tier B として扱う。
      所属の名前に「International」が付くもの（海外の支部のことがある）も tier B。
@@ -23,6 +23,7 @@
 ふだんは今年と去年の大会と、done.tsv に無い大会だけを読む。IBJJF_GS_ALL=1 で全部の年を読み直す。
 使い方: python3 fetchers/ibjjf_gs.py
 """
+import collections
 import csv
 import datetime
 import html as H
@@ -149,6 +150,7 @@ def known(teams=None):
     （所属が日本のジム〔japan_teams.tsv・日本語の所属名〕のときだけ。日本の大会に来た海外のジムの選手は入れない）。"""
     teams = teams if teams is not None else load_teams()
     ev, have, jpnames = {}, set(), set()
+    jpev = collections.defaultdict(set)
     for r in read_tsv(os.path.join(DATA, 'podium.tsv')):
         m = re.search(r'ibjjf\.com/events/(\d+)/results', r.get('source_url') or '')
         if m and r.get('promotion') == 'ibjjf':
@@ -160,7 +162,9 @@ def known(teams=None):
         if r.get('name_en') and r.get('promotion') in ('asjjf', 'sjjjf', 'sjjif', 'jbjjf', 'ibjjf', 'adcc') and \
                 (r.get('promotion') != 'ibjjf' or re.search(r'Japan|Tokyo|Nagoya|Osaka|Kyoto', r.get('event_name_ja') or '')) and \
                 (team_tier(r.get('team'), teams) or re.search(r'[\u3040-\u30ff\u4e00-\u9fff]', r.get('team') or '')):
-            jpnames.add(name_key(r['name_en']))
+            jpev[name_key(r['name_en'])].add((r.get('date') or '')[:4])
+    # 日本の大会に2つ以上の年に入賞している選手だけ（日本の大会に来ただけの海外の選手を入れない）
+    jpnames = {k for k, v in jpev.items() if len(v) >= 2}
     mdate = {}
     dates = {r['tid']: r.get('date') for r in read_tsv(os.path.join(DATA, 'matchlog', 'dates.tsv'))}
     for r in read_tsv(os.path.join(DATA, 'matchlog', 'tournaments.tsv')):
