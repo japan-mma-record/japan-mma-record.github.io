@@ -1,0 +1,173 @@
+"""ブルテリア（浜松・（株）ムンディネロ）の大会の公式結果（ブルテリアブログ bjj.livedoor.biz）から、入賞者を自動で取り込む（作業F 2026-12-14）。
+年明けから Claude が手で入れなくなるので、GitHub Actions（bullterrier.yml）で動かす。
+
+やること：
+  1. カテゴリー「コパブルテリア」の一覧（https://bjj.livedoor.biz/archives/cat_60241387.html）の1ページ目から、
+     題名に「公式結果」のある記事を探す（ブルテリアオープン・ブルテリアキッズオープン・コパブルテリアJR など）。
+  2. data/auto/bullterrier/done.tsv にある記事と、大会の日付が data/podium.tsv の ブルテリア（bullterrier）の入賞と同じ日の記事
+     （Claude が手で入れた大会）は読まない。
+  3. 記事の本文の最初の「2026年11月14日（土）静岡県浜松市・浜松市武道館にて」から日付と会場を取る。読めない記事は入れない。
+  4. 「女子の部」「男子の部」、区分の見出し（「白帯 ジュニア3/ティーン1 / Branca … ライトフェザー級 / Light Feather / Pluma」）、
+     順位の行（「優勝　鈴木 花楓 [Suzuki Kaede] ISHITSUNA MMA」「準優勝」「３位」）を読む。
+     名前と所属の切れ目は「[ローマ字の読み]」で決める。[ ] の無い行（名前と所属の切れ目が分からない）は入れない（推測しない）。
+     1行に2人以上書かれた行も入れない。
+  5. data/auto/bullterrier/podium.tsv（data/podium.tsv と同じ列）に書き、done.tsv に記事の住所を書く。
+使い方: python3 fetchers/bullterrier.py [記事の住所 …]   （住所を渡すとその記事だけ読み、--dry なら書かずに表示する）
+"""
+import csv
+import os
+import re
+import sys
+import html as H
+import unicodedata
+
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+from common import fetch   # noqa: E402
+
+ROOT = os.path.dirname(here)
+OUT = os.path.join(ROOT, 'data', 'auto', 'bullterrier')
+LIST = 'https://bjj.livedoor.biz/archives/cat_60241387.html'
+COLS = ['promotion', 'date', 'event_name_ja', 'division', 'place', 'name_ja', 'name_en', 'team', 'source_url', 'venue', 'entrants']
+WT = r'(ルースター|ライトフェザー|フェザー|ライト|ミドル|ミディアムヘビー|ヘビー|スーパーヘビー|ウルトラヘビー)級|オープンクラス|無差別'
+
+
+def article_links(page):
+    out = []
+    for m in re.finditer(r'<a[^>]+href="(https?://bjj\.livedoor\.biz/archives/\d+\.html)"[^>]*>([^<]*)</a>', page):
+        u, t = m.group(1).replace('http://', 'https://'), H.unescape(m.group(2)).strip()
+        if '公式結果' in t and u not in [x[0] for x in out]:
+            out.append((u, t))
+    return out
+
+
+def body_lines(page):
+    m = re.search(r'class="article-body-inner"[^>]*>(.*?)(?:class="article-footer|<!--\s*/article-body|class="article-option)', page, re.S)
+    s = m.group(1) if m else ''
+    s = re.sub(r'<br\s*/?>', '\n', s, flags=re.I)
+    s = re.sub(r'<[^>]+>', '', s)
+    s = H.unescape(s)
+    return [unicodedata.normalize('NFKC', x).strip() for x in s.split('\n')]
+
+
+def title_of(page):
+    m = re.search(r'<h1[^>]*class="article-title"[^>]*>(?:\s*<a[^>]*>)?([^<]+)', page) or re.search(r'<title>([^<]+)', page)
+    return H.unescape(m.group(1)).strip() if m else ''
+
+
+def event_name(title):
+    t = re.split(r'\s*公式結果', title)[0].strip()
+    t = re.sub(r'^[【\[].*?[】\]]', '', t).strip()
+    return t
+
+
+def parse(page, url):
+    """記事を読んで (日付, 大会名, 会場, 行の一覧, 入れなかった行の数) を返す。読めなければ None。"""
+    lines = body_lines(page)
+    head = ' '.join(lines[:8])
+    m = re.search(r'(20\d\d)年(\d{1,2})月(\d{1,2})日', head)
+    if not m:
+        return None
+    date = '%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
+    venue = ''
+    mv = re.search(r'\d日\s*(?:[(（][^)）]*[)）])?\s*[、,]?\s*([^。]*?)にて', head)
+    if mv:
+        venue = re.split(r'[・]', mv.group(1).strip())[-1].strip()
+    name = event_name(title_of(page))
+    if not name:
+        return None
+    fem = False
+    div = None
+    rows, skipped = [], 0
+    for ln in lines:
+        if not ln:
+            continue
+        if re.search(r'女子の部|Feminino', ln) and '/' in ln and not re.search(WT, ln):
+            fem = True; div = None; continue
+        if re.search(r'男子の部|Masculino', ln) and not re.search(WT, ln):
+            fem = False; div = None; continue
+        mw = re.search(WT, ln)
+        if mw and ' / ' in ln and not re.match(r'(準優勝|優勝|[123]\s*位|三\s*位)', ln):
+            seg0 = ln.split(' / ')[0].strip()
+            mb = re.search(r'(白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・](白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))?帯', seg0)
+            if not mb:
+                div = None; continue
+            belt = mb.group(0).replace('燈', '橙')
+            age = seg0.replace(mb.group(0), '').replace('【', '').replace('】', '').strip()
+            age = re.sub(r'\s+', '', age).replace('/', '・')
+            wt = mw.group(0)
+            div = ('女子' if fem else '') + age + belt + ' ' + wt
+            continue
+        mp = re.match(r'(準優勝|優勝|[123]\s*位|三\s*位)', ln)
+        if not mp:
+            continue
+        pl = {'準優勝': '2', '優勝': '1'}.get(mp.group(1)) or ('3' if '三' in mp.group(1) else mp.group(1)[0])
+        if div is None:
+            skipped += 1; continue
+        rest = ln[mp.end():].strip(' 　:：')
+        if rest.count('[') != 1 or rest.count(']') != 1:
+            skipped += 1; continue
+        mm = re.match(r'(.+?)\s*\[([^\]]*)\]\s*(.*)$', rest)
+        if not mm or not mm.group(1).strip():
+            skipped += 1; continue
+        nm = mm.group(1).strip()
+        nm = nm.replace(' ', '') if re.search(r'[一-鿿぀-ゟ]', nm) else nm.replace(' ', '・') if re.fullmatch(r'[゠-ヿ ]+', nm) else nm
+        team = mm.group(3).strip()
+        if team in ('フリー', 'Free', 'FREE', '無所属'):
+            team = ''
+        rows.append(['bullterrier', date, name, div, pl, nm, mm.group(2).strip(), team, url, venue, ''])
+    return date, name, venue, rows, skipped
+
+
+def read(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding='utf-8') as f:
+        return list(csv.reader(f, delimiter='\t'))
+
+
+def main():
+    dry = '--dry' in sys.argv
+    urls = [a for a in sys.argv[1:] if a.startswith('http')]
+    os.makedirs(OUT, exist_ok=True)
+    done = {r[0] for r in read(os.path.join(OUT, 'done.tsv'))[1:] if r}
+    manual = {r[1] for r in read(os.path.join(ROOT, 'data', 'podium.tsv'))[1:] if r and r[0] == 'bullterrier'}
+    if not urls:
+        urls = [u for u, t in article_links(fetch(LIST)) if u not in done]
+    newrows, newdone = [], []
+    for u in urls:
+        p = parse(fetch(u), u)
+        if not p:
+            print('読めない:', u); continue
+        date, name, venue, rows, skipped = p
+        print(date, name, venue, '入賞', len(rows), '入れなかった行', skipped, u)
+        if dry:
+            for r in rows:
+                print('\t'.join(r[3:8]))
+            continue
+        if date in manual:
+            print('  手で入れた大会なので入れない'); newdone.append([u, date, name, '手で入れた大会']); continue
+        if not rows:
+            continue
+        newrows += rows
+        newdone.append([u, date, name, str(len(rows))])
+    if dry:
+        return
+    pp = os.path.join(OUT, 'podium.tsv')
+    old = read(pp)
+    with open(pp, 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(COLS)
+        for r in old[1:] + newrows:
+            w.writerow(r)
+    dp = os.path.join(OUT, 'done.tsv')
+    oldd = read(dp)
+    with open(dp, 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['url', 'date', 'name', 'rows'])
+        for r in oldd[1:] + newdone:
+            w.writerow(r)
+
+
+if __name__ == '__main__':
+    main()

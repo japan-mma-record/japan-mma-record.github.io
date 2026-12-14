@@ -1358,10 +1358,11 @@ def load():
     global PODIUM
     PODIUM = collections.defaultdict(list)
     key2id = {(e['promotion'], e['date'], methods.event_name(e['name'])): k for k, e in events.items()}
-    # 後ろは JBJJF の【公式結果】の記事から毎日自動で読む入賞者（data/auto/jbjjf/podium.tsv、fetchers/jbjjf_auto.py。作業D 2026-12-14）。
+    # 後ろは JBJJF の【公式結果】の記事から毎日自動で読む入賞者（data/auto/jbjjf/podium.tsv、fetchers/jbjjf_auto.py。作業D 2026-12-14）と、
+    # ブルテリアブログの公式結果から自動で読む入賞者（data/auto/bullterrier/podium.tsv、fetchers/bullterrier.py。作業F 2026-12-14）。
     # 手で入れた data/podium.tsv と同じ大会・区分・順位・名前の行は重ねない
     _pseen = set()
-    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')):
         _pk = (r.get('promotion'), r.get('date'), r.get('event_name_ja'), r.get('division'), r.get('place'), r.get('name_ja'), r.get('name_en'))
         if _pk in _pseen:
             continue
