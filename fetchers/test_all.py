@@ -932,6 +932,10 @@ assert _gs.team_tier('Tri-Force International', _T) == 'B' and _gs.team_tier('To
 assert [_gs.team_tier(x, _T) for x in ('Carpe Diem', 'Carpe Diem Kamakura', 'Carpe Diem BJJ Manila', 'Over Limit BJJ', 'Over Limit BJJ Honjo', 'Tri-Force Belgium Exit Team',
                                        'BJJ Team Marshmallow/Akita-Inu Do e.V.', 'Saitama Jiu-Jitsu Team Portugal', 'Japão Team Jiu-Jitsu', 'Nagoya BJJ Club')] == ['B', 'A', '', 'B', 'A', '', '', '', '', 'B']
 assert _gs.romaji_name('Shouichi Kubo') and _gs.romaji_name('Thiago Ueno (repetido 215896)') is False and not _gs.romaji_name('Jiwon Kim') and not _gs.romaji_name('Michael Davis')
+_km = {_gs.name_key('Koji Shibamoto'): [('芝本幸司', 'トライフォース柔術アカデミー')], _gs.name_key('Taro Yamada'): [('山田太郎', 'A'), ('山田太朗', 'B')]}
+assert _gs.kanji_for('Shibamoto Koji', 'Tri-Force Jiu-Jitsu Academy', _km) == '芝本幸司'
+assert _gs.kanji_for('Koji Shibamoto', 'Carpe Diem', _km) == ''      # 所属が違うジムなら漢字にしない
+assert _gs.kanji_for('Taro Yamada', 'Tri-Force', _km) == ''          # 漢字が2通りあれば決めない
 print('IBJJF のグランドスラム大会の結果ページの読み取り ok')
 # BOUTREVIEW の「第N試合」の見出しの無い記事（boutreview_kick.parse_loose、110回目。BOUT・INNOVATION・野良犬祭・STRIKE NEXUS・PRO-KARATEDO達人）
 _L = boutreview_kick.body_lines('2019年4月20日(土)新宿フェイス<br>メインイベント キックボクシング 52.5kg契約 3分3R<br>○大﨑孔稀(OISHI GYM/WMC日本&J-NETWORKスーパーフライ級王者/52.5kg)<br>'

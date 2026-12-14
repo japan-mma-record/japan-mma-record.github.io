@@ -19,7 +19,8 @@
      同じ大会の行が data/podium.tsv にあれば、大会の日付・名前はそれに合わせる。無ければ BJJ MATCH LOG の一覧（data/matchlog）の日付、
      それも無ければ年だけ。大会名は公式の一覧の名前と年（例：World IBJJF Jiu-Jitsu No-Gi Championship 2024）。
   5. data/auto/ibjjf_gs/podium.tsv（data/podium.tsv と同じ列）に書き、data/auto/ibjjf_gs/done.tsv に読んだ大会を書く。
-漢字の名前は入れない（公式はローマ字だけ。推測で漢字にしない）。
+漢字の名前は、日本の公式結果（data/podium.tsv の漢字とローマ字の両方がある行）で、ローマ字の名前に漢字の名前が1つだけ対応し、
+その所属が同じジム（TEAM_JA）のときだけ入れる（kanji_for）。それ以外はローマ字のまま（推測で漢字にしない）。
 ふだんは今年と去年の大会と、done.tsv に無い大会だけを読む。IBJJF_GS_ALL=1 で全部の年を読み直す。
 使い方: python3 fetchers/ibjjf_gs.py
 """
@@ -176,7 +177,49 @@ def known(teams=None):
     return ev, have, jpnames, mdate
 
 
-def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate):
+# 所属の英字の名前（前方一致）→ 日本の公式結果の所属の書き方に入る語（漢字の名前を決めるときに、所属が同じジムかを見る）
+TEAM_JA = [
+    ('tri-force', 'トライフォース|TRI-FORCE'), ("dragon's den", 'DRAGON'), ('fujita', '藤田柔術'), ('suita', '吹田'), ('pato studio', 'パトスタジオ|PATO'),
+    ('pogona', 'ポゴナ|POGONA'), ('splash', 'スプラッシュ|SPLASH'), ('tokushima', '徳島'), ('carpe diem', 'CARPE ?DIEM|カルペディエム'),
+    ('paraestra', 'パラエストラ|PARAESTRA'), ('axis', 'アクシス|AXIS'), ('max jiu', 'MAX柔術|マックス'), ('max jj', 'MAX柔術|マックス'),
+    ('wajutsu', '和術慧舟會|WAJUTSU'), ('strapple', 'ストラップル|ストライプル|STRAPPLE'), ('trust', 'トラスト|TRUST'), ('takatsuki', '高槻'),
+    ('free & free', 'FREE ?& ?FREE'), ('ogawa', 'OGAWA|小川'), ('grounnd core', 'GROUND ?CORE|グラウンドコア'), ('newaza world', 'ねわざワールド|NEWAZA'),
+    ('visca', 'ビスカ|VISCA'), ('x-treme', 'X-TREME|エクストリーム'), ('isshin', '一心'), ('grabaka', 'GRABAKA|グラバカ'), ('nexusense', 'ネクサセンス|NEXUSENSE'),
+    ('union g', 'ユニオン|UNION'), ('impacto', 'インパクト|IMPACTO'), ('bjj core', 'BJJ ?CORE'), ('infight', 'インファイト|INFIGHT'),
+    ('over limit', 'オーバーリミット|OVER ?LIMIT'), ('yawara', 'ヤワラ|YAWARA'), ('purebred', 'ピュアブレッド|PUREBRED'), ('alma fight', 'アルマ|ALMA'),
+    ('bull-terrier', 'ブルテリア|BULL'), ('hiro bjj', 'HIRO|ヒロ'), ('starta', 'スタルタ|STARTA'), ('aacc', 'AACC'), ('alive', 'アライブ|ALIVE'),
+    ('tokyo yellowmans', 'イエローマン|YELLOWMAN'), ('grappling shoot boxers', 'グラップリングシュートボクサーズ|GRAPPLING SHOOT'), ('bon-sai', 'ボンサイ|BONSAI|BON-SAI'),
+    ('tsuruya', '鶴屋|TSURUYA'), ('yanagisawa', '柳澤|柳沢'), ('katayama', '片山|KATAYAMA'), ('takamoto', '高本'), ('igloo', 'イグルー|IGLOO'),
+    ('shrapnel', 'シュラプネル|SHRAPNEL'), ('tatoru', 'タトル|TATORU'), ('nr jiu', 'NR'), ('evox', 'EVOX'), ('reversal', 'リバーサル|REVERSAL'),
+    ('damm fight', 'DAMM'), ('checkmat', 'チェックマット|CHECKMAT'), ('tribe tokyo', 'トライブ|TRIBE'), ('s/wells', 'ウェルズ|WELLS'),
+]
+
+
+def kanji_names():
+    """日本の公式結果（data/podium.tsv の漢字とローマ字の両方がある行）：ローマ字の名前の鍵 → [(漢字の名前, 所属)]。"""
+    m = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'podium.tsv')):
+        ja = re.sub(r'[\s\u3000]', '', r.get('name_ja') or '')
+        if r.get('name_en') and re.search(r'[\u4e00-\u9fff\u3040-\u30ff]', ja):
+            m[name_key(r['name_en'])].append((ja, r.get('team') or ''))
+    return m
+
+
+def kanji_for(name_en, team, km):
+    """ローマ字の名前に漢字の名前が1つだけ対応し、その日本の公式結果の所属が同じジム（TEAM_JA）のときだけ漢字の名前を返す。"""
+    v = km.get(name_key(name_en))
+    if not v or len({x[0] for x in v}) != 1:
+        return ''
+    tl = norm(team).lower()
+    pats = [ja for k, ja in TEAM_JA if tl.startswith(k)]
+    if not pats:
+        return ''
+    if any(re.search(pats[0], t, re.I) for _, t in v):
+        return v[0][0]
+    return ''
+
+
+def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None):
     url = f'https://ibjjf.com/events/{n}/results'
     if n in ev:
         date, ename = ev[n]
@@ -189,7 +232,7 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate):
             continue
         if (n, div.lower(), pl, name_key(nm)) in have:
             continue
-        out.append({'promotion': 'ibjjf', 'date': date, 'event_name_ja': ename, 'division': div, 'place': pl, 'name_ja': '',
+        out.append({'promotion': 'ibjjf', 'date': date, 'event_name_ja': ename, 'division': div, 'place': pl, 'name_ja': kanji_for(nm, tm, km or {}),
                     'name_en': nm, 'team': tm, 'source_url': url, 'venue': '', 'entrants': ''})
     return out
 
@@ -199,6 +242,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     teams = load_teams()
     ev, have, jpnames, mdate = known(teams)
+    km = kanji_names()
     done = {r['event']: r for r in read_tsv(os.path.join(OUT, 'done.tsv'))}
     old = read_tsv(os.path.join(OUT, 'podium.tsv'))
     allm = os.environ.get('IBJJF_GS_ALL') == '1'
@@ -215,7 +259,7 @@ def main():
             print('skip', n, e)
             continue
         cats = parse(page)
-        res[n] = rows_for(n, name, year, page, teams, ev, have, jpnames, mdate)
+        res[n] = rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km)
         done[n] = {'event': n, 'name': name, 'year': year, 'divisions': str(len({c[0] for c in cats})), 'japan_rows': str(len(res[n])),
                    'checked': datetime.date.today().isoformat()}
         print(n, name, year, len(cats), len(res[n]))
