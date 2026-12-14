@@ -810,7 +810,7 @@ if os.path.exists(_bj):
     for _e in _E7:
         for _b in _B7.get(_e[0], []):
             _k = bool(_re7.search('キック|ムエタイ|ボクシング', _b[11] or '')) and _b[11] != 'ボクシング'
-            if _e[2] in _A7 or _re7.search('アマチュア|NEXT[☆・]?LEVEL', (_b[9] or '') + ' ' + (_b[13] or '')):
+            if _e[2] in _A7 or _re7.search('アマチュア|NEXT[☆・]?LEVEL|TOP☆RUN', (_b[9] or '') + ' ' + (_b[13] or '')):
                 assert not _k, ('アマチュアの試合がキック戦績に数えられる', _e[0], _b[2], _b[4], _b[11])
             _n7 += _b[11] == 'アマチュア（立ち技）'
     assert _n7 > 1000, _n7
