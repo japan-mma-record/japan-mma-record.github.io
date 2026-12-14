@@ -1505,6 +1505,11 @@ def load():
             for u in v.split():
                 if u not in (e.get('sources') or '').split():
                     e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
+    # SJJJF（スポーツ柔術日本連盟。ASJJF の日本の連盟）の名前の付いた大会は、SJJJF の大会として出す（作業D 2026-12-14。
+    # 管理者の指示「JBJJF ASJJF SJJJF IBJJF SJJIF JJFJ の過去全ての大会の入賞者」で団体を分けて数えるため）
+    for e in events.values():
+        if e.get('promotion') == 'asjjf' and re.search(r'sjjjf', e.get('name') or '', re.I):
+            e['promotion'] = 'sjjjf'
     # 公開を保留している団体（site.json の hidden_promotions）は載せない
     hide = set(site.get('hidden_promotions') or [])
     for k in [k for k, e in events.items() if e.get('promotion') in hide]:
