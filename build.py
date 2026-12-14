@@ -1601,7 +1601,9 @@ def load():
             e['promotion'] = 'smackgirl_ama'
         elif pr0 == 'battle_code' and re.search(r'Amateur Fighters', nm0, re.I):   # Battle Code - Grow Up Bout: Amateur Fighters
             e['promotion'] = 'battle_code_ama'
-        elif pr0 == 'grachan' and re.search(r'SCRAMBLE AMATEUR', nm0, re.I):   # GRACHAN & KROSS×OVER SCRAMBLE AMATEUR
+        elif pr0 == 'grachan' and (re.search(r'SCRAMBLE AMATEUR', nm0, re.I) or re.match(r'(第\d+回)?\s*GRACHAN\s*(チャレンジ|CHALLENGE)', nm0, re.I)):
+            # GRACHAN & KROSS×OVER SCRAMBLE AMATEUR と、GRACHANチャレンジだけの大会（公式のルール https://grachan.jp/challenge-rule/ に「アマチュア全クラス」。
+            # 「GRACHAN49 ＆ 第22回GRACHANチャレンジ」「GRACHAN 66 × GRACHANchallenge」のようなプロの大会と一緒のものはそのまま）
             e['promotion'] = 'grachan_ama'
     # 公開を保留している団体（site.json の hidden_promotions）は載せない
     hide = set(site.get('hidden_promotions') or [])
@@ -2071,7 +2073,7 @@ def main():
     bout_out = {}
     used = set()
     AMA_PROMOS = set(site.get('amateur_promotions') or [])
-    AMA_BOUT = re.compile(r'アマチュア|アマキック|NEXT[☆・]?LEVEL|TOP☆RUN|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
+    AMA_BOUT = re.compile(r'アマチュア|アマキック|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
     # タッグマッチ（名前が「A＆B」）の試合は、組んだ選手それぞれの戦績にも入れる（管理者の指示 2026-12-11）
     NAMEID = collections.defaultdict(set)
     for fid0, nm0 in fighters.items():
