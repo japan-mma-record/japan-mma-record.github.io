@@ -43,7 +43,8 @@ TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-0
         # 92回目に足した：公式の取り込みがある団体は、公式に無い年だけ（シュートボクシングは2010年から・NJKF は2009年から公式）
         'shootboxing': ('efight_sb', '2010-01-01'), 'njkf': ('efight_njkf', '2009-01-01'), 'j-girls': ('efight_jgirls', ''),
         '全日本キック': ('efight_ajkf', ''), 'ムエローク': ('efight_muaylok', ''), 'bom': ('efight_bom', ''), 'm-1': ('efight_m1muaythai', ''),
-        'ムエタイsf': ('efight_mtsf', '')}   # 108回目：Suk Wanchai MuayThai Super Fight（名古屋。2015年から）   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
+        'ムエタイsf': ('efight_mtsf', ''),   # 108回目：Suk Wanchai MuayThai Super Fight（名古屋。2015年から）
+        'korakuen-jambull': ('efight_jambull', ''), 'goat': ('efight_goat', ''), 'burst': ('efight_burst', '')}   # 108回目：後楽園ジャンブル・キックボクシングフェス（GOAT）・BURST（栃木）   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 
 
@@ -231,7 +232,7 @@ def run(tag):
                                    'khaos': 'KHAOS', 'wpmf': 'WPMF', 'nkb': 'NKB',
                                    'K-1甲子園': 'K-1甲子園', 'ジャパンキック': 'ジャパンキック', 'イノベーション': 'INNOVATION',
                                    'shootboxing': 'シュートボクシング', 'njkf': 'NJKF', 'j-girls': 'J-GIRLS', '全日本キック': '全日本キック',
-                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ', 'ムエタイsf': 'MuayThai Super Fight'}.get(tag, tag)
+                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ', 'ムエタイsf': 'MuayThai Super Fight', 'korakuen-jambull': '後楽園ジャンブル', 'goat': 'キックボクシングフェス GOAT', 'burst': 'BURST'}.get(tag, tag)
         sid = e['date'].replace('-', '')
         cur = byday.setdefault(sid, {'ev': dict(e, sb_id=sid, url=BASE + u + '/'), 'bouts': []})
         have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}

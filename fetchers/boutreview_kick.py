@@ -74,6 +74,13 @@ PROMOS = [
     (r'いぶすキック', 'br_ibusukick', 'いぶすキック', ''),
     (r'OCEANS', 'br_oceans', 'OCEANS', ''),
     (r'RKS GOLD RUSH', 'br_rks', 'RKS GOLD RUSH', ''),
+    # 108回目に足した：これまで一度だけ手で読んでいた団体（年明けからも毎週入るように）
+    (r'BOUT\s', 'br_bout', 'BOUT', ''),
+    (r'広島キックボクシング協会|HKF\b', 'br_hkf', 'HKF', ''),
+    (r'PRO-KARATEDO達人', 'br_tatsujin', 'PRO-KARATEDO達人', ''),
+    (r'GLADIATOR KICK', 'br_gladiatorkick', 'GLADIATOR KICK', ''),
+    (r'BURST', 'br_burst', 'BURST', ''),
+    (r'GOAT\s|キックボクシングフェス', 'br_kbfes', 'キックボクシングフェス', ''),
 ]
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 HEAD = re.compile(r'^(?:▼\s*)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「メインイベント(第16試合)」（103回目）

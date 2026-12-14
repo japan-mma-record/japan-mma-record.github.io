@@ -564,7 +564,15 @@ def load():
                                              # 一番後に読むので、その日の同じ団体の大会にまとめて無い試合だけ足す（大会番号は変わらない）。fetchers/boutreview_old_kick.py で読んだもの
                                              ('br_r05_ajkf', 'ajkf', 'r5a', 'キック', True), ('br_r05_shinnihon', 'new_japan_kickboxing', 'r5s', 'キック', True),
                                              ('br_r05_majkf', 'martial_arts_japan_kickboxing_federation', 'r5m', 'キック', True), ('br_r05_njkf', 'njkf', 'r5n', 'キック', True),
-                                             ('br_r05_jnetwork', 'j_network', 'r5j', 'キック', True), ('br_r05_rise', 'rise', 'r5r', 'キック', True), ('br_r05_nkb', 'nkb', 'r5k', 'キック', True)):
+                                             ('br_r05_jnetwork', 'j_network', 'r5j', 'キック', True), ('br_r05_rise', 'rise', 'r5r', 'キック', True), ('br_r05_nkb', 'nkb', 'r5k', 'キック', True),
+                                             # 108回目：BOUTREVIEW の試合結果の記事（fetchers/boutreview_kick.py。毎週）に足した団体。前に一度だけ入れた大会（b7b・b7h・b99t・b95g など）より後に読むので、
+                                             # 同じ日の大会があればそこに無い試合だけ足す（大会番号は変わらない）
+                                             ('br_bout', 'bout', 'bbo', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
+                                             ('br_tatsujin', 'pro_karatedo_tatsujin', 'btj', 'キック', True), ('br_gladiatorkick', 'gladiator_kick', 'bgk', 'キック', True),
+                                             ('br_burst', 'burst', 'bbu', 'キック', True), ('br_kbfes', 'kickboxing_fes', 'bkf', 'キック', True),
+                                             # 108回目：eFight のタグ（fetchers/efight_kick.py。毎週）に足した団体。同じく一番後に読む
+                                             ('efight_jambull', 'korakuen_jambull', 'ejb', 'キック', True), ('efight_goat', 'kickboxing_fes', 'egt', 'キック', True),
+                                             ('efight_burst', 'burst', 'ebu', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             if r.get('winner') == 'd':   # 引き分けを「d」と書いた取り込み（BOUTREVIEW の旧 DAGEKI・104回目）も「draw」として読む（作業B）
