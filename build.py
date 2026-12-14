@@ -585,7 +585,7 @@ def load():
                                              # レジェンド（宝塚）は空手の試合が混ざるので、見出しにシュートボクシング・キックボクシングとある試合だけ
                                              ('ef111_wpmf', 'wpmf_japan', 'e1w', 'キック', True), ('ef111_shuken', 'shuken', 'e1s', 'キック', True),
                                              ('ef111_bom', 'bom', 'e1b', 'キック', True), ('ef111_bout', 'bout', 'e1o', 'キック', True),
-                                             ('ef111_legend', 'legend_takarazuka', 'e1l', 'キック', True), ('ef111_accel', 'accel', 'e1a', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
+                                             ('ef111_legend', 'legend_takarazuka', 'e1l', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
                                              ('br_tatsujin', 'pro_karatedo_tatsujin', 'btj', 'キック', True), ('br_gladiatorkick', 'gladiator_kick', 'bgk', 'キック', True),
                                              ('br_burst', 'burst', 'bbu', 'キック', True), ('br_kbfes', 'kickboxing_fes', 'bkf', 'キック', True),
                                              # 109回目：BOUTREVIEW の記事から（fetchers/boutreview_kick.py の PROMOS の109回目の行）
