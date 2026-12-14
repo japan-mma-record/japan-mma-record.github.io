@@ -456,6 +456,7 @@ def load():
                                              ('bro_majkf', 'martial_arts_japan_kickboxing_federation', 'omj', 'キック', True), ('bro_njkf', 'njkf', 'onj', 'キック', True),
                                              ('bro_sb', 'shoot_boxing', 'osb', 'キック', True), ('bro_jnetwork', 'j_network', 'ojn', 'キック', True),
                                              ('bro_rise', 'rise', 'ors', 'キック', True), ('bro_ikusa', 'ikusa', 'oik', 'キック', True), ('bro_nkb', 'nkb', 'onk', 'キック', True),
+                                             ('bro_kickunion', 'kick_union', 'oku', 'キック', True),   # BOUTREVIEW の旧 DAGEKI のレポート（1998〜1999年。fetchers/dageki_old.py、104回目）
                                              # GBR の速報の試合結果（2004〜2012年。fetchers/boutreview_old_kick.py で probe-web の履歴に残っていたページを読んだもの。毎週は動かさない）
                                              ('gbr_ajkf', 'ajkf', 'gaj', 'キック', True), ('gbr_shinnihon', 'new_japan_kickboxing', 'gsn', 'キック', True),
                                              ('gbr_majkf', 'martial_arts_japan_kickboxing_federation', 'gmj', 'キック', True), ('gbr_njkf', 'njkf', 'gnj', 'キック', True),
