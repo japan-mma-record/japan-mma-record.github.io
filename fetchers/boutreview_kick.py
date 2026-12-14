@@ -90,8 +90,10 @@ PROMOS = [
     (r'大和\s', 'br_yamato', '大和', ''),
     (r'GAINA魂', 'br_gaina', 'GAINA魂', ''),
     (r'PRINCE REVOLUTION', 'br_prince', 'PRINCE REVOLUTION', ''),
+    # 111回目：BOUTREVIEW の試合結果の記事の一覧（3,796本）と大会名で照らし、このサイトに無かった TENKAICHI（沖縄・群馬）の2018〜2020年の6大会
+    (r'TENKAICHI', 'br_tenkaichi', 'TENKAICHI', ''),
 ]
-SKIP_HEAD = r'エキシ|アマチュア|ジュニア|JUNIOR|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦|グローブ空手|オヤジファイト'
+SKIP_HEAD = r'Amateur|AMATEUR|エキシ|アマチュア|ジュニア|JUNIOR|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦|グローブ空手|オヤジファイト'
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 HEAD = re.compile(r'^(?:\[[A-Z ]+\]\s*)?(?:▼\s*)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*(?:第\s*\d+\s*試合)?\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「ダブルメインイベント第1試合（第10試合）」（110回目）   # 「メインイベント(第16試合)」（103回目）
 METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d|\d+\s*R\s*(?:T?KO|判定|一本)|\d+\s*ラウンド\s*(?:T?KO|一本))')   # 「1R KO」「4R 判定0-3」（KING OF STRIKERS。103回目）
@@ -277,6 +279,8 @@ def parse_loose(lines):
             for k in range(i + 2, min(i + 4, len(lines))):
                 if METH.match(loose_meth(lines[k], '', '')):
                     meth, nxt = loose_meth(lines[k], '', ''), k + 1
+                    if meth.startswith('本戦') and k + 1 < len(lines) and lines[k + 1].startswith('延長') and METH.match(lines[k + 1]):
+                        meth, nxt = lines[k + 1], k + 2   # 「本戦3R 判定0-1」の次の行の「延長1R 2:27 KO」が結果（TENKAICHI の記事、111回目）
                     break
         kids = re.search(r'(?<![\d.])(?:[1-3]\d|4[0-5])(?:\.\d+)?\s*kg', head) and not re.search(r'女子|ミネルヴァ', head)   # 45kg 以下は子どもの試合
         if not f1 or not f2 or not meth or not METH.match(meth) or re.search(SKIP_HEAD + r'|アルティメットボクシング|トライアウト', head) or kids or re.search(r'エキシ|アマチュア|勝敗な|不戦|中止', meth):
@@ -290,7 +294,14 @@ def parse_loose(lines):
         mt = re.sub(r'\s*※.*$', '', meth)
         mt = re.sub(r'^(\d+)\s*R\s*(\d+)\s*[’\'′:]\s*(\d+)\s*[”"″′]*\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\4 \1R\2分\3秒', mt)
         mt = re.sub(r'^(\d+)\s*R\s*(判定.*)$', r'\2', mt)
+        mt = re.sub(r'^(延長|本戦)?\s*\d+\s*R\s*判定\s*', r'\1判定', mt)   # 「延長1R判定 0-3(…)」→「延長判定0-3(…)」
+        mt = re.sub(r'^延長\s*(\d+)\s*R\s*(\d+)\s*[’\'′:]\s*(\d+)\s*[”"″′]*\s*(T?KO|一本)', r'\4 \1R\2分\3秒', mt)   # 延長の KO の R は延長の中の R なので下で外す
         method, rd, tm = parse_method(mt, head)
+        if '判定' in method and not tm:
+            rd = ''   # 「判定0-2(…)Tomo1R右フックでダウンあり」のダウンの R を判定の R にしない（111回目）
+        if meth.startswith('延長') and not re.search('判定', method):
+            rd, tm = '', ''   # 延長の中の R・時間は試合全体の R・時間と違うので入れない
+            method = method if method.startswith('延長') else '延長' + method if method else method
         if winner == 'draw' and method in ('', 'ドロー', '判定'):
             method = '引き分け'
         bouts.append({'match_no': '', 'label': '', 'title': head, 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2,

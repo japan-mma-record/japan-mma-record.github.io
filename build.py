@@ -578,7 +578,9 @@ def load():
                                              ('br_r05_jnetwork', 'j_network', 'r5j', 'キック', True), ('br_r05_rise', 'rise', 'r5r', 'キック', True), ('br_r05_nkb', 'nkb', 'r5k', 'キック', True),
                                              # 108回目：BOUTREVIEW の試合結果の記事（fetchers/boutreview_kick.py。毎週）に足した団体。前に一度だけ入れた大会（b7b・b7h・b99t・b95g など）より後に読むので、
                                              # 同じ日の大会があればそこに無い試合だけ足す（大会番号は変わらない）
-                                             ('br_bout', 'bout', 'bbo', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
+                                             ('br_bout', 'bout', 'bbo', 'キック', True), ('br_tenkaichi', 'tenkaichi_fight', 'btk', 'キック', True),
+                                             # 111回目：eFight の KING OF STRIKERS Round 13（2013年12月1日）の記事（手で一度だけ。第4試合の「延長R判定2-1」は読めないので手で足した）
+                                             ('ef111_kos', 'king_of_strikers', 'e1k', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
                                              ('br_tatsujin', 'pro_karatedo_tatsujin', 'btj', 'キック', True), ('br_gladiatorkick', 'gladiator_kick', 'bgk', 'キック', True),
                                              ('br_burst', 'burst', 'bbu', 'キック', True), ('br_kbfes', 'kickboxing_fes', 'bkf', 'キック', True),
                                              # 109回目：BOUTREVIEW の記事から（fetchers/boutreview_kick.py の PROMOS の109回目の行）
