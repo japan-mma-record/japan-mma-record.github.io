@@ -70,7 +70,7 @@ def parse(page, url):
         return None
     date = '%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
     venue = ''
-    mv = re.search(r'\d日\s*(?:[(（][^)）]*[)）])?\s*[、,]?\s*([^。]*?)にて', head)
+    mv = re.search(r'\d日\s*(?:[(（][^)）]*[)）])?\s*[、,]?\s*([^。]*?)(?:にて|で開催|で行われ)', head)
     if mv:
         venue = re.split(r'[・]', mv.group(1).strip())[-1].strip()
     name = event_name(title_of(page))
@@ -87,7 +87,7 @@ def parse(page, url):
         if re.search(r'男子の部|Masculino', ln) and not re.search(WT, ln):
             fem = False; div = None; continue
         mw = re.search(WT, ln)
-        if mw and ' / ' in ln and not re.match(r'(準優勝|優勝|[123]\s*位|三\s*位)', ln):
+        if mw and ' / ' in ln and not re.match(r'(準\s*優\s*勝|優\s*勝|[123]\s*位|三\s*位)', ln):
             seg0 = ln.split(' / ')[0].strip()
             mb = re.search(r'(白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・](白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))?帯', seg0)
             if not mb:
@@ -98,10 +98,11 @@ def parse(page, url):
             wt = mw.group(0)
             div = ('女子' if fem else '') + age + belt + ' ' + wt
             continue
-        mp = re.match(r'(準優勝|優勝|[123]\s*位|三\s*位)', ln)
+        mp = re.match(r'(準\s*優\s*勝|優\s*勝|[123]\s*位|三\s*位)', ln)
         if not mp:
             continue
-        pl = {'準優勝': '2', '優勝': '1'}.get(mp.group(1)) or ('3' if '三' in mp.group(1) else mp.group(1)[0])
+        _k = re.sub(r'\s', '', mp.group(1))
+        pl = {'準優勝': '2', '優勝': '1'}.get(_k) or ('3' if '三' in _k else _k[0])
         if div is None:
             skipped += 1; continue
         rest = ln[mp.end():].strip(' 　:：')
@@ -142,6 +143,7 @@ def main():
         date, name, venue, rows, skipped = p
         print(date, name, venue, '入賞', len(rows), '入れなかった行', skipped, u)
         if dry:
+            print('本文の最初:', ' / '.join(x for x in body_lines(fetch(u))[:6] if x))
             for r in rows:
                 print('\t'.join(r[3:8]))
             continue
