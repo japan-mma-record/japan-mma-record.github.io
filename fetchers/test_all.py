@@ -291,6 +291,9 @@ if os.path.exists(_bj):
             _near = [x for k in (-1, 0, 1) for x in _pd[(_e[2], (_d + _dt3.timedelta(days=k)).isoformat())] if x != _e[0]]
             assert not _near, ('あちらの記録から足した大会が同じ団体の大会と重なっている', _e[0], _e[1], _e[2], _near)
             assert _e[5] == ['海外の記録サイト'] or '海外の記録サイト' in _e[5], _e
+            # その団体のほかの大会がこの3年のうちにあること（K-1 のブルガリアの大会が HERO'S として入っていた。110回目）
+            _lo = (_d - _dt3.timedelta(days=1095)).isoformat()
+            assert any(_lo <= x[1] <= _e[1] and not x[0].startswith('sd') for x in _E if x[2] == _e[2]), ('あちらの記録から足した大会の団体に、この3年のほかの大会が無い', _e[0], _e[1], _e[2], _e[3])
     print('あちらの記録から足した大会の重なり: なし')
 
 # 同じ大会が2つの大会として入っていないか（93回目）：前後3日の別の大会に、同じ組み合わせの試合が4つ以上あれば知らせる。

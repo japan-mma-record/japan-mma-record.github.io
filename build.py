@@ -143,11 +143,15 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
     bm = read_tsv(os.path.join(sd, 'bout_map.tsv'))
     mapped = {r['sd_event'] for r in bm if not r['event_id'].startswith('sd')}
     o2p = collections.defaultdict(collections.Counter)
+    flast = {}   # 団体ごとの、結んだ海外の大会の一番新しい日（110回目）
     for r in bm:
         e = events.get(r['event_id'])
-        o = (sev.get(r['sd_event']) or {}).get('org')
+        se = sev.get(r['sd_event']) or {}
+        o = se.get('org')
         if e and o:
             o2p[o][e.get('promotion')] += 1
+            if 'Japan' not in (se.get('location') or '') and not r['event_id'].startswith('sd'):
+                flast[o] = max(flast.get(o, ''), se.get('date') or '')
     fmap = {r['url']: r['fighter_id'] for r in read_tsv(os.path.join(sd, 'fighter_map.tsv'))}
     fl = collections.defaultdict(list)
     for f in read_tsv(os.path.join(sd, 'fights.tsv')):
@@ -172,6 +176,10 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
             continue
         # 海外の大会は、このサイトがこれまで続けて載せてきた団体（結んだ試合が20以上：UFC・ONE など）のものだけ
         if 'Japan' not in (e.get('location') or '') and sum(o2p[e['org']].values()) < 20:
+            continue
+        # 海外の大会は、その団体の海外の大会をこの3年のうちに載せているときだけ（K-1 は HERO'S の頃に海外の大会を載せていたので、
+        # 2026年の「K-1 - Fighting Network Bulgaria」が HERO'S の大会として入っていた。110回目）
+        if 'Japan' not in (e.get('location') or '') and flast.get(e['org'], '') < (datetime.date.fromisoformat(d) - datetime.timedelta(days=1095)).isoformat():
             continue
         promo = o2p[e['org']].most_common(1)[0][0]
         dd = datetime.date.fromisoformat(d)
