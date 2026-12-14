@@ -575,7 +575,12 @@ def load():
                                              ('efight_burst', 'burst', 'ebu', 'キック', True),
                                              ('efight_tenkaichi', 'tenkaichi_fight', 'etk', 'キック', True), ('efight_bout1', 'bout', 'eba', 'キック', True), ('efight_bout2', 'bout', 'ebt', 'キック', True),
                                              ('efight_zone', 'zone_kick', 'ezn', 'キック', True), ('efight_nknl', 'no_kick_no_life', 'enl', 'キック', True),
-                                             ('efight_sbattle', 's_battle', 'esbt', 'キック', True), ('efight_mone', 'wpmf_japan', 'emo', 'キック', True)):
+                                             ('efight_sbattle', 's_battle', 'esbt', 'キック', True), ('efight_mone', 'wpmf_japan', 'emo', 'キック', True),
+                                             ('efight_standup', 'stand_up', 'esu', 'キック', True), ('efight_suk', 'suk_wankingthong', 'esk', 'キック', True),
+                                             ('efight_chakuriki', 'chakuriki', 'eck', 'キック', True), ('efight_norainu', 'norainu_matsuri', 'enr', 'キック', True),
+                                             ('efight_bungeling', 'bungeling_bay', 'ebg', 'キック', True), ('efight_tribelate', 'tribelate', 'etr', 'キック', True),
+                                             ('efight_oraora', 'oraora_colosseum', 'eoc', 'キック', True), ('efight_apkf', 'apkf', 'eap', 'キック', True),
+                                             ('efight_krossxover', 'krossxover', 'ekx', 'キック', True), ('efight_blade', 'bigbang', 'ebl', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             if r.get('winner') == 'd':   # 引き分けを「d」と書いた取り込み（BOUTREVIEW の旧 DAGEKI・104回目）も「draw」として読む（作業B）
