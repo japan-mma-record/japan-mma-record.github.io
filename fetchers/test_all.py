@@ -928,3 +928,19 @@ assert [(x['date'], x['event_name_ja'], x['place'], x['name_en'], x['team']) for
 assert _gs.rows_for('2538', 'x', '2024', _p, _T, {}, set(), set(), {})[1:] == []   # tier B は名前が合わなければ入れない
 assert _gs.team_tier('Tri-Force International', _T) == 'B' and _gs.team_tier('Tokyo Yellowmans', _T) == 'A' and _gs.team_tier('Purebred Jiu Jitsu Guam', _T) == ''
 print('IBJJF のグランドスラム大会の結果ページの読み取り ok')
+# BOUTREVIEW の「第N試合」の見出しの無い記事（boutreview_kick.parse_loose、110回目。BOUT・INNOVATION・野良犬祭・STRIKE NEXUS・PRO-KARATEDO達人）
+_L = boutreview_kick.body_lines('2019年4月20日(土)新宿フェイス<br>メインイベント キックボクシング 52.5kg契約 3分3R<br>○大﨑孔稀(OISHI GYM/WMC日本&J-NETWORKスーパーフライ級王者/52.5kg)<br>'
+                                '×高坂侑弥(エイワスポーツジム/元TENKAICHIフライ級王者/52.4kg)<br>2R 1’12” KO (右ストレート)<br>'
+                                'アルティメットボクシング 93kg契約 3分3R<br>○ロッキー川村(パンクラスイズム横浜/87.40kg)<br>×齊藤徹(91.50kg)<br>1R 1’32” TKO<br>'
+                                '40kg級タイトルマッチ 2分3R<br>○太田在音(魁塾)<br>×松永空(若獅子会館)<br>判定2-1<br>'
+                                '第23試合 NEXUS KICK 3分3R 63.0kg契約<br>○ケースケ(HIDE’S KICK)【判定3-0】× 畑中健太(ELEVEN)<br>'
+                                '第6試合 NEXUS JUNIOR KICK 90秒2R<br>○宮嶋航汰(空手道 石島道場)【1R 0:32 TKO】×大久保海璃(BRAVE)<br>'
+                                '2nd stageセミファイナル PRO-KARATEDO達人最強王者決定戦バンタム級トーナメント準決勝<br>○角田泰盛(CRAZYWOLFGYM) VS ×武井大樹(勇輝道場) 角田3R 1:18 KO勝利<br>'
+                                '2nd stage 第5試合 PRO-KARATEDO達人王者決定戦フェザー級トーナメント準決勝<br>×元義明(誠輪ジム) VS ○松崎亮磨(T.B.NATION) 0-3で松崎の判定勝利')
+_b = boutreview_kick.parse_loose(_L)
+assert [(x['fighter1'], x['gym1'], x['fighter2'], x['gym2'], x['winner'], x['method'], x['round'], x['time']) for x in _b] == [
+    ('大﨑孔稀', 'OISHI GYM', '高坂侑弥', 'エイワスポーツジム', '1', 'KO', '2', '1:12'),
+    ('ケースケ', 'HIDE’S KICK', '畑中健太', 'ELEVEN', '1', '判定3-0', '', ''),
+    ('角田泰盛', 'CRAZYWOLFGYM', '武井大樹', '勇輝道場', '1', 'KO', '3', '1:18'),
+    ('元義明', '誠輪ジム', '松崎亮磨', 'T.B.NATION', '2', '判定3-0', '', '')], _b
+print('BOUTREVIEW の見出しの無い記事の読み取り ok')

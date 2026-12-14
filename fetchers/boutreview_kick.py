@@ -91,7 +91,7 @@ PROMOS = [
     (r'GAINA魂', 'br_gaina', 'GAINA魂', ''),
     (r'PRINCE REVOLUTION', 'br_prince', 'PRINCE REVOLUTION', ''),
 ]
-SKIP_HEAD = r'エキシ|アマチュア|ジュニア|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦|グローブ空手|オヤジファイト'
+SKIP_HEAD = r'エキシ|アマチュア|ジュニア|JUNIOR|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦|グローブ空手|オヤジファイト'
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 HEAD = re.compile(r'^(?:\[[A-Z ]+\]\s*)?(?:▼\s*)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*(?:第\s*\d+\s*試合)?\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「ダブルメインイベント第1試合（第10試合）」（110回目）   # 「メインイベント(第16試合)」（103回目）
 METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d|\d+\s*R\s*(?:T?KO|判定|一本)|\d+\s*ラウンド\s*(?:T?KO|一本))')   # 「1R KO」「4R 判定0-3」（KING OF STRIKERS。103回目）
@@ -141,6 +141,7 @@ def fighter(x):
                     g = g[:k]   # 中のかっこ（「(NEXT LEVEL渋谷/元LPNJ(ルンピニー日本)…王者)」）は飛ばして、外側の閉じかっこまで
                     break
                 dep -= 1
+    g = re.sub(r'(?:^|\s*/\s*)\d+(?:\.\d+)?\s*kg\s*$', '', g.strip())   # 「OISHI GYM/52.5kg」の計量の体重（110回目）
     g = re.sub(r'\s*/\s*(北海道|青森|岩手|宮城|秋田|山形|福島|茨城|栃木|群馬|埼玉|千葉|東京|神奈川|新潟|富山|石川|福井|山梨|長野|岐阜|静岡|愛知|三重|滋賀|京都|大阪|兵庫|奈良|和歌山|鳥取|島根|岡山|広島|山口|徳島|香川|愛媛|高知|福岡|佐賀|長崎|熊本|大分|宮崎|鹿児島|沖縄)\s*$', '', g)
     gym = shootboxing.gym(g)
     if re.search(r'級|王者|位$|選抜', gym):
@@ -221,6 +222,66 @@ def parse_vs(lines):
     return bouts
 
 
+ONE_LINE = re.compile(r'^([○〇◯◎●×✕△])\s*(.+?)\s*(?:【(.+?)】|\s+VS\s+)\s*([○〇◯◎●×✕△])\s*(.+?)(?:\s+(\S.*))?$')
+
+
+def loose_meth(m, n1, n2):
+    """「3-0で椋橋の判定勝利」→「判定3-0」、「角田3R 1:18 KO勝利」→「KO 3R1分18秒」、「1R 1’53” KO(…)」はそのまま（110回目）"""
+    m = (m or '').strip()
+    k = re.match(r'^(\d)-(\d)で.*判定(?:勝利|勝ち)', m)
+    if k:
+        return '判定%d-%d' % (max(int(k[1]), int(k[2])), min(int(k[1]), int(k[2])))
+    k = re.search(r'(\d+)\s*R\s*(\d+)\s*[:：’\'′]\s*(\d+)\S*\s*(T?KO|一本)', m)
+    if k and not re.match(r'^\d+\s*R', m):
+        return f'{k[4]} {k[1]}R{k[2]}分{k[3]}秒'
+    return m
+
+
+def parse_loose(lines):
+    """「第N試合」の見出しの無い記事（BOUT・INNOVATION・野良犬祭・STRIKE NEXUS・PRO-KARATEDO達人の記事提供の結果など、110回目）。
+    ①印つきの選手の行が2行続く（「○名前(所属)」「×名前(所属)」）、その後の2行のうちに決まり手、②1行に2人（「○名前(所属)【判定3-0】×名前(所属)」
+    「○名前(所属) VS ×名前(所属) 3-0で名前の判定勝利」）。見出しは選手の行のすぐ前の行。勝者は印だけで決める"""
+    from rise import parse_method, norm_name
+    import shootboxing
+    bouts, i = [], 0
+    while i < len(lines):
+        x = lines[i]
+        head = lines[i - 1] if i > 0 and len(lines[i - 1]) <= 80 and '。' not in lines[i - 1] else ''
+        one = ONE_LINE.match(x)
+        f1 = f2 = None
+        meth, nxt = '', i + 1
+        if one:
+            f1 = fighter(one[1] + one[2])
+            f2 = fighter(one[4] + one[5])
+            meth = loose_meth(one[3] or one[6] or '', '', '')
+        elif i + 1 < len(lines) and fighter(x) and fighter(lines[i + 1]) and not (i > 0 and fighter(lines[i - 1])):
+            f1, f2 = fighter(x), fighter(lines[i + 1])
+            nxt = i + 2
+            for k in range(i + 2, min(i + 4, len(lines))):
+                if METH.match(loose_meth(lines[k], '', '')):
+                    meth, nxt = loose_meth(lines[k], '', ''), k + 1
+                    break
+        kids = re.search(r'(?<![\d.])(?:[1-3]\d|4[0-5])(?:\.\d+)?\s*kg', head) and not re.search(r'女子|ミネルヴァ', head)   # 45kg 以下は子どもの試合
+        if not f1 or not f2 or not meth or not METH.match(meth) or re.search(SKIP_HEAD + r'|アルティメットボクシング|トライアウト', head) or kids or re.search(r'エキシ|アマチュア|勝敗な|不戦|中止', meth):
+            i += 1
+            continue
+        (k1, n1, g1), (k2, n2, g2) = f1, f2
+        winner = '1' if (k1, k2) == ('w', 'l') else '2' if (k1, k2) == ('l', 'w') else 'draw' if (k1, k2) == ('d', 'd') else ''
+        if not winner:
+            i += 1
+            continue
+        mt = re.sub(r'\s*※.*$', '', meth)
+        mt = re.sub(r'^(\d+)\s*R\s*(\d+)\s*[’\'′:]\s*(\d+)\s*[”"″′]*\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\4 \1R\2分\3秒', mt)
+        mt = re.sub(r'^(\d+)\s*R\s*(判定.*)$', r'\2', mt)
+        method, rd, tm = parse_method(mt, head)
+        if winner == 'draw' and method in ('', 'ドロー', '判定'):
+            method = '引き分け'
+        bouts.append({'match_no': '', 'label': '', 'title': head, 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2,
+                      'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+        i = nxt
+    return bouts
+
+
 def fix_year(d, posted):
     """記事の本文の年の書き違い（2022年3月13日の大会の記事に「2021年3月13日」）を、記事を出した日の年に直す。
     本文の日付が記事を出した日より60日以上前で、年だけ記事の年にすると記事を出した日の0〜14日前になるときだけ直す。"""
@@ -250,8 +311,8 @@ def paren_meth(x):
     return x
 
 
-def parse(lines):
-    """記事の行 → (大会, 試合)"""
+def parse(lines, loose=True):
+    """記事の行 → (大会, 試合)。loose=False のときは見出しの無い形（parse_loose）を読まない"""
     from rise import parse_method
     ev = {'date': '', 'name': '', 'venue': ''}
     for i, x in enumerate(lines[:40]):
@@ -323,6 +384,8 @@ def parse(lines):
                       'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2, 'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
     if not bouts:
         bouts = parse_vs(lines)
+    if not bouts and loose:
+        bouts = parse_loose(lines)
     return ev, bouts
 
 
@@ -361,7 +424,7 @@ def run(posts, only):
             if not re.match(rx, title) or re.search(r'アマ(チュア)?キック|アマチュア大会|アマ大会|記者会見', title):
                 continue
             lines = body_lines(p['content']['rendered'])
-            e, b = parse(lines)
+            e, b = parse(lines, loose=folder != 'br_k1koshien')   # K-1甲子園は手で入れた大会（data/br100_…）と同じ記事なので見出しの無い形は読まない
             nh = sum(1 for x in lines if HEAD.match(x) and not re.search(SKIP_HEAD, x))
             if b and nh - len(b) >= 3:   # 見出しの数より読めた試合がずっと少ない記事（読み落としを見つけるため。110回目）
                 print('試合の読み落としがあるかもしれない記事', p['link'], e['date'], '見出し', nh, '試合', len(b))
