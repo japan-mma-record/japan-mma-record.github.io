@@ -95,7 +95,7 @@ PROMOS = [
 ]
 SKIP_HEAD = r'Amateur|AMATEUR|エキシ|アマチュア|ジュニア|JUNIOR|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦|グローブ空手|オヤジファイト'
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd', '―': 'n'}   # 「―」はノーコンテストの印（KPKB、111回目）
-HEAD = re.compile(r'^(?:\[[A-Z ]+\]\s*)?(?:▼\s*)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*(?:第\s*\d+\s*試合)?\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「ダブルメインイベント第1試合（第10試合）」（110回目）   # 「メインイベント(第16試合)」（103回目）
+HEAD = re.compile(r'^(?:\[[A-Z ]+\]\s*)?(?:▼\s*|※)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*第\s*\d+\s*試合|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*(?:第\s*\d+\s*試合)?\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「ダブルメインイベント第1試合（第10試合）」（110回目）   # 「メインイベント(第16試合)」（103回目）
 METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d|\d+\s*R\s*(?:T?KO|判定|一本)|\d+\s*ラウンド\s*(?:T?KO|一本))')   # 「1R KO」「4R 判定0-3」（KING OF STRIKERS。103回目）
 
 
@@ -328,6 +328,24 @@ def fix_year(d, posted):
     return d
 
 
+def jp_res(x):
+    """文章で書いた決まり手（静岡キックの記事など、112回目）：「2RD、MASATOのKO勝利」「1ラウンド、浅岡のKO勝ち」→「KO 2R」、
+    「2-0で雅也の判定勝ち」→「判定2-0」。勝者は○×の印で決める"""
+    m = re.match(r'^(\d+)\s*(?:RD|R|ラウンド)\s*[、,]\s*\S+?の\s*(T?KO)\s*勝[ちり利]', x)
+    if m:
+        return f'{m[2]} {m[1]}R'
+    m = re.match(r'^(\d+)\s*R\s*[:：]\s*(T?KO)\s*勝ち?\s*[(（]\s*\d+\s*R\s*[:：]\s*(?:(\d+)\s*分)?\s*(\d+)\s*秒', x)   # 「2R:KO勝ち(2R:2分15秒)」（楠誠会館の記事）
+    if m:
+        return f'{m[2]} {m[1]}R{m[3] or 0}分{m[4]}秒'
+    m = re.match(r'^((?:延長)?判定)\s*[:：]\s*勝ち\s*(\d-\d)', x)   # 「判定:勝ち 0-3」（楠誠会館の記事。前は「判定1-0」と読んでいた）
+    if m:
+        return m[1] + m[2]
+    m = re.match(r'^(\d-\d)\s*で\s*\S+?の\s*判定勝[ちり利]', x)
+    if m:
+        return '判定' + m[1]
+    return x
+
+
 def paren_meth(x):
     """かっこで書いた決まり手（PRO-KARATEDO達人の記事など、110回目）：「(4R0分43秒、TKO)」→「TKO 4R0分43秒」、「(判定3-0)※50-46、…」→「判定3-0」、
     「(2R負傷判定3-0)」→「負傷判定3-0」、「(1-0ドロー)」→「ドロー1-0」。それ以外はそのまま"""
@@ -376,6 +394,8 @@ def parse(lines, loose=True):
         head = re.sub(r'^▼\s*', '', blk[0]).strip()
         if re.search(SKIP_HEAD, head):   # 「空手交流戦」は子どもの空手の試合（99回目）
             continue   # キックの大会の中の柔術・MMA の試合も入れない
+        if len(blk) > 1 and not fighter(blk[1]) and re.search(r'アマチュア|1分30秒|2分2R', blk[1]):
+            continue   # 見出しの次の行がアマチュアのルール（「58kg最強決定:1DAYトーナメント:決勝戦 2分2R」、112回目）
         fs, meth = [], ''
         for x in blk[1:12]:
             if re.match(r'^(?:試合)?中止|^不戦', x) and not meth:
@@ -387,7 +407,7 @@ def parse(lines, loose=True):
                 if len(fs) == 2 and meth:
                     break
                 continue
-            x = paren_meth(x)
+            x = paren_meth(jp_res(x))
             if fs and not meth and METH.match(x):
                 meth = x
                 if len(fs) == 2:
