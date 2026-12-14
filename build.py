@@ -585,6 +585,13 @@ def load():
                                              # レジェンド（宝塚）は空手の試合が混ざるので、見出しにシュートボクシング・キックボクシングとある試合だけ
                                              ('ef111_wpmf', 'wpmf_japan', 'e1w', 'キック', True), ('ef111_shuken', 'shuken', 'e1s', 'キック', True),
                                              ('ef111_bom', 'bom', 'e1b', 'キック', True), ('ef111_bout', 'bout', 'e1o', 'キック', True),
+                                             # 111回目：BOUTREVIEW の試合結果の記事の一覧と大会名で照らして見つけた、このサイトに無かった大会（手で一度だけ。セミプロ・おやじバトルの試合は入れない）
+                                             ('br111_ibusu', 'ibusu_kick', 'b1i', 'キック', True), ('br111_tatsujin', 'pro_karatedo_tatsujin', 'b1t', 'キック', True),
+                                             ('br111_bigbang', 'bigbang', 'b1g', 'キック', True), ('br111_wclutch', 'w_clutch', 'b1w', 'キック', True),
+                                             ('br111_njkf', 'njkf', 'b1n', 'キック', True), ('br111_musashi', 'musashi_rock_festival', 'b1m', 'キック', True),
+                                             ('br111_kspirit', 'k_spirit', 'b1k', 'キック', True), ('br111_crazyking', 'crazy_king', 'b1c', 'キック', True),
+                                             ('br111_rks', 'rks', 'b1r', 'キック', True), ('br111_border', 'japan_kickboxing_innovation', 'b1b', 'キック', True),
+                                             ('br111_wmc', 'wmc_japan', 'b1x', 'キック', True),
                                              ('ef111_legend', 'legend_takarazuka', 'e1l', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
                                              ('br_tatsujin', 'pro_karatedo_tatsujin', 'btj', 'キック', True), ('br_gladiatorkick', 'gladiator_kick', 'bgk', 'キック', True),
                                              ('br_burst', 'burst', 'bbu', 'キック', True), ('br_kbfes', 'kickboxing_fes', 'bkf', 'キック', True),
