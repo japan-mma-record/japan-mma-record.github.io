@@ -1664,6 +1664,12 @@ def load():
             # GRACHAN & KROSS×OVER SCRAMBLE AMATEUR と、GRACHANチャレンジだけの大会（公式のルール https://grachan.jp/challenge-rule/ に「アマチュア全クラス」。
             # 「GRACHAN49 ＆ 第22回GRACHANチャレンジ」「GRACHAN 66 × GRACHANchallenge」のようなプロの大会と一緒のものはそのまま）
             e['promotion'] = 'grachan_ama'
+    # 大会名の頭の日付「2009年3月14日（土）Krush.2」「2017年02月12日 DUEL.9」と「次回興行 DUEL.13 …」を外す（公式の結果一覧の見出しの形がそのまま入っていたもの。111回目）
+    for e in events.values():
+        nm = e.get('name') or ''
+        nn = re.sub(r'^(?:\d{4}年\s*\d{1,2}月\s*\d{1,2}日?\s*(?:[（(][^）)]{1,6}[）)])?|次回(?:興行|大会)[\s:：]*)\s*', '', nm)
+        if nn != nm and len(nn) >= 3:
+            e['name'] = nn
     # 公開を保留している団体（site.json の hidden_promotions）は載せない
     hide = set(site.get('hidden_promotions') or [])
     for k in [k for k, e in events.items() if e.get('promotion') in hide]:
