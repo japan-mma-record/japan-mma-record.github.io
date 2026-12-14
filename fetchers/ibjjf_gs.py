@@ -134,7 +134,7 @@ def parse(page):
         for pl, nm, tm in re.findall(r"<td class='place'>\s*(\d+)\s*</td>\s*<td class='athlete-academy'>\s*"
                                      r"<div class='athlete-name'>(.*?)</div>\s*(?:<div class='academy-name'>(.*?)</div>)?", blk, re.S):
             if pl in ('1', '2', '3'):
-                out.append([div, pl, norm(re.sub(r'<[^>]+>', '', nm)), norm(re.sub(r'<[^>]+>', '', tm or ''))])
+                out.append([div, pl, norm(re.sub(r'\(repetido[^)]*\)', '', re.sub(r'<[^>]+>', '', nm))), norm(re.sub(r'<[^>]+>', '', tm or ''))])   # 「(repetido 215896)」は公式の重複登録の印
     return out
 
 
