@@ -28,6 +28,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 海外の記録サイトの戦績の取り込み（sherdog.yml） | 6時間ごと | fetchers/sherdog.py → build.py → fetchers/sherdog_match.py | data/sherdog/（fights.tsv・events.tsv・bout_map.tsv など） | あり（大会ページ・選手ページ・突き合わせの部品） |
 | （上の続き）あちらにしか無い日本の大会 | 毎回の build.py | build.py の add_sherdog_only | （作るだけ。大会番号 sd＋あちらの番号） | あり（同じ団体の前後1日の大会と重なっていないこと） |
 | JBJJF のトーナメント表と入賞者の取り込み（jbjjf.yml） | 毎日 4:33（土・日・祝日は 22:03 も） | fetchers/jbjjf_auto.py（入賞者は jbjjf_podium.py で読む） | data/auto/jbjjf/（events・bouts・gyms・mats・done・podium・podium_done） | あり（結果一覧・記事の読み取り） |
+| IBJJF の日本の大会のトーナメント表の取り込み（ibjjf_bracket.yml） | 毎週火曜 6:23（土・日・祝日は 22:03 も） | fetchers/ibjjf_bracket.py（IBJJF の対戦表のサイト bjjcompsystem.com。アジア選手権・全日本・マスター国際アジア・東京国際などの全試合。対戦表は大会のあと数週間〜数か月で消えるので、消える前に読む。手で試すときは workflow_dispatch の ids に大会番号） | data/auto/ibjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分のページ） |
 | ブルテリア（浜松）の大会の入賞者の取り込み（bullterrier.yml） | 毎週火曜 5:17（土・日・祝日は 22:03 も） | fetchers/bullterrier.py（ブルテリアブログ bjj.livedoor.biz のカテゴリー「コパブルテリア」の1ページ目の「公式結果」の記事。名前と所属の切れ目が [読み] で分からない行は入れない。data/podium.tsv に同じ日のブルテリアの入賞がある大会は読まない。手で試すときは workflow_dispatch の urls と dry=true） | data/auto/bullterrier/（podium・done） | あり（記事の読み取り） |
 | Level-G（グラップリング）のオープン大会の入賞者の取り込み（levelg.yml） | 毎週火曜 5:27（土・日・祝日は 22:03 も） | fetchers/levelg.py（公式の結果一覧 levelggrappling.com/results/ の題名に「オープン」と「結果」のある記事。名前と所属の切れ目は（ ）。同じ見出しが2回ある区分は入れない。data/podium.tsv に同じ日の level_g の入賞がある大会は読まない。プロの大会・アマチュアのワンマッチは KROSS×OVER の大会に入っているので読まない） | data/auto/levelg/（podium・done） | あり（記事の読み取り） |
 | 柔術の入賞記録の取り込み（matchlog.yml） | 毎週月曜 2:40 | fetchers/matchlog.py、matchlog_dates.py、en_links.py | data/matchlog/、data/en_links.tsv | あり（大会ページ・日付の補い・英字の名前とローマ字のそろえ方（87回目）） |
@@ -201,6 +202,10 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - JBJJF：試合の勝ち上がりが読めるトーナメント表（Google スプレッドシート）が公式の結果ページに載っているのは、2021年9月の第15回全日本マスター柔術選手権からです。それより前の大会の結果ページ（1998〜2021年8月）は表彰台だけで、トーナメント表の PDF やスプレッドシートへのリンクはありません（2026年11月に、各年の結果ページで確かめた）。
 - 結果ページのスプレッドシートが別の大会のものになっていることがあります（修斗杯柔術選手権2023 大阪の結果ページには、第2回横浜柔術オープントーナメントの表がつながっている）。取り込む前に、表の「優勝」「準優勝」が表彰台（`data/podium.tsv`）と合うか必ず確かめてください。
 - ASJJF（dumau.asjjf.org）：大会ごとの「対戦表一覧」（main/bracketsList/大会番号）は大会前に作られた組み合わせの PDF で、勝ち上がりは書かれていません。試合結果の資料は表彰台（eventResults）だけです。2020年以降の大会は新しいサイト（www.asjjf.org）にありますが、結果ページの中身はスクリプトで読み込まれるため、probe-web では取れません。
+- IBJJF の日本の大会：IBJJF の対戦表のサイト bjjcompsystem.com（`/tournaments/<番号>/categories?gender_id=1・2` → 区分のページ。大会の番号は ibjjf.com/events/<番号>/results と同じ）に、試合ごとの勝ち負け（負けた選手に match-competitor--loser の印）・所属・マット・時刻があります。決まり手は書かれていません。対戦表は大会のあと数週間〜数か月で消える（2026年12月15日に見ると、2026年12月の3大会は読めて、2026年7月のアジア選手権・2025年12月のマスター国際アジアは区分の一覧が空）ので、fetchers/ibjjf_bracket.py（ibjjf_bracket.yml）が毎週と土日祝の夜に新しい日本の大会を読みます。大会の日付・名前は data/podium.tsv と BJJ MATCH LOG の一覧の同じ番号の大会に合わせ、build.py が入賞者と同じ大会にまとめます（大会番号 ib＋IBJJF の番号）。
+- 手で入れたときに試合が抜けた JBJJF の大会は、jbjjf.yml を workflow_dispatch の urls に【公式結果】の記事の住所を入れて動かすと、日付を問わずトーナメント表の試合だけを読んで data/auto/jbjjf に入れます（2026年12月15日：修斗杯柔術選手権2023 大阪の53試合）。
+- 柔術の試合の進み具合（団体ごとの「試合が入っている大会数／大会数」）と、入賞者とトーナメント表の食い違い（優勝の選手が表で負けている など）は、build のあとに `python3 fetchers/bjj_bracket_check.py --write` で data/bjj_bracket_progress.tsv に書けます（作業G）。
+- JJFJ の大会（Smoothcomp）の結果・対戦表のページは、Actions からも Cloudflare の確認（403）で読めません（2026年12月15日）。
 
 ## 13. そのほかの注意
 

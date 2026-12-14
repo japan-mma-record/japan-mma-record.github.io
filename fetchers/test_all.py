@@ -1011,3 +1011,11 @@ assert [(x['match_no'], x['fighter1'], x['fighter2'], x['winner'], x['method'], 
     ('10', 'MASATO', '鈴木翔也', '1', 'KO', '2', ''), ('9', '雅也', '田渕神太', '1', '判定2-0', '', ''), ('6', '大澤匡弘', '浅岡竜大', '2', 'KO', '1', ''),
     ('12', '竹市一樹', '足利也真登', '2', 'KO', '2', '2:15'), ('3', '荒井真人', '服部雅世', '2', '判定3-0', '', '')], _b
 print('BOUTREVIEW の「2RD、名前のKO勝利」「2R:KO勝ち(2R:2分15秒)」「判定:勝ち 0-3」の記事の読み取り ok（112回目）')
+import ibjjf_bracket as _ibb
+_dv, _ms, _gold = _ibb.parse_category(read('ibjjf_bracket_category.html'))
+assert _dv == 'Male / Master 1 / White / Light Feather' and _gold == 'Sanshiro Inoue', (_dv, _gold)
+assert sorted((m['no'], m['a'], m['b'], m['winner'], m['final']) for m in _ms) == [
+    ('1', 'Jeong Giryong', 'George Sequeira de Almeida', '1', False), ('4', 'George Sequeira de Almeida', 'Sanshiro Inoue', '2', False),
+    ('6', 'Jeong Giryong', 'Sanshiro Inoue', '2', True)], _ms
+assert _ibb.when_key('Sat 12/05 at 12:05 PM') < _ibb.when_key('Sun 12/06 at 9:50 AM') < _ibb.when_key('Sun 12/06 at 10:24 AM')
+print('IBJJF の対戦表（bjjcompsystem.com）の区分のページの読み取り ok（作業G）')
