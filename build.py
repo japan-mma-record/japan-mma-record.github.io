@@ -592,6 +592,9 @@ def load():
                                              ('br111_kspirit', 'k_spirit', 'b1k', 'キック', True), ('br111_crazyking', 'crazy_king', 'b1c', 'キック', True),
                                              ('br111_rks', 'rks', 'b1r', 'キック', True), ('br111_border', 'japan_kickboxing_innovation', 'b1b', 'キック', True),
                                              ('br111_wmc', 'wmc_japan', 'b1x', 'キック', True),
+                                             # 111回目：eFight の記事から（手で一度だけ）。大和（福岡）の子どもの試合（90秒・-55kg 以下・ジュニア）と聖域のチャレンジマッチ（アマチュア）は入れない
+                                             ('ef111_yamato', 'yamato_fukuoka', 'e1y', 'キック', True), ('ef111_kakumei', 'martial_arts_japan_kickboxing_federation', 'e1m', 'キック', True),
+                                             ('ef111_seiiki', 'seiiki', 'e1z', 'キック', True),
                                              ('ef111_legend', 'legend_takarazuka', 'e1l', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
                                              ('br_tatsujin', 'pro_karatedo_tatsujin', 'btj', 'キック', True), ('br_gladiatorkick', 'gladiator_kick', 'bgk', 'キック', True),
                                              ('br_burst', 'burst', 'bbu', 'キック', True), ('br_kbfes', 'kickboxing_fes', 'bkf', 'キック', True),
