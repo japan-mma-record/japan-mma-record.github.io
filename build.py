@@ -596,6 +596,8 @@ def load():
                                              ('ef111_yamato', 'yamato_fukuoka', 'e1y', 'キック', True), ('ef111_kakumei', 'martial_arts_japan_kickboxing_federation', 'e1m', 'キック', True),
                                              ('ef111_seiiki', 'seiiki', 'e1z', 'キック', True),
                                              ('ef111_tenkaichi', 'tenkaichi_fight', 'e1t', 'キック', True),   # TENKAICHI（群馬）2014年11月30日・2015年3月15日。アマチュアの試合（見出しに TENKAICHI・INNOVATION の無いもの）は入れない
+                                             ('ef111_tnt', 'tnt_kick', 'e1n', 'キック', True), ('ef111_sfc', 'sfc_shonan', 'e1f', 'キック', True),   # オヤジ・アマ・グラップリングの試合は入れない
+                                             ('ef111_toyota', 'toyota_superchamp', 'e1h', 'キック', True),
                                              ('ef111_legend', 'legend_takarazuka', 'e1l', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
                                              ('br_tatsujin', 'pro_karatedo_tatsujin', 'btj', 'キック', True), ('br_gladiatorkick', 'gladiator_kick', 'bgk', 'キック', True),
                                              ('br_burst', 'burst', 'bbu', 'キック', True), ('br_kbfes', 'kickboxing_fes', 'bkf', 'キック', True),
