@@ -9,6 +9,9 @@ on:
       ids:
         description: '読む大会の番号（空白区切り。空なら一覧から探す）'
         default: ''
+      max_min:
+        description: '1回に使う分数（空なら95）'
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -31,6 +34,7 @@ jobs:
         if: steps.day.outputs.run == 'true'
         env:
           ASJJF_BRACKET_IDS: ${{ github.event.inputs.ids }}
+          ASJJF_BRACKET_MAX_MIN: ${{ github.event.inputs.max_min }}
       - name: 保存
         if: steps.day.outputs.run == 'true'
         run: |
