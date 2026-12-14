@@ -1599,6 +1599,10 @@ def load():
             e['promotion'] = 'deep_jewels_ama'
         elif pr0 == 'smackgirl' and 'アマチュア' in nm0:
             e['promotion'] = 'smackgirl_ama'
+        elif pr0 == 'battle_code' and re.search(r'Amateur Fighters', nm0, re.I):   # Battle Code - Grow Up Bout: Amateur Fighters
+            e['promotion'] = 'battle_code_ama'
+        elif pr0 == 'grachan' and re.search(r'SCRAMBLE AMATEUR', nm0, re.I):   # GRACHAN & KROSS×OVER SCRAMBLE AMATEUR
+            e['promotion'] = 'grachan_ama'
     # 公開を保留している団体（site.json の hidden_promotions）は載せない
     hide = set(site.get('hidden_promotions') or [])
     for k in [k for k, e in events.items() if e.get('promotion') in hide]:
