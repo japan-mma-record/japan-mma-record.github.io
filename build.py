@@ -2098,7 +2098,7 @@ def main():
     bout_out = {}
     used = set()
     AMA_PROMOS = set(site.get('amateur_promotions') or [])
-    AMA_BOUT = re.compile(r'アマチュア|アマキック|セミプロ|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
+    AMA_BOUT = re.compile(r'アマチュア|アマキック|セミプロ|クラス[BC](?![a-zA-Z])|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
     # タッグマッチ（名前が「A＆B」）の試合は、組んだ選手それぞれの戦績にも入れる（管理者の指示 2026-12-11）
     NAMEID = collections.defaultdict(set)
     for fid0, nm0 in fighters.items():

@@ -56,6 +56,7 @@ TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-0
 NEW_TAGS = {'korakuen-jambull', 'goat', 'burst', 'tenkaichi', 'バウト', 'bout', 'zone', 'no-kick-no-life', 's-battle', 'm-one',
             'stand-up', 'スックワンキントーン', 'チャクリキ', '野良犬祭', 'バンゲリングベイ', 'トリビュレート', 'オラオラ', 'apkf', 'blade', 'arousal'}
 KICK_ONLY = {'tenkaichi', 'バウト', 'bout', 'zone', 'burst', 'チャクリキ', 'トリビュレート', 'オラオラ', '野良犬祭', 'arousal'}
+REQUIRE_R = {'arousal'}
 ABROAD = r'中国|タイ|韓国|香港|台湾|ミャンマー|カンボジア|アメリカ|オランダ|イタリア|フランス|ドイツ|ロシア|オーストラリア|シンガポール|マカオ|ベトナム|フィリピン|モンゴル|ウズベキスタン'   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 
@@ -243,6 +244,10 @@ def run(tag):
             continue
         if tag in NEW_TAGS and re.search(ABROAD, e['venue'] or ''):
             continue
+        if tag in REQUIRE_R:   # AROUSAL の記事の後ろの「51kg契約」のような、ラウンドの書かれていない子どもの試合は入れない
+            b = [x for x in b if re.search(r'\d\s*R', x['title'] or '')]
+            if not b:
+                continue
         if tag in KICK_ONLY:
             b = [x for x in b if not re.search(r'MMA|総合|修斗|パンクラス|グラップリング|柔術|ボクシングルール|プロボクシング|バーリ|O・F特別', (x['label'] or '') + ' ' + (x['title'] or ''))]
             if not b:
