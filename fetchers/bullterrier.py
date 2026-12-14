@@ -70,7 +70,7 @@ def parse(page, url):
         return None
     date = '%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
     venue = ''
-    mv = re.search(r'\d日\s*(?:[(（][^)）]*[)）])?\s*[、,]?\s*([^。]*?)(?:にて|で開催|で行われ)', head)
+    mv = re.search(r'\d日\s*(?:[(（][^)）]*[)）])?\s*[、,]?\s*([^。]*?)(?:において|にて|で開催|で行われ)', head)
     if mv:
         venue = re.split(r'[・]', mv.group(1).strip())[-1].strip()
     name = event_name(title_of(page))
