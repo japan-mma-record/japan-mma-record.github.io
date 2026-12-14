@@ -1337,7 +1337,14 @@ def load():
     global PODIUM
     PODIUM = collections.defaultdict(list)
     key2id = {(e['promotion'], e['date'], methods.event_name(e['name'])): k for k, e in events.items()}
-    for r in read_tsv(os.path.join(DATA, 'podium.tsv')):
+    # 後ろは JBJJF の【公式結果】の記事から毎日自動で読む入賞者（data/auto/jbjjf/podium.tsv、fetchers/jbjjf_auto.py。作業D 2026-12-14）。
+    # 手で入れた data/podium.tsv と同じ大会・区分・順位・名前の行は重ねない
+    _pseen = set()
+    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')):
+        _pk = (r.get('promotion'), r.get('date'), r.get('event_name_ja'), r.get('division'), r.get('place'), r.get('name_ja'), r.get('name_en'))
+        if _pk in _pseen:
+            continue
+        _pseen.add(_pk)
         if alias(r.get('name_ja') or r.get('name_en')) != (r.get('name_ja') or r.get('name_en')):
             r['name_ja'] = alias(r.get('name_ja') or r.get('name_en'))
         pr, d, nm = r.get('promotion') or 'jbjjf', r.get('date', ''), methods.event_name(r.get('event_name_ja'))

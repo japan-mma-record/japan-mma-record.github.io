@@ -27,7 +27,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 毎日の更新と公開（update.yml） | 毎日 5:15・7:47・12:23（同じ結果になるので何回動いてもよい） | fetch.py（fetchers/ の pancrase・deep・shooto・rizin・grachan・wardog・nexus・gladiator）、fetchers/upcoming.py、毎月1日だけ wiki_fetch.py、build.py | data/auto/、data/upcoming.json、data/wiki/、公開用の _site | あり（各団体の見本ページ・eFight の日程・Wikipedia の通算戦績）。テストは保存した見本ページで確かめるので、プログラムを直し間違えたときだけ通らず、その日の更新が止まる |
 | 海外の記録サイトの戦績の取り込み（sherdog.yml） | 6時間ごと | fetchers/sherdog.py → build.py → fetchers/sherdog_match.py | data/sherdog/（fights.tsv・events.tsv・bout_map.tsv など） | あり（大会ページ・選手ページ・突き合わせの部品） |
 | （上の続き）あちらにしか無い日本の大会 | 毎回の build.py | build.py の add_sherdog_only | （作るだけ。大会番号 sd＋あちらの番号） | あり（同じ団体の前後1日の大会と重なっていないこと） |
-| JBJJF のトーナメント表の取り込み（jbjjf.yml） | 毎日 4:33 | fetchers/jbjjf_auto.py | data/auto/jbjjf/（events・bouts・gyms・mats・done） | あり（結果一覧・記事の読み取り） |
+| JBJJF のトーナメント表と入賞者の取り込み（jbjjf.yml） | 毎日 4:33（土・日・祝日は 22:03 も） | fetchers/jbjjf_auto.py（入賞者は jbjjf_podium.py で読む） | data/auto/jbjjf/（events・bouts・gyms・mats・done・podium・podium_done） | あり（結果一覧・記事の読み取り） |
 | 柔術の入賞記録の取り込み（matchlog.yml） | 毎週月曜 2:40 | fetchers/matchlog.py、matchlog_dates.py、en_links.py | data/matchlog/、data/en_links.tsv | あり（大会ページ・日付の補い・英字の名前とローマ字のそろえ方（87回目）） |
 | 選手名鑑の取り込み（fighter_sources.yml） | 毎週水曜 3:50 | fetchers/fighter_sources.py penlab / mnews | data/penlab/、data/mnews/ | あり（FIGHT BASE・Mニュースの選手ページ） |
 | シュートボクシング公式の試合結果の取り込み（shootboxing.yml） | 毎週水曜 4:20 | fetchers/shootboxing.py | data/shootboxing/ | あり（結果ページ・結果一覧・R と時間の補い） |
@@ -1450,3 +1450,11 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **キックの網羅の点検（足りない大会は見つからなかった）**：①ja.wikipedia「K-1の大会一覧」（429行）と大会の記事30本（2001〜2012年の Dynamite!!・WORLD GP・WORLD MAX・K-1甲子園）。②英語版 Wikipedia の Knock_Out・RISE・Krush・Rebels・Shoot_boxing・All_Japan_Kickboxing_Federation の王座の歴代表の日付。③k-1sport.de の大会データベースの UFC 以外の356大会の試合数（足りなかった K-1 WORLD GP 2000 in 横浜 の マット・スケルトン vs アレクセイ・イグナショフ を足した）。④公式の一覧（Krush・K-1・シュートボクシング）の最新の大会。⑤試合数が3以下の主な団体の大会（J-FIGHT 42・KING OF SOUL vol.7.5 などは、記事のプロの試合がそれだけ）。くわしくは data/kick_progress.tsv の105回目の行。
   - 試したがだめだったもの：cagematch.net（UWF の大会の結果がある）は bot よけ（JavaScript で cookie を作るページ）で読めない。それを解いて読むのは、管理者の許可が無いのでやらない。quebrada.net の Kakutogi Road は大会の感想の文章で、全試合の結果ではない。鹿砦社通信の2014〜2016年前半の記事は文章の観戦記（主な試合だけ）。
   - 次の回に残したもの（105回目）：①第2次UWF の6大会・UWFインターの地方大会（日本語の全試合の出典が見つからない）。②K-1甲子園2009 九州・沖縄予選（k-1sport.de の id=727 に15試合があるが選手名がローマ字だけ）。③104回目の2の残り①②。
+
+### 作業D（柔術の担当。2026年12月14日から3時間ごと。進み具合は data/bjj_progress.tsv）
+- 6つの団体（JBJJF・ASJJF・SJJJF・IBJJF の日本の大会・SJJIF・JJFJ）の大会の一覧：`python3 build.py` のあとに `python3 fetchers/bjj_master.py` で data/bjj_events_master.tsv（団体, 日付, 大会名, 会場, 結果の出典URL, サイトの大会id, 状態）を作り直す。公式の大会一覧は data/bjj_official/（jbjjf.tsv＝結果の記事の一覧74ページ、asjjf.tsv＝asjjf.org の季節ごとの過去大会で大会場所が Japan のもの（名前が Sjjif… は sjjif、Sjjjf… は sjjjf）、ibjjf.tsv＝ibjjf.com/events/results の日本の大会、jjfj.tsv）。調べて分かった大会ごとの事情（開催されなかった・ワンマッチの大会）は data/bjj_master_notes.tsv。
+- ページの取得は `probe-web-d` ブランチ（probe/urls.txt を書いてプッシュ → probe/out。probe/render.txt を書くと Chromium で開いた中身が probe/rout に入る）。
+- 読めないもの：asjjf.org・sjjif.com の結果ページ（eventResults）は2020年以降はログインが要る（curl ではログインのページ、Chromium では Cloudflare の確認）。BJJ MATCH LOG に入っていない ASJJF の大会（約50）は入賞者を入れられていない。Smoothcomp（JJFJ の大会）の大会ページも Cloudflare で読めない。
+- 名前に SJJJF の付く ASJJF の大会は build.py で団体を sjjjf（SJJJF）にする。JJFJ（一般社団法人 全日本柔術連盟。JJIF の日本の連盟。jjfj.org は Smoothcomp に移った）は新しい団体 jjfj。
+- JBJJF の入賞者は、BJJ MATCH LOG（毎週月曜）を待たずに、jbjjf.yml（毎日）が【公式結果】の記事から data/auto/jbjjf/podium.tsv に入れる（2026年12月10日より後の大会）。build.py は data/podium.tsv と同じ行を重ねない。
+

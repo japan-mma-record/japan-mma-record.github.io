@@ -9,6 +9,9 @@
   3. スプレッドシートの pubhtml からタブ（「１マット」など）の gid を読み、各タブの CSV を jbjjf_bracket.parse・usable・teams で読む。
   4. 決勝の勝者は、記事の表彰台の「区分 優 勝 名前 (所属)」と照らし、合わない・見つからない決勝は入れない（推測しない）。
   5. data/auto/jbjjf/events.tsv・bouts.tsv・gyms.tsv・mats.tsv に書き、done.tsv に記事の住所を書く。
+  6. 入賞者（表彰台）も、記事の本文を fetchers/jbjjf_podium.py の parse で読み、data/auto/jbjjf/podium.tsv（data/podium.tsv と同じ列）に書く
+     （podium_done.tsv に記事の住所。2026-12-14 作業D。BJJ MATCH LOG の毎週の取り込みを待たずに、大会の翌日には入賞者が出る）。
+     2日に分かれた大会も初日の日付で入れる。トーナメント表が入らない記事（表が2つ以上など）でも入賞者は入れる。
 build.py は、同じ日・同じ名前の JBJJF の大会が data/core にあれば（Claude が手で入れたもの）こちらを使わない。
 大会の日付が FROM（環境変数 JBJJF_AUTO_FROM、ふだんは 2026-12-10）より前の記事は、手で入れてあるので読まない。
 使い方: python3 fetchers/jbjjf_auto.py
@@ -25,6 +28,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 from common import fetch   # noqa: E402
 import jbjjf_bracket as jb   # noqa: E402
+import jbjjf_podium as jp   # noqa: E402
 
 ROOT = os.path.dirname(here)
 OUT = os.path.join(ROOT, 'data', 'auto', 'jbjjf')
@@ -36,6 +40,8 @@ COLS = {
     'gyms.tsv': ['event_id', 'match_no', 'name', 'gym', 'source'],
     'mats.tsv': ['date', 'fighter1', 'fighter2', 'division', 'label'],
     'done.tsv': ['url', 'status'],
+    'podium.tsv': ['promotion', 'date', 'event_name_ja', 'division', 'place', 'name_ja', 'name_en', 'team', 'source_url', 'venue', 'entrants'],
+    'podium_done.tsv': ['url', 'status'],
 }
 
 
@@ -184,8 +190,26 @@ def sheet(info, eid, date, sid, pub, ts, dayk, used, bouts, gyms, mats):
     return bouts, gyms, mats
 
 
+def podium_one(url, h, info):
+    """1つの記事の入賞者を data/auto/jbjjf/podium.tsv に書く。戻り値は podium_done.tsv に書く状態。"""
+    if not info:
+        return 'skip:記事の形が読めない'
+    date = info['date'] or info['day1']
+    if date < FROM:
+        return 'skip:手で入れる期間'
+    rows = jp.parse(jp.lines_of_html(h))
+    if not rows:
+        return 'skip:入賞者が読めない'
+    add('podium.tsv', [{'promotion': 'jbjjf', 'date': date, 'event_name_ja': info['name'], 'division': r[0], 'place': r[1],
+                        'name_ja': r[2], 'name_en': r[3], 'team': r[4], 'source_url': url, 'venue': info['venue'],
+                        'entrants': r[5] if len(r) > 5 else ''} for r in rows])
+    print(f'入賞者を取り込んだ: {date} {info["name"]} {len(rows)}件', flush=True)
+    return f'ok:{len(rows)}'
+
+
 def main():
     done = {r['url'] for r in read('done.tsv')}
+    pdone = {r['url'] for r in read('podium_done.tsv')}
     h = fetch(LIST)
     if not h:
         print('[JBJJF] 結果一覧が読めなかった')
@@ -195,10 +219,21 @@ def main():
         print('[JBJJF] 結果一覧に【公式結果】の記事が見つからない（ページの形が変わった可能性）')
         return
     for url, _t in ps:
+        if url in done and url in pdone:
+            continue
+        h = fetch(url) or ''
+        if url not in pdone:
+            try:
+                pst = podium_one(url, h, post_info(h))
+            except Exception as e:
+                print('[JBJJF] 入賞者の取り込みに失敗:', url, e)
+                pst = ''
+            if pst.startswith('ok') or pst.startswith('skip:手で入れる期間'):
+                add('podium_done.tsv', [{'url': url, 'status': pst}])
         if url in done:
             continue
         try:
-            st = one(url, post_info(fetch(url) or ''))
+            st = one(url, post_info(h))
         except Exception as e:   # 1つの記事で失敗しても、ほかの記事は続ける（次の回にやり直す）
             print('[JBJJF] 失敗:', url, e)
             continue

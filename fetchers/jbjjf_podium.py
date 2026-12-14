@@ -116,9 +116,15 @@ def parse(lines):
 
 
 def lines_of(path):
+    return lines_of_html(open(path, encoding='utf-8', errors='replace').read())
+
+
+def lines_of_html(t):
+    """記事の HTML（文字列）から本文の行を取る。本文が見つからなければ空のリスト。"""
     import html as _h
-    t = open(path, encoding='utf-8', errors='replace').read()
     m = re.search(r'<h1>(.*?)</h1>\s*<p class="mtb10 bold">(.*?)</p>(.*?)(?:<div class="pagenavi|<!--/main|<div id="side|$)', t, re.S)
+    if not m:
+        return []
     s = re.sub(r'<br\s*/?>', '\n', m.group(3))
     s = re.sub(r'</p>|</h\d>|</div>|</li>|</tr>', '\n', s)
     s = _h.unescape(re.sub(r'<[^>]+>', '', s))

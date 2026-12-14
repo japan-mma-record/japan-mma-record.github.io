@@ -327,6 +327,11 @@ assert len(_i['sheets']) == 1 and _i['champ'].get('アダルト青帯ライト�
 _i = jbjjf_auto.post_info(read('jbjjf_post_72272.html'))
 assert (_i['name'], _i['date'], _i['day1'], len(_i['sheets']), [d for _s, d in _i['days']]) == ('第10回南日本柔術選手権', '', '2026-11-07', 2, [7, 8]), _i   # 2日の大会は日ごとの表（11.7・11.8）
 assert jbjjf_auto.tabs('items.push({name: "１マット", pageUrl: "https://docs.google.com/x/pubhtml/sheet?headers\\x3dfalse\\x26gid\\x3d123", gid: "123",initialSheet: true});') == [('１マット', '123')]
+# 記事の本文から入賞者も読めること（jbjjf_auto.podium_one が使う。作業D 2026-12-14）
+import jbjjf_podium as _jp
+_r = _jp.parse(_jp.lines_of_html(read('jbjjf_post_72375.html')))
+assert len(_r) == 31 and _r[0][:5] == ['アダルト青帯ライトフェザー級', '1', '浅井悠信', '', 'Carpe Diem芦屋'], _r[:2]
+assert _jp.lines_of_html('<html>本文なし</html>') == []
 print('JBJJF の公式結果の記事: 正常')
 
 # 海外の記録サイトの英語の決まり手（（ ）の中）の日本語化（methods._EN_BODY。71回目）
