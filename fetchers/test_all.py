@@ -815,3 +815,10 @@ if os.path.exists(_bj):
             _n7 += _b[11] == 'アマチュア（立ち技）'
     assert _n7 > 1000, _n7
     print('アマチュアの立ち技の試合:', _n7)
+    # プロの団体の名前で入っていたアマチュアの大会（build.py の load の最後。107回目）
+    _P7 = {_e[0]: _e[2] for _e in _E7}
+    for _k, _v in (('e09384', 'nexus_ama'), ('e01635', 'p4p_ama'), ('e09063', 'rizin_koshien'), ('e02303', 'deep_ama'), ('e03507', 'deep_jewels_ama'), ('e01240', 'smackgirl_ama'), ('e05188', 'pound_4_pound_fighting_championship')):
+        if _k in _P7:
+            assert _P7[_k] == _v, (_k, _P7[_k], _v)
+            assert _v in _A7 or _v == 'pound_4_pound_fighting_championship', _v
+    print('アマチュアの大会の団体 ok')

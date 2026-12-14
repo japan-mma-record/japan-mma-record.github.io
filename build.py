@@ -1578,6 +1578,25 @@ def load():
     for e in events.values():
         if e.get('promotion') == 'rise' and re.match(r'RISE\s*VOA', e.get('name') or '', re.I):
             e['promotion'] = 'rise_ama'
+    # プロの団体の名前で入っていたアマチュアの大会を、アマチュアの団体にする（MMA の戦績に数えない。107回目）。大会名で決めるので、毎日の取り込みで新しく入る大会も同じになる。
+    #   Fighting NEXUS の NexusSPROUT・NEXUS GAMES・NEXUS FESTIVAL・NEXUS JUNIOR JAPAN GP（公式の「アマチュア大会」）→ nexus_ama
+    #   PFC の STONES・ROOKIES（大会名に「アマチュア大会」「アマチュアPFC」、STONES＆ROOKIES、Nexus SPROUT North）→ p4p_ama（G-FIGHT やプロの PFC と同じ日の大会はそのまま）
+    #   RIZIN甲子園（高校生のアマチュアの大会。試合の欄に「アマチュア」）→ rizin_koshien
+    #   アマチュアDEEP（第1回・西調布）→ deep_ama、DEEP JEWELS アマチュア → deep_jewels_ama、スマックガールのアマチュア大会 → smackgirl_ama
+    for e in events.values():
+        pr0, nm0 = e.get('promotion'), e.get('name') or ''
+        if pr0 == 'nexus' and re.search(r'Nexus\s*SPROUT|NEXUS\s*(GAMES|FESTIVAL|JUNIOR)', nm0, re.I):
+            e['promotion'] = 'nexus_ama'
+        elif pr0 == 'pound_4_pound_fighting_championship' and re.search(r'アマチュア大会|^(.*[Pp]resents\s*)?(アマチュアPFC|STONES＆ROOKIES|Nexus SPROUT)|第1部 SPROUT', nm0):
+            e['promotion'] = 'p4p_ama'
+        elif pr0 == 'rizin' and re.match(r'(.*presents\s*)?RIZIN甲子園', nm0, re.I):
+            e['promotion'] = 'rizin_koshien'
+        elif pr0 == 'deep' and re.match(r'(第\d+回)?アマチュアDEEP', nm0):
+            e['promotion'] = 'deep_ama'
+        elif pr0 == 'deep_jewels' and 'アマチュア' in nm0:
+            e['promotion'] = 'deep_jewels_ama'
+        elif pr0 == 'smackgirl' and 'アマチュア' in nm0:
+            e['promotion'] = 'smackgirl_ama'
     # 公開を保留している団体（site.json の hidden_promotions）は載せない
     hide = set(site.get('hidden_promotions') or [])
     for k in [k for k, e in events.items() if e.get('promotion') in hide]:
