@@ -14,11 +14,11 @@
 import re, html, csv, sys, json, subprocess, collections, os, unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-BR = 'origin/probe-web'
+BRS = ['origin/probe-web', 'origin/probe-web-b', 'origin/probe-web2', 'origin/probe-web3', 'origin/probe-web-d']   # 作業B 4回目：全部の枝を読む
 
 
 def probemap():
-    out = subprocess.run(['git', 'log', '--format=C %H', '-p', BR, '--', 'probe/index.txt'], capture_output=True).stdout.decode('utf-8', 'ignore')
+    out = ''.join(subprocess.run(['git', 'log', '--format=C %H', '-p', br, '--', 'probe/index.txt'], capture_output=True).stdout.decode('utf-8', 'ignore') for br in BRS)
     m, c = {}, None
     for l in out.split('\n'):
         if l.startswith('C '):
@@ -52,7 +52,7 @@ def rules(x):
     x=html.unescape(re.sub(r'[ \t\u3000]+',' ',re.sub(r'<br ?/?>|</p>|</div>|</li>|</h\d>|</tr>|</td>','\n',re.sub(r'<script.*?</script>|<style.*?</style>','',x,flags=re.S|re.I))))
     x=re.sub('<[^>]+>','',x)
     lines=[l.strip() for l in x.split('\n') if l.strip()]
-    RP=r'(\d+)\s*分\s*[×xX]?\s*(\d)\s*R'
+    RP=r'(?<![\d.．])(\d+)\s*分\s*[×xX]?\s*(\d)\s*R'
     blocks=[];cur=None;head=None;names=[];txt=[]
     def flush():
         if cur and len(names)==2: blocks.append((frozenset(names),cur,head,' '.join(txt)))
