@@ -840,3 +840,20 @@ assert [x[3:8] for x in _r[3]] == [['女子マーティーマイト3・ピーウ
                                    ['ティーン2-3橙帯 ミドル級', '1', '難波朔', 'Saku Namba', 'SPLASH']], _r[3]
 assert _r[4] == 1   # [ ] の無い準優勝の行は入れない
 print('ブルテリアブログの公式結果の読み取り ok')
+# Level-G のオープン大会の公式結果の読み取り（fetchers/levelg.py。作業F 2026-12-14）
+import levelg as _lg
+_pg = ('<li class="c-date"><time datetime="2026-02-08T10:00:00+09:00">2026.02.08</time></li>'
+       '<h1 class="p-article__header-title p-article__header-title--post c-font-type">2／7東京オープン大会結果</h1>'
+       '<div class="post_content u-clearfix"><h2 class="styled_h3">男子アダルト/-61.2kg/初級</h2>'
+       '<p><b>優勝：</b>京井陽翔/キョウイアキト（有永道場team resolve）<br><b>準優勝：</b><b>準優勝：</b>白井 研太（CARPE DIEM立川）<br><b>第3位：</b>名前だけ</p>'
+       '<h2 class="styled_h3">男子マスター/-70.3kg/中級</h2><p><b>優勝：</b>甲（A）</p>'
+       '<h2 class="styled_h3">男子マスター/-70.3kg/中級</h2><p><b>優勝：</b>乙（B）</p>'
+       '<h2 class="styled_h3">女子/無差別級/中級</h2><p><b>優勝：</b>Johkei Whildin（フリー）</p></div><div class="p-metabox">')
+_r = _lg.parse(_pg, 'u')
+assert _r[:2] == ('2026-02-07', 'Level-G 東京オープン'), _r[:2]
+assert [x[3:8] for x in _r[2]] == [['グラップリング（サブミッションオンリー） 男子アダルト -61.2kg 初級', '1', '京井陽翔', '', '有永道場team resolve'],
+                                   ['グラップリング（サブミッションオンリー） 男子アダルト -61.2kg 初級', '2', '白井研太', '', 'CARPE DIEM立川'],
+                                   ['グラップリング（サブミッションオンリー） 女子 無差別級 中級', '1', '', 'Johkei Whildin', '']], _r[2]
+assert _r[3] == 3   # （ ）の無い行・見出しが2回ある区分は入れない
+assert _lg.event_date('12／20東京オープン大会結果', '<time datetime="2027-01-05T') == '2026-12-20'
+print('Level-G のオープン大会の公式結果の読み取り ok')

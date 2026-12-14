@@ -8,6 +8,9 @@ on:
       chars:
         description: '表示する文字数'
         default: '6000'
+      enc:
+        description: '文字コード（cp932 などを指定すると UTF-8 に直して表示。空ならそのまま）'
+        default: ''
 jobs:
   peek:
     runs-on: ubuntu-latest
@@ -16,8 +19,10 @@ jobs:
       - env:
           URLS: ${{ github.event.inputs.urls }}
           CHARS: ${{ github.event.inputs.chars }}
+          ENC: ${{ github.event.inputs.enc }}
         run: |
           for u in $URLS; do
             echo "== $u"
-            curl -sL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | head -c "$CHARS"; echo
+            if [ -n "$ENC" ]; then curl -sL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | iconv -c -f "$ENC" -t UTF-8 | head -c "$CHARS"; echo
+            else curl -sL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | head -c "$CHARS"; echo; fi
           done
