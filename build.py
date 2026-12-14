@@ -1474,6 +1474,8 @@ def load():
             name = alias(r.get('name') or '')
             if not name:
                 continue
+            if re.match(r'(団体|※)', (r.get('division') or '').strip()):
+                continue   # 結果ページの「団体成績」「団体優勝」「※（1人の区分）」の見出しを区分と読んだ行（区分の違う同じ入賞が data/podium.tsv にある。作業D 2026-12-14）
             dv = div_ja(r.get('division'))
             hit = [ci for ci in have.get((str(r.get('place')), norm(name).lower()), [])
                    if dn(PODIUM[ci[0]][ci[1]][0]) == dn(dv) or difflib.SequenceMatcher(None, dn(PODIUM[ci[0]][ci[1]][0]), dn(dv)).ratio() >= 0.8]
