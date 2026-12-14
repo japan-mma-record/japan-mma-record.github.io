@@ -1416,19 +1416,29 @@ def load():
         e = events[k]
         if off.startswith('http') and off not in (e.get('sources') or '').split():
             e['sources'] = ((e.get('sources') or '') + ' ' + off).strip()
+        # 2日に分かれた大会（同じ団体・同じ大会名で日付が90日以内の大会）は、区分ごとに開催日の大会に入賞者を分けている
+        # （data/podium.tsv。作業D 2026-12-14）ので、もう片方の日の大会にある入賞も同じものとして重ねない
+        def _gap(x, y):
+            try:
+                return abs((datetime.date.fromisoformat(x) - datetime.date.fromisoformat(y)).days)
+            except (ValueError, TypeError):
+                return 9999
+        sib = [k] + [c for c in bypr.get(pr, []) if c != k and c in events and events[c].get('name') == e.get('name')
+                     and _gap(events[c].get('date'), e.get('date')) <= 90]
         have = {}
-        for i, p in enumerate(PODIUM[k]):
-            have.setdefault((str(p[1]), norm(p[2]).lower()), []).append(i)
+        for c in sib:
+            for i, p in enumerate(PODIUM[c]):
+                have.setdefault((str(p[1]), norm(p[2]).lower()), []).append((c, i))
         for r in rows:
             name = alias(r.get('name') or '')
             if not name:
                 continue
             dv = div_ja(r.get('division'))
-            hit = [i for i in have.get((str(r.get('place')), norm(name).lower()), [])
-                   if dn(PODIUM[k][i][0]) == dn(dv) or difflib.SequenceMatcher(None, dn(PODIUM[k][i][0]), dn(dv)).ratio() >= 0.8]
+            hit = [ci for ci in have.get((str(r.get('place')), norm(name).lower()), [])
+                   if dn(PODIUM[ci[0]][ci[1]][0]) == dn(dv) or difflib.SequenceMatcher(None, dn(PODIUM[ci[0]][ci[1]][0]), dn(dv)).ratio() >= 0.8]
             if hit:
                 if r.get('athlete_id'):
-                    PAID[(k, hit[0])] = r['athlete_id']
+                    PAID[hit[0]] = r['athlete_id']
                 continue
             PODIUM[k].append([div_ja(r.get('division', '')), r.get('place', ''), name, r.get('team', ''), ''])
             nml += 1
