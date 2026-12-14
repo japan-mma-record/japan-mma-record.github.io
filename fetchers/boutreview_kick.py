@@ -158,7 +158,7 @@ def vs_fighter(x):
     if not name or len(name) > 30 or '。' in name or re.search(r'試合|kg|級|勝者', name):
         return None
     import shootboxing
-    gym = shootboxing.gym(groups[-1]) if groups else ''
+    gym = shootboxing.gym(re.sub(r'※.*$', '', groups[-1])) if groups else ''   # 「TEAM TEPPEN※アマチュア…優勝」（111回目）
     if gym.lower() == 'free':
         gym = ''
     return name, gym
@@ -167,11 +167,27 @@ def vs_fighter(x):
 VS_SECTION = re.compile(r'プロマッチ|OPEN THE|MASTERS|マスターズ|セミプロ|アマチュア|アマ\b|ジュニア|キッズ|エキシ')
 
 
+def add_vs(lines):
+    """「第N試合 …」の見出しのすぐ後に「名前(所属)」が2行、その次が「勝者 名字 決まり手」の形（BOUT（札幌）の記事、111回目）は、
+    2人の間に「VS」の行を入れて parse_vs で読めるようにする"""
+    out, i = [], 0
+    while i < len(lines):
+        out.append(lines[i])
+        if (i + 3 < len(lines) and re.match(r'^第\s*\d+\s*試合', lines[i]) and lines[i + 3].startswith('勝者')
+                and vs_fighter(lines[i + 1]) and vs_fighter(lines[i + 2])):
+            out += [lines[i + 1], 'VS', lines[i + 2]]
+            i += 3
+        else:
+            i += 1
+    return out
+
+
 def parse_vs(lines):
     """「名前(所属)／VS／名前(所属)／勝者 名字 決まり手」の形の記事（NEW GATE・TWO FC の記事提供の結果、110回目）。
     勝者は「勝者」の後の名前が片方の選手の名前の頭（または全部）に当たるときだけ。区切りの見出しが「プロマッチ」以外
     （OPEN THE NEWGATE MATCH・MASTERS・セミプロ・アマチュア・ジュニアなど）の試合は入れない"""
     from rise import parse_method, norm_name
+    lines = add_vs(lines)
     bouts, section, last = [], '', 0
     for i, x in enumerate(lines):
         if x.upper() != 'VS' or i < 1 or i + 2 >= len(lines):
@@ -208,6 +224,7 @@ def parse_vs(lines):
         hit = [n for n, (nm, g) in ((1, f1), (2, f2)) if wname and (nm == wname or nm.startswith(wname))]
         if len(hit) != 1:
             continue
+        meth = re.sub(r'(\d+)\s*ラウンド\s*', r'\1R', meth)   # 「KO 1ラウンド1分55秒」（BOUT の記事、111回目）
         m = re.match(r'^(\d+)\s*R\s*(?:(\d+)\s*分)?\s*(\d+)\s*秒\s*(T?KO|一本)', meth)
         if m:
             meth = f'{m[4]} {m[1]}R{m[2] or 0}分{m[3]}秒'
@@ -386,7 +403,92 @@ def parse(lines, loose=True):
         bouts = parse_vs(lines)
     if not bouts and loose:
         bouts = parse_loose(lines)
+    if not bouts and loose:
+        bouts = parse_res(lines)
     return ev, bouts
+
+
+RES_HEAD = re.compile(r'\d分\s*\d+\s*(?:R|ラウンド)')
+
+
+def res_winner(rest, names):
+    """「勝者」の後ろの文字 → (勝った選手の番号, 残り)。名前（全部か頭の2文字以上）が rest の頭に当たる選手が1人だけのとき"""
+    rest = rest.strip()
+    hits = []
+    for n, nm in enumerate(names, 1):
+        nm = nm.replace(' ', '')
+        k = len(nm)
+        while k >= 1 and not rest.startswith(nm[:k]):
+            k -= 1
+        if k >= 2 or (k >= 1 and (k == len(nm) or rest[k:k + 1] in ('', ' ', '('))):   # 1文字の名字「勝者 林」は後ろが切れているときだけ
+            hits.append((n, k))
+    if len(hits) != 1:
+        return None, ''
+    return hits[0][0], rest[hits[0][1]:].strip()
+
+
+def parse_res(lines):
+    """見出し／（ルールの行）／名前(所属)／名前(所属)／結果の行 の形（KING OF STRIKERS・BOUT（札幌）の記事、111回目）。
+    結果の行は「5R判定3-0 勝者 崎野」「1R KO *左肘 勝者 JOH」「勝者愛翔判定(2-1)」「勝者谷岡TKO3R37秒」「3R判定1-1 ドロー」「ドロー(麓1-0)」。
+    勝者は「勝者」の後ろの名前（全部か頭の2文字以上）が片方の選手だけに当たるときだけ。見出しは「第N試合」か「…3分3R」の行"""
+    lines = [x.lstrip('\ufeff').strip() for x in lines]
+    isno = [bool(re.match(r'^第\s*\d+\s*試合', x)) for x in lines]
+    heads = [i for i, x in enumerate(lines) if len(x) <= 80 and '。' not in x
+             and (isno[i] or (RES_HEAD.search(x) and not (i > 0 and isno[i - 1])))]   # 「第N試合」のすぐ次のルールの行は同じ見出し
+    bouts = []
+    for j, h in enumerate(heads):
+        end = heads[j + 1] if j + 1 < len(heads) else min(len(lines), h + 12)
+        blk = lines[h:end]
+        fs, res, title = [], None, []
+        for k, x in enumerate(blk):
+            if k == 0 or (not fs and len(x) <= 60 and '(' not in x and '（' not in x and RES_HEAD.search(x)):
+                title.append(x)
+                continue
+            if re.search(r'勝者|ドロー', x) and len(x) <= 50 and '。' not in x:
+                res = x
+                break
+            if '。' in x or len(x) > 120:
+                break
+            f = vs_fighter(re.sub(r'\[[^\]]*\]', '', x)) if re.search(r'[(（]', x) else None
+            if f:
+                fs.append(f)
+            elif x.strip():
+                if fs:
+                    break
+                title.append(x)
+        title = ' '.join(title)
+        if len(fs) != 2 or not res or re.search(SKIP_HEAD, title):
+            continue
+        res = unicodedata.normalize('NFKC', res).replace('*', ' ')
+        if '勝者' in res:
+            pre, rest = res.split('勝者', 1)
+            w, rest = res_winner(rest, [fs[0][0], fs[1][0]])
+            if not w:
+                continue
+            winner, mt = str(w), (pre + ' ' + rest).strip()
+        else:
+            winner, mt = 'draw', res
+        method, rd, tm = '', '', ''
+        m = re.search(r'判定\s*\(?\s*(?:\D{0,6}?)(\d-\d)', mt)
+        if m:
+            method = ('延長判定' if '延長' in mt or 'EX' in mt else '判定') + m[1]
+        elif re.search(r'(?<![A-Z])(T?KO)', mt):
+            method = re.search(r'(?<![A-Z])(T?KO)', mt)[1]
+        elif winner == 'draw':
+            method = 'ドロー'
+        m = re.search(r'(\d+)\s*(?:R|ラウンド)\s*(?:(\d+)\s*分)?\s*(\d+)\s*秒', mt)
+        if m:
+            rd, tm = m[1], f'{int(m[2] or 0)}:{int(m[3]):02d}'
+        elif method in ('KO', 'TKO'):
+            m = re.search(r'(\d+)\s*(?:R|ラウンド)', mt)
+            rd = m[1] if m else ''
+        if not method and not tm:
+            continue
+        mno = re.search(r'第\s*(\d+)\s*試合', title)
+        bouts.append({'match_no': mno[1] if mno else '', 'label': '', 'title': re.sub(r'^第\s*\d+\s*試合\s*', '', title),
+                      'fighter1': fs[0][0], 'gym1': fs[0][1], 'fighter2': fs[1][0], 'gym2': fs[1][1], 'winner': winner,
+                      'method': method, 'round': rd, 'time': tm, 'video': ''})
+    return bouts
 
 
 def fetch_all():

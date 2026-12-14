@@ -958,3 +958,17 @@ print('BOUTREVIEW の記事の題名で飛ばすもの ok')
 _kos = [f for rx, f, _, _ in boutreview_kick.PROMOS if re.match(rx, 'KOS 9.21 アクロス福岡（結果）：JOH、スダ456を1R左肘でKO')]
 assert _kos[:1] == ['br_kos'], _kos   # 題名が「KOS」で始まる KING OF STRIKERS の記事（111回目）
 print('BOUTREVIEW の KOS の題名 ok')
+_L = ['第13試合Wメインイベント2', 'KOS JAPAN NEフェザー級タイトルマッチ3分5R', '光太郎(RICE GATE)', '崎野太志(VAINQUER GYM)', '5R判定3-0 勝者 崎野大志',
+      '第4試合', 'KOS NEアトム級2分3R', 'BONNIE(MSJ KICK BOXING GYM)', '林 美翔(和術慧舟會畝刈道場)', '3R判定2-0 勝者 林',
+      '第2試合', 'KOSバンタム級3分3R', '村松一樹(WSR九州)', '坂本和哉(MSJ KICK BOXING GYM)', '3R判定1-1 ドロー',
+      'BOUTキックボクシングルール60kg契約3分3ラウンド', '谷岡雄生(GRABS※プロデビュー戦)', '内田聖那(新宿レフティージム)', '勝者谷岡TKO3R37秒',
+      'BOUTキックボクシングルール57.5kg契約3分3ラウンド', '八木田蒼良(HAK GYM※プロデビュー戦)', '勝者八木田判定3-0', 'デビュー戦同士の激突となった。',
+      'BOUTキックボクシングルール62.5kg契約3分3ラウンド', '矢吹空也(ザワジム)', '新井雄大(TARGET )', '勝者新井判定3-0']
+_b = boutreview_kick.parse_res(_L)
+assert [(x['match_no'], x['fighter1'], x['gym1'], x['fighter2'], x['winner'], x['method'], x['round'], x['time']) for x in _b] == [
+    ('13', '光太郎', 'RICE GATE', '崎野太志', '2', '判定3-0', '', ''),
+    ('4', 'BONNIE', 'MSJ KICK BOXING GYM', '林美翔', '2', '判定2-0', '', ''),
+    ('2', '村松一樹', 'WSR九州', '坂本和哉', 'draw', '判定1-1', '', ''),
+    ('', '谷岡雄生', 'GRABS', '内田聖那', '1', 'TKO', '3', '0:37'),
+    ('', '矢吹空也', 'ザワジム', '新井雄大', '2', '判定3-0', '', '')], _b
+print('BOUTREVIEW の「勝者 名字」の行の記事の読み取り ok')
