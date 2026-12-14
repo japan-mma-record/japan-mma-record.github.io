@@ -753,6 +753,13 @@ def load():
     for eid, e in events.items():
         if e.get('promotion') == 'shoot_boxing':
             sb_day[e['date']].append(eid)
+    # その日にプロの大会が無く、アマチュアの大会（shoot_boxing_ama。第2回全日本アマチュアSB選手権 e09102 など）があれば、そこに入れる（107回目。
+    # 前は Wikipedia の選手の記事のアマチュアの試合が、別のプロの大会 sbw…として入り、プロの戦績に数えられていた）
+    for eid, e in events.items():
+        if e.get('promotion') == 'shoot_boxing_ama' and not sb_day.get(e['date']):
+            sb_day.setdefault('_ama_' + e['date'], []).append(eid)
+    for k in [k for k in sb_day if k.startswith('_ama_')]:
+        sb_day[k[5:]] = sb_day.pop(k)
     nwk = 0
     wk_added = {}
     for (d, _pair), x in sorted(wk.items(), key=lambda kv: kv[0][0]):
