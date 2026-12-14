@@ -1469,6 +1469,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 
 - BJJ MATCH LOG に無い2020〜2023年ごろの ASJJF・SJJJF の大会（アジアンオープンなど）は、ブラジルブログ（btbrasil.livedoor.biz）の「主な結果」の記事を fetchers/btbrasil_podium.py で読んで data/podium.tsv に入れた（入賞者の一部。data/bjj_master_notes.tsv に「一部」）。記事から作った大会（出典が公式の結果ページでないもの）には、build.py は BJJ MATCH LOG の別の大会を、名前がほぼ同じ（0.95以上）・日付が3日以内のときしかまとめない（East Japan 2023 が Asian Open 2023 にまとまっていた）。
 - BJJ MATCH LOG の入賞のうち、区分の欄が「団体成績」「団体」「※」のもの、区分の欄に大会名（…トーナメント・…選手権）が入ったものは build.py で使わない（見出しの読み違い。正しい区分の同じ入賞は data/podium.tsv にある）。
+- ブラジルブログの ASJJF のカテゴリ（https://btbrasil.livedoor.biz/archives/cat_50247147.html?p=1〜25）には、2014〜2026年の ASJJF・SJJIF の大会の「主な結果」の記事が97本ある（記事の題名・日付はページの中の ld_blog_vars の id・permalink・title・date で取れる）。2024年以降の大会は BJJ MATCH LOG に全部の入賞者があるので使っていない。次に使えるのは、BJJ MATCH LOG に無い大会（King of the Island 2023 などは記事も無い）。
 
 
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
@@ -1477,4 +1478,3 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 全試合結果の記事は勝ち負けの印を付け間違えることがある。1試合ごとの速報の記事（result_s-）の印と題名が合えばそちらに直す。それでも決められないものは FIXES に手で書く（理由と出典も）。
 - アマチュアの扱い（data/site.json の amateur_promotions）：プロの戦績には数えない（Wikipedia の選手の記事でも「アマチュア総合格闘技」）。3字以下のリングネームは同じ名前の別の選手ページにつながない（build.py）。別人なのにつながったものは data/id_fixes.tsv に書く。
 - FIGHT CLUB（ABEMA、2023・2024年）は data/core に手で入れた（e10312・e10313、団体 fight_club）。
-- ブラジルブログの ASJJF のカテゴリ（https://btbrasil.livedoor.biz/archives/cat_50247147.html?p=1〜25）には、2014〜2026年の ASJJF・SJJIF の大会の「主な結果」の記事が97本ある（記事の題名・日付はページの中の ld_blog_vars の id・permalink・title・date で取れる）。2024年以降の大会は BJJ MATCH LOG に全部の入賞者があるので使っていない。次に使えるのは、BJJ MATCH LOG に無い大会（King of the Island 2023 などは記事も無い）。
