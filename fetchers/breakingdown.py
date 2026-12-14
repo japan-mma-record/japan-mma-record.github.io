@@ -88,6 +88,12 @@ EVENTS = {
 # グラウンドを10秒まで認める BreakingDown の MMA のルールなので MMA にする。BreakingDown10（2023年11月23日）からは見出しに「キックルール」が付き、
 # MMA の試合には「MMAルール」と書かれるので、それより後の書いていない試合はキックにする（rule_of）
 MMA_UNTIL = '2023-10-08'
+# 記事の印の付け間違いを手で直すもの（日付, 左の選手, 右の選手）→ 勝者（'1'・'2'）と理由
+FIXES = {
+    ('2024-12-08', '安保璃紅', '杉村昴汰'): ('2', '全試合結果の記事は「〇安保璃紅 延長判定0-5 ●杉村昴汰」だが、同じ記事の見出し「璃紅が敗北」、速報の記事'
+                                          '（https://efight.jp/result_s-20241208_1562731 「●安保璃紅 延長判定0-5 〇杉村昴汰」）、のちの記事「杉村はBD14で安保璃紅に判定勝利」'
+                                          '（https://efight.jp/result_s-20251101_1659048）、Wikipedia の安保璃紅の記事の戦績表で杉村の勝ち'),
+}
 RULE_DEFAULT = {}
 WIN = '○〇◯◎'
 LOSE = '●⚫×✕'
@@ -302,14 +308,56 @@ def rule_of(head, date):
     return RULE_DEFAULT.get(date) or ('MMA' if date <= MMA_UNTIL else 'キック')
 
 
+T_WIN = r'勝利|撃破|制す|制する|制し|下す|下し|完勝|快勝|圧勝|勝ち|沈める|沈め|粉砕|退け|返り討ち|葬|リベンジ|雪辱|倒す|KO勝'
+T_LOSE = r'敗北|敗れ|負け|沈む|屈する|屈し|散る|黒星|陥落|惜敗|完敗|担架'
+
+
+def title_winner(title, f1, f2):
+    """記事の題名（「【BD】HIROTO、…ユージシャンを撃破！」）から勝者を読む。題名の最初に出る選手が主語で、勝ちの言葉だけ・負けの言葉だけがあるときだけ。分からなければ ''"""
+    t = re.sub(r'^【[^】]*】', '', title)
+    tt = norm_name(t)
+    i1, i2 = tt.find(norm_name(f1)), tt.find(norm_name(f2))
+    if i1 < 0 and i2 < 0:
+        return ''
+    subj = '1' if (i1 >= 0 and (i2 < 0 or i1 < i2)) else '2'
+    w, l = bool(re.search(T_WIN, t)), bool(re.search(T_LOSE, t))
+    if w and not l:
+        return subj
+    if l and not w:
+        return {'1': '2', '2': '1'}[subj]
+    return ''
+
+
+def norm_name(n):
+    return re.sub(r'[\s・･.．=＝“”"]', '', n).lower().replace('冨', '富')
+
+
 def key(a, b):
-    k = lambda n: re.sub(r'[\s・･.．=＝]', '', n).lower()
-    return frozenset((k(a), k(b)))
+    return frozenset((norm_name(a), norm_name(b)))
 
 
 def add(cur, x, d, unknown, extra=False):
-    have = {key(b['fighter1'], b['fighter2']) for b in cur['bouts']}
-    if key(x['fighter1'], x['fighter2']) in have:
+    have = {key(b['fighter1'], b['fighter2']): b for b in cur['bouts']}
+    old = have.get(key(x['fighter1'], x['fighter2']))
+    if old:
+        if extra and x['winner']:
+            # 全試合結果の記事は印の付け間違いがある（BreakingDown14 の安保璃紅 vs 杉村昴汰は「〇安保璃紅 延長判定0-5 ●杉村昴汰」で、記事の見出しは「璃紅が敗北」）。
+            # 1試合ごとの速報の記事（写真と本文つき）の方を正しいとして勝敗・決まり手を合わせる（Wikipedia の選手の記事の戦績表とも合う。作業E）
+            w = x['winner']
+            if norm_name(x['fighter1']) != norm_name(old['fighter1']):
+                w = {'1': '2', '2': '1'}.get(w, w)
+            if w != old['winner']:
+                # 速報の記事も印を付け間違えることがある（BreakingDown22 の山本隆寛 vs ほっそんは本文・題名とも山本の勝ちだが印は逆）。
+                # 速報の記事の題名から読んだ勝者が速報の印と同じときだけ直す
+                tw = title_winner(x.get('_title', ''), x['fighter1'], x['fighter2'])
+                if tw != x['winner']:
+                    print('全試合結果と速報の記事で勝敗が違うが、題名で決められないので直さない', d, old['fighter1'], 'vs', old['fighter2'], x.get('_title', '')[:60])
+                    return False
+                print('速報の記事で勝敗を直した試合', d, old['fighter1'], 'vs', old['fighter2'], old['winner'], '→', w)
+                old['winner'], old['method'] = w, x['method'] or old['method']
+                if x['round'] or x['time']:
+                    old['round'], old['time'] = x['round'], x['time']
+                return 'fix'
         return False
     if extra:
         used = {b['match_no'] for b in cur['bouts']}
@@ -362,7 +410,11 @@ def run(jsonl=''):
             continue
         x = bs[0]
         x['match_no'] = x['match_no'] or ''
-        if add(byday[sid], x, d, unknown, extra=True):
+        x['_title'] = p['title']
+        r = add(byday[sid], x, d, unknown, extra=True)
+        if r == 'fix':
+            continue
+        if r:
             extra += 1
             print('速報の記事から足した試合', d, x['fighter1'], 'vs', x['fighter2'], p['link'])
     print('速報の記事から足した試合', extra)
@@ -370,6 +422,11 @@ def run(jsonl=''):
         print('見出しにルールの書いていない試合（大会ごとの決まりで入る）', len(unknown))
         for u in unknown[:20]:
             print('  ', *u)
+    for (d, a, b), (w, why) in FIXES.items():
+        for x in byday.get(d.replace('-', ''), {}).get('bouts', []):
+            if (x['fighter1'], x['fighter2']) == (a, b) and x['winner'] != w:
+                x['winner'] = w
+                print('手で直した試合', d, a, 'vs', b, '→', w)
     evs, bs = [], []
     for sid, v in sorted(byday.items()):
         evs.append(v['ev'])
