@@ -2625,7 +2625,10 @@ def main():
                 for k in ('1', '2'):
                     fid = b.get(f'fighter{k}_id')
                     if fid:
-                        cand[(_pkey(e.get('promotion')), norm(unicodedata.normalize('NFKC', fighters.get(fid) or b.get(f'fighter{k}') or '')))].add(fid)
+                        nmk = norm(unicodedata.normalize('NFKC', fighters.get(fid) or b.get(f'fighter{k}') or ''))
+                        cand[(_pkey(e.get('promotion')), nmk)].add(fid)
+                        if b.get('rule') not in ('柔術', 'グラップリング'):
+                            cand[('any', nmk)].add(fid)   # DATA MMA（data/sns/official_datamma.tsv）は団体を問わず、柔術以外の試合がある同じ名前の選手が1人だけのとき
         wsfid = {fid for fid, x in PRO.items() if WSNS.get((x.get('w') or [{}])[0].get('page') or '')}
         nos = 0
         for k, v in OS.items():

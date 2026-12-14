@@ -1,0 +1,30 @@
+name: 選手の SNS（DATA MMA の選手ページ）
+on:
+  schedule:
+    - cron: '17 16 * * *'   # 毎日 日本時間 1:17（読んだページは30日読み直さないので、全部読み終われば毎回すぐ終わる）
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sns-datamma
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/sns_datamma.py
+        env:
+          BUDGET_MIN: '100'
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/sns/official_datamma.tsv data/sns/datamma_done.txt
+          git diff --cached --quiet && exit 0
+          git commit -m "選手の SNS を DATA MMA の選手ページから取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
