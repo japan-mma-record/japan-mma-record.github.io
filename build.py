@@ -1359,6 +1359,8 @@ def load():
             k = 'j' + hashlib.md5(f'{pr}|{d}|{nm}'.encode()).hexdigest()[:8]
             events[k] = {'event_id': k, 'promotion': pr, 'date': d, 'name': nm, 'venue': r.get('venue', ''), 'sources': ''}
             key2id[(pr, d, nm)] = k
+            if not re.search(r'jbjjf\.com|asjjf\.org|ibjjf(db)?\.com|sjjif\.com|adcombat\.com', r.get('source_url') or ''):
+                events[k]['_noml'] = True   # 公式の結果ページではない記事から作った大会（BJJ MATCH LOG の同じ日の別の大会を名前の似ていないまままとめない。作業D 2026-12-14）
         e = events[k]
         u = r.get('source_url') or ''
         if u and u not in (e.get('sources') or '').split():
@@ -1438,7 +1440,10 @@ def load():
                     continue   # 道着ありとノーギは別の大会（同じ日・同じ会場でも）
                 n1 = re.findall(r'\d+', re.sub(r'(19|20)\d\d', '', dn(events[c]['name']))); n2 = re.findall(r'\d+', re.sub(r'(19|20)\d\d', '', dn(nmc)))
                 if gap <= 35 and (not n1 or not n2 or n1[0] == n2[0]):
-                    near.append((difflib.SequenceMatcher(None, dn(events[c]['name']), dn(nmc)).ratio() - gap / 1000, gap, c))
+                    _sc = difflib.SequenceMatcher(None, dn(events[c]['name']), dn(nmc)).ratio()
+                    if events[c].get('_noml') and (gap > 3 or _sc < 0.95):
+                        continue   # 記事から作った大会には、名前がほぼ同じ・日付が3日以内の大会だけをまとめる（East Japan 2023 が Asian Open 2023 にまとまっていた）
+                    near.append((_sc - gap / 1000, gap, c))
             near.sort(reverse=True)
             if near and near[0][0] >= 0.75:
                 k = near[0][2]

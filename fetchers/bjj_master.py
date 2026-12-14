@@ -100,43 +100,45 @@ def main():
     for r in off:
         u = r.get('url', '')
         k = byurl.get(nu(u)) or bykey.get(ibk(u) or '') or bykey.get(ask(u) or '')
-        keyk.append(k)
+        keyk.append(k or '')
         if k:
             used[k] += 1
+    # 2回目：URL で決まらなかった大会は、まだどの公式の大会にも当たっていないサイトの大会から、名前のよく似た順に当てる
+    KW = re.compile(r'para|パラ|deaf|special|kids|キッズ|master|マスター', re.I)
+    cand = []
+    for i, (r, k) in enumerate(zip(off, keyk)):
+        if k:
+            continue
+        g = GROUP.get(r['promotion'], r['promotion'])
+        d = r.get('date', '')
+        for e in site:
+            if used[e[0]] or GROUP.get(e[2]) != g or nogi(e[3]) != nogi(r['name']):
+                continue
+            if sorted(set(x.lower()[:4] for x in KW.findall(e[3]))) != sorted(set(x.lower()[:4] for x in KW.findall(r['name']))):
+                continue
+            if len(d) == 10:
+                if e[1] != d:
+                    continue
+            elif not e[1].startswith(d[:4]):
+                continue
+            sc = difflib.SequenceMatcher(None, dn(e[3]), dn(r['name'])).ratio()
+            if sc >= 0.8 or (len(d) == 10 and sc >= 0.4):
+                cand.append((sc, i, e[0]))
+    for sc, i, k in sorted(cand, reverse=True):
+        if keyk[i] or used[k]:
+            continue
+        keyk[i] = k
+        used[k] += 1
     for r, k in zip(off, keyk):
         u = r.get('url', '')
-        if not k:
-            # 2回目：URL で決まらなかった大会は、まだどの公式の大会にも当たっていないサイトの大会から探す
-            g = GROUP.get(r['promotion'], r['promotion'])
-            best = None
-            same = []
-            for e in site:
-                if used[e[0]] or GROUP.get(e[2]) != g or nogi(e[3]) != nogi(r['name']):
-                    continue
-                if bool(re.search(r'para|パラ|deaf|special|kids|キッズ|master|マスター', e[3], re.I)) != bool(re.search(r'para|パラ|deaf|special|kids|キッズ|master|マスター', r['name'], re.I)):
-                    continue
-                d = r.get('date', '')
-                if len(d) == 10:
-                    if e[1] != d:
-                        continue
-                elif not e[1].startswith(d[:4]):
-                    continue
-                s = difflib.SequenceMatcher(None, dn(e[3]), dn(r['name'])).ratio()
-                if s >= 0.8 and (not best or s > best[0]):
-                    best = (s, e[0])
-                if len(d) == 10 and s >= 0.3:
-                    same.append(e[0])
-            if not best and len(same) == 1:
-                best = (0, same[0])   # 同じ団体・同じ日・道着/ノーギが同じ大会が1つだけ（名前の書き方が違う）
-            k = best[1] if best else ''
-            if k:
-                used[k] += 1
         st = ''
         if r.get('note'):
             st = r['note']
         if k:
             ps = pods(k)
-            if ps:
+            if ps and NOTE.get(nu(u), '').startswith('一部'):
+                st = f'入賞者の一部 {len(ps)}件（{NOTE[nu(u)]}）'
+            elif ps:
                 miss = sum(1 for p in ps if not ((BELT.search(p[0]) or r['promotion'] == 'jjfj') and WEIGHT.search(p[0])))   # JJFJ（JJIF の寝技）は全帯合同
                 st = f'入賞者あり {len(ps)}件' + (f'・区分の抜け {miss}件' if miss else '') + (f'（{st}）' if st else '')
             else:
@@ -180,6 +182,8 @@ def main():
         s['一覧'] += 1
         if x[6].startswith('入賞者あり'):
             s['そろった'] += 1
+        elif x[6].startswith('入賞者の一部'):
+            s['一部だけ'] += 1
         elif re.match(r'団体戦|IBJJF・海外|ADCC|開催されなかった|ワンマッチ|試合の大会ではない', x[6]):
             s['対象外'] += 1
         else:

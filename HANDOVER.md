@@ -1467,3 +1467,5 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 名前に SJJJF の付く ASJJF の大会は build.py で団体を sjjjf（SJJJF）にする。JJFJ（一般社団法人 全日本柔術連盟。JJIF の日本の連盟。jjfj.org は Smoothcomp に移った）は新しい団体 jjfj。
 - JBJJF の入賞者は、BJJ MATCH LOG（毎週月曜）を待たずに、jbjjf.yml（毎日）が【公式結果】の記事から data/auto/jbjjf/podium.tsv に入れる（2026年12月10日より後の大会）。build.py は data/podium.tsv と同じ行を重ねない。
 
+- BJJ MATCH LOG に無い2020〜2023年ごろの ASJJF・SJJJF の大会（アジアンオープンなど）は、ブラジルブログ（btbrasil.livedoor.biz）の「主な結果」の記事を fetchers/btbrasil_podium.py で読んで data/podium.tsv に入れた（入賞者の一部。data/bjj_master_notes.tsv に「一部」）。記事から作った大会（出典が公式の結果ページでないもの）には、build.py は BJJ MATCH LOG の別の大会を、名前がほぼ同じ（0.95以上）・日付が3日以内のときしかまとめない（East Japan 2023 が Asian Open 2023 にまとまっていた）。
+- BJJ MATCH LOG の入賞のうち、区分の欄が「団体成績」「団体」「※」のもの、区分の欄に大会名（…トーナメント・…選手権）が入ったものは build.py で使わない（見出しの読み違い。正しい区分の同じ入賞は data/podium.tsv にある）。

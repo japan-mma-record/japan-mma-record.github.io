@@ -333,6 +333,14 @@ _r = _jp.parse(_jp.lines_of_html(read('jbjjf_post_72375.html')))
 assert len(_r) == 31 and _r[0][:5] == ['アダルト青帯ライトフェザー級', '1', '浅井悠信', '', 'Carpe Diem芦屋'], _r[:2]
 assert _jp.lines_of_html('<html>本文なし</html>') == []
 print('JBJJF の公式結果の記事: 正常')
+# ブラジルブログの「主な結果」の記事（fetchers/btbrasil_podium.py。作業D 2026-12-14）
+import btbrasil_podium as _bt
+_r = _bt.parse(['アダルト紫帯ライト', '', '優　勝　ヨン・ジュンド / WIRE BJJ', '準優勝　プトロ・ジマス / アリアンシ', '３　位　ホニ・ヒデキ / グレイシーバッハ香川　イヴァン・ロドリゲス / RRT',
+                'アダルト黒帯ライト', '優　勝　五味良太（X-TREME EBINA）', '３　位　アン・テウ / ジョンフランクルJJ ハオ・ハラン / Jiu Jitsu Land'])
+assert _r == [['アダルト紫帯ライト', '1', 'ヨン・ジュンド', 'WIRE BJJ'], ['アダルト紫帯ライト', '2', 'プトロ・ジマス', 'アリアンシ'],
+              ['アダルト紫帯ライト', '3', 'ホニ・ヒデキ', 'グレイシーバッハ香川'], ['アダルト紫帯ライト', '3', 'イヴァン・ロドリゲス', 'RRT'],
+              ['アダルト黒帯ライト', '1', '五味良太', 'X-TREME EBINA'], ['アダルト黒帯ライト', '3', 'アン・テウ', 'ジョンフランクルJJ'], ['アダルト黒帯ライト', '3', 'ハオ・ハラン', 'Jiu Jitsu Land']], _r
+print('ブラジルブログの結果の記事: 正常')
 
 # 海外の記録サイトの英語の決まり手（（ ）の中）の日本語化（methods._EN_BODY。71回目）
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
