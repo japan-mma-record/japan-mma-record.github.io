@@ -1591,7 +1591,9 @@ def load():
             e['promotion'] = 'p4p_ama'
         elif pr0 == 'rizin' and re.match(r'(.*presents\s*)?RIZIN甲子園', nm0, re.I):
             e['promotion'] = 'rizin_koshien'
-        elif pr0 == 'deep' and re.match(r'(第\d+回)?アマチュアDEEP', nm0):
+        elif pr0 == 'deep' and (re.match(r'(第\d+回)?アマチュアDEEP', nm0) or re.search(r'フューチャーキング|FUTURE KING|フューチャートーナメント', nm0, re.I) or ('公武堂' in nm0 and not re.search(r'IMPACT|club\s*DEEP', nm0, re.I))):
+            # DEEP 公式の過去の大会の一覧（https://www.deep2001.com/past-deep-jewels/）に「フューチャーキングトーナメント ※アマチュアオープントーナメント大会」、
+            # 「アマチュア大会：DEEP公武堂ファイト（中部地区）」とある（「DEEP NAGOYA IMPACT 公武堂ファイト」「clubDEEP 公武堂ファイト」はプロの大会なので外す）
             e['promotion'] = 'deep_ama'
         elif pr0 == 'deep_jewels' and 'アマチュア' in nm0:
             e['promotion'] = 'deep_jewels_ama'
