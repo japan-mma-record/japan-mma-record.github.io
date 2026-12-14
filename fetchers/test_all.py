@@ -995,3 +995,6 @@ _L = ['第2試合 62kg契約 3分3R', '―阿部(某ジム)', '―HARUTADA(Akira
 _e, _b = boutreview_kick.parse(_L, loose=False)
 assert [(x['fighter1'], x['fighter2'], x['winner']) for x in _b] == [('濱口裕', '小泉直樹', '1')], _b   # 中止の試合の「―」の2人の後の試合を落とさない
 print('BOUTREVIEW の中止の試合の後の試合 ok')
+_e, _b = boutreview_kick.parse(['第7試合 スーパーバンタム級 3分5R', '○佐々木 雄汰(尚武会/ルンピニージャパンスーパーバンタム級王者)', '×パン・ボーダム(タイ)', 'TKO 3R1:08 ハイキック'], loose=False)
+assert [(x['method'], x['round'], x['time']) for x in _b] == [('TKO', '3', '1:08')], _b
+print('BOUTREVIEW の「TKO 3R1:08」 ok')

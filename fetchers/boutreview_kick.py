@@ -412,6 +412,7 @@ def parse(lines, loose=True):
         # 「1R 2’38” KO」「4R 1'34\" TKO」の形 → 「KO 1R2分38秒」
         mt = re.sub(r'^(\d+)\s*R\s*(\d+)\s*[’\'′]\s*(\d+)\s*[”"″]?\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\4 \1R\2分\3秒', mt)
         mt = re.sub(r'^(T?KO)\s*(\d+)\s*R\s*(\d+)分(\d+)秒', r'\1 \2R\3分\4秒', mt)
+        mt = re.sub(r'^(T?KO|一本)\s*(\d+)\s*R\s*(\d+)\s*[:：]\s*(\d+)', r'\1 \2R\3分\4秒', mt)   # 「TKO 3R1:08 ハイキック」（ムエロークの記事、111回目）
         mt = re.sub(r'^(\d+)\s*R\s*(T?KO|一本)\s*$', r'\2 \1R', mt)   # 「1R KO」→「KO 1R」（時間は書かれていない。103回目）
         mt = re.sub(r'^(\d+)\s*R\s*(判定.*)$', r'\2', mt)   # 「4R 判定0-3」（延長の判定。ラウンド・時間は入れない）
         method, rd, tm = parse_method(mt, head)
