@@ -40,7 +40,12 @@ def ja_canon(s):
     for j, r in JAGE:
         m = re.search(f'(?:{r})(?:(\\d{{1,2}})(?![\\d.]|kg))?', t2)
         if m:
-            age = j + (m.group(1) or ''); break
+            age = j + (m.group(1) or '')
+            # 「ティーン2-3」「ジュニア3・ティーン1」のように年代がまたがる合同の区分（ブルテリアキッズオープンなど。作業F 2026-12-14）
+            m2 = re.match(r'(?:-(\d)(?![\d.]|kg)|・?(ジュニア|ティーン|ピーウィー|キッズ)(\d))', t2[m.end():]) if m.group(1) else None
+            if m2:
+                age += ('-' + m2.group(1)) if m2.group(1) else ('・' + m2.group(2) + m2.group(3))
+            break
     belts = []
     for m in re.finditer(r'((?:白|灰|黄|オレンジ|橙|緑|青|紫|茶|黒)(?:[/／・](?:白|灰|黄|オレンジ|橙|緑|青|紫|茶|黒))*)帯', t2):
         belts = m.group(1).replace('橙', 'オレンジ').replace('／', '/').replace('・', '/'); break
