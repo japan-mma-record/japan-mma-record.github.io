@@ -1,25 +1,24 @@
-import json, os, re, time, urllib.request, urllib.parse
-UA = 'Mozilla/5.0 (compatible; research-bot)'
+import json, os, re, time, urllib.request, urllib.parse, html
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 os.makedirs('probe/out', exist_ok=True)
 def get(u):
-    for i in range(3):
+    for i in range(2):
         try:
-            return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=60).read().decode('utf-8', 'replace')
+            return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=90).read().decode('utf-8', 'replace')
         except Exception as e:
-            time.sleep(3)
-    return ''
-API='https://ja.wikipedia.org/w/api.php?'
-def members(cat):
-    r=[];cont=''
-    while True:
-        js=json.loads(get(API+urllib.parse.urlencode({'action':'query','list':'categorymembers','cmtitle':cat,'cmlimit':500,'format':'json','cmcontinue':cont})) or '{}')
-        r+= [m['title'] for m in js.get('query',{}).get('categorymembers',[])]
-        cont=js.get('continue',{}).get('cmcontinue')
-        if not cont: return r
-
-for t in ['月闘','我道会館RofC','格闘王国','禅道会','日本総合格闘技協会','日本格闘競技連盟','FIGHT FOR JAPAN','空道','新☆四角いジャングル','RISINGON','ワールド・シリーズ・オブ・ファイティング (日本)','タイタンファイト']:
-    s2=get(API+urllib.parse.urlencode({'action':'parse','page':t,'prop':'wikitext','format':'json','formatversion':2,'redirects':1}))
-    open('probe/out/wt_'+t.replace('/','_')+'.txt','w').write(json.loads(s2)['parse']['wikitext'] if s2 and '"parse"' in s2 else 'NONE')
-for q in ['キングダムエルガイツ','A-Toys','格闘技のおもちゃ箱']:
-    s2=get(API+urllib.parse.urlencode({'action':'query','list':'search','srsearch':q,'srlimit':20,'format':'json'}))
-    open('probe/out/sr_'+q+'.txt','w').write(s2)
+            err=str(e); time.sleep(3)
+    return 'ERR '+err
+out=open('probe/out/acf_search.tsv','w')
+for q in ['ACF','おもちゃ箱','A-Toys','Anybody Challenge']:
+    for n in range(1,6):
+        s=get('https://miruhon.net/wp-json/wp/v2/posts?'+urllib.parse.urlencode({'search':q,'per_page':100,'page':n,'_fields':'date,link,title'}))
+        if not s.strip().startswith('['): out.write(f'#miruhon {q} {n} {s[:200]}\n'); break
+        js=json.loads(s)
+        for p in js: out.write(f"miruhon\t{q}\t{p['date'][:10]}\t{p['link']}\t{html.unescape(p['title']['rendered'])}\n")
+        if len(js)<100: break
+for q in ['ACF','おもちゃ箱']:
+    s=get('https://efight.jp/wp-json/wp/v2/posts?'+urllib.parse.urlencode({'search':q,'per_page':100,'_fields':'date,link,title'}))
+    try:
+        for p in json.loads(s): out.write(f"efight\t{q}\t{p['date'][:10]}\t{p['link']}\t{html.unescape(p['title']['rendered'])}\n")
+    except Exception: out.write('#efight '+s[:200]+'\n')
+out.close()
