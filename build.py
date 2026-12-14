@@ -691,6 +691,8 @@ def load():
                     b['rule'] = ''
                 for k in ('1', '2'):
                     hit = by_name.get(norm(b[f'fighter{k}']), [])
+                    if SRCDIR == 'breakingdown' and len(norm(b[f'fighter{k}'])) < 4:
+                        hit = []   # BreakingDown はリングネームの短い選手が多い（「武尊」「誠」「エリー」は別の人）。3字以下の名前は、同じ名前の選手に結びつけない（作業E）
                     if len(hit) == 1:
                         b[f'fighter{k}_id'] = hit[0]
                 cur.append(b)
