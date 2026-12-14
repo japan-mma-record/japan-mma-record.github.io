@@ -378,6 +378,9 @@ def parse(lines, loose=True):
             continue   # キックの大会の中の柔術・MMA の試合も入れない
         fs, meth = [], ''
         for x in blk[1:12]:
+            if re.match(r'^(?:試合)?中止|^不戦', x) and not meth:
+                fs = []   # 「―名前」2人の後の「中止」：その試合は無く、次の行からは別の試合（見出しの無いオープニングファイトなど。111回目）
+                continue
             f = fighter(x)
             if f:
                 fs.append(f)

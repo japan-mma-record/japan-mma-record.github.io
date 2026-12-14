@@ -990,3 +990,8 @@ _ev = _json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspa
 _bad = [e[0] for e in _ev if re.match(r'^(\d{4}年\s*\d{1,2}月\s*\d{1,2}日?\s*[（(]?|次回興行)', e[3] or '') and len(e[3]) > 16]
 assert not _bad, _bad[:10]   # 大会名の頭に公式の一覧の日付・「次回興行」が残っていないこと（111回目）
 print('大会名の頭の日付 ok')
+_L = ['第2試合 62kg契約 3分3R', '―阿部(某ジム)', '―HARUTADA(Akira budo school)', '中止 (HARUTADAの負傷)',
+      'オープニングファイト スック・ワンキントーン・サマックレンLクラス78kg級タイトルマッチ', '○濱口 裕(スターライトジム/王者)', '×小泉直樹(ラジャサクレックムエタイジム/挑戦者)', '判定3-0']
+_e, _b = boutreview_kick.parse(_L, loose=False)
+assert [(x['fighter1'], x['fighter2'], x['winner']) for x in _b] == [('濱口裕', '小泉直樹', '1')], _b   # 中止の試合の「―」の2人の後の試合を落とさない
+print('BOUTREVIEW の中止の試合の後の試合 ok')
