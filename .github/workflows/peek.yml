@@ -23,6 +23,6 @@ jobs:
         run: |
           for u in $URLS; do
             echo "== $u"
-            if [ -n "$ENC" ]; then curl -sL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | iconv -c -f "$ENC" -t UTF-8 | head -c "$CHARS"; echo
-            else curl -sL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | head -c "$CHARS"; echo; fi
+            if [ -n "$ENC" ]; then curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | iconv -c -f "$ENC" -t UTF-8 | head -c "$CHARS"; echo
+            else curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | head -c "$CHARS"; echo; fi
           done
