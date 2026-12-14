@@ -91,6 +91,7 @@ PROMOS = [
     (r'GAINA魂', 'br_gaina', 'GAINA魂', ''),
     (r'PRINCE REVOLUTION', 'br_prince', 'PRINCE REVOLUTION', ''),
 ]
+SKIP_HEAD = r'エキシ|アマチュア|ジュニア|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦|グローブ空手|オヤジファイト'
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 HEAD = re.compile(r'^(?:\[[A-Z ]+\]\s*)?(?:▼\s*)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*(?:第\s*\d+\s*試合)?\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「ダブルメインイベント第1試合（第10試合）」（110回目）   # 「メインイベント(第16試合)」（103回目）
 METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d|\d+\s*R\s*(?:T?KO|判定|一本)|\d+\s*ラウンド\s*(?:T?KO|一本))')   # 「1R KO」「4R 判定0-3」（KING OF STRIKERS。103回目）
@@ -267,7 +268,7 @@ def parse(lines):
             cur.append(x)
     for blk in blocks:
         head = re.sub(r'^▼\s*', '', blk[0]).strip()
-        if re.search(r'エキシ|アマチュア|ジュニア|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦|グローブ空手|オヤジファイト', head):   # 「空手交流戦」は子どもの空手の試合（99回目）
+        if re.search(SKIP_HEAD, head):   # 「空手交流戦」は子どもの空手の試合（99回目）
             continue   # キックの大会の中の柔術・MMA の試合も入れない
         fs, meth = [], ''
         for x in blk[1:12]:
@@ -351,7 +352,11 @@ def run(posts, only):
             title = unicodedata.normalize('NFKC', title)
             if not re.match(rx, title) or re.search(r'アマ(チュア)?キック|アマチュア大会|アマ大会|記者会見', title):
                 continue
-            e, b = parse(body_lines(p['content']['rendered']))
+            lines = body_lines(p['content']['rendered'])
+            e, b = parse(lines)
+            nh = sum(1 for x in lines if HEAD.match(x) and not re.search(SKIP_HEAD, x))
+            if b and nh - len(b) >= 3:   # 見出しの数より読めた試合がずっと少ない記事（読み落としを見つけるため。110回目）
+                print('試合の読み落としがあるかもしれない記事', p['link'], e['date'], '見出し', nh, '試合', len(b))
             if bool(e['date']) != bool(b):
                 print('読めなかった記事（日付か試合の片方だけ読めた）', p['link'], e['date'], len(b or []))   # 見落としを見つけるため（97回目）
             if not e['date'] or not b or (until and e['date'] >= until):
