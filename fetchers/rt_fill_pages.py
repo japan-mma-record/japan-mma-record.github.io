@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 
-def probemap(branches=('origin/probe-web', 'origin/probe-web-b')):
+def probemap(branches=('origin/probe-web', 'origin/probe-web-b', 'origin/probe-web2', 'origin/probe-web3', 'origin/probe-web-d')):
     m = {}
     for br in branches:
         out = subprocess.run(['git', 'log', '--format=C %H', '-p', br, '--', 'probe/index.txt'], capture_output=True).stdout.decode('utf-8', 'ignore')
