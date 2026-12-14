@@ -411,6 +411,11 @@ def fetch_all():
     return posts
 
 
+def skip_title(title):
+    """アマチュアだけの大会・記者会見の記事。「アマチュア大会も開催」（INNOVATION 2025年5月25日）は飛ばさない（110回目）"""
+    return bool(re.search(r'アマ(チュア)?キック|アマチュア大会(?!も)|アマ大会(?!も)|記者会見', title))
+
+
 def run(posts, only):
     import common
     ok = True
@@ -421,7 +426,7 @@ def run(posts, only):
         for p in posts:
             title = H.unescape(re.sub(r'<[^>]+>', '', p['title']['rendered']))
             title = unicodedata.normalize('NFKC', title)
-            if not re.match(rx, title) or re.search(r'アマ(チュア)?キック|アマチュア大会|アマ大会|記者会見', title):
+            if not re.match(rx, title) or skip_title(title):
                 continue
             lines = body_lines(p['content']['rendered'])
             e, b = parse(lines, loose=folder != 'br_k1koshien')   # K-1甲子園は手で入れた大会（data/br100_…）と同じ記事なので見出しの無い形は読まない

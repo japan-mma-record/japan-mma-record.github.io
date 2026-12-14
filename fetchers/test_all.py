@@ -948,3 +948,5 @@ assert [(x['fighter1'], x['gym1'], x['fighter2'], x['gym2'], x['winner'], x['met
     ('角田泰盛', 'CRAZYWOLFGYM', '武井大樹', '勇輝道場', '1', 'KO', '3', '1:18'),
     ('元義明', '誠輪ジム', '松崎亮磨', 'T.B.NATION', '2', '判定3-0', '', '')], _b
 print('BOUTREVIEW の見出しの無い記事の読み取り ok')
+assert boutreview_kick.skip_title('NEXT☆LEVEL関西48 アマキック大会 7.16') and not boutreview_kick.skip_title('INNOVATION 5.25 山梨県流通センター（結果）：磯谷幸貴、地元メインで1R KO勝ち。山梨選抜は4勝3敗で勝ち越し。アマチュア大会も開催')
+print('BOUTREVIEW の記事の題名で飛ばすもの ok')
