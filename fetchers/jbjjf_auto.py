@@ -207,7 +207,30 @@ def podium_one(url, h, info):
     return f'ok:{len(rows)}'
 
 
+def main_urls(urls):
+    """JBJJF_AUTO_URLS に書いた【公式結果】の記事だけを、日付（FROM）を問わずにトーナメント表から読む（入賞者は読まない）。
+    手で入れたときに試合が抜けた大会を足すため（作業G 2026-12-15。修斗杯柔術選手権2023 大阪 など）。"""
+    global FROM
+    FROM = '0000-00-00'
+    done = {r['url'] for r in read('done.tsv')}
+    for url in urls:
+        if url in done:
+            print(url, 'すでに読んだ')
+            continue
+        h = fetch(url) or ''
+        try:
+            st = one(url, post_info(h))
+        except Exception as e:
+            print('[JBJJF] 失敗:', url, e)
+            continue
+        print(url, st, flush=True)
+        if st.startswith('ok'):
+            add('done.tsv', [{'url': url, 'status': st}])
+
+
 def main():
+    if os.environ.get('JBJJF_AUTO_URLS', '').strip():
+        return main_urls(os.environ['JBJJF_AUTO_URLS'].split())
     done = {r['url'] for r in read('done.tsv')}
     pdone = {r['url'] for r in read('podium_done.tsv')}
     h = fetch(LIST)
