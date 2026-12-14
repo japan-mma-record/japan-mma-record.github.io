@@ -880,3 +880,18 @@ _e, _b = boutreview_kick.parse(_L)
 assert [(x['match_no'], x['fighter1'], x['fighter2'], x['winner'], x['method'], x['round'], x['time']) for x in _b] == [
     ('10', '祖父江泰司', '松崎亮磨', '1', 'TKO', '4', '0:43'), ('7', '佐藤浩輝', 'YU斗', 'draw', '判定1-0', '', ''), ('3', '荒川大夢', '児玉夢澪', '1', '負傷判定3-0', '', '')], _b
 print('BOUTREVIEW の PRO-KARATEDO達人の記事の読み取り ok')
+# BOUTREVIEW の「名前(所属)／VS／名前(所属)／勝者 名字 決まり手」の形の記事（boutreview_kick.parse_vs、110回目。NEW GATE・TWO FC）
+_L = boutreview_kick.body_lines('NEW GATE(ニュー・ゲート)“2nd IMPACT”<br>2026年6月28日(日)北海道・サッポロイーワンスタジアム<br>NEW GATE“2nd IMPACT”全試合結果<br>第8試合<br>プロマッチ「北海道VS千葉 地域対抗戦」<br>'
+                                '斉藤 力毅(武心剛術会)さいとう・りきたか<br>VS<br>鴇田 波琉(モリタキックボクシングジム)ときた・はる<br>勝者 斉藤 2R 2分12秒 TKO(パンチ連打)<br>'
+                                'プロマッチ・道内対決<br>55kg契約<br>尾張 魁飛(ELEVEN)おわり かいと<br>VS<br>宮川 勇人(PKS MUAYTHAI GYM)<br>みやかわ ゆうと<br>勝者 尾張 判定3-0 (福田29-28 辻29-28 柴﨑30-29)<br>'
+                                'OPEN THE NEWGATE MATCH<br>57kg以下<br>佐藤 優空(ALMA FIGHTGYM BASE)さとう ゆら<br>VS<br>奥田 龍等(ザワジム)おくだ りゅうと<br>勝者 佐藤 判定3-0<br>'
+                                '第9試合 フライ級<br>小島佑典(free)<br>VS<br>河野一平(若獅子会館MATSUBARA)<br>勝者 小島佑典 判定3-0(延長)<br>'
+                                '第3試合 バンダム級<br>淺居悠太(Team UE)<br>VS<br>TAKUMI(華王州)<br>勝者 淺居悠太<br>3R 55秒 TKO 左フック')
+_e, _b = boutreview_kick.parse(_L)
+assert _e['date'] == '2026-06-28', _e
+assert [(x['match_no'], x['fighter1'], x['gym1'], x['fighter2'], x['gym2'], x['winner'], x['method'], x['round'], x['time']) for x in _b] == [
+    ('8', '斉藤力毅', '武心剛術会', '鴇田波琉', 'モリタキックボクシングジム', '1', 'TKO', '2', '2:12'),
+    ('', '尾張魁飛', 'ELEVEN', '宮川勇人', 'PKS MUAYTHAI GYM', '1', '判定3-0', '', ''),
+    ('9', '小島佑典', '', '河野一平', '若獅子会館MATSUBARA', '1', '延長判定3-0', '', ''),
+    ('3', '淺居悠太', 'Team UE', 'TAKUMI', '華王州', '1', 'TKO', '3', '0:55')], _b
+print('BOUTREVIEW の VS の形の記事の読み取り ok')

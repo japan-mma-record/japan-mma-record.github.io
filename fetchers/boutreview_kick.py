@@ -139,6 +139,79 @@ def fighter(x):
     return MK[m[1]], name, gym
 
 
+def vs_fighter(x):
+    """「斉藤 力毅(武心剛術会)さいとう・りきたか」「国本 哲太(36歳)(ELEVEN)くにもと てつた」→ (名前, 所属)"""
+    from rise import norm_name
+    x = re.sub(r'[ぁ-ゖー・\s]+$', '', x).strip()   # 後ろの読み（ひらがな）
+    groups = [g for g in re.findall(r'\(([^()]*)\)', x) if not re.fullmatch(r'\d+歳', g.strip())]
+    name = norm_name(re.sub(r'\s*\(.*$', '', x)).strip()
+    if not name or len(name) > 30 or '。' in name or re.search(r'試合|kg|級|勝者', name):
+        return None
+    import shootboxing
+    gym = shootboxing.gym(groups[-1]) if groups else ''
+    if gym.lower() == 'free':
+        gym = ''
+    return name, gym
+
+
+VS_SECTION = re.compile(r'プロマッチ|OPEN THE|MASTERS|マスターズ|セミプロ|アマチュア|アマ\b|ジュニア|キッズ|エキシ')
+
+
+def parse_vs(lines):
+    """「名前(所属)／VS／名前(所属)／勝者 名字 決まり手」の形の記事（NEW GATE・TWO FC の記事提供の結果、110回目）。
+    勝者は「勝者」の後の名前が片方の選手の名前の頭（または全部）に当たるときだけ。区切りの見出しが「プロマッチ」以外
+    （OPEN THE NEWGATE MATCH・MASTERS・セミプロ・アマチュア・ジュニアなど）の試合は入れない"""
+    from rise import parse_method, norm_name
+    bouts, section, last = [], '', 0
+    for i, x in enumerate(lines):
+        if x.upper() != 'VS' or i < 1 or i + 2 >= len(lines):
+            continue
+        f1, f2 = vs_fighter(lines[i - 1]), vs_fighter(lines[i + 1])
+        if not f1 or not f2:
+            continue
+        head = [y for y in lines[last:i - 1] if len(y) <= 60 and '。' not in y and not re.search(r'\d{4}年\s*\d+月', y)]
+        if any(re.match(r'第\s*\d+\s*試合', y) for y in head):
+            head = head[max(k for k, y in enumerate(head) if re.match(r'第\s*\d+\s*試合', y)):]
+        for y in head:
+            if VS_SECTION.search(y):
+                section = y
+            elif re.match(r'第\s*\d+\s*試合', y):
+                section = ''
+        last = i + 2
+        wl = None
+        for k in range(i + 2, min(i + 5, len(lines))):
+            if lines[k].startswith('勝者'):
+                wl = k
+                break
+        if wl is None:
+            continue
+        last = wl + 1
+        title = ' '.join(head[-3:])
+        if (section and ('プロマッチ' not in section or 'セミプロ' in section)) or re.search(r'エキシ|アマチュア|ジュニア|キッズ|MASTERS|セミプロ', title):
+            continue
+        rest = re.sub(r'^勝者\s*', '', lines[wl])
+        tok = re.split(r'\s', rest, 1)
+        wname = norm_name(tok[0])
+        meth = tok[1].strip() if len(tok) > 1 else ''
+        if not meth and wl + 1 < len(lines):
+            meth, last = lines[wl + 1], wl + 2
+        hit = [n for n, (nm, g) in ((1, f1), (2, f2)) if wname and (nm == wname or nm.startswith(wname))]
+        if len(hit) != 1:
+            continue
+        m = re.match(r'^(\d+)\s*R\s*(?:(\d+)\s*分)?\s*(\d+)\s*秒\s*(T?KO|一本)', meth)
+        if m:
+            meth = f'{m[4]} {m[1]}R{m[2] or 0}分{m[3]}秒'
+        meth = re.sub(r'^判定\s*(\d-\d)\s*\(延長\)', r'延長判定\1', meth)
+        if not METH.match(meth):
+            continue
+        method, rd, tm = parse_method(meth, title)
+        mno = re.search(r'第\s*(\d+)\s*試合', title)
+        bouts.append({'match_no': mno[1] if mno else '', 'label': '', 'title': title,
+                      'fighter1': f1[0], 'gym1': f1[1], 'fighter2': f2[0], 'gym2': f2[1], 'winner': str(hit[0]),
+                      'method': method, 'round': rd, 'time': tm, 'video': ''})
+    return bouts
+
+
 def fix_year(d, posted):
     """記事の本文の年の書き違い（2022年3月13日の大会の記事に「2021年3月13日」）を、記事を出した日の年に直す。
     本文の日付が記事を出した日より60日以上前で、年だけ記事の年にすると記事を出した日の0〜14日前になるときだけ直す。"""
@@ -239,6 +312,8 @@ def parse(lines):
         lab = re.match(r'^(メインイベント|セミファイナル|ダブルメインイベント)', rest)
         bouts.append({'match_no': mno[1] if mno else '', 'label': lab[1] if lab else '', 'title': rest,
                       'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2, 'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
+    if not bouts:
+        bouts = parse_vs(lines)
     return ev, bouts
 
 
