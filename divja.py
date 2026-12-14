@@ -50,7 +50,7 @@ def ja_canon(s):
         if m:
             belts = m.group(1).replace('橙', 'オレンジ')
     belt = belts or ''
-    lvl = next((x for x in ('ビギナー', 'エキスパート', 'アドバンス', 'インターミディエイト') if x in t2), '')
+    lvl = next((x for x in ('ビギナー', 'エキスパート', 'アドバンス', 'インターミディエイト', '初級', '中級', '上級') if x in t2), '')   # 初級・中級：白帯カーニバルなどのローカル大会（作業F 2026-12-14）
     wt = ''
     m = re.search(r'([^\d]*?)級', t2)
     seg = t2
@@ -64,7 +64,8 @@ def ja_canon(s):
             wt = m.group(0)
     if not (age or belt or wt):
         return s0
-    head = ('女子' if fem else '') + age + (belt + '帯' if belt else '') + lvl
+    nogi = 'グラップリング' if 'グラップリング' in t2 else ''   # 道着とグラップリングを同じ大会で行うローカル大会（作業F 2026-12-14）
+    head = nogi + ('女子' if fem else '') + age + (belt + '帯' if belt else '') + lvl
     return (head + (' ' + wt if wt else '') + (f'（{kg}）' if kg else '')).strip()
 
 
