@@ -768,3 +768,11 @@ assert breakingdown.rule_of('ミドル級ワンマッチ 84kg以下', '2022-11-0
 assert breakingdown.method_of('一本 50秒 ※腕十字', '2') == ('一本（腕十字）', '', '0:50')
 assert breakingdown.method_of('延長0-3', '2') == ('延長判定3-0', '', '')
 print('breakingdown ok')
+
+# 格闘技 Wiki（bout.fandom.com/ja）の戦績表（Fight-cont）の読み取り（106回目、fetchers/fandom_wiki.py）
+import fandom_wiki
+_r = fandom_wiki.parse('立嶋篤史', "== 戦績 ==\n{{Fight-start}}\n{{Fight-cont|×| [[遠藤慎介]]| 1R 0:51 KO| 全日本キックボクシング連盟「BURNING-VI」| 1998年10月16日}}\n{{Fight-cont|○| [[梅下湧暉|梅下]]| 4R 0:40 TKO| 全日本キックボクシング連盟「KICK OVER-IX」<ref>x</ref>| 1997年9月28日}}")
+assert len(_r) == 2 and (_r[0]['result'], _r[0]['opponent'], _r[0]['date'], _r[0]['section']) == ('×', '遠藤慎介', '1998-10-16', '戦績'), _r
+assert _r[1]['opponent'] == '梅下' and _r[1]['event'] == '全日本キックボクシング連盟「KICK OVER-IX」' and _r[1]['src'].startswith('https://bout.fandom.com/ja/wiki/'), _r[1]
+assert fandom_wiki.parse('x', '#REDIRECT [[y]]') == []
+print('fandom_wiki ok')

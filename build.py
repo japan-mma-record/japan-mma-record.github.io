@@ -803,8 +803,11 @@ def load():
            ('hoost_cup', '', r'HOOST CUP'), ('bom', '', r'BOM|The Battle Of Muaythai'), ('muay_lok', '', r'ムエローク|Muay Lok')]   # 大会を作らず、その日の大会に足すだけ（略が空）   # K-1 は団体名の欄で海外の大会と分けられないので、その日（前後1日）に K-1 の大会があるときだけそこに足す（大会は作らない）
     KWSAME = {'k1': ('k1', 'k1_max')}   # Krush・RISE は公式の結果が全部あるので足さない
     kwk = {}
-    kwn = collections.Counter((r['page'], r.get('date') or '') for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')))
-    for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):
+    # data/fandom_wiki/rows.tsv：格闘技 Wiki（bout.fandom.com/ja。2011年ごろの日本語版 Wikipedia の格闘家の記事の写し）の戦績表のうち、
+    # 今の Wikipedia の記事（data/sb_wiki/rows.tsv）に無い試合（記事が消えた選手・今の記事から消えた行。106回目、fetchers/fandom_wiki.py）。出典は格闘技 Wiki の記事
+    KWROWS = read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')) + read_tsv(os.path.join(DATA, 'fandom_wiki', 'rows.tsv'))
+    kwn = collections.Counter((r['page'], r.get('date') or '') for r in KWROWS)
+    for r in KWROWS:
         d, evn = r.get('date') or '', re.sub(r'\s*【[^】]*】\s*', ' ', r.get('event') or '').strip()
         if not d or d >= '2021-01-01' or (d >= '2014-01-01' and re.search(r'K-1', evn)) or SBK.search(evn) or re.search(r'総合|MMA|プロレス', r.get('section') or '') or re.search(r'K-1甲子園|海外|タイ・|[（(]タイ|バンコク|ラジャダムナンスタジアム|ルンピニースタジアム|オランダ|イタリア|韓国|中国|アメリカ|フランス|ラスベガス|カナダ|Capitale', evn):
             continue
@@ -822,7 +825,7 @@ def load():
         k = (d, frozenset((sbn(a), sbn(b0))))
         x = kwk.setdefault(k, {'d': d, 'a': a, 'b': b0, 'res': res, 'm': m2, 'r': rd[1] if rd else '', 't': tm[1] if tm else '', 'ev': collections.Counter(), 'src': set(), 'bad': False, 'pr': pr})
         x['ev'][evn] += 1
-        x['src'].add('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(r['page'].replace(' ', '_')))
+        x['src'].add(r.get('src') or 'https://ja.wikipedia.org/wiki/' + urllib.parse.quote(r['page'].replace(' ', '_')))
         if x['a'] != a:
             res = {'w': 'l', 'l': 'w'}.get(res, res)
         if res and x['res'] and res != x['res']:
