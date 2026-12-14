@@ -1587,6 +1587,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
 - BreakingDown（団体 breakingdown、大会の番号は bdn＋日付）は fetchers/breakingdown.py が eFight の「全試合結果」の記事（タグ 809）から data/breakingdown/ に書き、毎週火曜に breakingdown.yml が新しい大会を足す。2026年12月14日で37大会（BreakingDown1〜22・.5 の大会・LEGEND FIGHT）724試合。
 - 新しい大会の名前・会場は、Wikipedia の「BreakingDown」の大会一覧に載ったら fetchers/breakingdown.py の EVENTS に1行足す（足さないと記事の『』の名前になる）。
+- オーディション（喧嘩自慢最強決定戦の準決勝・「喧嘩自慢100人の頂点」・地区オーディション・ミニオーディション）の試合は、記事が「スパーリング」と書いていて試合ごとの結果も一部しか無いので、試合として入れない（2026年12月15日に決めた）。勝敗は SPREAD（spread-sports.jp）の大会ごとの結果一覧（BD6〜14 の9大会・202試合）とも全部合う。
 - 全試合結果の記事は勝ち負けの印を付け間違えることがある。1試合ごとの速報の記事（result_s-）の印と題名が合えばそちらに直す。それでも決められないものは FIXES に手で書く（理由と出典も）。
 - アマチュアの扱い（data/site.json の amateur_promotions）：プロの戦績には数えない（Wikipedia の選手の記事でも「アマチュア総合格闘技」）。3字以下のリングネームは同じ名前の別の選手ページにつながない（build.py）。別人なのにつながったものは data/id_fixes.tsv に書く。
 - FIGHT CLUB（ABEMA、2023・2024年）は data/core に手で入れた（e10312・e10313、団体 fight_club）。
