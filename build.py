@@ -37,6 +37,7 @@ def dec_full_time(title, method, winner):
     延長のあるルールで勝者がいるのに採点が2票に届かないもの（延長で決まったかもしれない）は出さない。"""
     t = re.sub(r'\s', '', unicodedata.normalize('NFKC', title or ''))
     t = re.sub(r'(\d{1,2})min[×xX*](\d{1,2})R', r'\1分\2R', t)   # 「3min×3R」（GBR の RISE の見出し。103回目）
+    t = re.sub(r'(\d{1,2})回戦\(1R(\d{1,2})分(?:(\d{1,2})秒)?\)', lambda k: f'{k[2]}分{k[3] + "秒" if k[3] else ""}{k[1]}R', t)   # 「3回戦(1R2分)」（古い BOUTREVIEW の MA日本キックなど。110回目）
     m = re.sub(r'\s', '', unicodedata.normalize('NFKC', method or ''))
     if not m.startswith('判定') or re.search(r'延長|負傷|テクニカル|途中|ドクター|反則|ポイント|優勢|減点|没収|無効|失格|一本|KO', m):
         return '', ''

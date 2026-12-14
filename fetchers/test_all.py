@@ -732,6 +732,8 @@ assert _dft('3分3R', '延長判定3-0', '1') == ('', '')
 assert _dft('1R3分2R2分', '判定3-0', '1') == ('', '')
 assert _dft('', '判定3-0', '1') == ('', '')
 assert _dft('3分3R', 'KO', '1') == ('', '')
+assert _dft('62kg・3回戦(1R2分)', '判定3-0', '1') == ('3', '2:00')   # 古い BOUTREVIEW の「3回戦(1R2分)」（110回目）
+assert _dft('3回戦(1R2分)', '延長判定3-0', '1') == ('', '')
 print('dec_full_time ok')
 # fetchers/uwf.py：名前の後ろのダウン・エスケープ・カードの数を外す（99回目）
 import uwf as _uwf
