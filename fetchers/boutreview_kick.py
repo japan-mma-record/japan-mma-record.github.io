@@ -73,7 +73,7 @@ PROMOS = [
     (r'AJKN', 'br_ajkn', 'AJKN', ''),
     (r'いぶすキック', 'br_ibusukick', 'いぶすキック', ''),
     (r'OCEANS', 'br_oceans', 'OCEANS', ''),
-    (r'RKS GOLD RUSH', 'br_rks', 'RKS GOLD RUSH', ''),
+    (r'RKS GOLD RUSH|RKSゴールドラッシュ', 'br_rks', 'RKS GOLD RUSH', ''),   # 「RKSゴールドラッシュ」の題名も（109回目）
     # 108回目に足した：これまで一度だけ手で読んでいた団体（年明けからも毎週入るように）
     (r'BOUT\s', 'br_bout', 'BOUT', ''),
     (r'広島キックボクシング協会|HKF\b', 'br_hkf', 'HKF', ''),
@@ -81,6 +81,15 @@ PROMOS = [
     (r'GLADIATOR KICK', 'br_gladiatorkick', 'GLADIATOR KICK', ''),
     (r'BURST', 'br_burst', 'BURST', ''),
     (r'GOAT\s|キックボクシングフェス', 'br_kbfes', 'キックボクシングフェス', ''),
+    # 109回目に足した：BOUTREVIEW の試合結果の記事の一覧（3,796本）と照らし、このサイトに試合が無かった大会
+    (r'Road to RWS|RWS JAPAN', 'br_rws', 'Road to RWS', ''),
+    (r'ZAIMAX', 'br_zaimax', 'ZAIMAX MUAYTHAI', ''),
+    (r'KORAKUEN JAMBULL', 'br_jambull', 'KORAKUEN JAMBULL', ''),
+    (r'NEW GATE', 'br_newgate', 'NEW GATE', ''),
+    (r'TWO ?FC', 'br_twofc', 'TWOFC', ''),
+    (r'大和\s', 'br_yamato', '大和', ''),
+    (r'GAINA魂', 'br_gaina', 'GAINA魂', ''),
+    (r'PRINCE REVOLUTION', 'br_prince', 'PRINCE REVOLUTION', ''),
 ]
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 HEAD = re.compile(r'^(?:▼\s*)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「メインイベント(第16試合)」（103回目）
