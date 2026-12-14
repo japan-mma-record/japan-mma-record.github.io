@@ -93,6 +93,8 @@ def parse(page, url):
             f2 = t.startswith('女子')
             t = re.sub(r'^(男子|女子)', '', t)
             mb = re.search(r'(白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・](白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))?帯', t)
+            if not mb or not re.search(WT, t):
+                div = None; continue
             age = re.sub(WT, '', t[:mb.start()] + t[mb.end():]).strip()
             div = ('女子' if f2 else '') + age + mb.group(0).replace('燈', '橙') + ' ' + re.search(WT, t).group(0)
             continue
