@@ -1,0 +1,217 @@
+"""IBJJF のグランドスラム大会（World・Pan・European・Brasileiro・World Master とそれぞれのノーギ版）の公式の結果ページから、
+日本の所属の選手の入賞（1〜3位）を自動で取り込む（作業D 2026-12-15）。GitHub Actions（ibjjf_gs.yml、毎週）で動かす。
+
+やること：
+  1. https://ibjjf.com/events/results（全大会の結果の一覧）から、名前がグランドスラム大会のもの（GS の正規表現）を選ぶ。
+  2. 各大会の結果ページ https://ibjjf.com/events/<番号>/results の「by category」の部の、区分（h3）ごとの順位・選手・所属を読む。
+  3. 所属が日本のジム（data/ibjjf_gs/japan_teams.tsv）の入賞だけを残す。
+     tier A：所属の名前だけで日本のジムと分かるもの（トライフォース・パラエストラ・カルペディエム など）。
+     tier B：海外に同じ名前のジムがありうるもの。選手のローマ字の名前が、このサイトの日本の大会（ASJJF・SJJJF・IBJJF の日本の大会など）の
+             入賞者のローマ字の名前と同じ（姓・名の順は問わない）ときだけ入れる。
+     どちらにも無い所属でも、名前に日本の地名（Japan・Tokyo・Osaka など。JP_PLACE）が入っていれば入れる。
+     所属の名前に「International」が付くもの（海外の支部のことがある）は tier B として扱う。
+     海外の地名（Guam・Manila・Korea など。FOREIGN）が入る所属は入れない。
+  4. data/podium.tsv に同じ大会（同じ番号の結果ページ）・区分・順位・名前の行があれば入れない（手で入れたものが先）。
+     同じ大会の行が data/podium.tsv にあれば、大会の日付・名前はそれに合わせる。無ければ BJJ MATCH LOG の一覧（data/matchlog）の日付、
+     それも無ければ年だけ。大会名は公式の一覧の名前と年（例：World IBJJF Jiu-Jitsu No-Gi Championship 2024）。
+  5. data/auto/ibjjf_gs/podium.tsv（data/podium.tsv と同じ列）に書き、data/auto/ibjjf_gs/done.tsv に読んだ大会を書く。
+漢字の名前は入れない（公式はローマ字だけ。推測で漢字にしない）。
+ふだんは今年と去年の大会と、done.tsv に無い大会だけを読む。IBJJF_GS_ALL=1 で全部の年を読み直す。
+使い方: python3 fetchers/ibjjf_gs.py
+"""
+import csv
+import datetime
+import html as H
+import os
+import re
+import sys
+import time
+
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+ROOT = os.path.dirname(here)
+DATA = os.path.join(ROOT, 'data')
+OUT = os.path.join(DATA, 'auto', 'ibjjf_gs')
+LIST = 'https://ibjjf.com/events/results'
+COLS = ['promotion', 'date', 'event_name_ja', 'division', 'place', 'name_ja', 'name_en', 'team', 'source_url', 'venue', 'entrants']
+
+GS = re.compile(r'^(?:(?:World|Pan|European)(?: IBJJF)? Jiu-?Ji?tsu(?: No-?Gi)?(?: IBJJF)? Championship'
+                r'|World (?:IBJJF )?Jiu-?Ji?tsu No-?Gi Championship'
+                r'|World Master (?:IBJJF )?Jiu-?Ji?tsu(?: IBJJF)? Championship'
+                r'|Master (?:&|and) Senior World Jiu-?Ji?tsu Championship'
+                r'|Campeonato Brasileiro de Jiu-?Ji?tsu(?: Sem Kimono)?(?: \(Juvenil, Adulto e Master\))?'
+                r'|Brazilian National (?:IBJJF )?Jiu-?Ji?tsu(?: No-?Gi)? Championship)$', re.I)
+JP_PLACE = re.compile(r'\b(Japan|Japao|Japão|Tokyo|Tokio|Osaka|Yokohama|Nagoya|Kyoto|Kobe|Fukuoka|Sapporo|Sendai|Okinawa|Hiroshima|Chiba|Saitama|'
+                      r'Kawasaki|Shinjuku|Shibuya|Gifu|Shizuoka|Hamamatsu|Niigata|Kumamoto|Kagoshima|Nagano|Matsumoto|Kanazawa|Okayama|'
+                      r'Ibaraki|Tochigi|Gunma|Wakayama|Hyogo|Ehime|Kochi|Tokushima|Kagawa|Oita|Miyazaki|Nagasaki|Aomori|Iwate|Akita|'
+                      r'Yamagata|Fukushima|Hokkaido|Toyama|Yamanashi)\b', re.I)
+FOREIGN = re.compile(r'\b(Guam|Manila|Singapore|Philippines?|Thailand|Bangkok|Korea|Seoul|Taiwan|Taipei|Hong Kong|China|Shanghai|Beijing|'
+                     r'Shenzhen|Australia|USA|Canada|Brasil|Brazil|Vietnam|Indonesia|Bali|Malaysia|Mongolia|India|Europe|UK|London|'
+                     r'France|Germany|Dubai|UAE|Mexico|Hawaii|Saipan)\b', re.I)
+
+
+def norm(s):
+    return re.sub(r'\s+', ' ', H.unescape(s or '')).strip()
+
+
+def name_key(s):
+    return ' '.join(sorted(re.findall(r'[a-z]+', norm(s).lower())))
+
+
+def load_teams(path=os.path.join(DATA, 'ibjjf_gs', 'japan_teams.tsv')):
+    out = []
+    with open(path, encoding='utf-8') as f:
+        for r in csv.DictReader(f, delimiter='\t'):
+            if r.get('team'):
+                out.append((r['team'].strip().lower(), (r.get('tier') or 'A').strip()))
+    return out
+
+
+def team_tier(team, teams):
+    """所属が日本のジムなら 'A' か 'B'、分からなければ ''。"""
+    t = norm(team)
+    if not t:
+        return ''
+    jp = JP_PLACE.search(t)
+    if FOREIGN.search(t) and not jp:
+        return ''
+    tl = t.lower()
+    best = ''
+    for k, tier in teams:
+        if tl == k or (tl.startswith(k) and not tl[len(k)].isalnum()):
+            if tier == 'A' and not INTL.search(t):
+                return 'A'
+            best = 'B'   # 「International」の付く支部（Tri-Force International など）は海外の支部のことがあるので名前でも確かめる
+    if jp:
+        return 'A'
+    return best
+
+
+INTL = re.compile(r'Internationa?l|Internacional', re.I)
+
+
+def events(page):
+    """結果の一覧から (番号, 名前, 年) を、グランドスラム大会だけ返す。"""
+    out, seen = [], set()
+    for a in re.findall(r'<a[^>]*class="event-year-result"[^>]*>', page):
+        n = re.search(r'data-n="([^"]*)"', a)
+        y = re.search(r'data-y="(\d{4})"', a)
+        u = re.search(r'href="(?:https://ibjjf\.com)?/events/(\d+)/results"', a)
+        if not (n and y and u):
+            continue
+        name = norm(n.group(1))
+        if not GS.match(name) or re.search(r'Kids|Juvenile|Para\b', name, re.I):
+            continue
+        if u.group(1) in seen:
+            continue
+        seen.add(u.group(1))
+        out.append((u.group(1), name, y.group(1)))
+    return out
+
+
+def parse(page):
+    """結果ページの「by category」の部から [区分, 順位, 名前, 所属] を返す。"""
+    m = re.search(r"<span class='category'>by category</span>", page)
+    body = page[m.end():] if m else page
+    out = []
+    for blk in re.split(r'<h3 class="category[^"]*">', body)[1:]:
+        div = norm(re.sub(r'<[^>]+>', '', blk.split('</h3>', 1)[0]))
+        for pl, nm, tm in re.findall(r"<td class='place'>\s*(\d+)\s*</td>\s*<td class='athlete-academy'>\s*"
+                                     r"<div class='athlete-name'>(.*?)</div>\s*(?:<div class='academy-name'>(.*?)</div>)?", blk, re.S):
+            if pl in ('1', '2', '3'):
+                out.append([div, pl, norm(re.sub(r'<[^>]+>', '', nm)), norm(re.sub(r'<[^>]+>', '', tm or ''))])
+    return out
+
+
+def read_tsv(p):
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding='utf-8') as f:
+        return list(csv.DictReader(f, delimiter='\t'))
+
+
+def known():
+    """data/podium.tsv の IBJJF の行：番号→(日付, 大会名)、すでにある入賞の鍵、日本の大会のローマ字の名前。"""
+    ev, have, jpnames = {}, set(), set()
+    for r in read_tsv(os.path.join(DATA, 'podium.tsv')):
+        m = re.search(r'ibjjf\.com/events/(\d+)/results', r.get('source_url') or '')
+        if m and r.get('promotion') == 'ibjjf':
+            n = m.group(1)
+            d = r.get('date') or ''
+            if n not in ev or (len(d) == 10 and len(ev[n][0]) < 10):
+                ev[n] = (d, r.get('event_name_ja') or '')
+            have.add((n, norm(r.get('division')).lower(), r.get('place'), name_key(r.get('name_en') or r.get('name_ja'))))
+        if r.get('name_en') and r.get('promotion') in ('asjjf', 'sjjjf', 'sjjif', 'jbjjf', 'ibjjf', 'adcc') and \
+                (r.get('promotion') != 'ibjjf' or re.search(r'Japan|Tokyo|Nagoya|Osaka|Kyoto', r.get('event_name_ja') or '')):
+            jpnames.add(name_key(r['name_en']))
+    mdate = {}
+    dates = {r['tid']: r.get('date') for r in read_tsv(os.path.join(DATA, 'matchlog', 'dates.tsv'))}
+    for r in read_tsv(os.path.join(DATA, 'matchlog', 'tournaments.tsv')):
+        m = re.search(r'ChampionshipResults/(\d+)', r.get('official_url') or '')
+        d = r.get('date') or dates.get(r.get('tid')) or ''
+        if m and d:
+            mdate[m.group(1)] = d
+    jpnames.discard('')
+    return ev, have, jpnames, mdate
+
+
+def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate):
+    url = f'https://ibjjf.com/events/{n}/results'
+    if n in ev:
+        date, ename = ev[n]
+    else:
+        date, ename = (mdate.get(n) if (mdate.get(n) or '')[:4] == year else '') or year, f'{name} {year}'
+    out = []
+    for div, pl, nm, tm in parse(page):
+        tier = team_tier(tm, teams)
+        if not tier or (tier == 'B' and name_key(nm) not in jpnames):
+            continue
+        if (n, div.lower(), pl, name_key(nm)) in have:
+            continue
+        out.append({'promotion': 'ibjjf', 'date': date, 'event_name_ja': ename, 'division': div, 'place': pl, 'name_ja': '',
+                    'name_en': nm, 'team': tm, 'source_url': url, 'venue': '', 'entrants': ''})
+    return out
+
+
+def main():
+    from common import fetch
+    os.makedirs(OUT, exist_ok=True)
+    teams = load_teams()
+    ev, have, jpnames, mdate = known()
+    done = {r['event']: r for r in read_tsv(os.path.join(OUT, 'done.tsv'))}
+    old = read_tsv(os.path.join(OUT, 'podium.tsv'))
+    allm = os.environ.get('IBJJF_GS_ALL') == '1'
+    this = datetime.date.today().year
+    lst = events(fetch(LIST))
+    print(len(lst), 'grand slam events')
+    res = {}
+    for n, name, year in lst:
+        if not allm and n in done and int(year) < this - 1:
+            continue
+        try:
+            page = fetch(f'https://ibjjf.com/events/{n}/results')
+        except Exception as e:   # noqa: BLE001
+            print('skip', n, e)
+            continue
+        cats = parse(page)
+        res[n] = rows_for(n, name, year, page, teams, ev, have, jpnames, mdate)
+        done[n] = {'event': n, 'name': name, 'year': year, 'divisions': str(len({c[0] for c in cats})), 'japan_rows': str(len(res[n])),
+                   'checked': datetime.date.today().isoformat()}
+        print(n, name, year, len(cats), len(res[n]))
+        time.sleep(1)
+    keep = [r for r in old if (re.search(r'/events/(\d+)/', r['source_url']) or [None, ''])[1] not in res]
+    new = keep + [r for n in res for r in res[n]]
+    new.sort(key=lambda r: (r['date'], r['source_url'], r['division'], r['place']))
+    with open(os.path.join(OUT, 'podium.tsv'), 'w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, COLS, delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(new)
+    with open(os.path.join(OUT, 'done.tsv'), 'w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, ['event', 'name', 'year', 'divisions', 'japan_rows', 'checked'], delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(sorted(done.values(), key=lambda r: int(r['event'])))
+    print('rows', len(new))
+
+
+if __name__ == '__main__':
+    main()

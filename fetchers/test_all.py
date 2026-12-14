@@ -904,3 +904,27 @@ print('BOUTREVIEW の VS の形の記事の読み取り ok')
 assert boutreview_kick.fighter('×喜入 衆(NEXT LEVEL渋谷/元LPNJ(ルンピニー日本)ウェルター級王者、元J-NETWORKスーパーライト級王者)') == ('l', '喜入衆', 'NEXT LEVEL渋谷')
 assert boutreview_kick.fighter('○磯谷幸貴 (渡辺ジム/山梨) / INNOVATION・S.ウェルター級9位') == ('w', '磯谷幸貴', '渡辺ジム')
 print('BOUTREVIEW の所属のかっこ ok')
+# IBJJF のグランドスラム大会の結果ページの読み取り（fetchers/ibjjf_gs.py。作業D 2026-12-15）
+import ibjjf_gs as _gs
+_l = ('<a target="_blank" class="event-year-result" aria-label="x" data-n="World IBJJF Jiu-Jitsu No-Gi Championship" data-y="2024" href="/events/2538/results">2024</a>'
+      '<a target="_blank" class="event-year-result" aria-label="x" data-n="Pan Kids IBJJF Jiu-Jitsu Championship" data-y="2024" href="/events/9/results">2024</a>'
+      '<a target="_blank" class="event-year-result" aria-label="x" data-n="Campeonato Brasileiro de Jiu-Jitsu Sem Kimono" data-y="2026" href="https://ibjjf.com/events/3219/results">2026</a>'
+      '<a target="_blank" class="event-year-result" aria-label="x" data-n="Asian Jiu-Jitsu IBJJF Championship" data-y="2025" href="/events/2684/results">2025</a>'
+      '<a target="_blank" class="event-year-result" aria-label="x" data-n="European IBJJF Jiu-Jtsu Championship" data-y="2012" href="/events/101/results">2012</a>')
+assert _gs.events(_l) == [('2538', 'World IBJJF Jiu-Jitsu No-Gi Championship', '2024'), ('3219', 'Campeonato Brasileiro de Jiu-Jitsu Sem Kimono', '2026'),
+                          ('101', 'European IBJJF Jiu-Jtsu Championship', '2012')], _gs.events(_l)
+_p = ("<div class='title'>Results of academies</div><h3 class=\"category mt-4 mb-3\">Adult Male</h3><td class='place'>1</td><td class='athlete-academy'><div class='athlete-name'>Tri-Force Jiu-Jitsu Academy</div></td>"
+      "<span class='category'>by category</span><h3 class=\"category mt-4 mb-3\">Male / Adult / Black / Rooster (57.50kg)</h3><table class='table'><tbody><tr>"
+      "<td class='place'>1</td>\n<td class='athlete-academy'>\n<div class='athlete-name'>Joao Silva</div>\n<div class='academy-name'>Atos Jiu-Jitsu</div>\n</td></tr><tr>"
+      "<td class='place'>2</td>\n<td class='athlete-academy'>\n<div class='athlete-name'>Chikara Yoshinaga </div>\n<div class='academy-name'>Tri-Force Jiu-Jitsu Academy</div>\n</td></tr><tr>"
+      "<td class='place'>3</td>\n<td class='athlete-academy'>\n<div class='athlete-name'>Taro Yamada</div>\n<div class='academy-name'>Splash</div>\n</td></tr><tr>"
+      "<td class='place'>3</td>\n<td class='athlete-academy'>\n<div class='athlete-name'>Ken Abe</div>\n<div class='academy-name'>Carpe Diem BJJ Manila</div>\n</td></tr></tbody></table>")
+assert _gs.parse(_p)[1] == ['Male / Adult / Black / Rooster (57.50kg)', '2', 'Chikara Yoshinaga', 'Tri-Force Jiu-Jitsu Academy'], _gs.parse(_p)
+_T = _gs.load_teams()
+_r = _gs.rows_for('2538', 'World IBJJF Jiu-Jitsu No-Gi Championship', '2024', _p, _T, {}, set(), {_gs.name_key('Yamada Taro')}, {})
+assert [(x['date'], x['event_name_ja'], x['place'], x['name_en'], x['team']) for x in _r] == [
+    ('2024', 'World IBJJF Jiu-Jitsu No-Gi Championship 2024', '2', 'Chikara Yoshinaga', 'Tri-Force Jiu-Jitsu Academy'),
+    ('2024', 'World IBJJF Jiu-Jitsu No-Gi Championship 2024', '3', 'Taro Yamada', 'Splash')], _r
+assert _gs.rows_for('2538', 'x', '2024', _p, _T, {}, set(), set(), {})[1:] == []   # tier B は名前が合わなければ入れない
+assert _gs.team_tier('Tri-Force International', _T) == 'B' and _gs.team_tier('Tokyo Yellowmans', _T) == 'A' and _gs.team_tier('Purebred Jiu Jitsu Guam', _T) == ''
+print('IBJJF のグランドスラム大会の結果ページの読み取り ok')
