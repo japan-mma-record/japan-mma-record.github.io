@@ -137,7 +137,7 @@ def main():
         if k:
             ps = pods(k)
             if ps:
-                miss = sum(1 for p in ps if not (BELT.search(p[0]) and WEIGHT.search(p[0])))
+                miss = sum(1 for p in ps if not ((BELT.search(p[0]) or r['promotion'] == 'jjfj') and WEIGHT.search(p[0])))   # JJFJ（JJIF の寝技）は全帯合同
                 st = f'入賞者あり {len(ps)}件' + (f'・区分の抜け {miss}件' if miss else '') + (f'（{st}）' if st else '')
             else:
                 st = st or '入賞者なし'
