@@ -1478,3 +1478,5 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 全試合結果の記事は勝ち負けの印を付け間違えることがある。1試合ごとの速報の記事（result_s-）の印と題名が合えばそちらに直す。それでも決められないものは FIXES に手で書く（理由と出典も）。
 - アマチュアの扱い（data/site.json の amateur_promotions）：プロの戦績には数えない（Wikipedia の選手の記事でも「アマチュア総合格闘技」）。3字以下のリングネームは同じ名前の別の選手ページにつながない（build.py）。別人なのにつながったものは data/id_fixes.tsv に書く。
 - FIGHT CLUB（ABEMA、2023・2024年）は data/core に手で入れた（e10312・e10313、団体 fight_club）。
+- ラウェイの ILFJ（Lethwei in Japan 1〜15・ラウェイGP 2016/2017・LETHWEI×UNBEATABLE、2016〜2022年の18大会104試合）は eFight の結果の記事から data/core に手で入れた（e18501〜e18518、団体 ilfj は standup_promotions。ルール列はラウェイ・アンビータブルルールは「空道・その他」・キックボクシングルールは「キック」。所属も gyms.tsv に）。作業E の大会番号は e185xx を使う（ほかの担当と番号がぶつからないように）。
+- ゴング格闘技の大会の月別一覧（https://gonkaku.jp/events?event%5Bmonth%5D=M&event%5Byear%5D=Y、2019年〜）はリストの1件ごとに「category-種類」「event-name」「event-date」「event-venue」があり、probe-web で全部取れる。サイトの大会と前後1日・名前で突き合わせると、2026年12月14日の時点で MMA の大会は全部ある。
