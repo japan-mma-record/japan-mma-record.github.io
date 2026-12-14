@@ -550,6 +550,11 @@ def load():
                                              ('gbr103_rise', 'rise', 'g3r', 'キック', True),
                                              # 100回目：GBR の Muay Thai WINDY Super Fight の vol.1（2009年12月6日）・vol.9・vol.11（住所は _family。2分2R・47kg以下・バチバチルール・ラウンドの無い試合は入れない）
                                              ('gbr100_windy', 'windy_super_fight', 'g1w', 'キック', True),
+                                             # 104回目：デジタル鹿砦社通信（堀田春樹さんの観戦記、2014年〜）の全試合結果（fetchers/rokusaisha.py・roku_add.py、一度だけ）。同じ日の同じ団体の大会にまとめ、無い試合だけ足す
+                                             ('roku_njkf', 'njkf', 'rkn', 'キック', True), ('roku_mto', 'muaythai_open', 'rkm', 'キック', True),
+                                             ('roku_shinnihon', 'new_japan_kickboxing', 'rks', 'キック', True), ('roku_ajka', 'all_japan_kickboxing_association', 'rka', 'キック', True),
+                                             ('roku_nkb', 'nkb', 'rke', 'キック', True), ('roku_jka', 'japan_kickboxing_association', 'rkj', 'キック', True),
+                                             ('roku_wpmf', 'wpmf_japan', 'rkw', 'キック', True), ('roku_nknl', 'no_kick_no_life', 'rkl', 'キック', True), ('roku_chiba', 'chiba_kick', 'rkc', 'キック', True),
                                              ('br97_jka', 'japan_kickboxing_association', 'b7c', 'キック', True), ('br97_nkb', 'nkb', 'b7e', 'キック', True), ('br97_bigbang', 'bigbang', 'b7f', 'キック', True), ('br97_hoostcup', 'hoost_cup', 'b7q', 'キック', True), ('br97_rise', 'rise', 'b7r', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
@@ -571,10 +576,27 @@ def load():
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'events.tsv')):
             # data/event_fixes.tsv の field=separate の行の出典（同じ日の同じ団体の別の大会。2025年3月16日の NJKF 堺と東京のミネルヴァ など。97回目）は、その日の大会にまとめない
             eid = by_src.get(r['url']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 and r['url'] not in EVFIX_SEP else '')
+            if SRCDIR.startswith('roku_') and eid and not by_src.get(r['url']):
+                eid = ''   # 鹿砦社通信の観戦記は、同じ日の大会が1つでも選手名で確かめる（同じ日の別の会場の大会にまとめない。DUEL.34 と岡山の NJKF west）
+            if not eid and SRCDIR.startswith('roku_') and len(sb_day.get(r['date'], [])) >= 1:
+                # 鹿砦社通信の観戦記（104回目）：同じ日に同じ団体の大会が2つ以上あるとき（NJKF の東京と大阪など）は、選手名が一番多く重なる大会にまとめる
+                mine = {sbn(alias(x[k])) for x in sbb.get(r['sb_id'], []) for k in ('fighter1', 'fighter2')}
+                sc = sorted(((len(mine & {sbn(b.get(k)) for b in bouts[c] for k in ('fighter1', 'fighter2')}), c) for c in sb_day[r['date']]), reverse=True)
+                if sc and sc[0][0] >= 2:
+                    eid = sc[0][1]
+            if not eid and SRCDIR.startswith('roku_'):
+                # 日付が後から data/event_fixes.tsv で直る大会（公式の結果ページの日付の書き間違い）もあるので、同じ団体の大会で組み合わせが半分以上同じものにまとめる
+                mp = {frozenset((sbn(alias(x['fighter1'])), sbn(alias(x['fighter2'])))) for x in sbb.get(r['sb_id'], [])}
+                for c, ce in events.items():
+                    if ce.get('promotion') in SAMEDAY.get(PKEY, (PKEY,)) and abs((datetime.date.fromisoformat(ce['date']) - datetime.date.fromisoformat(r['date'])).days) <= 800:
+                        if len(mp) >= 2 and len(mp & {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))) for b in bouts[c]}) * 2 >= len(mp):
+                            eid = c
+                            break
             if SRCDIR == 'pw_rings' and not eid and any(sb_day.get((datetime.date.fromisoformat(r['date']) + datetime.timedelta(days=k)).isoformat()) for k in (-1, 0, 1)):
                 continue
             if SRCDIR == 'pw_rings' and eid:
                 continue
+            newev = not eid
             if not eid:
                 eid = EPRE + r['sb_id']
                 events[eid] = {'event_id': eid, 'promotion': PKEY, 'date': r['date'], 'name': methods.event_name(r['name']), 'venue': r['venue'], 'sources': r['url']}
@@ -607,7 +629,7 @@ def load():
                         if ob:
                             break
                 fzflip = None
-                if not ob and SRCDIR.startswith(('br_', 'bro_', 'gbr_', 'efh_')):
+                if not ob and SRCDIR.startswith(('br_', 'bro_', 'gbr_', 'efh_', 'roku_')):
                     # 記事から入る試合（BOUTREVIEW・GBR）は、同じ大会の別の出典と名前の字が少し違うことがある（「富樫龍一」と「冨樫龍一」、
                     # 「栗本直基」と「栗本直樹」）。片方の名前が同じで、もう片方がよく似ていれば同じ試合（91回目）
                     a1, a2 = sbn(f1), sbn(f2)
@@ -649,6 +671,8 @@ def load():
                         SBGYM.append((eid, str(mno or ''), ob.get('fighter1'), g1))
                         SBGYM.append((eid, str(mno or ''), ob.get('fighter2'), g2))
                     continue
+                if SRCDIR.startswith('roku_') and not newev:
+                    continue   # 鹿砦社通信の観戦記は、既にある大会には試合を足さない（選手名の前の肩書き・外国人の書き方の違いで二重になるため。足りない試合は手で足す。104回目）
                 nmax += 1
                 b = {'event_id': eid, 'match_no': str(nmax), 'fighter1': f1, 'fighter2': f2, 'fighter1_id': '', 'fighter2_id': '',
                      'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'weight': wt, 'note': '',
