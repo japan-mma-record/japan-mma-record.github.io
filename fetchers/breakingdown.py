@@ -289,8 +289,8 @@ def parse(txt, date_hint=''):
         if not r:
             continue
         head, f1, f2, winner, method, rd, tm = r
-        if re.search(r'エキシ|勝敗な|中止|2on2|2対2|タッグ', head) or re.search(r'[&＆]', f1 + f2):
-            continue   # 2人対2人の試合は入れない
+        if re.search(r'エキシ|勝敗な|中止|2on2|2対2|タッグ|\d\s*(vs|対)\s*\d', head) or re.search(r'[&＆、]', f1 + f2):
+            continue   # 2人対2人の試合・2対3の変則マッチ（BreakingDown13 の「瓜田純士、貴 aka悪魔王子」対「源太郎七瀬 嘛雪璃、さわむー、Yoshihito」）は入れない
         mno = re.search(r'第\s*(\d+)\s*試合', head)
         lab = re.match(r'^(メインイベント|セミファイナル|オープニングファイト)', head)
         h = re.sub(r'^(本戦)?[(【]?第\s*\d+\s*試合[)】]?\s*[:：]?\s*', '', head)
