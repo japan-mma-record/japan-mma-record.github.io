@@ -63,7 +63,7 @@ PROMOS = [
     (r'KODO', 'br_kodo', 'KODO', ''),
     (r'Stand up|STAND UP', 'br_standup', 'Stand up', ''),
     (r'XSTREAM', 'br_xstream', 'XSTREAM', ''),
-    (r'MuayThai Super Fight', 'br_mtsf', 'MuayThai Super Fight', ''),
+    (r'MuayThai Super Fight|スック・ワンチャイ・ムエタイスーパーファイト', 'br_mtsf', 'MuayThai Super Fight', ''),
     (r'野良犬祭', 'br_norainu', '野良犬祭', ''),
     (r'LEGION', 'br_legion', 'LEGION☆JAPAN', ''),
     (r'チャクリキ', 'br_chakuriki', 'チャクリキ', ''),
