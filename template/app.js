@@ -422,8 +422,8 @@ function vPromotions(){
     ${(()=>{ const cy=new Date().getFullYear(); const act=JP.filter(p=>p.b>=cy-1), past=JP.filter(p=>p.b<cy-1).sort((a,b)=>b.b-a.b||b.n-a.n);
       return sec('日本の団体（活動中）', act, `${cy-1}年以降に大会を開いている団体`)+sec('日本の団体（過去の団体）', past, `最後の大会が${cy-2}年以前の団体。最後の大会が新しい順`); })()}
     ${sec('世界の主要団体', W.map(k=>by[k]), '日本人選手が出た試合と、日本で開かれた大会の試合です')}
-    ${sec('アマチュア', A.map(k=>by[k]))}
-    ${sec('立ち技', S.map(k=>by[k]), 'MMAの戦績には数えません')}
+    ${sec('アマチュア', A.map(k=>by[k]), '総合格闘技と立ち技（キック・シュートボクシングなど）のアマチュア大会です')}
+    ${sec('立ち技', S.filter(k=>!A.includes(k)).map(k=>by[k]), 'MMAの戦績には数えません')}
     ${(()=>{ const BJ=['jbjjf','ibjjf','asjjf','sjjjf','sjjif'].filter(k=>by[k]), rest=G.concat(B).filter(k=>!BJ.includes(k));   // ブラジリアン柔術の連盟は別の見出しにする（管理者の指示 2026-12-15）
       return sec('ブラジリアン柔術', BJ.map(k=>by[k]), '日本ブラジリアン柔術連盟（JBJJF）・国際ブラジリアン柔術連盟（IBJJF）などの大会の入賞者とトーナメント表です。MMAの戦績には数えません')
         + sec('柔術・グラップリング', rest.map(k=>by[k]), 'プロ柔術（KIT・ART・IF-PROJECT Gi）、DEEP Xなどの組み技の大会、柔術の大会です。柔術の大会は、大人の部の入賞者とトーナメント表が残っている試合を載せています。MMAの戦績には数えません'); })()}</main>`;
