@@ -986,10 +986,12 @@ assert [(x['fighter1'], x['gym1'], x['fighter2'], x['winner'], x['method'], x['r
     ('坂本隆行', '岡山ジム', '若林信人', '1', 'TKO', '1', '3:00'),
     ('北山善', '岡山ジム', '嶋津悠介', 'draw', '判定1-0', '', '')], _b
 print('BOUTREVIEW の「王者 ○」「―」「[決まり手]」「本戦と延長が1行」の記事の読み取り ok')
-_ev = _json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '_site', 'data', 'events.json'), encoding='utf-8'))
-_bad = [e[0] for e in _ev if re.match(r'^(\d{4}年\s*\d{1,2}月\s*\d{1,2}日?\s*[（(]?|次回興行)', e[3] or '') and len(e[3]) > 16]
-assert not _bad, _bad[:10]   # 大会名の頭に公式の一覧の日付・「次回興行」が残っていないこと（111回目）
-print('大会名の頭の日付 ok')
+_evp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '_site', 'data', 'events.json')
+if os.path.exists(_evp):   # _site が無いとき（Actions の自己チェックはビルドの前）は見ない（112回目）
+    _ev = _json.load(open(_evp, encoding='utf-8'))
+    _bad = [e[0] for e in _ev if re.match(r'^(\d{4}年\s*\d{1,2}月\s*\d{1,2}日?\s*[（(]?|次回興行)', e[3] or '') and len(e[3]) > 16]
+    assert not _bad, _bad[:10]   # 大会名の頭に公式の一覧の日付・「次回興行」が残っていないこと（111回目）
+    print('大会名の頭の日付 ok')
 _L = ['第2試合 62kg契約 3分3R', '―阿部(某ジム)', '―HARUTADA(Akira budo school)', '中止 (HARUTADAの負傷)',
       'オープニングファイト スック・ワンキントーン・サマックレンLクラス78kg級タイトルマッチ', '○濱口 裕(スターライトジム/王者)', '×小泉直樹(ラジャサクレックムエタイジム/挑戦者)', '判定3-0']
 _e, _b = boutreview_kick.parse(_L, loose=False)
