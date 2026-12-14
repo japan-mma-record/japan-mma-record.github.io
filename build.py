@@ -608,6 +608,7 @@ def load():
                 events[eid]['venue'] = r['venue']
             events[eid].setdefault('_offsrc', r['url'])   # 公式の結果ページ（同じ日の同じ団体の別の大会をまとめないため）
             cur = bouts[eid]
+            ncur0 = len(cur)
             have = {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))): b for b in cur}
             nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
             for x in sbb.get(r['sb_id'], []):
@@ -673,8 +674,9 @@ def load():
                         SBGYM.append((eid, str(mno or ''), ob.get('fighter1'), g1))
                         SBGYM.append((eid, str(mno or ''), ob.get('fighter2'), g2))
                     continue
-                if SRCDIR.startswith('roku_') and not newev:
-                    continue   # 鹿砦社通信の観戦記は、既にある大会には試合を足さない（選手名の前の肩書き・外国人の書き方の違いで二重になるため。足りない試合は手で足す。104回目）
+                if SRCDIR.startswith('roku_') and not newev and ncur0 * 2 >= len(sbb.get(r['sb_id'], [])) + 2:
+                    continue   # 鹿砦社通信の観戦記は、既にある大会には試合を足さない（選手名の前の肩書き・外国人の書き方の違いで二重になるため。足りない試合は手で足す。104回目）。
+                    # ただし既にある大会の試合が観戦記の半分に届かないとき（原点回帰 参ノ陣：2試合と11試合）は足す
                 nmax += 1
                 b = {'event_id': eid, 'match_no': str(nmax), 'fighter1': f1, 'fighter2': f2, 'fighter1_id': '', 'fighter2_id': '',
                      'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'weight': wt, 'note': '',
