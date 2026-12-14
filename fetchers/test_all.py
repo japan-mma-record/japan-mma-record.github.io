@@ -925,8 +925,11 @@ _r = _gs.rows_for('2538', 'World IBJJF Jiu-Jitsu No-Gi Championship', '2024', _p
 assert [(x['date'], x['event_name_ja'], x['place'], x['name_en'], x['team']) for x in _r] == [
     ('2024', 'World IBJJF Jiu-Jitsu No-Gi Championship 2024', '2', 'Chikara Yoshinaga', 'Tri-Force Jiu-Jitsu Academy'),
     ('2024', 'World IBJJF Jiu-Jitsu No-Gi Championship 2024', '3', 'Taro Yamada', 'Splash')], _r
-assert _gs.rows_for('2538', 'x', '2024', _p, _T, {}, set(), set(), {})[1:] == []   # tier B は名前が合わなければ入れない
+assert len(_gs.rows_for('2538', 'x', '2024', _p.replace('Taro Yamada', 'John Smith'), _T, {}, set(), set(), {})) == 1   # tier B は名前が合わなければ入れない
 assert _gs.team_tier('Tri-Force International', _T) == 'B' and _gs.team_tier('Tokyo Yellowmans', _T) == 'A' and _gs.team_tier('Purebred Jiu Jitsu Guam', _T) == ''
+assert [_gs.team_tier(x, _T) for x in ('Carpe Diem', 'Carpe Diem Kamakura', 'Carpe Diem BJJ Manila', 'Over Limit BJJ', 'Over Limit BJJ Honjo', 'Tri-Force Belgium Exit Team',
+                                       'BJJ Team Marshmallow/Akita-Inu Do e.V.', 'Saitama Jiu-Jitsu Team Portugal', 'Japão Team Jiu-Jitsu', 'Nagoya BJJ Club')] == ['B', 'A', '', 'B', 'A', '', '', '', '', 'B']
+assert _gs.romaji_name('Shouichi Kubo') and _gs.romaji_name('Thiago Ueno (repetido 215896)') is False and not _gs.romaji_name('Jiwon Kim') and not _gs.romaji_name('Michael Davis')
 print('IBJJF のグランドスラム大会の結果ページの読み取り ok')
 # BOUTREVIEW の「第N試合」の見出しの無い記事（boutreview_kick.parse_loose、110回目。BOUT・INNOVATION・野良犬祭・STRIKE NEXUS・PRO-KARATEDO達人）
 _L = boutreview_kick.body_lines('2019年4月20日(土)新宿フェイス<br>メインイベント キックボクシング 52.5kg契約 3分3R<br>○大﨑孔稀(OISHI GYM/WMC日本&J-NETWORKスーパーフライ級王者/52.5kg)<br>'

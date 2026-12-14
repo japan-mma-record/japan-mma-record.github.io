@@ -5,12 +5,14 @@
   1. https://ibjjf.com/events/results（全大会の結果の一覧）から、名前がグランドスラム大会のもの（GS の正規表現）を選ぶ。
   2. 各大会の結果ページ https://ibjjf.com/events/<番号>/results の「by category」の部の、区分（h3）ごとの順位・選手・所属を読む。
   3. 所属が日本のジム（data/ibjjf_gs/japan_teams.tsv）の入賞だけを残す。
-     tier A：所属の名前だけで日本のジムと分かるもの（トライフォース・パラエストラ・カルペディエム など）。
-     tier B：海外に同じ名前のジムがありうるもの。選手のローマ字の名前が、このサイトの日本の大会（ASJJF・SJJJF・IBJJF の日本の大会など）の
-             入賞者のローマ字の名前と同じ（姓・名の順は問わない）ときだけ入れる。
-     どちらにも無い所属でも、名前に日本の地名（Japan・Tokyo・Osaka など。JP_PLACE）が入っていれば入れる。
-     所属の名前に「International」が付くもの（海外の支部のことがある）は tier B として扱う。
-     海外の地名（Guam・Manila・Korea など。FOREIGN）が入る所属は入れない。
+     tier A：所属の名前だけで日本のジムと分かるもの（トライフォース・パラエストラ・カルペディエムの日本の支部 など）。
+     tier B：海外に同じ名前のジムや支部がありうるもの（「Carpe Diem」だけ・「Over Limit BJJ」だけ・Impacto など）。選手のローマ字の名前が、
+             このサイトの日本の大会（ASJJF・SJJJF・IBJJF の日本の大会など）の入賞者のローマ字の名前と同じ（姓・名の順は問わない）か、
+             名前がどの語も日本語のローマ字の音でできている（ROMAJI）ときだけ入れる。
+     一覧に無い所属でも、名前に日本の地名（Japan・Tokyo・Osaka など。JP_PLACE）が入っていれば tier B として扱う。
+     所属の名前に「International」が付くもの（海外の支部のことがある）も tier B。
+     海外の地名・国名（Guam・Manila・Korea・Portugal・Belgium など。FOREIGN）が入る所属は入れない。
+     match 列が exact の行は所属の名前がまったく同じときだけ、prefix の行は前方一致（「Tri-Force」→「Tri-Force Gotanda」）。
   4. data/podium.tsv に同じ大会（同じ番号の結果ページ）・区分・順位・名前の行があれば入れない（手で入れたものが先）。
      同じ大会の行が data/podium.tsv にあれば、大会の日付・名前はそれに合わせる。無ければ BJJ MATCH LOG の一覧（data/matchlog）の日付、
      それも無ければ年だけ。大会名は公式の一覧の名前と年（例：World IBJJF Jiu-Jitsu No-Gi Championship 2024）。
@@ -41,13 +43,18 @@ GS = re.compile(r'^(?:(?:World|Pan|European)(?: IBJJF)? Jiu-?Ji?tsu(?: No-?Gi)?(
                 r'|Master (?:&|and) Senior World Jiu-?Ji?tsu Championship'
                 r'|Campeonato Brasileiro de Jiu-?Ji?tsu(?: Sem Kimono)?(?: \(Juvenil, Adulto e Master\))?'
                 r'|Brazilian National (?:IBJJF )?Jiu-?Ji?tsu(?: No-?Gi)? Championship)$', re.I)
-JP_PLACE = re.compile(r'\b(Japan|Japao|Japão|Tokyo|Tokio|Osaka|Yokohama|Nagoya|Kyoto|Kobe|Fukuoka|Sapporo|Sendai|Okinawa|Hiroshima|Chiba|Saitama|'
-                      r'Kawasaki|Shinjuku|Shibuya|Gifu|Shizuoka|Hamamatsu|Niigata|Kumamoto|Kagoshima|Nagano|Matsumoto|Kanazawa|Okayama|'
-                      r'Ibaraki|Tochigi|Gunma|Wakayama|Hyogo|Ehime|Kochi|Tokushima|Kagawa|Oita|Miyazaki|Nagasaki|Aomori|Iwate|Akita|'
+JP_PLACE = re.compile(r'\b(Japan|Tokyo|Tokio|Osaka|Yokohama|Nagoya|Kyoto|Kobe|Fukuoka|Sapporo|Sendai|Okinawa|Hiroshima|Chiba|Saitama|'
+                      r'Kawasaki|Shinjuku|Shibuya|Gifu|Shizuoka|Hamamatsu|Niigata|Kumamoto|Kagoshima|Nagano|Kanazawa|Okayama|'
+                      r'Ibaraki|Tochigi|Gunma|Wakayama|Hyogo|Ehime|Kochi|Tokushima|Kagawa|Oita|Miyazaki|Nagasaki|Aomori|Iwate|'
                       r'Yamagata|Fukushima|Hokkaido|Toyama|Yamanashi)\b', re.I)
 FOREIGN = re.compile(r'\b(Guam|Manila|Singapore|Philippines?|Thailand|Bangkok|Korea|Seoul|Taiwan|Taipei|Hong Kong|China|Shanghai|Beijing|'
                      r'Shenzhen|Australia|USA|Canada|Brasil|Brazil|Vietnam|Indonesia|Bali|Malaysia|Mongolia|India|Europe|UK|London|'
-                     r'France|Germany|Dubai|UAE|Mexico|Hawaii|Saipan)\b', re.I)
+                     r'France|Germany|Dubai|UAE|Mexico|Hawaii|Saipan|Portugal|Belgium|Spain|Italy|Netherlands|Holland|Sweden|Norway|'
+                     r'Denmark|Finland|Poland|Russia|Ireland|Scotland|Switzerland|Austria|Hungary|Czech|Chile|Argentina|Peru|Colombia|'
+                     r'Israel|e\.V)\b', re.I)
+INTL = re.compile(r'Internationa?l|Internacional', re.I)
+# 日本語のローマ字の名前（Hepburn 式・訓令式の音のつながりだけでできた語）
+ROMAJI = re.compile(r'^(?:n|(?:kk|ss|tt|pp|cch|tch)?(?:[kgsztdnhbpmr]y?|sh|ch|ts|j|f|w|y)?[aiueo])+$')
 
 
 def norm(s):
@@ -55,7 +62,13 @@ def norm(s):
 
 
 def name_key(s):
-    return ' '.join(sorted(re.findall(r'[a-z]+', norm(s).lower())))
+    return ' '.join(sorted(re.findall(r'[a-z]+', re.sub(r'\(.*?\)', '', norm(s)).lower())))
+
+
+def romaji_name(s):
+    """名字・名前のどちらもローマ字の日本の名前らしい（2語以上・どの語も2字以上）か。"""
+    w = name_key(s).split()
+    return len(w) >= 2 and all(len(x) >= 2 and ROMAJI.match(x) for x in w)
 
 
 def load_teams(path=os.path.join(DATA, 'ibjjf_gs', 'japan_teams.tsv')):
@@ -63,31 +76,30 @@ def load_teams(path=os.path.join(DATA, 'ibjjf_gs', 'japan_teams.tsv')):
     with open(path, encoding='utf-8') as f:
         for r in csv.DictReader(f, delimiter='\t'):
             if r.get('team'):
-                out.append((r['team'].strip().lower(), (r.get('tier') or 'A').strip()))
+                out.append((r['team'].strip().lower(), (r.get('tier') or 'A').strip(), (r.get('match') or 'prefix').strip()))
     return out
 
 
 def team_tier(team, teams):
-    """所属が日本のジムなら 'A' か 'B'、分からなければ ''。"""
+    """所属が日本のジムなら 'A'（所属だけで決める）か 'B'（名前でも確かめる）、そうでなければ ''。"""
     t = norm(team)
-    if not t:
-        return ''
-    jp = JP_PLACE.search(t)
-    if FOREIGN.search(t) and not jp:
+    if not t or FOREIGN.search(t):
         return ''
     tl = t.lower()
+    for k, tier, m in teams:
+        if m == 'exact' and tl == k:
+            return tier
     best = ''
-    for k, tier in teams:
-        if tl == k or (tl.startswith(k) and not tl[len(k)].isalnum()):
+    for k, tier, m in teams:
+        if m != 'exact' and (tl == k or (tl.startswith(k) and not tl[len(k)].isalnum())):
             if tier == 'A' and not INTL.search(t):
                 return 'A'
             best = 'B'   # 「International」の付く支部（Tri-Force International など）は海外の支部のことがあるので名前でも確かめる
-    if jp:
-        return 'A'
+    if JP_PLACE.search(t):
+        return 'B'   # 一覧に無いが日本の地名の付く所属（同じ地名の名字・海外のチーム名もあるので名前でも確かめる）
     return best
 
 
-INTL = re.compile(r'Internationa?l|Internacional', re.I)
 
 
 def events(page):
@@ -164,7 +176,7 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate):
     out = []
     for div, pl, nm, tm in parse(page):
         tier = team_tier(tm, teams)
-        if not tier or (tier == 'B' and name_key(nm) not in jpnames):
+        if not tier or (tier == 'B' and name_key(nm) not in jpnames and not romaji_name(nm)):
             continue
         if (n, div.lower(), pl, name_key(nm)) in have:
             continue
