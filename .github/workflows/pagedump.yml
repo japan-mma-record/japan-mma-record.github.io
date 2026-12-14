@@ -23,15 +23,16 @@ jobs:
           GREP: ${{ github.event.inputs.grep }}
         run: |
           python3 - <<'PY'
-          import os, re, urllib.request
+          import os, re, urllib.request, http.cookiejar
+          op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))   # クッキーを返さないと同じ所へ戻され続けるサイト（asjjf.org）用
           n = int(os.environ['CHARS'])
           g = os.environ['GREP']
           for u in os.environ['URLS'].split():
               print('== ' + u)
               try:
-                  r = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0'}), timeout=90)
+                  r = op.open(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0'}), timeout=90)
                   h = r.read().decode('utf-8', 'replace')
-                  print('HTTP', r.status, len(h))
+                  print('HTTP', r.status, len(h), r.geturl())
               except Exception as e:
                   print('ERR', e); continue
               h = re.sub(r'<script.*?</script>|<style.*?</style>|<svg.*?</svg>|<!--.*?-->', '', h, flags=re.S)
