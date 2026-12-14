@@ -102,6 +102,8 @@ for f in sorted(glob.glob(D + '/*.html')):
             if not vm2 or i + 1 >= len(lines):
                 continue
             r = re.sub(r'\[[^\]]*\]', '', lines[i + 1]).strip()
+            if not re.match(r'^(勝者|引き?分け|ドロー)', r) and i + 2 < len(lines) and re.search(r'戦|歳|デビュー', lines[i + 1]):
+                r = re.sub(r'\[[^\]]*\]', '', lines[i + 2]).strip()   # 間に戦績の行がある形（NJKF 横浜ヤングファイト）
             if not re.match(r'^(勝者|引き?分け|ドロー)', r):
                 continue
             (f1, g1), (f2, g2) = nm_gym(vm2.group(1)), nm_gym(vm2.group(2))
