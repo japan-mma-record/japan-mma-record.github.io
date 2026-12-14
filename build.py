@@ -580,7 +580,12 @@ def load():
                                              # 同じ日の大会があればそこに無い試合だけ足す（大会番号は変わらない）
                                              ('br_bout', 'bout', 'bbo', 'キック', True), ('br_tenkaichi', 'tenkaichi_fight', 'btk', 'キック', True),
                                              # 111回目：eFight の KING OF STRIKERS Round 13（2013年12月1日）の記事（手で一度だけ。第4試合の「延長R判定2-1」は読めないので手で足した）
-                                             ('ef111_kos', 'king_of_strikers', 'e1k', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
+                                             ('ef111_kos', 'king_of_strikers', 'e1k', 'キック', True),
+                                             # 111回目：eFight の試合結果の記事の一覧（8,586本）を【】の団体名とこのサイトの大会で照らして見つけた、このサイトに無かった大会（手で一度だけ）。
+                                             # レジェンド（宝塚）は空手の試合が混ざるので、見出しにシュートボクシング・キックボクシングとある試合だけ
+                                             ('ef111_wpmf', 'wpmf_japan', 'e1w', 'キック', True), ('ef111_shuken', 'shuken', 'e1s', 'キック', True),
+                                             ('ef111_bom', 'bom', 'e1b', 'キック', True), ('ef111_bout', 'bout', 'e1o', 'キック', True),
+                                             ('ef111_legend', 'legend_takarazuka', 'e1l', 'キック', True), ('ef111_accel', 'accel', 'e1a', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
                                              ('br_tatsujin', 'pro_karatedo_tatsujin', 'btj', 'キック', True), ('br_gladiatorkick', 'gladiator_kick', 'bgk', 'キック', True),
                                              ('br_burst', 'burst', 'bbu', 'キック', True), ('br_kbfes', 'kickboxing_fes', 'bkf', 'キック', True),
                                              # 109回目：BOUTREVIEW の記事から（fetchers/boutreview_kick.py の PROMOS の109回目の行）
