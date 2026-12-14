@@ -1475,6 +1475,21 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - RISE（118本）・シュートボクシング（44本）の BOUTREVIEW の記事とも fetchers/br_gap.py で照らしたが、足りない試合は無かった（名前の書き方違いだけ）。
   - 次の回に残したもの（109回目）：①KROSS×OVER のジュニアの試合（約200。入れるならアマチュアとして）。②KROSS×OVER の2018〜2019年の大会（BOUTREVIEW の記事は古い形で、このサイトにある試合と照らしただけ）。③106・107回目の残り。
 
+- 110回目（2026年12月15日 1:25〜。作業A。ページは probe-web3 の枝で取った（WebFetch は使わない）。調べもの用の取り方：probe-web3 の枝の probe/urls.txt に URL を書いてプッシュし、「probe results」のコミットが届いたら probe/out/N.html を読む）
+  - 最初に：GitHub Actions の自動の取り込み（update・sherdog・matchlog・fighter_sources・shootboxing・ganryujima・k1group・yt_videos・sb_wiki・xpost・uwf・rise・knockout・njkf・efight_kick・boutreview_kick）はどれも最後の回が成功。
+  - **BOUTREVIEW の記事からのキックの毎週の取り込み（fetchers/boutreview_kick.py）を、読めなかった記事の形に合わせて直した**（どれもテストを fetchers/test_all.py の最後に足した）：
+    - INNOVATION（山梨）の記事の形：「[MAIN EVENT] 第7試合/…」の見出し、「1ラウンドTKO 1’17″・…」、「判定=0-3(…)」（前は「判定=」の採点を数え直して 2-0・4-0 と読み違えていた。2018〜2024年の INNOVATION の記事の判定の数字もこれで直った）、「(所属/県) / 肩書き」の所属（外側の閉じかっこまで。後ろの県名は外す）。
+    - PRO-KARATEDO達人の記事の形：決まり手がかっこの中「（4R0分43秒、TKO）」「（判定3-0）※…」「（1-0ドロー）」、「ダブルメインイベント第1試合（第10試合）」の見出し。グローブ空手・オヤジファイトの試合は入れない。
+    - 「名前(所属)／VS／名前(所属)／勝者 名字 決まり手」の形（NEW GATE・TWO FC の記事提供の結果。parse_vs）。勝者は「勝者」の後の名前が片方の選手の名前の頭に当たるときだけ。OPEN THE NEWGATE MATCH・MASTERS などプロマッチ以外の試合は入れない。
+    - 「第N試合」の見出しの無い形（BOUT（札幌）・INNOVATION の BORDER・野良犬祭・STRIKE NEXUS・PRO-KARATEDO達人・KAKUMEI など。parse_loose）：①印つきの選手の行が2行続く、②1行に2人「○名前(所属)【判定3-0】×名前(所属)」「○名前 VS ×名前 3-0で名前の判定勝利」。見出しは選手の行のすぐ前の行。JUNIOR・45kg 以下（女子・ミネルヴァを除く）・アルティメットボクシング・トライアウトは入れない。K-1甲子園（br_k1koshien）は手で入れた大会と同じ記事なのでこの形は読まない。
+    - 所属の後ろの計量の体重（「OISHI GYM/52.5kg」）を外した。
+    - **取り込みのログ**に「読めなかった記事（日付か試合の片方だけ読めた）」に加えて「試合の読み落としがあるかもしれない記事」（見出しの数より試合が3つ以上少ない記事）を出すようにした。手で動かすときは Actions の「BOUTREVIEW の記事からキックの試合結果の取り込み」を workflow_dispatch（dirs を空にすると全部、約30分）。全部を動かしたときのログで、読めなかった記事は53本（12月15日）。そのうちこの回に読めるようにしたもの以外は、レポだけの記事（XSTREAM のミドルキックチャレンジ・K-1甲子園の予選・Stand up アマチュア・J-NETWORK のアマ全日本など）か、別の記事・公式から入っている大会（KING OF STRIKERS・KPKB・チャクリキ・LEGION）。
+    - 入ったもの（自動の取り込みで）：INNOVATION 戦闘甲斐士29（2025年5月25日、7試合）、PRO-KARATEDO達人 NEO 4（2023年11月26日、9試合）、NEW GATE 2nd IMPACT（2026年6月28日、プロの3試合）、TWO FC vol.0（2019年12月22日、10試合）と、見出しの無い形の BOUT 34・39・42、STRIKE NEXUS 02、BORDER-KICKBOXING（2018年5月12日）、PRO-KARATEDO達人 Neo 2（2023年4月16日）など。
+  - **build.py の dec_full_time**：判定の試合の R・時間を、見出しの「3回戦(1R2分)」の形（古い BOUTREVIEW の MA日本キック・J-NETWORK など）からも入れる（43試合）。
+  - **build.py の add_sherdog_only**：海外の記録サイトにしか無い大会を自動で足すとき、海外の大会は、その団体の海外の大会をこの3年のうちに載せているときだけにした。K-1（HERO'S の頃に海外の大会を載せていた）の2026年12月12日「K-1 - Fighting Network Bulgaria」（日本の選手は出ていない）が HERO'S の大会として入っていたため。テスト（あちらの記録から足した大会の団体に、この3年のほかの大会があること）を足した。
+  - 調べて足すものが無かったもの：勝者が空の試合（33。BLOOM FC 9.27・ACF120 は出典の印と採点の向きが食い違う、ほかは中止・記載なし）、海外の記録サイトの日本の大会で結びついていない19試合（前の回に見たもの）、Wikipedia との食い違い（全部確かめ済み）、新日本プロレスの異種格闘技戦（このサイトにある一覧と照らして、出典のある足りない試合は見つからない）、シュートボクシングの1985〜2009年（Web 検索2通り、data/sb_progress.tsv）、KNOCK OUT の2016〜2020年（BOUTREVIEW の記事と照らし、THE ANSWER IS IN THE RING など全部ある）、新日本キックの2019〜2026年（MAGNUM・TITANS NEOS の番号は全部ある。いまは年4大会）、全日本キックの2009年9月〜2010年（eFight・GBR に結果の記事が無い）、ゴング格闘技の2026年12月の大会の一覧（12月13日の Krush.194・HOOST CUP KINGS NAGOYA 20・BOM 52・KROSS×OVER.38 は水曜の毎週の取り込みで入る）。
+  - 次の回に残したもの（110回目）：①BOUTREVIEW の取り込みのログの「試合の読み落としがあるかもしれない記事」を見る（次の全部の取り込みから出る）。②KING OF STRIKERS・チャクリキ・LEGION の記事で、見出しはあるのに印の無い形（「勝者」などの書き方）が読めていない（大会は別の出典から入っている）。③109回目の残り（KROSS×OVER のジュニア・2018〜2019年の大会）。
+
 ### 作業B（2人目の担当。2026年12月14日から、作業A と並んで3時間ごと）
 - 担当：シュートボクシングの1985〜2009年 → 残りを減らす（勝敗不明・決まり手・R・時間・会場）→ Wikipedia との食い違い → JBJJF → 所属。コミットの頭に「（作業B）」。
 - ページの取得は作業A とぶつからないよう、`probe-web-b` ブランチ（使い方は probe-web と同じ。probe/urls.txt を書いてプッシュすると数分で probe/out に入る）を使う。fetchers/rt_fill_pages.py は probe-web と probe-web-b の両方の履歴のページを読む。
