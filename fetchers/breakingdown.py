@@ -61,15 +61,15 @@ EVENTS = {
     '2023-10-08': ('BreakingDown9.5', '都内某所'),
     '2023-11-23': ('BreakingDown10', 'さいたまスーパーアリーナ・コミュニティアリーナ'),
     '2024-02-18': ('BreakingDown11', '東京ドームシティ内プリズムホール'),
-    '2024-03-30': ('BreakingDown11.5', '都内某所'),
+    '2024-03-30': ('BreakingDown11.5', 'イメージスタジオ109 四谷スタジオ'),   # Wikipedia は「都内某所」。会場はゴング格闘技の大会ページ https://gonkaku.jp/events/ZosVxKkinl
     '2024-06-02': ('BreakingDown12', 'アリーナ立川立飛'),
     '2024-06-28': ('BreakingDown12.5', '都内某所'),
     '2024-09-01': ('BreakingDown13', 'アリーナ立川立飛'),
-    '2024-10-05': ('BreakingDown13.5', '都内某所'),
+    '2024-10-05': ('BreakingDown13.5', 'イメージスタジオ109 四谷スタジオ'),   # Wikipedia は「都内某所」。会場はゴング格闘技の大会ページ https://gonkaku.jp/events/wNcPpVYTsM
     '2024-12-08': ('BreakingDown14', 'さいたまスーパーアリーナ・コミュニティアリーナ'),
     '2025-01-25': ('BreakingDown14.5', '都内某所'),
     '2025-03-02': ('BreakingDown15', '東京ドームシティ内プリズムホール'),
-    '2025-05-10': ('BreakingDown15.5', '都内某所'),
+    '2025-05-10': ('BreakingDown15.5', 'イメージスタジオ109 四谷スタジオ'),   # Wikipedia は「都内某所」。会場はゴング格闘技の大会ページ https://gonkaku.jp/events/pCTavyrqgS
     '2025-07-13': ('BreakingDown16', 'おおきにアリーナ舞洲'),
     '2025-08-10': ('BreakingDown16.5', '都内某所'),
     '2025-09-27': ('BreakingDown17', 'アリーナ立川立飛'),
