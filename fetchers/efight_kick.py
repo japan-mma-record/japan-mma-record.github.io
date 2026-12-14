@@ -35,7 +35,7 @@ BASE = 'https://efight.jp'
 # eFight のタグ → data/ のフォルダ（build.py の一覧にも同じフォルダを書く）
 # KNOCK OUT・REBELS は2021年から KNOCK OUT 公式（fetchers/knockout.py）にあるので、それより前の大会だけ（同じ大会を二重に入れない）
 # 大会名がこの形に合うものだけ入れる（knock-out のタグには、KNOCK OUT の前の「NO KICK NO LIFE」の大会も付いている）
-NAME_OK = {'knock-out': r'KNOCK OUT', 'm-1': r'ムエタイ|MUAY|Muay'}   # m-1 のタグには M-1 の総合格闘技の大会も付くので、ムエタイの大会（M-1ムエタイチャレンジ）だけ
+NAME_OK = {'legend': r'火の国', 'knock-out': r'KNOCK OUT', 'm-1': r'ムエタイ|MUAY|Muay'}   # m-1 のタグには M-1 の総合格闘技の大会も付くので、ムエタイの大会（M-1ムエタイチャレンジ）だけ
 TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-01-01'), 'j-network': ('efight_jnetwork', ''), 'knock-out': ('efight_knockout', '2021-01-01'),
         '新日本キック': ('efight_shinnihon', ''), 'khaos': ('efight_khaos', ''), 'wpmf': ('efight_wpmf', ''),
         'nkb': ('efight_nkb', '2019-01-01'),
@@ -50,11 +50,11 @@ TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-0
         'no-kick-no-life': ('efight_nknl', ''), 's-battle': ('efight_sbattle', ''), 'm-one': ('efight_mone', ''),
         'stand-up': ('efight_standup', ''), 'スックワンキントーン': ('efight_suk', ''), 'チャクリキ': ('efight_chakuriki', ''), '野良犬祭': ('efight_norainu', ''),
         'バンゲリングベイ': ('efight_bungeling', ''), 'トリビュレート': ('efight_tribelate', ''), 'オラオラ': ('efight_oraora', ''), 'apkf': ('efight_apkf', ''),
-        'blade': ('efight_blade', ''), 'arousal': ('efight_arousal', '')}   # KROSS×OVER のタグは、前からある大会の試合と二重になり data/fixes.tsv が当たらなくなったのでやめた（108回目）
+        'blade': ('efight_blade', ''), 'arousal': ('efight_arousal', ''), 'legend': ('efight_legend', '')}   # legend のタグは宮野道場のレジェンド・ボクシングにも付くので、火の国格闘伝説 LEGEND（熊本）だけ（NAME_OK）   # KROSS×OVER のタグは、前からある大会の試合と二重になり data/fixes.tsv が当たらなくなったのでやめた（108回目）
 # 108回目に足したタグ：海外の大会は入れない（会場で見る）。KICK_ONLY のタグは MMA・グラップリングの試合を入れない
 # （TENKAICHI・BOUT はその日の MMA の試合が海外の記録サイトから英字の名前で入っていて、二重になるため）
 NEW_TAGS = {'korakuen-jambull', 'goat', 'burst', 'tenkaichi', 'バウト', 'bout', 'zone', 'no-kick-no-life', 's-battle', 'm-one',
-            'stand-up', 'スックワンキントーン', 'チャクリキ', '野良犬祭', 'バンゲリングベイ', 'トリビュレート', 'オラオラ', 'apkf', 'blade', 'arousal'}
+            'stand-up', 'スックワンキントーン', 'チャクリキ', '野良犬祭', 'バンゲリングベイ', 'トリビュレート', 'オラオラ', 'apkf', 'blade', 'arousal', 'legend'}
 KICK_ONLY = {'tenkaichi', 'バウト', 'bout', 'zone', 'burst', 'チャクリキ', 'トリビュレート', 'オラオラ', '野良犬祭', 'arousal'}
 REQUIRE_R = {'arousal'}
 ABROAD = r'中国|タイ|韓国|香港|台湾|ミャンマー|カンボジア|アメリカ|オランダ|イタリア|フランス|ドイツ|ロシア|オーストラリア|シンガポール|マカオ|ベトナム|フィリピン|モンゴル|ウズベキスタン'   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
@@ -256,7 +256,7 @@ def run(tag):
                                    'khaos': 'KHAOS', 'wpmf': 'WPMF', 'nkb': 'NKB',
                                    'K-1甲子園': 'K-1甲子園', 'ジャパンキック': 'ジャパンキック', 'イノベーション': 'INNOVATION',
                                    'shootboxing': 'シュートボクシング', 'njkf': 'NJKF', 'j-girls': 'J-GIRLS', '全日本キック': '全日本キック',
-                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ', 'ムエタイsf': 'MuayThai Super Fight', 'korakuen-jambull': '後楽園ジャンブル', 'goat': 'キックボクシングフェス GOAT', 'burst': 'BURST', 'tenkaichi': 'TENKAICHI', 'バウト': 'BOUT', 'bout': 'BOUT', 'zone': 'ZONE', 'no-kick-no-life': 'NO KICK NO LIFE', 's-battle': 'S-BATTLE', 'm-one': 'M-ONE', 'stand-up': 'Stand up', 'スックワンキントーン': 'スック・ワンキントーン', 'チャクリキ': 'チャクリキ', '野良犬祭': '野良犬祭', 'バンゲリングベイ': 'バンゲリングベイ', 'トリビュレート': 'TRIBELATE', 'オラオラ': 'オラオラコロシアム', 'apkf': 'APKF', 'blade': 'BLADE', 'arousal': 'AROUSAL'}.get(tag, tag)
+                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ', 'ムエタイsf': 'MuayThai Super Fight', 'korakuen-jambull': '後楽園ジャンブル', 'goat': 'キックボクシングフェス GOAT', 'burst': 'BURST', 'tenkaichi': 'TENKAICHI', 'バウト': 'BOUT', 'bout': 'BOUT', 'zone': 'ZONE', 'no-kick-no-life': 'NO KICK NO LIFE', 's-battle': 'S-BATTLE', 'm-one': 'M-ONE', 'stand-up': 'Stand up', 'スックワンキントーン': 'スック・ワンキントーン', 'チャクリキ': 'チャクリキ', '野良犬祭': '野良犬祭', 'バンゲリングベイ': 'バンゲリングベイ', 'トリビュレート': 'TRIBELATE', 'オラオラ': 'オラオラコロシアム', 'apkf': 'APKF', 'blade': 'BLADE', 'arousal': 'AROUSAL', 'legend': '火の国格闘伝説 LEGEND'}.get(tag, tag)
         sid = e['date'].replace('-', '')
         cur = byday.setdefault(sid, {'ev': dict(e, sb_id=sid, url=BASE + u + '/'), 'bouts': []})
         have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
