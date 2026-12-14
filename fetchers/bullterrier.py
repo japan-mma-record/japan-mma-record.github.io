@@ -87,6 +87,15 @@ def parse(page, url):
         if re.search(r'男子の部|Masculino', ln) and not re.search(WT, ln):
             fem = False; div = None; continue
         mw = re.search(WT, ln)
+        if mw and ' / ' not in ln and not re.match(r'(準\s*優\s*勝|優\s*勝|[123]\s*位|三\s*位)', ln) and re.match(r'^(男子|女子)?\S*帯\S*$', ln.replace(' ', '')):
+            # 古い記事の「男子ジュブナイル白帯ルースター級」の見出し（2013年ごろ）
+            t = ln.replace(' ', '')
+            f2 = t.startswith('女子')
+            t = re.sub(r'^(男子|女子)', '', t)
+            mb = re.search(r'(白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・](白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))?帯', t)
+            age = re.sub(WT, '', t[:mb.start()] + t[mb.end():]).strip()
+            div = ('女子' if f2 else '') + age + mb.group(0).replace('燈', '橙') + ' ' + re.search(WT, t).group(0)
+            continue
         if mw and ' / ' in ln and not re.match(r'(準\s*優\s*勝|優\s*勝|[123]\s*位|三\s*位)', ln):
             seg0 = ln.split(' / ')[0].strip()
             mb = re.search(r'(白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・](白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))?帯', seg0)
