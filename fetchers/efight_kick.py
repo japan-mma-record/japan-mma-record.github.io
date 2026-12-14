@@ -50,12 +50,12 @@ TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-0
         'no-kick-no-life': ('efight_nknl', ''), 's-battle': ('efight_sbattle', ''), 'm-one': ('efight_mone', ''),
         'stand-up': ('efight_standup', ''), 'スックワンキントーン': ('efight_suk', ''), 'チャクリキ': ('efight_chakuriki', ''), '野良犬祭': ('efight_norainu', ''),
         'バンゲリングベイ': ('efight_bungeling', ''), 'トリビュレート': ('efight_tribelate', ''), 'オラオラ': ('efight_oraora', ''), 'apkf': ('efight_apkf', ''),
-        'krossxover': ('efight_krossxover', ''), 'blade': ('efight_blade', '')}
+        'blade': ('efight_blade', '')}   # KROSS×OVER のタグは、前からある大会の試合と二重になり data/fixes.tsv が当たらなくなったのでやめた（108回目）
 # 108回目に足したタグ：海外の大会は入れない（会場で見る）。KICK_ONLY のタグは MMA・グラップリングの試合を入れない
 # （TENKAICHI・BOUT はその日の MMA の試合が海外の記録サイトから英字の名前で入っていて、二重になるため）
 NEW_TAGS = {'korakuen-jambull', 'goat', 'burst', 'tenkaichi', 'バウト', 'bout', 'zone', 'no-kick-no-life', 's-battle', 'm-one',
-            'stand-up', 'スックワンキントーン', 'チャクリキ', '野良犬祭', 'バンゲリングベイ', 'トリビュレート', 'オラオラ', 'apkf', 'krossxover', 'blade'}
-KICK_ONLY = {'tenkaichi', 'バウト', 'bout', 'zone', 'burst', 'チャクリキ', 'トリビュレート', 'オラオラ', 'krossxover', '野良犬祭'}
+            'stand-up', 'スックワンキントーン', 'チャクリキ', '野良犬祭', 'バンゲリングベイ', 'トリビュレート', 'オラオラ', 'apkf', 'blade'}
+KICK_ONLY = {'tenkaichi', 'バウト', 'bout', 'zone', 'burst', 'チャクリキ', 'トリビュレート', 'オラオラ', '野良犬祭'}
 ABROAD = r'中国|タイ|韓国|香港|台湾|ミャンマー|カンボジア|アメリカ|オランダ|イタリア|フランス|ドイツ|ロシア|オーストラリア|シンガポール|マカオ|ベトナム|フィリピン|モンゴル|ウズベキスタン'   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 
@@ -95,6 +95,7 @@ def fighter(x):
     import shootboxing
     from rise import norm_name
     name = norm_name(re.sub(r'\s*\(.*$', '', m[2]))
+    name = re.sub(r'^(?:王者|挑戦者|前王者|暫定王者)[・･]', '', name)   # 「王者・入田和樹 vs 挑戦者・大道翔貴」（108回目）
     gym = shootboxing.gym(m[3] or '')
     if re.search(r'級|王者|位$', gym):
         gym = ''
@@ -250,7 +251,7 @@ def run(tag):
                                    'khaos': 'KHAOS', 'wpmf': 'WPMF', 'nkb': 'NKB',
                                    'K-1甲子園': 'K-1甲子園', 'ジャパンキック': 'ジャパンキック', 'イノベーション': 'INNOVATION',
                                    'shootboxing': 'シュートボクシング', 'njkf': 'NJKF', 'j-girls': 'J-GIRLS', '全日本キック': '全日本キック',
-                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ', 'ムエタイsf': 'MuayThai Super Fight', 'korakuen-jambull': '後楽園ジャンブル', 'goat': 'キックボクシングフェス GOAT', 'burst': 'BURST', 'tenkaichi': 'TENKAICHI', 'バウト': 'BOUT', 'bout': 'BOUT', 'zone': 'ZONE', 'no-kick-no-life': 'NO KICK NO LIFE', 's-battle': 'S-BATTLE', 'm-one': 'M-ONE', 'stand-up': 'Stand up', 'スックワンキントーン': 'スック・ワンキントーン', 'チャクリキ': 'チャクリキ', '野良犬祭': '野良犬祭', 'バンゲリングベイ': 'バンゲリングベイ', 'トリビュレート': 'TRIBELATE', 'オラオラ': 'オラオラコロシアム', 'apkf': 'APKF', 'krossxover': 'KROSS×OVER', 'blade': 'BLADE'}.get(tag, tag)
+                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ', 'ムエタイsf': 'MuayThai Super Fight', 'korakuen-jambull': '後楽園ジャンブル', 'goat': 'キックボクシングフェス GOAT', 'burst': 'BURST', 'tenkaichi': 'TENKAICHI', 'バウト': 'BOUT', 'bout': 'BOUT', 'zone': 'ZONE', 'no-kick-no-life': 'NO KICK NO LIFE', 's-battle': 'S-BATTLE', 'm-one': 'M-ONE', 'stand-up': 'Stand up', 'スックワンキントーン': 'スック・ワンキントーン', 'チャクリキ': 'チャクリキ', '野良犬祭': '野良犬祭', 'バンゲリングベイ': 'バンゲリングベイ', 'トリビュレート': 'TRIBELATE', 'オラオラ': 'オラオラコロシアム', 'apkf': 'APKF', 'blade': 'BLADE'}.get(tag, tag)
         sid = e['date'].replace('-', '')
         cur = byday.setdefault(sid, {'ev': dict(e, sb_id=sid, url=BASE + u + '/'), 'bouts': []})
         have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
