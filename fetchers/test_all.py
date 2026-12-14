@@ -1019,3 +1019,11 @@ assert sorted((m['no'], m['a'], m['b'], m['winner'], m['final']) for m in _ms) =
     ('6', 'Jeong Giryong', 'Sanshiro Inoue', '2', True)], _ms
 assert _ibb.when_key('Sat 12/05 at 12:05 PM') < _ibb.when_key('Sun 12/06 at 9:50 AM') < _ibb.when_key('Sun 12/06 at 10:24 AM')
 print('IBJJF の対戦表（bjjcompsystem.com）の区分のページの読み取り ok（作業G）')
+import asjjf_bracket as _asb
+_dv, _fs, _ch = _asb.parse_view(read('asjjf_bracket_view.html'))
+assert _dv == 'Male White Adult 18 Light' and _ch == 'Eiku Kurihara', (_dv, _ch)
+assert [(f['no'], f['a'], f['b'], f['winner']) for f in _fs] == [
+    ('35', 'Toma Matsura', 'Rikiya Matsumoto', '2'), ('43', 'Rikiya Matsumoto', 'Shuntaro Takemura', '1'),
+    ('44', 'Kensho Hamada', 'Eiku Kurihara', '2'), ('49', 'Rikiya Matsumoto', 'Eiku Kurihara', '2')], _fs
+assert _asb.tkey('Eiku Kurihara') == _asb.tkey('Kurihara  Eiku')
+print('ASJJF の公開のトーナメント表（asjjf.org/public/bracketsView）の読み取り ok（作業G）')

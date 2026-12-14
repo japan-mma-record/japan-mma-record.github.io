@@ -270,35 +270,41 @@ def load():
         events[e['event_id']] = e
         bouts[e['event_id']].extend(jb_b.get(e['event_id'], []))   # 選手番号は手で入れた柔術の試合と同じく空（同じ名前の MMA の選手に結ばない）
 
-    # IBJJF の日本の大会のトーナメント表の自動の取り込み（data/auto/ibjjf_bracket/、fetchers/ibjjf_bracket.py。作業G 2026-12-15）。
-    # 同じ IBJJF の大会番号の大会がすでにあれば（手で入れたもの）、そこに試合を足す。入賞者（data/podium.tsv・BJJ MATCH LOG）は
-    # 同じ日付・名前・大会番号でこの大会にまとまる
+    # IBJJF・ASJJF（SJJJF）の日本の大会のトーナメント表の自動の取り込み（data/auto/ibjjf_bracket/・asjjf_bracket/、
+    # fetchers/ibjjf_bracket.py・asjjf_bracket.py。作業G 2026-12-15）。同じ大会番号（ibjjf.com/events/N・asjjf.org/main/eventResults/N）の大会が
+    # すでにあれば（手で入れたもの）、そこに試合を足す。入賞者（data/podium.tsv・BJJ MATCH LOG）は同じ日付・名前・大会番号でこの大会にまとまる
     def _ibn(u):
         m = re.search(r'ibjjf(?:db)?\.com/(?:events|ChampionshipResults)/(\d+)', u or '')
-        return m.group(1) if m else None
+        if m:
+            return 'ib#' + m.group(1)
+        m = re.search(r'asjjf\.org/main/event(?:Results|Info)/(\d+)', u or '')
+        return 'as#' + m.group(1) if m else None
     have_ib = {}
     for k, e in events.items():
         for u in (e.get('sources') or '').split():
             if _ibn(u):
                 have_ib.setdefault(_ibn(u), k)
-    ib_b = collections.defaultdict(list)
-    for r in read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'bouts.tsv')):
-        r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
-        ib_b[r['event_id']].append(r)
-    for e in read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'events.tsv')):
-        n = next((_ibn(u) for u in (e.get('sources') or '').split() if _ibn(u)), None)
-        k = have_ib.get(n) if n else None
-        if k:
-            for b in ib_b.get(e['event_id'], []):
-                b['_oeid'], b['_ono'] = e['event_id'], str(b.get('match_no') or '').strip()   # 所属（gyms.tsv）はもとの番号で引く
-            bouts[k].extend(ib_b.get(e['event_id'], []))
-            continue
-        if e['event_id'] in events:
-            continue
-        e['name'] = methods.event_name(e.get('name'))
-        e['sources'] = methods.clean_sources(e.get('sources'))
-        events[e['event_id']] = e
-        bouts[e['event_id']].extend(ib_b.get(e['event_id'], []))   # 選手番号は空（ほかの柔術の試合と同じ）
+    for _dir in ('ibjjf_bracket', 'asjjf_bracket'):
+        ib_b = collections.defaultdict(list)
+        for r in read_tsv(os.path.join(DATA, 'auto', _dir, 'bouts.tsv')):
+            r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
+            ib_b[r['event_id']].append(r)
+        for e in read_tsv(os.path.join(DATA, 'auto', _dir, 'events.tsv')):
+            n = next((_ibn(u) for u in (e.get('sources') or '').split() if _ibn(u)), None)
+            k = have_ib.get(n) if n else None
+            if k:
+                for b in ib_b.get(e['event_id'], []):
+                    b['_oeid'], b['_ono'] = e['event_id'], str(b.get('match_no') or '').strip()   # 所属（gyms.tsv）はもとの番号で引く
+                bouts[k].extend(ib_b.get(e['event_id'], []))
+                continue
+            if e['event_id'] in events:
+                continue
+            e['name'] = methods.event_name(e.get('name'))
+            e['sources'] = methods.clean_sources(e.get('sources'))
+            events[e['event_id']] = e
+            if n:
+                have_ib[n] = e['event_id']
+            bouts[e['event_id']].extend(ib_b.get(e['event_id'], []))   # 選手番号は空（ほかの柔術の試合と同じ）
 
     add_sherdog_only(site, events, bouts, fighters)
 
@@ -345,7 +351,7 @@ def load():
             SAMEID[n] = tid
     # 柔術の試合番号（マット番号つき、data/bjj_mats.tsv：date, fighter1, fighter2, label 例「MAT2-33・準々決勝」）
     mats = {}
-    for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'mats.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'mats.tsv')):
         k0 = (r['date'], frozenset((norm(alias(r['fighter1'])), norm(alias(r['fighter2'])))), norm((r.get('division') or '').split('・')[0]))
         no = re.match(r'MAT\d+-(\d+)', r['label'])
         mats[k0 + (no.group(1) if no else '',)] = r['label']
@@ -2085,7 +2091,7 @@ def main():
     GYMV = {}
     def vkey(n):
         return unicodedata.normalize('NFKC', re.sub(r'[\s・･　]', '', n or '')).translate(ITAIJI).lower()
-    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')):   # 後ろは JBJJF・IBJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
+    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')):   # 後ろは JBJJF・IBJJF・ASJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
         g = GNAME((r.get('gym') or '').strip())
         if not g or not r.get('event_id') or not r.get('name'):
             continue
