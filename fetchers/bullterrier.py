@@ -70,7 +70,7 @@ def parse(page, url):
         return None
     date = '%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
     venue = ''
-    mv = re.search(r'\d日\s*(?:[(（][^)）]*[)）])?\s*[、,]?\s*([^。]*?)(?:において|にて|で開催|で行われ)', head)
+    mv = re.search(r'\d日\s*(?:[(（][^)）]*[)）])?\s*[、,]?\s*([^。]*?)(?:において|におきまして|にて|で開催|で行われ)', head)
     if mv:
         venue = re.split(r'[・]', mv.group(1).strip())[-1].strip()
     name = event_name(title_of(page))
@@ -106,11 +106,18 @@ def parse(page, url):
         if div is None:
             skipped += 1; continue
         rest = ln[mp.end():].strip(' 　:：')
-        if rest.count('[') != 1 or rest.count(']') != 1:
+        if rest.count('[') == 1 and rest.count(']') == 1:
+            mm = re.match(r'(.+?)\s*\[([^\]]*)\]\s*(.*)$', rest)
+            g = (mm.group(1), mm.group(2), mm.group(3)) if mm else None
+        elif rest.count('(') == 1 and rest.count(')') == 1 and '[' not in rest:
+            # 古い記事の「名前（所属）」の書き方（2013年ごろまで）
+            mm = re.match(r'(.+?)\s*\(([^()]*)\)\s*$', rest)
+            g = (mm.group(1), '', mm.group(2)) if mm else None
+        else:
+            g = None
+        if not g or not g[0].strip():
             skipped += 1; continue
-        mm = re.match(r'(.+?)\s*\[([^\]]*)\]\s*(.*)$', rest)
-        if not mm or not mm.group(1).strip():
-            skipped += 1; continue
+        mm = type('M', (), {'group': lambda self, i: g[i - 1]})()
         nm = mm.group(1).strip()
         nm = nm.replace(' ', '') if re.search(r'[一-鿿぀-ゟ]', nm) else nm.replace(' ', '・') if re.fullmatch(r'[゠-ヿ ]+', nm) else nm
         team = mm.group(3).strip()
