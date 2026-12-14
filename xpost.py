@@ -198,11 +198,12 @@ def buffer_x_channel():
     raise RuntimeError('Buffer に X のチャンネルが見つからない')
 
 
-def post_buffer(text):
+def post_buffer(text, day=None):
     """Buffer（無料プランでも API が使える）経由で X に投稿する。X の API 料金はかからない"""
-    # 毎朝 日本時間 8:00 に出す（GitHub の起動が遅れて 8:00 を過ぎたときは2分後）
+    # その日の 日本時間 8:00 に出す（前の晩に予約しておく。8:00 を過ぎていたら2分後）
     now = datetime.datetime.now(datetime.timezone.utc)
-    at8 = datetime.datetime.now(JST).replace(hour=8, minute=0, second=0, microsecond=0).astimezone(datetime.timezone.utc)
+    day = day or datetime.datetime.now(JST).date()
+    at8 = datetime.datetime(day.year, day.month, day.day, 8, 0, tzinfo=JST).astimezone(datetime.timezone.utc)
     due = (at8 if at8 > now + datetime.timedelta(minutes=2) else now + datetime.timedelta(minutes=2)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
     q = ('mutation($text: String!, $ch: ChannelId!, $due: DateTime!) { createPost(input: { text: $text, channelId: $ch, '
          'schedulingType: automatic, mode: customScheduled, dueAt: $due }) { __typename } }')
@@ -220,7 +221,7 @@ def mark_done(path, day):
     g = lambda *a: subprocess.run(['git', '-C', here, *a], capture_output=True, text=True)
     g('config', 'user.name', 'github-actions[bot]')
     g('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com')
-    g('add', 'data/xpost_done.txt')
+    g('add', path)
     g('commit', '-m', f'X の投稿を予約した（{day.isoformat()}、自動）')
     for i in range(5):
         g('pull', '--rebase', '-X', 'theirs', 'origin', 'main')
@@ -230,23 +231,41 @@ def mark_done(path, day):
 
 
 def main():
-    day = datetime.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else datetime.datetime.now(JST).date()
+    # GitHub の決まった時刻の起動は何時間も遅れる（2026-12-13 は朝の分が夕方に動いた）ので、
+    # X は前の晩のうちに「次の朝 8:00」で Buffer に予約する。日本時間 8:00 より前に動いたときだけ、その日の分を予約する
+    nowj = datetime.datetime.now(JST)
+    today = nowj.date()
+    day = datetime.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else (today if nowj.hour < 8 else today + datetime.timedelta(days=1))
     long_post = os.environ.get('X_LONG_POST', '0') == '1'
     with_url = os.environ.get('X_INCLUDE_URL', '0') == '1'
     if os.environ.get('BUFFER_PRIVATE_KEY'):
         buffer_auth()   # 投稿がない日も、Buffer の鍵を毎日新しくしておく（使われない鍵が切れないように）
     # 同じ日に2回投稿しない（朝のうちに何回か起動して、GitHub の起動の遅れに備えている）
     done_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'xpost_done.txt')
-    if len(sys.argv) <= 1 and os.path.exists(done_p) and open(done_p).read().strip() == day.isoformat():
-        print('今日の分はもう投稿の予約が済んでいる')
+    bsky_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'bsky_done.txt')
+    x_done = len(sys.argv) <= 1 and os.path.exists(done_p) and open(done_p).read().strip() == day.isoformat()
+    # Bluesky は予約ができないので、その日のうちに1回だけ、動いた時に投稿する
+    bsky_day = day if len(sys.argv) > 1 else today
+    bsky_done = len(sys.argv) <= 1 and os.path.exists(bsky_p) and open(bsky_p).read().strip() == bsky_day.isoformat()
+    if x_done and bsky_done:
+        print('X の予約も Bluesky の投稿も済んでいる')
         return
     text = build_text(day, long_post, with_url)
-    if not text:
-        print('この日の大会がないので投稿しない')
-        return
+    failed = False
+    if not text or x_done:
+        print('この日の X の予約は済んでいる' if x_done else 'この日の大会がないので X には投稿しない')
+    else:
+        failed = post_x_all(text, day, long_post, done_p)
+    if not bsky_done:
+        failed = post_bsky_day(bsky_day, bsky_p) or failed
+    if failed:
+        sys.exit(1)
+
+
+def post_x_all(text, day, long_post, done_p):
     print(text)
     print(f'--- 文字数（Xの数え方）: {weight(text)}')
-    if all(os.environ.get(k) for k in ('X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_TOKEN_SECRET')):
+    if day == datetime.datetime.now(JST).date() and all(os.environ.get(k) for k in ('X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_TOKEN_SECRET')):   # X の API は予約できないので、その日の分だけ
         r = post(text)
         print('投稿しました:', r.get('data', {}).get('id'))
     else:
@@ -257,23 +276,31 @@ def main():
         print(f'Buffer の鍵: {len(k)}文字' + ('（伏せ字の「•」が入っている。コピーし直しが必要）' if '•' in k or '*' in k else ''))
         bt = build_text(day, long_post, True)   # Buffer 経由なら URL を付けても無料
         try:
-            print('Buffer 経由で X に投稿を入れました:', post_buffer(bt))
+            print(f'Buffer 経由で X に投稿を入れました（{day.isoformat()} 8:00）:', post_buffer(bt, day))
             if len(sys.argv) <= 1:
                 mark_done(done_p, day)
         except Exception as ex:
             print('Buffer 経由の X 投稿に失敗:', ex); failed = True
     else:
         print('Buffer の鍵がないので、Buffer 経由の X 投稿はしていない')
+    return failed
+
+
+def post_bsky_day(day, bsky_p):
+    failed = False
     if os.environ.get('BLUESKY_HANDLE') and os.environ.get('BLUESKY_APP_PASSWORD'):
         bt = build_text(day, False, True, limit=300, wfun=len)   # Bluesky は300文字まで。URLを付けても無料
+        if not bt:
+            return False
         try:
             print('Bluesky に投稿しました:', post_bluesky(bt).get('uri'))
+            if len(sys.argv) <= 1:
+                mark_done(bsky_p, day)
         except Exception as ex:
             print('Bluesky への投稿に失敗:', ex); failed = True
     else:
         print('Bluesky の設定がないので、Bluesky には投稿していない')
-    if failed:
-        sys.exit(1)
+    return failed
 
 
 if __name__ == '__main__':
