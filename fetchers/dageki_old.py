@@ -101,7 +101,7 @@ def parse(raw):
         if h:
             cur = {'no': int(h.group(1)), 'title': l, 'f': [], 'res': None,
                    'skip': skip or bool(re.search(r'(?<!キック)ボクシング|エキシビ', l)),
-                   'rounds': (re.search(r'(\d)回戦', l).group(1) if re.search(r'(\d)回戦', l) else rounds)}
+                   'rounds': (re.search(r'(?<![ナ\d])([345])回戦', l).group(1) if re.search(r'(?<![ナ\d])([345])回戦', l) else rounds)}
             bouts.append(cur)
             continue
         if cur is not None and cur['res'] and len(cur['f']) == 1 and l.startswith('[') and not re.search(r'\d{1,2}-\d{1,2}', cur['res']):
@@ -154,7 +154,7 @@ def parse(raw):
             meth = r.group(3).strip()
             meth = {'KO': 'KO', 'TKO': 'TKO'}.get(meth, meth)
         else:
-            sc = re.findall(r'(\d{1,2})-(\d{1,2})', res)
+            sc = re.findall(r'(\d{1,2})-(\d{1,2})', res[res.find('['):] if '[' in res else '')
             if sc:
                 a, c = judge(sc, m1)
                 ext = sum(int(x) for x in sc[0]) <= 20   # 1ラウンドの採点（延長）
@@ -168,13 +168,70 @@ def parse(raw):
                 else:
                     meth = ''
             else:
-                meth = '判定' if winner in ('1', '2') else ''
+                meth = '判定' if winner in ('1', '2') else ('引き分け' if winner == 'draw' else '')
             rnd = b['rounds'] if winner and not (sc and ext) else ''
         if winner == 'draw':
             winner = 'd'
         out.append({'match_no': b['no'], 'title': b['title'], 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2,
                     'winner': winner, 'method': meth, 'round': rnd, 'time': tm})
     return venue, out
+
+
+def parse_table(raw):
+    """1999年3月からの表の形（第N試合／ルール／肩書き／○／判定3-0／×／肩書き／名前(所属)／[50-47]…／名前(所属)／戦績）。
+    KO の時間は「2R1分53秒」の行、外国人の名前は所属なしの行のこともある。"""
+    L = [nz(l).translate(Z) for l in text_lines(raw)]
+    venue = ''
+    for l in L[:5]:
+        m = re.match(r'^\d{4}年\d+月\d+日\(.\)\s*(\S+?)(大会)?$', l)
+        if m:
+            venue = m.group(1)
+    out, cur = [], None
+    for l in L:
+        h = re.match(r'^第\s*(\d+)\s*試合\s*(.*)$', l)
+        if h:
+            cur = {'no': int(h.group(1)), 'title': h.group(2), 'tl': 0, 'marks': [], 'res': '', 'tm': '', 'names': [], 'sc': []}
+            out.append(cur)
+            continue
+        if cur is None:
+            continue
+        if cur['tl'] == 0 and re.search(r'回戦|契約|級', l) and not re.search(r'王者|位$|チャンピオン', l):
+            cur['title'] = (cur['title'] + ' ' + l).strip()
+            cur['tl'] = 1
+            continue
+        if l in ('○', '×', '△'):
+            cur['marks'].append(l)
+        elif not cur['res'] and re.fullmatch(r'(判定|延長判定)\s*\d-\d|KO|TKO|引き分け|ドロー|反則|失格', l):
+            cur['res'] = l
+        elif re.fullmatch(r'\[\d{1,2}-\d{1,2}\]', l):
+            cur['sc'].append(l)
+        elif re.fullmatch(r'(\d)R(\d+)分(\d+)秒', l):
+            m = re.fullmatch(r'(\d)R(\d+)分(\d+)秒', l)
+            cur['tm'] = '%sR %s:%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
+        elif len(cur['names']) < 2 and cur['marks'] and not re.search(r'\d|王者|チャンピオン|位|級|戦|契約|勝|敗', l):
+            m = NAME.match(l)
+            if m:
+                cur['names'].append((m.group(2).replace(' ', ''), m.group(3).strip()))
+            elif len(l) <= 25:
+                cur['names'].append((l.replace(' ', '') if re.search(r'[一-龥ぁ-ん]', l) else l, ''))
+    res = []
+    for b in out:
+        if len(b['marks']) != 2 or len(b['names']) != 2 or not b['res'] or re.search(r'(?<!キック)ボクシング|エキシビ', b['title']):
+            continue
+        r = b['res']
+        if b['tm'] and re.fullmatch(r'KO|TKO|反則|失格', r):
+            r = b['tm'] + ' ' + r
+        elif b['sc']:
+            r = re.sub(r'\s*\d-\d$', '', r) + ' ' + ''.join(b['sc']).replace('][', '/')
+        f = [b['marks'][i] + b['names'][i][0] + ((' (' + b['names'][i][1] + ')') if b['names'][i][1] else ' (-)') for i in (0, 1)]
+        txt = '\n'.join(['第%d試合 %s' % (b['no'], b['title']), f[0], r, f[1]])
+        _, bs = parse(txt.encode('cp932', 'replace'))
+        for x in bs:
+            for k in ('gym1', 'gym2'):
+                if x[k] == '-':
+                    x[k] = ''
+        res += bs
+    return venue, res
 
 
 def main():
@@ -197,6 +254,8 @@ def main():
             continue
         date = f'{y}-{int(d.group(1)):02d}-{int(d.group(2)):02d}'
         venue, bs = parse(open(p, 'rb').read())
+        if not bs:
+            venue, bs = parse_table(open(p, 'rb').read())
         dirn, name = PROMO[pk]
         print(date, dirn, venue, len(bs), u)
         for b in bs:
