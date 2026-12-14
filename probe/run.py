@@ -9,13 +9,20 @@ def get(u):
         except Exception as e:
             err = str(e); time.sleep(5)
     return 'ERR ' + err
-for kind in ('tags', 'categories'):
-    out = open(f'probe/out/efight_{kind}.tsv', 'w')
-    for n in range(1, 200):
-        s = get(f'https://efight.jp/wp-json/wp/v2/{kind}?per_page=100&page={n}&_fields=id,name,slug,count')
-        if not s.strip().startswith('['): print(kind, 'stop', n, s[:100]); break
+def text(h):
+    h = re.sub(r'<script.*?</script>|<style.*?</style>', '', h, flags=re.S)
+    h = re.sub(r'<br\s*/?>|</p>|</div>|</h\d>|</li>|</td>|</tr>', '\n', h)
+    return html.unescape(re.sub(r'<[^>]+>', '', h))
+out = open('probe/out/tagposts.jsonl', 'w')
+for l in open('probe/ids.txt'):
+    tid, name = l.rstrip('\n').split('\t')
+    for n in range(1, 30):
+        s = get(f'https://efight.jp/wp-json/wp/v2/posts?tags={tid}&per_page=100&page={n}&_fields=id,date,link,title,content')
+        if not s.strip().startswith('['): break
         js = json.loads(s)
         if not js: break
-        for t in js: out.write(f"{t['id']}\t{t['count']}\t{t['slug']}\t{html.unescape(t['name'])}\n")
+        for p in js:
+            if '/result' not in p['link'] and '全試合' not in p['title']['rendered']: continue
+            out.write(json.dumps({'tag': name, 'date': p['date'], 'link': p['link'], 'title': html.unescape(p['title']['rendered']), 'text': text(p['content']['rendered'])}, ensure_ascii=False) + '\n')
         time.sleep(0.5)
-    out.close()
+out.close()
