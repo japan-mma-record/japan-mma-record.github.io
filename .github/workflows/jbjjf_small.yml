@@ -1,0 +1,33 @@
+name: JBJJF のトーナメント表の2人の区分の試合を足す（手動）
+# 参加2人の区分の試合（決勝の1試合）が抜けている大会の【公式結果】の記事を urls に入れて動かす（fetchers/jbjjf_small.py。作業G 2026-12-15）
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: '【公式結果】の記事の住所（空白区切り）'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: jbjjf_small
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/jbjjf_small.py
+        env:
+          JBJJF_SMALL_URLS: ${{ github.event.inputs.urls }}
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/auto/jbjjf_small
+          git diff --cached --quiet && exit 0
+          git commit -m "JBJJF のトーナメント表の2人の区分の試合を足した（手動で動かす取り込み）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

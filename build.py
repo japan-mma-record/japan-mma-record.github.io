@@ -306,6 +306,27 @@ def load():
                 have_ib[n] = e['event_id']
             bouts[e['event_id']].extend(ib_b.get(e['event_id'], []))   # 選手番号は空（ほかの柔術の試合と同じ）
 
+    # JBJJF のトーナメント表の参加2人の区分の試合（data/auto/jbjjf_small/、fetchers/jbjjf_small.py。作業G 2026-12-15）。
+    # 出典に同じ【公式結果】の記事の住所がある大会に足す（同じ区分・同じ2人の試合がすでにあれば足さない）
+    _bysrc = {}
+    for k, e in events.items():
+        for u in (e.get('sources') or '').split():
+            _bysrc.setdefault(u, k)
+    _sm = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'bouts.tsv')):
+        r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
+        _sm[r['event_id']].append(r)
+    for e in read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'events.tsv')):
+        k = next((_bysrc[u] for u in (e.get('sources') or '').split() if u in _bysrc), None)
+        if not k:
+            continue
+        _have = {(norm((b.get('weight') or '').split('・')[0]), frozenset((norm(b.get('fighter1')), norm(b.get('fighter2'))))) for b in bouts[k]}
+        for b in _sm.get(e['event_id'], []):
+            if (norm((b.get('weight') or '').split('・')[0]), frozenset((norm(b['fighter1']), norm(b['fighter2'])))) in _have:
+                continue
+            b['_oeid'], b['_ono'] = e['event_id'], str(b.get('match_no') or '').strip()
+            bouts[k].append(b)
+
     add_sherdog_only(site, events, bouts, fighters)
 
     # 同じ人だと資料で確かめた試合を選手につなぐ（data/links.tsv：date, name, fighter_id, source_url）
@@ -2091,7 +2112,7 @@ def main():
     GYMV = {}
     def vkey(n):
         return unicodedata.normalize('NFKC', re.sub(r'[\s・･　]', '', n or '')).translate(ITAIJI).lower()
-    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')):   # 後ろは JBJJF・IBJJF・ASJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
+    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'gyms.tsv')):   # 後ろは JBJJF・IBJJF・ASJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
         g = GNAME((r.get('gym') or '').strip())
         if not g or not r.get('event_id') or not r.get('name'):
             continue
