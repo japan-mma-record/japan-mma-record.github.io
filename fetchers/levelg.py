@@ -112,12 +112,15 @@ def parse(page, url):
             pl = PLACE.get(key) or ('3' if '3' in key or '三' in key else None)
             if not div or divs[div] > 1 or not pl:
                 skipped += 1; continue
-            g = split_name(mp.group(2))
-            if not g or not g[0]:
-                skipped += 1; continue
-            nm, team = g
-            ja, en = (nm, '') if re.search(r'[^\x00-\x7f]', nm) else ('', nm)
-            rows.append(['level_g', date, name, 'グラップリング（サブミッションオンリー） ' + div.replace('/', ' '), pl, ja, en, team, url, '', ''])
+            rest = mp.group(2)
+            parts = [x for x in re.split(r'(?<=[)）])\s*[、,，/／]?\s*(?=\S)', rest.strip()) if x.strip()] if pl == '3' else [rest]
+            for part in parts:   # 3位が2人、1行に「A（所属）、B（所属）」と書かれていることがある
+                g = split_name(part)
+                if not g or not g[0]:
+                    skipped += 1; continue
+                nm, team = g
+                ja, en = (nm, '') if re.search(r'[^\x00-\x7f]', nm) else ('', nm)
+                rows.append(['level_g', date, name, 'グラップリング（サブミッションオンリー） ' + div.replace('/', ' '), pl, ja, en, team, url, '', ''])
     return date, name, rows, skipped
 
 
