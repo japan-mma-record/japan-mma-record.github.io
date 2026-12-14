@@ -50,7 +50,7 @@ PROMOS = [
     (r'K-1甲子園', 'br_k1koshien', 'K-1甲子園', ''),
     (r'BOM\b', 'br_bom', 'BOM', ''),
     (r'スック・ワンキントーン', 'br_suk', 'スック・ワンキントーン', ''),
-    (r'KING OF STRIKERS', 'br_kos', 'KING OF STRIKERS', ''),
+    (r'KING OF STRIKERS|KOS\s', 'br_kos', 'KING OF STRIKERS', ''),   # 題名が「KOS 9.21 アクロス福岡」の記事も（111回目）
     (r'KPKB|九州プロキック', 'br_kpkb', '九州プロキック', ''),
     (r'全日本キックボクシング協会', 'br_zennihon', '全日本キックボクシング協会', ''),
     (r'ムエローク', 'br_muaylok', 'ムエローク', ''),

@@ -955,3 +955,6 @@ assert [(x['fighter1'], x['gym1'], x['fighter2'], x['gym2'], x['winner'], x['met
 print('BOUTREVIEW の見出しの無い記事の読み取り ok')
 assert boutreview_kick.skip_title('NEXT☆LEVEL関西48 アマキック大会 7.16') and not boutreview_kick.skip_title('INNOVATION 5.25 山梨県流通センター（結果）：磯谷幸貴、地元メインで1R KO勝ち。山梨選抜は4勝3敗で勝ち越し。アマチュア大会も開催')
 print('BOUTREVIEW の記事の題名で飛ばすもの ok')
+_kos = [f for rx, f, _, _ in boutreview_kick.PROMOS if re.match(rx, 'KOS 9.21 アクロス福岡（結果）：JOH、スダ456を1R左肘でKO')]
+assert _kos[:1] == ['br_kos'], _kos   # 題名が「KOS」で始まる KING OF STRIKERS の記事（111回目）
+print('BOUTREVIEW の KOS の題名 ok')
