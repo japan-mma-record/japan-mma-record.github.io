@@ -1,0 +1,17 @@
+name: probe-bd
+on:
+  push:
+    branches: [probe-bd]
+    paths: ['probe/run.py']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 probe/run.py
+      - run: |
+          git config user.name bot; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe/out; git commit -qm "probe results [skip ci]" && git push
