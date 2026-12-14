@@ -1,7 +1,8 @@
 """デジタル鹿砦社通信の観戦記（fetchers/rokusaisha.py で読んだもの）を、団体ごとの data/roku_<団体>/events.tsv・bouts.tsv
-（fetchers/k1group.py と同じ形）に書く（104回目、一度だけ）。build.py が同じ日の同じ団体の大会にまとめ、無い試合を足す。
+（fetchers/k1group.py と同じ形）に書く（104回目）。build.py が同じ日の同じ団体の大会にまとめ、無い試合を足す。
 
-  python3 fetchers/roku_add.py 記事のHTMLのフォルダ
+  python3 fetchers/roku_add.py 記事のHTMLのフォルダ     … 一度だけ（data/roku_* を作り直す）
+  python3 fetchers/roku_add.py --auto                 … 毎週（一覧の最初の3ページの、まだ読んでいない記事だけ足す。.github/workflows/rokusaisha.yml）
 
 ・試合の結果（勝者の行）が1つも無い記事（予告）は入れない。
 ・団体は大会名から決める（下の PROMO）。決まらない大会は入れず、画面に出す。
@@ -63,11 +64,13 @@ def fix_method(meth):
     return meth
 
 
-def main(folder):
-    out = {d: ([], []) for d in DIRS.values()}
-    seen = set()
-    for p in sorted(glob.glob(os.path.join(folder, '*.html'))):
-        s = open(p, encoding='utf-8', errors='replace').read()
+ECOLS = ['sb_id', 'date', 'name', 'venue', 'url']
+BCOLS = ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video']
+
+
+def convert(pages, out, seen):
+    """記事の HTML の並び → out[フォルダ] = (大会の行, 試合の行) に足す"""
+    for name, s in pages:
         ev = rokusaisha.parse(s)
         if not ev or not ev['bouts'] or not any(b['winner'] for b in ev['bouts']):
             continue
@@ -77,15 +80,16 @@ def main(folder):
         url = mu.group(1) if mu and mu.group(1).startswith('http') else ''
         pid = re.search(r'p=(\d+)', url)
         if not pid:
-            print('住所が読めない', p, file=sys.stderr)
+            print('住所が読めない', name, file=sys.stderr)
             continue
         pr = promo_of(ev, rokusaisha.page_text(s))
         if not pr:
             print('団体が決まらない', ev['date'], ev['name'], url, file=sys.stderr)
             continue
-        if (ev['date'], ev['name']) in seen:
+        if (ev['date'], ev['name']) in seen or pid.group(1) in seen:
             continue
         seen.add((ev['date'], ev['name']))
+        seen.add(pid.group(1))
         evs, bts = out[DIRS[pr]]
         evs.append({'sb_id': pid.group(1), 'date': ev['date'], 'name': ev['name'], 'venue': ev['venue'].rstrip('.．'), 'url': url})
         bl = ev['bouts']
@@ -103,10 +107,12 @@ def main(folder):
                         'winner': {'1': '1', '2': '2', 'd': 'draw', 'nc': 'nc'}.get(b['winner'], ''),
                         'method': fix_method(b['method']) if b['winner'] else '', 'round': b['round'] if b['winner'] else '',
                         'time': b['time'] if b['winner'] else '', 'video': ''})
+
+
+def write(out):
     for d, (evs, bts) in out.items():
         os.makedirs(os.path.join(ROOT, 'data', d), exist_ok=True)
-        for name, rows, cols in (('events.tsv', evs, ['sb_id', 'date', 'name', 'venue', 'url']),
-                                 ('bouts.tsv', bts, ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video'])):
+        for name, rows, cols in (('events.tsv', evs, ECOLS), ('bouts.tsv', bts, BCOLS)):
             with open(os.path.join(ROOT, 'data', d, name), 'w', encoding='utf-8', newline='') as fp:
                 w = csv.DictWriter(fp, cols, delimiter='\t', lineterminator='\n')
                 w.writeheader()
@@ -114,5 +120,52 @@ def main(folder):
         print(d, len(evs), '大会', len(bts), '試合')
 
 
+def main(folder):
+    """一度だけ：probe-web で取った記事の HTML のフォルダから、data/roku_* を作り直す"""
+    out = {d: ([], []) for d in DIRS.values()}
+    pages = [(os.path.basename(p), open(p, encoding='utf-8', errors='replace').read()) for p in sorted(glob.glob(os.path.join(folder, '*.html')))]
+    convert(pages, out, set())
+    write(out)
+
+
+def auto(npages=3):
+    """毎週（.github/workflows/rokusaisha.yml）：格闘技のカテゴリの一覧の最初の数ページから、まだ読んでいない記事を読んで data/roku_* に足す"""
+    import common
+    out = {d: ([], []) for d in DIRS.values()}
+    seen = set()
+    for d in DIRS.values():
+        for nm, idx in (('events.tsv', 0), ('bouts.tsv', 1)):
+            pth = os.path.join(ROOT, 'data', d, nm)
+            if os.path.exists(pth):
+                with open(pth, encoding='utf-8') as fp:
+                    out[d][idx].extend(csv.DictReader(fp, delimiter='\t'))
+        for r in out[d][0]:
+            seen.add(r['sb_id'])
+            seen.add((r['date'], r['name']))
+    urls = []
+    for i in range(1, npages + 1):
+        try:
+            lst = common.fetch(f'https://www.rokusaisha.com/wp/?cat=17&paged={i}')
+        except Exception as e:
+            print('一覧が読めない', i, e, file=sys.stderr)
+            continue
+        for m in re.finditer(r'<h2[^>]*>\s*<a href="(https://www\.rokusaisha\.com/wp/\?p=(\d+))"', lst):
+            if m.group(2) not in seen and m.group(1) not in urls:
+                urls.append(m.group(1))
+    pages = []
+    for u in urls:
+        try:
+            pages.append((u, common.fetch(u)))
+        except Exception as e:
+            print('記事が読めない', u, e, file=sys.stderr)
+    n0 = sum(len(v[0]) for v in out.values())
+    convert(pages, out, seen)
+    print('新しい記事', len(urls), '新しい大会', sum(len(v[0]) for v in out.values()) - n0)
+    write(out)
+
+
 if __name__ == '__main__':
-    main(sys.argv[1])
+    if sys.argv[1:] == ['--auto']:
+        auto()
+    else:
+        main(sys.argv[1])

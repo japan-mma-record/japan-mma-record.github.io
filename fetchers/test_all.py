@@ -722,3 +722,18 @@ assert _uwf.is_team('藤原喜明　木戸修') and _uwf.is_team('ビターゼ�
 _e, _b = _uwf.parse('UWF「格闘技オリンピア」開幕戦1985年5月18日　山口・下関 試合結果', '<p>⑥○藤原喜明　木戸修（22分59秒　アキレス腱固め）×スーパー・タイガー　ジョー・ソルコフ</p><p>①○山崎一夫（5分1秒　腕固め）×中野龍雄</p>')
 assert _e['date'] == '1985-05-18' and [(x['fighter1'], x['fighter2'], x['time']) for x in _b] == [('山崎一夫', '中野龍雄', '5:01')], _b
 print('uwf タッグマッチ ok')
+# 鹿砦社通信の観戦記（fetchers/rokusaisha.py・roku_add.py。毎週木曜の rokusaisha.yml。104回目）
+import rokusaisha as _rk
+_e = _rk.parse(read('rokusaisha_insist29.html'))
+assert (_e['name'], _e['date'], _e['venue'], len(_e['bouts'])) == ('KICK Insist 29', '2026-11-22', '後楽園ホール', 11), _e
+_x = _e['bouts'][0]
+assert (_x['match_no'], _x['fighter1'], _x['fighter2'], _x['gym2'], _x['winner'], _x['method'], _x['round']) == ('11', 'ペッダム・ペッティンディーアカデミー', '睦雅', 'ビクトリー', '2', '判定3-0', '5'), _x   # 「挑戦者9位.睦雅（=瀬戸睦雅/…/ビクトリー/…）」
+assert (_e['bouts'][1]['method'], _e['bouts'][1]['round'], _e['bouts'][1]['time']) == ('TKO', '3', '0:51'), _e['bouts'][1]
+# 昔の形（「◎MAGNUM.42（改行）10月23日 後楽園ホール」、1行の「A（…）vs B（…）」、「引分け / 三者三様」、肩書きの行の次が名前）
+_e = _rk.parse(read('rokusaisha_magnum42.html'))
+assert (_e['name'], _e['date'], len(_e['bouts'])) == ('MAGNUM.42', '2016-10-23', 6), _e
+assert (_e['bouts'][1]['fighter1'], _e['bouts'][1]['fighter2'], _e['bouts'][1]['winner']) == ('泰史', '石川直樹', '2') and _e['bouts'][2]['winner'] == 'd' and _e['bouts'][2]['fighter2'].startswith('シップムーン'), _e['bouts'][:3]
+# 韓国の選手の「宋俊奕（ソン・ジュンヒョク/…）」はカタカナの名前にする。「KO 1ラウンド 1分58秒」
+_e = _rk.parse(read('rokusaisha_samurai5.html'))
+assert (_e['bouts'][0]['fighter2'], _e['bouts'][0]['winner']) == ('ソン・ジュンヒョク', '2') and (_e['bouts'][1]['method'], _e['bouts'][1]['time']) == ('KO', '1:58'), _e['bouts'][:2]
+print('rokusaisha ok')
