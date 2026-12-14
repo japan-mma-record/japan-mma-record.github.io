@@ -136,6 +136,7 @@ def posts(jsonl=''):
 
 def clean(x):
     x = unicodedata.normalize('NFKC', x.replace('　', ' ')).replace('\xa0', ' ')
+    x = re.sub('[︀-️​-‍⁠﻿]', '', x)   # 異体字セレクタ（「︎大輝」の見えない字）・幅の無い空白
     return re.sub(r'\s+', ' ', x).strip()
 
 
@@ -301,6 +302,31 @@ def rule_of(head, date):
     return RULE_DEFAULT.get(date) or ('MMA' if date <= MMA_UNTIL else 'キック')
 
 
+def key(a, b):
+    k = lambda n: re.sub(r'[\s・･.．=＝]', '', n).lower()
+    return frozenset((k(a), k(b)))
+
+
+def add(cur, x, d, unknown, extra=False):
+    have = {key(b['fighter1'], b['fighter2']) for b in cur['bouts']}
+    if key(x['fighter1'], x['fighter2']) in have:
+        return False
+    if extra:
+        used = {b['match_no'] for b in cur['bouts']}
+        if not x['match_no'] or x['match_no'] in used:
+            return False   # 番号の分からない速報は、同じ試合の書き方違いかもしれないので足さない
+    rule = rule_of(x['head'], d)
+    if not re.search(r'MMA|総合|キック|立ち技|ボクシング|ベアナックル', x['head']):
+        unknown.append((d, rule, x['head']))
+    g = re.search(r'(無差別級|[^\s(（:：】]*級)', x['head'])
+    kg = re.search(r'(\d+(?:\.\d+)?)\s*[kK]g\s*(以下|超|未満)?', x['head'])
+    weight = ' '.join(v for v in ((g[1] if g else ''), (kg[1] + 'kg' + (kg[2] or '') if kg else '')) if v)
+    title = (weight + ' / ' if weight else '') + x['head'] + (' / MMAルール' if rule == 'MMA' and not re.search(r'MMA|総合', x['head']) else '')
+    cur['bouts'].append({'sb_id': cur['ev']['sb_id'], 'match_no': x['match_no'], 'label': x['label'], 'title': title, 'fighter1': x['fighter1'], 'gym1': '',
+                         'fighter2': x['fighter2'], 'gym2': '', 'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'video': ''})
+    return True
+
+
 def run(jsonl=''):
     ps = posts(jsonl)
     print('記事', len(ps))
@@ -317,23 +343,29 @@ def run(jsonl=''):
         venue = venue or ''
         sid = d.replace('-', '')
         cur = byday.setdefault(sid, {'ev': {'sb_id': sid, 'date': d, 'name': name, 'venue': venue, 'url': p['link']}, 'bouts': []})
-        have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}
         nums = [x['match_no'] for x in bs]
         if not all(nums) or len(set(nums)) < len(nums):
             for i, x in enumerate(bs):
                 x['match_no'] = str(len(bs) - i)
         for x in bs:
-            if frozenset((x['fighter1'], x['fighter2'])) in have:
-                continue
-            rule = rule_of(x['head'], d)
-            if not re.search(r'MMA|総合|キック|立ち技|ボクシング|ベアナックル', x['head']):
-                unknown.append((d, rule, x['head']))
-            g = re.search(r'(無差別級|[^\s(（:：】]*級)', x['head'])
-            kg = re.search(r'(\d+(?:\.\d+)?)\s*[kK]g\s*(以下|超|未満)?', x['head'])
-            weight = ' '.join(v for v in ((g[1] if g else ''), (kg[1] + 'kg' + (kg[2] or '') if kg else '')) if v)
-            title = (weight + ' / ' if weight else '') + x['head'] + (' / MMAルール' if rule == 'MMA' and not re.search(r'MMA|総合', x['head']) else '')
-            cur['bouts'].append({'sb_id': sid, 'match_no': x['match_no'], 'label': x['label'], 'title': title, 'fighter1': x['fighter1'], 'gym1': '',
-                                 'fighter2': x['fighter2'], 'gym2': '', 'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'video': ''})
+            add(cur, x, d, unknown)
+    # 1試合ごとの速報の記事（result_s-）で、全試合結果の記事に無い試合（印の片方が抜けていた BreakingDown13 の SATORU vs ナサンマーティン など）を足す。
+    # 記事の中の日付（無ければ記事の出た日）が全試合結果のある大会の日と同じで、題名に【BD】か BreakingDown・ブレイキングダウンがある記事だけ
+    extra = 0
+    for p in sorted(ps, key=lambda p: p['date']):
+        if not re.search(r'efight\.jp/result_s-\d{8}_\d+', p['link']) or not re.search(r'【BD|(?i:breaking ?down)|ブレイキングダウン|ブレダウ', p['title'] + p['text'][:300]):
+            continue
+        ev, bs = parse(p['text'])
+        d = ev['date'] or p['date'][:10]
+        sid = d.replace('-', '')
+        if sid not in byday or len(bs) != 1:
+            continue
+        x = bs[0]
+        x['match_no'] = x['match_no'] or ''
+        if add(byday[sid], x, d, unknown, extra=True):
+            extra += 1
+            print('速報の記事から足した試合', d, x['fighter1'], 'vs', x['fighter2'], p['link'])
+    print('速報の記事から足した試合', extra)
     if unknown:
         print('見出しにルールの書いていない試合（大会ごとの決まりで入る）', len(unknown))
         for u in unknown[:20]:
@@ -341,7 +373,7 @@ def run(jsonl=''):
     evs, bs = [], []
     for sid, v in sorted(byday.items()):
         evs.append(v['ev'])
-        bs.extend(v['bouts'])
+        bs.extend(sorted(v['bouts'], key=lambda b: int(b['match_no']) if b['match_no'].isdigit() else 0))   # 第1試合から（build.py はこの順に番号を付ける）
     if len(evs) < 20:
         print('!!! 読めた大会が少ないので書き込まない', len(evs))
         return False
