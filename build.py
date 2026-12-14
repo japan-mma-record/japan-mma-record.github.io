@@ -557,7 +557,12 @@ def load():
                                              ('roku_njkf', 'njkf', 'rkn', 'キック', True), ('roku_mto', 'muaythai_open', 'rkm', 'キック', True),
                                              ('roku_shinnihon', 'new_japan_kickboxing', 'rks', 'キック', True), ('roku_ajka', 'all_japan_kickboxing_association', 'rka', 'キック', True),
                                              ('roku_nkb', 'nkb', 'rke', 'キック', True), ('roku_jka', 'japan_kickboxing_association', 'rkj', 'キック', True),
-                                             ('roku_wpmf', 'wpmf_japan', 'rkw', 'キック', True), ('roku_nknl', 'no_kick_no_life', 'rkl', 'キック', True), ('roku_chiba', 'chiba_kick', 'rkc', 'キック', True)):
+                                             ('roku_wpmf', 'wpmf_japan', 'rkw', 'キック', True), ('roku_nknl', 'no_kick_no_life', 'rkl', 'キック', True), ('roku_chiba', 'chiba_kick', 'rkc', 'キック', True),
+                                             # 106回目：古い BOUTREVIEW の data/reports05（2005〜2008年）のうち、GBR の速報などから入った大会がある日のレポート（104回目の2の残り①）。
+                                             # 一番後に読むので、その日の同じ団体の大会にまとめて無い試合だけ足す（大会番号は変わらない）。fetchers/boutreview_old_kick.py で読んだもの
+                                             ('br_r05_ajkf', 'ajkf', 'r5a', 'キック', True), ('br_r05_shinnihon', 'new_japan_kickboxing', 'r5s', 'キック', True),
+                                             ('br_r05_majkf', 'martial_arts_japan_kickboxing_federation', 'r5m', 'キック', True), ('br_r05_njkf', 'njkf', 'r5n', 'キック', True),
+                                             ('br_r05_jnetwork', 'j_network', 'r5j', 'キック', True), ('br_r05_rise', 'rise', 'r5r', 'キック', True), ('br_r05_nkb', 'nkb', 'r5k', 'キック', True)):
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             if r.get('winner') == 'd':   # 引き分けを「d」と書いた取り込み（BOUTREVIEW の旧 DAGEKI・104回目）も「draw」として読む（作業B）
