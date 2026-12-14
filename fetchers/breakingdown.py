@@ -43,18 +43,18 @@ OUT = os.path.join(ROOT, 'data', 'breakingdown')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 API = 'https://efight.jp/wp-json/wp/v2/posts?tags=809&per_page=100&page={}&_fields=id,date,link,title,content'
 
-# Wikipedia（日本語）「BreakingDown」の「大会一覧」（2026-12-14 に読んだもの）：日付 → (大会名, 会場)
+# Wikipedia（日本語）「BreakingDown」の「大会一覧」（2026-12-14 に読んだもの）：日付 → (大会名, 会場)。会場の「非公開」も表のとおり
 EVENTS = {
     '2021-07-04': ('BreakingDown1', 'トライフォース赤坂'),
-    '2021-09-26': ('BreakingDown2', ''),
-    '2021-11-27': ('BreakingDown3', ''),
-    '2022-03-21': ('BreakingDown4', ''),
-    '2022-07-17': ('BreakingDown5', ''),
+    '2021-09-26': ('BreakingDown2', '非公開'),
+    '2021-11-27': ('BreakingDown3', '非公開'),
+    '2022-03-21': ('BreakingDown4', '非公開'),
+    '2022-07-17': ('BreakingDown5', '非公開'),
     '2022-08-16': ('BreakingDown5.5', '都内某所'),
-    '2022-11-03': ('BreakingDown6', ''),
-    '2022-12-04': ('BreakingDown6.5', ''),
+    '2022-11-03': ('BreakingDown6', '非公開'),
+    '2022-12-04': ('BreakingDown6.5', '非公開'),
     '2023-02-19': ('BreakingDown7', '幕張メッセ'),
-    '2023-03-31': ('BreakingDown7.5', ''),
+    '2023-03-31': ('BreakingDown7.5', '非公開'),
     '2023-05-21': ('BreakingDown8', '東京ドームシティ内プリズムホール'),
     '2023-07-01': ('BreakingDown8.5', '都内某所'),
     '2023-08-26': ('BreakingDown9', 'アリーナ立川立飛'),
@@ -358,6 +358,11 @@ def add(cur, x, d, unknown, extra=False):
                 if x['round'] or x['time']:
                     old['round'], old['time'] = x['round'], x['time']
                 return 'fix'
+            if w == old['winner'] and not old['round'] and not old['time'] and (x['round'] or x['time']) and x['method'][:2] == old['method'][:2]:
+                old['round'], old['time'] = x['round'], x['time']   # 全試合結果の記事に R・時間が無く、速報の記事にあるもの
+                if len(x['method']) > len(old['method']) and x['method'].startswith(old['method']):
+                    old['method'] = x['method']
+                return 'fill'
         return False
     if extra:
         used = {b['match_no'] for b in cur['bouts']}
@@ -399,7 +404,7 @@ def run(jsonl=''):
             add(cur, x, d, unknown)
     # 1試合ごとの速報の記事（result_s-）で、全試合結果の記事に無い試合（印の片方が抜けていた BreakingDown13 の SATORU vs ナサンマーティン など）を足す。
     # 記事の中の日付（無ければ記事の出た日）が全試合結果のある大会の日と同じで、題名に【BD】か BreakingDown・ブレイキングダウンがある記事だけ
-    extra = 0
+    extra = filled = 0
     for p in sorted(ps, key=lambda p: p['date']):
         if not re.search(r'efight\.jp/result_s-\d{8}_\d+', p['link']) or not re.search(r'【BD|(?i:breaking ?down)|ブレイキングダウン|ブレダウ', p['title'] + p['text'][:300]):
             continue
@@ -412,12 +417,13 @@ def run(jsonl=''):
         x['match_no'] = x['match_no'] or ''
         x['_title'] = p['title']
         r = add(byday[sid], x, d, unknown, extra=True)
-        if r == 'fix':
+        if r in ('fix', 'fill'):
+            filled += r == 'fill'
             continue
         if r:
             extra += 1
             print('速報の記事から足した試合', d, x['fighter1'], 'vs', x['fighter2'], p['link'])
-    print('速報の記事から足した試合', extra)
+    print('速報の記事から足した試合', extra, '速報の記事で R・時間を入れた試合', filled)
     if unknown:
         print('見出しにルールの書いていない試合（大会ごとの決まりで入る）', len(unknown))
         for u in unknown[:20]:
