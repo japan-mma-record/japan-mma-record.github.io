@@ -1474,7 +1474,10 @@ def load():
             name = alias(r.get('name') or '')
             if not name:
                 continue
-            if re.match(r'(団体|※)', (r.get('division') or '').strip()):
+            _dv = (r.get('division') or '').strip()
+            if _dv and (dn(_dv) == dn(t.get('name')) or re.search(r'トーナメント|選手権', _dv)):
+                continue   # 区分の欄に大会名が入った行（キッズオープントーナメントなどで、名前が名字だけ。正しい区分の同じ入賞が data/podium.tsv にある。作業D 2026-12-14）
+            if re.match(r'(団体|※)', _dv):
                 continue   # 結果ページの「団体成績」「団体優勝」「※（1人の区分）」の見出しを区分と読んだ行（区分の違う同じ入賞が data/podium.tsv にある。作業D 2026-12-14）
             dv = div_ja(r.get('division'))
             hit = [ci for ci in have.get((str(r.get('place')), norm(name).lower()), [])
