@@ -17,7 +17,8 @@ GitHub Actions（ibjjf_bracket.yml、毎週と土・日・祝日の夜）で動�
      （data/matchlog/tournaments.tsv・dates.tsv）の日付と名前に合わせる（build.py が入賞者を同じ大会にまとめられるように）。
      どちらも無ければ、対戦表のいちばん早い試合の日付と、IBJJF の一覧の名前。
   5. data/auto/ibjjf_bracket/events.tsv・bouts.tsv・gyms.tsv・mats.tsv（jbjjf_auto.py と同じ列）と done.tsv（tid, status, categories, bouts, checked）に書く。
-     done.tsv の状態：done（読んだ）、empty（区分の一覧が空。対戦表がもう消えた大会）、partial（読めない区分があった。次の回に読み直す）。
+     done.tsv の状態：done（読んだ）、empty（区分の一覧が空。対戦表がもう消えた大会・bjjcompsystem.com に無い大会）、
+     partial（読めない区分があった・bjjcompsystem.com のトップにまだ出ている〔開かれている最中〕。次の回に読み直す）。
 選手名は対戦表のとおり（ローマ字）。漢字の名前にはしない（推測で漢字にしない。build.py の data/aliases.tsv・same_person.tsv で人がそろえる）。
 使い方: python3 fetchers/ibjjf_bracket.py   （IBJJF_BRACKET_IDS="3164 3165" で番号を指定、IBJJF_BRACKET_DRY=1 で書かずに数だけ出す）
 """
@@ -29,6 +30,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -62,6 +64,11 @@ def get(url, tries=3):
                 b = r.read().decode('utf-8', 'replace')
             time.sleep(1)
             return b
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return ''   # bjjcompsystem.com に無い大会（2017年より前など）は読み直さない
+            last = e
+            time.sleep(5 * (i + 1))
         except Exception as e:
             last = e
             time.sleep(5 * (i + 1))
@@ -199,9 +206,11 @@ def main():
         cands.update(list_events(get(LIST)))
     except Exception as e:
         print('IBJJF の結果の一覧が読めない:', e)
+    live = set()   # bjjcompsystem.com のトップに出ている（開かれている最中・これからの）大会は、読んでも「途中」にして次の回に読み直す
     try:
         for k, v in home_events(get(BASE + '/tournaments')).items():
             cands.setdefault(k, v)
+            live.add(k)
     except Exception as e:
         print('bjjcompsystem.com のトップが読めない:', e)
     for x in (os.environ.get('IBJJF_BRACKET_IDS') or '').split():
@@ -277,7 +286,7 @@ def main():
         bouts = [r for r in bouts if r['event_id'] != eid] + rows
         gyms = [r for r in gyms if r['event_id'] != eid] + gy
         mats = [r for r in mats if r.get('date') != date or r.get('division', '') not in {x['division'] for x in mt}] + mt
-        st = 'partial' if miss else 'done'
+        st = 'partial' if (miss or tid in live) else 'done'
         done[tid] = dict(tid=tid, status=st, categories=str(len(links)), bouts=str(len(rows)), checked=today)
         print(f'{tid} {date} {name}: 区分 {len(links)}、試合 {len(rows)}、決勝が表彰台と違う区分 {nbad}、読めない区分 {miss}')
     if dry:
