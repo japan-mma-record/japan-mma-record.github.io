@@ -925,7 +925,8 @@ _r = _gs.rows_for('2538', 'World IBJJF Jiu-Jitsu No-Gi Championship', '2024', _p
 assert [(x['date'], x['event_name_ja'], x['place'], x['name_en'], x['team']) for x in _r] == [
     ('2024', 'World IBJJF Jiu-Jitsu No-Gi Championship 2024', '2', 'Chikara Yoshinaga', 'Tri-Force Jiu-Jitsu Academy'),
     ('2024', 'World IBJJF Jiu-Jitsu No-Gi Championship 2024', '3', 'Taro Yamada', 'Splash')], _r
-assert len(_gs.rows_for('2538', 'x', '2024', _p.replace('Taro Yamada', 'John Smith'), _T, {}, set(), set(), {})) == 1   # tier B は名前が合わなければ入れない
+assert len(_gs.rows_for('2538', 'x', '2024', _p.replace('Taro Yamada', 'John Smith'), _T, {}, set(), set(), {})) == 1   # 名前が合わなければ入れない
+assert _gs.rows_for('2538', 'x', '2024', _p.replace('Chikara Yoshinaga', 'Maurice Goffart'), _T, {}, set(), set(), {})[0]['name_en'] == 'Taro Yamada'   # トライフォースでも名前で確かめる
 assert _gs.team_tier('Tri-Force International', _T) == 'B' and _gs.team_tier('Tokyo Yellowmans', _T) == 'A' and _gs.team_tier('Purebred Jiu Jitsu Guam', _T) == ''
 assert [_gs.team_tier(x, _T) for x in ('Carpe Diem', 'Carpe Diem Kamakura', 'Carpe Diem BJJ Manila', 'Over Limit BJJ', 'Over Limit BJJ Honjo', 'Tri-Force Belgium Exit Team',
                                        'BJJ Team Marshmallow/Akita-Inu Do e.V.', 'Saitama Jiu-Jitsu Team Portugal', 'Japão Team Jiu-Jitsu', 'Nagoya BJJ Club')] == ['B', 'A', '', 'B', 'A', '', '', '', '', 'B']

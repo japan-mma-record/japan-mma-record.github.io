@@ -11,6 +11,8 @@
              名前がどの語も日本語のローマ字の音でできている（ROMAJI）ときだけ入れる。
      一覧に無い所属でも、名前に日本の地名（Japan・Tokyo・Osaka など。JP_PLACE）が入っていれば tier B として扱う。
      所属の名前に「International」が付くもの（海外の支部のことがある）も tier B。
+     どちらの tier でも、名前が上の「日本の大会の入賞者」と同じか、日本語のローマ字の名前のときだけ入れる（トライフォース・カルペディエム・
+     オガワ柔術などは海外の支部・同じ名前の海外のチームの選手が同じ所属名で出ているため。2026-12-15）。
      海外の地名・国名（Guam・Manila・Korea・Portugal・Belgium など。FOREIGN）が入る所属は入れない。
      match 列が exact の行は所属の名前がまったく同じときだけ、prefix の行は前方一致（「Tri-Force」→「Tri-Force Gotanda」）。
   4. data/podium.tsv に同じ大会（同じ番号の結果ページ）・区分・順位・名前の行があれば入れない（手で入れたものが先）。
@@ -142,8 +144,10 @@ def read_tsv(p):
         return list(csv.DictReader(f, delimiter='\t'))
 
 
-def known():
-    """data/podium.tsv の IBJJF の行：番号→(日付, 大会名)、すでにある入賞の鍵、日本の大会のローマ字の名前。"""
+def known(teams=None):
+    """data/podium.tsv の IBJJF の行：番号→(日付, 大会名)、すでにある入賞の鍵、日本の大会のローマ字の名前
+    （所属が日本のジム〔japan_teams.tsv・日本語の所属名〕のときだけ。日本の大会に来た海外のジムの選手は入れない）。"""
+    teams = teams if teams is not None else load_teams()
     ev, have, jpnames = {}, set(), set()
     for r in read_tsv(os.path.join(DATA, 'podium.tsv')):
         m = re.search(r'ibjjf\.com/events/(\d+)/results', r.get('source_url') or '')
@@ -154,7 +158,8 @@ def known():
                 ev[n] = (d, r.get('event_name_ja') or '')
             have.add((n, norm(r.get('division')).lower(), r.get('place'), name_key(r.get('name_en') or r.get('name_ja'))))
         if r.get('name_en') and r.get('promotion') in ('asjjf', 'sjjjf', 'sjjif', 'jbjjf', 'ibjjf', 'adcc') and \
-                (r.get('promotion') != 'ibjjf' or re.search(r'Japan|Tokyo|Nagoya|Osaka|Kyoto', r.get('event_name_ja') or '')):
+                (r.get('promotion') != 'ibjjf' or re.search(r'Japan|Tokyo|Nagoya|Osaka|Kyoto', r.get('event_name_ja') or '')) and \
+                (team_tier(r.get('team'), teams) or re.search(r'[\u3040-\u30ff\u4e00-\u9fff]', r.get('team') or '')):
             jpnames.add(name_key(r['name_en']))
     mdate = {}
     dates = {r['tid']: r.get('date') for r in read_tsv(os.path.join(DATA, 'matchlog', 'dates.tsv'))}
@@ -176,7 +181,7 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate):
     out = []
     for div, pl, nm, tm in parse(page):
         tier = team_tier(tm, teams)
-        if not tier or (tier == 'B' and name_key(nm) not in jpnames and not romaji_name(nm)):
+        if not tier or (name_key(nm) not in jpnames and not romaji_name(nm)):   # 所属が日本のジムでも、海外の支部の選手がいるので名前でも確かめる（作業D 2026-12-15）
             continue
         if (n, div.lower(), pl, name_key(nm)) in have:
             continue
@@ -189,7 +194,7 @@ def main():
     from common import fetch
     os.makedirs(OUT, exist_ok=True)
     teams = load_teams()
-    ev, have, jpnames, mdate = known()
+    ev, have, jpnames, mdate = known(teams)
     done = {r['event']: r for r in read_tsv(os.path.join(OUT, 'done.tsv'))}
     old = read_tsv(os.path.join(OUT, 'podium.tsv'))
     allm = os.environ.get('IBJJF_GS_ALL') == '1'
