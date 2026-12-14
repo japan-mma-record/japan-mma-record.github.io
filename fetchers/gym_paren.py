@@ -175,7 +175,7 @@ def paren_map(text, name, orig=None):
             pc = pre[-1]
             # 行の頭の半角の「o」「x」（BOUTREVIEW の LEGION など、勝ち・負けの印の代わり）も印とみなす
             ox = pc in 'oxOX' and re.search(r'(?:^|\n)[ \t]*[oxOX][ \t]*$', text[max(0, s - 8):s])
-            if not ox and pc not in '〇○●◯×✕✖△▲☆★◎◇◆□■' and NAMECH.match(pc) and pre[-2:].lower() != 'vs' and pre[-2:] not in ('ＶＳ', 'ｖｓ'):
+            if not ox and pc not in '〇○●◯×✕✖△▲☆★◎◇◆□■' and NAMECH.match(pc) and pre[-2:].lower() != 'vs' and pre[-2:] not in ('ＶＳ', 'ｖｓ') and pc != '対':   # 「名前(所属) 対 名前(所属)」（古い BOUTREVIEW の結果記事。作業B 5回目）
                 continue
         out.append(orig[m.start(1):m.end(1)] if orig is not None else m.group(1))
     return out
