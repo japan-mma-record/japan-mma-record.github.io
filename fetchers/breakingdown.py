@@ -97,12 +97,15 @@ METH = r'^(再々延長|再延長|延長|本戦)?\s*(判定|T?KO|反則|失格|�
 
 
 def get(url):
-    for i in range(3):
+    err = ''
+    for i in range(4):
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ja'})
-            return urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'replace')
-        except Exception:
-            time.sleep(5)
+            req = urllib.request.Request(url, headers={'User-Agent': UA})
+            return urllib.request.urlopen(req, timeout=90).read().decode('utf-8', 'replace')
+        except Exception as e:
+            err = str(e)
+            time.sleep(10)
+    print('読めなかった', url, err)
     return ''
 
 
@@ -118,8 +121,10 @@ def posts(jsonl=''):
     out = []
     for n in range(1, 80):
         s = get(API.format(n))
-        if not s.strip().startswith('['):
+        if not s.strip().lstrip('\ufeff').startswith('['):
+            print('JSON でない', n, s[:200].replace('\n', ' '))
             break
+        s = s.strip().lstrip('\ufeff')
         js = json.loads(s)
         if not js:
             break
@@ -186,7 +191,9 @@ def method_of(m, winner):
         if det:
             kind = f'{kind}（{det}）'
         if exr:
-            kind += f'（{ext or "延長"}R）'
+            en = re.search(r'延長\s*(\d*)\s*R', m)
+            kind += f'（{ext or "延長"}{en[1] if en else ""}R）'
+            rd = ''   # 延長の何ラウンド目かは本戦と数え方が違うので R の欄には入れない
     else:
         kind = ''   # 「延長勝利」など、決まり手の書いていないもの
         rd = tm = ''
@@ -248,7 +255,10 @@ def parse_block(b):
     method, rd, tm = method_of(meth[0], winner)
     if winner == 'draw' and (not method or method.startswith('判定')):
         method = '引き分け'
-    return head, name_of(names[0]), name_of(names[1]), winner, method, rd, tm
+    n1, n2 = name_of(names[0]), name_of(names[1])
+    if n2 and n1.endswith(n2) and len(n1) > len(n2):   # 「ダンチメン・あつきMASAMUNE」（記事の書き間違いで相手の名前が付いたもの。BreakingDown8.5）
+        n1 = n1[:-len(n2)]
+    return head, n1, n2, winner, method, rd, tm
 
 
 def parse(txt, date_hint=''):
