@@ -485,6 +485,8 @@ def load():
                                              ('efs_knockout', 'knockout', 'sko', 'キック', True), ('efs_nariagari', 'nariagari', 'sna', 'キック', True),
                                              ('efs_rws', 'rws_japan', 'srw', 'キック', True), ('efs_kwc', 'kickboxing_world_cup', 'skw', 'キック', True),
                                              ('efs_msf', 'muaythai_super_fight', 'smsf', 'キック', True), ('efs_njkf', 'njkf', 'snj', 'キック', True),
+                                             # 108回目：eFight のタグ「ムエタイSF」の試合結果の記事（fetchers/efight_kick.py。毎週）。Suk Wanchai MuayThai Super Fight（名古屋）
+                                             ('efight_mtsf', 'muaythai_super_fight', 'emt', 'キック', True),
                                              ('efs_senjo', 'senjo', 'ssj', 'キック', True), ('efs_kspirit', 'k_spirit', 'ksp', 'キック', True),
                                              ('efs_glory', 'glory', 'sgl', 'キック', True), ('efs_rise', 'rise', 'srs', 'キック', True),
                                              ('efs_jka', 'japan_kickboxing_association', 'sja', 'キック', True), ('efs_deepkick', 'deep_kick', 'skd', 'キック', True),
@@ -2073,7 +2075,7 @@ def main():
     bout_out = {}
     used = set()
     AMA_PROMOS = set(site.get('amateur_promotions') or [])
-    AMA_BOUT = re.compile(r'アマチュア|アマキック|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
+    AMA_BOUT = re.compile(r'アマチュア|アマキック|セミプロ|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
     # タッグマッチ（名前が「A＆B」）の試合は、組んだ選手それぞれの戦績にも入れる（管理者の指示 2026-12-11）
     NAMEID = collections.defaultdict(set)
     for fid0, nm0 in fighters.items():

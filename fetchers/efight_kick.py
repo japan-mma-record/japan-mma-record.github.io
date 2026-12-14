@@ -42,7 +42,8 @@ TAGS = {'majapankick': ('efight_majkf', ''), 'rebels': ('efight_rebels', '2021-0
         'K-1甲子園': ('efight_k1koshien', ''), 'ジャパンキック': ('efight_jka', '2019-01-01'), 'イノベーション': ('efight_innovation', ''),
         # 92回目に足した：公式の取り込みがある団体は、公式に無い年だけ（シュートボクシングは2010年から・NJKF は2009年から公式）
         'shootboxing': ('efight_sb', '2010-01-01'), 'njkf': ('efight_njkf', '2009-01-01'), 'j-girls': ('efight_jgirls', ''),
-        '全日本キック': ('efight_ajkf', ''), 'ムエローク': ('efight_muaylok', ''), 'bom': ('efight_bom', ''), 'm-1': ('efight_m1muaythai', '')}   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
+        '全日本キック': ('efight_ajkf', ''), 'ムエローク': ('efight_muaylok', ''), 'bom': ('efight_bom', ''), 'm-1': ('efight_m1muaythai', ''),
+        'ムエタイsf': ('efight_mtsf', '')}   # 108回目：Suk Wanchai MuayThai Super Fight（名古屋。2015年から）   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
 
 
@@ -177,6 +178,9 @@ def parse(lines, sb_id, pub=''):
                         rd = r2[1] if r2 and not method.startswith('判定') else ''
                     if winner == 'draw' and method in ('', 'ドロー', '判定'):
                         method = '引き分け'
+                    dm = re.match(r'^(?:ドロー|引き?分け?)\s*[(（]?\s*(?:判定)?\s*(\d)\s*[-－]\s*(\d)', mt)
+                    if winner == 'draw' and dm:   # 「ドロー(1-0/30-29、29-29、29-29)」は判定1-0の引き分け（採点から数え直さない。108回目）
+                        method = f'判定{dm[1]}-{dm[2]}'
                     mno = re.search(r'第\s*(\d+)\s*試合', head)
                     lab = re.match(r'^(\S+)', head)
                     bouts.append({'sb_id': sb_id, 'match_no': mno[1] if mno else '', 'label': lab[1] if lab else '', 'title': re.sub(r'^\S+\s*', '', head),
@@ -227,7 +231,7 @@ def run(tag):
                                    'khaos': 'KHAOS', 'wpmf': 'WPMF', 'nkb': 'NKB',
                                    'K-1甲子園': 'K-1甲子園', 'ジャパンキック': 'ジャパンキック', 'イノベーション': 'INNOVATION',
                                    'shootboxing': 'シュートボクシング', 'njkf': 'NJKF', 'j-girls': 'J-GIRLS', '全日本キック': '全日本キック',
-                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ'}.get(tag, tag)
+                                   'ムエローク': 'ムエローク', 'bom': 'BOM', 'm-1': 'M-1ムエタイチャレンジ', 'ムエタイsf': 'MuayThai Super Fight'}.get(tag, tag)
         sid = e['date'].replace('-', '')
         cur = byday.setdefault(sid, {'ev': dict(e, sb_id=sid, url=BASE + u + '/'), 'bouts': []})
         have = {frozenset((x['fighter1'], x['fighter2'])) for x in cur['bouts']}

@@ -637,6 +637,11 @@ _e, _b = efight_kick.parse(efight_kick.body_lines(read('efight_knockout_20170212
 assert _e['name'] == 'KNOCK OUT vol.1' and len(_b) == 7, (_e, len(_b))
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('不可思', 'クロスポイント大泉', '山口裕人', '1', 'KO', '3', '1:50'), _b[0]
 assert _b[3]['winner'] == 'draw' and _b[6]['method'] == '判定3-0'
+# ムエタイSF（108回目）：「判定2-0(30-29、29-29、30-28)」・「2RTKO(…)」、セミプロの試合は入る（build.py でアマチュア（立ち技）にする）
+_e, _b = efight_kick.parse(efight_kick.body_lines(read('efight_mtsf_vol12_p3.html')), 'x')
+assert len(_b) == 7 and (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('袴田悠太', '1', '判定2-0') and (_b[3]['method'], _b[3]['round']) == ('TKO', '2'), _b[:4]
+_e, _b = efight_kick.parse(['2026年8月8日(土)愛知・東別院テラスホール', '▼メインイベント第10試合 58kg契約 3分3R', '△ 一仁(真樹ジムAICHI)', 'ドロー(1-0/30-29、29-29,29-29)', '△中島大翔(GETOVER)'], 'x')
+assert (_b[0]['winner'], _b[0]['method']) == ('draw', '判定1-0'), _b
 print('eFight の試合結果の記事: 正常')
 
 # BOUTREVIEW の試合結果の記事（boutreview_kick.py、91回目に足した。公式に結果の一覧が無いキックの団体・大会）
