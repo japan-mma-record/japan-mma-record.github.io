@@ -300,6 +300,15 @@ def parse(txt, date_hint=''):
     return ev, out
 
 
+def explicit_rule(head):
+    """見出しに書いてあるルール（書いていなければ ''）"""
+    if re.search(r'MMA|総合', head):
+        return 'MMA'
+    if re.search(r'キック|立ち技|ボクシング|ベアナックル', head):
+        return 'キック'
+    return ''
+
+
 def rule_of(head, date):
     if re.search(r'MMA|総合', head):
         return 'MMA'
@@ -340,6 +349,15 @@ def add(cur, x, d, unknown, extra=False):
     have = {key(b['fighter1'], b['fighter2']): b for b in cur['bouts']}
     old = have.get(key(x['fighter1'], x['fighter2']))
     if old:
+        if extra:
+            # 全試合結果の記事の見出しにルールが無く（大会ごとの決まりで入れた試合）、速報の記事の見出しにルールが書いてあるときは、速報の方に合わせる
+            # （BreakingDown5.5 の「スペシャルワンマッチ キックボクシングルール」3試合、BreakingDown4 の井原涼 vs 渡部隼、
+            #   BreakingDown13.5・15.5 の「MMAルール」「ベアナックルMMA」の4試合。作業E 4回目）
+            oh = re.sub(r' / MMAルール$', '', old['title'])
+            xr = explicit_rule(x['head'])
+            if xr and not explicit_rule(oh) and xr != rule_of(oh, d):
+                old['title'] = (oh + (' / MMAルール' if xr == 'MMA' else ' / キックルール')) if oh else x['head']
+                print('速報の記事の見出しでルールを直した試合', d, old['fighter1'], 'vs', old['fighter2'], '→', xr)
         if extra and x['winner']:
             # 全試合結果の記事は印の付け間違いがある（BreakingDown14 の安保璃紅 vs 杉村昴汰は「〇安保璃紅 延長判定0-5 ●杉村昴汰」で、記事の見出しは「璃紅が敗北」）。
             # 1試合ごとの速報の記事（写真と本文つき）の方を正しいとして勝敗・決まり手を合わせる（Wikipedia の選手の記事の戦績表とも合う。作業E）
