@@ -1552,6 +1552,12 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - ブラジルブログの ASJJF のカテゴリ（https://btbrasil.livedoor.biz/archives/cat_50247147.html?p=1〜25）には、2014〜2026年の ASJJF・SJJIF の大会の「主な結果」の記事が97本ある（記事の題名・日付はページの中の ld_blog_vars の id・permalink・title・date で取れる）。2024年以降の大会は BJJ MATCH LOG に全部の入賞者があるので使っていない。次に使えるのは、BJJ MATCH LOG に無い大会（King of the Island 2023 などは記事も無い）。
 
 
+### 作業F（柔術・グラップリングのローカル大会とプロ興行の担当。2026年12月14日から3時間ごと。進み具合は data/bjj_local_progress.tsv）
+- 6団体（JBJJF・ASJJF・SJJJF・IBJJF・SJJIF・JJFJ）以外の日本の大会。入賞者は data/podium.tsv、ワンマッチの試合は data/core/events.tsv・bouts.tsv。主催ごとに団体キーを作り data/promotions.tsv と data/site.json の bjj_promotions（試合のある興行は grappling_promotions でもよい）に足す。
+- 主な出典：ブラジルブログ（btbrasil.livedoor.biz）の結果の記事（カテゴリ「Las Conchas」cat_50248049・「その他の大会」cat_50245675・「ART」・「KIT」など）、主催の公式結果（ねわざワールド・ブルテリア・KOK・Level-G・スプラッシュ〔グラップリングツアー〕・paraestra.com）、ジムの大会結果のページ（草柔会岩手 hp-ez.com/hp/soujiukai/page7/）。
+- 団体キー：las_conchas（WHITE RIOT・BLUE DESTINY・COPA Las Conchas・Las Estrellas）、jlt（WEEKDAY OPEN）、jiujitsu_priest（Jiu Jitsu Priest CUP）、redips（コパ・リディプス）、reversal（リバーサル主催）、dellariva（デラヒーバカップ2011）、copa_alliance、alma、aji_gifu、infight_japan（群馬オープン）、rolls_gracie_cup、ufcgym_japan、jiujitsu_fighters、fukushima_fukko、ifpro_gi（IF-PROJECT のプロ柔術）、kit・art・duelo・level_g ほか。
+- smoothcomp・asjjf.org の結果ページ（ログイン・Cloudflare）は読めない。ブラジルブログの一部の記事・カテゴリの2ページ目以降は WebFetch で読めないことがある（次の回に検索結果に出た URL から読む）。
+
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
 - BreakingDown（団体 breakingdown、大会の番号は bdn＋日付）は fetchers/breakingdown.py が eFight の「全試合結果」の記事（タグ 809）から data/breakingdown/ に書き、毎週火曜に breakingdown.yml が新しい大会を足す。2026年12月14日で37大会（BreakingDown1〜22・.5 の大会・LEGEND FIGHT）724試合。
 - 新しい大会の名前・会場は、Wikipedia の「BreakingDown」の大会一覧に載ったら fetchers/breakingdown.py の EVENTS に1行足す（足さないと記事の『』の名前になる）。
