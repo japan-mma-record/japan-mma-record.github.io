@@ -290,6 +290,10 @@ def load():
     for to, names in grp.items():
         ids = {b.get(f'fighter{k}_id') for n in names for b, k in BYNM.get(n, ())
                if (b.get(f'fighter{k}_id') or '').startswith('f')}
+        if not ids:   # 番号付きの選手が、あとで試合に付く（海外の記録サイトの突き合わせなど）ときは、選手の一覧の名前で探す（2026-12-14）
+            ids = {i for i, nm in fighters.items() if i.startswith('f') and norm(nm or '').lower() in names}
+            if len(ids) != 1:
+                ids = set()
         if len(ids) > 1:   # 番号の付け間違い（data/id_fixes.tsv で後から外すもの）で f… が2つあるときは、名前が to と同じ選手の番号にする
             ids = {i for i in ids if norm(fighters.get(i) or '').lower() == norm(to).lower()} or ids
         tid = next(iter(ids)) if len(ids) == 1 else 'n' + hashlib.md5(norm(to).encode()).hexdigest()[:9]
