@@ -131,8 +131,16 @@ def fighter(x):
     if not name or len(name) > 30 or '。' in name:
         return None
     g = m[3] or ''
-    if g.count(')') > g.count('('):   # 「(渡辺ジム/山梨) / INNOVATION・S.ウェルター級9位」→ 最初のかっこの中だけ（110回目）
-        g = g[:g.index(')')]
+    if g.count(')') > g.count('('):   # 「(渡辺ジム/山梨) / INNOVATION・S.ウェルター級9位」→ 外側のかっこの中だけ（110回目）
+        dep = 0
+        for k, ch in enumerate(g):
+            if ch == '(':
+                dep += 1
+            elif ch == ')':
+                if dep == 0:
+                    g = g[:k]   # 中のかっこ（「(NEXT LEVEL渋谷/元LPNJ(ルンピニー日本)…王者)」）は飛ばして、外側の閉じかっこまで
+                    break
+                dep -= 1
     g = re.sub(r'\s*/\s*(北海道|青森|岩手|宮城|秋田|山形|福島|茨城|栃木|群馬|埼玉|千葉|東京|神奈川|新潟|富山|石川|福井|山梨|長野|岐阜|静岡|愛知|三重|滋賀|京都|大阪|兵庫|奈良|和歌山|鳥取|島根|岡山|広島|山口|徳島|香川|愛媛|高知|福岡|佐賀|長崎|熊本|大分|宮崎|鹿児島|沖縄)\s*$', '', g)
     gym = shootboxing.gym(g)
     if re.search(r'級|王者|位$|選抜', gym):

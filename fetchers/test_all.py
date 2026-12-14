@@ -900,3 +900,7 @@ assert [(x['match_no'], x['fighter1'], x['gym1'], x['fighter2'], x['gym2'], x['w
     ('9', '小島佑典', '', '河野一平', '若獅子会館MATSUBARA', '1', '延長判定3-0', '', ''),
     ('3', '淺居悠太', 'Team UE', 'TAKUMI', '華王州', '1', 'TKO', '3', '0:55')], _b
 print('BOUTREVIEW の VS の形の記事の読み取り ok')
+# 所属のかっこの中にかっこがあるとき（boutreview_kick.fighter、110回目）：外側のかっこが最後で閉じるときは前と同じ読み方
+assert boutreview_kick.fighter('×喜入 衆(NEXT LEVEL渋谷/元LPNJ(ルンピニー日本)ウェルター級王者、元J-NETWORKスーパーライト級王者)') == ('l', '喜入衆', 'NEXT LEVEL渋谷')
+assert boutreview_kick.fighter('○磯谷幸貴 (渡辺ジム/山梨) / INNOVATION・S.ウェルター級9位') == ('w', '磯谷幸貴', '渡辺ジム')
+print('BOUTREVIEW の所属のかっこ ok')
