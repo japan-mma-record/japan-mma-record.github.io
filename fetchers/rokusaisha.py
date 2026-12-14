@@ -51,7 +51,8 @@ def fighter(line):
     gyms = []
     for part in re.split(r'[/／]', rest):
         part = part.strip()
-        if not part or part.startswith('=') or re.search(r'\d|出身|kg|ｋｇ|歳|Champ|チャンピオン|王者|位|元・|前・', part) or re.fullmatch(COUNTRY, part):
+        # 「前･日本W級C」「元･NKBフェザー級C」のような肩書き（中黒が半角の「･」、チャンピオンを「C」と略したもの）も外す（105回目）
+        if not part or part.startswith('=') or re.search(r'\d|出身|kg|ｋｇ|歳|Champ|チャンピオン|王者|位|元[・･]|前[・･]|級C$', part) or re.fullmatch(COUNTRY, part):
             continue
         if part.startswith(('＝', '=')) or part in ('無所属', 'フリー', '計量失格'):
             continue

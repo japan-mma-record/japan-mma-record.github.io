@@ -733,6 +733,7 @@ assert (_e['bouts'][1]['method'], _e['bouts'][1]['round'], _e['bouts'][1]['time'
 _e = _rk.parse(read('rokusaisha_magnum42.html'))
 assert (_e['name'], _e['date'], len(_e['bouts'])) == ('MAGNUM.42', '2016-10-23', 6), _e
 assert (_e['bouts'][1]['fighter1'], _e['bouts'][1]['fighter2'], _e['bouts'][1]['winner']) == ('泰史', '石川直樹', '2') and _e['bouts'][2]['winner'] == 'd' and _e['bouts'][2]['fighter2'].startswith('シップムーン'), _e['bouts'][:3]
+assert (_e['bouts'][2]['fighter1'], _e['bouts'][2]['gym1']) == ('緑川創', '藤本'), _e['bouts'][2]   # 「緑川創（前･日本W級C/藤本/70.0kg）」の肩書きを外す（105回目）
 # 韓国の選手の「宋俊奕（ソン・ジュンヒョク/…）」はカタカナの名前にする。「KO 1ラウンド 1分58秒」
 _e = _rk.parse(read('rokusaisha_samurai5.html'))
 assert (_e['bouts'][0]['fighter2'], _e['bouts'][0]['winner']) == ('ソン・ジュンヒョク', '2') and (_e['bouts'][1]['method'], _e['bouts'][1]['time']) == ('KO', '1:58'), _e['bouts'][:2]
