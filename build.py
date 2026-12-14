@@ -628,6 +628,9 @@ def load():
                                              ('ef111_tenkaichi', 'tenkaichi_fight', 'e1t', 'キック', True),   # TENKAICHI（群馬）2014年11月30日・2015年3月15日。アマチュアの試合（見出しに TENKAICHI・INNOVATION の無いもの）は入れない
                                              ('ef111_tnt', 'tnt_kick', 'e1n', 'キック', True), ('ef111_sfc', 'sfc_shonan', 'e1f', 'キック', True),   # オヤジ・アマ・グラップリングの試合は入れない
                                              ('ef111_toyota', 'toyota_superchamp', 'e1h', 'キック', True),
+                                             # 112回目：eFight の記事から（手で一度だけ）。GO-1 spirits（2014年7月20日、田頭道場主催。1本の記事の第1部・第2部を1大会にまとめ、第2部は試合番号に8を足した。見出しの無いオープニングファイトは入れない）、
+                                             # BRIDGE（名古屋、アマチュア大会）の中のプロの試合だけ（2014年10月12日 第17・18試合、2017年10月8日 第27試合）
+                                             ('ef112_go1', 'go1_spirits', 'e2g', 'キック', True), ('ef112_bridge', 'bridge_nagoya', 'e2b', 'キック', True),
                                              ('ef111_legend', 'legend_takarazuka', 'e1l', 'キック', True), ('br_hkf', 'hkf', 'bhk', 'キック', True),
                                              ('br_tatsujin', 'pro_karatedo_tatsujin', 'btj', 'キック', True), ('br_gladiatorkick', 'gladiator_kick', 'bgk', 'キック', True),
                                              ('br_burst', 'burst', 'bbu', 'キック', True), ('br_kbfes', 'kickboxing_fes', 'bkf', 'キック', True),
