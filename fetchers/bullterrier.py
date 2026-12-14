@@ -32,6 +32,12 @@ COLS = ['promotion', 'date', 'event_name_ja', 'division', 'place', 'name_ja', 'n
 WT = r'(ルースター|ライトフェザー|フェザー|ライト|ミドル|ミディアムヘビー|ヘビー|スーパーヘビー|ウルトラヘビー)級|オープンクラス|無差別'
 
 
+def _belt(b):
+    """「黄橙緑帯」→「黄/橙/緑帯」（色が並ぶ合同の区分。divja.py が最後の色だけにしないように）"""
+    cs = re.findall(r'オレンジ|白|灰|黄|橙|燈|緑|青|紫|茶|黒', b)
+    return '/'.join(c.replace('燈', '橙') for c in cs) + '帯'
+
+
 def article_links(page):
     out = []
     for m in re.finditer(r'<a[^>]+href="(https?://bjj\.livedoor\.biz/archives/\d+\.html)"[^>]*>([^<]*)</a>', page):
@@ -92,18 +98,18 @@ def parse(page, url):
             t = ln.replace(' ', '')
             f2 = t.startswith('女子')
             t = re.sub(r'^(男子|女子)', '', t)
-            mb = re.search(r'(白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・](白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))?帯', t)
+            mb = re.search(r'(?:白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・]?(?:白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))*帯', t)
             if not mb or not re.search(WT, t):
                 div = None; continue
             age = re.sub(WT, '', t[:mb.start()] + t[mb.end():]).strip()
-            div = ('女子' if f2 else '') + age + mb.group(0).replace('燈', '橙') + ' ' + re.search(WT, t).group(0)
+            div = ('女子' if f2 else '') + age + _belt(mb.group(0)) + ' ' + re.search(WT, t).group(0)
             continue
         if mw and ' / ' in ln and not re.match(r'(準\s*優\s*勝|優\s*勝|[123]\s*位|三\s*位)', ln):
             seg0 = ln.split(' / ')[0].strip()
-            mb = re.search(r'(白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・](白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))?帯', seg0)
+            mb = re.search(r'(?:白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・]?(?:白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))*帯', seg0)
             if not mb:
                 div = None; continue
-            belt = mb.group(0).replace('燈', '橙')
+            belt = _belt(mb.group(0))
             age = seg0.replace(mb.group(0), '').replace('【', '').replace('】', '').strip()
             age = re.sub(r'\s+', '', age).replace('/', '・')
             wt = mw.group(0)
