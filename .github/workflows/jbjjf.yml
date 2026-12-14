@@ -2,6 +2,7 @@ name: JBJJF のトーナメント表の取り込み
 on:
   schedule:
     - cron: '33 19 * * *'   # 毎日 日本時間 4:33（新しい【公式結果】の記事が無ければ一覧を1ページ読むだけで終わる）
+    - cron: '3 13 * * *'    # 毎日 日本時間 22:03。土・日・祝日の夜だけ取り込む（平日は fetchers/bjj_day.py の判定で何もしない。管理者の指示 2026-12-14）
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,8 +18,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - id: day
+        name: 土・日・祝日の夜か（22:03 の起動のときだけ見る）
+        run: |
+          if [ "${{ github.event.schedule }}" = "3 13 * * *" ]; then pip install -q jpholiday && python3 fetchers/bjj_day.py; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
       - run: python3 fetchers/jbjjf_auto.py
+        if: steps.day.outputs.run == 'true'
       - name: 保存
+        if: steps.day.outputs.run == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

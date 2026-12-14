@@ -2,6 +2,7 @@ name: 柔術の入賞記録の取り込み（BJJ MATCH LOG）
 on:
   schedule:
     - cron: '40 17 * * 0'   # 毎週月曜 日本時間 2:40
+    - cron: '3 13 * * *'    # 毎日 日本時間 22:03。土・日・祝日の夜だけ取り込む（平日は fetchers/bjj_day.py の判定で何もしない。管理者の指示 2026-12-14）
   workflow_dispatch:
     inputs:
       dates_only:
@@ -22,14 +23,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - id: day
+        name: 土・日・祝日の夜か（22:03 の起動のときだけ見る）
+        run: |
+          if [ "${{ github.event.schedule }}" = "3 13 * * *" ]; then pip install -q jpholiday && python3 fetchers/bjj_day.py; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
       - run: python3 fetchers/matchlog.py
-        if: ${{ !inputs.dates_only }}
+        if: ${{ !inputs.dates_only && steps.day.outputs.run == 'true' }}
       - run: python3 fetchers/matchlog_dates.py
+        if: steps.day.outputs.run == 'true'
         timeout-minutes: 30
         continue-on-error: true
       - name: アルファベット表記の入賞を日本語名の選手につなぐ表を作り直す
+        if: steps.day.outputs.run == 'true'
         run: pip install pykakasi && python3 fetchers/en_links.py
       - name: 保存
+        if: steps.day.outputs.run == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
