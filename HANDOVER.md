@@ -1580,6 +1580,8 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 6団体（JBJJF・ASJJF・SJJJF・IBJJF・SJJIF・JJFJ）以外の日本の大会。入賞者は data/podium.tsv、ワンマッチの試合は data/core/events.tsv・bouts.tsv。主催ごとに団体キーを作り data/promotions.tsv と data/site.json の bjj_promotions（試合のある興行は grappling_promotions でもよい）に足す。
 - 主な出典：ブラジルブログ（btbrasil.livedoor.biz）の結果の記事（カテゴリ「Las Conchas」cat_50248049・「その他の大会」cat_50245675・「ART」・「KIT」など）、主催の公式結果（ねわざワールド・ブルテリア・KOK・Level-G・スプラッシュ〔グラップリングツアー〕・paraestra.com）、ジムの大会結果のページ（草柔会岩手 hp-ez.com/hp/soujiukai/page7/）。
 - 団体キー：las_conchas（WHITE RIOT・BLUE DESTINY・COPA Las Conchas・Las Estrellas）、jlt（WEEKDAY OPEN）、jiujitsu_priest（Jiu Jitsu Priest CUP）、redips（コパ・リディプス）、reversal（リバーサル主催）、dellariva（デラヒーバカップ2011）、copa_alliance、alma、aji_gifu、infight_japan（群馬オープン）、rolls_gracie_cup、ufcgym_japan、jiujitsu_fighters、fukushima_fukko、ifpro_gi（IF-PROJECT のプロ柔術）、kit・art・duelo・level_g ほか。
+- 2026-12-15（2回目）に足した団体キー：ikkiuchi（一騎討）、matsuri（プロ柔術MATSURI、大阪・世界館）、newaza_mania、rebels_ex、unrivaled（UNRIVALED・ALTANA）、grapplers_league（以上は grappling_promotions）、copa_de_saitama（さいたまオープン・COPA DE SAITAMA 2010〜2012）、borderless（ボーダーレスカップ）、copa_ifproject（COPA IF-PROJECT・adidas CUP・ヘイゾン・グレイシーカップ）、roll_festival（女子の大会）、zst_grappling（ZST の GT-F・全日本グラップリング選手権の表彰台）、ajp_tokyo（アブダビグランドスラム東京 2017〜。2016年は JJFJ 共催で作業D）（以上は bjj_promotions）。作業F の大会番号は e197xx〜e198xx。
+- ブラジルブログ（btbrasil.livedoor.biz）は Actions の peek.yml（enc=euc-jp）なら記事・カテゴリ・検索（/search?q=EUC-JP でURLエンコードした語、&p=2 で次のページ）が全部読める。カテゴリのページは「続きを読む」で切れるので記事のページを読む。記事の本文は <div class="mainbody"> の中。
 - smoothcomp・asjjf.org の結果ページ（ログイン・Cloudflare）は読めない。ブラジルブログの一部の記事・カテゴリの2ページ目以降は WebFetch で読めないことがある（次の回に検索結果に出た URL から読む）。
 
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
