@@ -94,7 +94,7 @@ PROMOS = [
     (r'TENKAICHI', 'br_tenkaichi', 'TENKAICHI', ''),
 ]
 SKIP_HEAD = r'Amateur|AMATEUR|エキシ|アマチュア|ジュニア|JUNIOR|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦|グローブ空手|オヤジファイト'
-MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
+MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd', '―': 'n'}   # 「―」はノーコンテストの印（KPKB、111回目）
 HEAD = re.compile(r'^(?:\[[A-Z ]+\]\s*)?(?:▼\s*)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*(?:第\s*\d+\s*試合)?\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「ダブルメインイベント第1試合（第10試合）」（110回目）   # 「メインイベント(第16試合)」（103回目）
 METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d|\d+\s*R\s*(?:T?KO|判定|一本)|\d+\s*ラウンド\s*(?:T?KO|一本))')   # 「1R KO」「4R 判定0-3」（KING OF STRIKERS。103回目）
 
@@ -124,12 +124,13 @@ def body_lines(content):
 
 
 def fighter(x):
-    m = re.match(r'^([○〇◯◎●×✕△])\s*(.+?)\s*(?:\((.*)\)?)?\s*$', x)
+    x = re.sub(r'^(?:暫定)?(?:王者|挑戦者)\s+(?=[○〇◯◎●×✕△―])', '', x)   # 「王者 ○中島龍之介(…)」「挑戦者 ×…」（KPKB の記事、111回目）
+    m = re.match(r'^([○〇◯◎●×✕△―])\s*(.+?)\s*(?:\((.*)\)?)?\s*$', x)
     if not m:
         return None
     import shootboxing
     from rise import norm_name
-    name = norm_name(re.sub(r'\s*\(.*$', '', m[2])).lstrip('○〇◯◎●×✕△ ')
+    name = norm_name(re.sub(r'\s*\(.*$', '', m[2])).lstrip('○〇◯◎●×✕△― ')
     if not name or len(name) > 30 or '。' in name:
         return None
     g = m[3] or ''
@@ -292,6 +293,9 @@ def parse_loose(lines):
             i += 1
             continue
         mt = re.sub(r'\s*※.*$', '', meth)
+        _ext = re.search(r'延長\s*(?:\d+\s*R\s*)?(?:判定|T?KO)\s*\S+', mt)
+        if _ext and not mt.startswith('延長'):
+            mt = _ext[0]   # 「判定1−1(…)延長判定0−3(…)」の1行は延長の結果（KPKB の記事、111回目）
         mt = re.sub(r'^(\d+)\s*R\s*(\d+)\s*[’\'′:]\s*(\d+)\s*[”"″′]*\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\4 \1R\2分\3秒', mt)
         mt = re.sub(r'^(\d+)\s*R\s*(判定.*)$', r'\2', mt)
         mt = re.sub(r'^(延長|本戦)?\s*\d+\s*R\s*判定\s*', r'\1判定', mt)   # 「延長1R判定 0-3(…)」→「延長判定0-3(…)」
@@ -327,6 +331,11 @@ def fix_year(d, posted):
 def paren_meth(x):
     """かっこで書いた決まり手（PRO-KARATEDO達人の記事など、110回目）：「(4R0分43秒、TKO)」→「TKO 4R0分43秒」、「(判定3-0)※50-46、…」→「判定3-0」、
     「(2R負傷判定3-0)」→「負傷判定3-0」、「(1-0ドロー)」→「ドロー1-0」。それ以外はそのまま"""
+    m = re.match(r'^[\[〔]\s*([^\]〕]*?)\s*(?:※[^\]〕]*)?[\]〕]', x)   # 「[3R判定 3-0 ※30-29(×3)]」「〔1R3分00秒 TKO〕」「[3Rドロー 0-1 ※…]」（ZAIMAX の記事、111回目）
+    if m:
+        y = re.sub(r'^\d+\s*R\s*(?=判定|ドロー)', '', m[1])
+        y = re.sub(r'^ドロー\s*(\d-\d)$', r'ドロー\1', y)
+        return re.sub(r'^(\d+)\s*R\s*(\d+)\s*分\s*(\d+)\s*秒\s*(T?KO|一本|反則|失格)$', r'\4 \1R\2分\3秒', y)
     m = re.match(r'^\(\s*(\d+)\s*R\s*(\d+)分(\d+)秒\s*[、,]\s*(T?KO|一本)\s*\)', x)
     if m:
         return f'{m[4]} {m[1]}R{m[2]}分{m[3]}秒'
@@ -391,6 +400,9 @@ def parse(lines, loose=True):
         if not winner:
             continue
         mt = re.sub(r'\s*※.*$', '', meth)
+        _ext = re.search(r'延長\s*(?:\d+\s*R\s*)?(?:判定|T?KO)\s*\S+', mt)
+        if _ext and not mt.startswith('延長'):
+            mt = _ext[0]   # 「判定1−1(…)延長判定0−3(…)」の1行は延長の結果（KPKB の記事、111回目）
         # INNOVATION（山梨）の記事の形（110回目）：「1ラウンドTKO 1’17″・ローキックで…」「判定=0-3(28‐30 28‐30 28‐29)」
         mt = re.sub(r'^(\d+)\s*ラウンド\s*(T?KO|一本)\s*(\d+)\s*[’\'′]\s*(\d+).*$', r'\2 \1R\3分\4秒', mt)
         mt = re.sub(r'^((?:延長|負傷|本戦)?判定)\s*=\s*', r'\1 ', mt)
