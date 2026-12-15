@@ -83,6 +83,25 @@ def romaji_name(s):
     return len(w) >= 2 and all(len(x) >= 2 and ROMAJI.match(x) for x in w)
 
 
+# 韓国の名字（トライフォース・オーバーリミットは韓国に支部が多く、日本の大会にも毎年来るので、OVERSEAS の大会では名字で外す）
+KOREAN = set('ha cho son seo ko noh no lee kim park pak choi jung jeong jeon bae yoon yun lim im oh han kang jang shin hong song an ahn ryu yoo yu kwon hwang moon nam min ji heo suh woo yang'.split())
+
+
+# 日本語のローマ字の音にも読める、海外の支部の選手（結果を見て確かめた分）
+OVERSEAS_NG = {"jason mondigo", "calvin chua"}   # name_key の形（語を ABC 順に並べた小文字）
+
+
+def overseas_ok(name_en, team):
+    """日本の外の大会（OVERSEAS）の入賞で、海外に支部の多いジム（トライフォース・オーバーリミット）の選手は、
+    名前のどれかの語（4字以上）が日本語のローマ字で、韓国の名字を含まないときだけ入れる（作業D 2026-12-16 15回目）。"""
+    if name_key(name_en) in OVERSEAS_NG:
+        return False
+    if not re.match(r'(?i)(tri-?force|over ?limit)', norm(team)):
+        return True
+    w = name_key(name_en).split()
+    return not (set(w) & KOREAN) and any(len(x) >= 4 and ROMAJI.match(x) for x in w)
+
+
 def load_teams(path=os.path.join(DATA, 'ibjjf_gs', 'japan_teams.tsv')):
     out = []
     with open(path, encoding='utf-8') as f:
@@ -261,6 +280,8 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None):
     for div, pl, nm, tm in parse(page):
         tier = team_tier(tm, teams)
         if not tier or (name_key(nm) not in jpnames and not romaji_name(nm) and not in_japan(nm, teams)):   # 所属が日本のジムでも、海外の支部の選手がいるので名前でも確かめる（作業D 2026-12-15）
+            continue
+        if not GS.match(name) and not overseas_ok(nm, tm):
             continue
         if (n, div.lower(), pl, name_key(nm)) in have:
             continue
