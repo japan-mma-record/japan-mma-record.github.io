@@ -86,7 +86,7 @@ def parse(page, sb_id):
             continue
         if x == 'vs':
             continue
-        r = re.match(r'^(勝者\s*(.+?)|引き分け|ドロー|勝敗なし|無効試合|ノーコンテスト)\s*(?:/\s*(.*))?$', x)
+        r = re.match(r'^(勝者\s*(.+?)|引[きけ]分け|ドロー|勝敗なし|無効試合|ノーコンテスト)\s*(?:\([^)]*\)\s*)?(?:/\s*(.*))?$', x)   # 「引き分け(増井王者初防衛) / 判定0-1」（120回目）
         if not r:
             if not cur['title'] and '/' in x and re.search(r'\d+分|kg|級|契約|エキシ', x):
                 cur['title'] = x
@@ -98,9 +98,9 @@ def parse(page, sb_id):
         n1, n2 = norm_name(b['f1']), norm_name(b['f2'])
         winner = ''
         if r[2]:
-            w = key(norm_name(re.sub(r'\s*\([^)]*\)\s*$', '', r[2])))   # 「勝者 城戸康裕（防衛1）」
+            w = key(norm_name(re.sub(r'\s*\([^)]*\)\s*$|\s*[○〇◯]\s*$', '', r[2])))   # 「勝者 城戸康裕（防衛1）」
             winner = '1' if w == key(n1) else '2' if w == key(n2) else ''
-        elif re.match(r'引き分け|ドロー', r[1]):
+        elif re.match(r'引[きけ]分け|ドロー', r[1]):
             winner = 'draw'
         elif re.match(r'無効|ノーコンテスト', r[1]):
             winner = 'nc'

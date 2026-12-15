@@ -80,6 +80,8 @@ def parse_event(page, slug):
         rules = [txt(x) for x in re.findall(r'<p class="(?:font-medium|text-gray-600)">(.*?)</p>', cp.split('border-t"></div>')[0], re.S)]
         names = [norm_name(txt(x)) for x in re.findall(r'<div class="text-base md:text-2xl font-extrabold[^"]*">(.*?)</div>', cp, re.S)]
         marks = re.findall(r'result-mark result-mark--lg is-(\w+)', cp)
+        if len(names) == 2 and not marks and re.search(r'<span class="font-medium">\s*(?:ノーコンテスト|無効試合)\s*</span>', cp):
+            marks = ['nc', 'nc']   # 無効試合には○×△の印が無い（REBLS SERIES.15 の竜雅 vs 唯斗。120回目）
         if len(names) < 2 or len(marks) < 2:
             continue
         m = re.search(r'<div class="justify-self-center[^"]*">\s*<span class="font-medium">(.*?)</span>', cp, re.S)

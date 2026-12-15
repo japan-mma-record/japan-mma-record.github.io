@@ -850,7 +850,10 @@ def load():
                                              ('mh_apkf', 'apkf', 'mhw', 'キック', True), ('mh_atoys_challenge_fight', 'atoys_challenge_fight', 'mhx', 'キック', True), ('mh_chiba_kick_ama', 'chiba_kick_ama', 'mhy', 'キック', True), ('mh_cross_hokuriku', 'cross_hokuriku', 'mhz', 'キック', True), ('mh_deep_jewels_ama', 'deep_jewels_ama', 'mh2a', 'キック', True), ('mh_ganryujima', 'ganryujima', 'mh2b', 'キック', True), ('mh_grachan_ama', 'grachan_ama', 'mh2c', 'キック', True), ('mh_hatashiai', 'hatashiai', 'mh2d', 'キック', True), ('mh_king_charity', 'king_charity', 'mh2e', 'キック', True), ('mh_lequio_battle', 'lequio_battle', 'mh2f', 'キック', True), ('mh_next_level_kick', 'next_level_kick', 'mh2g', 'キック', True), ('mh_nexus_ama', 'nexus_ama', 'mh2h', 'キック', True), ('mh_njkf', 'njkf', 'mh2i', 'キック', True), ('mh_no_name_heroes', 'no_name_heroes', 'mh2j', 'キック', True), ('mh_rise_ama', 'rise_ama', 'mh2k', 'キック', True), ('mh_seikendo', 'seikendo', 'mh2l', 'キック', True), ('mh_the_ring_nagasaki', 'the_ring_nagasaki', 'mh2m', 'キック', True), ('mh_tribelate', 'tribelate', 'mh2n', 'キック', True), ('mh_twofc', 'twofc', 'mh2o', 'キック', True),
                                              # 3回目（前からある大会に、オープニングファイトなどの抜けた試合を足す）
                                              ('mh_beast', 'beast', 'mh2p', 'キック', True), ('mh_deep', 'deep', 'mh2q', 'キック', True), ('mh_grachan', 'grachan', 'mh2r', 'キック', True), ('mh_heat', 'heat', 'mh2s', 'キック', True), ('mh_hkf', 'hkf', 'mh2t', 'キック', True), ('mh_japan_kickboxing_association', 'japan_kickboxing_association', 'mh2u', 'キック', True), ('mh_krossxover', 'krossxover', 'mh2v', 'キック', True), ('mh_legion_japan', 'legion_japan', 'mh2w', 'キック', True), ('mh_m1_muaythai', 'm1_muaythai', 'mh2x', 'キック', True), ('mh_martial_type_jet', 'martial_type_jet', 'mh2y', 'キック', True), ('mh_muaythai_super_fight', 'muaythai_super_fight', 'mh2z', 'キック', True), ('mh_new_gate_kick', 'new_gate_kick', 'mh3a', 'キック', True), ('mh_nexus', 'nexus', 'mh3b', 'キック', True), ('mh_shuken', 'shuken', 'mh3c', 'キック', True), ('mh_tnt_kick', 'tnt_kick', 'mh3d', 'キック', True), ('mh_new_japan_kickboxing', 'new_japan_kickboxing', 'mh3e', 'キック', True),
-                                             ('mh_kingdom', 'kingdom', 'mh3f', 'キック', True), ('mh_knockout', 'knockout', 'mh3g', 'キック', True), ('mh_kodo', 'kodo', 'mh3h', 'キック', True), ('mh_king_of_kings_tochigi', 'king_of_kings_tochigi', 'mh3i', 'キック', True), ('mh_japan_kickboxing_innovation', 'japan_kickboxing_innovation', 'mh3j', 'キック', True), ('mh_legend_japan', 'legend_japan', 'mh3k', 'キック', True)):   # 12回目からは fetchers/miruhon.py が毎週足す（作業E）
+                                             ('mh_kingdom', 'kingdom', 'mh3f', 'キック', True), ('mh_knockout', 'knockout', 'mh3g', 'キック', True), ('mh_kodo', 'kodo', 'mh3h', 'キック', True), ('mh_king_of_kings_tochigi', 'king_of_kings_tochigi', 'mh3i', 'キック', True), ('mh_japan_kickboxing_innovation', 'japan_kickboxing_innovation', 'mh3j', 'キック', True), ('mh_legend_japan', 'legend_japan', 'mh3k', 'キック', True),   # 12回目からは fetchers/miruhon.py が毎週足す（作業E）
+                                             # 120回目：結果の記事の「第N試合」「▼」の区切りを全部このサイトの大会と照らして見つけた、読み落としの試合（無効試合・延長の試合・昔の記事の書き方の違い）。
+                                             # sb_id がこのサイトの大会番号。新しい大会は作らない
+                                             ('gap_bouts', 'kick_gap', 'gap', 'キック', True)):
         if not URLDATES:
             for p in sorted(glob.glob(os.path.join(DATA, '*', 'events.tsv'))):
                 if os.sep + 'core' + os.sep in p:
@@ -887,7 +890,12 @@ def load():
             eid = by_src.get(r['url']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 and r['url'] not in EVFIX_SEP else '')
             # 1つのページに何大会もの結果が載っている出典（女子キックの年ごとの結果 14143h/10_res.htm など）は、住所が同じでも日付の違う大会にはまとめない
             # （ggs113_* の約85大会の試合が、同じ年の1つの大会に全部入っていた。作業B 10回目）
-            if eid and len(URLDATES[r['url']]) > 2 and (events[eid].get('date') != r['date'] or events[eid].get('promotion') not in SAMEDAY.get(PKEY, (PKEY,))):
+            if SRCDIR == 'gap_bouts':
+                if r['sb_id'] not in events:
+                    print('data/gap_bouts：大会が無い', r['sb_id'])
+                    continue
+                eid = r['sb_id']
+            elif eid and len(URLDATES[r['url']]) > 2 and (events[eid].get('date') != r['date'] or events[eid].get('promotion') not in SAMEDAY.get(PKEY, (PKEY,))):
                 eid = max(sb_day[r['date']], key=lambda c: len(bouts[c])) if sb_day.get(r['date']) and r['url'] not in EVFIX_SEP else ''
             if SRCDIR.startswith('bm_') and PKEY in BMX and not by_src.get(r['url']):
                 mine = {sbn(alias(x[k])) for x in sbb.get(r['sb_id'], []) for k in ('fighter1', 'fighter2')}
@@ -955,7 +963,7 @@ def load():
                             break
                 fzflip = None
                 # 108回目に足した eFight のタグの取り込み（efight_mtsf など）も、前からある大会に足すときは名前の似た試合を同じ試合とみなす
-                if not ob and (SRCDIR.startswith(('br_', 'bm_', 'mh_', 'bro_', 'gbr_', 'gbr113_', 'eft113_', 'brt113_', 'ggs113_', 'k1ama_bracket', 'efh_', 'roku_')) or SRCDIR in EFIGHT108):
+                if not ob and (SRCDIR.startswith(('gap_bouts', 'br_', 'bm_', 'mh_', 'bro_', 'gbr_', 'gbr113_', 'eft113_', 'brt113_', 'ggs113_', 'k1ama_bracket', 'efh_', 'roku_')) or SRCDIR in EFIGHT108):
                     # 記事から入る試合（BOUTREVIEW・GBR）は、同じ大会の別の出典と名前の字が少し違うことがある（「富樫龍一」と「冨樫龍一」、
                     # 「栗本直基」と「栗本直樹」）。片方の名前が同じで、もう片方がよく似ていれば同じ試合（91回目）
                     a1, a2 = sbn(f1), sbn(f2)
@@ -1017,7 +1025,7 @@ def load():
                     b['rule'] = ''
                 if SRCDIR.startswith(('ama_', 'bm_', 'one')) and re.search(r'グラップリング|サブミッション|キック|柔術|KICK|BJJ|ネイキッド|ジャケット|ストライキング', x['title'] or ''):
                     b['rule'] = '柔術' if re.search('柔術|BJJ', x['title']) else 'キック' if re.search('キック|KICK|ストライキング', x['title']) else 'グラップリング'
-                if SRCDIR.startswith('mh_'):
+                if SRCDIR.startswith('mh_') or SRCDIR == 'gap_bouts' and x.get('rule'):
                     b['rule'] = {'MMA': ''}.get(x.get('rule'), x.get('rule') or '')
                 if SRCDIR.startswith(('ama_', 'bm_', 'one', 'mh_')):
                     b['weight'] = x['title'] or ''   # 手で入れた大会と同じく、見出し（「ビギナー修斗 フライ級」）をそのまま

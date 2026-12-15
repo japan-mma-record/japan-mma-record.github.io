@@ -58,7 +58,7 @@ NEW_TAGS = {'korakuen-jambull', 'goat', 'burst', 'tenkaichi', 'バウト', 'bout
 KICK_ONLY = {'tenkaichi', 'バウト', 'bout', 'zone', 'burst', 'チャクリキ', 'トリビュレート', 'オラオラ', '野良犬祭', 'arousal', 'legend'}
 REQUIRE_R = {'arousal'}
 ABROAD = r'中国|タイ|韓国|香港|台湾|ミャンマー|カンボジア|アメリカ|オランダ|イタリア|フランス|ドイツ|ロシア|オーストラリア|シンガポール|マカオ|ベトナム|フィリピン|モンゴル|ウズベキスタン'   # ジャパンキックは2019年から公式（fetchers/jka.py）   # NKB は2019年から NKB 公式（fetchers/nkb.py）にある
-MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd'}
+MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd', '-': 'n', '－': 'n', '―': 'n', 'ー': 'n'}   # 「-」は無効試合・エキシビションの印（無効試合だけ使う。120回目）。「▲」は写真の説明の印なので読まない
 
 
 def get(url):
@@ -90,14 +90,14 @@ def article_links(page):
 
 
 def fighter(x):
-    m = re.match(r'^([○〇◯◎●×✕△])\s*(.+?)\s*(?:\((.*)\))?\s*$', x)
+    m = re.match(r'^([○〇◯◎●×✕△]|[-－―ー](?=[^\d\s-]))\s*(.+?)\s*(?:\((.*)\))?\s*$', x)
     if not m:
         return None
     import shootboxing
     from rise import norm_name
     name = norm_name(re.sub(r'\s*\(.*$', '', m[2]))
     name = re.sub(r'^(?:王者|挑戦者|前王者|暫定王者)[・･]', '', name)   # 「王者・入田和樹 vs 挑戦者・大道翔貴」（108回目）
-    gym = shootboxing.gym(m[3] or '')
+    gym = shootboxing.gym(re.sub(r'^[ぁ-ゖー・\s]+/', '', m[3] or ''))   # 「吉野楓香(よしの・ふうか/闘神塾/…)」の読みがなは所属ではない（120回目）
     if re.search(r'級|王者|位$', gym):
         gym = ''
     return MK[m[1]], name, gym
@@ -173,12 +173,16 @@ def parse(lines, sb_id, pub=''):
             head, fs, meth = x.lstrip('▼').strip(), [], ''
             continue
         f = fighter(x)
+        if f and f[0] == 'n' and ('(' not in x or len(x) > 120 or fs and fs[0][0] != 'n'):
+            f = None   # 「-」で始まるただの文
+        if f and fs and fs[0][0] == 'n' and f[0] != 'n':
+            fs, meth = [], ''
         if f and head:
             fs.append(f)
             if len(fs) == 2:
                 (k1, n1, g1), (k2, n2, g2) = fs
                 fs = []
-                if not meth or re.search(r'エキシ|アマチュア|勝敗な|不戦|中止', meth + head):
+                if not meth or re.search(r'エキシ|アマチュア|勝敗な|不戦|中止', meth + head) or 'n' in (k1, k2) and not re.search(r'無効|ノーコンテスト', meth):
                     meth = ''
                     continue
                 winner = '1' if (k1, k2) == ('w', 'l') else '2' if (k1, k2) == ('l', 'w') else 'draw' if (k1, k2) == ('d', 'd') else ''
@@ -202,7 +206,7 @@ def parse(lines, sb_id, pub=''):
                                   'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2, 'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
                 meth = ''
             continue
-        if len(fs) == 1 and not meth and re.match(r'^(延長|負傷|本戦)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|\d+\s*R|一本)', x):
+        if len(fs) == 1 and not meth and re.match(r'^(再?延長|負傷|本戦)?\s*R?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|\d+\s*R|一本)', x):
             meth = x
     return ev, bouts
 

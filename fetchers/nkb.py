@@ -34,7 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 BASE = 'https://nkb-r.com/main'
 FOLDER = os.path.join(ROOT, 'data', 'nkb')
-MK = {'○': 'w', '〇': 'w', '◯': 'w', '×': 'l', '✕': 'l', '●': 'l', '△': 'd'}
+MK = {'○': 'w', '〇': 'w', '◯': 'w', '×': 'l', '✕': 'l', '●': 'l', '△': 'd', '▲': 'd'}
 HEAD = re.compile(r'^(第\s*\d+\s*試合|メインイベント|セミファイ\S*|ダブルメイン\S*|トリプルメイン\S*|オープニング\S*)')
 METH = re.compile(r'^\(?(本戦|判定|延長|負傷|ドロー|引き?分|無効|ノーコンテスト|反則|失格|不戦|\d+\s*R|T?KO)')
 
@@ -57,7 +57,7 @@ def lines_of(h):
 
 def fighter(x):
     """「矢吹 翔太○」「×半澤 信也」「マサ佐藤△(WSR三ノ輪)」→ (印, 名前, 同じ行の所属)"""
-    m = re.match(r'^([○〇◯×✕●△])\s*(\S.*?)\s*(\([^()]*\))?$', x) or re.match(r'^(.*?\S)\s*([○〇◯×✕●△])\s*(\([^()]*\))?$', x)
+    m = re.match(r'^([○〇◯×✕●△▲])\s*(\S.*?)\s*(\([^()]*\))?$', x) or re.match(r'^(.*?\S)\s*([○〇◯×✕●△▲])\s*(\([^()]*\))?$', x)
     if not m or re.search(r'級|位|王者|王座|契約|試合', m[1] + m[2]):
         return None
     mark, name = (m[1], m[2]) if m[1] in MK else (m[2], m[1])
@@ -90,6 +90,17 @@ def parse_post(content, sb_id):
             if not g and i + 1 < len(lines) and re.fullmatch(r'\(.*\)', lines[i + 1]) and not METH.match(lines[i + 1]):
                 g = shootboxing.gym(lines[i + 1][1:-1])
             fs.append((f[0], norm_name(f[1]), g))
+            continue
+        if len(fs) < 2 and head and 'ノーコンテスト' in x and not re.search(r'エキシ', head):
+            # 無効試合は名前に印が無い（「蘭賀 大介」「(ケーアクティブ)」「鷹也」「(ストライプル茨城)」「1R偶然のバッティングにより…ノーコンテスト」。2022年10月29日。120回目）
+            import shootboxing
+            j = max(k for k in range(i) if lines[k] == head) if head in lines[:i] else i
+            nf = [(norm_name(lines[k - 1]), shootboxing.gym(lines[k][1:-1])) for k in range(j + 2, i) if re.fullmatch(r'\([^()]*\)', lines[k]) and not re.search(r'級|位|王者|試合', lines[k - 1]) and len(lines[k - 1]) <= 25]
+            if len(nf) == 2:
+                mno, lab, rm = re.search(r'第\s*(\d+)\s*試合', head), re.match(r'^(\S+)', head), re.match(r'^(\d+)\s*R', x)
+                bouts.append({'sb_id': sb_id, 'match_no': mno[1] if mno else '', 'label': lab[1] if lab else '', 'title': re.sub(r'^\S+\s*', '', head), 'fighter1': nf[0][0], 'gym1': nf[0][1],
+                              'fighter2': nf[1][0], 'gym2': nf[1][1], 'winner': 'nc', 'method': '無効試合', 'round': rm[1] if rm else '', 'time': '', 'video': ''})
+            fs = []
             continue
         if len(fs) == 2 and METH.match(x):
             (m1, n1, g1), (m2, n2, g2) = fs

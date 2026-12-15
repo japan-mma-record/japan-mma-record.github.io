@@ -169,6 +169,8 @@ def parse(page, sb_id):
             continue
         label, title = m[1], m[2]
         j = i + 1
+        if lines[j + 1] != 'VS' and lines[j + 2] == 'VS' and re.search(r'\d+分\d*R|FINAL', lines[j]):   # 見出しが2行（「王座決定戦」「FINAL3分3R(延長2R)」。2023年3月5日の泰良拓也 vs 大樹。120回目）
+            title, j = title + ' ' + lines[j], j + 1
         if lines[j + 1] != 'VS':
             i += 1
             continue

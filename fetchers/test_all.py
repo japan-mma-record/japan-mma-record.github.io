@@ -574,7 +574,7 @@ assert (_e['date'], _e['name'], _e['venue']) == ('2019-04-07', 'DEEP☆KICK 39',
 _e, _b = deepkick.parse(read('deepkick_zero_20190609.html'), 'x', '201906')
 assert (_e['date'], _e['name'], _e['venue']) == ('2019-06-09', 'DEEP☆KICK ZERO', '大阪市・平野区民ホール') and len(_b) == 11, (_e, len(_b))
 _e, _b = deepkick.parse(read('deepkick_81.html'), 'x', '20261213')
-assert (_e['date'], _e['venue']) == ('2026-12-06', '泉大津市・テクスピア大阪') and len(_b) == 12, (_e, len(_b))   # ページの下の「大会情報」の会場（次の大会の案内は使わない。98回目）
+assert (_e['date'], _e['venue']) == ('2026-12-06', '泉大津市・テクスピア大阪') and len(_b) == 13 and sum(x['winner'] == 'nc' for x in _b) == 1, (_e, len(_b))   # ページの下の「大会情報」の会場（次の大会の案内は使わない。98回目）。由知 vs 長谷川心 の無効試合も（120回目）
 _e, _b = deepkick.parse(read('deepkick_45.html'), 'x', '202008')
 assert (_e['date'], _e['name'], _e['venue']) == ('2020-07-26', 'DEEP☆KICK 45', '泉大津市・テクスピア大阪') and len(_b) == 10, (_e, len(_b))   # 本文に日付が無く、下の「大会情報」の「同日開催」（前の大会の日付）（101回目）
 print('DEEP☆KICK 公式: 正常')
@@ -1466,3 +1466,23 @@ _hd = ['2026-01-10', '2026-03-10', '2026-05-10', '2026-07-10', '2026-09-10']
 assert _hc.stale(_hd, _dt120.date(2026, 12, 1)) is None and _hc.stale(_hd, _dt120.date(2027, 1, 20)) == ('2026-09-10', 132, 114) and _hc.stale(_hd, _dt120.date(2027, 11, 1)) is None
 assert any(f == 'update.yml' for f, _c2 in _hc.workflows(os.path.join(_root, '.github', 'workflows')))
 print('health_check ok')
+# 無効試合・延長・引き分けの読み落とし（120回目：結果の記事の試合の区切りを全部このサイトと照らして見つけた書き方）
+import rise as _r120, nkb as _n120, bigbang as _b120, deepkick as _d120, hoostcup as _h120, knockout as _k120, efight_kick as _e120, boutreview_kick as _bk120
+_rp = '<h3 class="p-result__article-title">RISE189</h3><span class="-date">2025年6月29日（日）</span><span class="-location">東京・後楽園ホール</span>' + ''.join(
+    f'<div class="p-result__article-heading"><h3 class="g-bar">{a}</h3><h4 class="">{b}</h4></div><p class="c-flex__item -vs-data">{c}</p>' for a, b, c in (
+        ('▼第6試合', 'フライ級（-52kg）3分3R延長1R', '<a>Melty輝</a>（team AKATSUKI／同級2位）<br />\n<a>YAYAウィラサクレック</a>（WSRフェアテックス幕張／同級4位）<br />\nノーコンテスト（1R）<br />\n※バッティングによりYAYAが負傷'),
+        ('▼第8試合', 'ヘビー級 3分3R', 'ー羅王丸（TARGET／同級2位）<br />vs<br />ー天田ヒロミ（デジタルスピリッツ／同級4位）<br />※無効試合'),
+        ('▼第9試合', 'エキシビションマッチ', 'ー甲（A）<br />vs<br />ー乙（B）<br />※エキシビションのため勝敗無し')))
+assert [(b['fighter1'], b['fighter2'], b['winner'], b['method']) for b in _r120.parse_event(_rp, 'u')[1]] == [('Melty輝', 'YAYAウィラサクレック', 'nc', '無効試合'), ('羅王丸', '天田ヒロミ', 'nc', '無効試合')]
+_x = _n120.parse_post('<p>第5試合 ライト級 3分3R<br>NKBライト級<br>蘭賀 大介<br>(ケーアクティブ)<br>ライト級<br>鷹也<br>(ストライプル茨城)<br>1R偶然のバッティングにより蘭賀大介選手試合続行不能の為ノーコンテスト</p><p>第8試合<br>NKBミドル級4位<br>釼田昌弘▲<br>(テツ)<br>ミドル級<br>▲春野剛士<br>(Maynish KICK BOXING)<br>(判定1-0 ドロー 30-29/30-30/30-30)</p>', 'x')
+assert [(b['fighter1'], b['fighter2'], b['winner'], b['method']) for b in _x] == [('蘭賀大介', '鷹也', 'nc', '無効試合'), ('釼田昌弘', '春野剛士', 'draw', '判定1-0')], _x
+_x = _b120.parse('<p>第13試合 増井侑輝(王者) vs 加藤港(挑戦者)</p><p>スーパーライト級タイトルマッチ / 3分3R</p><p>引き分け(増井王者初防衛) / 判定0-1</p><p>第10試合 谷山俊樹 vs クリスチャン・スペトゥク</p><p>スーパーライト級 / 3分3R</p><p>勝者 クリスチャン・スペトゥク○ / 判定3-0</p>', 'x')[1]
+assert [(b['winner'], b['method']) for b in _x] == [('draw', '判定1-0'), ('2', '判定3-0')], _x
+_x = _e120.parse(['甲大会', '2024年6月30日(日)東京・後楽園ホール', '▼第2試合 59kg級 3分3R延長1R', '○スアレック(尚武会)', '延長R 判定2-1 ※9-10、10-9、10-9', '●ペッシィーニン(よみ・がな/B-FAMILY NEO)', '▼第1試合 フェザー級 3分3R', '-三木雄亮(治政館)', '無効試合 1R1分1秒 ※オイル', '-馬場ワタル(太賀)',
+                  '▼第3試合 ライト級 3分3R', '○丙(A)', '判定3-0', '▲丙が右ハイキックでダウンを奪った瞬間', '●丁(B)', '▼第4試合 エキシビションマッチ', '-戊(A)', '勝敗なし', '-己(B)'], 'x')[1]
+assert [(b['fighter1'], b['fighter2'], b['gym2'], b['winner'], b['method'], b['time']) for b in _x] == [('スアレック', 'ペッシィーニン', 'B-FAMILY NEO', '1', '延長判定2-1', ''), ('三木雄亮', '馬場ワタル', '太賀', 'nc', '無効試合', '1:01'), ('丙', '丁', 'B', '1', '判定3-0', '')], _x
+_x = _d120.parse('<p>▼第3試合 DEEP☆KICK-57.5kg契約 3分3R</p><p>-聡一郎(道化倶楽部)</p><p>-山本竜輝(MAX DRAGON GYM)</p><p>※1R1分54秒に山本竜輝が偶発的なローブローを被弾、当試合をノーコンテストとする</p><p>▼第2試合 -55kg契約 3分3R</p><p>○甲(A)</p><p>×乙(B)</p><p>判定3-0</p>', 'x')
+_x = _x if isinstance(_x, list) else _x[1]
+assert [(b['fighter1'], b['winner'], b['method'], b['round'], b['time']) for b in _x] == [('聡一郎', 'nc', '無効試合', '1', '1:54'), ('甲', '1', '判定3-0', '', '')], _x
+assert _bk120.METH.match('延長R 判定3-0') and _bk120.METH.match('延長1R 判定2-1') and _bk120.METH.match('再延長 判定3-0') and not _bk120.METH.match('1Rから攻めた')
+print('無効試合・延長の読み取り ok')

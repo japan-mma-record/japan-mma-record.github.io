@@ -70,9 +70,10 @@ def gym(s):
 
 def fighter(line):
     x = unicodedata.normalize('NFKC', line).replace('︎', '').replace('️', '').strip()
-    if not x or not (x[0] in WIN or x[0] in LOSE or x[0] in DRAW):
+    nc = bool(re.match(r'^[-－―ー]\s*[^\s\d-].*\(.*\)$', x)) and len(x) <= 60   # 無効試合は名前の前に「-」（120回目）
+    if not x or not (nc or x[0] in WIN or x[0] in LOSE or x[0] in DRAW):
         return None
-    mark = 'w' if x[0] in WIN else 'l' if x[0] in LOSE else 'd'
+    mark = 'n' if nc else 'w' if x[0] in WIN else 'l' if x[0] in LOSE else 'd'
     x = x[1:].strip()
     x = re.sub(r'\s*※.*$', '', x)
     m = re.match(r'^(.+?)\s*\((.*)\)\s*$', x)
@@ -135,6 +136,12 @@ def parse(page, sb_id, year=''):
             if t.startswith('※'):
                 if re.search(r'不戦|中止', t):   # 「※Seroが体調不良により計量を行えず中止」：試合は無かった（入れない。112回目）
                     add(t)
+                    fs = []
+                elif re.search(r'ノーコンテスト|無効試合', t):   # 「※1R1分54秒に…ノーコンテストとする」（決まり手の行が無い。120回目）
+                    add(t)
+                    rm = re.search(r'(\d+)\s*R\s*(\d+)分\s*(\d+)秒', t)
+                    if rm and bouts and bouts[-1]['winner'] == 'nc':
+                        bouts[-1].update(round=rm[1], time=f'{int(rm[2])}:{int(rm[3]):02d}')
                     fs = []
                 elif '反則負け' in t:   # 「※2R途中、…赤坂の反則負けとする」（決まり手の行が無い。112回目）
                     add('反則')

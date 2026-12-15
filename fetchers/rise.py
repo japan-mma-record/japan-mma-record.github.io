@@ -227,11 +227,20 @@ def parse_event(page, url):
                     fs[-1] = (fs[-1][0], fs[-1][1], re.split(r'・\d+歳', g)[0])
                 elif txt(ln) and txt(ln).lower().rstrip('.') != 'vs':
                     rest.append(txt(ln))
+            if len(fs) < 2 and re.search(r'ノーコンテスト|無効試合', unicodedata.normalize('NFKC', txt(p))):
+                # 無効試合は名前の前に印が無い（「Melty輝（team AKATSUKI／…）」「YAYA…（…）」「ノーコンテスト（1R）」。RISE189・RISE187。120回目）
+                nf = [split_fighter('ー' + txt(ln)) for ln in lines if re.fullmatch(r'[^※（(]{1,25}[（(].*[）)]', txt(ln)) and not re.search(r'ノーコンテスト|無効|KO|判定|延長|\d\s*R', unicodedata.normalize('NFKC', re.split('[（(]', txt(ln))[0]))]
+                if len(nf) == 2 and all(nf):
+                    fs = nf
+                    rest = [x for x in map(txt, lines) if re.search(r'ノーコンテスト|無効試合', x)]
+                    rest = [re.sub(r'^※\s*', '', rest[0])]
             if len(fs) < 2:
                 continue
             seq += 1
             MP = r'^(延長|負傷|本戦)?\s*R?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|勝敗なし|不戦|中止|\d+\s*R|\d\s*[-‐−]\s*\d)'
             mline = next((x for x in rest if re.match(MP, unicodedata.normalize('NFKC', x))), '')   # 所属・肩書きの続きの行は決まり手にしない
+            if not mline:   # 「※無効試合」「※ノーコンテスト」（志朗 vs 田丸辰 など。120回目）
+                mline = next((re.sub(r'^※\s*', '', x) for x in rest if re.match(r'^※\s*(無効試合|ノーコンテスト)', x)), '')
             mline = re.sub(r'^延長\s*(\d\s*[-‐−]\s*\d)', r'延長判定\1', mline)
             ext = next((x for x in rest if re.match(r'^延長\s*R?\s*(判定|T?KO|反則)', x)), '')
             if ext and re.match(r'^本戦', mline):

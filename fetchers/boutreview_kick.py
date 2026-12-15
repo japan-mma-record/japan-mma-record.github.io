@@ -96,7 +96,7 @@ PROMOS = [
 SKIP_HEAD = r'Amateur|AMATEUR|エキシ|アマチュア|ジュニア|JUNIOR|キッズ|U-?1\d|Jr\.?|柔術|グラップリング|MMA|総合|空手交流戦|グローブ空手|オヤジファイト'
 MK = {'○': 'w', '〇': 'w', '◯': 'w', '◎': 'w', '●': 'l', '×': 'l', '✕': 'l', '△': 'd', '―': 'n'}   # 「―」はノーコンテストの印（KPKB、111回目）
 HEAD = re.compile(r'^(?:\[[A-Z ]+\]\s*)?(?:▼\s*|※)?第\s*\d+\s*試合|^▼|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*第\s*\d+\s*試合|^(?:W|ダブル|トリプル)?(?:メインイベント|セミファイナル)\s*(?:第\s*\d+\s*試合)?\s*\d*\s*[(（]\s*第\s*\d+\s*試合')   # 「ダブルメインイベント第1試合（第10試合）」（110回目）   # 「メインイベント(第16試合)」（103回目）
-METH = re.compile(r'^(延長|負傷|本戦|再延長)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d|\d+\s*R\s*(?:T?KO|判定|一本)|\d+\s*ラウンド\s*(?:T?KO|一本))')   # 「1R KO」「4R 判定0-3」（KING OF STRIKERS。103回目）
+METH = re.compile(r'^(再?延長|負傷|本戦)?\s*(?:(?<=延長)\s*\d?\s*R)?\s*(判定|T?KO|反則|失格|ドクター|ドロー|引き?分|無効|ノーコンテスト|一本|\d+\s*R\s*\d|\d+\s*R\s*(?:T?KO|判定|一本)|\d+\s*ラウンド\s*(?:T?KO|一本))')   # 「1R KO」「4R 判定0-3」（KING OF STRIKERS。103回目）
 
 
 def get(url):
@@ -125,6 +125,8 @@ def body_lines(content):
 
 def fighter(x):
     x = re.sub(r'^(?:暫定)?(?:王者|挑戦者)\s+(?=[○〇◯◎●×✕△―])', '', x)   # 「王者 ○中島龍之介(…)」「挑戦者 ×…」（KPKB の記事、111回目）
+    if re.match(r'^[-－ー]\s*[^\s\d-].*\(', x) and len(x) <= 60:
+        x = '―' + x[1:]   # 無効試合の印は「-」のこともある（120回目）
     m = re.match(r'^([○〇◯◎●×✕△―])\s*(.+?)\s*(?:\((.*)\)?)?\s*$', x)
     if not m:
         return None
@@ -289,6 +291,8 @@ def parse_loose(lines):
             continue
         (k1, n1, g1), (k2, n2, g2) = f1, f2
         winner = '1' if (k1, k2) == ('w', 'l') else '2' if (k1, k2) == ('l', 'w') else 'draw' if (k1, k2) == ('d', 'd') else ''
+        if k1 == k2 and re.search(r'無効|ノーコンテスト', meth):
+            winner = 'nc'   # 無効試合（120回目）
         if not winner:
             i += 1
             continue
@@ -306,6 +310,8 @@ def parse_loose(lines):
         if meth.startswith('延長') and not re.search('判定', method):
             rd, tm = '', ''   # 延長の中の R・時間は試合全体の R・時間と違うので入れない
             method = method if method.startswith('延長') else '延長' + method if method else method
+        if winner == 'nc':
+            method = '無効試合'
         if winner == 'draw' and method in ('', 'ドロー', '判定'):
             method = '引き分け'
         bouts.append({'match_no': '', 'label': '', 'title': head, 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2,
