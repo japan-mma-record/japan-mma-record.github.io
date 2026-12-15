@@ -1932,6 +1932,14 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
     - 取り込みを作り直すとき（PROMO を変えたときなど）は、ldcat の出力を --dump で渡すと全部作り直す。
 - 8回目に足した団体キー：ippon_jamboree・doctor_cup・pogona_cup・tokkumi・carpediem_hope・jtt_dynamite・bjj_local・cxbjj・s_one・nikunofujita・copa_amizade・osaka_open_bjj・sakai_bjj・bjj_koshien・sobjj_fes・nagahama_bjj・cave_kids（bjj_promotions）。大会番号 e20901〜e20918。
 
+- 2026-12-16（9回目）に分かったこと：
+  - **全国のジムのブログはまとめて読み終えた**：JBJJF の加盟アカデミー一覧（www.jbjjf.com/academylist_latest/）から約340ジムのサイトとブログを、調べもの用の枝 `probe-web-f`（peek.yml を入れ替えてある。`gh api` の workflow_dispatch で ref=probe-web-f を指定。結果は枝 probe-web-f-out と probe-web-f-out-crawl の out.tgz。数十の URL を約15秒で取れる。main は変えない）で約17,000記事取り、大会の結果だけを選んで読んだ。新しい入賞者はごくわずか。次はジムのブログではなく、主催の結果ページや動画の説明文を探す方がよい。
+  - **ブラジルブログの【結果】【レポ】の記事**は、題名の一覧（約8,000本）のうち、まだ出典に使っていない約95本から804試合を読み、サイトに無い199試合を足した（KIT・ART の前座のキッズの試合、ブルテリア、ラスコンチャス、JLT、WHITE RIOT ほか）。AJP のカテゴリ（cat_50248488）から グランドスラム東京2019・2024、キング・オブ・マット、名古屋2019 も入れた。ブルテリアの大会はローマ字の名前で同じ試合が前からあることがあるので、帯と階級が同じものは入れていない。
+  - パラエストラ和泉のブログ（paraestra-izumi.livedoor.biz）にレグナムJAM・レグナムキッズの試合結果（自分のジムの選手の分）、ameblo の krossoverfighting に KROSS×OVER の Level-G。
+  - AJP の公式（ajptour.com）と smoothcomp の結果ページは読めない。2017〜2019年の International Pro・National Pro は未入手。
+  - 足した大会の番号は e24001〜e24014（e21xxx・e23xxx はほかの担当が使っている。次は e24015 から）。団体 ajp_tokyo の表示名を「AJP（アブダビ柔術プロ）の日本の大会」に広げた。
+  - ほかの担当の番号とぶつかって rebase できないときは、自分のコミットの足した行だけを最新の main に足し直すのが早い（前からある行は消さない）。
+
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
 - 新しい大会・入賞者は足さず（作業D・F の担当）、今ある柔術の入賞記録の名前・所属・区分・選手ページのまざりを直す。黒帯の入賞がある選手の一覧は data/bjj_blackbelts.tsv（fighter_id, name, team〔いちばん新しい入賞の所属〕, first_black_event, first_black_date, first_black_promotion, black_podiums, source_url。_site を作ったあとに作り直す）。
 - ローマ字だけの選手ページを日本語の名前につなぐのは data/en_links_manual.tsv（name_en, team〔正規表現。所属の元の書き方〕, name_ja, note）に書き、`pip install pykakasi && python3 fetchers/en_links.py`（約10分）で data/en_links.tsv を作り直す。根拠は「JBJJF の公式結果に日本語の名前とローマ字が並んで載っていて、そのローマ字に当たる日本語名がほかに無い」＋「所属が同じジム（英字と日本語の書き方・支部とくくり）」。よくある名字（佐藤・鈴木・高橋 など約120）の選手は同じ名前の別の人が多いので入れていない。
