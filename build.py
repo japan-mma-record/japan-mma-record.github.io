@@ -3032,6 +3032,7 @@ def main():
         today = site['built']
         upcoming = [u for u in json.load(open(up_path, encoding='utf-8')) if (u.get('d') or '') >= today]
         for u in upcoming:
+            u['n'] = methods.event_name(u.get('n'))   # 「X X I V Copa Dumau」などの崩れた書き方（119回目）
             u['n'] = strip_sponsor(u.get('n') or '')
     write_json('events.json', ev_list)
     write_json('bouts.json', bout_out)
