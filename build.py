@@ -2815,6 +2815,93 @@ def main():
                     if r[n] in ENSAME:
                         r[n] = ENSAME[r[n]]
         print(f'ローマ字の書き方だけが違う選手ページをまとめた: {len(ENSAME):,}ページ')
+    # 柔術の試合（トーナメント表）のローマ字の選手を、入賞者と同じ日本語名の選手ページにつなぐ（作業G 2026-12-15 5回目）。
+    # 入賞者は上で日本語名につながるのに、同じ大会の試合の「Hiroaki Otsuka」などはローマ字だけの別のページに付いたままだった。
+    #   1) 同じ大会の入賞者に、同じ書き方の名前の選手が1人だけいれば、その選手ページ
+    #   2) 入賞していない大会の試合は、名前（姓と名の順番は見ない）と所属がどちらも同じ入賞者が、サイトじゅうで1人の選手ページに決まるときだけ
+    # どちらも、つなぎ先が日本語の名前のページのときだけ。対戦相手と同じ人になるときはつながない
+    _by_team = collections.defaultdict(set)
+    for k, ps in PODIUM.items():
+        if k in ev_ids:
+            for p in ps:
+                if len(p) > 5 and p[5] and not _jpn(p[2]) and len(_enk(p[2]).split()) >= 2 and gkey(p[3] or ''):
+                    _by_team[(_enk(p[2]), gkey(GNAME((p[3] or '').strip())))].add(p[5])
+    nbl = [0, 0]
+    _moved = set()
+    for k, rows in bout_out.items():
+        here = collections.defaultdict(set)
+        for p in PODIUM.get(k, []):
+            if len(p) > 5 and p[5]:
+                here[norm(p[2] or '').lower()].add(p[5])
+        for r in rows:
+            for n, o, g in ((1, 3, 16), (3, 1, 17)):
+                if not r[n + 1] or _jpn(r[n + 1]) or _jpn((fout.get(r[n]) or [''])[0]):
+                    continue
+                c, w = here.get(norm(r[n + 1]).lower()), 0
+                if not c and len(r) > g and r[g]:
+                    c, w = _by_team.get((_enk(r[n + 1]), gkey(GNAME(r[g])))), 1
+                if not c or len(c) != 1:
+                    continue
+                f = next(iter(c))
+                if f != r[n] and f != r[o] and f in fout and _jpn(fout[f][0]):
+                    _moved.add(r[n])
+                    if r[n]:
+                        OLDID[r[n]][f] += 1
+                    r[n] = f
+                    nbl[w] += 1
+    # つないだことで分かった同じ試合（記事からの「大宮優」と表からの「Yuu Oomiya」など。同じ2人・同じ区分・同じ回〔片方が空でもよい〕・同じ勝者）は1つにし、
+    # 決まり手・時間・所属は書かれている方を残す。同じ区分で2回戦うことのある3人の区分は、回やマットの番号が違うので残る
+    _rd = lambda s: re.sub(r'^MAT[\d\-A-Z]*・?', '', s or '')
+    _mt = lambda s: (re.match(r'MAT[\d\-A-Z]*', s or '') or [''])[0]
+    ndb = 0
+    for k, rows in bout_out.items():
+        if (ev_by_id.get(k) or {}).get('promotion') not in bjj_set:
+            continue
+        seen2, keep2, _dead = collections.defaultdict(list), [], set()
+        for r in rows:
+            w = r[1] if r[5] == 1 else r[3] if r[5] == 2 else ''
+            q = (frozenset((r[1], r[3])), re.sub(r'（.*?）|アダルト|\s', '', r[9] or ''))
+            d = None
+            if r[1] and r[3] and w:
+                for o in seen2[q]:
+                    if (o[1] if o[5] == 1 else o[3] if o[5] == 2 else '') != w or (o[6] and r[6] and o[6] != r[6] and not o[6].startswith(r[6]) and not r[6].startswith(o[6])):
+                        continue
+                    x, y = _rd(o[15]), _rd(r[15])
+                    if (x == y or not x or not y) and (not _mt(o[15]) or not _mt(r[15]) or _mt(o[15]) == _mt(r[15])) and not (_mt(o[15]) and _mt(o[15]) == _mt(r[15]) and o[0] != r[0]):
+                        d = o
+                        break
+            if d is None:
+                keep2.append(r)
+                seen2[q].append(r)
+                continue
+            ndb += 1
+            _dead.add((str(r[0]), r[2], r[4]))
+            if len(r[6] or '') > len(d[6] or ''):
+                d[6] = r[6]
+            for n in (7, 8, 12, 15):
+                if not d[n] and r[n]:
+                    d[n] = r[n]
+            for n, g in ((1, 16), (3, 17)):
+                m = n if r[n] == d[n] else 4 - n
+                if not d[g] and r[16 if m == 1 else 17]:
+                    d[g] = r[16 if m == 1 else 17]
+                if not _jpn(d[n + 1]) and _jpn(r[m + 1]):
+                    d[n + 1] = r[m + 1]
+        if len(keep2) != len(rows):
+            rows[:] = keep2
+            bouts[k] = [b for b in bouts[k] if (str(int(b['match_no']) if str(b.get('match_no') or '').isdigit() else 0), b['fighter1'], b['fighter2']) not in _dead]
+    print(f'柔術の同じ試合が名前の書き方違いで2つあったもの（1つにした）: {ndb:,}試合')
+    for k, bl in bouts.items():   # 大会のもとの試合の表にも同じ番号を付ける（試合の並びは bout_out と同じとは限らないので、名前で合わせる）
+        m = {r[n + 1]: r[n] for r in bout_out.get(k, []) for n in (1, 3) if r[n + 1] and not _jpn(r[n + 1])}
+        for b in bl:
+            for n in ('1', '2'):
+                if b.get(f'fighter{n}_id') in _moved and m.get(b.get(f'fighter{n}')):
+                    b[f'fighter{n}_id'] = m[b[f'fighter{n}']]
+    _used = {r[n] for rows in bout_out.values() for r in rows for n in (1, 3)} | set(PF)
+    for f in _moved:
+        if f not in _used and f.startswith('n'):
+            fout.pop(f, None)
+    print(f'柔術の試合のローマ字の選手を日本語名の選手ページにつないだ: 同じ大会の入賞者 {nbl[0]:,}人分・名前と所属 {nbl[1]:,}人分（空になったページ {sum(f not in _used for f in _moved):,}）')
     # 同じ大会・同じ区分・同じ順位・同じ所属に、同じ選手が名前の書き方違い（「Moribe Shinsuke」と「Shinsuke Moribe」など）で2行あるものは1行にする（作業H 2026-12-15）
     ndup = 0
     for k, ps in PODIUM.items():
