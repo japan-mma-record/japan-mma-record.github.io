@@ -897,10 +897,11 @@ def load():
             # 1つのページに何大会もの結果が載っている出典（女子キックの年ごとの結果 14143h/10_res.htm など）は、住所が同じでも日付の違う大会にはまとめない
             # （ggs113_* の約85大会の試合が、同じ年の1つの大会に全部入っていた。作業B 10回目）
             if SRCDIR == 'gap_bouts':
-                if r['sb_id'] not in events:
+                # 大会の番号が変わったとき（別の出典から同じ大会が先に入った など）は、出典のページが同じ大会に入れる（121回目）
+                eid = r['sb_id'] if r['sb_id'] in events else by_src.get(r['url']) if len(URLDATES[r['url']]) <= 1 and events.get(by_src.get(r['url']), {}).get('date') == r['date'] else ''
+                if not eid:
                     print('data/gap_bouts：大会が無い', r['sb_id'])
                     continue
-                eid = r['sb_id']
             elif eid and len(URLDATES[r['url']]) > 2 and (events[eid].get('date') != r['date'] or events[eid].get('promotion') not in SAMEDAY.get(PKEY, (PKEY,))):
                 eid = max(sb_day[r['date']], key=lambda c: len(bouts[c])) if sb_day.get(r['date']) and r['url'] not in EVFIX_SEP else ''
             if SRCDIR.startswith('bm_') and PKEY in BMX and not by_src.get(r['url']):

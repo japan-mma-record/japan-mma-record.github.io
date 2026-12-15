@@ -156,6 +156,7 @@ def event_of(post):
         return None
     lines = lines_of(post['content']['rendered'])
     venue = next((re.sub(r'^■?場所\s*[:：]\s*', '', x) for x in lines[:15] if re.match(r'^■?場所\s*[:：]', x)), '')
+    venue = re.split(r'\s*■|\s+開場\s*[:：]', venue)[0].strip()   # 「後楽園ホール ■開場:17:00 開始:17:15」のように時刻が続く記事（121回目）
     return {'sb_id': str(post['id']), 'date': f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}', 'name': m[4].strip() or 'NKB', 'venue': venue, 'url': post['link']}
 
 
