@@ -1732,7 +1732,16 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 区分名（divja.py・app.js。2026年12月15日 作業D 10回目）：「Open Class Light／Heavy」（体重で2つに分かれた無差別）は「オープンクラス ライト」「オープンクラス ヘビー」、道着とノーギの両方がある大会の「ノーギ…」は「ノーギアダルト青帯 フェザー級」と分けて出す（ノーギだけの大会は付けない）。前は1つの区分に優勝が2人いるように見えていた。IBJJF の2008年までの「Super Feather」は「ライトフェザー級」。
 - グランドスラムの古い結果ページ（https://ibjjf.com/events/results/年-world-jiu-jitsu-ibjjf-championship など82ページ。住所は一覧のリンク）も GitHub Actions から読めて ibjjf_gs.py の parse() で読める。名前がローマ字の日本の名前でない日本在住の選手は ibjjf_gs.py の in_japan（日本の大会に日本のジムの所属で2大会以上入賞）で入れる。
 - en_links.py（2026年12月15日 作業D 10回目）：日本語名の選手を、入賞者だけでなく JBJJF などのトーナメント表（gyms.tsv）の選手からも集め、所属は data/gym_aliases.tsv のそろえ先でも比べる。かな書きと漢字・異体字だけの違いで2人以上になるときは漢字の方にする（EN_DEBUG=1 で決められなかったものが出る）。
-- 次の回に残したもの（作業D 10回目の終わり）：①ASJJF の残り33・SJJJF の残り2・SJJIF の残り9・JJFJ の残り7（公式の結果がログインの画面か閉じている。別の出典もまだ見つからない）。②2020年以降の ASJJF の大会は BJJ MATCH LOG だけが出典なので、公式の件数とは比べられていない。③DUMAU・JJFJ の試合レポートの記事にだけある表彰台は全部比べて入れ終わった。
+- 2026年12月15日 作業D 11回目に分かったこと：
+  - **sjjif.com・asjjf.org・dumau.asjjf.org の robots.txt は（3つとも 2026-12-15 に確かめた）、Claude（ClaudeBot・Claude-User・anthropic-ai など）を名指しで全ページ断っている**。sjjif.com はほかの機械には許しているが、asjjf.org は最後に「すべての機械」も断る行がある。sjjif.com/public/results/番号 に公式の結果があることは分かったが、読み取りをやめ、読んだ分は使っていない。プローブや別の名前で取りに行かない。自動の asjjf_bracket.yml（sjjif.com・asjjf.org の対戦表を読む）を続けてよいかは管理者に決めてもらう。新しいサイトを読むときは先に robots.txt を見る。
+  - **ブルテリアブログ（bjj.livedoor.biz）に DUMAU の公式結果の全文**が2大会ぶんある（コパ・ドゥマウ2010＝65306564、インターナショナル2010＝65336616〔大人〕・65336615〔子供〕）。ポルトガル語の字は「醇M」＝ç、「醇I」＝ã に化けている。
+  - **ジムの年ごとの結果のページ**が、公式の結果が残っていない JJFJ・DUMAU の良い出典：ALIVE（aliveacademy.net/fighter/result/alive_2011〜2026.doc。b64 で取って soffice で文字にする）、ヒロBJJ（hirobjj.com/news2005〜2018.html。2011年までは cp932、2012年からは UTF-8）、ボンサイ柔術（bullterrier.co.jp/gym/res2.html・res3.html、cp932）、パラエストラ岐阜（paragifu.com の WordPress と blog.livedoor.jp/shimizupg）、PATO STUDIO（patosbjj.jp）、スプラッシュ（ns-splash.com）、NBJC（nbjc.jp）、頂柔術（itadakijiujitsu.blogspot.com/feeds/posts/default?alt=json&q=語）、VISCA・野武士・福住柔術・ポゴナクラブ・誠心館の戦績。WordPress は `wp-json/wp/v2/posts?search=語&per_page=100&_fields=id,date,link,title,content`。
+  - Web 検索は mode=extended にすると日本語のジムのブログがよく出る（standard ではほとんど出ない）。
+  - web-fetch の報告の名前は、元のページの文字に同じ字があるか必ず機械で確かめる（11回目は全部の名前を元の文字と照らした）。
+  - 区分に階級が書かれていない「階級別」の入賞は「アダルト紫帯 階級別」と書く（divja.py。前は無差別級の入賞と1つにまとまった）。
+  - jjfj.org・dumau.com（売りに出た跡のページ）・dumaukimonos.com は読めない。JJFJ の結果の記事の題名だけは検索に出る（サウスジャパン2010＝article/1628、ウェスト・ジャパン2011＝1925 など）。
+- 次の回に残したもの（作業D 11回目の終わり）：①ASJJF の残り（パラ・デフの部、Gifu Open 2021、King of the Island 2023、Meisho Tech Cup 2022 など。公式の結果は読めない。ジムの記事を extended の検索で探す）。②JJFJ の一部だけの大会（ジムの年ごとの結果のページをもっと探す）と、日付の分からない大会（2008〜2018年の8大会）。③DUMAU の2007〜2009年のほかの大会。
+- 10回目の終わりに残っていたもの：①ASJJF の残り33・SJJJF の残り2・SJJIF の残り9・JJFJ の残り7（公式の結果がログインの画面か閉じている。別の出典もまだ見つからない）。②2020年以降の ASJJF の大会は BJJ MATCH LOG だけが出典なので、公式の件数とは比べられていない。③DUMAU・JJFJ の試合レポートの記事にだけある表彰台は全部比べて入れ終わった。
 
 ### 作業F（柔術・グラップリングのローカル大会とプロ興行の担当。2026年12月14日から3時間ごと。進み具合は data/bjj_local_progress.tsv）
 - 6団体（JBJJF・ASJJF・SJJJF・IBJJF・SJJIF・JJFJ）以外の日本の大会。入賞者は data/podium.tsv、ワンマッチの試合は data/core/events.tsv・bouts.tsv。主催ごとに団体キーを作り data/promotions.tsv と data/site.json の bjj_promotions（試合のある興行は grappling_promotions でもよい）に足す。

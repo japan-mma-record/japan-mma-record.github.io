@@ -147,7 +147,9 @@ def main():
             st = r['note']
         if k:
             ps = pods(k)
-            if ps and NOTE.get(nu(u), '').startswith('一部'):
+            if ps and (r.get('note') or '').startswith('一部'):
+                st = f'入賞者の一部 {len(ps)}件（{r["note"]}）'
+            elif ps and NOTE.get(nu(u), '').startswith('一部'):
                 st = f'入賞者の一部 {len(ps)}件（{NOTE[nu(u)]}）'
             elif ps:
                 miss = sum(1 for p in ps if not divok(p[0], r['promotion']))

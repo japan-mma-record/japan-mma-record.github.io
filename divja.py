@@ -123,6 +123,10 @@ def div_ja(raw):
     if not s:
         return s
     if re.search(r'[ぁ-んァ-ヶ一-龥]', s):
+        if '階級別' in s:
+            # ジムの戦績に「アダルト紫帯 階級別 優勝」とだけあって階級が書かれていないもの。前は「アダルト紫帯」になり、同じ順位の無差別級の入賞と1つにまとまっていた（作業D 2026-12-15 11回目）
+            r = ja_canon(s.replace('階級別', ' ').strip())
+            return r if re.search(r'級|kg|クラス', r) else (r + ' 階級別').strip()
         return ja_canon(s)
     kg = (re.search(r'\(([^)]*(?:kg|lb)[^)]*)\)', s, re.I) or [None, ''])[1]
     t = re.sub(r'\([^)]*\)', ' ', s)
