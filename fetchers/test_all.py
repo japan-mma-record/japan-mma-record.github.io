@@ -736,12 +736,11 @@ if os.path.exists(_p):
     _bad = []
     for _a in _csv.DictReader(open(_p, encoding='utf-8'), delimiter='\t'):
         _x1, _x2 = _n(_a['fighter1']), _n(_a['fighter2'])
-        for _b0 in _B.get(_a['event_id'], []):
-            _y1, _y2 = _n(_b0[2]), _n(_b0[4])
-            if {_y1, _y2} == {_x1, _x2}:
-                continue
-            if (_sim(_x1, _y1) and _sim(_x2, _y2)) or (_sim(_x1, _y2) and _sim(_x2, _y1)):
-                _bad.append((_a['event_id'], _a['fighter1'], _a['fighter2'], _b0[2], _b0[4]))
+        # 似た試合が2つ以上あれば二重（1つだけなら、あとで data/bout_ids.tsv で名前を直したその試合。119回目）
+        _hit = [_b0 for _b0 in _B.get(_a['event_id'], [])
+                if any(_sim(_x1, _n(_b0[_p1])) and _sim(_x2, _n(_b0[_p2])) for _p1, _p2 in ((2, 4), (4, 2)))]
+        if len(_hit) > 1:
+            _bad.append((_a['event_id'], _a['fighter1'], _a['fighter2'], [(_b0[2], _b0[4]) for _b0 in _hit]))
     assert not _bad, _bad[:5]
     print('Wikipedia の戦績表から足したキックの試合の二重: なし')
 # build.py の dec_full_time：判定の試合の最終ラウンド・終了時間を見出しのルールから出す（99回目）

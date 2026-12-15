@@ -104,6 +104,17 @@ def read_tsv(path):
         return list(csv.DictReader(fp, delimiter='\t'))
 
 
+def wiki_rows():
+    """Wikipedia の戦績表（data/sb_wiki/rows.tsv）。記事の日付が当時の記事・公式と違うと分かった試合は、data/wiki_dates.tsv
+    （page, date, date_to, source）で正しい日付にする（別の大会として二重に入らないように。119回目）。"""
+    rows = read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv'))
+    fix = {(r['page'], r['date']): r['date_to'] for r in read_tsv(os.path.join(DATA, 'wiki_dates.tsv')) if r.get('page') and r.get('date_to')}
+    for r in rows:
+        if (r.get('page'), r.get('date')) in fix:
+            r['date'] = fix[(r['page'], r['date'])]
+    return rows
+
+
 def en_method(m):
     """英語の決まり手（TKO (Punches) など）を日本語の書き方にそろえる。"""
     m = (m or '').strip()
@@ -1026,7 +1037,7 @@ def load():
     wk = {}
     # data/sb_official/rows.tsv：シュートボクシング公式の選手ページ・殿堂のページ（shootboxing.org/fighter/…・/hosb/…）の「全戦績」の表を同じ形にしたもの（2026-12-09・66回目）。
     # 出典は src 列のページ。勝敗は表の印（mark-win・mark-ko＝勝ち、mark-lose＝負け、mark-draw＝引き分け）
-    for r in read_tsv(os.path.join(DATA, 'sb_official', 'rows.tsv')) + read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')):   # 公式を先に読み、Wikipedia と食い違えば公式にする
+    for r in read_tsv(os.path.join(DATA, 'sb_official', 'rows.tsv')) + wiki_rows():   # 公式を先に読み、Wikipedia と食い違えば公式にする
         d, evn = r.get('date') or '', re.sub(r'\s*【[^】]*】\s*', ' ', r.get('event') or '').strip()   # 【1回戦】【シュートボクシングルール】などは大会名ではない
         psb = r.get('section') == 'プロシュートボクシング' and not SBK.search(evn)   # 松浦知希の記事のように、節がシュートボクシングの戦績で大会名の欄が会場名だけのもの
         if not d or d >= '2010-01-01' or not (SBK.search(evn) or psb) or re.search(r'SHOOTO|マーシャルアーツ|キックボクシング連盟|X-?\s?PLOSION|CONTENDERS|AOW|War of the Worlds', evn, re.I) or re.search(r'総合|MMA|プロレス', r.get('section') or ''):
@@ -1129,7 +1140,7 @@ def load():
     kwk = {}
     # data/fandom_wiki/rows.tsv：格闘技 Wiki（bout.fandom.com/ja。2011年ごろの日本語版 Wikipedia の格闘家の記事の写し）の戦績表のうち、
     # 今の Wikipedia の記事（data/sb_wiki/rows.tsv）に無い試合（記事が消えた選手・今の記事から消えた行。106回目、fetchers/fandom_wiki.py）。出典は格闘技 Wiki の記事
-    KWROWS = read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')) + read_tsv(os.path.join(DATA, 'fandom_wiki', 'rows.tsv'))
+    KWROWS = wiki_rows() + read_tsv(os.path.join(DATA, 'fandom_wiki', 'rows.tsv'))
     kwn = collections.Counter((r['page'], r.get('date') or '') for r in KWROWS)
     for r in KWROWS:
         d, evn = r.get('date') or '', re.sub(r'\s*【[^】]*】\s*', ' ', r.get('event') or '').strip()
@@ -3269,7 +3280,7 @@ def main():
     # Wikipedia（日本語）の選手の記事の戦績表（data/sb_wiki/rows.tsv）。記事名と名前が同じ選手が一人だけなら、その選手の「このサイトにない試合」に足す
     wpn = lambda t: re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', t or '').strip()
     WROWS = collections.defaultdict(list)
-    for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')) + read_tsv(os.path.join(DATA, 'wiki_manual.tsv')):   # wiki_manual.tsv：記事の本文（表でない所）に書かれた試合を手で書き写したもの
+    for r in wiki_rows() + read_tsv(os.path.join(DATA, 'wiki_manual.tsv')):   # wiki_manual.tsv：記事の本文（表でない所）に書かれた試合を手で書き写したもの
         if r.get('date'):
             WROWS[norm(alias(wpn(r['page'])))].append(r)
     nm2f = collections.defaultdict(set)

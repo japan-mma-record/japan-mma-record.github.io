@@ -90,7 +90,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 
 ### データの置き場所（手で直すのは data/ の上のほうの表だけ）
 
-- 手で直す表：`data/core/`（大会・試合の元の表）、`data/fixes.tsv`（1試合の直し）、`data/event_fixes.tsv`（大会の直し・まとめ）、`data/exclude.tsv`、`data/aliases.tsv`・`data/same_person.tsv`・`data/split_person.tsv`（選手の名前・同じ人・別の人）、`data/gyms.tsv`・`data/gym_aliases.tsv`（所属）、`data/venues.tsv`（会場）、`data/podium.tsv`（柔術の表彰台の手入力分）、`data/upcoming_cancel.tsv`、`data/en_links_manual.tsv`。
+- 手で直す表：`data/core/`（大会・試合の元の表）、`data/fixes.tsv`（1試合の直し）、`data/event_fixes.tsv`（大会の直し・まとめ）、`data/exclude.tsv`、`data/aliases.tsv`・`data/same_person.tsv`・`data/split_person.tsv`（選手の名前・同じ人・別の人）、`data/gyms.tsv`・`data/gym_aliases.tsv`（所属）、`data/venues.tsv`（会場）、`data/wiki_dates.tsv`（Wikipedia の戦績表の日付の間違い）、`data/podium.tsv`（柔術の表彰台の手入力分）、`data/upcoming_cancel.tsv`、`data/en_links_manual.tsv`。
 - 自動で書かれる（手で直さない）：`data/auto/`、`data/sherdog/`、`data/matchlog/`、`data/penlab/`・`data/mnews/`、`data/shootboxing/`、`data/ganryujima/`、`data/sb_wiki/`、`data/wiki/`、`data/yt/`、`data/upcoming.json`。
 - 調べた記録：`data/sb_progress.tsv`（シュートボクシングの2009年以前を探した出典）、`data/jbjjf_progress.tsv`（JBJJF の大会ごと）、`data/wiki_check_progress.tsv`（Wikipedia との食い違いを確かめた結果）、`data/completion.tsv`（進み具合の数。`python3 fetchers/completion.py "ラベル"` で1行足す）。
 - サイトの見た目は `template/`、作るのは `build.py`（約10〜15分）。できたものは `_site/`（保存しない）。
@@ -1628,9 +1628,13 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **海外の団体が11月中旬で止まっていた**：KSW・Cage Warriors・LFA・OKTAGON・ACA は、それまで英語版 Wikipedia から手で入れていて、自動では増えなかった。fetchers/sherdog.py の `FOLLOW_ORGS`（団体のページの1ページ目から、終わったばかりの大会だけを読む。アカデミー・若手の大会は載せない）と、data/site.json の `sherdog_org_promotions`（あちらの団体 → このサイトの団体）を作り、build.py の add_sherdog_only が大会の3日後から自動で足す。団体を増やすときは両方に1行ずつ。海外の大会の日付は、あちらの「会場, 市, 国」の市と国から時差を決める（`_loc`）。
   - **今後の予定**に Fighting NEXUS 公式の年間スケジュールと対戦カード（from_nexus）、ゴング格闘技の大会日程（from_gonkaku。「MMA」の印の大会だけ。Lemino修斗 のように公式・eFight にまだ無い大会を補う）、団体名 GLADIATOR を足した。キックの大会は、前からの決まり（MMA と柔術だけ）のまま載せていない。
   - **NJKF 公式の組み合わせの読み違い**：「○A（所属）」「×B（所属）」「判定3-0」のように決まり手が2人のあとにある記事（2021年からの拳之会 west など）で、B と次の試合の選手を組にしていた（2023年4月30日の「国崇 vs ジェイソン・トラン」が「ジェイソン・トラン vs MARI」になっていた など）。印の抜けた試合・エキシビションのあとの試合も1つずれていた。fetchers/njkf.py を直し、大阪ミネルヴァ2021・west 2021〜2025 の6大会で約60試合が正しくなった。NKB・ジャパンキック・DEEP☆KICK・Bigbang・HOOST CUP の公式の349ページ・4,167試合も、組んだ2人の名前がページの中で隣り合っているかを機械で確かめ、ずれは無かった。
-  - **選手ページに混ざっていた別の人を約70人分けた**（data/split_person.tsv・data/bout_ids.tsv、「119回目」）：K-1 王者の林健太と DEEP の KENTA（猿寿健太）、京太郎と NJKF の45kg の京太郎、パンクラスの渡辺大介と MA日本キックの渡辺大介、ISAO・青木真也・門脇英基・藤田大和・石井一成・ののか・KOICHI・KENJI・齊藤龍之介 など。見つけ方：所属が A → B → A とはさまれ（同じ所属の書き方違いは、ほかにも両方の所属を持つ選手がいるかで見分ける）、体重が14%以上違うもの。`python3 fetchers/consistency_check.py mixed` で出る（残りは同じ人と思われるもの・決められないもの）。
+  - **選手ページに混ざっていた別の人を約125人分けた**（data/split_person.tsv・data/bout_ids.tsv、「119回目」）：K-1 王者の林健太と DEEP の KENTA（猿寿健太）、京太郎と NJKF の45kg の京太郎、パンクラスの渡辺大介と MA日本キックの渡辺大介、ISAO・青木真也・門脇英基・藤田大和・石井一成・ののか・KOICHI・KENJI・齊藤龍之介 など。見つけ方：所属が A → B → A とはさまれ（同じ所属の書き方違いは、ほかにも両方の所属を持つ選手がいるかで見分ける）、体重が14%以上違うもの。`python3 fetchers/consistency_check.py mixed` で出る（残りは同じ人と思われるもの・決められないもの）。
   - `python3 fetchers/consistency_check.py pairs`：同じ日の出典どうしで組み合わせが違うもの（取り込みの読み違いが分かる。残りの約20はトーナメントの決勝などで正しい）。
   - 階級：K-1 2014年11月3日の杉本仁 vs 藤井章太は K-1 公式ではヘビー級（60kg になっていた）。「キッズ440.0kg」は「キッズ4・40.0kg」に。
+    見つけ方はほかに、(1) 試合の間が9年以上あいて所属・体重・年代が合わないもの、(2) 子どもの区分・体重の試合より何年も前に大人の試合があるもの（虎鉄・田中康友・村松駿・黒川蓮 など）。
+  - **1字だけの書き違い・異体字で2つのページに分かれていた選手 約115人をまとめた**（data/bout_ids.tsv、「119回目。表記の多い方にそろえる」）：同じ所属（所属が無いものは同じ団体）・同じ時期で、同じ大会に両方の名前で出ていないもの。読みが同じか字の形が似た字だけ。きょうだいらしい組（織田騎吏・騎志、岩田大希・大望 など）と、1件ずつでどちらが正しいか決められない組（笈川堅士郎・堅士朗 など）はそのまま。
+  - **Wikipedia の戦績表の日付の間違いで二重になっていた大会**：1999年5月30日の新日本キック「四天王見参！」（5月5日）、1999年3月22日の NJKF（3月24日）、1990年9月28日の全日本キック「Inspiring Wars Heat-928」（8月31日）。**data/wiki_dates.tsv**（page, date, date_to, source。新しい表）に書くと、build.py の wiki_rows() がその日付に直してから使う。同じ選手・同じ決まり手・R・時間の試合が別の日にもないか、大会名が同じで日付の違う大会がないかを全部見て、ほかには無かった。
+  - 1つの出典だけから入れた大会の記事（eFight・BOUTREVIEW・GBR・ミルホンネット 約1,600ページ、約15,000試合）も、組んだ2人が隣り合っているか・勝ちの印が合っているかを機械で確かめ、間違いは無かった。
   - 次の回に残したもの（119回目）：①英語のままの大会名の残り（118回目の②）。②欠番の大会（118回目の③）。③`consistency_check.py mixed` の残り約30。④今後の予定にキックの大会も載せるかどうか（ユーザーの判断待ち）。
 
 ### 作業B（2人目の担当。2026年12月14日から、作業A と並んで3時間ごと）
