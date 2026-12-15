@@ -20,7 +20,7 @@ def get(u):
 
 def body(page):
     m = (re.search(r'(?s)<div class="article-body-inner">(.*?)<!-- /記事本文 -->', page)
-         or re.search(r'(?s)<div class="(?:article-body-inner|article-body|mainbody)">(.*?)(?:</article>|<div class="(?:article-footer|posted|related)|「[^」]*」カテゴリの最新記事)', page))
+         or re.search(r'(?s)<div class="(?:article-body-inner|article-body|mainbody|main)">(.*?)(?:</article>|<div class="(?:article_tags|comblogbodybottom|menu)"|<div class="(?:article-footer|posted|related)|「[^」]*」カテゴリの最新記事)', page))
     b = re.sub(r'(?is)<(script|style)\b.*?</\1>|<!--.*?-->', '', m.group(1) if m else '')
     b = html.unescape(re.sub(r'<[^>]+>', '', re.sub(r'(?i)<br\s*/?>|</p>|</div>|</li>|</tr>|</h\d>', '\n', b)))
     return [x.strip(' \t　\xa0\r') for x in b.split('\n') if x.strip(' \t　\xa0\r')]
