@@ -1648,3 +1648,18 @@ assert _b[0][:5] == ('9', '男子ハイクラス 77.1kg 以下', ('髙松大空'
 assert [_pm.method(x[5], x[6], x[4]) for x in _b] == [('判定3-0', '', ''), ('判定3-0', '', ''), ('引き分け（判定1-1）', '', ''), ('一本（スリーパーホールド）', '1', '1:05'), None], _b
 assert _pm.method("TKO　1R 2'52\"", ['※レフェリーストップ（跳び膝蹴り）'], '1') == ('TKO（跳び膝蹴り）', '1', '2:52') and _pm.method('P 2-10 / A 0-0', [], '2')[0] == 'ポイント10-2・アドバンテージ0-0'
 print('パラエストラのブログの MMA の記事 ok')
+# 柔術：決勝の勝ち負けと優勝・準優勝の突き合わせ、途中で切れた所属（bjjsame.finals・full_gyms。作業H 2026-12-16 7回目）
+import bjjsame as _bjs
+from divja import div_ja as _divja7
+assert _bjs.romaji('クレイグ・ハッチソン') == 'kureigu・hacchison' and _bjs.alike('ケヴィン・キムラ', 'Keviim Kimuura') > 0.9 and _bjs.alike('Takiguchi Akira', 'Takiguchi Haruki') == 0 and _bjs.alike('山田太郎', 'Taro Yamada') == 0
+_row = lambda i, a, an, b, bn, w, ga, gb, lab='決勝': [i, a, an, b, bn, w, '', '', '', 'アダルト茶帯 フェザー級', 0, '柔術', '', '', '', lab, ga, gb]
+_bo = {'e1': [_row(1, 'n1', 'ホブソン・タンノ', 'n2', '三浦傑', 1, 'INFIGHT JAPAN', 'GSB')]}
+_po = {'e1': [['アダルト茶帯 フェザー級', '1', 'Robson Tanno', 'INFIGHT JAPAN', '', 'n3'], ['アダルト茶帯 フェザー級', '2', '三浦傑', 'ボンサイ柔術', '', 'n4']]}
+_pf = {'n3': [['2016-01-01', 'e1', 'アダルト茶帯 フェザー級', '1', 'INFIGHT JAPAN']], 'n4': [['2016-01-01', 'e1', 'アダルト茶帯 フェザー級', '2', 'ボンサイ柔術']]}
+_nm = {'n1': 'ホブソン・タンノ', 'n2': '三浦傑', 'n3': 'Robson Tanno', 'n4': '三浦傑'}
+_same, _out = _bjs.finals(_bo, _po, _pf, _nm, str.lower, {'e1': '2016-01-01'})
+assert _same == {('e1', 0, 3): 'n4'} and _out == {'n3': 'n1'}, (_same, _out)
+_at, _best = _bjs.full_gyms({'e1': [_row(1, 'n3', 'A', 'n9', 'B', 1, 'Infight Jap..', 'Infight Jap..')]}, _po, {'e1': '2016-01-01'}, lambda x: x, str.lower)
+assert _at == {('e1', 0, 16): 'INFIGHT JAPAN', ('e1', 0, 17): 'INFIGHT JAPAN'}, _at
+assert _divja7('グラップリング プレビギナーウェルター級') == 'グラップリングプレビギナー ウェルター級'   # ビギナーの部とまざっていた
+print('柔術の決勝と入賞者の突き合わせ・切れた所属 ok')

@@ -6,6 +6,8 @@ python3 build.py のあとに実行する（_site の選手・大会・入賞者
   python3 fetchers/bjj_same_candidates.py kana   … カタカナの名前のページと、音が同じローマ字の名前のページ（同じジム）。要 pykakasi
                                                    （「ジョアオ・ミヤオ」と「João Ricardo Bordignon Miyao」など。ポルトガル語の r/h・l/r・ti/チ などをそろえて比べる）
   python3 fetchers/bjj_same_candidates.py middle … 片方の名前の語が、もう片方の名前の語に全部入っているもの（同じジム。ミドルネームの有無）
+  python3 fetchers/bjj_same_candidates.py final  … トーナメント表の決勝の勝ち負けと、入賞者の一覧の優勝・準優勝が違う区分（data/bjj_podium_conflicts.tsv に書く。
+                                                   名前が違うだけの同じ人は data/bjj_same_page.tsv〔選手ページの名前どうし〕に、本当に食い違うものは公式で確かめる）
   python3 fetchers/bjj_same_candidates.py gym    … 読みが同じジムの名前（ローマ字とカタカナ・漢字）。要 pykakasi
 
 どちらも、合わせたときに ①帯が下がらない ②生まれ年の幅が食い違わない（キッズとマスターなど） ③男女が合う ④階級が2つより離れない
@@ -118,7 +120,38 @@ def ratio(a, b):
     return difflib.SequenceMatcher(None, a, b).ratio()
 
 
+def final():
+    ev = {e[0]: e for e in json.load(open(os.path.join(SITE, 'data', 'events.json'), encoding='utf-8'))}
+    B = json.load(open(os.path.join(SITE, 'data', 'bouts.json'), encoding='utf-8'))
+    dk = lambda d: re.sub(r'[（(][^）)]*[）)]|\s', '', d or '')
+    out = []
+    for k, rows in B.items():
+        fn = os.path.join(SITE, 'pd', k + '.json')
+        if k not in ev or not os.path.exists(fn):
+            continue
+        P = collections.defaultdict(list)
+        for p in json.load(open(fn, encoding='utf-8')):
+            P[dk(p[0]), str(p[1])].append(p)
+        for b in rows:
+            lab = ' '.join(str(x or '') for x in b[12:16])
+            if b[5] not in (1, 2) or '決勝' not in lab or re.search(r'準|[0-9/／]決勝|3位', lab) or not re.search('柔術|グラップ', b[11] or ''):
+                continue
+            for n, g, pl in ((1, 16, '1' if b[5] == 1 else '2'), (3, 17, '1' if b[5] == 2 else '2')):
+                T = P.get((dk(b[9]), pl))
+                # 公式が頭文字だけにしたキッズの名前（S. Kim など）は、同じ人でも番号が違うので出さない
+                if T and b[n] not in {p[5] for p in T if len(p) > 5} and not any(re.match(r'[A-Z]\.? \S+$', p[2] or '') for p in T):
+                    out.append([ev[k][1], ev[k][2], k, ev[k][3], b[9], pl, b[n + 1], b[g] if len(b) > g else '', '・'.join(p[2] for p in T), '・'.join(p[3] or '' for p in T)])
+    out.sort()
+    with open(os.path.join(ROOT, 'data', 'bjj_podium_conflicts.tsv'), 'w', encoding='utf-8') as f:
+        f.write('\t'.join(('date', 'promotion', 'event_id', 'event', 'division', 'place', 'トーナメント表の選手', '所属', '入賞者の一覧の選手', '一覧の所属')) + '\n')
+        for r in out:
+            f.write('\t'.join(str(x).replace('\t', ' ') for x in r) + '\n')
+    print(f'{len(out)}件 → data/bjj_podium_conflicts.tsv')
+
+
 def main(mode):
+    if mode == 'final':
+        return final()
     F, by = load()
     gym = {f: {tk(p[6])[:8] for p in v if p[6] and tk(p[6]) not in ('other', 'free', 'フリー')} for f, v in by.items()}
     show = lambda f: f'{F[f][0]}（{len(by[f])}件 {min(p[1] for p in by[f])[:4]}〜{max(p[1] for p in by[f])[:4]} {by[f][-1][6]}）'

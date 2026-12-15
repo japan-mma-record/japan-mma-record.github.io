@@ -3,7 +3,7 @@
 ASJJF・IBJJF などの公式結果は「Takayanagi Ryuuga」「Ryuuga Takayanagi」「KAKO TAKUTO」のように大会ごとに書き方が違い、別の選手ページに分かれていた。
 同じ人とみなすのは、名前の書き方違いで、同じジムの入賞があり、帯（下がらない）・年齢の区分・男女・同じ大会の同じ区分に2人出ていない、がすべて合うときだけ。
 """
-import collections, datetime, re, unicodedata
+import bisect, collections, datetime, difflib, itertools, re, unicodedata
 
 JP = re.compile(r'[ぁ-んァ-ヶ一-龥々]')
 BR = {'白': 0, '灰': 1, '黄': 2, 'オレンジ': 3, '緑': 4, '青': 5, '紫': 6, '茶': 7, '黒': 8}
@@ -185,3 +185,269 @@ def merge_map(pages, name, gkey, itaiji=None, keep=()):
             if done:
                 break
     return out
+
+
+# ---- トーナメント表の決勝と入賞者（作業H 2026-12-16 7回目） ----
+# 同じ大会・同じ区分の「決勝の勝者＝優勝」「決勝で負けた選手＝準優勝」は同じ人。記事の試合はカタカナ（「クレイグ・ハッチソン」）、
+# 公式の結果はローマ字（「Craig Hutchison」）と書き方が違い、2つの選手ページに分かれていたものをつなぐ。
+_KANA = dict(zip('アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポヴ',
+                 'a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa o n '
+                 'ga gi gu ge go za ji zu ze zo da ji zu de do ba bi bu be bo pa pi pu pe po v'.split()))
+_SMALL = dict(zip('ァィゥェォャュョヮ', 'a i u e o ya yu yo wa'.split()))
+
+
+def romaji(s):
+    """カタカナ・ひらがなをローマ字にする。漢字が入っていれば None"""
+    s = unicodedata.normalize('NFKC', s or '')
+    s = ''.join(chr(ord(c) + 96) if 'ぁ' <= c <= 'ゖ' else c for c in s)
+    out, dbl = '', False
+    for c in s:
+        if c in _KANA:
+            r = _KANA[c]
+            out += (r[0] if dbl else '') + r
+            dbl = False
+        elif c in _SMALL:
+            r = _SMALL[c]
+            if r[0] == 'y' and out.endswith('i'):
+                out = out[:-1] + (r[1:] if out[:-1].endswith(('sh', 'ch', 'j')) else r)
+            else:
+                out = (out[:-1] if out and out[-1] in 'aiueo' else out) + r
+        elif c == 'ッ':
+            dbl = True
+        elif c == 'ー':
+            pass
+        elif re.match(r'[一-龥々]', c):
+            return None
+        else:
+            out += c
+    return out
+
+
+def _sound(s):
+    """ポルトガル語・カタカナの音をそろえた骨組み（fetchers/bjj_same_candidates.py と同じ考え方）"""
+    s = re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode())
+    for a, b in (('tsch', 'ch'), ('sch', 'sh'), ('ch', 'S'), ('sh', 'S'), ('x', 'S'), ('ph', 'f'), ('th', 't'), ('lh', 'r'), ('nh', 'n'), ('ge', 'je'), ('gi', 'ji'),
+                 ('que', 'ke'), ('qui', 'ki'), ('qu', 'k'), ('ce', 'se'), ('ci', 'si'), ('c', 'k'), ('q', 'k'), ('rr', 'h'), ('tsu', 'tu'), ('dz', 'z'), ('j', 'z'),
+                 ('v', 'b'), ('l', 'r'), ('w', 'u'), ('y', 'i'), ('ts', 't')):
+        s = s.replace(a, b)
+    s = re.sub('^[hr]', '', re.sub('^h', '', s))
+    s = re.sub(r'(.)\1+', r'\1', s).replace('h', '').replace('f', 'b')
+    s = re.sub('t(?=i)', 'S', s).replace('di', 'zi').replace('S', 's')
+    return re.sub(r'm(?=[^aeiou]|$)', 'n', s)
+
+
+def alike(a, b):
+    """名前の音の近さ（0〜1）。漢字の入った名前は比べない（0）"""
+    a, b = romaji(a), romaji(b)
+    if a is None or b is None:
+        return 0
+    A, B = ([x for x in map(_sound, re.split(r"[・･.,\s]+", s)) if x] for s in (a, b))
+    if not A or not B:
+        return 0
+    rt = lambda x, y: difflib.SequenceMatcher(None, x, y).ratio()
+    r = max(rt(''.join(A), ''.join(B)), rt(''.join(sorted(A)), ''.join(sorted(B))))
+    s, l = sorted((A, B), key=len)
+    if len(s) > 1:
+        if len(s) == 2:   # 2語の名前は、姓と名を別々の語に当てる
+            m = max(([rt(s[0], x), rt(s[1], y)] for x, y in itertools.permutations(l, 2)), key=lambda v: (min(v), sum(v)))
+            if min(m) < 0.61:   # 姓か名のどちらかがまるで違う（Takiguchi Akira と Takiguchi Haruki。きょうだいの取り違えの直しかもしれない）
+                return 0
+        else:
+            m = [max(rt(x, y) for y in l) for x in s]
+        r = max(r, sum(m) / len(m))
+    return r
+
+
+_dk = lambda d: re.sub(r'[（(][^）)]*[）)]|\s', '', d or '')
+
+
+def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=()):
+    """（1）同じ大会・同じ区分の同じ選手なのに、試合と入賞で選手ページの番号が違うもの：{(大会id, 試合の位置, 1か3): 入賞の番号}
+    （2）同じ大会・同じ区分の試合と入賞から同じ人と分かる選手ページ：{消える番号: 残る番号}。
+    同じ人とみなすのは、①決勝の勝者＝優勝・負けた選手＝準優勝 か ②その区分の試合だけにいる選手と、入賞だけにいる選手が、1人ずつ組になる、のどちらかで、
+    名前の音が近く、ジムが同じもの。2つのページを合わせると帯や年齢に無理があるときは、ページはまとめず、その区分の試合だけを入賞の選手につなぐ。
+    manual は手で確かめた組（data/bjj_same_page.tsv の [選手ページの名前, まとめ先の名前]）。音が似ていなくても（登録の名前と呼び名など）まとめる"""
+    same, pairs = {}, []
+    nk = lambda s: re.sub(r'[\s　・･]', '', unicodedata.normalize('NFKC', s or '')).lower()
+    mask = lambda s: bool(re.match(r'[A-Z]\.? \S+$', s or ''))   # 公式が頭文字だけにしたキッズの名前はつながない
+
+    def score(n1, g1, n2, g2):
+        if mask(n1) or mask(n2):
+            return 0
+        g1, g2 = gkey(g1 or ''), gkey(g2 or '')
+        s = alike(n1, n2)
+        return s if s >= (0.8 if g1 == g2 or g1[:4] == g2[:4] else 0.86) else 0
+
+    for k, rows in bout_out.items():
+        if k not in podium or k not in dates:
+            continue
+        P = collections.defaultdict(list)
+        for p in podium[k]:
+            if len(p) > 5 and p[5]:
+                P[_dk(p[0])].append(p)
+        D = collections.defaultdict(list)
+        for i, r in enumerate(rows):
+            if '柔術' in (r[11] or '') or 'グラップ' in (r[11] or ''):
+                D[_dk(r[9])].append((i, r))
+        for d, L in D.items():
+            T = P.get(d)
+            if not T:
+                continue
+            at = {}   # この区分の試合での番号（同じ名前で直したあと）
+            who = {}  # 番号 → (名前, 所属, [(試合の位置, 1か3)])
+            for i, r in L:
+                for n, o, g in ((1, 3, 16), (3, 1, 17)):
+                    c = {p[5] for p in T if nk(p[2]) == nk(r[n + 1])}
+                    f = r[n]
+                    if len(c) == 1 and r[n + 1] and f not in c and r[o] not in c:
+                        f = same[(k, i, n)] = next(iter(c))
+                    at[(i, n)] = f
+                    if f:
+                        who.setdefault(f, (r[n + 1], r[g] if len(r) > g else '', []))[2].append((i, n))
+            win = {p[5]: p for p in T}
+            A, Z = [f for f in who if f not in win], [f for f in win if f not in who]
+            got = set()
+            for i, r in L:
+                lab = ' '.join(str(x or '') for x in r[12:16])
+                if '決勝' not in lab or re.search(r'準|[0-9/／]決勝|3位', lab) or r[5] not in (1, 2):
+                    continue
+                for n, pl in ((1, '1' if r[5] == 1 else '2'), (3, '1' if r[5] == 2 else '2')):
+                    f, t = at[(i, n)], [p for p in T if str(p[1]) == pl]
+                    if f in A and len(t) == 1 and t[0][5] in Z and score(who[f][0], who[f][1], t[0][2], t[0][3]):
+                        got.add((f, t[0][5]))
+            sc = {(a, z): score(who[a][0], who[a][1], win[z][2], win[z][3]) for a in A for z in Z}
+            for (a, z), s in sc.items():
+                if s and sum(1 for x in Z if sc[(a, x)]) == 1 and sum(1 for x in A if sc[(x, z)]) == 1:
+                    got.add((a, z))
+            for a, z in sorted(got):
+                pairs.append((a, z, k, [(k, i, n) for i, n in who[a][2]]))
+    cur = collections.defaultdict(dict)   # 選手 → {(大会id, 区分): 入賞・試合の行}
+    want = {x for p in pairs for x in p[:2]}
+    for f in want:
+        for v in pages.get(f, ()):
+            cur[f][(v[1], _dk(v[2]))] = [v[0], v[1], v[2], str(v[3])]
+    for k, rows in bout_out.items():
+        for r in rows:
+            for n in (1, 3):
+                if r[n] in want:
+                    cur[r[n]].setdefault((k, _dk(r[9])), [dates.get(k, ''), k, r[9] or '', ''])
+    out = {}
+    byname = collections.defaultdict(list)
+    for f, n in name.items():
+        byname[n].append(f)
+    G = collections.defaultdict(set)
+    mids = {f for x in manual for n in x for f in byname.get(n, ())}
+    for f in mids:
+        G[f] |= {gkey(v[4]) for v in pages.get(f, ()) if v[4]}
+    for rows in bout_out.values():
+        for r in rows:
+            for n, g in ((1, 16), (3, 17)):
+                if r[n] in mids and len(r) > g and r[g]:
+                    G[r[n]].add(gkey(r[g]))
+    gyms = lambda f: G[f]
+    for x, y in manual:
+        for a in byname.get(x, ()):
+            c = [f for f in byname.get(y, ()) if f != a]
+            if len(byname[x]) > 1 or len(c) > 1:   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ
+                c = [f for f in c if gyms(f) & gyms(a)]
+            if len(c) != 1:
+                continue
+            b = c[0]
+            while a in out:
+                a = out[a]
+            while b in out:
+                b = out[b]
+            if a == b:
+                continue
+            if a.startswith('f') and not b.startswith('f'):   # 番号のある選手のページを残す
+                a, b = b, a
+            if a.startswith('n'):
+                out[a] = b
+                cur[b].update({x: y for x, y in cur.get(a, {}).items() if x not in cur[b]})
+    for a, b, k, ix in pairs:
+        a0, b0 = a, b
+        while a in out:
+            a = out[a]
+        while b in out:
+            b = out[b]
+        if a == b or not name.get(a) or not name.get(b):
+            continue
+        u = dict(cur[a])
+        clash = any(x in u and u[x][3] and y[3] and u[x][3] != y[3] for x, y in cur[b].items())   # 同じ区分で違う順位
+        u.update({x: y for x, y in cur[b].items() if x not in u or not u[x][3]})
+        if a0 in keep or b0 in keep or clash or not ok([v for v in u.values() if v[0]]):
+            same.update((x, b0) for x in ix)
+            continue
+        a, b = sorted((a, b), key=lambda f: (f.startswith('n'), not JP.search(name[f]), -len(cur[f]), f))
+        if not b.startswith('n'):
+            same.update((x, b0) for x in ix)
+            continue
+        cur[a] = u
+        out[b] = a
+    for x in list(out):
+        while out[x] in out:
+            out[x] = out[out[x]]
+    return same, out
+
+
+
+def full_gyms(bout_out, podium, dates, gname, gkey):
+    """ASJJF のトーナメント表の所属は長いと「Over Limit Jiu Jitsu Sa..」と途中で切れている。公式の結果の所属から元の名前を決める。
+    {(大会id, 試合の位置, 16か17): 所属} と {切れた所属: 所属} を返す。
+    決め方：①同じ大会の同じ選手の入賞の所属 ②同じ切れた所属の選手たちの①が9割以上同じ名前（2人以上）、または同じ頭の所属が1つだけ
+    ③その選手のいちばん近い日の入賞の所属（①で出た名前か、同じ頭の所属のどれか）"""
+    cut = lambda g: g.endswith('..')
+    pt = collections.defaultdict(list)   # 選手 → [(日付, 大会id, 所属)]
+    names = collections.Counter()
+    for k, ps in podium.items():
+        if k not in dates:
+            continue
+        for p in ps:
+            g = gname((p[3] or '').strip())
+            if len(p) > 5 and p[5] and g and not cut(g):
+                pt[p[5]].append((_day(dates[k]), k, g))
+                names[g] += 1
+    low = sorted((unicodedata.normalize('NFKC', g).lower(), g) for g in names)
+
+    def prefix(t):
+        h = unicodedata.normalize('NFKC', t[:-2]).lower()
+        i = bisect.bisect_left(low, (h, ''))
+        o = {}
+        while i < len(low) and low[i][0].startswith(h):
+            o.setdefault(gkey(low[i][1]), low[i][1])
+            i += 1
+        return set(o.values())
+    obs, at = collections.defaultdict(collections.Counter), []
+    for k, rows in bout_out.items():
+        if k not in dates:
+            continue
+        seen = set()
+        for i, r in enumerate(rows):
+            for n, g in ((1, 16), (3, 17)):
+                t = gname((r[g] or '').strip()) if len(r) > g else ''
+                if t and cut(t):
+                    s = {x[2] for x in pt.get(r[n], ()) if x[1] == k}
+                    f = next(iter(s)) if len(s) == 1 else ''
+                    at.append((k, i, g, r[n], t, f))
+                    if f and (r[n], t) not in seen:
+                        seen.add((r[n], t))
+                        obs[t][f] += 1
+    pre = {t: prefix(t) for t in {x[4] for x in at} | {gname((p[3] or '').strip()) for ps in podium.values() for p in ps if (p[3] or '').strip().endswith('..')} if t.endswith('..')}
+    best = {}
+    for t, pr in pre.items():
+        c = obs.get(t)
+        if c:
+            f, n = c.most_common(1)[0]
+            if n >= 0.9 * sum(c.values()) and (n >= 2 or f in pr) and not (len(pr) > 1 and n < 5):
+                best[t] = f
+        elif len(pr) == 1:
+            best[t] = next(iter(pr))
+    out = {}
+    for k, i, g, f, t, own in at:
+        w = own or best.get(t)
+        if not w:
+            c = [(abs(d - _day(dates[k])), x) for d, _, x in pt.get(f, ()) if x in obs.get(t, ()) or x in pre[t]]
+            w = min(c)[1] if c else ''
+        if w:
+            out[(k, i, g)] = w
+    return out, best
