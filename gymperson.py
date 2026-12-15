@@ -7,7 +7,7 @@
 つなぐ条件（全部）：
   1. 名前が同じ（空白・大文字小文字・異体字の違いだけ）で、書き方をそろえた所属が1つでも同じ。
      または、姓と名のある日本人の名前で、柔術でない同じ団体に続いた年（1年以内）に出ていて、所属が分からないか似ている
-  2. 同じ日の試合が両方のページに無い（同じ日の別の大会に出ている人は別の人）
+  2. 同じ日の試合が両方のページに無い（同じ日の別の大会に出ている人は別の人。柔術でない同じ大会に同じ所属で2試合以上出ている長い名前の人は同じ人。one_event）
   3. 海外の記録サイトの別々の選手に結ばれていない
   4. data/split_person.tsv で分けた名前でなく、どちらのページも data/bout_ids.tsv で別の人として決めたものでない
 つなぐ範囲：漢字・かななどの長い名前（3字以上）は、小さい方のページのうち所属が合う試合と、柔術でない試合（試合の年が7年より離れているものは除く）。
@@ -50,6 +50,20 @@ def namekey(nm, vkey):
 
 def gs_all(ps):
     return [x for x in ps if x[3]]
+
+
+def one_event(rows, date, pro, bjj, pm, ps, days, same):
+    """同じ日に両方のページに試合があっても同じ人と言えるか：どの日も同じ1つの大会（柔術でない）で、その大会での所属も同じで、その2つのページどうしの試合でない。
+    1日に2試合以上するアマチュアの大会で、同じ人の1試合目と2試合目が別のページになっていた（石原慎之介・木村リオ・白井カディオなど。作業B 14回目）"""
+    for d in days:
+        a, b = [x for x in pm if date[x[0]] == d], [x for x in ps if date[x[0]] == d]
+        if len({x[0] for x in a + b}) != 1 or pro[a[0][0]] in bjj:
+            return False
+        if {(x[0], x[1]) for x in a} & {(x[0], x[1]) for x in b}:
+            return False
+        if not {x[3] for x in a if x[3]} & {x[3] for x in b if x[3]}:
+            return False
+    return True
 
 
 def link(ev, rows, vkey, gkey, skip_names=(), skip_ids=(), sdmap=None, bjj=()):
@@ -96,9 +110,10 @@ def link(ev, rows, vkey, gkey, skip_names=(), skip_ids=(), sdmap=None, bjj=()):
                 if sdmap.get(m) and sdmap.get(s) and sdmap[m] != sdmap[s]:
                     continue
                 same = {x[3] for x in P[s] if x[3]} & set(gm)
-                if dm & {date[x[0]] for x in P[s]}:
-                    continue
                 nm = rows[P[s][0][0]][P[s][0][1]][2 * P[s][0][2]]
+                both = dm & {date[x[0]] for x in P[s]}
+                if both and not (same and longname(nm) and one_event(rows, date, pro, bjj, P[m], P[s], both, same)):
+                    continue
                 why = sorted(same)[0] if same else ''
                 if not same:
                     ys = [int(date[x[0]][:4]) for x in P[s] if date[x[0]][:4].isdigit()]
