@@ -1051,6 +1051,11 @@ assert sorted((m['no'], m['a'], m['b'], m['winner'], m['final']) for m in _ms) =
     ('1', 'Jeong Giryong', 'George Sequeira de Almeida', '1', False), ('4', 'George Sequeira de Almeida', 'Sanshiro Inoue', '2', False),
     ('6', 'Jeong Giryong', 'Sanshiro Inoue', '2', True)], _ms
 assert _ibb.when_key('Sat 12/05 at 12:05 PM') < _ibb.when_key('Sun 12/06 at 9:50 AM') < _ibb.when_key('Sun 12/06 at 10:24 AM')
+_T = [('tri-force', 'A', 'prefix'), ('atos jiu-jitsu', 'B', 'exact')]
+_gs = _ibb.gs_filter([dict(a='Taro Yamada', ateam='Tri-Force Shinjuku', b='John Smith', bteam='Alliance'), dict(a='John Smith', ateam='Alliance', b='Bob Lee', bteam='Checkmat'),
+                      dict(a='John Smith', ateam='Tri-Force Shinjuku', b='Bob Lee', bteam='Checkmat')], _T, set(), {'taro yamada': [('山田太郎', 'トライフォース新宿')]})
+assert [(m['a'], m['b']) for m in _gs] == [('山田太郎', 'John Smith')], _gs
+assert _ibb.gs_home_events("<div id='tournament-display-3033'>\n<img alt=\"World IBJJF Jiu-Jitsu No-Gi Championship 2026\" src=''> <div id='tournament-display-9'> <img alt=\"Rome Open 2026\" >") == {'3033'}
 print('IBJJF の対戦表（bjjcompsystem.com）の区分のページの読み取り ok（作業G）')
 import asjjf_bracket as _asb
 _dv, _fs, _ch = _asb.parse_view(read('asjjf_bracket_view.html'))

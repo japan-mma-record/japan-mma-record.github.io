@@ -19,6 +19,9 @@ GitHub Actions（ibjjf_bracket.yml、毎週と土・日・祝日の夜）で動�
   5. data/auto/ibjjf_bracket/events.tsv・bouts.tsv・gyms.tsv・mats.tsv（jbjjf_auto.py と同じ列）と done.tsv（tid, status, categories, bouts, checked）に書く。
      done.tsv の状態：done（読んだ）、empty（区分の一覧が空。対戦表がもう消えた大会・bjjcompsystem.com に無い大会）、
      partial（読めない区分があった・bjjcompsystem.com のトップにまだ出ている〔開かれている最中〕。次の回に読み直す）。
+  6. グランドスラム大会（World・Pan・European・Brasileiro・World Master とノーギ版。去年と今年の大会だけ）も同じように読み、
+     日本の所属の選手（ibjjf_gs.py の入賞者と同じ決まり：所属が data/ibjjf_gs/japan_teams.tsv の日本のジム、かつ名前が日本の大会の入賞者か日本語のローマ字の名前）
+     が出た試合だけを入れる。日本の選手の名前は ibjjf_gs.py と同じ決まりで、漢字が1つに決まるときだけ漢字にする（作業G 2026-12-15）。
 選手名は対戦表のとおり（ローマ字）。漢字の名前にはしない（推測で漢字にしない。build.py の data/aliases.tsv・same_person.tsv で人がそろえる）。
 使い方: python3 fetchers/ibjjf_bracket.py   （IBJJF_BRACKET_IDS="3164 3165" で番号を指定、IBJJF_BRACKET_DRY=1 で書かずに数だけ出す）
 """
@@ -34,6 +37,8 @@ import urllib.error
 import urllib.request
 
 here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+import ibjjf_gs  # noqa: E402  グランドスラム大会の名前・日本の所属の選手の決まり
 ROOT = os.path.dirname(here)
 DATA = os.path.join(ROOT, 'data')
 OUT = os.path.join(DATA, 'auto', 'ibjjf_bracket')
@@ -110,6 +115,32 @@ def home_events(page):
     for tid, alt in re.findall(r"id='tournament-display-(\d+)'>\s*<img alt=\"([^\"]*)\"", page):
         if JAPAN.search(norm(alt)):
             out[tid] = (norm(alt), '')
+    return out
+
+
+def gs_events(page, this_year):
+    """IBJJF の結果の一覧から、去年と今年のグランドスラム大会 {番号: (名前, 年)}（古い大会の対戦表は消えている）。"""
+    return {n: (nm, y) for n, nm, y in ibjjf_gs.events(page) if int(y) >= this_year - 1}
+
+
+def gs_home_events(page):
+    """bjjcompsystem.com のトップから、グランドスラム大会の番号。"""
+    return {tid for tid, alt in re.findall(r"id='tournament-display-(\d+)'>\s*<img alt=\"([^\"]*)\"", page)
+            if ibjjf_gs.GS.match(re.sub(r'\s*(19|20)\d\d$', '', norm(alt)))}
+
+
+def gs_filter(ms, teams, jpnames, km):
+    """日本の所属の選手が出た試合だけを残し、その選手の名前を ibjjf_gs.py と同じ決まりで漢字にする。"""
+    out = []
+    for m in ms:
+        hit = False
+        for k in 'ab':
+            nm, tm = m[k], m[k + 'team']
+            if ibjjf_gs.team_tier(tm, teams) and (ibjjf_gs.name_key(nm) in jpnames or ibjjf_gs.romaji_name(nm)):
+                hit = True
+                m[k] = ibjjf_gs.kanji_for(nm, tm, km) or nm
+        if hit:
+            out.append(m)
     return out
 
 
@@ -201,16 +232,21 @@ def known_event(tid):
 def main():
     dry = os.environ.get('IBJJF_BRACKET_DRY') == '1'
     today = datetime.date.today().isoformat()
-    cands = {}
+    cands, gs = {}, {}
     try:
-        cands.update(list_events(get(LIST)))
+        page = get(LIST)
+        cands.update(list_events(page))
+        gs = gs_events(page, datetime.date.today().year)
+        cands.update(gs)
     except Exception as e:
         print('IBJJF の結果の一覧が読めない:', e)
     live = set()   # bjjcompsystem.com のトップに出ている（開かれている最中・これからの）大会は、読んでも「途中」にして次の回に読み直す
     try:
-        for k, v in home_events(get(BASE + '/tournaments')).items():
+        page = get(BASE + '/tournaments')
+        for k, v in home_events(page).items():
             cands.setdefault(k, v)
             live.add(k)
+        live |= gs_home_events(page)
     except Exception as e:
         print('bjjcompsystem.com のトップが読めない:', e)
     for x in (os.environ.get('IBJJF_BRACKET_IDS') or '').split():
@@ -219,6 +255,10 @@ def main():
     todo = [t for t in sorted(cands, key=int, reverse=True) if done.get(t, {}).get('status') not in ('done', 'empty')
             or t in (os.environ.get('IBJJF_BRACKET_IDS') or '').split()]
     print('日本の大会の候補', len(cands), '件、読む大会', len(todo), '件:', ' '.join(todo))
+    gsinfo = None
+    if any(t in gs for t in todo):
+        teams = ibjjf_gs.load_teams()
+        gsinfo = (teams, ibjjf_gs.known(teams)[2], ibjjf_gs.kanji_names())
     ev = {r['event_id']: r for r in read('events.tsv')}
     bouts = [r for r in read('bouts.tsv')]
     gyms = [r for r in read('gyms.tsv')]
@@ -258,6 +298,8 @@ def main():
                 print(tid, cid, div, '決勝の勝者が表彰台の1位と違うので入れない', gold)
                 nbad += 1
                 continue
+            if tid in gs:
+                ms = gs_filter(ms, *gsinfo)
             for m in sorted(ms, key=lambda m: (when_key(m['when']), int(m['no'] or 0))):
                 no += 1
                 d = md_date(m['when'], year or (name0[-4:] if re.search(r'(19|20)\d\d$', name0) else ''))
@@ -271,6 +313,10 @@ def main():
                 if d and matno and m['no']:
                     mt.append(dict(date=d, fighter1=m['a'], fighter2=m['b'], division=div,
                                    label=f'MAT{matno.group()}-{m["no"]}' + ('・決勝' if m['final'] else '')))
+        if tid in gs and not rows:
+            print(tid, name0, '日本の所属の選手の試合なし（区分', len(links), '読めない区分', miss, '）')
+            done[tid] = dict(tid=tid, status='partial' if (miss or tid in live) else 'done', categories=str(len(links)), bouts='0', checked=today)
+            continue
         kd, kn = known_event(tid)
         date = kd or (min(dates) if dates else '')
         if not date:
