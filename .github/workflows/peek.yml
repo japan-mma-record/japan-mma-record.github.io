@@ -16,6 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
+        if: ${{ github.event.inputs.enc == 'euc-jp' }}
+        with:
+          sparse-checkout: fetchers
       - env:
           URLS: ${{ github.event.inputs.urls }}
           CHARS: ${{ github.event.inputs.chars }}
@@ -24,6 +28,7 @@ jobs:
           for u in $URLS; do
             echo "== $u"
             if [ "$ENC" = "b64" ]; then curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | base64 -w 2000   # 結果が画像だけの記事（作業F 2026-12-15）
+            elif [ "$ENC" = "euc-jp" ]; then curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | python3 -c "import sys; sys.path.insert(0, 'fetchers'); from common import decode_euc; sys.stdout.write(decode_euc(sys.stdin.buffer.read())[:int(sys.argv[1])])" "$CHARS"; echo   # iconv では「髙」「﨑」が落ちる（作業F 2026-12-15）
             elif [ -n "$ENC" ]; then curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | iconv -c -f "$ENC" -t UTF-8 | head -c "$CHARS"; echo
             else curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | head -c "$CHARS"; echo; fi
           done

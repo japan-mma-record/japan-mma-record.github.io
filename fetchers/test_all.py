@@ -870,6 +870,8 @@ if os.path.exists(_bj):
             assert _P7[_k] == _v, (_k, _P7[_k], _v)
             assert _v in _A7 or _v == 'pound_4_pound_fighting_championship', _v
     print('アマチュアの大会の団体 ok')
+from common import decode_euc as _de
+assert _de('優勝 '.encode('euc_jp') + b'\xfc\xe2' + '野 山'.encode('euc_jp') + b'\xf9\xf5') == '優勝 髙野 山﨑'   # 機種依存文字（作業F 2026-12-15）
 # ブルテリアブログの公式結果の読み取り（fetchers/bullterrier.py。作業F 2026-12-14）
 import bullterrier as _bt
 _pg = ('<title>ブルテリアキッズオープン2026公式結果 Resultados</title><div class="article-body-inner">2026年11月14日（土）静岡県浜松市・浜松市武道館にて開催<br>'

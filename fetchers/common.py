@@ -11,6 +11,30 @@ G_COLS = ['event_id', 'match_no', 'name', 'gym', 'source']   # data/auto/gyms.ts
 UA = 'Mozilla/5.0 (compatible; JapanMMARecordBot/1.0; +https://japan-mma-record.github.io/)'
 
 
+def decode_euc(raw):
+    """EUC-JP を読む。「髙」「﨑」などの機種依存文字（Python の euc_jp では読めず、次の字とくっついて別の字になる）は cp932 の表で読む（作業F 2026-12-15）。"""
+    out, i, n = [], 0, len(raw)
+    while i < n:
+        b = raw[i]
+        if b < 0x80:
+            j = i
+            while j < n and raw[j] < 0x80:
+                j += 1
+            out.append(raw[i:j].decode('ascii')); i = j; continue
+        k = 3 if b == 0x8f else 2
+        c = raw[i:i + k]
+        try:
+            out.append(c.decode('euc_jp')); i += k; continue
+        except UnicodeDecodeError:
+            pass
+        if len(c) == 2 and 0xa1 <= c[0] <= 0xfe and 0xa1 <= c[1] <= 0xfe:
+            r, t = c[0] - 0xa0, c[1] - 0xa0
+            sj = bytes([(r + 1) // 2 + (0x80 if r <= 62 else 0xc0), t + 0x9e if r % 2 == 0 else t + 0x3f if t <= 63 else t + 0x40])
+            out.append(sj.decode('cp932', 'replace')); i += 2; continue
+        out.append('\ufffd'); i += 1
+    return ''.join(out)
+
+
 def fetch(url, tries=3):
     """ページを取ってきて文字列で返す。文字コードはページの指定に従う。"""
     last = None
@@ -25,7 +49,7 @@ def fetch(url, tries=3):
                 cs = m.group(1).decode() if m else 'utf-8'
             cs = {'shift_jis': 'cp932', 'sjis': 'cp932', 'x-sjis': 'cp932', 'euc-jp': 'euc_jp'}.get(cs.lower(), cs)
             time.sleep(2)  # 相手のサイトに負担をかけないよう、1ページごとに少し待つ
-            return raw.decode(cs, errors='replace')
+            return decode_euc(raw) if cs == 'euc_jp' else raw.decode(cs, errors='replace')
         except Exception as e:  # 一時的な失敗はやり直す
             last = e
             time.sleep(5 * (i + 1))
