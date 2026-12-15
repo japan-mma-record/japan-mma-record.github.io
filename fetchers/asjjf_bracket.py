@@ -245,8 +245,8 @@ def load_matchlog():
                 m = re.search(r'asjjf\.org/main/event(?:Results|Info)/(\d+)', r.get('official_url') or '')
                 if m and (r.get('federation') or '').startswith('ASJJF'):
                     tids.add(r['tid'])
-                    if r.get('federation') == 'ASJJF/SJJJF':
-                        ev[m.group(1)] = (r['tid'], r.get('date') or dates.get(r['tid']) or '', norm(r.get('name')))
+                    # 日本の大会と、data/bjj_official/asjjf.tsv にある大会（SJJIF 世界選手権・アジアンオープン）。ほかのアジアの大会は読まない
+                    ev[m.group(1)] = (r['tid'], r.get('date') or dates.get(r['tid']) or '', norm(r.get('name')), r.get('federation') == 'ASJJF/SJJJF')
     mp = os.path.join(DATA, 'matchlog', 'podium.tsv')
     if os.path.exists(mp):
         with open(mp, encoding='utf-8') as f:
@@ -391,12 +391,13 @@ def main():
     off = official_list()
     want = (os.environ.get('ASJJF_BRACKET_IDS') or '').split()
     done = {r['id']: r for r in read('done.tsv')}
-    ids = set(ml) | set(off) | set(want)
+    ids = {i for i, v in ml.items() if v[3]} | set(off) | set(want)
     todo = [i for i in sorted(ids, key=int, reverse=True)
             if i in want or done.get(i, {}).get('status') not in ('done', 'none', 'none2')
-            or (done.get(i, {}).get('status') == 'none' and int(i) >= 830)]   # none＝asjjf.org に無い（番号 830 ごろ〔2020年〕からは sjjif.com を見る）、none2＝どちらにも無い
+            or (done.get(i, {}).get('status') == 'none' and int(i) >= 830)]
+    todo = [i for i in todo if i in want or int(i) >= 830]   # none＝asjjf.org に無い（番号 830 ごろ〔2020年〕からは sjjif.com を見る）、none2＝どちらにも無い
     # 2026年より前の大会（番号 1700 より前）は公開の表が無いので、一度「none」と書いたら読み直さない。まだ書いていない古い番号は後回し
-    todo.sort(key=lambda i: (i not in want, int(i) < 1700, -int(i)))
+    todo.sort(key=lambda i: (i not in want, done.get(i, {}).get('status') == 'redo', -int(i)))   # redo＝3人の区分を足すために読み直す2026年の大会（まだ読んでいない大会のあと）
     print('ASJJF の日本の大会', len(ids), '件、読む大会', len(todo), '件')
     ev = {r['event_id']: r for r in read('events.tsv')}
     nev = 0
@@ -415,10 +416,12 @@ def main():
             done[aid] = dict(id=aid, status='none2', divisions='0', bouts='0', checked=today)
             continue
         if '/public/brackets/' not in u:
-            done[aid] = dict(id=aid, status='notyet', divisions='0', bouts='0', checked=today)   # これからの大会（大会情報に移る）
+            dd = ml.get(aid, ('', '', ''))[1] or off.get(aid, ('',))[0]
+            old = re.match(r'\d{4}-\d\d-\d\d$', dd) and dd < (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
+            done[aid] = dict(id=aid, status='none2' if old else 'notyet', divisions='0', bouts='0', checked=today)   # notyet＝これからの大会（大会情報に移る）
             continue
         vids = vids or lists(base, aid) or division_links(page)
-        tid, mdate, mname = ml.get(aid, ('', '', ''))
+        tid, mdate, mname = ml.get(aid, ('', '', ''))[:3]
         odate, oname, ovenue, _op2 = off.get(aid, ('', '', '', ''))
         name = mname or oname or norm(re.search(r'<title>(.*?)</title>', page, re.S).group(1) if '</title>' in page else '')
         eid = 'as' + aid
@@ -492,14 +495,15 @@ def main():
                        sources=f'https://www.asjjf.org/main/eventResults/{aid} {base}/public/brackets/{aid}')
         bouts = [r for r in bouts if r['event_id'] != eid] + rows
         gyms = [r for r in gyms if r['event_id'] != eid] + gy
-        mats = [r for r in mats if r.get('date') != date or r.get('division', '') not in {x['division'] for x in mt}] + mt
+        _mk = {(x['fighter1'], x['fighter2'], x['division']) for x in mt}   # 同じ日の別の大会（ノーギ・キッズ）の行は消さない
+        mats = [r for r in mats if r.get('date') != date or (r['fighter1'], r['fighter2'], r.get('division', '')) not in _mk] + mt
         done[aid] = dict(id=aid, status='done', divisions=str(len(vids)), bouts=str(len(rows)), checked=today)
         nev += 1
         if nev % 10 == 0:
             save(ev, bouts, gyms, mats, done)
         print(f'{aid} {date} {name}: 区分 {len(vids)}、試合 {len(rows)}、勝者が決まらず入れない区分 {nskip}、優勝が入賞者と違う区分 {nbad}', flush=True)
     save(ev, bouts, gyms, mats, done)
-    left = sum(1 for i in todo if (done.get(i, {}).get('status') in (None, 'none')))
+    left = sum(1 for i in todo if (done.get(i, {}).get('status') in (None, 'none', 'redo')))
     print('まだ読んでいない大会', left)
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
