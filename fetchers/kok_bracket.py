@@ -133,6 +133,7 @@ def charts(pdf):
                 if not any(abs(r['top'] - q['top']) < 3 and abs(r['x0'] - q['x0']) < 3 for q in R):
                     R.append(r)
         # 見出しは同じ高さの文字をつなげて読む
+        rows = []
         for w in sorted(W, key=lambda w: (round(ct(w)), w['x0'])):
             if rows and abs(rows[-1][0] - ct(w)) < 3:
                 rows[-1][1].append(w)
