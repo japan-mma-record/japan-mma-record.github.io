@@ -42,6 +42,8 @@ import time
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 ROOT = os.path.dirname(here)
+sys.path.insert(0, ROOT)
+import divja  # noqa: E402
 DATA = os.path.join(ROOT, 'data')
 OUT = os.path.join(DATA, 'auto', 'ibjjf_gs')
 LIST = 'https://ibjjf.com/events/results'
@@ -62,6 +64,8 @@ OVERSEAS = re.compile(r'^(?:Pan Pacific|Master International|(?:Seoul|Korea|Kore
 # そのほかの国のオープン・国別の選手権（作業D 2026-12-16 16回目）
 OTHER = re.compile(r'\b(?:Open|National|Nationals|Championships?|Campeonato|Championnat|Internacional|International)\b', re.I)
 NOT_OTHER = re.compile(r'\bAsian?\b|Japan|Tokyo|Nagoya|Osaka|Kyoto|Kids|Crian|Juvenile|Juvenil\b|Para\b|Teen|Team|Equipes|Social|Escolar|School|Grand Prix', re.I)
+# キッズの大会（パンキッズ・ヨーロピアンキッズ・ブラジルのクリアンサ など。作業D 2026-12-16 16回目）。日本で開かれたアジアンキッズは全区分が別に入っている
+KIDS = re.compile(r'\bKids\b|Crian[cç]as?\b', re.I)
 SCAN = '2'
 MAX_MIN = 100
 NOT_OVERSEAS = re.compile(r'\bAsian?\b|Japan|Tokyo|Nagoya|Osaka', re.I)
@@ -115,6 +119,22 @@ def overseas_ok(name_en, team):
 def other_open(name):
     """グランドスラムでも OVERSEAS でもない、日本の外のオープン・国別の選手権か。"""
     return bool(not GS.match(name) and not OVERSEAS.match(name) and OTHER.search(name) and not NOT_OTHER.search(name))
+
+
+def kids(name):
+    return bool(KIDS.search(name) and not re.search(r'\bAsian?\b|Japan|Tokyo|Nagoya|Osaka|Kyoto|Para\b|Team', name, re.I))
+
+
+def initial_name(s):
+    """「Y. Ozaki」のように名が頭文字だけで、名字が日本語のローマ字（韓国の名字を除く）か。キッズ・ジュブナイルの公式結果の書き方。"""
+    m = re.match(r'^[A-Z]\.\s+(.+)$', norm(s))
+    w = re.findall(r'[a-z]+', m.group(1).lower()) if m else []
+    return bool(w) and all(len(x) >= 4 and ROMAJI.match(x) and x not in KOREAN for x in w)
+
+
+def plain_div(d):
+    """体重のかっこを外した区分名（記事の「ミドル級」と公式の「ミドル級（60.00kg）」を比べる）"""
+    return re.sub(r'[（(][^（）()]*[）)]$', '', divja.div_ja(d)).strip()
 
 
 def load_athletes(path=os.path.join(DATA, 'ibjjf_gs', 'japan_athletes.tsv')):
@@ -173,7 +193,7 @@ def events(page):
         if not (n and y and u):
             continue
         name = norm(n.group(1))
-        if not (GS.match(name) or (OVERSEAS.match(name) and not NOT_OVERSEAS.search(name)) or other_open(name)) or re.search(r'Kids|Juvenile|Para\b', name, re.I):
+        if not (GS.match(name) or (OVERSEAS.match(name) and not NOT_OVERSEAS.search(name)) or other_open(name) or kids(name)) or re.search(r'Juvenile|Para\b', name, re.I):
             continue
         if u.group(1) in seen:
             continue
@@ -211,6 +231,8 @@ def known(teams=None):
     jpev = collections.defaultdict(set)
     for r in read_tsv(os.path.join(DATA, 'podium.tsv')):
         m = re.search(r'ibjjf\.com/events/(\d+)/results', r.get('source_url') or '')
+        if not m and r.get('promotion') == 'ibjjf' and 'ibjjf.com' not in (r.get('source_url') or ''):
+            have.add((r.get('event_name_ja') or '', plain_div(r.get('division') or ''), r.get('place')))
         if m and r.get('promotion') == 'ibjjf':
             n = m.group(1)
             d = r.get('date') or ''
@@ -322,7 +344,9 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None, ath=
         k = name_key(nm)
         if not ja:
             ok = bool(tier) and (k in jpnames or romaji_name(nm) or in_japan(nm, teams))   # 所属が日本のジムでも、海外の支部の選手がいるので名前でも確かめる（作業D 2026-12-15）
-            if ok and not GS.match(name) and not overseas_ok(nm, tm):
+            if not ok and tier == 'A' and initial_name(nm):
+                ok = True
+            elif ok and not GS.match(name) and not overseas_ok(nm, tm):
                 ok = False
             if ok and other_open(name) and tier == 'B' and k not in jpnames and not in_japan(nm, teams):
                 ok = False
@@ -330,7 +354,7 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None, ath=
                 if cand is not None and (n, div.lower(), pl, k) not in have and (k in jpnames or tier and romaji_name(nm)):
                     cand.append({'event': n, 'event_name': name, 'year': year, 'division': div, 'place': pl, 'name_en': nm, 'team': tm})
                 continue
-        if (n, div.lower(), pl, name_key(nm)) in have:
+        if (n, div.lower(), pl, name_key(nm)) in have or (ename, plain_div(div), pl) in have:   # 2つ目は記事から手で入れた入賞（漢字・カタカナの名前）
             continue
         out.append({'promotion': 'ibjjf', 'date': date, 'event_name_ja': ename, 'division': div, 'place': pl, 'name_ja': ja if isinstance(ja, str) else kanji_for(nm, tm, km or {}),
                     'name_en': nm, 'team': tm, 'source_url': url, 'venue': (info or {}).get('venue', ''), 'entrants': ''})

@@ -1100,7 +1100,7 @@ _l = ('<a target="_blank" class="event-year-result" aria-label="x" data-n="World
       '<a target="_blank" class="event-year-result" aria-label="x" data-n="Campeonato Brasileiro de Jiu-Jitsu Sem Kimono" data-y="2026" href="https://ibjjf.com/events/3219/results">2026</a>'
       '<a target="_blank" class="event-year-result" aria-label="x" data-n="Asian Jiu-Jitsu IBJJF Championship" data-y="2025" href="/events/2684/results">2025</a>'
       '<a target="_blank" class="event-year-result" aria-label="x" data-n="European IBJJF Jiu-Jtsu Championship" data-y="2012" href="/events/101/results">2012</a>')
-assert _gs.events(_l) == [('2538', 'World IBJJF Jiu-Jitsu No-Gi Championship', '2024'), ('3219', 'Campeonato Brasileiro de Jiu-Jitsu Sem Kimono', '2026'),
+assert _gs.events(_l) == [('2538', 'World IBJJF Jiu-Jitsu No-Gi Championship', '2024'), ('9', 'Pan Kids IBJJF Jiu-Jitsu Championship', '2024'), ('3219', 'Campeonato Brasileiro de Jiu-Jitsu Sem Kimono', '2026'),
                           ('101', 'European IBJJF Jiu-Jtsu Championship', '2012')], _gs.events(_l)
 _p = ("<div class='title'>Results of academies</div><h3 class=\"category mt-4 mb-3\">Adult Male</h3><td class='place'>1</td><td class='athlete-academy'><div class='athlete-name'>Tri-Force Jiu-Jitsu Academy</div></td>"
       "<span class='category'>by category</span><h3 class=\"category mt-4 mb-3\">Male / Adult / Black / Rooster (57.50kg)</h3><table class='table'><tbody><tr>"
@@ -1128,7 +1128,8 @@ assert _gs.kanji_for('Taro Yamada', 'Tri-Force', _km) == ''          # 漢字が
 # 日本の外の大会（パンパシフィック・マスターインターナショナル・アジアとオセアニアのオープン）も読む。日本で開かれた大会とキッズは読まない（作業D 2026-12-16 15回目）
 _ov = lambda n: bool(_gs.events(f'<a class="event-year-result" data-n="{n}" data-y="2024" href="/events/1/results">'))
 assert [_ov(n) for n in ('Pan Pacific IBJJF Jiu-Jitsu Championship', 'Master International IBJJF Jiu-Jitsu Championship - North America', 'Seoul International Open IBJJF Jiu-Jitsu Championship',
-                         'Master International Jiu-Jitsu Championship - Asia', 'Tokyo International Open IBJJF Jiu-Jitsu Championship', 'Dallas International Open IBJJF Jiu-Jitsu Championship', 'Pan Kids IBJJF Jiu-Jitsu Championship')] == [True] * 3 + [False] * 2 + [True, False]
+                         'Master International Jiu-Jitsu Championship - Asia', 'Tokyo International Open IBJJF Jiu-Jitsu Championship', 'Dallas International Open IBJJF Jiu-Jitsu Championship', 'Pan Kids IBJJF Jiu-Jitsu Championship', 'Asian Kids IBJJF Jiu-Jitsu Championship')] == [True] * 3 + [False] * 2 + [True, True, False]
+assert [_gs.initial_name(x) for x in ('Y. Ozaki', 'N. Song', 'A. Manglona', 'Y. Ha', 'Yuto Ozaki')] == [True, False, False, False, False]
 # そのほかの国のオープン：tier B の所属は日本の大会の入賞者の名前のときだけ。海外のジムの日本の選手は japan_athletes.tsv の名前と所属のときだけ（作業D 2026-12-16 16回目）
 _c = []
 assert [x['name_en'] for x in _gs.rows_for('1', 'Dallas International Open IBJJF Jiu-Jitsu Championship', '2024', _p.replace('Taro Yamada', 'Zeno Sarutobi'), _T, {}, set(), set(), {}, None, None, _c)] == ['Chikara Yoshinaga'] and [x['name_en'] for x in _c] == ['Zeno Sarutobi']
