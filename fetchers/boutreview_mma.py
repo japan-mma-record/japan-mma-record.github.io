@@ -124,12 +124,18 @@ def person(x):
     x = re.sub(r'^[-ー–−―](?=\S)', '―', x)
     x = re.sub(r'^([○〇◯×●✕△―])\s*(?:暫定)?(?:王者|挑戦者)\s*(?=\S)', r'\1', x)
     f = BK.fighter(re.sub(r'\[[^\]]*\]', '', x))
-    return f
+    return (f[0], f[1], gym(f[2])) if f else None
+
+
+def gym(g):
+    """所属でないもの（国名だけ・フリー・読み仮名）を外す"""
+    g = re.sub(r'^(?:韓国|台湾|中国|ブラジル|アメリカ|米国|タイ|モンゴル|フィリピン)[ /]\s*', '', g or '').strip()
+    return '' if re.search(r'^フリー|^(?:韓国|台湾|中国|ブラジル|アメリカ|米国|タイ|モンゴル|フィリピン|無)$|^[ぁ-ん・ ]+$', g) else g
 
 
 def plain(x):
     f = BK.fighter('○' + re.sub(r'\[[^\]]*\]|^\s*(?:暫定)?(?:王者|挑戦者)\s*', '', x.strip()))
-    return (f[1], f[2]) if f else None
+    return (f[1], gym(f[2])) if f else None
 
 
 def title_of(head, rule):
