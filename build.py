@@ -398,12 +398,16 @@ def load():
     # 柔術の大会の試合レポートの記事から入れた試合（data/bjj_reports/、作り方は HANDOVER.md の「柔術の試合レポート」。作業G 2026-12-15）。
     # event_id はサイトの大会番号そのもの（入賞者から作る j…・m… の大会も、同じ団体・日付・名前で先に作っておくので、入賞者は下で同じ大会にまとまる）
     _rp = collections.defaultdict(list)
+    _late = {}
     # data/auto/bullterrier_bracket は、ブルテリアの大会のトーナメント表（PDF）と公式結果から入れた試合（fetchers/bt_bracket.py）、asjjf_pdf は ASJJF の2013〜2020年の対戦表（PDF）と入賞者から入れた試合（fetchers/asjjf_pdf.py）、kok_bracket は KOK（キッズの大会）のトーナメント表（PDF）と入賞者から入れた試合（fetchers/kok_bracket.py）
-    for r in read_tsv(os.path.join(DATA, 'bjj_reports', 'bouts.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'bouts.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'bouts.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'bouts.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'bouts.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'bjj_reports', 'bouts.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'bouts.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'bouts.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'bouts.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'bouts.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'bouts.tsv')):
         r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
         _rp[r['event_id']].append(r)
-    for e in read_tsv(os.path.join(DATA, 'bjj_reports', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'events.tsv')):
+    for e in read_tsv(os.path.join(DATA, 'bjj_reports', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'events.tsv')):
         k = e['event_id']
+        if k.startswith(('asw', 'asg')):   # アマチュア修斗・修斗グラップリングの大会は下で読むので、そのあとに足す（作業F 2026-12-15）
+            _late[k] = (e, _rp.pop(k, []))
+            continue
         # 同じ大会番号の大会に公式のトーナメント表（asjjf_bracket・ibjjf_bracket）の試合がもうあるときは、その大会にまとめる。
         # 表に試合のある区分の試合は足さない（同じ試合が二重になるため。決まり手が分かっていれば、同じ2人の表の試合に写す。作業G 2026-12-15）
         n = next((_ibn(u) for u in (e.get('sources') or '').split() if _ibn(u)), None)
@@ -1029,6 +1033,10 @@ def load():
                 if GYMOK:
                     SBGYM.append((eid, str(nmax), f1, x['gym1']))
                     SBGYM.append((eid, str(nmax), f2, x['gym2']))
+    for k, (e, L) in _late.items():   # 修斗クロニクルに無い、同じ大会の中の柔術の試合（パラエストラのブログ）
+        if k in events and L:
+            events[k]['sources'] = ' '.join(dict.fromkeys(((events[k].get('sources') or '') + ' ' + (e.get('sources') or '')).split()))
+            bouts[k].extend(L)
     # Wikipedia（日本語）の選手の記事の戦績表から、シュートボクシングの2009年以前の試合（data/sb_wiki/rows.tsv、fetchers/sb_wiki.py）。
     # 両方の選手の記事に載っていて勝敗が食い違う試合は勝者を空にする。その日のシュートボクシングの大会がなければ大会を作る
     SBK = re.compile(r'SHOOT ?BOXING|SHOOTBOXING|シュートボクシング|S-?cup|GROUND ZERO|ヤングシーザー|INVADE|age of S|infinity|∞-S|ΟΡΘΡΟΖ|無双|MU-SO|火魂|武志道|BATTLE SUMMIT|Inspire-S|of the world|SB創立|BATTLE GAME|超合金|^SB|(?:ホーク|イーグル|ファルコン|カーディナル)級', re.I)   # ホーク級・イーグル級などはシュートボクシングの昔の階級名（「全日本イーグル級王座決定戦」）。超合金は龍生塾の「SHOOT!! ザ・超合金」（1999年）。BATTLE GAME!! は1990年ごろのシュートボクシングの大会
@@ -1704,6 +1712,7 @@ def load():
     # Level-G のオープン大会の公式結果から自動で読む入賞者（data/auto/levelg/podium.tsv、fetchers/levelg.py。作業F 2026-12-14）と、
     # KOK（キッズの大会）の公式結果から自動で読む入賞者（data/auto/kok/podium.tsv、fetchers/kok.py。作業F 2026-12-15）と、
     # ブラジルブログの「【結果】」の記事から自動で読む ART・KIT・ADCC JAPAN などの試合と入賞者（data/auto/btbrasil_local/、fetchers/btbrasil_local.py。作業F 2026-12-15）と、
+    # パラエストラのブログの試合結果の記事から自動で読むローカルの大会の試合と入賞者（data/auto/paraestra_news/、fetchers/paraestra_news.py。作業F 2026-12-15）と、
     # IBJJF のグランドスラム大会の公式結果から毎週自動で読む日本の所属の選手の入賞（data/auto/ibjjf_gs/podium.tsv、fetchers/ibjjf_gs.py。作業D 2026-12-15）。
     # 手で入れた data/podium.tsv と同じ大会・区分・順位・名前の行は重ねない
     _pseen = set()
@@ -1712,7 +1721,7 @@ def load():
     _ngk = lambda d, pl, n, dv: ((d or '')[:7], str(pl or ''), norm(n).lower(), div_ja(dv))
     _ngs = {_ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) for r in read_tsv(os.path.join(DATA, 'podium.tsv'))
             if r.get('promotion') == 'jbjjf' and 'ノーギ' in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '')}
-    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')):
         if r.get('promotion') == 'jbjjf' and 'ノーギ' not in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '') and \
                 _ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) in _ngs:
             continue
@@ -2526,7 +2535,7 @@ def main():
     GYMV = {}
     def vkey(n):
         return unicodedata.normalize('NFKC', re.sub(r'[\s・･　]', '', n or '')).translate(ITAIJI).lower()
-    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'gyms.tsv')):   # 後ろは JBJJF・IBJJF・ASJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
+    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'gyms.tsv')):   # 後ろは JBJJF・IBJJF・ASJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
         g = GNAME((r.get('gym') or '').strip())
         if not g or not r.get('event_id') or not r.get('name'):
             continue

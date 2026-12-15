@@ -981,6 +981,36 @@ assert [_bl.method_of(x) for x in ('レフェリー判定 3-0', '3:42 腕十字'
 _L = _bl.body_of('<div class="mainbody">1/18(土)、東京・錦糸町のひがしんアリーナで開催されたADCC主催「ADCC JAPAN TOKYO 2025」の主な結果です。<br>プロフェッショナル-65.9kg<br>優　勝　安楽龍馬 / BAMF<br>準優勝　鈴木太陽 / CARPE DIEM MITA<br>団体戦・男性マスター・エキスパート<br>優　勝　選抜<br></div>')
 assert _bl.podium_of(_L) == [('プロフェッショナル-65.9kg', '1', '安楽龍馬', 'BAMF'), ('プロフェッショナル-65.9kg', '2', '鈴木太陽', 'CARPE DIEM MITA')], _bl.podium_of(_L)
 print('ブラジルブログの ART・KIT などの結果の記事の読み取り ok')
+# パラエストラのブログの試合結果の記事からローカルの大会を読む（fetchers/paraestra_news.py。作業F 2026-12-15）
+import paraestra_news as _pn
+_L = """［大会名］NO NEED NEW柔術ONE MATCH FIGHT
+［日時］2014年3月29日（日）
+［会場］東京/墨田区総合体育館 柔道場
+【第3試合】青帯
+樋口 幸治（nrcdねわざクラブ）
+versus
+安藤 雅登（パラエストラ渋谷）
+【第9試合】青帯
+\x08×中村 暁人（サイレント柔術）
+三角締め
+○上田 直毅（東京/パラエストラ東京）
+【第10試合】10分一本勝負
+×相澤　史（東京/三番手）[　3'30" 膝十字固め　] 山本 哲也（千葉/三番手）○
+■アダルト青帯プルーマ級/7名参加（1名欠場）
+優勝　　後小路 英宜（鳥取/PUREBRED柔術チーム鳥取）
+３位　　谷川 陽一郎（岡山/セコンドアウト）
+兼重 洋平（広島/パラエストラ広島）
+┌─兼重 洋平（広島/パラエストラ広島）
+優勝━┫P 0-12""".split('\n')
+assert _pn.meta(_L, '2015-03-30', '3/29 NO NEED NEW柔術') == ('NO NEED NEW柔術ONE MATCH FIGHT', '2015-03-29', '東京/墨田区総合体育館 柔道場'), _pn.meta(_L, '2015-03-30', '')   # 年の書き間違いは曜日で直す
+_b, _p = _pn.parse(_L, 'NO NEED NEW柔術ONE MATCH FIGHT')
+assert _b == [[9, '青帯', '中村暁人', 'サイレント柔術', '上田直毅', 'パラエストラ東京', '2', '一本（三角締め）', '', '', '柔術'],
+              [10, '10分一本勝負', '相澤史', '', '山本哲也', '', '2', '一本（膝十字固め）', '3:30', '', '柔術']], _b
+assert _p == [('アダルト青帯プルーマ級', '1', '後小路英宜', 'PUREBRED柔術チーム鳥取'), ('アダルト青帯プルーマ級', '3', '谷川陽一郎', 'セコンドアウト'), ('アダルト青帯プルーマ級', '3', '兼重洋平', 'パラエストラ広島')], _p
+assert not _pn.wanted('4/5 JBJJF 第８回関西柔術選手権に５支部11名が入賞！', '', '大阪', []) and not _pn.wanted('11/6 レスリング大会', '', '', []) and _pn.wanted('レグナムJAM 31、試合結果。', 'レグナムJAM 31', '大阪府吹田市', [])
+assert [_pn.method(x)[0] for x in ('ポイント　8-6', 'P 0-0/ A 1-2', '引き分け', '0-0　レフリー判定', '内容不明')] == ['ポイント 8-6', 'ポイント 0-0 アドバンテージ 1-2', '引き分け', 'ポイント 0-0・レフェリー判定', '']
+assert _pn.promo_of('COPA DE SAITAMA JIU JITSU 2012', '2012-11-18') == 'copa_de_saitama' and _pn.promo_of('S-one 08') == 's_one' and _pn.promo_of('一宮柔術大会') == 'bjj_local'
+print('パラエストラのブログの試合結果の読み取り ok')
 # BOUTREVIEW の INNOVATION（山梨）の記事の形（boutreview_kick.py、110回目）：「[MAIN EVENT] 第7試合/…」「1ラウンドTKO 1’17″・…」「判定=0-3(…)」「(所属/県) / 肩書き」
 _L = boutreview_kick.body_lines('JAPAN KICKBOXING INNOVATION「戦闘甲斐士29」<br>2025年5月25日(日)　山梨県流通センター<br>'
                                 '[MAIN EVENT] 第7試合/INNOVATION・ジム対抗戦/‐71.0kg契約/3分3R(SD1)<br>○磯谷幸貴 (渡辺ジム/山梨) / INNOVATION・S.ウェルター級9位<br>'

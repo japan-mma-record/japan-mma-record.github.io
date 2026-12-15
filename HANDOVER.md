@@ -34,6 +34,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | Level-G（グラップリング）のオープン大会の入賞者の取り込み（levelg.yml） | 毎週火曜 5:27（土・日・祝日は 22:03 も） | fetchers/levelg.py（公式の結果一覧 levelggrappling.com/results/ の題名に「オープン」と「結果」のある記事。名前と所属の切れ目は（ ）。同じ見出しが2回ある区分は入れない。data/podium.tsv に同じ日の level_g の入賞がある大会は読まない。プロの大会・アマチュアのワンマッチは KROSS×OVER の大会に入っているので読まない） | data/auto/levelg/（podium・done） | あり（記事の読み取り） |
 | KOK（キッズの柔術大会）の入賞者の取り込み（kok.yml） | 毎週火曜 5:33（土・日・祝日は 22:05 も） | fetchers/kok.py（公式結果の一覧 king-of-kids.com/result.html → 大会のページ。書き方が2通りある。手で入れた大会〔data/podium.tsv の kok〕と同じ日付は読まない） | data/auto/kok/（podium・done） | あり |
 | ブラジルブログの ART・KIT・ADCC JAPAN・PEACE CUP・COPA ALMA などの試合と入賞者の取り込み（btbrasil_local.yml） | 毎週火曜・金曜 5:53 | fetchers/btbrasil_local.py（今月と先月の記事の題名の「【結果】」と、上の PROMO の言葉で選ぶ。新しい興行は PROMO に1行足す。題名だけログに出る「団体が決まっていない結果の記事」を見る） | data/auto/btbrasil_local/（events・bouts・gyms・podium・done） | あり |
+| パラエストラの公式ブログの試合結果の記事から、6団体以外のローカルの大会の試合と入賞者（paraestra_news.yml） | 毎週水曜・土曜 5:37 | fetchers/paraestra_news.py（試合結果/BJJ・試合結果/組技系・主催大会/結果・団体戦のカテゴリーの新しい2ページ → data/auto/paraestra_news/）。前からある大会（同じ日に同じ人がいる・同じ団体・同じ大会名）には、まだ載っていない人・試合だけを足す。団体は PROMO の言葉で決め、決まらない大会は bjj_local（各地の柔術・グラップリング大会）に入る。6団体・海外・総合の試合は入れない |
 | 柔術の入賞記録の取り込み（matchlog.yml） | 毎週月曜 2:40 | fetchers/matchlog.py、matchlog_dates.py、en_links.py | data/matchlog/、data/en_links.tsv | あり（大会ページ・日付の補い・英字の名前とローマ字のそろえ方（87回目）） |
 | 選手名鑑の取り込み（fighter_sources.yml） | 毎週水曜 3:50 | fetchers/fighter_sources.py penlab / mnews | data/penlab/、data/mnews/ | あり（FIGHT BASE・Mニュースの選手ページ） |
 | シュートボクシング公式の試合結果の取り込み（shootboxing.yml） | 毎週水曜 4:20 | fetchers/shootboxing.py | data/shootboxing/ | あり（結果ページ・結果一覧・R と時間の補い） |
@@ -1869,7 +1870,10 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - masterjapan.jp（福岡、柔術Dynamite!・ピースカップの結果の記事がある）は Actions からも web-fetch からも読めない。
   - **女子格闘技ニュース gravity**（joshikaku.jugem.cc、EUC-JP、2005〜2008年）：`?cid=21&page=1〜9` がグラップリング/サンボ/柔術の記事で、ほとんど全試合の結果と所属がある。全部見終わった（NO-GI撫子-05・ADCC JAPAN 女子オープン 2008-02-11を足した）。ほかのカテゴリーは女子の総合格闘技・キックなので、総合・キックの担当は見る価値がある。
   - Giグラップリングアマの2006年の九州大会（4/30）と全国大会（11/19）の公式結果は homepage2.nifty.com/ifpro/ にあって、今は無い。
-- 8回目に足した団体キー：ippon_jamboree・doctor_cup・pogona_cup・tokkumi・carpediem_hope・jtt_dynamite（bjj_promotions）。大会番号 e20901〜e20918。
+  - **パラエストラ・ネットワークの公式ブログ**（blog.livedoor.jp/paraestra_news、EUC-JP、2004年〜）：`archives/cat_50026490.html`（試合結果/BJJ 1,461件）・`cat_50026496`（試合結果/組技系 305件）・`cat_1121151`（主催大会/結果 46件）・`cat_1324847`（団体戦 34件）を全部読んで取り込んだ（fetchers/paraestra_news.py。ログは peek.yml の enc=ldcat に上の一覧の URL を渡すと、記事の本文が全部出る）。パラエストラの選手だけの記事が多いので、ほとんどの大会は「一部だけ」。
+    - まだ使っていないもの：①2005〜2010年の主催大会のトーナメント表（┏┗ の罫線の表。作業G 向き）。②題名に JBJJF・DUMAU などの名前がある記事（6団体の大会の試合ごとの相手と決まり手。作業D・G 向き）。③`cat_50026489`（試合結果/MMA 1,749件）・`cat_50026494`（試合結果/打撃系 607件）は全試合・所属つきで、**総合・キックの担当は見る価値が高い**。④全日本チーム柔術ジャンボリー（第8・9回）の団体の順位（data/teams.tsv 向き）。
+    - 取り込みを作り直すとき（PROMO を変えたときなど）は、ldcat の出力を --dump で渡すと全部作り直す。
+- 8回目に足した団体キー：ippon_jamboree・doctor_cup・pogona_cup・tokkumi・carpediem_hope・jtt_dynamite・bjj_local・cxbjj・s_one・nikunofujita・copa_amizade・osaka_open_bjj・sakai_bjj・bjj_koshien・sobjj_fes・nagahama_bjj・cave_kids（bjj_promotions）。大会番号 e20901〜e20918。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
 - 新しい大会・入賞者は足さず（作業D・F の担当）、今ある柔術の入賞記録の名前・所属・区分・選手ページのまざりを直す。黒帯の入賞がある選手の一覧は data/bjj_blackbelts.tsv（fighter_id, name, team〔いちばん新しい入賞の所属〕, first_black_event, first_black_date, first_black_promotion, black_podiums, source_url。_site を作ったあとに作り直す）。
