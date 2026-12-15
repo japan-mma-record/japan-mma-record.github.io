@@ -1,5 +1,6 @@
 name: たくさんのページを文字にしてまとめて出す（手動・調べもの用）
 # urls は空白区切り。「http://…?p={1-50}」のように {始め-終わり} を書くと番号で広げる。文字にしたページを1つの tar.gz にして base64 でログに出す（作業G 2026-12-15）
+# PDF はそのままの形で入る。
 # 取り出し方：ログの「BEGIN」から「END」の行をつなげて base64 -d | tar xz
 on:
   workflow_dispatch:
@@ -52,6 +53,11 @@ jobs:
                   last[host] = time.time()
                   continue
               last[host] = time.time()
+              if b[:5] == b'%PDF-':   # PDF はそのまま入れる
+                  ti = tarfile.TarInfo(re.sub(r'[^A-Za-z0-9]+', '_', u)[-120:] + '.pdf')
+                  ti.size = len(b)
+                  tf.addfile(ti, io.BytesIO(b))
+                  continue
               m = re.search(r'charset=["\']?([\w-]+)', hd) or re.search(r'charset=["\']?([\w-]+)', b[:5000].decode('latin-1'))
               enc = (m.group(1) if m else 'utf-8').lower()
               enc = {'shift_jis': 'cp932', 'x-sjis': 'cp932', 'shift-jis': 'cp932', 'euc-jp': 'euc_jis_2004'}.get(enc, enc)
