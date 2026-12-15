@@ -157,6 +157,7 @@ ITAIJI = str.maketrans({'邊': '辺', '邉': '辺', '齋': '斎', '齊': '斎', 
 # 同じ人の名前の書き方をそろえる（data/aliases.tsv：name, to, note）
 ALIAS = {}
 _COMPAT = re.compile('[\uF900-\uFAFF]')
+_TWICE = re.compile(r'^([A-Za-z]+(?:・[A-Za-z]+)+) ([A-Za-z]+(?:[ ・][A-Za-z]+)+)$')
 NOT_NAME = re.compile(r'^(調整中|未定|対戦相手(未定|調整中))$|第\s*\d+\s*試合(の)?勝者$')   # 選手名ではない言葉（取り込みの元の記事のまま）
 
 
@@ -173,6 +174,11 @@ def alias(n):
         n = n.lstrip('# ') or n
     if n and '  ' in n:   # 「新井  拓巳」「榎本   明」のように空白が2つ以上続く出典の書き方（118回目）
         n = re.sub(r' {2,}', ' ', n).strip()
+    m = _TWICE.match(n) if n and '・' in n else None   # 「Charles・Hamilton Charles Hamilton」（JBJJF の2016年の入賞者。同じ名前が2回）→「Charles Hamilton」（118回目）
+    if m:
+        one = m[1].replace('・', ' ')
+        if one.lower().startswith(m[2].replace('・', ' ').lower()):
+            n = one
     return ALIAS.get(norm(n).lower(), n) if n else n
 
 
@@ -2067,6 +2073,21 @@ SDBIRTH = {}
 SBGYM = []
 OFFVID = {}   # 公式の結果ページの試合動画（大会id, 試合番号, 選手1の名前）→ URL
 GNAME = lambda x: x
+
+
+def gym_cut(x):
+    """所属の後ろに続く体重・学年・電話番号などを外す（「GSB多治見）69.0kg」「NEW GROUND）139/35・小4」。開くかっこの無い「）」から後ろを切る。118回目）"""
+    d = 0
+    for i, c in enumerate(x):
+        if c in '（(':
+            d += 1
+        elif c in '）)':
+            if d == 0:
+                return x[:i]
+            d -= 1
+    return re.sub('[\ue000-\uf8ff]', '', x)
+
+
 MERGED = {}   # 消えた選手番号 → まとめ先の選手番号（Wikipediaの記録の付け替えに使う）
 
 
@@ -2430,7 +2451,7 @@ def main():
     # そろえ先が「（所属なし）」の書き方（戦績・体重・職業だけのもの）は所属を空にする。目に見えない字（ゼロ幅の空白など）は外す（作業B 10回目）
     GEMPTY = {gkey(_n) for _n, _t, _u in GAL if _t == '（所属なし）'}
     _GZW = re.compile('[\u200b-\u200f\u2060\ufeff\ufe0e\ufe0f]')
-    GNAME = lambda x: (lambda y: '' if gkey(y) in GEMPTY else GCANON.get(gkey(y), y))(_GZW.sub('', x).strip()) if x else x
+    GNAME = lambda x: (lambda y: '' if gkey(y) in GEMPTY else GCANON.get(gkey(y), y))(gym_cut(_GZW.sub('', x)).strip()) if x else x
     GYM_ROWS[:] = []
     # 同じ大会・同じ試合番号の行で、名前が異体字（渡邊＝渡辺、齋藤＝斎藤、嶋＝島 など）だけ違うときにも当てるための索引（2026-12-11・85回目）
     GYMV = {}

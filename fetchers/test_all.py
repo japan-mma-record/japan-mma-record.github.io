@@ -1247,6 +1247,9 @@ assert tzlocal.zone_of('Philips Arena') == 'America/New_York' and tzlocal.zone_o
 print('sdperson ok')
 assert _m.tidy('一本（フロントチョーク ケビンが第2代王者に）') == '一本（フロントチョーク）' and _m.tidy('TKO（佐々木信治がライト級暫定王者に）') == 'TKO' and _m.tidy('TKO（右ストレート（1R））') == 'TKO（右ストレート）'
 assert _m.tidy('KO（パンチ連打(星 龍之介が第5代Bigbangヘビー級王者に)）') == 'KO（パンチ連打）'
+for _a, _b2 in (('分 SUB(タップアウト:RNC)', '一本（RNC）'), ('N（A）', ''), ('判0-3', '判定0-3'), ("4R 2'04” TK0", 'TKO'), ('グラウンドのパンチ→TKO(レフェリーストップ)', 'TKO（グラウンドのパンチ）'),
+                ('終了 TKO', 'TKO'), ('再延長R判定3-0', '再延長判定3-0'), ('一本（RNC） [決勝]', '一本（RNC）'), ('パンチKO', 'KO（パンチ）'), ('3R判定（3-0）', '判定3-0')):
+    assert _m.tidy(_a) == _b2, (_a, _m.tidy(_a))   # 出典の書きくずれ（118回目）
 print('methods 王者に・（1R） ok')
 # 同じ名前・同じ所属で分かれている選手ページを1つにつなぐ（gymperson.py。117回目）
 import gymperson
