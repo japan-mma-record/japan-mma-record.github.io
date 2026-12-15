@@ -1114,6 +1114,10 @@ _km = {_gs.name_key('Koji Shibamoto'): [('芝本幸司', 'トライフォース�
 assert _gs.kanji_for('Shibamoto Koji', 'Tri-Force Jiu-Jitsu Academy', _km) == '芝本幸司'
 assert _gs.kanji_for('Koji Shibamoto', 'Carpe Diem', _km) == ''      # 所属が違うジムなら漢字にしない
 assert _gs.kanji_for('Taro Yamada', 'Tri-Force', _km) == ''          # 漢字が2通りあれば決めない
+# 日本の外の大会（パンパシフィック・マスターインターナショナル・アジアとオセアニアのオープン）も読む。日本で開かれた大会とキッズは読まない（作業D 2026-12-16 15回目）
+_ov = lambda n: bool(_gs.events(f'<a class="event-year-result" data-n="{n}" data-y="2024" href="/events/1/results">'))
+assert [_ov(n) for n in ('Pan Pacific IBJJF Jiu-Jitsu Championship', 'Master International IBJJF Jiu-Jitsu Championship - North America', 'Seoul International Open IBJJF Jiu-Jitsu Championship',
+                         'Master International Jiu-Jitsu Championship - Asia', 'Tokyo International Open IBJJF Jiu-Jitsu Championship', 'Dallas International Open IBJJF Jiu-Jitsu Championship')] == [True] * 3 + [False] * 3
 print('IBJJF のグランドスラム大会の結果ページの読み取り ok')
 # BOUTREVIEW の「第N試合」の見出しの無い記事（boutreview_kick.parse_loose、110回目。BOUT・INNOVATION・野良犬祭・STRIKE NEXUS・PRO-KARATEDO達人）
 _L = boutreview_kick.body_lines('2019年4月20日(土)新宿フェイス<br>メインイベント キックボクシング 52.5kg契約 3分3R<br>○大﨑孔稀(OISHI GYM/WMC日本&J-NETWORKスーパーフライ級王者/52.5kg)<br>'

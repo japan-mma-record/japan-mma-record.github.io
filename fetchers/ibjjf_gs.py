@@ -22,6 +22,7 @@
 漢字の名前は、日本の公式結果（data/podium.tsv の漢字とローマ字の両方がある行）で、ローマ字の名前に漢字の名前が1つだけ対応し、
 その所属が同じジム（TEAM_JA）のときだけ入れる（kanji_for）。それ以外はローマ字のまま（推測で漢字にしない）。
 ふだんは今年と去年の大会と、done.tsv に無い大会だけを読む。IBJJF_GS_ALL=1 で全部の年を読み直す。
+2026-12-16（作業D 15回目）から、パンパシフィック・マスターインターナショナル・アジア/オセアニア/ハワイのオープン（OVERSEAS）も同じやり方で読む。
 使い方: python3 fetchers/ibjjf_gs.py
 """
 import collections
@@ -47,6 +48,13 @@ GS = re.compile(r'^(?:(?:World|Pan|European)(?: IBJJF)? Jiu-?Ji?tsu(?: No-?Gi)?(
                 r'|Master (?:&|and) Senior World Jiu-?Ji?tsu Championship'
                 r'|Campeonato Brasileiro de Jiu-?Ji?tsu(?: Sem Kimono)?(?: \(Juvenil, Adulto e Master\))?'
                 r'|Brazilian National (?:IBJJF )?Jiu-?Ji?tsu(?: No-?Gi)? Championship)$', re.I)
+# 日本の外で開かれる、日本の選手がよく出る大会（パンパシフィック・マスターインターナショナル・アジアとオセアニアとハワイの
+# インターナショナルオープン）。日本で開かれた大会（アジア選手権・マスターインターナショナルのアジア など）は全区分が別に入っているので除く（作業D 2026-12-16 15回目）
+OVERSEAS = re.compile(r'^(?:Pan Pacific|Master International|(?:Seoul|Korea|Korean|Busan|Taipei|Taiwan|Hong Kong|Macau|Shanghai|Beijing|Shenzhen|'
+                      r'Guangzhou|China|Manila|Philippines?|Bangkok|Thailand|Phuket|Singapore|Kuala Lumpur|Malaysia|Jakarta|Bali|Indonesia|Vietnam|'
+                      r'Ho Chi Minh|Mongolia|Ulaanbaatar|Guam|Honolulu|Hawaii|Sydney|Melbourne|Brisbane|Gold Coast|Perth|Adelaide|Australian?|'
+                      r'Auckland|New Zealand|Oceania)\b.*\bOpen)\b.*\bChampionship', re.I)
+NOT_OVERSEAS = re.compile(r'\bAsian?\b|Japan|Tokyo|Nagoya|Osaka', re.I)
 JP_PLACE = re.compile(r'\b(Japan|Tokyo|Tokio|Osaka|Yokohama|Nagoya|Kyoto|Kobe|Fukuoka|Sapporo|Sendai|Okinawa|Hiroshima|Chiba|Saitama|'
                       r'Kawasaki|Shinjuku|Shibuya|Gifu|Shizuoka|Hamamatsu|Niigata|Kumamoto|Kagoshima|Nagano|Kanazawa|Okayama|'
                       r'Ibaraki|Tochigi|Gunma|Wakayama|Hyogo|Ehime|Kochi|Tokushima|Kagawa|Oita|Miyazaki|Nagasaki|Aomori|Iwate|'
@@ -107,7 +115,7 @@ def team_tier(team, teams):
 
 
 def events(page):
-    """結果の一覧から (番号, 名前, 年) を、グランドスラム大会だけ返す。"""
+    """結果の一覧から (番号, 名前, 年) を、グランドスラム大会と OVERSEAS の大会だけ返す。"""
     out, seen = [], set()
     for a in re.findall(r'<a[^>]*class="event-year-result"[^>]*>', page):
         n = re.search(r'data-n="([^"]*)"', a)
@@ -116,7 +124,7 @@ def events(page):
         if not (n and y and u):
             continue
         name = norm(n.group(1))
-        if not GS.match(name) or re.search(r'Kids|Juvenile|Para\b', name, re.I):
+        if not (GS.match(name) or (OVERSEAS.match(name) and not NOT_OVERSEAS.search(name))) or re.search(r'Kids|Juvenile|Para\b', name, re.I):
             continue
         if u.group(1) in seen:
             continue
