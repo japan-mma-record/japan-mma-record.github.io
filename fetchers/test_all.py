@@ -874,14 +874,15 @@ if os.path.exists(_bj):
 import bullterrier as _bt
 _pg = ('<title>ブルテリアキッズオープン2026公式結果 Resultados</title><div class="article-body-inner">2026年11月14日（土）静岡県浜松市・浜松市武道館にて開催<br>'
        '女子の部 / Feminino<br>白帯 マーティーマイト3/ピーウィー1 / Branca Pre Mirim3/Mirin1 ライトフェザー級 / Light Feather / Pluma<br>'
-       '優勝　鈴木 花楓  [Suzuki Kaede] ISHITSUNA MMA<br>準優勝　Kiara Tamashiro Bonsai Jiu-Jitsu<br>３位　石津 真鈴 [Marin Ishizu] Bonsai Jiu-Jitsu<br>'
+       '優勝　鈴木 花楓  [Suzuki Kaede] ISHITSUNA MMA<br>準優勝　Kiara Tamashiro Bonsai Jiu-Jitsu<br>３位　石津 真鈴 [Marin Ishizu] Bonsai Jiu-Jitsu<br>３位　Taro Yamada Mitame No Nai Dojo Zz<br>'
        '男子の部 / Masculino<br>燈帯 ティーン2-3 / Laranja Infanto Juvenil2-3 ミドル級 / Middle / Medio<br>優勝　難波 朔 [Saku Namba] SPLASH<br></div><div class="article-footer">')
 _r = _bt.parse(_pg, 'u')
 assert _r[:3] == ('2026-11-14', 'ブルテリアキッズオープン2026', '浜松市武道館'), _r[:3]
 assert [x[3:8] for x in _r[3]] == [['女子マーティーマイト3・ピーウィー1白帯 ライトフェザー級', '1', '鈴木花楓', 'Suzuki Kaede', 'ISHITSUNA MMA'],
+                                   ['女子マーティーマイト3・ピーウィー1白帯 ライトフェザー級', '2', 'Kiara Tamashiro', '', 'Bonsai Jiu-Jitsu'],   # [読み] が無くても、知っている所属の名前なら切る
                                    ['女子マーティーマイト3・ピーウィー1白帯 ライトフェザー級', '3', '石津真鈴', 'Marin Ishizu', 'Bonsai Jiu-Jitsu'],
                                    ['ティーン2-3橙帯 ミドル級', '1', '難波朔', 'Saku Namba', 'SPLASH']], _r[3]
-assert _r[4] == 1   # [ ] の無い準優勝の行は入れない
+assert _r[4] == 1   # 名前と所属の切れ目が分からない行（3位の Taro Yamada …）は入れない
 print('ブルテリアブログの公式結果の読み取り ok')
 # Level-G のオープン大会の公式結果の読み取り（fetchers/levelg.py。作業F 2026-12-14）
 import levelg as _lg
