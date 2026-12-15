@@ -4,8 +4,7 @@
 import html, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import decode_euc
-from ldblog_titles import UA, titles
+from ldblog_titles import UA, dec, titles
 
 SIX = re.compile(r'JBJJF|IBJJF|ASJJF|SJJJF|SJJIF|JJFJ|DUMAU', re.I)
 
@@ -16,7 +15,7 @@ def get(u):
         r = subprocess.run(['curl', '-sL', '--max-time', '60', '-A', UA, u], capture_output=True).stdout
         if len(r) > 2000:
             break
-    return decode_euc(r)
+    return dec(r)
 
 
 def body(page):

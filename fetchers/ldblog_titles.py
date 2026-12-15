@@ -4,6 +4,14 @@ import html, re, subprocess, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import decode_euc
 
+
+def dec(b):
+    """EUC-JP のブログと UTF-8 のブログの両方を読む（作業G 2026-12-16）"""
+    try:
+        return b.decode('utf-8')
+    except UnicodeDecodeError:
+        return decode_euc(b)
+
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0'
 
 
@@ -27,7 +35,7 @@ def month(u):
             r = subprocess.run(['curl', '-sL', '--max-time', '60', '-A', UA, f'{u}?p={p}'], capture_output=True).stdout
             if len(r) > 2000:
                 break
-        new = [x for x in titles(decode_euc(r)) if x[0] not in seen]
+        new = [x for x in titles(dec(r)) if x[0] not in seen]
         seen |= {x[0] for x in new}
         out += new
         if not new:
