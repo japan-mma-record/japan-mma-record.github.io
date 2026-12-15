@@ -79,13 +79,13 @@ def fighter(x):
     if mk:
         x = x[1:].strip()
     m = re.match(r'^(.*?)\s*\((.*)\)\s*$', x)
-    n, g = (m[1], m[2].strip()) if m else (x, '')
+    n, g = (m[1], m[2].strip()) if m else (x.split('(')[0], '')   # かっこが次の行へ切れている所属は入れない
     return mk, re.sub(r'\s*選手$', '', n.strip()), g
 
 
 def method(x, notes, draw):
     """決まり手の行 → (決まり手, R, 時間)"""
-    rd = re.search(r'(\d)\s*R', x)
+    rd = re.search(r'(?<!\d)(\d)\s*R(?![A-Za-z])', x)
     tm = re.search(r"(\d+)\s*[’‘'′`:分]\s*(\d{1,2})", x[rd.end():] if rd else x)
     r, t = (rd[1] if rd else ''), (f'{int(tm[1])}:{int(tm[2]):02d}' if tm else '')
     det = ''
@@ -171,7 +171,7 @@ def parse(page):
 
 def bout(no, title, body):
     f, me, notes = [], '', []
-    while body and re.search(r'級|ルール|修斗|kg|\d分', body[0]) and body[0][:1] not in MARK and not METH.match(body[0]) and (not title or not re.search(r'\)$', body[0])):
+    while body and re.search(r'級|ルール|修斗|kg|\d分', body[0]) and body[0][:1] not in MARK and not METH.match(body[0]) and (not title or not re.search(r'\)$', body[0]) or re.search(r'\dR|禁止', body[0])):
         title, body = re.sub(r'\s+', ' ', re.sub(r'[\[\]【】]', ' ', title + ' ' + body[0])).strip(), body[1:]   # 「第1試合」の次の行に「【ビギナー修斗】フライ級 …」
     if not any(x[:1] in MARK for x in body):
         return False   # 「大会ベストバウト 第14試合 A vs B」など、結果でないもの

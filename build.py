@@ -496,6 +496,8 @@ def load():
                                              ('breakingdown', 'breakingdown', 'bdn', 'キック', False),
                                              # 作業E：アマチュア修斗（日本修斗協会 j-shooto.com の試合結果の記事。fetchers/ama_shooto.py、毎週）。手で入れた大会（data/core）より後の新しい大会
                                              ('ama_shooto', 'shooto_ama', 'ash', '', True),
+                                             # 作業E：アマチュアDEEP公武堂ファイト（名古屋、ns-splash.com）と KROSS×OVER のアマチュア大会（公式ブログ）。fetchers/ama_mma.py、毎週。手で入れた大会より後の新しい大会
+                                             ('ama_kobudo', 'deep_ama', 'akb', '', True), ('ama_kross', 'krossxover_ama', 'akx', '', True),
                                              # 公式に結果の一覧が無い団体・大会：BOUTREVIEW の試合結果の記事（fetchers/boutreview_kick.py。2018年から。毎週）
                                              ('br_knockout', 'knockout', 'bko', 'キック', True), ('br_rebels', 'rebels', 'bre', 'キック', True),
                                              ('br_hoostcup', 'hoost_cup', 'bhc', 'キック', True), ('br_shinnihon', 'new_japan_kickboxing', 'bsn', 'キック', True),
@@ -706,7 +708,7 @@ def load():
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'events.tsv')):
             # data/event_fixes.tsv の field=separate の行の出典（同じ日の同じ団体の別の大会。2025年3月16日の NJKF 堺と東京のミネルヴァ など。97回目）は、その日の大会にまとめない
             eid = by_src.get(r['url']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 and r['url'] not in EVFIX_SEP else '')
-            if SRCDIR == 'ama_shooto':
+            if SRCDIR.startswith('ama_'):
                 eid = by_src.get(r['url']) or ''   # アマ修斗は同じ日に別の会場で2つの大会があることが多い（東日本EXトーナメントと沖縄大会など）。記事の住所が同じときだけまとめる
             if SRCDIR.startswith('roku_') and eid and not by_src.get(r['url']):
                 eid = ''   # 鹿砦社通信の観戦記は、同じ日の大会が1つでも選手名で確かめる（同じ日の別の会場の大会にまとめない。DUEL.34 と岡山の NJKF west）
@@ -818,9 +820,9 @@ def load():
                      'rule': RULE, 'title': '', 'tnote': ''}   # シュートボクシングの試合はキック（MMAの戦績に数えない）
                 if re.search(r'MMA|修斗公式戦|総合格闘技|HERO[’\']?Sルール', x['title'] or ''):   # K-1 WORLD MAX 2025 の「HERO’Sルール」も MMA（98回目）   # 公式の見出しが「MMAルール」「修斗公式戦」の試合は MMA（2026-12-07・51回目。前はキックにしていた）
                     b['rule'] = ''
-                if SRCDIR == 'ama_shooto' and re.search(r'グラップリング|キック', x['title'] or '', re.I):
-                    b['rule'] = 'グラップリング' if 'グラップリング' in x['title'] else 'キック'
-                if SRCDIR == 'ama_shooto':
+                if SRCDIR.startswith('ama_') and re.search(r'グラップリング|サブミッション|キック|柔術|KICK|BJJ', x['title'] or ''):
+                    b['rule'] = '柔術' if re.search('柔術|BJJ', x['title']) else 'キック' if re.search('キック|KICK', x['title']) else 'グラップリング'
+                if SRCDIR.startswith('ama_'):
                     b['weight'] = x['title'] or ''   # 手で入れた大会と同じく、見出し（「ビギナー修斗 フライ級」）をそのまま
                 for k in ('1', '2'):
                     hit = by_name.get(norm(b[f'fighter{k}']), [])

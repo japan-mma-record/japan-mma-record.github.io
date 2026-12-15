@@ -1083,3 +1083,21 @@ ev, b, bad = ama_shooto.parse('''<h1>x</h1><p>［大会名］大阪大会<br />�
 assert [(x['title'], x['winner'], x['method'], x['round'], x['time']) for x in b] == [('ビギナー修斗フライ級2分2R', '2', '判定2-0', '', ''), ('アマチュア修斗 ストロー級3分2R', '1', '一本（スリーパーホールド）', '2', '1:33'),
     ('ビギナー修斗 フライ級 56.7kg以下(-125lb)', '1', 'TKO（肩の負傷）', '1', '0:16')] and not bad, (b, bad)
 print('ama_shooto ok')
+
+# 作業E：アマチュアDEEP公武堂ファイト・KROSS×OVER のアマチュア大会（fetchers/ama_mma.py）
+import ama_mma
+ev, b, bad = ama_mma.parse('''<div class="entry-content clearfix"><p>アマチュアDEEP公武堂ファイト70／MMA甲子園 中部地区代表決定トーナメント<br />【開催日時】2026年11月22日(日)<br />【開催場所】愛知県名古屋市中区 若宮公園 若宮広場</p>
+<p>◆第1試合 72.3kg以下級マスターズ(2分×2R)ルールB<br />○甲野 一(Taisho GYM 半田)<br />×乙山 二(永司格闘技学院)<br />1R 0:23 TKO</p>
+<p>◆第2試合 MMA甲子園 バンタム級(61.2kg以下) 準決勝（4分×1R）<br />×丙川 三①(愛知黎明高等学校3年生／寒天ファイトスピリット)<br />○丁田 四①(B)<br />1:43 RNC</p>
+<p>◆第3試合 67.8kg以下級レギュラー(3分×2R)ルールA<br />△戊 五(C)<br />△己 六(D)<br />判定 0-0 ドロー</p></div>''', 'kobudo')
+assert ev['date'] == '2026-11-22' and ev['name'] == 'アマチュアDEEP公武堂ファイト70／MMA甲子園 中部地区大会' and not bad, (ev, bad)
+assert [(x['fighter1'], x['gym1'], x['winner'], x['method'], x['round'], x['time']) for x in b] == [('甲野 一', 'Taisho GYM 半田', '1', 'TKO', '1', '0:23'),
+    ('丙川 三', '寒天ファイトスピリット', '2', '一本（RNC）', '1', '1:43'), ('戊 五', 'C', 'draw', '引き分け（判定0-0）', '', '')], b
+ev, b, bad = ama_mma.parse('''<title data-react-helmet="true">11/8 KROSS×OVER CAGE.11 アマチュア大会 入賞者・試合結果 | KROSS×OVER</title><script type="application/ld+json">{"datePublished":"2026-11-09T10:00:00"}</script><div id="entryBody">
+<p>・第1試合 ジュニアキックボクシングルール -50kg Bクラス 2分1R</p><p>〇☆甲野 一☆(こうのはじめ/リバーサルジム久喜)vs×乙山 二(おつやまじ/レンジャージム千葉)</p><p>1R 1′09″ TKO パンチ連打 ※乙山は左フックにてダウンあり</p>
+<p>・第2試合 MMAルール -61.2kg Aクラス 2分2R</p><p>×丙川 三(へいかわさん/KKA)vs〇丁田 四(ていだよん/ALLIANCE)</p><p>※ 0’39” 一本 フロントチョーク</p>
+<p>・第3試合 MMAルール -61.2kg Bクラス 3分1R</p><p>×戊 五(ぼご/A)vs〇己 六(きろく/B) 判定0-3</p></div>''', 'kross')
+assert ev['date'] == '2026-11-08' and ev['name'] == 'KROSS×OVER CAGE.11 アマチュア大会' and not bad, (ev, bad)
+assert [(x['fighter1'], x['gym2'], x['winner'], x['method'], x['round'], x['time']) for x in b] == [('甲野 一', 'レンジャージム千葉', '1', 'TKO（パンチ連打）', '1', '1:09'),
+    ('丙川 三', 'ALLIANCE', '2', '一本（フロントチョーク）', '', '0:39'), ('戊 五', 'B', '2', '判定3-0', '', '')], b
+print('ama_mma ok')
