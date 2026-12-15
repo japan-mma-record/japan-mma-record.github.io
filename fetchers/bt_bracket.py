@@ -78,7 +78,7 @@ def tree(d):
         np=[]
         for y in ysx:
             c=sorted((abs((pool[i][0]+pool[i+1][0])/2-y),i) for i in range(len(pool)-1))
-            if not c or c[0][0]>6 or (len(c)>1 and c[1][0]-c[0][0]<2): return None
+            if not c or c[0][0]>d.get('tol',6) or (len(c)>1 and c[1][0]-c[0][0]<d.get('gap',2)): return None
             np.append((c[0][1],y))
         ix=[i for i,_ in np]
         if len(set(ix))!=len(ix) or any(i+1 in ix for i in ix): return None
@@ -301,14 +301,14 @@ def read(p):
     return list(csv.DictReader(open(p,encoding='utf-8'),delimiter='\t')) if os.path.exists(p) else []
 
 
-def to_rows(bs,eid,date,name,src,have=()):
+def to_rows(bs,eid,date,name,src,have=(),en=False):
     """match の結果を4つの表の行にする"""
     bo=[];gy=[];mt=[];seen=set(have)
     for o in bs:
         a,b=o['a'],o['b']; p=(eid,frozenset((key(a),key(b))),o['div'],o['lab'])
-        if not re.search('[白灰黄橙緑青紫茶黒]帯',o['div']) or len(key(a))<2 or len(key(b))<2 or len(p[1])<2 or p in seen or re.search('[?\ufffd]',a+b): continue
+        if not (en or re.search('[白灰黄橙緑青紫茶黒]帯',o['div'])) or len(key(a))<2 or len(key(b))<2 or len(p[1])<2 or p in seen or re.search('[?\ufffd]',a+b): continue
         seen.add(p); n=len(bo)+1
-        bo.append(dict(event_id=eid,match_no=n,fighter1=a,fighter2=b,winner=1,weight=o['div'],rule='グラップリング' if 'ノーギ' in name else '柔術'))
+        bo.append(dict(event_id=eid,match_no=n,fighter1=a,fighter2=b,winner=1,weight=o['div'],rule='グラップリング' if re.search(r'ノーギ|no-?gi',name,re.I) else '柔術'))
         for x,t in((a,o['ta']),(b,o['tb'])):
             if t: gy.append(dict(event_id=eid,match_no=n,name=x,gym=t,source=src))
         mt.append(dict(date=date,fighter1=a,fighter2=b,division=o['div'],label=o['lab']))
