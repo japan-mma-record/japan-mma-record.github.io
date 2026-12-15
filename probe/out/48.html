@@ -1,857 +1,303 @@
-<!DOCTYPE html>
-<html lang="ja" itemscope itemtype="http://schema.org/Blog">
-<head><script>
-window.dataLayer = window.dataLayer || [];
-dataLayer.push({
-'role': 'jp','division': '0','device': 'pc','blogid': '8445377','parent_category': '1','category': '2', 'blogtitle': 'æ²–ç¸„çœŒã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°é€£ç›Ÿ'
-});
-</script>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-KN4G59GG');</script>
-<!-- End Google Tag Manager -->
-
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<meta http-equiv="Content-Style-Type" content="text/css" />
-<meta http-equiv="Content-Script-Type" content="text/javascript" />
-<link rel="shortcut icon" type="image/vnd.microsoft.icon" href="https://parts.blog.livedoor.jp/favicon.ico" />
-<link rel="icon" href="https://parts.blog.livedoor.jp/favicon.ico" />
-<link rel="preload" href="https://parts.blog.livedoor.jp/css/template.css?v=20250307" type="text/css" as="style" />
-<link rel="preload" href="https://parts.blog.livedoor.jp/css/comment2/heart.css?v=20180704" type="text/css" as="style" />
-<link rel="preload" href="https://parts.blog.livedoor.jp/css/comment2/icon.css?v=20180704" type="text/css" as="style" />
-<link rel="preload" href="https://okinawakickboxing.livedoor.blog/site.css?_=20240122133745" type="text/css" as="style" />
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/template.css?v=20250307" type="text/css" />
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/comment2/heart.css?v=20180704" type="text/css" />
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/comment2/icon.css?v=20180704" type="text/css" />
-<link rel="stylesheet" href="https://okinawakickboxing.livedoor.blog/site.css?_=20240122133745" type="text/css" /><link rel="alternate" type="application/rss+xml" title="RSS" href="https://okinawakickboxing.livedoor.blog/index.rdf" />
-<link rel="alternate" type="application/atom+xml" title="Atom" href="https://okinawakickboxing.livedoor.blog/atom.xml" /><link rel="canonical" href="https://okinawakickboxing.livedoor.blog/archives/27256309.html" />
-<link rel="mixi-check-alternate" media="mixi-device-mobile" type="text/html" href="https://okinawakickboxing.livedoor.blog/archives/27256309.html" />
-<link rel="mixi-check-alternate" media="mixi-device-smartphone" type="text/html" href="https://okinawakickboxing.livedoor.blog/archives/27256309.html" />
-<script src="https://parts.blog.livedoor.jp/js/jquery-3.7.1.min.js"></script>
-
-<meta name="description" content="11æœˆ24æ—¥ï¼ˆæ—¥ï¼‰ã«é–‹å‚¬ã•ã‚Œã‚‹å…¨æ²–ç¸„ã‚¢ãƒãƒãƒ¥ã‚¢ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024ã®å¯¾æˆ¦è¡¨ã‚’ç™ºè¡¨ã—ã¾ã™ã€‚è©¦åˆå½“æ—¥ã®æ³¨æ„äº‹é …ãƒ»ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆäºˆé¸ã¯2åˆ†1Rã€æ±ºå‹æˆ¦ã¯2åˆ†2Rè¡Œã„ã¾ã™ã€‚(ãƒ‰ãƒ­ãƒ¼ã®å ´åˆã¯å…±ã«ãƒã‚¹ãƒˆã‚·ã‚¹ãƒ†ãƒ ã§2åˆ†å»¶é•·æˆ¦ã‚ã‚Š)ãƒ»é˜²å…·ã®å›ºå®šç”¨ãƒ†ãƒ¼ãƒ—ã¯å„ã‚¸ãƒ ã§ç”¨æ„ã—ã¦ãã " />
-<meta property="description" content="11æœˆ24æ—¥ï¼ˆæ—¥ï¼‰ã«é–‹å‚¬ã•ã‚Œã‚‹å…¨æ²–ç¸„ã‚¢ãƒãƒãƒ¥ã‚¢ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024ã®å¯¾æˆ¦è¡¨ã‚’ç™ºè¡¨ã—ã¾ã™ã€‚è©¦åˆå½“æ—¥ã®æ³¨æ„äº‹é …ãƒ»ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆäºˆé¸ã¯2åˆ†1Rã€æ±ºå‹æˆ¦ã¯2åˆ†2Rè¡Œã„ã¾ã™ã€‚(ãƒ‰ãƒ­ãƒ¼ã®å ´åˆã¯å…±ã«ãƒã‚¹ãƒˆã‚·ã‚¹ãƒ†ãƒ ã§2åˆ†å»¶é•·æˆ¦ã‚ã‚Š)ãƒ»é˜²å…·ã®å›ºå®šç”¨ãƒ†ãƒ¼ãƒ—ã¯å„ã‚¸ãƒ ã§ç”¨æ„ã—ã¦ãã " />
-<meta property="og:type" content="article" />
-<meta property="og:title" content="å…¨æ²–ã‚¢ãƒãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024å¯¾æˆ¦è¡¨ : æ²–ç¸„çœŒã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°é€£ç›Ÿ" />
-<meta property="og:description" content="11æœˆ24æ—¥ï¼ˆæ—¥ï¼‰ã«é–‹å‚¬ã•ã‚Œã‚‹å…¨æ²–ç¸„ã‚¢ãƒãƒãƒ¥ã‚¢ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024ã®å¯¾æˆ¦è¡¨ã‚’ç™ºè¡¨ã—ã¾ã™ã€‚è©¦åˆå½“æ—¥ã®æ³¨æ„äº‹é …ãƒ»ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆäºˆé¸ã¯2åˆ†1Rã€æ±ºå‹æˆ¦ã¯2åˆ†2Rè¡Œã„ã¾ã™ã€‚(ãƒ‰ãƒ­ãƒ¼ã®å ´åˆã¯å…±ã«ãƒã‚¹ãƒˆã‚·ã‚¹ãƒ†ãƒ ã§2åˆ†å»¶é•·æˆ¦ã‚ã‚Š)ãƒ»é˜²å…·ã®å›ºå®šç”¨ãƒ†ãƒ¼ãƒ—ã¯å„ã‚¸ãƒ ã§ç”¨æ„ã—ã¦ãã " />
-<meta property="og:url" content="https://okinawakickboxing.livedoor.blog/archives/27256309.html" />
-<meta property="og:site_name" content="æ²–ç¸„çœŒã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°é€£ç›Ÿ" />
-<meta property="og:locale" content="ja_JP" />
-<meta property="og:image" content="https://livedoor.blogimg.jp/okinawakickboxing/imgs/a/9/a9afecfe-s.jpg" />
-
-<meta name="robots" content="max-image-preview:large" />
-<meta name="twitter:title" content="å…¨æ²–ã‚¢ãƒãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024å¯¾æˆ¦è¡¨ : æ²–ç¸„çœŒã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°é€£ç›Ÿ" />
-<meta name="twitter:description" content="11æœˆ24æ—¥ï¼ˆæ—¥ï¼‰ã«é–‹å‚¬ã•ã‚Œã‚‹å…¨æ²–ç¸„ã‚¢ãƒãƒãƒ¥ã‚¢ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024ã®å¯¾æˆ¦è¡¨ã‚’ç™ºè¡¨ã—ã¾ã™ã€‚è©¦åˆå½“æ—¥ã®æ³¨æ„äº‹é …ãƒ»ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆäºˆé¸ã¯2åˆ†1Rã€æ±ºå‹æˆ¦ã¯2åˆ†2Rè¡Œã„ã¾ã™ã€‚(ãƒ‰ãƒ­ãƒ¼ã®å ´åˆã¯å…±ã«ãƒã‚¹ãƒˆã‚·ã‚¹ãƒ†ãƒ ã§2åˆ†å»¶é•·æˆ¦ã‚ã‚Š)ãƒ»é˜²å…·ã®å›ºå®šç”¨ãƒ†ãƒ¼ãƒ—ã¯å„ã‚¸ãƒ ã§ç”¨æ„ã—ã¦ãã " />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image:src" content="https://livedoor.blogimg.jp/okinawakickboxing/imgs/a/9/a9afecfe-s.jpg" />
-<link rel="alternate" media="handheld" type="application/xhtml+xml" href="https://okinawakickboxing.livedoor.blog/" />
-
-<title>å…¨æ²–ã‚¢ãƒãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024å¯¾æˆ¦è¡¨ : æ²–ç¸„çœŒã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°é€£ç›Ÿ</title>
-<script src="https://parts.blog.livedoor.jp/js/emoji.js"></script>
-<script src="https://parts.blog.livedoor.jp/js/misc.js?v=20190710"></script>
-<!--[if lt IE 9]>
-<script src="https://parts.blog.livedoor.jp/js/html5.js"></script>
-<![endif]-->
-<script src="https://parts.blog.livedoor.jp/js/usr/import.js"></script>
-<script async type="text/javascript" src="https://cdp.livedoor.com/client.js?id=GKWANY"></script>
-<script>
-  window.livedoorCdpRequest = window.livedoorCdpRequest || [];
-  window.livedoorCdpRequest.push({
-    method: 'pageview',
-    data: {'blogid': '8445377','category': '2','device': 'pc','division': '0','parent_category': '1','pattern': 'article','role': 'jp','taglist': ''}
-  });
-</script>
-<script type="application/javascript" src="//anymind360.com/js/20213/ats.js"></script>
-
-
-<meta name="referrer" content="always">
-<meta name="referrer" content="unsafe-url">
-
-</head>
-<body class="default_2012 page-article layout-2col sidebar-right">
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KN4G59GG"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) --><script type="text/javascript"><!--
-var ld_blog_vars = {
-  provider_id : '1',
-  provider_name : 'livedoor',
-  id : '8445377',
-  name : 'okinawakickboxing',
-  charset : 'utf8',
-  url : 'https://okinawakickboxing.livedoor.blog/',
-  title : 'æ²–ç¸„çœŒã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°é€£ç›Ÿ',
-  blog_design: {
-      version: 1
-  },
-  blog_category: {
-    id: '2',
-    permalink: 'https://blog.livedoor.com/category/2/',
-    name: 'æ—¥è¨˜(ç·åˆ) > æ—¥è¨˜',
-    is_adult : 0,
-    is_gambling : 0,
-    hierarchy: [{ id: '1', name: 'æ—¥è¨˜(ç·åˆ)', permalink: 'https://blog.livedoor.com/category/1/' },{ id: '2', name: 'æ—¥è¨˜', permalink: 'https://blog.livedoor.com/category/2/' }]
-  },
-  current_page : {
-    type : 'article',    page : ''
-  },
-  articles : [ {
-       id : '27256309',
-       permalink : 'https://okinawakickboxing.livedoor.blog/archives/27256309.html',
-       title : 'å…¨æ²–ã‚¢ãƒãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024å¯¾æˆ¦è¡¨',
-       categories : [ { id:'', name:'', permalink:'' }, { id:'', name:'', permalink:'' } ],
-       date : '2024-11-11 14:48:00'
-}   ]
-};
-//-->
-</script><div id="analyzer_tags" style="display:none">
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/c2.js?v=20191010"></script>
-<script type="text/javascript">blog_counter('okinawakickboxing', 8445377, 'https://okinawakickboxing.livedoor.blog/')</script>
-</div><script type="text/javascript" src="https://parts.blog.livedoor.jp/js/smartphone.js?v=20200824"></script>
-<script type="text/javascript" src="https://okinawakickboxing.livedoor.blog/settings/header.js?v=20230927"></script><script type="text/javascript" src="https://okinawakickboxing.livedoor.blog/settings/ad.js"></script>
-<script type="text/javascript">
-var palette_src = 'https://parts.blog.livedoor.jp/img/emoji/3/palette.png';
-if (typeof IMAGE_CACHE == 'object' && IMAGE_CACHE['emoji_palette']) IMAGE_CACHE['emoji_palette'].src = palette_src;
-</script>
-
-<!-- Blog Common Header // -->
-<!-- // Blog Common Header -->
-
-
-<div id="wrapper">
-
-<div id="container">
-
-<!-- ãƒ–ãƒ­ã‚°ã‚¿ã‚¤ãƒˆãƒ«ã€èª¬æ˜ -->
-<header id="blog-header">
-	<div id="blog-header-inner">
-		<h1 id="blog-title"><a href="https://okinawakickboxing.livedoor.blog/">æ²–ç¸„çœŒã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°é€£ç›Ÿ</a></h1>
-		
-	</div>
-</header>
-<!-- /ãƒ–ãƒ­ã‚°ã‚¿ã‚¤ãƒˆãƒ«ã€èª¬æ˜ -->
-
-
-
-<div id="content">
-
-<div id="main">
-<div id="main-inner">
-
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+<HEAD>
+<META name="GENERATOR" content="IBM HomePage Builder 2001 V5.0.0 for Windows">
+<META http-equiv="Content-Type" content="text/html; charset=Shift_JIS">
+<TITLE>GiƒOƒ‰ƒbƒvƒŠƒ“ƒOƒAƒ}ƒ`ƒ…ƒAƒI[ƒvƒ“ƒg[ƒiƒƒ“ƒg‚Q‚O‚O‚UŠÖ“Œ‘å‰ï</TITLE>
+<STYLE>
 <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://okinawakickboxing.livedoor.blog/archives/27256309.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/okinawakickboxing/27256309"
-    dc:title="å…¨æ²–ã‚¢ãƒãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024å¯¾æˆ¦è¡¨"
-    dc:identifier="https://okinawakickboxing.livedoor.blog/archives/27256309.html"
-    dc:subject=""
-    dc:description="11æœˆ24æ—¥ï¼ˆæ—¥ï¼‰ã«é–‹å‚¬ã•ã‚Œã‚‹å…¨æ²–ç¸„ã‚¢ãƒãƒãƒ¥ã‚¢ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024ã®å¯¾æˆ¦è¡¨ã‚’ç™ºè¡¨ã—ã¾ã™ã€‚è©¦åˆå½“æ—¥ã®æ³¨æ„äº‹é …ãƒ»ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆäºˆé¸ã¯2åˆ†1Rã€æ±ºå‹æˆ¦ã¯2åˆ†2Rè¡Œã„ã¾ã™ã€‚(ãƒ‰ãƒ­ãƒ¼ã®å ´åˆã¯å…±ã«ãƒã‚¹ãƒˆã‚·ã‚¹ãƒ†ãƒ ã§2åˆ†å»¶é•·æˆ¦ã‚ã‚Š)ãƒ»é˜²å…·ã®å›ºå®šç”¨ãƒ†ãƒ¼ãƒ—ã¯å„ã‚¸ãƒ ã§ç”¨æ„ã—ã¦ãã "
-    dc:creator="okinawakickboxing"
-    dc:date="2024-11-11T14:48:00+09:00" />
-</rdf:RDF>
+BODY{
+  background-image : url(../kyushu/gilogo.jpg);
+  background-repeat : no-repeat;
+  background-attachment : scroll;
+  background-position : right;
+}
 -->
-<div id="ad_rs" class="ad_rs_b"></div>
-<!-- è¨˜äº‹å…¨ä½“ -->
-<article class="article first-article" itemscope itemtype="http://schema.org/BlogPosting">
-<!-- è¨˜äº‹ãƒ˜ãƒƒãƒ€ãƒ¼ã€è¨˜äº‹ã‚¿ã‚¤ãƒˆãƒ« -->
-<header class="article-header">
-	<h1 class="article-title detail_title" itemprop="name">
-	  <a href="https://okinawakickboxing.livedoor.blog/archives/27256309.html" itemprop="url">å…¨æ²–ã‚¢ãƒãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024å¯¾æˆ¦è¡¨</a>
-	</h1>
-<p class="article-date">
-	  <time datetime="2024-11-11T14:48:00+09:00" itemprop="datePublished">
-	    2024å¹´11æœˆ11æ—¥
-	  </time>
-	</p>
-	
-</header>
-<!-- /è¨˜äº‹ãƒ˜ãƒƒãƒ€ãƒ¼ã€è¨˜äº‹ã‚¿ã‚¤ãƒˆãƒ« -->
-
-<!-- è¨˜äº‹æœ¬æ–‡ -->
-<div class="article-body" itemprop="articleBody">
-	<div class="article-body-inner">
-
-	11æœˆ24æ—¥ï¼ˆæ—¥ï¼‰ã«é–‹å‚¬ã•ã‚Œã‚‹å…¨æ²–ç¸„ã‚¢ãƒãƒãƒ¥ã‚¢ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024ã®å¯¾æˆ¦è¡¨ã‚’ç™ºè¡¨ã—ã¾ã™ã€‚<br><br><div style="border: 0px; font: inherit; margin: 0px; padding: 0px; vertical-align: baseline; color: inherit;" data-olk-copy-source="MessageBody">è©¦åˆå½“æ—¥ã®æ³¨æ„äº‹é …</div><div style="border: 0px; font: inherit; margin: 0px; padding: 0px; vertical-align: baseline; color: inherit;"><div style="border: 0px; font: inherit; margin: 0px; padding: 0px; vertical-align: baseline; color: inherit;">ãƒ»ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆäºˆé¸ã¯2åˆ†1Rã€æ±ºå‹æˆ¦ã¯2åˆ†2Rè¡Œã„ã¾ã™ã€‚(ãƒ‰ãƒ­ãƒ¼ã®å ´åˆã¯å…±ã«ãƒã‚¹ãƒˆã‚·ã‚¹ãƒ†ãƒ ã§2åˆ†å»¶é•·æˆ¦ã‚ã‚Š)</div><div style="border: 0px; font: inherit; margin: 0px; padding: 0px; vertical-align: baseline; color: inherit;">ãƒ»é˜²å…·ã®å›ºå®šç”¨ãƒ†ãƒ¼ãƒ—ã¯å„ã‚¸ãƒ ã§ç”¨æ„ã—ã¦ãã ã•ã„ã€‚é‹å–¶å´ã¯ãƒ†ãƒ¼ãƒ—ã‚’è²¸ã—å‡ºã—ã—ã¾ã›ã‚“ã®ã§ã”äº†æ‰¿ãã ã•ã„ã€‚</div></div><div style="border: 0px; font: inherit; margin: 0px; padding: 0px; vertical-align: baseline; color: inherit;"><br></div><div style="border: 0px; font: inherit; margin: 0px; padding: 0px; vertical-align: baseline; color: inherit;">å¼•ãç¶šãã©ã†ãå®œã—ããŠé¡˜ã„ã„ãŸã—ã¾ã™ã€‚</div><div style="border: 0px; font: inherit; margin: 0px; padding: 0px; vertical-align: baseline; color: inherit;"><br style="color: rgb(36, 36, 36); font-family: &quot;Segoe UI&quot;, &quot;Segoe UI Web (West European)&quot;, -apple-system, BlinkMacSystemFont, Roboto, &quot;Helvetica Neue&quot;, sans-serif; font-size: 15px;"></div><br><a title="" target="_blank" href="https://okinawakickboxing.livedoor.blog/%E3%82%A2%E3%83%9E%E3%83%88%E3%83%BC24%E3%83%88%E3%83%BC%E3%83%8A%E3%83%A1%E3%83%B3%E3%83%88.pdf">ãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆè¡¨</a><br><a title="" target="_blank" href="https://okinawakickboxing.livedoor.blog/%E3%82%A2%E3%83%9E%E3%83%88%E3%83%BC24%E5%AF%BE%E6%88%A6%E8%A1%A8.pdf">å¯¾æˆ¦è¡¨</a>ã€€<br><a href="https://okinawakickboxing.livedoor.blog/%E3%82%A2%E3%83%9E%E3%83%88%E3%83%BC24%E3%82%BF%E3%82%A4%E3%83%A0%E3%82%B9%E3%82%B1%E3%82%B7%E3%82%99%E3%83%A5%E3%83%BC%E3%83%ABpdf.pdf" target="_blank" title="">ã‚¿ã‚¤ãƒ ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ«</a><br><br><a href="https://okinawakickboxing.livedoor.blog/%E3%82%A2%E3%83%9E%E3%83%88%E3%83%BC24%E3%83%AB%E3%83%BC%E3%83%AB%E8%A1%A8.pdf" target="_blank" title="">ãƒ«ãƒ¼ãƒ«ãƒ–ãƒƒã‚¯</a><br><a href="https://livedoor.blogimg.jp/okinawakickboxing/imgs/1/1/11670157.jpg" target="_blank"><img src="https://livedoor.blogimg.jp/okinawakickboxing/imgs/1/1/11670157-s.jpg" width="480" height="679" alt="IMG_7735" id="39890053" class="pict"></a><br><div class="article-body-more" id="more"><br /><div><div  style="text-align: center;"><span  style="font-size: 32px;">ï½å¤§ä¼šå”è³›ç¤¾æ§˜ï½</span><br /><br /></div><br /><span  style="background-color: rgba(255, 255, 255, 0.1); font-size: 125%; color: rgb(0, 0, 255);"><a  title="" target="_blank" href="https://www.instagram.com/3rdplace_okinawa/">3RDPlace OKINAWA</a><br /><a  title="" target="_blank" href="https://www.yashima.ac.jp/okinawa/?utm_source=yahoo&amp;utm_medium=cpc&amp;utm_campaign=&amp;utm_content=&amp;utm_term=&amp;yclid=YSS.1000195864.EAIaIQobChMIsJm0mbGQggMVkN8WBR3-IAwqEAAYASAAEgLQ__D_BwE">å…«æ´²å­¦åœ’å¤§å­¦å›½éš›é«˜ç­‰å­¦æ ¡</a><br /><a  title="" target="_blank" href="https://drop-araha.okinawa/">DROP ARAHA&nbsp;</a><br /><a  href="https://ryukyu01.co.jp/" target="_blank" title="">æ ªå¼ä¼šç¤¾ç‰çƒZERO-ONE</a><br /><a  href="https://www.refresh-okinawa.com/" target="_blank" title="">æ ªå¼ä¼šç¤¾ãƒªãƒ•ãƒ¬ãƒƒã‚·ãƒ¥æ²–ç¸„</a><br /><a  href="https://webagre.com/job/list?company_overview_id=922">æ ªå¼ä¼šç¤¾ç«‹æ´¥çµ„</a><br /><a  href="https://nanto-shuhan.com/product-double-h/">å—å³¶é…’è²©æ ªå¼ä¼šç¤¾</a><br /><a  href="https://www.girlsbar-dive.com/">ã‚¬ãƒ¼ãƒ«ã‚ºãƒãƒ¼DIVE</a><br /><span  style="outline: 0px;"><a  style="outline: 0px;" href="http://you-toso.com/company-profile/" target="_blank" title="">æ ªå¼ä¼šç¤¾å„ªå¡—è£…å·¥æ¥­</a></span><br /><a  title="" target="_blank" href="https://treeokinawa.com/">æ ªå¼ä¼šç¤¾FALCON CLASS</a><br /><span  style="outline: 0px;"><a  style="outline: 0px;" href="https://maps.app.goo.gl/JAxSs5D1LxhQM9SB6" target="_blank" title="">é®¨ã„ã™ã‘</a><br /></span><a  href="https://www.instagram.com/kamaja.night?igsh=YmR4Nm5oZWFtbXFz">MIXbarã‹ã¾ã˜ã‚ƒNight</a><br /><a  href="https://three.limited/">threeæ ªå¼ä¼šç¤¾</a></span></div>
-
-</div>
-	</div>
-</div>
-<!-- /è¨˜äº‹æœ¬æ–‡ -->
-
-<!-- è¨˜äº‹ãƒ•ãƒƒã‚¿ãƒ¼ã€ã‚«ãƒ†ã‚´ãƒªã€ã‚³ãƒ¡ãƒ³ãƒˆã€ã‚½ãƒ¼ã‚·ãƒ£ãƒ«ãƒœã‚¿ãƒ³ -->
-<footer class="article-footer">
-	<ul class="article-meta">
-		
-                <li class="article-tags-wrap">
-</li>
-                
-		<li class="article-comment-count">
-			<dl><dt>ã‚³ãƒ¡ãƒ³ãƒˆ</dt><dd><a href="https://okinawakickboxing.livedoor.blog/archives/27256309.html#comments">0 ä»¶</a></dd></dl>
-		</li>
-		
-		<li class="article-author">by <span itemprop="author">æ²–ç¸„çœŒã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°é€£ç›Ÿ</span></li>
-	</ul>
-	<div class="article-social-btn detail_social">
-    <script charset="utf-8" type="text/javascript">        document.write('<a href="https://x.com/share" class="twitter-share-button"  data-url="https://okinawakickboxing.livedoor.blog/archives/27256309.html" data-text="å…¨æ²–ã‚¢ãƒãƒˆãƒ¼ãƒŠãƒ¡ãƒ³ãƒˆ2024å¯¾æˆ¦è¡¨ - æ²–ç¸„çœŒã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°é€£ç›Ÿ" data-lang="ja">Tweet</a>');
-        var btn = document.getElementsByClassName('twitter-share-button');
-        var el  = document.createElement('script');
-        el.charset = 'utf-8';
-        el.type = 'text/javascript';
-        el.src = 'https://platform.twitter.com/widgets.js';
-        btn[0].parentNode.insertBefore(el, btn[0].nextSibling);
-    </script>
-        <iframe src="https://clap.blogcms.jp/livedoor/okinawakickboxing/27256309/button_pc" scrolling="no" frameborder="0" style="border:none; overflow:hidden; height:22px;" allowTransparency="true" width="500px" data-article-id="27256309"></iframe>
-        <script type="text/javascript">if (!window['flgAddMessageListener']) { (function() { window.addEventListener('message', function(message) { if (message.origin !== 'https://clap.blogcms.jp') { return; } var tmp = message.data.split(/:/);var articleId = tmp[0]; var width = tmp[1]; var iframes = document.getElementsByTagName('iframe'); for (var i = 0; i < iframes.length; i++) { var iframe = iframes[i]; if (iframe.getAttribute('data-article-id') !== articleId) { continue; } iframe.setAttribute('width', width+'px'); } }, false); })(); flgAddMessageListener = true; }</script>
-
-	</div>
-        <div class="related_articles">
-	        <div id="ldblog_related_articles_ac3c24da">
-
-<div class="related-articles ldblog_related_articles_ac3c24da" data-category-id="00000" data-article-rows="5">
-<h3>ã‚«ãƒ†ã‚´ãƒªãªã—ã®ä»–ã®è¨˜äº‹</h3>
-<ul id="ldblog_related_articles_ac3c24da_00000"></ul>
-</div>
-</div>
-<script type="text/html" id="ldblog_related_articles_ac3c24da_tmpl">
-<% for(var i=0,l=articles.length;i<l;i++) {%><% if(i>=rows) break; %>
-<li><a href="<%=articles[i].permalink%>"><%=articles[i].title%></a></li>
-<% } %>
-</script>
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/related_articles.js?t=20180221"></script>
-<script type="text/javascript">
-(function(){
-RelatedArticles.load('ldblog_related_articles_ac3c24da', '27256309');
-})();
-</script>
-        </div>
-</footer>
-<!-- /è¨˜äº‹ãƒ•ãƒƒã‚¿ãƒ¼ã€ã‚«ãƒ†ã‚´ãƒªã€ã‚³ãƒ¡ãƒ³ãƒˆã€ã‚½ãƒ¼ã‚·ãƒ£ãƒ«ãƒœã‚¿ãƒ³ -->
-<div id="ad2"></div>
-
-<!-- Article Pager // -->
-  <div class="pager article-pager-type2">
-    <div class="pager-inner">
-    <div class="article-pager-outer">
-    <ul class="article-pager"><li class="prev"><a href="https://okinawakickboxing.livedoor.blog/archives/27073925.html" title="ç‰çƒã‹ãã ã¿ã—82">&lt; å‰ã®è¨˜äº‹</a></li><li class="next both"><a href="https://okinawakickboxing.livedoor.blog/archives/27313371.html" title="ãŠçŸ¥ã‚‰ã›ã¨ã‚¿ã‚¤ãƒ ãƒ†ãƒ¼ãƒ–ãƒ«">æ¬¡ã®è¨˜äº‹ &gt;</a></li>    </ul>
-    </div>
-    </div>
-  </div>
-<!-- // Article Pager -->
-
-
-<div id="article-options">
-
-
-<section id="comments">
-<h1 class="article-option-title">ã‚³ãƒ¡ãƒ³ãƒˆ</h1>
-			<a name="comments"></a>
-<div id="comment-form-outer">
-    <div class="article-option comment-form-v2" id="comment-form">
-
-        <form
-          action="https://comment.blogcms.jp/livedoor/okinawakickboxing/27256309/post"
-          method="post"
-          name="comment_form"
-              id="comment-form-body"
-          onsubmit="setCommentAuthor(this); return submitOnce(this.button);"
-        >
-        <fieldset>
-            <legend>ã‚³ãƒ¡ãƒ³ãƒˆãƒ•ã‚©ãƒ¼ãƒ </legend>
-        <dl class="comment-form-author">
-            <dt><label for="comment-form-author" class="comment-author-label">åå‰</label></dt>
-            <dd id="comment-author-form"><input type="text" class="text comment-form-v2-author" id="comment-form-author" name="author" required="required" value="" placeholder="åå‰" /></dd>
-        </dl>
-        <dl class="comment-form-body">
-            <dt><label for="comment-form-textarea" class="comment-body-label">ã‚³ãƒ¡ãƒ³ãƒˆ</label></dt>
-            <dd>
-                <textarea id="comment-form-textarea" name="body" class="comment-form-v2-body" required="required"></textarea>
-                <div id="comment-form-tools" class="comment-form-tools">
-                    <span class="facemark"><a href="javascript:void(0);" id="emojiLink1" onClick="showEmojiPanel(this.id, 'comment-form-textarea')"><img src="https://parts.blog.livedoor.jp/img/usr/default_2012/common/icon_facemark.png" /></a></span>
-                    <span class="rating">
-                        <input type="hidden" name="rating" value="">
-                        <input type="hidden" name="rating_icon" value="star">
-                        <div class="rating-value-v2">
-                            <span id="default-rating-value">è¨˜äº‹ã®è©•ä¾¡</span>
-                            <div class="caret"><span></span></div>
-                            <ul>
-                                <li data-value="5"><span class="rate"><img src="https://parts.blog.livedoor.jp/img/comment2/face_05.svg" width="14" height="14"></span></li>
-                                <li data-value="4"><span class="rate"><img src="https://parts.blog.livedoor.jp/img/comment2/face_04.svg" width="14" height="14"></span></li>
-                                <li data-value="3"><span class="rate"><img src="https://parts.blog.livedoor.jp/img/comment2/face_03.svg" width="14" height="14"></span></li>
-                                <li data-value="2"><span class="rate"><img src="https://parts.blog.livedoor.jp/img/comment2/face_02.svg" width="14" height="14"></span></li>
-                                <li data-value="1"><span class="rate"><img src="https://parts.blog.livedoor.jp/img/comment2/face_01.svg" width="14" height="14"></span></li>
-                                <li data-value="">ãƒªã‚»ãƒƒãƒˆ</li>
-                            </ul>
-                            <ul>
-                                <li data-value="5"><span class="rate"><span class="icon-comment-v2-star" style="color: #f9320b;"></span><span class="icon-comment-v2-star" style="color: #f9320b;"></span><span class="icon-comment-v2-star" style="color: #f9320b;"></span><span class="icon-comment-v2-star" style="color: #f9320b;"></span><span class="icon-comment-v2-star" style="color: #f9320b;"></span></span></li>
-                                <li data-value="4"><span class="rate"><span class="icon-comment-v2-star" style="color: #f4a20f;"></span><span class="icon-comment-v2-star" style="color: #f4a20f;"></span><span class="icon-comment-v2-star" style="color: #f4a20f;"></span><span class="icon-comment-v2-star" style="color: #f4a20f;"></span><span class="icon-comment-v2-star" style="color: #dddddd;"></span></span></li>
-                                <li data-value="3"><span class="rate"><span class="icon-comment-v2-star" style="color: #38c638;"></span><span class="icon-comment-v2-star" style="color: #38c638;"></span><span class="icon-comment-v2-star" style="color: #38c638;"></span><span class="icon-comment-v2-star" style="color: #dddddd;"></span><span class="icon-comment-v2-star" style="color: #dddddd;"></span></span></li>
-                                <li data-value="2"><span class="rate"><span class="icon-comment-v2-star" style="color: #53d6e0;"></span><span class="icon-comment-v2-star" style="color: #53d6e0;"></span><span class="icon-comment-v2-star" style="color: #dddddd;"></span><span class="icon-comment-v2-star" style="color: #dddddd;"></span><span class="icon-comment-v2-star" style="color: #dddddd;"></span></span></li>
-                                <li data-value="1"><span class="rate"><span class="icon-comment-v2-star" style="color: #9372dd;"></span><span class="icon-comment-v2-star" style="color: #dddddd;"></span><span class="icon-comment-v2-star" style="color: #dddddd;"></span><span class="icon-comment-v2-star" style="color: #dddddd;"></span><span class="icon-comment-v2-star" style="color: #dddddd;"></span></span></li>
-                                <li data-value="">ãƒªã‚»ãƒƒãƒˆ</li>
-                            </ul>
-                        </div>
-                        <div class="rating-icon-v2">
-                            <div data-value="face">é¡”</div>
-                            <div class="selected" data-value="star">æ˜Ÿ</div>
-                        </div>
-                    </span>
-                    <span class="memorize"><label for="bake"><input type="checkbox" id="bake" name="cookie" /><span>æƒ…å ±ã‚’è¨˜æ†¶</span></label></span>
-                    <p class="comment-form-sumibit"><span class="submit"><button type="submit">ã‚³ãƒ¡ãƒ³ãƒˆã‚’æŠ•ç¨¿ã™ã‚‹</button></span></p>
-                </div>
-            </dd>
-        </dl>
-        </fieldset>
-        </form>
-        <script type="text/javascript" src="https://parts.blog.livedoor.jp/js/comment.0.2.js?v=20130430"></script>
-        <script type="text/javascript" src="https://parts.blog.livedoor.jp/js/misc.js?v=20190826"></script>
-        <script type="text/javascript">
-            loadCommentAuthor(document.comment_form);
-            ldblogComment.init();
-        </script>
-<!-- /#comment-form --></div>
-</div>
-<script src="https://parts.blog.livedoor.jp/js/anime.min.js?_v="></script>
-<script src="https://parts.blog.livedoor.jp/js/comment2/heart_animation.js?_v="></script>
-<script>
-var __comment_animation = new Animation.Hover('.comment-like');
-if (!window['jQuery']) { document.write('<script src="https://parts.blog.livedoor.jp/js/jquery-3.7.1.min.js"><\/script>'); }
-jQuery(window).on('message', function(event) {
-  if (event.originalEvent.origin !== 'https://comment.blogcms.jp') { return; }
-  var data = JSON.parse(event.originalEvent.data);
-  for (var i in data) {
-    var d = data[i];
-    var $targetCount = jQuery('#comment-like-count-'+d.no)
-    $targetCount.html(d.like_count);
-
-    if (d.like_count > 0) {
-      $targetCount.addClass('on');
-      var $targetIcon = jQuery('.comment-like-icon[data-comment-no="'+d.no+'"]');
-      $targetIcon.find('.off').css({ opacity: 0, display: 'none' });
-      $targetIcon.find('.hover').css({ opacity: 1, display: 'block' });
-    }
-
-    if (d.blogger_liked == 1) {
-      var $bloggerLikedIcon = jQuery('#comment-blogger-liked-'+d.no);
-      $bloggerLikedIcon.css({ display: 'inline-block' });
-    }
-  }
-});
-jQuery(document).ready(function() {
-  var $textarea         = jQuery('#comment-form-textarea');
-  var $commentForm      = jQuery('#comment-form');
-  var $commentFormOuter = jQuery('#comment-form-outer');
-  jQuery(document).on('click', '.toggle-reply-form', function() {
-    var $this = jQuery(this);
-    $textarea.val('');
-    hideEmojiPanel('comment-form-textarea');
-    if ($this.attr('data-open')) {
-      $commentFormOuter.append($commentForm);
-      $this.attr('data-open', '');
-      jQuery('.reply-icon.icon-comment-v2-arrow_on').addClass('icon-comment-v2-arrow_off').removeClass('icon-comment-v2-arrow_on');
-    } else {
-      $commentForm.hide();
-      jQuery('.reply-icon.icon-comment-v2-arrow_on').addClass('icon-comment-v2-arrow_off').removeClass('icon-comment-v2-arrow_on');
-      var replyNo   = $this.attr('data-no');
-      var replyText = '>>' + replyNo + "\n";
-      $textarea.val(replyText);
-      $textarea.focus();
-      jQuery('#comment-'+replyNo).append($commentForm);
-      $commentForm.slideToggle();
-      $this.attr('data-open', 1);
-      $this.children('.icon-comment-v2-arrow_off').addClass('icon-comment-v2-arrow_on').removeClass('icon-comment-v2-arrow_off');
-    }
-  });
-  jQuery(document).on('click', '.comment-like-icon', function() {
-    var $this  = jQuery(this);
-    var $frame = jQuery('#comment-like-frame');
-    var no = $this.attr('data-comment-no');
-
-    $frame[0].contentWindow.postMessage(no, '*');
-    var $likeCount = jQuery('#comment-like-count-' + no);
-    $likeCount.html(parseInt($likeCount.html(), 10) + 1).addClass('on');
-  });
-});
-</script>
-<script>
-jQuery(document).ready(function() {
-  var star              = jQuery('#comment-form-tools .rating-value-v2 ul:last');
-  var face              = jQuery('#comment-form-tools .rating-value-v2 ul:first');
-  var rating_disp       = jQuery('#comment-form-tools .rating-value-v2');
-  var input_rating      = jQuery('#comment-form-tools input[name="rating"]');
-  var option_rating     = jQuery('#comment-form-tools .rating-value-v2 ul li');
-  var input_rating_icon = jQuery('#comment-form-tools input[name="rating_icon"]');
-  var radio_rating_icon = jQuery('#comment-form-tools .rating-icon-v2 div');
-  jQuery('#comment-form-tools .rating-value-v2').on({
-    'mouseenter': function(){
-    (input_rating_icon.val() === 'star' ? star : face).show();
-  }, 'mouseleave': function(){
-    (input_rating_icon.val() === 'star' ? star : face).hide();
-  }});
-
-  radio_rating_icon.on('click', function() {
-    var $this = jQuery(this);
-    input_rating_icon.val($this.data('value'));
-    radio_rating_icon.removeClass('selected');
-    $this.addClass('selected');
-    rating_disp.find('> span.current').remove();
-    rating_disp.find('> span, > div').show();
-    input_rating.val('');
-  });
-  option_rating.on('click', function() {
-    var $this = jQuery(this);
-    var rating = $this.data('value');
-    input_rating.val(rating);
-    rating_disp.find('> span.current').remove();
-    if (rating) {
-      rating_disp.find('> span, > div').hide();
-      var ele = $this.find('> span.rate').clone().addClass('current');
-      rating_disp.append(ele);
-    } else {
-      rating_disp.find('> span, > div').show();
-    }
-  });
-});
-</script>
-<iframe id="comment-like-frame" width="0" height="0" src="https://comment.blogcms.jp/livedoor/okinawakickboxing/27256309/like_frame" style="display:none;"></iframe>
-</section>
-
-
-
-
-<!-- /#article-options --></div>
-
-</article>
-<!-- /è¨˜äº‹å…¨ä½“ -->
-
-<!-- /#main-inner --></div>
-<!-- /#main --></div>
-
-<!-- ã‚µã‚¤ãƒ‰ãƒãƒ¼ -->
-<aside id="sidebar" class="column">
-<div id="sidebar-inner">
-
-
-
-
-<div class="plugin-recent_images sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">ã‚®ãƒ£ãƒ©ãƒªãƒ¼</div>
-</div>
-<div class="sidetop"></div>
-<div class="side">
-<ul class="galleryThumbnail">
-<li><a href="https://okinawakickboxing.livedoor.blog/archives/31944047.html"><img src="https://resize.blogsys.jp/8cd1d01c760ba93dda5c2038cf135b0c2eb9f66e/crop1/120x120_ffffff/https://livedoor.blogimg.jp/okinawakickboxing/imgs/c/c/cc9742b8.jpg" width="60" height="60" alt="2027å¹´ã®å¤§ä¼šã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ«"></a></li>
-<li><a href="https://okinawakickboxing.livedoor.blog/archives/31884783.html"><img src="https://resize.blogsys.jp/cb56c4adb1b9fb38e649a17bfa06675c47423b59/crop1/120x120_ffffff/https://livedoor.blogimg.jp/okinawakickboxing/imgs/5/a/5a05d74b-s.jpg" width="60" height="60" alt="ç¬¬55å›å…¨æ²–ã‚¢ãƒå¤§ä¼šå¯¾æˆ¦è¡¨"></a></li>
-<li><a href="https://okinawakickboxing.livedoor.blog/archives/31884154.html"><img src="https://resize.blogsys.jp/3f793b433aae91c0dd13fc8a3eea883f5a0d63d7/crop1/120x120_ffffff/https://livedoor.blogimg.jp/okinawakickboxing/imgs/1/5/152582c2-s.png" width="60" height="60" alt="RKA86 æœ€å¤šåŒæ¥è³"></a><br /></li>
-<li><a href="https://okinawakickboxing.livedoor.blog/archives/31882430.html"><img src="https://resize.blogsys.jp/bbbbb5bc55fb6bddfb0474130223fe70c1a4cc39/crop1/120x120_ffffff/https://livedoor.blogimg.jp/okinawakickboxing/imgs/3/0/308c2e20-s.jpg" width="60" height="60" alt="RKA86 è©¦åˆçµæœ"></a></li>
-<li><a href="https://okinawakickboxing.livedoor.blog/archives/31882430.html"><img src="https://resize.blogsys.jp/300cccfd8105f83ac4e4d1ecd8db23bb60ca7e82/crop1/120x120_ffffff/https://livedoor.blogimg.jp/okinawakickboxing/imgs/6/a/6ab5b56e-s.jpg" width="60" height="60" alt="RKA86 è©¦åˆçµæœ"></a></li>
-<li><a href="https://okinawakickboxing.livedoor.blog/archives/31882430.html"><img src="https://resize.blogsys.jp/0563bc8f8e7823f79099537cf54fd53816e744c1/crop1/120x120_ffffff/https://livedoor.blogimg.jp/okinawakickboxing/imgs/4/2/4268321a-s.jpg" width="60" height="60" alt="RKA86 è©¦åˆçµæœ"></a><br /></li>
-<li><a href="https://okinawakickboxing.livedoor.blog/archives/31882430.html"><img src="https://resize.blogsys.jp/61af92f2b65f54c733b7f21a8ba846c9017b1798/crop1/120x120_ffffff/https://livedoor.blogimg.jp/okinawakickboxing/imgs/4/d/4d70c26a-s.jpg" width="60" height="60" alt="RKA86 è©¦åˆçµæœ"></a></li>
-<li><a href="https://okinawakickboxing.livedoor.blog/archives/31882430.html"><img src="https://resize.blogsys.jp/fc72e68676c1bb5d005f866c1fe8df3f72cbd09c/crop1/120x120_ffffff/https://livedoor.blogimg.jp/okinawakickboxing/imgs/3/1/3187b5d1-s.jpg" width="60" height="60" alt="RKA86 è©¦åˆçµæœ"></a></li>
-<li><a href="https://okinawakickboxing.livedoor.blog/archives/31882430.html"><img src="https://resize.blogsys.jp/258339262074ab60c5a57e62b9f01fb4fefab9c4/crop1/120x120_ffffff/https://livedoor.blogimg.jp/okinawakickboxing/imgs/2/7/2745de40-s.jpg" width="60" height="60" alt="RKA86 è©¦åˆçµæœ"></a><br /></li>
-</ul>
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-recent_images -->
-
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/plugin/ldblog_calendar_plugin.js"></script>
-<script type="text/javascript">var calendar_url_pattern_hash_470426='3367761713'</script>
-<script type="text/html" id="ldblog_calendar_default_template-470426">
-<% month_names = ['','1æœˆ','2æœˆ','3æœˆ','4æœˆ','5æœˆ','6æœˆ','7æœˆ','8æœˆ','9æœˆ','10æœˆ','11æœˆ','12æœˆ']; %>
-<% month_names_long = ['','ä¸€æœˆ','äºŒæœˆ','ä¸‰æœˆ','å››æœˆ','äº”æœˆ','å…­æœˆ','ä¸ƒæœˆ','å…«æœˆ','ä¹æœˆ','åæœˆ','åä¸€æœˆ','åäºŒæœˆ']; %>
-<% wdays = ['æ—¥','æœˆ','ç«','æ°´','æœ¨','é‡‘','åœŸ']; %>
-<% month_format = function(year, month){ return(year.toString() + "å¹´" + month.toString() + "æœˆ"); }; %>
-<div class="calendarheadbody"><div class="calendarhead" id="calendarhead-470426">
-  &nbsp;&nbsp;<%= month_format(year, month) %>&nbsp;&nbsp;
-</div></div>
-<div class="caltop"></div>
-<div class="calbody">
-<table cellpadding="0" cellspacing="0" border="0" class="caltbl calendartable">
-<tr> 
-  <td width="100%" class="caltblwkbg calendarwd">
-    <table cellpadding="2" cellspacing="0" width="100%" border="0" class="caltblwk">
-      <tr>
-      <% for ( var i = 0; i < 7; i++ ) { %>
-        <td width="14%" align="center" class="<% if (i == 0) { %>sun<% } else if (i == 6) { %>sat<% } else { %>weekday<% } %>"><span class="calendarweek"><%= wdays[i] %><span></td>
-      <% } %>
-      </tr>
-    </table>
-  </td>
-</tr>
-<tr>
-  <td width="100%" class="caltbldaybg">
-    <table cellpadding="2" cellspacing="0" width="100%" border="0" class="caltblday">
-      <% for ( var i = 0; i < cal.length; i++ ) { %>
-      <tr class="<% if (i % 2) { %>even<% } else { %>odd<% } %>">
-        <% for ( var j = 0; j < cal[i].length; j++) { %>
-        <td width="14%" align="center" class="caloff calendard"><span class="calendar"<% if (cal[i][j] > 0) { %> id="calendar-470426-day-<%= cal[i][j]%>"<% } %>><%= cal[i][j] %></span></td>
-        <% } %>
-      </tr>
-    <% } %>
-  </table></td>
-</tr>
-</table>
-</div>
-<div class="calbottom"></div>
-</script>
-
-<div class="plugin-calendar_default sidewrapper" id="calendarplugin-470426">
-<script type="text/javascript">(function () { var ldcal = new ldBlogCalendarPlugin(470426); ldcal.init(); })();</script>
-</div><!-- // plugin-calendar_default -->
-
-<div class="plugin-recent_articles sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">æœ€æ–°è¨˜äº‹</div>
-</div>
-<div class="sidetop"></div>
-<div class="side">
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/31944047.html">2027å¹´ã®å¤§ä¼šã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ«</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/31944037.html">ç¬¬55å›ã‚¢ãƒå¤§ä¼šè©¦åˆçµæœã€å¤§ä¼šå†™çœŸ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/31884783.html">ç¬¬55å›å…¨æ²–ã‚¢ãƒå¤§ä¼šå¯¾æˆ¦è¡¨</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/31884154.html">RKA86 æœ€å¤šåŒæ¥è³</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/31882430.html">RKA86 è©¦åˆçµæœ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/31878493.html">RKA86 å‰æ—¥è¨ˆé‡</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/31862127.html">é…ä¿¡ã«é–¢ã™ã‚‹ãŠçŸ¥ã‚‰ã›</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/31852848.html">ã€ç‰çƒã‹ãã ã¿ã—86ã€‘é§è»Šå ´ã«ã¤ã„ã¦ã®ã”æ¡ˆå†…</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/31716349.html">ç‰çƒã‹ãã ã¿ã—86</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/31597695.html">ç¬¬55å›å…¨æ²–ç¸„ã‚¢ãƒãƒãƒ¥ã‚¢ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°å¤§ä¼šã®ã”æ¡ˆå†…</a></div>
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-recent_articles -->
-
-
-
-
-
-
-
-
-
-<div class="plugin-monthly sidewrapper" id="plugin-monthly-470428">
-<div class="sidetitlebody">
-<div class="sidetitle">ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–</div>
-</div>
-<div class="sidetop"></div>
-<div class="side">
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2026-11.html">2026å¹´11æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2026-10.html">2026å¹´10æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2026-09.html">2026å¹´09æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2026-08.html">2026å¹´08æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2026-07.html">2026å¹´07æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2026-05.html">2026å¹´05æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2026-04.html">2026å¹´04æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2026-03.html">2026å¹´03æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2026-01.html">2026å¹´01æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2025-12.html">2025å¹´12æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2025-10.html">2025å¹´10æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2025-09.html">2025å¹´09æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2025-08.html">2025å¹´08æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2025-07.html">2025å¹´07æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2025-05.html">2025å¹´05æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2025-04.html">2025å¹´04æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2025-03.html">2025å¹´03æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2025-01.html">2025å¹´01æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-12.html">2024å¹´12æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-11.html">2024å¹´11æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-10.html">2024å¹´10æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-09.html">2024å¹´09æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-08.html">2024å¹´08æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-07.html">2024å¹´07æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-05.html">2024å¹´05æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-04.html">2024å¹´04æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-03.html">2024å¹´03æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-02.html">2024å¹´02æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2024-01.html">2024å¹´01æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2023-12.html">2023å¹´12æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2023-11.html">2023å¹´11æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2023-10.html">2023å¹´10æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2023-09.html">2023å¹´09æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2023-07.html">2023å¹´07æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2023-06.html">2023å¹´06æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2023-04.html">2023å¹´04æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2023-03.html">2023å¹´03æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2023-01.html">2023å¹´01æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-12.html">2022å¹´12æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-11.html">2022å¹´11æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-10.html">2022å¹´10æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-09.html">2022å¹´09æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-08.html">2022å¹´08æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-07.html">2022å¹´07æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-06.html">2022å¹´06æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-05.html">2022å¹´05æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-04.html">2022å¹´04æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-03.html">2022å¹´03æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-02.html">2022å¹´02æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2022-01.html">2022å¹´01æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2021-12.html">2021å¹´12æœˆ</a></div>
-
-<div class="sidebody"><a href="https://okinawakickboxing.livedoor.blog/archives/2021-09.html">2021å¹´09æœˆ</a></div>
-
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-monthly -->
-
-<div class="plugin-categorize sidewrapper" id="plugin-categorize-470429">
-    <div class="sidetitlebody">
-        <div class="sidetitle">ã‚«ãƒ†ã‚´ãƒªãƒ¼</div>
-    </div>
-    <div class="sidetop"></div>
-    <div class="side">
-
-
-      
-
-    
-    
-
-    </div>    
-    <div class="sidebottom"></div>
-</div><!-- // plugin-categorize -->
-
-
-
-
-
-</div>
-
-
-<ul id="ld-services">
-<li id="blog-powered"><a href="https://blog.livedoor.com/"><img src="https://parts.blog.livedoor.jp/img/usr/cmn/logo_blog_premium.png?v=20230905" width="81" height="17" alt="ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°" /></a></li>
-</ul>
-
-</aside>
-<!-- /ã‚µã‚¤ãƒ‰ãƒãƒ¼ -->
-
-<p class="to-pagetop"><a href="#">â†‘ã“ã®ãƒšãƒ¼ã‚¸ã®ãƒˆãƒƒãƒ—ãƒ˜</a></p>
-
-<!-- /#content --></div>
-<!-- /#container --></div>
-
-<!-- ãƒ–ãƒ­ã‚°ã®ãƒ•ãƒƒã‚¿ãƒ¼ -->
-<footer id="blog-footer">
-<!-- Blog Common Footer // --><div id="footer"><p>Powered by <a href="http://blog.livedoor.com/" title="ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°">ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°</a></p></div><!-- // Blog Common Footer -->
-</footer>
-<!-- /ãƒ–ãƒ­ã‚°ã®ãƒ•ãƒƒã‚¿ãƒ¼ -->
-
-<!-- /#wrapper --></div>
-
-<!-- Add Body Tag // --><script type="text/javascript">
-(function(){
-  var traq = document.createElement('script'); traq.type = 'text/javascript'; traq.async = true;
-  traq.src = 'https://t.blog.livedoor.jp/u.js';
-  var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(traq, s);
-})();
-</script>
-<noscript>
-<img src="https://t.blog.livedoor.jp/u.gif" alt="traq">
-</noscript>
-<!-- // Add Body Tag -->
-
-
-
-
-<style>
-#pc-footer-ad {
-  clear: both !important;
-  display: block;
-  background: #f2f2f2;
-  padding: 35px 0 25px;
-  text-align: center;
-  line-height: 0;
-}
-#pc-footer-ad .pc-footer-ad-inner {
-  width: 728px;
-  min-height: 90px;
-  margin: 0 auto;
-}
-</style>
-<div id="pc-footer-ad" style="clear: both;">
-  <div class="pc-footer-ad-inner">
-    <script async src="https://js.ad-stir.com/js/hb/v2/adstirhbd.js"></script>
-    <script>
-        window.adstirhbd = window.adstirhbd || {};
-        adstirhbd.q = adstirhbd.q || [];
-        adstirhbd.q.push(function(){
-            adstirhbd.init("MEDIA-7f55458d");
-            adstirhbd.addSlot(
-                "adstirhbd_MEDIA-7f55458d_3",
-                {
-                    ver: "4.0",
-                    app_id: "MEDIA-7f55458d",
-                    ad_spot: 3,
-                    center: false
-                },
-                "adstir_719_105198_307372"
-            );
-            adstirhbd.run();
-        });
-    </script>
-    <div id="adstir_719_105198_307372">
-        <script>
-            adstirhbd.q.push(function(){
-                adstirhbd.requestDisplay("adstir_719_105198_307372");
-            });
-        </script>
-    </div>
-  </div>
-</div>
-
-
-
-<script>
-(function($) {
-  var cookieName = 'livedoor-blog-gdpr-agreed';
-  $(document).ready(function() {
-    if (navigator.userAgent.match(/https?:\/\//)) {
-      // UA ã« http:// or https:// ãŒã‚ã‚Œã°ã‚¹ãƒ«ãƒ¼
-      return;
-    }
-
-    var agreed = document.cookie.indexOf(cookieName) >= 0;
-    if (agreed) {
-      // åŒæ„æ¸ˆã¿ Cookie ãŒã‚ã‚Œã°ã‚¹ãƒ«ãƒ¼
-      return;
-    }
-
-    var banner = $('<div>');
-    banner.attr('id', 'gdpr-banner');
-    var label = $('<p>');
-    label.html('\
-      ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°ã§ã¯åºƒå‘Šã®ãƒ‘ãƒ¼ã‚½ãƒŠãƒ©ã‚¤ã‚ºã‚„åŠ¹æœæ¸¬å®šã®ãŸã‚ã‚¯ãƒƒã‚­ãƒ¼(cookie)ã‚’ä½¿ç”¨ã—ã¦ã„ã¾ã™ã€‚<br>\
-      ã“ã®ãƒãƒŠãƒ¼ã‚’é–‰ã˜ã‚‹ã‹é–²è¦§ã‚’ç¶™ç¶šã™ã‚‹ã“ã¨ã§ã‚¯ãƒƒã‚­ãƒ¼ã®ä½¿ç”¨ã‚’æ‰¿èªã„ãŸã ã„ãŸã‚‚ã®ã¨ã•ã›ã¦ã„ãŸã ãã¾ã™ã€‚<br>\
-      ã¾ãŸã€ãŠå®¢æ§˜ã¯å½“ç¤¾ãƒ‘ãƒ¼ãƒˆãƒŠãƒ¼ä¼æ¥­ã«ãŠã‘ã‚‹æ‰€å®šã®æ‰‹ç¶šãã«ã‚ˆã‚Šã€ã‚¯ãƒƒã‚­ãƒ¼ã®ä½¿ç”¨ã‚’ç®¡ç†ã™ã‚‹ã“ã¨ã‚‚ã§ãã¾ã™ã€‚<br>\
-      è©³ç´°ã¯<a href="https://www.livedoor.com/rules/" target="_blank" style="color:#023780;text-decoration:underline;">ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢åˆ©ç”¨è¦ç´„</a>ã‚’ã”ç¢ºèªãã ã•ã„ã€‚\
-    ');
-    banner.append(label);
-
-    var closeButton = $('<button>');
-    closeButton.attr('type', 'button');
-    closeButton.html('é–‰ã˜ã‚‹');
-    closeButton.on('click', function() {
-      $('#gdpr-banner').hide();
-      document.cookie = cookieName + '="1";expires=Tue, 31-Dec-2037 00:00:00 GMT;path=/;';
-    });
-    banner.append(closeButton);
-
-    banner.css({
-      'position': 'sticky',
-      'left': '0',
-      'right': '0',
-      'bottom': '0',
-      'background': '#dcdcdc',
-      'color': '#000',
-      'padding': '20px',
-      'text-align': 'center',
-      'box-shadow': '0 -2px 2px rgba(102, 102, 102, 0.86)',
-      'z-index': '2147483647',
-    });
-    label.css({
-      'display': 'inline-block',
-      'text-align': 'left',
-      'font-size': '14px',
-      'color': '#000',
-      'vertical-align': 'middle',
-      'line-height': '1.5',
-    });
-    closeButton.css({
-      'display': 'inline-block',
-      'color': '#fff',
-      'border': 'none',
-      'font-size': '14px',
-      'padding': '4px 40px',
-      'margin-left': '40px',
-      'background': '#535353',
-      'vertical-align': 'middle',
-    });
-
-    var script = document.createElement('script');
-    script.type = "text/javascript";
-    script.src = "https://ipcheck.blogsys.jp/check.js?t=" + Date.now();
-    script.onerror = function() {
-      $('body').append(banner);
-    };
-    document.body.appendChild(script);
-  });
-})(jQuery);
-</script>
-<link rel="preload" as="script" href="https://pdn.adingo.jp/p.js">
-<link rel="preconnect" href="https://sh.adingo.jp" crossorigin="use-credentials">
-<div class="fluct-unit-1000237803"></div>
-<script type="text/javascript" src="https://pdn.adingo.jp/p.js" async></script>
-<script type="text/javascript">
-  var fluctAdScript = fluctAdScript || {};
-  fluctAdScript.cmd = fluctAdScript.cmd || [];
-  fluctAdScript.cmd.push(function (cmd) {
-    cmd.loadByGroup("1000142573");
-    cmd.display(".fluct-unit-1000237803", "1000237803");
-  });
-</script>
-</body>
-</html>
+</STYLE>
+</HEAD>
+<BODY>
+<P><IMG src="image3.jpg" border="0" width="699" height="186"></P>
+<TABLE width="722">
+  <TBODY>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">‘å‰ï–¼</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2">GiƒOƒ‰ƒbƒvƒŠƒ“ƒOƒAƒ}ƒ`ƒ…ƒAƒI[ƒvƒ“ƒg[ƒiƒƒ“ƒg‚Q‚O‚O‚UŠÖ“Œ‘å‰ï</TD>
+    </TR>
+    <TR>
+      <TD colspan="2" bgcolor="#0000CC"><FONT color="#FFFFFF">Œö®Œ‹‰Ê</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2"><IMG src="DSC_037331.JPG" width="529" height="351" border="0"><BR>
+      ƒNƒ‰ƒXAƒAƒ_ƒ‹ƒg—DŸÒ<BR>
+      <BR>
+      ¡‘å‰ï‚É‘½”‚Ì‚²Q‰ÁA‚²—ˆêA½‚É‚ ‚è‚ª‚Æ‚¤‚²‚´‚¢‚Ü‚µ‚½B<BR>
+      IF-PROJECT‘ã•\@•l“‡–M–¾<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒAƒ_ƒ‹ƒgƒKƒ‹‰<BR>
+      —DŸ@’¹”FãùiX-TREME_pƒAƒJƒfƒ~[j<BR>
+      €—DŸ@‰“c—m—SiREDIPSj<BR>
+      3ˆÊ@´…´—²iYMC^‰ªj<BR>
+      3ˆÊ@—é–Ø”Eiƒpƒ‰ƒGƒXƒgƒ‰”j<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒAƒ_ƒ‹ƒgƒvƒ‹[ƒ}‹‰<BR>
+      —DŸ@R“c‘¾ˆê˜YiƒAƒJƒfƒ~ƒAAzj<BR>
+      €—DŸ@R“cG”ViƒAƒJƒfƒ~ƒAAzj<BR>
+      3ˆÊ@‚‹´—C‰îi˜apŒdM‰ïRJWG2j<BR>
+      3ˆÊ@O‘º~ˆêiƒOƒŒƒCƒV[ƒoƒbƒn’·–ìj<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒAƒ_ƒ‹ƒgƒyƒi‹‰<BR>
+      —DŸ@’JŒû‹v–iƒtƒŠ[j<BR>
+      €—DŸ@R“c‰xOiƒ|ƒSƒiƒNƒ‰ƒuƒWƒ€j<BR>
+      3ˆÊ@–k‘ºŒ‰iƒmƒ”ƒ@ƒEƒjƒIƒ“JAPANj<BR>
+      3ˆÊ@VˆäF‘¾˜Yiƒ`[ƒ€ƒzƒWƒƒ[ƒ}ƒVƒƒ[ƒhj<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒAƒ_ƒ‹ƒgƒŒ[ƒ”ƒB‹‰<BR>
+      —DŸ@Ÿ‹`Oiƒpƒ‰ƒGƒXƒgƒ‰ç—tj<BR>
+      €—DŸ@—é–ØL—²i‘‡Ši“¬‹ZSTFj<BR>
+      3ˆÊ@¬—Ñ—Ç‘¾iƒŠƒo[ƒTƒ‹ƒWƒ€j<BR>
+      3ˆÊ@÷“c—Ç•FiMAXJiu-JitsuƒAƒJƒfƒ~[j<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒAƒ_ƒ‹ƒgƒƒWƒI‹‰<BR>
+      —DŸ@¼ìƒ–îiGRABAKAƒWƒ€j<BR>
+      €—DŸ@‚‹´‹Åi˜apŒdM‰ïA-3j<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒAƒ_ƒ‹ƒgƒƒCƒIƒyƒT[ƒh‹‰<BR>
+      —DŸ@–x‰z’uiYMC^‰ªj<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒAƒ_ƒ‹ƒgƒAƒuƒ\ƒŠƒ…[ƒg‹‰<BR>
+      —DŸ@ª–îŠ°”Viƒpƒ‰ƒGƒXƒgƒ‰‹gË›j<BR>
+      €—DŸ@Vˆä—º—Si‘‡Ši“¬‹ZSTFj<BR>
+      3ˆÊ@¼ìƒ–îiGRABAKAƒWƒ€j<BR>
+      3ˆÊ@ŠÛ–{¹•½iGRABAKA_pƒNƒ‰ƒuj<BR>
+      <BR>
+      —qƒNƒ‰ƒXBƒAƒ_ƒ‹ƒgƒvƒ‹[ƒ}‹‰<BR>
+      —DŸ@¬›–ƒ”üiREDIPSj<BR>
+      €—DŸ@”ª–ØÀu•ÛiƒAƒ“ƒvƒ‰ƒOƒh‘•ª›j<BR>
+      <BR>
+      —qƒNƒ‰ƒXBƒAƒ_ƒ‹ƒgƒAƒuƒ\ƒŠƒ…[ƒg‹‰<BR>
+      —DŸ@¬›–ƒ”üiREDIPSj<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒ}ƒXƒ^[ƒKƒ‹‰<BR>
+      —DŸ@¬‹{•iYMCj<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒ}ƒXƒ^[ƒvƒ‹[ƒ}‹‰<BR>
+      —DŸ@’·’JìG÷i˜apŒdM‰ï“Œ‹–{•”“¹êj<BR>
+      €—DŸ@÷ˆä‹M”Vi‚Ë‚í‚´ƒ[ƒ‹ƒhj<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒ}ƒXƒ^[ƒyƒi‹‰<BR>
+      —DŸ@’†ˆÕr”Viƒ|ƒSƒiƒNƒ‰ƒuƒWƒ€j<BR>
+      €—DŸ@’†ª@‚•ài˜apŒdM‰ïGODSj<BR>
+      3ˆÊ@–îŠÔŒ[OiƒAƒ“ƒvƒ‰ƒOƒh‘•ª›j<BR>
+      3ˆÊ@–x]¬“Tiƒ|ƒSƒiƒNƒ‰ƒuƒWƒ€j<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒ}ƒXƒ^[ƒŒ[ƒ”ƒB‹‰<BR>
+      —DŸ@X—Y‘åiƒNƒƒXƒ|ƒCƒ“ƒg‹gË›j<BR>
+      €—DŸ@ì“c‘¸¡iƒXƒgƒ‰ƒCƒvƒ‹j<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒ}ƒXƒ^[ƒƒWƒI‹‰<BR>
+      —DŸ@²X–Ø–ÒiƒXƒgƒ‰ƒCƒvƒ‹j<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒ}ƒXƒ^[ƒAƒuƒ\ƒŠƒ…[ƒg‹‰<BR>
+      —DŸ@²X–Ø–ÒiƒXƒgƒ‰ƒCƒvƒ‹j<BR>
+      €—DŸ@’†ª‚•ài˜apŒdM‰ïGODS)<BR>
+      3ˆÊ@‘ê”g–ÒiAXIS_pƒAƒJƒfƒ~[j<BR>
+      3ˆÊ@’|“à–õŒ›i”ñŒöŠJj<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒVƒjƒAƒŒ[ƒ”ƒB‹‰<BR>
+      —DŸ@“c’†ºOigrapple revolutionj<BR>
+      <BR>
+      ƒNƒ‰ƒXBƒWƒ…ƒxƒjƒEƒyƒi‹‰<BR>
+      —DŸ@ãŒ´—C‰îiƒqƒBJJj<BR>
+      <BR>
+      ƒNƒ‰ƒXAƒAƒ_ƒ‹ƒgƒKƒ‹‰<BR>
+      —DŸ@êŠÔ‹M‰ëiƒXƒgƒ‰ƒCƒvƒ‹j<BR>
+      <BR>
+      ƒNƒ‰ƒXAƒAƒ_ƒ‹ƒgƒvƒ‹[ƒ}‹‰<BR>
+      —DŸ@ˆä“cŒåiƒXƒgƒ‰ƒCƒvƒ‹j<BR>
+      <BR>
+      ƒNƒ‰ƒXAƒAƒ_ƒ‹ƒgƒyƒi‹‰<BR>
+      —DŸ@¼—Ñ_•½iGRABAKAƒWƒ€j<BR>
+      €—DŸ@á—ÑŸ˜YiSK Academyj<BR>
+      3ˆÊ@•ĞR—Y¡i˜apŒdM‰ïƒ^ƒCƒK[ƒvƒŒƒXj<BR>
+      3ˆÊ@‘º“c‘ìÀi˜apŒdM‰ïA-3)<BR>
+      <BR>
+      ƒNƒ‰ƒXAƒAƒ_ƒ‹ƒgƒŒ[ƒ”ƒB‹‰<BR>
+      —DŸ@‚‹´—Ç¡i“ú‘åŸN‹u‚“™ŠwZ_“¹•”j<BR>
+      €—DŸ@á—Ñ‘ô–iMAXJiu-JitsuƒAƒJƒfƒ~[j<BR>
+      <BR>
+      ƒNƒ‰ƒXAƒAƒ_ƒ‹ƒgƒƒWƒI‹‰<BR>
+      —DŸ@’†‘ºŒ\‘¾i˜apŒdM‰ï“Œ‹–{•”j<BR>
+      <BR>
+      ƒNƒ‰ƒXAƒAƒ_ƒ‹ƒgƒyƒT[ƒh‹‰<BR>
+      —DŸ@’†¼—Tˆêiƒ}ƒ‹ƒŠi“¬‹Zj<BR>
+      <BR>
+      ƒNƒ‰ƒXAƒAƒ_ƒ‹ƒgƒAƒuƒ\ƒŠƒ…[ƒg‹‰<BR>
+      —DŸ@’†‘ºŒ\‘¾i˜apŒdM‰ï“Œ‹–{•”j<BR>
+      €—DŸ@‘º“c‘ìÀi˜apŒdM‰ïA-3j<BR>
+      3ˆÊ@‘¾“c—m•½i˜apŒdM‰ïA-3j<BR>
+      3ˆÊ@á—Ñ‘ô–iMAXJiu-JitsuƒAƒJƒfƒ~[j<BR>
+      <BR>
+      ƒNƒ‰ƒXAƒ}ƒXƒ^[ƒyƒi‹‰<BR>
+      —DŸ@³“cº¡iƒXƒgƒ‰ƒCƒvƒ‹j<BR>
+      €—DŸ@“V–j˜Yiƒpƒ‰ƒGƒXƒgƒ‰“Œ‹j<BR>
+      </TD>
+    </TR>
+    <TR>
+      <TD colspan="2" bgcolor="#0000CC"><FONT color="#FFFFFF">ƒg[ƒiƒƒ“ƒg•\</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2"><A href="to.htm" target="_blank">ƒg[ƒiƒƒ“ƒg•\‚Í‚±‚¿‚ç‚ğƒNƒŠƒbƒN</A><BR>
+      ’FŒëšE’Eš‚È‚Ç‚É‚æ‚é’ù³‚Ì‰Â”\«‚ª‚ ‚è‚Ü‚·‚Ì‚ÅA“–“ú”z•z‚³‚ê‚éƒpƒ“ƒtƒŒƒbƒgŒfÚ‚Ì<BR>
+      ƒg[ƒiƒƒ“ƒg•\‚ğŒö®‚Ì‚à‚Ì‚Æ‚³‚¹‚Ä‚¢‚½‚¾‚«‚Ü‚·B</TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">‰ïê</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2"><FONT color="#0000CC">œVhƒRƒYƒ~ƒbƒNƒZƒ“ƒ^[‘å‘Ìˆçº</FONT>i‰ïê‚Ö‚Ì‚¨–â‚¢‡‚í‚¹‚Í‚²‰“—¶‚­‚¾‚³‚¢j<BR>
+      EZŠ^§169-0072@Vh‹æ‘å‹v•Û3-1-2<BR>
+      EŒğ’ÊƒAƒNƒZƒX^‚“c”nêiJR/’n‰º“S“Œ¼ü/¼•Vhüj‰ºÔ“k•à17•ª<BR>
+      @“sƒoƒXEVhƒRƒYƒ~ƒbƒNƒZƒ“ƒ^[‘O–”‚Í“s—§áŠQÒƒZƒ“ƒ^[‘O‰ºÔ“k•à1•ª<BR>
+      <IMG src="shisetsumap.gif" width="484" height="400" border="0"></TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">Q‰Á”ï</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2">‚S‚T‚O‚O</TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">ŠÔ</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2">‚P‚OF‚R‚O‘IèW‡•Œv—ÊŠJni‡’¼‘OŒv—Êuƒuƒ‰ƒWƒ‹•û®v‚Å‚Í‚ ‚è‚Ü‚¹‚ñj<BR>
+      ‚P‚PF‚O‚O‡ŠJn—\’è</TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">oê‘Ši</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2">‡@Š´õÇ‚Ì‚È‚¢Œ’N—D—Ç‚ÈÒB<BR>
+      ‡AQ‰ÁÒ‚É‚ÍƒXƒ|[ƒc•ÛŒ¯‚Ì‰Á“ü‚ğ‹`–±•t‚¯‚Ü‚·BŠeŒÂl‚Ì‰Á“ü‚ÉŠÖ‚µ‚Ä‚ ‚­‚Ü‚Å‚àQ‰ÁÒ–{l‚Ì<BR>
+      @Ó–±‚Æ‚µ‚Ü‚·B‘å‰ï’†‚Ì•‰‚É‘Î‚µ‚Ä‚Í‘å‰ïƒhƒNƒ^[‚ª‰‹}ˆ’u‚ğs‚¢‚Ü‚·‚ªA‚»‚ÌŒã‚Ì¡—Ã‚É<BR>
+      @ŠÖ‚µ‚Ä‚ÍŠeŒÂl‚Ì‚ªƒXƒ|[ƒc•ÛŒ¯‚É‘Î‰‚¢‚½‚¾‚­‚à‚Ì‚Æ‚µ‚Ü‚·B</TD>
+    </TR>
+    <TR>
+      <TD colspan="2" bgcolor="#0000CC"><FONT color="#FFFFFF">’÷‚ßØ‚è</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2"><FONT color="#FF0000">‚Q‚O‚O‚U”N‚WŒ‚P‚P“úi‹àj•K’…</FONT></TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">‰•å•û–@i‰º‹L‚Ì‚Ç‚¿‚ç‚©‚Å‚²‰•å‚­‚¾‚³‚¢j</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2">‡@Œ»‹à‘—¯ Genkin Kakitome.<BR>
+      @§175-0082“Œ‹“s”Â‹´‹æ‚“‡•½1-80-13ƒeƒB[ƒGƒX¼‘ä4F<BR>
+      @(4F TS-Nishidai1-80-13 Takashimadaira
+      Itabashi-ku
+      Tokyo §175-0082j<BR>
+      @ IF-PROJECT ‚Ü‚ÅQ‰Á\‘AQ‰Á”ï‚ğ“¯••‚Ì‚¤‚¦‚²—X‘—‚­‚¾‚³‚¢<BR>
+      @<A href="yo1.pdf" target="_blank">‘å‰ï—v€‚P</A>@<A href="yo2.pdf" target="_blank">‘å‰ï—v€‚Q</A>@<A href="mo.pdf" target="_blank">Q‰Á\—p†</A>iPDFƒtƒ@ƒCƒ‹j<BR>
+      <BR>
+      ‡A<A href="online.htm" target="_blank">ƒIƒ“ƒ‰ƒCƒ“\</A><BR>
+      @‰º‹LƒTƒCƒg‚©‚çƒIƒ“ƒ‰ƒCƒ“\‚ª‰Â”\‚Å‚·<BR>
+      @<A href="online.htm" target="_blank">http://www.if-pro.com/grappling/amagrappling/kantou/online.htm</A><BR>
+      @Q‰Á”ï‚Í‰º‹L‚ÌŒûÀ‚Ö‚¨U‚İ‚­‚¾‚³‚¢iŒ»‹à‘—¯•s‰Âj<BR>
+      @OˆäZ—F‹âsE‚“‡•½x“XEi•j1627429
+      ƒAƒCƒGƒtƒvƒƒWƒFƒNƒg‚Ü‚Å<BR>
+      <BR>
+      –“–“ú‚¨x•¥‚¢‚Ìê‡‚Íƒvƒ‰ƒX\1000‚Æ‚È‚è‚Ü‚·B<BR>
+      @‚WŒ‚P‚P“úˆÈ~‚ÌU’…‚à“–“úx•¥ˆµ‚¢‚Æ‚È‚èƒvƒ‰ƒX\1000‚Æ‚È‚è‚Ü‚·‚Ì‚Å‚²’ˆÓ‚­‚¾‚³‚¢B<BR>
+      @Q‰Á\‘‚Ì‚İ‚ğ‚²—X‘—‚Ìê‡‚à“–“úx•¥‚¢ˆµ‚¢‚Æ‚È‚èƒvƒ‰ƒX\1000‚Æ‚È‚è‚Ü‚·‚Ì‚Å‚²’ˆÓ‚­‚¾‚³‚¢B<BR>
+      @ƒIƒ“ƒ‰ƒCƒ“\‚Å‚ÌŒ»‹à‘—¯AQ‰Á\‘‚Ì‚İ‚²—X‘—‚Ì‹âsU‚Í‚²‰“—¶‚­‚¾‚³‚¢B</TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF"><FONT color="#FFFFFF">ŠÏí‚É‚Â‚¢‚Ä</FONT></FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2">@‚·‚×‚Ä‚Ì‡‚Í“üê–³—¿‚Å‚²——‚¢‚½‚¾‚¯‚Ü‚·B‚½‚¾‚µQ‰ÁÒ‰ß‘½‚Ìê‡ŠÏ‹q‚Ì<BR>
+      @“üê‚ğ‚¨’f‚è‚·‚éê‡‚ª‚ ‚è‚Ü‚·B–{‘å‰ï‚Í‚ ‚­‚Ü‚Å‹£‹Z‚ğs‚¤‘Iè‚Ìˆ×‚Ì‘å‰ï<BR>
+      @‚Å‚·‚Ì‚Å‚·‚×‚Ä‚Ì–€‚Í‘Iè—Dæ‚Æ‚µ‚Ü‚·B‘å‰ï‰^‰c‚Ì–W‚°‚Æ‚È‚Á‚½‚èA‘å‰ï–ğˆõ<BR>
+      @‚Ìw¦‚É]‚í‚È‚¢ê‡‚Í‘Şê‚Æ‚³‚¹‚Ä‚¢‚½‚¾‚«‚Ü‚·B<BR>
+      @‚²—‰ğ‚Æ‚²‹¦—Í‚ğ‚¨Šè‚¢‚¢‚½‚µ‚Ü‚·B</TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">‘å‰ï’ˆÓ–€</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2">@‡@ƒ‹[ƒ‹‚Í‘Ûƒuƒ‰ƒWƒŠƒAƒ“_pƒ‹[ƒ‹‚ÉŠî‚Ã‚«IF-PROJECT‚ª’è‚ß‚½<BR>
+      @@<A href="../amarule.htm" target="_blank">‚f‚‰ƒOƒ‰ƒbƒvƒŠƒ“ƒOƒAƒ}ƒ`ƒ…ƒAƒ‹[ƒ‹</A>‚Ì‚à‚Ì‚Æ‚µ‚Ü‚·Bƒ‹[ƒ‹Ú×‚É‚Â‚«‚Ü‚µ‚Ä‚Í‚±‚¿‚ç‚ğ‚²QÆ‚­‚¾‚³‚¢B<BR>
+      @@<A href="../amarule.htm" target="_blank">GiƒOƒ‰ƒbƒvƒŠƒ“ƒOƒAƒ}ƒ`ƒ…ƒAƒ‹[ƒ‹</A><BR>
+      @‡AŠ‘®“¹ê‚ğ•¡”‹L“ü‚·‚é‚±‚Æ‚Í”F‚ß‚Ü‚¹‚ñB•¡”‚Ì‹L“ü‚ª‚ ‚éê‡‚Íoê‚ğæ‚èÁ‚µ‚·‚é<BR>
+      @@ê‡‚ª‚²‚´‚¢‚Ü‚·<BR>
+      @‡Bl”§ŒÀA‘Îí‘Šè‚ª‚¢‚È‚¢ê‡‚ğœ‚«ˆê“x’ño‚µ‚½‘—ŞAoê”ï‚ÍˆêØ•Ô‹p‚¢‚½‚µ‚Ü‚¹‚ñB<BR>
+      @‡Coê\ŒãA‰ö‰ä‚È‚Ç‚Åoê•s‰Â”\‚Æ‚È‚Á‚½ê‡‚ÍA‘¬‚â‚©‚ÉåÃÒ‚Ü‚Å˜A—‚µ‚Ä‚­‚¾‚³‚¢B<BR>
+      @@–³’fŒ‡ê‚Ìê‡‚Í˜A–¿‚É•ñ‚µ¡Œã‚Ì‘å‰ïoê‚ğ‚¨’f‚è‚·‚éê‡‚ª‚ ‚è‚Ü‚·B<BR>
+      @‡D–¼‘O‚É‚Ó‚è‚ª‚È‚ª‚È‚¢ê‡Aoê‚ğæ‚èÁ‚µ‚·‚éê‡‚ª‚ ‚è‚Ü‚·‚Ì‚Å‚²’ˆÓ‚­‚¾‚³‚¢B<BR>
+      @‡E–{‘å‰ï‚ÉŠÖ‚·‚é‚ ‚ç‚ä‚é’˜ìŒ AÑ‘œŒ A‚¨‚æ‚Ñ‚»‚ê‚ç‚É•t‘Ñ‚·‚éŒ —˜‚Í‚·‚×‚Ä<BR>
+      @@IF-PROJECT‚É‹A‘®‚·‚é‚±‚Æ‚É‚È‚è‚Ü‚·B</TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">‘å‰ïis’ˆÓ–€</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2">‡@©•ª‚Ì‡‡‚ÍŒv—Ê‚É”z‚ç‚ê‚½ƒpƒ“ƒtƒŒƒbƒg‚ğ‚²QÆ‚­‚¾‚³‚¢<BR>
+      ‡A–{•”È‚Ì“¾“_”Å‰¡‚É‚ ‚é‡‡”Å‚ğŠm”F‚µA©•ª‚Ì‡2‡‘O‚É‚Í€”õ‚ğs‚Á‚Ä‚­‚¾‚³‚¢B<BR>
+      @‚»‚ÌÛ‚Éƒg[ƒiƒƒ“ƒg•\‚Ìã‚É‚¢‚é‘Iè‚Í•K‚¸èñ‚Æ‘«ñ‚ÉƒNƒ‰ƒXAoê‘Iè‚ÍÔƒe[ƒvAƒNƒ‰ƒXB<BR>
+      @oê‘Iè‚ÍÂƒe[ƒv‚ğŠª‚¢‚Ä‚­‚¾‚³‚¢Bƒe[ƒv‚Í–{•”È‚É—pˆÓ‚µ‚Ä‚ ‚è‚Ü‚·B<BR>
+      ‡B‡‡‚É‚È‚Á‚Ä‚à‘Iè‚ªƒ}ƒbƒgã‚ÉŒ»‚ê‚È‚¢ê‡A•sí”s‚Æ‚È‚è‚Ü‚·‚Ì‚Å‚²’ˆÓ‚­‚¾‚³‚¢B<BR>
+      ‡C‚½‚Æ‚¦Œ‡êÒ‚ª‚¢‚Ä‘O‚Ì‡‚ª’†~‚Æ‚È‚Á‚Ä‚àA–{•”È‚Ì“¾“_”Å‰¡‚É‚ ‚é‡‡”Å‚Íƒg[ƒiƒƒ“ƒg<BR>
+      @•\‹L‚Æ“¯‚¶”š‚ªo‚³‚ê‚Ü‚·‚Ì‚ÅA‚¨ŠÔˆá‚¢‚Ì‚È‚¢‚æ‚¤‚¨Šè‚¢‚µ‚Ü‚·B</TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">”N—î•Ê</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2">ƒWƒ…ƒxƒjƒE^`‚P‚VÎi‚P‚X‚W‚X`j<BR>
+      ƒAƒ_ƒ‹ƒg^‚P‚W`‚Q‚XÎi‚P‚X‚V‚V`‚P‚X‚W‚Wj<BR>
+      ƒ}ƒXƒ^[^‚R‚O`‚R‚SÎi‚P‚X‚V‚Q`‚P‚X‚V‚Uj<BR>
+      ƒVƒjƒA^‚R‚TÎ`i`‚P‚X‚V‚Pj<BR>
+      <BR>
+      ƒ}ƒXƒ^[‚Ü‚½‚ÍƒVƒjƒA‚Ì•û‚ªƒAƒ_ƒ‹ƒg‚Éoê‚·‚é‚±‚Æ‚Í‰Â”\‚Å‚·‚ªA‹t‚Í•s‰Â‚Å‚·B<BR>
+      ƒWƒ…ƒxƒjƒE‚Ì•û‚ªƒAƒ_ƒ‹ƒg‚Éo‚é‚±‚Æ‚Í‰Â”\‚Å‚·‚ªAƒ}ƒXƒ^[EƒVƒjƒA‚Éoê‚·‚é‚±‚Æ‚Ío—ˆ‚Ü‚¹‚ñB</TD>
+    </TR>
+    <TR>
+      <TD colspan="2" bgcolor="#0000CC"><FONT color="#FFFFFF">‘Ìd•Ê•\</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2"><IMG src="image6.jpg" border="0" width="575" height="349"><BR>
+      ’FŠK‹‰•Ê‚Æ–³·•Ê‹‰iƒAƒuƒ\ƒŠƒ…[ƒgj‚Ì‡‚ª˜A‘±‚µ‚Äs‚í‚ê‚é‰Â”\«‚ª‚ ‚è‚Ü‚·B</TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">ƒNƒ‰ƒX•Ê‡ŠÔ</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2"><IMG src="image5.jpg" border="0" width="546" height="87"><BR>
+      ’FƒNƒ‰ƒX‚É‚æ‚Á‚Ä<A href="../amarule.htm" target="_blank">ƒ‹[ƒ‹</A>‚ªˆÙ‚È‚è‚Ü‚·‚Ì‚ÅA‚²’ˆÓ‚­‚¾‚³‚¢B1‘å‰ï‚Å—¼•û‚ÌƒNƒ‰ƒX‚Éoê‚·‚é‚±‚Æ‚Ío—ˆ‚Ü‚¹‚ñB‚Ç‚¿‚ç‚ÌƒNƒ‰ƒX‚Éo‚é‚©‚Í©ŒÈ\‚Æ‚È‚è‚Ü‚·B</TD>
+    </TR>
+    <TR>
+      <TD bgcolor="#0000CC" colspan="2"><FONT color="#FFFFFF">‚¨–â‡‚¹EQ‰Á\æ</FONT></TD>
+    </TR>
+    <TR>
+      <TD colspan="2">@‚h‚e|‚o‚q‚n‚i‚d‚b‚s<BR>
+      @ZŠ/Endereco:§175-0082“Œ‹“s”Â‹´‹æ‚“‡•½1-80-13ƒeƒB[ƒGƒX¼‘ä4F<BR>
+      @Tokyo-to Itabashi-ku Takashimadaira
+      1-80-13
+      TS-Nishidai4F<BR>
+      @“d˜b/Telefone: 03-5945-7166<BR>
+      @internet: <A href="../../../index.htm" target="_blank">http://www.if-pro.com</A><BR>
+      @e-mail: <A href="mailto:gi@if-pro.com?Subject=GiƒOƒ‰ƒbƒvƒŠƒ“ƒOƒAƒ}ƒ`ƒ…ƒAƒI[ƒvƒ“ƒg[ƒiƒƒ“ƒg–â‚¢‡‚í‚¹">gi—if-pro.com</A></TD>
+    </TR>
+    <TR>
+      <TD align="center" colspan="2"><BR>
+      <A href="../../../index.htm" target="_blank">yTOPz</A></TD>
+    </TR>
+  </TBODY>
+</TABLE>
+<BR>
+<CENTER></CENTER>
+</BODY>
+</HTML>
