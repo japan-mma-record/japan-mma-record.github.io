@@ -18,7 +18,7 @@ UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0'
 def titles(t):
     out = []
     for b in re.split(r'(?=<rdf:RDF)', t)[1:]:
-        k = re.search(r'dc:identifier="[^"]*/(\d{8})\.html', b)
+        k = re.search(r'dc:identifier="[^"]*/(\d{5,9})\.html', b)
         ti = re.search(r'dc:title="([^"]*)"', b)
         d = re.search(r'dc:date="(\d{4}-\d\d-\d\d)', b)
         if k and ti:
