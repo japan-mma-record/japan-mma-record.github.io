@@ -13,12 +13,13 @@ permissions:
 jobs:
   peek:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - env:
           URLS: ${{ github.event.inputs.urls }}
-        run: python3 probe/run.py $URLS
+        run: |
+          if [ "$URLS" = crawl ]; then python3 -u probe/crawl.py; else python3 probe/run.py $URLS; fi
       - if: always()
         run: |
           git config user.name Claude; git config user.email noreply@anthropic.com
