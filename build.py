@@ -436,6 +436,8 @@ def load():
             e[r['field']] = r['value'].strip()
         elif e and r.get('field') == 'nomerge':   # 同じ日・同じ団体の別の大会（名古屋の公武堂ファイトなど）を、下の「同じ日の大会を1つにまとめる」から外す（2026-12-08）
             e['_nomerge'] = True
+        elif e and r.get('field') == 'jst':   # 日付がもう日本時間の大会（現地の未明〜朝に行われた UFC のファイトアイランドの大会など）は、日本時間に直さない（117回目）
+            e['_jst'] = True
         elif e and r.get('field') == 'source':   # 手で足した試合の出典を大会の出典に足す
             for u in (r.get('value') or '').split():
                 if u not in (e.get('sources') or '').split():
@@ -1526,6 +1528,10 @@ def load():
                     elif len(es) > 1 and k1 and len(es) == day_n.get((mine, ed), 0):
                         # 1日に何試合もした日（トーナメント）は、その日の試合の数がこのサイトと同じで、勝敗と決まり手の種類（同じ種類）で1つに決まるときだけ
                         es = [p for p in es if res_ok(p) and kind(methods.tidy(p[5]) if p[5] else '') == k1]
+                    if not ous and len(es) == 1 and day_n.get((mine, ed), 0) > 1 and len([p for p in sd_rec.get(u, []) if _days(p[0], ed) <= 1]) != day_n.get((mine, ed), 0):
+                        # 相手があちらの選手と分からず、その日のこのサイトの試合の方が多いときは、あちらの1試合がどの試合か分からない
+                        # （DEEP フューチャーキング2023 で、準決勝に決勝の TKO 1R 4:29 が入っていた。117回目）
+                        continue
                     if len(es) != 1:
                         continue
                     p = es[0]
@@ -2077,7 +2083,7 @@ def main():
         if e.get('promotion') not in abroad0 or not re.match(r'\d{4}-\d{2}-\d{2}$', e.get('date') or ''):
             continue
         z = tzlocal.zone_of(e.get('venue'), e.get('name'))
-        if not z:
+        if not z or e.get('_jst'):
             continue
         y, m, d = map(int, e['date'].split('-'))
         loc = datetime.datetime(y, m, d, 9 if e['promotion'] in bjj0 else 19, 0, tzinfo=ZoneInfo(z))
