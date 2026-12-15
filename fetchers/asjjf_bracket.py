@@ -25,6 +25,7 @@
 import collections
 import csv
 import datetime
+import difflib
 import html as H
 import http.cookiejar
 import os
@@ -351,6 +352,16 @@ def trunc_same(a, b, loose=False):
         (pb is None or any(w.startswith(pb) for w in wa) or (pa is not None and (pa.startswith(pb) or pb.startswith(pa))))
 
 
+def spell_same(a, b):
+    """同じ大会・同じ区分の優勝者どうしを比べるときだけ使う：1語が同じで、残りの1語もつづりの違いだけ（「Dai Goto」と「Gotou Dai」、「Chris」と「Christopher」）なら同じ人とみる。"""
+    wa, wb = set(re.findall(r'[a-z]+', norm(a).lower())), set(re.findall(r'[a-z]+', norm(b).lower()))
+    x, y = wa - wb, wb - wa
+    if not (wa & wb) or len(x) != 1 or len(y) != 1:
+        return False
+    x, y = next(iter(x)), next(iter(y))
+    return min(len(x), len(y)) >= 3 and (x.startswith(y) or y.startswith(x) or difflib.SequenceMatcher(None, x, y).ratio() >= 0.8)
+
+
 def dkey(d):
     return re.sub(r'[^a-z0-9]', '', norm(d).lower())
 
@@ -457,7 +468,7 @@ def main():
             pc = champs.get(tid, {}).get(dkey(div)) if tid else None
             over = {}
             if pc and tkey(pc) != tkey(fix(champ) or champ):
-                if (norm(champ).endswith('..') or norm(pc).endswith('..')) and trunc_same(champ, pc, loose=True):
+                if ((norm(champ).endswith('..') or norm(pc).endswith('..')) and trunc_same(champ, pc, loose=True)) or spell_same(champ, pc):
                     over[champ] = pc   # 切れた名前どうしで同じ人と読める優勝者は、入賞者の書き方にそろえる
                 else:
                     print(aid, vid, div, '優勝が入賞者の1位と違うので入れない', champ, '/', pc)

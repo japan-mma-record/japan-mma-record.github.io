@@ -1115,6 +1115,7 @@ assert [(f['no'], f['a'], f['b'], f['winner']) for f in _fs] == [
     ('44', 'Kensho Hamada', 'Eiku Kurihara', '2'), ('49', 'Rikiya Matsumoto', 'Eiku Kurihara', '2')], _fs
 _dv, _fs, _ch = _asb.parse_view(read('asjjf_trio_view.html'))   # 3人の区分（1試合目の敗者が残りの1人と戦う形。作業G 4回目）
 assert [(f['a'], f['b'], f['winner']) for f in _fs] == [('Kodai Miwa', 'Ryoichi Kudou', '1'), ('Christian Matsuo', 'Ryoichi Kudou', '1'), ('Kodai Miwa', 'Christian Matsuo', '2')], _fs
+assert _asb.spell_same('Dai Goto', 'Gotou Dai') and _asb.spell_same('Chris Harrison', 'Harrison Christopher') and not _asb.spell_same('Akari Sekiya', 'Yamashita Akari') and not _asb.spell_same('Kotoha Isa', 'Yamaki Miu')
 assert _asb.trio_ok(_fs, 'Miwa Kodai', lambda x, y: _asb.tkey(x) == _asb.tkey(y)) and not _asb.trio_ok(_fs, '', lambda x, y: True)
 assert _asb.tkey('Eiku Kurihara') == _asb.tkey('Kurihara  Eiku')
 assert _asb.trunc_same('Nikki Marie Gray Mur..', 'Gray Murphy Nikki M..') and not _asb.trunc_same('Taiki Aaron Montalva..', 'Montalva Linares Ta..')
