@@ -9,7 +9,9 @@
   3. 記事の本文の最初の「2026年11月14日（土）静岡県浜松市・浜松市武道館にて」から日付と会場を取る。読めない記事は入れない。
   4. 「女子の部」「男子の部」、区分の見出し（「白帯 ジュニア3/ティーン1 / Branca … ライトフェザー級 / Light Feather / Pluma」）、
      順位の行（「優勝　鈴木 花楓 [Suzuki Kaede] ISHITSUNA MMA」「準優勝」「３位」）を読む。
-     名前と所属の切れ目は「[ローマ字の読み]」で決める。[ ] の無い行（名前と所属の切れ目が分からない）は入れない（推測しない）。
+     名前と所属の切れ目は「[ローマ字の読み]」で決める。[ ] の無い行（「Nubia Mitome Infight Shizuoka」など）は、後ろの部分が
+     ほかの入賞で2回以上使われている所属の名前（data/podium.tsv・data/auto/bullterrier/podium.tsv）と同じときだけ、そこで切る
+     （known_teams・split_known。作業F 2026-12-15）。分からない行は入れない（推測しない）。
      1行に2人以上書かれた行も入れない。
   5. data/auto/bullterrier/podium.tsv（data/podium.tsv と同じ列）に書き、done.tsv に記事の住所を書く。
 使い方: python3 fetchers/bullterrier.py [記事の住所 …]   （住所を渡すとその記事だけ読み、--dry なら書かずに表示する）
@@ -38,6 +40,44 @@ def _belt(b):
     return '/'.join(c.replace('燈', '橙') for c in cs) + '帯'
 
 
+_TEAMS = None
+EXTRA_TEAMS = ['Chita Team', 'EXCENSE ACADEMY JAPAN', 'Carlos Toyota Team', 'Carlos Toyota BJJ', 'MMA Studio A', 'Bonsai Jiujitsu Shizuoka', 'Infight Shizuoka',
+               'KO GYM', 'Leos Jiujitsu', 'Ishiin JiuJitsu', 'Batore Team', 'ネワザワールド袋井', 'Uprising Jiu-Jitsu Academy']
+
+
+def _nk(s):
+    return re.sub(r'[\s\-‐]+', '', unicodedata.normalize('NFKC', s)).lower()
+
+
+def known_teams():
+    """ほかの入賞で2回以上使われている所属の名前（空白・ハイフン・大文字小文字を除いた形）"""
+    global _TEAMS
+    if _TEAMS is None:
+        n = {}
+        for path in (os.path.join(ROOT, 'data', 'podium.tsv'), os.path.join(OUT, 'podium.tsv')):
+            for r in read(path):
+                if len(r) > 7 and r[7] and r[0] in ('bullterrier', 'jbjjf', 'asjjf', 'sjjjf', 'las_conchas', 'splash'):
+                    n[_nk(r[7])] = n.get(_nk(r[7]), 0) + 1
+        _TEAMS = {k for k, v in n.items() if v >= 2 and len(k) > 1} | {_nk(x) for x in EXTRA_TEAMS}
+    return _TEAMS
+
+
+def split_known(rest):
+    """[読み] の無い「名前 所属」を、知っている所属の名前で切る。ローマ字の名前は2語以上あるときだけ。分からなければ None"""
+    w = rest.split()
+
+    def two(n):
+        # 名前のはずの部分の途中に所属がある（「永井獅竜 Carpe Diem Mita 木津統真 …」のように1行に2人いる）
+        x = n.split()
+        return any(_nk(' '.join(x[a:b])) in known_teams() and (b - a >= 2 or re.search(r'パラエストラ|道場|ジム|塾|館|柔術', x[a]) or (x[a].isupper() and len(x[a]) >= 4 and re.search(r'[一-鿿]', n)))
+                   for a in range(1, len(x)) for b in range(a + 1, len(x)))
+    for i in range(1, len(w)):
+        n, t = ' '.join(w[:i]), ' '.join(w[i:])
+        if _nk(t) in known_teams() and _nk(n) not in known_teams() and (i >= 2 or re.search(r'[一-鿿぀-ヿ]', n)) and not two(n):
+            return n, '', t
+    return None
+
+
 def article_links(page):
     out = []
     for m in re.finditer(r'<a[^>]+href="(https?://bjj\.livedoor\.biz/archives/\d+\.html)"[^>]*>([^<]*)</a>', page):
@@ -64,6 +104,7 @@ def title_of(page):
 def event_name(title):
     t = re.split(r'\s*公式結果', title)[0].strip()
     t = re.sub(r'^[【\[].*?[】\]]', '', t).strip()
+    t = re.sub(r'^\d{1,2}/\d{1,2}\s*', '', t)   # 「5/16コパブルテリア2026マスター」の頭の日付
     return t
 
 
@@ -106,7 +147,7 @@ def parse(page, url):
             continue
         if mw and ' / ' in ln and not re.match(r'(準\s*優\s*勝|優\s*勝|[123]\s*位|三\s*位)', ln):
             seg0 = ln.split(' / ')[0].strip()
-            mb = re.search(r'(?:白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・]?(?:白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))*帯', seg0)
+            mb = re.search(r'(?:白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒)(?:[/・]?(?:白|灰|黄|橙|燈|オレンジ|緑|青|紫|茶|黒))*(?:帯|混合)', seg0)   # 「黄橙混合」（2024年）
             if not mb:
                 div = None; continue
             belt = _belt(mb.group(0))
@@ -131,7 +172,7 @@ def parse(page, url):
             mm = re.match(r'(.+?)\s*\(([^()]*)\)\s*$', rest)
             g = (mm.group(1), '', mm.group(2)) if mm else None
         else:
-            g = None
+            g = split_known(rest) if not re.search(r'[\[\]()]', rest) else None
         if not g or not g[0].strip():
             skipped += 1; continue
         mm = type('M', (), {'group': lambda self, i: g[i - 1]})()
@@ -140,7 +181,7 @@ def parse(page, url):
         team = mm.group(3).strip()
         if team in ('フリー', 'Free', 'FREE', '無所属'):
             team = ''
-        rows.append(['bullterrier', date, name, div, pl, nm, mm.group(2).strip(), team, url, venue, ''])
+        rows.append(['bullterrier', date, name, ('ノーギ ' if 'ノーギ' in name and 'ノーギ' not in div else '') + div, pl, nm, mm.group(2).strip(), team, url, venue, ''])
     return date, name, venue, rows, skipped
 
 
