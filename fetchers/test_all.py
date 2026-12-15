@@ -1662,4 +1662,7 @@ assert _same == {('e1', 0, 3): 'n4'} and _out == {'n3': 'n1'}, (_same, _out)
 _at, _best = _bjs.full_gyms({'e1': [_row(1, 'n3', 'A', 'n9', 'B', 1, 'Infight Jap..', 'Infight Jap..')]}, _po, {'e1': '2016-01-01'}, lambda x: x, str.lower)
 assert _at == {('e1', 0, 16): 'INFIGHT JAPAN', ('e1', 0, 17): 'INFIGHT JAPAN'}, _at
 assert _divja7('グラップリング プレビギナーウェルター級') == 'グラップリングプレビギナー ウェルター級'   # ビギナーの部とまざっていた
+_bo2 = {'e1': [_row(1, 'n3', 'A', 'n4', 'B', 1, '', ''), _row(2, 'n3', 'A', 'n4', 'B', 1, '', '')]}
+_bo2['e1'][0][9], _bo2['e1'][1][9] = '茶帯 フェザー級', '紫帯 フェザー級'
+assert _bjs.divisions(_bo2, _po, {'e1': '2016-01-01'}) == {('e1', 0): 'アダルト茶帯 フェザー級'}   # 帯の違う区分にはそろえない
 print('柔術の決勝と入賞者の突き合わせ・切れた所属 ok')

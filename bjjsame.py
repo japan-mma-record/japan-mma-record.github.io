@@ -451,3 +451,57 @@ def full_gyms(bout_out, podium, dates, gname, gkey):
         if w:
             out[(k, i, g)] = w
     return out, best
+
+
+_LV = re.compile(r'プレビギナー|ビギナー|アドバンス|エキスパート|エリート|プログレス|プロ|初級|中級|上級|クラス[A-D]|ジャケット|ネイキッド|デスマッチ|スーパーファイト|スタンド|グランド')
+
+
+def _fits_div(a, b):
+    """試合の区分 a の書き方が、入賞者の一覧の区分 b と食い違わない（a に無い帯・年代などが b にあるのはよい）"""
+    n = lambda d: unicodedata.normalize('NFKC', d or '').replace('橙', 'オレンジ')
+    a, b = n(a), n(b)
+    ng = re.compile('ノーギ|グラップ')
+    if (ng.search(a) and not ng.search(b)) or (a.startswith('女') or '女子' in a) and '女' not in b:
+        return False
+    x, y = age(a), age(b)
+    kid = lambda d: set(re.findall('プレ・?ミリン|(?<!プレ)(?<!プレ・)ミリン|マイティ|ピーウィー|ジュニア|プレティーン|ティーン|ユース|インファン|ジュブナイル|ジュベニ', d.replace('インファント・ジュベニウ', 'インファント').replace('インファントジュブナイル', 'インファント')))
+    if (x and y and x != y) or (x and not y) or (x == 'K' and kid(a) and kid(b) and not {k.replace('・', '') for k in kid(a)} & {k.replace('・', '') for k in kid(b)}):
+        return False
+    bl = lambda d: {c for m in re.findall(r'((?:(?:白|灰|黄|オレンジ|緑|青|紫|茶|黒)[/／・&]?)+)帯', d) for c in re.findall('白|灰|黄|オレンジ|緑|青|紫|茶|黒', m)}
+    if bl(a) - bl(b):
+        return False
+    w = lambda d: 'OP' if re.search('オープン|アブソ|無差別', d) else _wt(d)
+    if w(a) is not None and w(a) != w(b):
+        return False
+    kg = lambda d: {float(m) for m in re.findall(r'(\\d+(?:\\.\\d+)?)\\s*(?:kg|キロ)', d, re.I)}
+    if w(b) is None and kg(a) and not kg(a) & kg(b):
+        return False
+    return not set(_LV.findall(a)) - set(_LV.findall(b))
+
+
+def divisions(bout_out, podium, dates):
+    """試合の区分の書き方が入賞者の一覧と違って、別の区分になっているもの（「黒帯 ライト級」と「アダルト黒帯 ライト級」、「-57kg」と「アダルト黒帯 ルースター級」など）を、
+    決勝の2人がそのまま優勝・準優勝で、区分の書き方も食い違わないときに、入賞者の一覧の書き方にそろえる。{(大会id, 試合の位置): 区分}"""
+    out = {}
+    for k, rows in bout_out.items():
+        if k not in podium or k not in dates:
+            continue
+        P, per = {}, collections.defaultdict(set)
+        for p in podium[k]:
+            P.setdefault(_dk(p[0]), p[0])
+            if len(p) > 5 and p[5]:
+                per[p[5]].add((_dk(p[0]), str(p[1])))
+        fin = collections.defaultdict(list)
+        for i, r in enumerate(rows):
+            lab = ' '.join(str(x or '') for x in r[12:16])
+            if r[5] in (1, 2) and '決勝' in lab and not re.search(r'準|[0-9/／]決勝|3位', lab) and _dk(r[9]) not in P and ('柔術' in (r[11] or '') or 'グラップ' in (r[11] or '')):
+                w, l = (r[1], r[3]) if r[5] == 1 else (r[3], r[1])
+                c = {d for d, x in per.get(w, ()) if x == '1'} & {d for d, x in per.get(l, ()) if x == '2'}
+                c = {d for d in c if _fits_div(r[9], P[d])}
+                fin[r[9]].append((i, P[next(iter(c))] if len(c) == 1 else ''))
+        for d, v in fin.items():
+            if len(v) == 1 and v[0][1] and re.search('[白灰黄緑青紫茶黒ジ]帯', d):   # その書き方の区分が1つだけなら、決勝より前の試合もそろえる
+                out.update({(k, i): v[0][1] for i, r in enumerate(rows) if r[9] == d})
+            else:
+                out.update({(k, i): x for i, x in v if x})
+    return out

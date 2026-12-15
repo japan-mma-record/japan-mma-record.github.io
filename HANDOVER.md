@@ -2025,6 +2025,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **途中で切れた所属**（「Over Limit Jiu Jitsu Sa..」）は bjjsame.py の full_gyms が、同じ大会の同じ選手の結果の所属から元の名前にする。ASJJF のトーナメント表の所属は「登録名」、結果は「表示名」なので、同じジムでも名前が違うことがある（STARTA＝ARTA）。同じ大会の同じ選手で、試合の所属と入賞の所属の組を数えると見つかる。
   - **`python3 fetchers/bjj_same_candidates.py final`**（build のあと）：決勝と優勝・準優勝が合わない区分を data/bjj_podium_conflicts.tsv に書く。残り約110件は本当の食い違い（作業D・G に公式での確認を頼む）。
   - パラエストラのブログからの自動取り込み（data/auto/paraestra_news）は、試合番号が途中から 50 ずつ増える部分（キッズの試合）に、その前の大人の区分が付くことがある（レグナムJAM 28・31）。data/fixes.tsv で空にした。
+  - 試合の区分の書き方は bjjsame.py の divisions が、決勝の2人と優勝・準優勝が同じ区分の書き方にそろえる（帯・年代・階級が食い違うものはそろえない）。
   - 選手名「Test Test」（2021-04-04 ASJJF アダルト茶帯ライトフェザー級の優勝）は公式の試し書きの名前らしい（試合の表の勝者は神田隆憲）。未確認。
 
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）

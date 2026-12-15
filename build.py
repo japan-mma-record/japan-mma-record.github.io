@@ -2987,6 +2987,26 @@ def main():
                     if r[n] in ENSAME:
                         r[n] = ENSAME[r[n]]
         print(f'ローマ字の書き方だけが違う選手ページをまとめた: {len(ENSAME):,}ページ')
+    # 途中で切れた所属（ASJJF のトーナメント表の「Over Limit Jiu Jitsu Sa..」など）を、公式の結果の所属から元の名前にする（bjjsame.full_gyms。作業H 2026-12-16 7回目）
+    _dt = {e['event_id']: e['date'] for e in ev if e.get('promotion') in bjj_set}
+
+    def _fullgym():
+        at, best = bjjsame.full_gyms(bout_out, PODIUM, _dt, GNAME, gkey)
+        for (k, i, g), x in at.items():
+            bout_out[k][i][g] = x
+        n = 0
+        for k, ps in PODIUM.items():
+            if k in _dt:
+                for p in ps:
+                    if len(p) > 3 and (p[3] or '').strip().endswith('..') and GNAME(p[3].strip()) in best:
+                        x = best[GNAME(p[3].strip())]
+                        for v in PF.get(p[5], ()) if len(p) > 5 else ():
+                            if v[1] == k and v[2] == p[0] and v[4] == GNAME(p[3].strip()):
+                                v[4] = x
+                        p[3] = x
+                        n += 1
+        return len(at), n
+    _fg = [_fullgym()]
     # 柔術の試合（トーナメント表）のローマ字の選手を、入賞者と同じ日本語名の選手ページにつなぐ（作業G 2026-12-15 5回目）。
     # 入賞者は上で日本語名につながるのに、同じ大会の試合の「Hiroaki Otsuka」などはローマ字だけの別のページに付いたままだった。
     #   1) 同じ大会の入賞者に、同じ書き方の名前の選手が1人だけいれば、その選手ページ
@@ -3015,35 +3035,24 @@ def main():
                 if not c or len(c) != 1:
                     continue
                 f = next(iter(c))
-                if f != r[n] and f != r[o] and f in fout and _jpn(fout[f][0]):
+                # ローマ字のままのページどうしは、帯・年齢に無理がないときだけ（姓と名の順番だけ違う「Walker James」と「James Walker」など。作業H 2026-12-16 7回目）
+                if f != r[n] and f != r[o] and f in fout and (_jpn(fout[f][0]) or (w and k in _dt and f not in SPLITID and bjjsame.ok([v for v in PF.get(f, ()) if not (v[1] == k and v[2] == r[9])] + [[_dt[k], k, r[9] or '', '']]))):
                     _moved.add(r[n])
                     if r[n]:
                         OLDID[r[n]][f] += 1
                     r[n] = f
                     nbl[w] += 1
-    # 途中で切れた所属（ASJJF のトーナメント表の「Over Limit Jiu Jitsu Sa..」など）を、公式の結果の所属から元の名前にする（bjjsame.full_gyms。作業H 2026-12-16 7回目）
-    _dt = {e['event_id']: e['date'] for e in ev if e.get('promotion') in bjj_set}
-
-    def _fullgym():
-        at, best = bjjsame.full_gyms(bout_out, PODIUM, _dt, GNAME, gkey)
-        for (k, i, g), x in at.items():
-            bout_out[k][i][g] = x
-        n = 0
-        for k, ps in PODIUM.items():
-            if k in _dt:
-                for p in ps:
-                    if len(p) > 3 and (p[3] or '').strip().endswith('..') and GNAME(p[3].strip()) in best:
-                        x = best[GNAME(p[3].strip())]
-                        for v in PF.get(p[5], ()) if len(p) > 5 else ():
-                            if v[1] == k and v[2] == p[0] and v[4] == GNAME(p[3].strip()):
-                                v[4] = x
-                        p[3] = x
-                        n += 1
-        return len(at), n
-    _fg = [_fullgym()]
     # 決勝の勝ち負けと優勝・準優勝の突き合わせ（bjjsame.finals。作業H 2026-12-16 7回目）：
     #   同じ大会・同じ区分の同じ名前の選手は、試合も入賞の選手ページにつなぐ（同じ名前の別の人が2人出ている大会で、試合だけもう1人のページに付いていた）。
     #   「クレイグ・ハッチソン」（記事の試合）と「Craig Hutchison」（公式の結果）のように書き方が違う同じ人のページは1つにする
+    def _samediv():   # 試合の区分の書き方を、入賞者の一覧の区分にそろえる（bjjsame.divisions）
+        o = bjjsame.divisions(bout_out, PODIUM, _dt)
+        for (k, i), d in o.items():
+            _w0.setdefault((k, i), bout_out[k][i][9])   # もとの試合の表（bouts）の区分の書き方
+            bout_out[k][i][9] = d
+        return len(o)
+    _w0 = {}
+    _ndv = _samediv()
     _fsame, _fmap = bjjsame.finals(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey,
                                    {e['event_id']: e['date'] for e in ev}, set(SPLITID),
                                    [(r['name'], r['to']) for r in read_tsv(os.path.join(DATA, 'bjj_same_page.tsv')) if r.get('name') and r.get('to')])
@@ -3051,7 +3060,7 @@ def main():
         r = bout_out[k][i]
         for b in bouts.get(k, []):
             for x in ('1', '2'):
-                if b.get(f'fighter{x}') == r[n + 1] and b.get(f'fighter{x}_id') == r[n] and (b.get('weight') or '') == (r[9] or ''):
+                if b.get(f'fighter{x}') == r[n + 1] and b.get(f'fighter{x}_id') == r[n] and (b.get('weight') or '') == (_w0.get((k, i), r[9]) or ''):
                     b[f'fighter{x}_id'] = f
         r[n] = f
         g = next((p[3] for p in PODIUM[k] if len(p) > 5 and p[5] == f and bjjsame._dk(p[0]) == bjjsame._dk(r[9]) and p[3]), '')
@@ -3080,6 +3089,8 @@ def main():
     for a in _fmap:
         fout.pop(a, None)
     _fg.append(_fullgym())
+    _ndv += _samediv()
+    print(f'試合の区分の書き方を入賞者の一覧にそろえた: {_ndv}試合')
     print(f'途中で切れた所属を元の名前にした: 試合 {sum(x[0] for x in _fg):,}人分・入賞 {sum(x[1] for x in _fg)}件')
     print(f'決勝と入賞者の突き合わせ：同じ名前の別のページに付いていた試合 {len(_fsame):,}人分をつなぎ直し、書き方違いの選手ページ {len(_fmap):,}をまとめた')
     # つないだことで分かった同じ試合（記事からの「大宮優」と表からの「Yuu Oomiya」など。同じ2人・同じ区分・同じ回〔片方が空でもよい〕・同じ勝者）は1つにし、
