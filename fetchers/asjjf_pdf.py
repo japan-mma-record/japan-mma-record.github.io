@@ -13,6 +13,7 @@ import collections, concurrent.futures, io, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))   # divja.py
 import bt_bracket as BT   # noqa: E402
 from common import UA   # noqa: E402  このサイトの取り込みだと分かる名乗り（robots.txt は一般の取り込みを許している）
 ROOT = os.path.dirname(HERE)
