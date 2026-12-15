@@ -77,6 +77,9 @@ def old_method(res):
     first = re.sub(r'^4R\s*判定', '延長判定', first)
     m = re.match(r"^(\d+)\s*R\s*(\d+)\s*['’′]\s*(\d+)\s*[\"”″]?\s*(T?KO|反則|失格)?\s*(.*)$", first)
     m2 = re.match(r'^(\d+)\s*R\s*(\d+)\s*分\s*(\d+)\s*秒.*?(T?KO)\s*$', first)
+    m3 = re.match(r'^【\s*(\d+)\s*R\s*(?:(\d+)\s*[:：]\s*(\d+))?\s*】\s*(T?KO|反則|失格|一本)?', first)
+    if m3:   # 「【3R 2:30】TKO(パンチの連打)」「【3R】KO(ローキック)」（2015〜2016年。前は決まり手が「【」になっていた。112回目）
+        return m3[4] or '', m3[1], (f'{int(m3[2])}:{int(m3[3]):02d}' if m3[2] else '')
     if m2:   # 「3R2分17秒 左ミドルによるKO」（2014年ごろ）
         return m2[4], m2[1], f'{int(m2[2])}:{int(m2[3]):02d}'
     if m:   # 「1R 2’58” KO (左ボディ)」

@@ -1035,3 +1035,6 @@ _r = deepkick.parse(_pg, 'x', '202603')
 _b = _r[1] if isinstance(_r, tuple) else _r
 assert [(x['fighter1'], x['fighter2'], x['winner'], x['method']) for x in _b] == [('西野天翔', '石田龍大', '2', ''), ('富山温陽', '赤坂來依', '1', '反則')], _b
 print('DEEP☆KICK の決まり手の行の無い試合・中止・反則負け ok（112回目）')
+import hoostcup as _hc
+assert _hc.old_method('【3R 2:30】TKO(パンチの連打)') == ('TKO', '3', '2:30') and _hc.old_method('【3R】KO(ローキック)') == ('KO', '3', ''), _hc.old_method('【3R 2:30】TKO(パンチの連打)')
+print('HOOST CUP の古い結果ページの「【3R 2:30】TKO」 ok（112回目）')
