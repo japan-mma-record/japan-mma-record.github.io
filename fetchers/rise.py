@@ -200,6 +200,7 @@ def parse_event(page, url):
             pass
     lm = re.search(r'class="-location">(.*?)</span>', page, re.S)
     venue = txt(lm[1]) if lm else ''
+    venue = '' if venue == '都道府県・会場名' else venue   # 公式が会場を書き忘れたときの初めの文字（2018年4月15日。120回目）
     sb_id = pid[1] if pid else ''
     ev = {'sb_id': sb_id, 'date': date, 'name': name, 'venue': venue, 'url': url}
     bouts = []

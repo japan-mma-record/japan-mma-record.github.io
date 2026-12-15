@@ -61,6 +61,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | あり（投稿文の作り方だけ。87回目。Buffer への送信は確かめない） |
 | 選手の SNS（Wikidata）（sns.yml） | 毎月4日 4:20 | fetchers/sns_wikidata.py | data/sns/wikidata.tsv | あり（結果の集め方。82回目） |
 | 選手の SNS（団体公式の選手ページ）（sns_official.yml） | 毎週金曜 3:40 | fetchers/sns_official.py rizin / k1 / one（団体ごとに35分まで） | data/sns/official_rizin.tsv・official_k1.tsv・official_one.tsv | あり（RIZIN・ONE・K-1 の選手ページ。79回目） |
+| **取り込みが止まっていないかの確認（health.yml。120回目）** | 毎週金曜 20:27 | fetchers/health_check.py（①決まった時刻の Actions が、毎日のもの4日・毎週のもの16日・毎月のもの40日のあいだ一度も成功していない、または GitHub に止められている ②団体ごとに、新しい大会がふだんの間より長く入っていない。どちらかがあると赤い×になり、GitHub から持ち主にメールが届く。何を確かめるかは日本語でログに出る。データは変えない） | なし | あり（日数の決め方） |
 | 年に1回のデータ保存（yearly-archive.yml） | 毎年1月1日 12:00 | （リリースを作るだけ） | なし | なし |
 | ページの中身をのぞく（peek.yml）・動画の題名を調べる（ytinfo.yml）・ページのリンクを調べる（linkprobe.yml）・YouTube の動画を探す（ytsearch.yml） | 手で動かすときだけ | 調べもの用（ytsearch.yml は「動画ID・チャンネル・題名・説明文の頭（約150字）」を出す。動画のページそのもの・説明文の全文は、probe-web からも Actions の yt-dlp からも「bot ではないことを確認」で読めない。2026年12月11日・83回目） | なし | なし |
 
@@ -1640,6 +1641,11 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 1つの出典だけから入れた大会の記事（eFight・BOUTREVIEW・GBR・ミルホンネット 約1,600ページ、約15,000試合）も、組んだ2人が隣り合っているか・勝ちの印が合っているかを機械で確かめ、間違いは無かった。
   - 次の回に残したもの（119回目）：①英語のままの大会名の残り（118回目の②）。②欠番の大会（118回目の③）。③`consistency_check.py mixed` の残り約30。④今後の予定にキックの大会も載せるかどうか（ユーザーの判断待ち）。
 
+- 120回目（2026年12月15日 22:25〜。作業A。ページは probe-web3 の枝で取った（WebFetch は許可待ちで使えない））
+  - **取り込みが止まったら分かるようにした**（health.yml・fetchers/health_check.py。上の表）。これまでは、相手のサイトの形が変わって「緑のまま何も入らない」状態になっても、誰も気づけなかった。2024〜2026年の毎週で試して、間違って知らせるのが無いことを確かめた（日のまとまっている sjjjf だけ外した）。
+  - **1つの大会が2つの団体に分かれていたもの10組を1つにまとめた**（data/event_fixes.tsv、「120回目」）：CMAフェスティバル2006・2007、格闘王国ミニLIVE（2008年8月6日）、IT’S SHOWTIME JAPAN countdown-2、レジェンド第8章、BOUT20、BORDER season5-2nd・season6-1st・3rd（修斗とキックの試合）、JAPAN MARTIAL ARTS EXPO PROLOGUE。探し方：同じ日・同じ会場で大会名が似ていて団体の違うもの。
+  - 大会名：「RISE ZERO_20180415」「Fighting NEXUS vol.9 2017.5.21(sun) in SHINJUKU FACE」などの日付・会場の付いた名前 約55大会をそろえた（methods.event_name）。RISE ZERO 2018年4月15日の会場（公式が「都道府県・会場名」のまま）を入れた。
+  - 118回目の③の欠番のうち、REBELS.63 は「REBELS.63×KNOCK OUT」（2019年10月6日、knockout）、Stand up vol.13・14 は2022年10月23日、vol.22 は2023年12月24日の大会として入っている。
 ### 作業B（2人目の担当。2026年12月14日から、作業A と並んで3時間ごと）
 - 担当：シュートボクシングの1985〜2009年 → 残りを減らす（勝敗不明・決まり手・R・時間・会場）→ Wikipedia との食い違い → JBJJF → 所属。コミットの頭に「（作業B）」。
 - ページの取得は作業A とぶつからないよう、`probe-web-b` ブランチ（使い方は probe-web と同じ。probe/urls.txt を書いてプッシュすると数分で probe/out に入る）を使う。fetchers/rt_fill_pages.py は probe-web と probe-web-b の両方の履歴のページを読む。

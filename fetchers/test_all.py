@@ -1408,3 +1408,13 @@ import methods as _m119
 assert _m119.event_name('X X I I Copa Dumau De Jiu Jitsu 2025') == 'XXII Copa Dumau De Jiu Jitsu 2025' and _m119.event_name('Xxi Dumau International No-gi Championship 2025. (no-gi Event)') == 'XXI Dumau International No-gi Championship 2025'
 assert _m119.event_name('Asjjf Asian Open No-gi Championship 2024') == 'ASJJF Asian Open No-gi Championship 2024' and _m119.event_name('2024 Copa De Marianas (no-gi Tournament)') == '2024 Copa De Marianas (no-gi Tournament)'
 print('柔術の大会名の書き方 ok')
+assert _m119.event_name('RISE ZERO_20180415') == 'RISE ZERO 2018.4.15' and _m119.event_name('RISE WEST ZERO|2023.3.12') == 'RISE WEST ZERO 2023.3.12'
+assert _m119.event_name('Fighting NEXUS vol.9 2017.5.21(sun) in SHINJUKU FACE') == 'Fighting NEXUS vol.9' and _m119.event_name('Fighting NEXUS vol.46') == 'Fighting NEXUS vol.46'
+print('日付の付いた大会名 ok')
+# 取り込みが止まっていないかの確認（health_check.py。120回目）
+import datetime as _dt120, health_check as _hc
+assert [_hc.limit_days(x) for x in (['15 20 * * *'], ['30 20 * * 2'], ['3 13 * * *', '27 20 * * 1'], ['40 19 1 * *'], ['0 3 1 1 *'])] == [4, 16, 4, 40, None]
+_hd = ['2026-01-10', '2026-03-10', '2026-05-10', '2026-07-10', '2026-09-10']
+assert _hc.stale(_hd, _dt120.date(2026, 12, 1)) is None and _hc.stale(_hd, _dt120.date(2027, 1, 20)) == ('2026-09-10', 132, 114) and _hc.stale(_hd, _dt120.date(2027, 11, 1)) is None
+assert any(f == 'update.yml' for f, _c2 in _hc.workflows(os.path.join(_root, '.github', 'workflows')))
+print('health_check ok')

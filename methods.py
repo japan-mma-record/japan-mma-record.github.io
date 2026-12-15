@@ -399,6 +399,11 @@ def event_name(n, fix=True):
         n = f'{m.group(1)}.{m.group(2)}'
     if not fix:
         return n
+    # 日付がそのまま付いた大会名（120回目）：「RISE ZERO_20180415」「RISE WEST ZERO|2023.3.12」→「RISE ZERO 2018.4.15」、
+    # 「Fighting NEXUS vol.9 2017.5.21(sun) in SHINJUKU FACE」→「Fighting NEXUS vol.9」（日付と会場は別の欄にある）
+    n = re.sub(r'_(20\d\d)(\d\d)(\d\d)$', lambda k: f' {k.group(1)}.{int(k.group(2))}.{int(k.group(3))}', n)
+    n = re.sub(r'(?<=\S)\s*[|｜]\s*(?=20\d\d\.\d+\.\d+$)', ' ', n)
+    n = re.sub(r'(?i)^(Fighting NEXUS .+?)(?: in (?:[A-Z ]+|[^ “”]+(?:ホール|アリーナ)))?\s*(?:/|on)?\s*20\d\d\.\d+\.\d+\s*\([a-z]+\)(?: in .+)?$', r'\1', n)
     # 柔術の大会名の崩れた書き方（119回目）：「X X I I Copa」「Xxi Dumau」→ XXII・XXI、「Sjjjf」→ SJJJF、「No-gi … 2025. (no-gi Event)」の後ろの重なり
     n = re.sub(r'^X(?: [XVI])+(?= )', lambda k: k.group(0).replace(' ', ''), n)
     n = re.sub(r'^X[xvi]+(?= )', lambda k: k.group(0).upper(), n)
