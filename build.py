@@ -529,9 +529,12 @@ def load():
             b.setdefault('_oeid', k)
             b.setdefault('_ono', str(b.get('match_no') or '').strip())
     # 大会の名前・日付・会場の訂正（data/event_fixes.tsv：event_id, field, value, source）
+    _PMERGE = {}
     for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')):
         e = events.get(r.get('event_id'))
-        if not e:
+        if not e and r.get('field') == 'merge' and r.get('value') in events:
+            _PMERGE[r['event_id']] = r['value']   # 入賞者だけの大会（番号が j… で、このあと data/podium.tsv から作る大会）を、試合のある同じ大会にまとめる（作業G 2026-12-16）
+        elif not e:
             EVFIXMISS.append(r)
         if e and r.get('field') in ('name', 'date', 'venue', 'promotion') and (r.get('value') or '').strip():
             e[r['field']] = r['value'].strip()
@@ -1761,6 +1764,8 @@ def load():
         k = key2id.get((pr, d, nm))
         if not k:
             k = 'j' + hashlib.md5(f"{pr}|{d}|{methods.event_name(r.get('event_name_ja'), fix=False)}".encode()).hexdigest()[:8]
+            if k not in events and _PMERGE.get(k) in events:
+                k = _PMERGE[k]
             if k not in events:   # data/bjj_reports の大会（日付を直した大会など）が先にあれば、それをそのまま使う（作業G 2026-12-15）
                 events[k] = {'event_id': k, 'promotion': pr, 'date': d, 'name': nm, 'venue': r.get('venue', ''), 'sources': ''}
             key2id[(pr, d, nm)] = k
