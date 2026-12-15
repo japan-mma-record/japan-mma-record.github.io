@@ -1570,7 +1570,7 @@ def load():
         #   この形の行は区分も読み違えていることが多い〔キッズの入賞が「女子アダルト青帯アブソルート級」になっている〕ので、印を付けておき、
         #   下で data/podium.tsv の同じ大会・同じ順位・同じ名前・同じ所属の入賞があれば、区分が違っても同じ入賞として重ねない）
         _n0 = r.get('name') or ''
-        _n1 = re.sub(r'^#+\s*', '', _n0)
+        _n1 = re.sub(r'\s*\(DUPLICATED \d+\)$', '', re.sub(r'^#+\s*', '', _n0))   # IBJJF の結果ページの選手の登録の印も外す
         _mj = re.match(r'^([ぁ-んァ-ヶー一-龥々・･\s　]*[ぁ-んァ-ヶー一-龥々][ぁ-んァ-ヶー一-龥々・･\s　]*?)[\s　]+[A-Za-z][A-Za-z .\'’\-]+$', _n1)
         if _mj and len(re.sub(r'[\s　・･]', '', _mj.group(1))) >= 2:
             _n1 = _mj.group(1).strip()
@@ -1603,6 +1603,10 @@ def load():
             if ibk(u):
                 by_src.setdefault(ibk(u), k)
     MLD = {r['tid']: r['date'] for r in read_tsv(os.path.join(DATA, 'matchlog', 'dates.tsv')) if r.get('date')}
+    # ASJJF の大会名の、地名・シリーズ名の言葉だけ（年・団体名・柔術・大会・キッズ/マスターの部 などを外す）
+    _core = lambda n: frozenset(re.findall(r'[a-z]{2,}', re.sub(r'\([^)]*\)', ' ', unicodedata.normalize('NFKC', n or '').lower()))) - {
+        'asjjf', 'sjjjf', 'sjjcf', 'sjjif', 'jiu', 'jitsu', 'jiujitsu', 'bjj', 'championship', 'championships', 'tournament', 'the', 'of', 'in', 'and', 'no', 'gi', 'nogi',
+        'event', 'only', 'kids', 'kid', 'master', 'masters', 'adult', 'adults', 'open', 'international', 'st', 'nd', 'rd', 'th', 'cup', 'day'}
     nml = 0
     nbroken = 0
     for t in mt:
@@ -1645,6 +1649,10 @@ def load():
                 if ibk(off) and cn and ibk(off) not in cn:
                     continue   # IBJJF の大会番号が違う（別の大会）
                 ca = {_ask(u) for u in (events[c].get('sources') or '').split()} - {None}
+                # 番号が違い、大会名の地名などの言葉も違うもの（「Kansai International」と「Tokyo International Spring」、「Taiwan International」と「Sjjcf Tianjin」など。
+                # 同じ週末に別の所で開かれた別の大会）は、日付が近くてもまとめない（優勝が3人いる区分ができ、東京の大会が関西の大会の中に出ていた。作業H 2026-12-15）
+                if _ask(off) and ca and _ask(off) not in ca and _core(events[c]['name']) and _core(nmc) and _core(events[c]['name']) != _core(nmc):
+                    continue
                 if _ask(off) and ca and _ask(off) not in ca and abs((datetime.date.fromisoformat(events[c]['date'][:10]) - dd).days if re.match(r'\d{4}-\d\d-\d\d', events[c].get('date') or '') else 99) > 3:
                     continue   # ASJJF の大会番号が違い、日付も4日以上離れている（別の大会。Asian Open 2026〔11月7日〕が Central Japan Open 2026〔12月12日〕にまとまっていた。
                                # 同じ日のキッズ・マスターの部〔番号が別〕は今までどおり1つの大会にまとめる。作業G 2026-12-15）

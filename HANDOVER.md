@@ -1674,6 +1674,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - BJJ MATCH LOG の選手番号は、兄弟・同じ名字の別の人に同じ番号が付いていることがある。日本語の名前どうしで異体字のほかに違いがあれば番号を使わない。ローマ字のものは data/matchlog_id_bad.tsv（name, to, note）に書く。
   - 区分（divja.py）：ASJJF の2020〜2024年のキッズの年代（トドラー・キンダーガーテン・ユース・プレティーン・ジュニアティーン）と IBJJF の Mighty-Mite を読む。
   - 選手ページの番号が名前のまとめで変わっても、data/sns/manual.tsv の古い番号は build.py（OLDID）がまとめ先に付ける。
+  - ASJJF の大会のまとめ方（build.py の _core）：結果ページの番号が違い、大会名の地名・シリーズ名の言葉も違うものは、日付が近くても別の大会にする。前は同じ週末の東京と関西、台湾と天津の大会が1つになっていた。
   - 黒帯の一覧は `python3 build.py` のあとに `python3 fetchers/bjj_blackbelts.py` で作り直す。
 
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
