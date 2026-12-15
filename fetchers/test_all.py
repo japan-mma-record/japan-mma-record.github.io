@@ -1217,6 +1217,11 @@ assert _kok.solve(_ke, None, ('T', ((0, 1), (2, 3))), [(1, '鈴木一', 'B'), (2
 assert _kok.solve(_ke, None, ('T', ((0, 1), (2, 3))), [(1, '鈴木一', 'B'), (2, '山田太郎', 'A')])[0] == []   # 同じ山の2人が決勝に出ることはない
 assert _kok.solve(_ke[:3], 2, None, [(1, '田中次郎', 'C'), (2, '山田太郎', 'A'), (3, '鈴木一', 'B')]) == ([(0, 1, '1回戦'), (2, 1, '2回戦'), (2, 0, '決勝')], '')
 print('KOK（キッズ）の公式結果とトーナメント表の読み取り（kok_bracket.py）ok（作業G）')
+import jbjjf_old_bracket as _job
+assert _job.same('橋本知之 Tomoyuki Hashimoto', '橋本知之', '') and _job.same('Robert Oda DeAndrade', '', 'ROBERT ODA DEANDRADE') and not _job.same('橋本知之介 Tomonosuke Hashimoto', '橋本知之', '')
+assert _job.dkey('アダルト 黒帯 フェザー級（-70kg）') == _job.dkey('アダルト黒帯フェザー級') and _job.dkey('ピーウィー1白/灰/黄帯 ライト級') == _job.dkey('ピーウィー1白/灰/黄帯ライト級')
+assert all(len(l.split('\t')) == 13 for l in open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'jbjjf_old_bracket', 'bouts.tsv'), encoding='utf-8').read().rstrip('\n').split('\n'))
+print('JBJJF の2016〜2021年のトーナメント表（jbjjf_old_bracket.py）ok（作業G）')
 import asjjf_bracket as _asb
 _dv, _fs, _ch = _asb.parse_view(read('asjjf_bracket_view.html'))
 assert _dv == 'Male White Adult 18 Light' and _ch == 'Eiku Kurihara', (_dv, _ch)

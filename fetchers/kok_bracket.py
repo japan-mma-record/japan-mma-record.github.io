@@ -353,6 +353,9 @@ def event(h, pdf, url):
         out[ng] = (nm, dt, vn, bouts)
         st['試合'] += len(bouts)
     event.mixed = mixed
+    if st['名前が合わない'] > max(3, st['区分']):   # 前の大会の表につながったままのとき（DEGI KIDS 2026 のページの PDF は5月の大会の表）
+        out = {g: (*v[:3], []) for g, v in out.items()}
+        st['別の大会の表'] = 1
     return out, st
 
 

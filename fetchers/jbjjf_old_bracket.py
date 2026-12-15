@@ -8,7 +8,7 @@
 - 順位に名前の無い選手の試合は、欠場だったかもしれないので入れない。同じ所属どうしも入れない（試合をせずに順位を決めることがある）。
 - 表が2ページにまたがる区分、表と順位の名前・つながりが合わない区分は、区分ごと入れない。決まり手は出典に無いので空。
 大会は PDF の選手と入賞者（data/podium.tsv の jbjjf）の名前が区分ごとに合う大会に決める（略号の名前では決めない）。
-使い方：python3 fetchers/jbjjf_old_bracket.py <PDF のフォルダ> [--save] [--show]   PDF の名前は「<年>__<略号>__<ファイル名>.pdf」
+使い方：python3 fetchers/jbjjf_old_bracket.py <PDF のフォルダ> [--save] [--show]   PDF の名前は「<年>__<略号>__<ファイル名>.pdf」（表の PDF が無い大会は「…__entry_list2.htm」を置くと、参加2人の区分の決勝だけ入れる）
   （_site を作ったあとに動かす。大会番号を _site/data/events.json から取るため）
 """
 import collections, csv, difflib, glob, json, os, re, sys, unicodedata
@@ -106,6 +106,21 @@ def charts(pdf):
     return out
 
 
+def entry(path):
+    """エントリーリスト（entry_list2.htm）の「（2名）」の区分だけを charts と同じ形で返す（表の PDF が残っていない大会用。優勝と準優勝がその2人なら決勝がある）"""
+    import html
+    t = open(path, 'rb').read().decode('cp932', 'replace')
+    out = []
+    for p in re.split(r'(?i)<TD COLSPAN="2"', t)[1:]:
+        m = re.search(r'<B>([^<（]+?)(?:&nbsp;|\s)*（(\d+)名）', p)
+        if not m or m[2] != '2':
+            continue
+        ent = [(i, nk(html.unescape(re.sub(r'(?is)<FONT.*?</FONT>|<[^>]+>', '', a))), nk(html.unescape(re.sub('<[^>]+>', '', b))).strip('()'))
+               for i, (a, b) in enumerate(re.findall(r'(?is)<TR><TD[^>]*>(.*?)</TD>\s*<TD[^>]*>(.*?)</TD>', p))]
+        out.append((nk(m[1]), 2, ent, None, None))
+    return out
+
+
 def same(chart, ja, en):
     """表の「橋本知之 Tomoyuki Hashimoto」と入賞者の名前（日本語／ローマ字）が同じか"""
     c = nkey(chart)
@@ -139,7 +154,7 @@ def read(p):
 def main():
     import kok_bracket as K
     show = '--show' in sys.argv
-    p = os.path.join(ROOT, '_site', 'data', 'events.json')
+    p = os.environ.get('EVENTS_JSON') or os.path.join(ROOT, '_site', 'data', 'events.json')
     ev = [e for e in json.load(open(p, encoding='utf-8')) if e[2] == 'jbjjf'] if os.path.exists(p) else []
     bySrc = collections.defaultdict(list)
     for e in ev:
@@ -156,17 +171,32 @@ def main():
     for p in (os.path.join(ROOT, 'data', 'bjj_reports', 'bouts.tsv'),):
         for r in read(p):
             have[r['event_id']].add(frozenset((nkey(r['fighter1']), nkey(r['fighter2']))))
+    # 記事の試合が名前の書き方違い（ケネス・トーマス／Kenneth Thomas）で二重にならないように：同じ区分の決勝、同じ区分の準決勝で勝った人が同じもの
+    dates = {e[0]: e[1] for e in ev}
+    lab0 = {(m['date'], nkey(m['fighter1']), nkey(m['fighter2'])): m['label'] for m in read(os.path.join(ROOT, 'data', 'bjj_reports', 'mats.tsv'))}
+    stage = set()
+    for r in read(os.path.join(ROOT, 'data', 'bjj_reports', 'bouts.tsv')):
+        l = lab0.get((dates.get(r['event_id'], ''), nkey(r['fighter1']), nkey(r['fighter2'])), '')
+        if '準決勝' in l:
+            stage.add((r['event_id'], dkey(r['weight']), '準決勝', nkey(r['fighter1'] if r['winner'] == '1' else r['fighter2'])))
+        elif '決勝' in l and '準' not in l and '3位' not in l:
+            stage.add((r['event_id'], dkey(r['weight']), '決勝', ''))
+    own = collections.defaultdict(set)   # 前の回にこの道具で入れた試合（同じ2人・同じ区分）
+    for r in read(os.path.join(OUT, 'bouts.tsv')):
+        own[r['event_id']].add((frozenset((nkey(r['fighter1']), nkey(r['fighter2']))), dkey(r['weight'])))
     done = {r['file'] for r in read(os.path.join(OUT, 'done.tsv'))}
+    p = os.path.join(sys.argv[1], 'src.json')   # 公式サイトの entrylist でない所（主催の if-pro.com・adccj.com）の表の住所 {ファイル名: 住所}
+    srcs = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
     T = collections.Counter()
     res = collections.OrderedDict()
     log = []
-    for f in sorted(glob.glob(os.path.join(sys.argv[1], '*.pdf'))):
-        base = os.path.basename(f)[:-4]
+    for f in sorted(glob.glob(os.path.join(sys.argv[1], '*.pdf')) + glob.glob(os.path.join(sys.argv[1], '*.htm'))):
+        base, ext = os.path.splitext(os.path.basename(f))
         y, slug, fn = base.split('__')
-        if f'{y}/{slug}/{fn}.pdf' in done:
+        if f'{y}/{slug}/{fn}{ext}' in done:
             continue
         try:
-            ch = charts(f)
+            ch = charts(f) if ext == '.pdf' else entry(f)
         except Exception as e:
             print(base, '読めない', e)
             continue
@@ -181,7 +211,7 @@ def main():
                         sc[k] += 1
         if not sc:
             print(base, '区分', len(ch), '合う大会が無い')
-            log.append((base, '', '合う大会が無い', 0))
+            log.append((base + ext, '', '合う大会が無い', 0))
             continue
         top = sc.most_common(1)[0][0]
         import datetime
@@ -194,10 +224,12 @@ def main():
                 continue
             c = [(sum(find(ent, r['name_ja'], r['name_en'], '') is not None for r in pod[k][dkey(d)]), k) for k in keys if dkey(d) in pod[k]]
             c = [x for x in c if x[0]]
+            # 前の日・次の日の別の大会に同じ2人が出ていることがある：全員の名前が合う大会、同じならこの表の選手がいちばん多く合う大会
+            c = [(x[0] == len(pod[x[1]][dkey(d)]), x[0], sc[x[1]], x[1]) for x in c]
             if not c:
                 st['結果に無い区分'] += 1
                 continue
-            k = max(c)[1]
+            k = max(c)[3]
             rs = pod[k][dkey(d)]
             if n != len(ent) and not (tr and abs(n - len(ent)) == 1):   # 1人だけ違うのは、表を作ったあとの欠場（木がつながっていれば使う）。大きく違うのは2ページにまたがる表
                 st['人数が合わない'] += 1
@@ -226,17 +258,19 @@ def main():
                 if gkey(a['team'] or ent[w][2]) == gkey(b['team'] or ent[l][2]) or gkey(ent[w][2]) == gkey(ent[l][2]):
                     st['同門'] += 1
                     continue
-                res.setdefault(k, []).append((a, b, lab, f'https://www.jbjjf.com/entrylist/{y}/{slug}/{fn}.pdf'))
+                res.setdefault(k, []).append((a, b, lab, srcs.get(base) or f'https://www.jbjjf.com/entrylist/{y}/{slug}/{fn}{ext}'))
                 st['試合'] += 1
         T.update(st)
         print(base, '→', [(k[0], k[1][:22], sc[k]) for k in keys][:5], dict(st))
-        log.append((base, ' '.join(sorted({k[0] for k in keys})), '・'.join(k[1] for k in keys), st['試合']))
+        log.append((base + ext, ' '.join(sorted({k[0] for k in keys})), '・'.join(k[1] for k in keys), st['試合']))
     print('合計', dict(T), '大会', len(res))
     if '--save' not in sys.argv:
         return
     os.makedirs(OUT, exist_ok=True)
     files = {n: [] for n in ('events', 'bouts', 'gyms', 'mats')}
-    old = collections.Counter(r['event_id'] for r in read(os.path.join(OUT, 'bouts.tsv')))
+    old = collections.defaultdict(lambda: 1000)   # 記事から入れた試合（data/bjj_reports）と番号が重ならないように 1001 から
+    for r in read(os.path.join(OUT, 'bouts.tsv')):
+        old[r['event_id']] = max(old[r['event_id']], int(r['match_no']))
     olde = {r['event_id'] for r in read(os.path.join(OUT, 'events.tsv'))}
     for k, bs in res.items():
         r0 = info[k]
@@ -252,11 +286,13 @@ def main():
         for a, b, lab, src in bs:
             x, z = a['name_ja'] or a['name_en'], b['name_ja'] or b['name_en']
             p = frozenset((nkey(x), nkey(z)))
-            if (p, dkey(a['division']), lab) in seen or p in seen or len(p) < 2:
+            if (p, dkey(a['division'])) in own[e[0]] or (p, dkey(a['division']), lab) in seen or p in seen or len(p) < 2:
+                continue
+            if (e[0], dkey(a['division']), lab, nkey(x) if lab == '準決勝' else '') in stage:
                 continue
             seen.add((p, dkey(a['division']), lab))
             n += 1
-            files['bouts'].append(dict(event_id=e[0], match_no=n, fighter1=x, fighter2=z, winner=1, weight=a['division'], rule='グラップリング' if re.search('ノーギ|no-?gi|グラップリング|grappling|adcc', e[3], re.I) else '柔術'))
+            files['bouts'].append(dict(event_id=e[0], match_no=n, fighter1=x, fighter2=z, winner=1, weight=a['division'], rule='グラップリング' if re.search('グラップリング|grappling|adcc', e[3], re.I) and '帯' not in a['division'] else '柔術'))
             files['mats'].append(dict(date=e[1], fighter1=x, fighter2=z, division=a['division'], label=lab))
             for nm, q in ((x, a), (z, b)):
                 if q['team']:
@@ -280,7 +316,7 @@ def main():
             h.write('file\tdate\tevents\tbouts\n')
         for base, d, nm, c in log:
             y, slug, fn = base.split('__')
-            h.write(f'{y}/{slug}/{fn}.pdf\t{d}\t{nm}\t{c}\n')
+            h.write(f'{y}/{slug}/{fn}\t{d}\t{nm}\t{c}\n')
 
 
 if __name__ == '__main__':
