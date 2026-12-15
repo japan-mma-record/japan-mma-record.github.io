@@ -1117,7 +1117,11 @@ assert _gs.kanji_for('Taro Yamada', 'Tri-Force', _km) == ''          # 漢字が
 # 日本の外の大会（パンパシフィック・マスターインターナショナル・アジアとオセアニアのオープン）も読む。日本で開かれた大会とキッズは読まない（作業D 2026-12-16 15回目）
 _ov = lambda n: bool(_gs.events(f'<a class="event-year-result" data-n="{n}" data-y="2024" href="/events/1/results">'))
 assert [_ov(n) for n in ('Pan Pacific IBJJF Jiu-Jitsu Championship', 'Master International IBJJF Jiu-Jitsu Championship - North America', 'Seoul International Open IBJJF Jiu-Jitsu Championship',
-                         'Master International Jiu-Jitsu Championship - Asia', 'Tokyo International Open IBJJF Jiu-Jitsu Championship', 'Dallas International Open IBJJF Jiu-Jitsu Championship')] == [True] * 3 + [False] * 3
+                         'Master International Jiu-Jitsu Championship - Asia', 'Tokyo International Open IBJJF Jiu-Jitsu Championship', 'Dallas International Open IBJJF Jiu-Jitsu Championship', 'Pan Kids IBJJF Jiu-Jitsu Championship')] == [True] * 3 + [False] * 2 + [True, False]
+# そのほかの国のオープン：tier B の所属は日本の大会の入賞者の名前のときだけ。海外のジムの日本の選手は japan_athletes.tsv の名前と所属のときだけ（作業D 2026-12-16 16回目）
+_c = []
+assert [x['name_en'] for x in _gs.rows_for('1', 'Dallas International Open IBJJF Jiu-Jitsu Championship', '2024', _p.replace('Taro Yamada', 'Zeno Sarutobi'), _T, {}, set(), set(), {}, None, None, _c)] == ['Chikara Yoshinaga'] and [x['name_en'] for x in _c] == ['Zeno Sarutobi']
+assert [(x['name_ja'], x['name_en']) for x in _gs.rows_for('1', 'Dallas International Open IBJJF Jiu-Jitsu Championship', '2024', _p.replace('Chikara', 'John'), _T, {}, set(), set(), {}, None, {_gs.name_key('Joao Silva'): [('atos', '試験太郎')]})] == [('試験太郎', 'Joao Silva')]
 assert [_gs.overseas_ok(*x) for x in (('Koji Shibamoto', 'Tri-Force Jiu-Jitsu Academy'), ('Sieun Kim', 'Tri-Force Jiu-Jitsu Academy'), ('Yoonseo Ha', 'Tri-Force'), ('Michel Goffart', 'Tri-Force Jiu-Jitsu Academy'),
                                       ('Jason Mondigo', 'Over Limit BJJ'), ('Thomas Mietz', 'Carpe Diem'))] == [True, False, False, False, False, True]
 print('IBJJF のグランドスラム大会の結果ページの読み取り ok')

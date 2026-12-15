@@ -23,6 +23,11 @@
 その所属が同じジム（TEAM_JA）のときだけ入れる（kanji_for）。それ以外はローマ字のまま（推測で漢字にしない）。
 ふだんは今年と去年の大会と、done.tsv に無い大会だけを読む。IBJJF_GS_ALL=1 で全部の年を読み直す。
 2026-12-16（作業D 15回目）から、パンパシフィック・マスターインターナショナル・アジア/オセアニア/ハワイのオープン（OVERSEAS）も同じやり方で読む。
+2026-12-16（作業D 16回目）から、アメリカ・ヨーロッパ・南米などすべての国のオープンと国別の選手権も読む（other_open）。海外の人の多い大会なので、
+tier B の所属（日本にも海外にも同じ名前のあるジム）は、日本の大会で入賞したことのある選手の名前と合うときだけ入れる。
+海外のジムの所属で出た日本の選手（AOJ・Alliance などで練習している選手）は、data/ibjjf_gs/japan_athletes.tsv（name_en, name_ja, team, source）に
+書いた名前と所属（前方一致）のときだけ入れる。書く候補は data/auto/ibjjf_gs/candidates.tsv（名前は日本の大会の入賞者と同じで、所属が日本のジムでない入賞）に出る。
+読み方を変えたら SCAN を1つ上げると、古い読み方で読んだ大会を少しずつ（1回 MAX_MIN 分まで）読み直す。
 使い方: python3 fetchers/ibjjf_gs.py
 """
 import collections
@@ -54,6 +59,11 @@ OVERSEAS = re.compile(r'^(?:Pan Pacific|Master International|(?:Seoul|Korea|Kore
                       r'Guangzhou|China|Manila|Philippines?|Bangkok|Thailand|Phuket|Singapore|Kuala Lumpur|Malaysia|Jakarta|Bali|Indonesia|Vietnam|'
                       r'Ho Chi Minh|Mongolia|Ulaanbaatar|Guam|Honolulu|Hawaii|Sydney|Melbourne|Brisbane|Gold Coast|Perth|Adelaide|Australian?|'
                       r'Auckland|New Zealand|Oceania)\b.*\bOpen)\b.*\bChampionship', re.I)
+# そのほかの国のオープン・国別の選手権（作業D 2026-12-16 16回目）
+OTHER = re.compile(r'\b(?:Open|National|Nationals|Championships?|Campeonato|Championnat|Internacional|International)\b', re.I)
+NOT_OTHER = re.compile(r'\bAsian?\b|Japan|Tokyo|Nagoya|Osaka|Kyoto|Kids|Crian|Juvenile|Juvenil\b|Para\b|Teen|Team|Equipes|Social|Escolar|School|Grand Prix', re.I)
+SCAN = '2'
+MAX_MIN = 100
 NOT_OVERSEAS = re.compile(r'\bAsian?\b|Japan|Tokyo|Nagoya|Osaka', re.I)
 JP_PLACE = re.compile(r'\b(Japan|Tokyo|Tokio|Osaka|Yokohama|Nagoya|Kyoto|Kobe|Fukuoka|Sapporo|Sendai|Okinawa|Hiroshima|Chiba|Saitama|'
                       r'Kawasaki|Shinjuku|Shibuya|Gifu|Shizuoka|Hamamatsu|Niigata|Kumamoto|Kagoshima|Nagano|Kanazawa|Okayama|'
@@ -102,6 +112,26 @@ def overseas_ok(name_en, team):
     return not (set(w) & KOREAN) and any(len(x) >= 4 and ROMAJI.match(x) for x in w)
 
 
+def other_open(name):
+    """グランドスラムでも OVERSEAS でもない、日本の外のオープン・国別の選手権か。"""
+    return bool(not GS.match(name) and not OVERSEAS.match(name) and OTHER.search(name) and not NOT_OTHER.search(name))
+
+
+def load_athletes(path=os.path.join(DATA, 'ibjjf_gs', 'japan_athletes.tsv')):
+    """海外のジムの所属で出た日本の選手：名前の鍵 → [(所属の始まり, 日本語の名前)]。"""
+    m = collections.defaultdict(list)
+    for r in read_tsv(path):
+        m[name_key(r['name_en'])].append((norm(r.get('team')).lower(), norm(r.get('name_ja'))))
+    return m
+
+
+def athlete(name_en, team, ath):
+    for t, ja in (ath or {}).get(name_key(name_en), ()):
+        if t and norm(team).lower().startswith(t):
+            return ja or True
+    return None
+
+
 def load_teams(path=os.path.join(DATA, 'ibjjf_gs', 'japan_teams.tsv')):
     out = []
     with open(path, encoding='utf-8') as f:
@@ -143,7 +173,7 @@ def events(page):
         if not (n and y and u):
             continue
         name = norm(n.group(1))
-        if not (GS.match(name) or (OVERSEAS.match(name) and not NOT_OVERSEAS.search(name))) or re.search(r'Kids|Juvenile|Para\b', name, re.I):
+        if not (GS.match(name) or (OVERSEAS.match(name) and not NOT_OVERSEAS.search(name)) or other_open(name)) or re.search(r'Kids|Juvenile|Para\b', name, re.I):
             continue
         if u.group(1) in seen:
             continue
@@ -276,7 +306,7 @@ def event_info(path=os.path.join(DATA, 'ibjjf_gs', 'events.tsv')):
     return {r['event']: r for r in read_tsv(path)}
 
 
-def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None):
+def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None, ath=None, cand=None):
     url = f'https://ibjjf.com/events/{n}/results'
     if n in ev:
         date, ename = ev[n]
@@ -288,13 +318,21 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None):
     out = []
     for div, pl, nm, tm in parse(page):
         tier = team_tier(tm, teams)
-        if not tier or (name_key(nm) not in jpnames and not romaji_name(nm) and not in_japan(nm, teams)):   # 所属が日本のジムでも、海外の支部の選手がいるので名前でも確かめる（作業D 2026-12-15）
-            continue
-        if not GS.match(name) and not overseas_ok(nm, tm):
-            continue
+        ja = athlete(nm, tm, ath)
+        k = name_key(nm)
+        if not ja:
+            ok = bool(tier) and (k in jpnames or romaji_name(nm) or in_japan(nm, teams))   # 所属が日本のジムでも、海外の支部の選手がいるので名前でも確かめる（作業D 2026-12-15）
+            if ok and not GS.match(name) and not overseas_ok(nm, tm):
+                ok = False
+            if ok and other_open(name) and tier == 'B' and k not in jpnames and not in_japan(nm, teams):
+                ok = False
+            if not ok:
+                if cand is not None and (n, div.lower(), pl, k) not in have and (k in jpnames or tier and romaji_name(nm)):
+                    cand.append({'event': n, 'event_name': name, 'year': year, 'division': div, 'place': pl, 'name_en': nm, 'team': tm})
+                continue
         if (n, div.lower(), pl, name_key(nm)) in have:
             continue
-        out.append({'promotion': 'ibjjf', 'date': date, 'event_name_ja': ename, 'division': div, 'place': pl, 'name_ja': kanji_for(nm, tm, km or {}),
+        out.append({'promotion': 'ibjjf', 'date': date, 'event_name_ja': ename, 'division': div, 'place': pl, 'name_ja': ja if isinstance(ja, str) else kanji_for(nm, tm, km or {}),
                     'name_en': nm, 'team': tm, 'source_url': url, 'venue': (info or {}).get('venue', ''), 'entrants': ''})
     return out
 
@@ -307,23 +345,29 @@ def main():
     km = kanji_names()
     done = {r['event']: r for r in read_tsv(os.path.join(OUT, 'done.tsv'))}
     old = read_tsv(os.path.join(OUT, 'podium.tsv'))
+    ath = load_athletes()
+    oldcand = read_tsv(os.path.join(OUT, 'candidates.tsv'))
+    cand, t0 = [], time.time()
     allm = os.environ.get('IBJJF_GS_ALL') == '1'
     this = datetime.date.today().year
     lst = events(fetch(LIST))
     print(len(lst), 'grand slam events')
     res = {}
     for n, name, year in lst:
-        if not allm and n in done and int(year) < this - 1:
+        if not allm and n in done and done[n].get('scan') == SCAN and int(year) < this - 1:
             continue
+        if time.time() - t0 > MAX_MIN * 60:
+            print('time up')
+            break
         try:
             page = fetch(f'https://ibjjf.com/events/{n}/results')
         except Exception as e:   # noqa: BLE001
             print('skip', n, e)
             continue
         cats = parse(page)
-        res[n] = rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km)
+        res[n] = rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km, ath, cand)
         done[n] = {'event': n, 'name': name, 'year': year, 'divisions': str(len({c[0] for c in cats})), 'japan_rows': str(len(res[n])),
-                   'checked': datetime.date.today().isoformat()}
+                   'checked': datetime.date.today().isoformat(), 'scan': SCAN}
         print(n, name, year, len(cats), len(res[n]))
         time.sleep(1)
     keep = [r for r in old if (re.search(r'/events/(\d+)/', r['source_url']) or [None, ''])[1] not in res]
@@ -334,10 +378,16 @@ def main():
         w.writeheader()
         w.writerows(new)
     with open(os.path.join(OUT, 'done.tsv'), 'w', encoding='utf-8', newline='') as f:
-        w = csv.DictWriter(f, ['event', 'name', 'year', 'divisions', 'japan_rows', 'checked'], delimiter='\t', lineterminator='\n')
+        w = csv.DictWriter(f, ['event', 'name', 'year', 'divisions', 'japan_rows', 'checked', 'scan'], delimiter='\t', lineterminator='\n')
         w.writeheader()
         w.writerows(sorted(done.values(), key=lambda r: int(r['event'])))
-    print('rows', len(new))
+    cand = [r for r in oldcand if r['event'] not in res] + cand
+    cand.sort(key=lambda r: (name_key(r['name_en']), r['year'], int(r['event']), r['division']))
+    with open(os.path.join(OUT, 'candidates.tsv'), 'w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, ['event', 'event_name', 'year', 'division', 'place', 'name_en', 'team'], delimiter='\t', lineterminator='\n')
+        w.writeheader()
+        w.writerows(cand)
+    print('rows', len(new), 'candidates', len(cand))
 
 
 if __name__ == '__main__':
