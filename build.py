@@ -12,7 +12,7 @@ Pythonの標準機能だけで動きます（追加のインストールは不�
   data/promotions.tsv … 団体の表示名。
   data/site.json … サイトの住所など。
 """
-import csv, json, glob, os, re, sys, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
+import csv, functools, json, glob, os, re, sys, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
 import methods
 import bjjsame
 import tzlocal
@@ -354,6 +354,14 @@ def load():
                 have_ib[n] = e['event_id']
             bouts[e['event_id']].extend(ib_b.get(e['event_id'], []))   # 選手番号は空（ほかの柔術の試合と同じ）
 
+    _divkey = functools.lru_cache(None)(lambda w: re.sub(r'[\s　]', '', div_ja(w or '') or w or ''))
+    _enl = {}
+    for r in read_tsv(os.path.join(DATA, 'en_links.tsv')):
+        _enl.setdefault(' '.join(sorted(re.findall(r'[a-z]+', (r.get('name_en') or '').lower()))), r.get('name_ja') or '')
+    def _enk(n):   # ローマ字の名前は、分かっていれば日本語の名前に（同じ人の試合か照らすため）
+        w = ' '.join(sorted(re.findall(r'[a-z]+', (n or '').lower())))
+        return re.sub(r'[\s　]', '', _enl.get(w) or w or n or '') if re.search('[A-Za-z]', n or '') else re.sub(r'[\s　]', '', n or '')
+
     # 柔術の大会の試合レポートの記事から入れた試合（data/bjj_reports/、作り方は HANDOVER.md の「柔術の試合レポート」。作業G 2026-12-15）。
     # event_id はサイトの大会番号そのもの（入賞者から作る j…・m… の大会も、同じ団体・日付・名前で先に作っておくので、入賞者は下で同じ大会にまとまる）
     _rp = collections.defaultdict(list)
@@ -363,6 +371,26 @@ def load():
         _rp[r['event_id']].append(r)
     for e in read_tsv(os.path.join(DATA, 'bjj_reports', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'events.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'events.tsv')):
         k = e['event_id']
+        # 同じ大会番号の大会に公式のトーナメント表（asjjf_bracket・ibjjf_bracket）の試合がもうあるときは、その大会にまとめる。
+        # 表に試合のある区分の試合は足さない（同じ試合が二重になるため。決まり手が分かっていれば、同じ2人の表の試合に写す。作業G 2026-12-15）
+        n = next((_ibn(u) for u in (e.get('sources') or '').split() if _ibn(u)), None)
+        k2 = have_ib.get(n) if n else None
+        if k2 and k2 != k and k not in events and k2 in events:
+            _dv = collections.defaultdict(list)
+            for b in bouts[k2]:
+                _dv[_divkey(b.get('weight'))].append(b)
+            for b in _rp.pop(k, []):
+                L = _dv.get(_divkey(b.get('weight')))
+                if not L:
+                    b['_oeid'], b['_ono'] = k, str(b.get('match_no') or '').strip()
+                    bouts[k2].append(b)
+                elif b.get('method'):
+                    p0 = {_enk(b['fighter1']), _enk(b['fighter2'])}
+                    for x in L:
+                        if {_enk(x['fighter1']), _enk(x['fighter2'])} == p0 and not x.get('method'):
+                            x['method'], x['round'], x['time'] = b['method'], b.get('round') or '', b.get('time') or ''
+            events[k2]['sources'] = ' '.join(dict.fromkeys(((events[k2].get('sources') or '') + ' ' + (e.get('sources') or '')).split()))
+            continue
         if k in events:
             events[k]['sources'] = ' '.join(dict.fromkeys(((events[k].get('sources') or '') + ' ' + (e.get('sources') or '')).split()))
         else:
