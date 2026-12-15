@@ -1201,6 +1201,8 @@ import glob as _glob_ev
 _known_ev = {l.split('\t', 1)[0] for f in _glob_ev.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', '**', 'events.tsv'), recursive=True) for l in open(f, encoding='utf-8')}
 _lost_ev = {l.split('\t', 1)[0] for l in open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'bjj_reports', 'bouts.tsv'), encoding='utf-8')} - _known_ev
 assert not _lost_ev, ('data/bjj_reports/events.tsv に大会が無い試合がある', sorted(_lost_ev)[:20])
+_brb = [l.rstrip('\n').split('\t') for l in open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'bjj_reports', 'bouts.tsv'), encoding='utf-8')]
+assert all(r[_brb[0].index('winner')] in ('1', '2', '') for r in _brb[1:] if len(r) > 5), 'data/bjj_reports/bouts.tsv の winner は 1 か 2（名前を書くと勝者なしになる）'
 print('data/bjj_reports の試合の大会がそろっている ok（作業G）')
 import bt_bracket as _btb
 _d8 = {'n': 5, 'ent': [(10, 'A', 'x'), (20, 'B', 'x'), (30, 'C', 'y'), (40, 'D', 'y'), (50, 'E', 'z')], 'nodes': [(100, 15), (120, 45), (120, 22.5), (140, 33.75)], 'title': 'アダルト 白帯 Adulto フェザー級 Pena 70.0kg'}
