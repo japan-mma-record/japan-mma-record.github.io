@@ -2743,7 +2743,7 @@ def main():
             NOLINK[re.sub(r'\s', '', r['name'])] = (r.get('scope') or 'all').strip()
     def nolink(e, name):
         sc = NOLINK.get(re.sub(r'\s', '', name or ''))
-        return sc == 'all' or (sc == 'bjj' and e.get('promotion') in bjj_set)
+        return sc == 'all' or (sc == 'bjj' and e.get('promotion') in bjj_set) or (e.get('promotion') or '-') in (sc or '').split('|')   # 団体のキー（「fmw|w_ing」）なら、その団体の大会だけ（123回目）
     # 上の訂正のあとに足された試合（海外の記録サイトだけにある試合など）に書かれた「name:選手A 選手B」の訂正は、ここでもう一度当てる（117回目）
     for f in list(FIXMISS):
         ps = [norm(alias(p)) for p in str(f['match_no'])[5:].split(' ') if p] if str(f['match_no']).startswith('name:') else []

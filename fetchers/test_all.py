@@ -1757,16 +1757,16 @@ print('二重の大会・年齢の合わない選手ページを見つける道�
 import watchdog as _wd   # noqa: E402
 import datetime as _dt123
 _W = lambda *a: _dt123.datetime(*a, tzinfo=_dt123.timezone.utc)
-_now = _W(2026, 12, 16, 12, 0)   # 水曜
+_now = _W(2026, 12, 16, 18, 0)   # 水曜
 assert _wd.last_due('41 21 * * 2', _now) == _W(2026, 12, 15, 21, 41) and _wd.last_due('0 3 1 1 *', _now) == _W(2026, 1, 1, 3, 0)
-assert _wd.last_due('53 20 * * 1,4', _now) == _W(2026, 12, 14, 20, 53) and _wd.last_due('10 */6 * * *', _now) == _W(2026, 12, 16, 6, 10) and _wd.last_due('17 20 * * 0', _now) == _W(2026, 12, 13, 20, 17)
+assert _wd.last_due('53 20 * * 1,4', _now) == _W(2026, 12, 14, 20, 53) and _wd.last_due('10 */6 * * *', _now) == _W(2026, 12, 16, 12, 10) and _wd.last_due('17 20 * * 0', _now) == _W(2026, 12, 13, 20, 17)
 assert _wd.judge(['41 21 * * 2'], [(_W(2026, 12, 9, 3, 0), 'success')], _now)                                     # 先週から動いていない
 assert not _wd.judge(['41 21 * * 2'], [(_W(2026, 12, 16, 9, 0), 'success')], _now)                                 # 遅れて動いた
 assert not _wd.judge(['41 21 * * 2'], [(_W(2026, 12, 9, 3, 0), 'success')], _W(2026, 12, 16, 5, 0))                # まだ遅れているだけかもしれない
 assert not _wd.judge(['41 21 * * 2'], [(_W(2026, 12, 16, 9, 0), None)], _now)                                      # いま動いている
 assert _wd.judge(['41 21 * * 2'], [(_W(2026, 12, 16, 1, 0), 'failure')], _now) and not _wd.judge(['41 21 * * 2'], [(_W(2026, 12, 16, 1, 0), 'failure'), (_W(2026, 12, 16, 3, 0), 'failure')], _now)
 assert not _wd.judge(['41 21 * * 2'], [], _now, _W(2026, 12, 16, 1, 0))                                           # 作ったばかり
-assert _wd.judge(['15 20 * * *'], [(_W(2026, 12, 15, 5, 0), 'success')], _now) and not _wd.judge(['15 20 * * *'], [(_W(2026, 12, 15, 10, 0), 'success')], _now)
+assert _wd.judge(['15 20 * * *'], [(_W(2026, 12, 15, 5, 0), 'success')], _now) and not _wd.judge(['15 20 * * *'], [(_W(2026, 12, 15, 15, 0), 'success')], _now)
 import glob as _g123
 import re as _re123
 for _p in _g123.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.github', 'workflows', '*.yml')):

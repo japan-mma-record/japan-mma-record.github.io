@@ -1,7 +1,7 @@
 """決まった時刻に動かなかった自動の取り込みを、代わりに動かす見張り番（.github/workflows/watchdog.yml。123回目・2026-12-16）。
 
-GitHub の定時起動は、混んでいると何時間も遅れるだけでなく、その回ごと無くなることがある（2026年12月15日は、火曜の朝に動くはずの
-取り込みの半分以上が動かなかった）。週に1回の取り込みだと、1回抜けると1週間ぶんの結果が遅れる。そこで、
+GitHub の定時起動は、9〜14時間遅れるだけでなく、その回ごと無くなることがある（1日8回のはずの sherdog.yml は、2026年12月14日に3回、
+15日に2回しか動いていない）。週に1回の取り込みだと、1回抜けると1週間ぶんの結果が遅れる。そこで、
 
   1. .github/workflows/*.yml の cron を読み、「いちばん新しい、動いているはずだった時刻」から GRACE 時間たっても
      1回も動いていない（手動・ほかの起動も含む）ものを、手動の起動（workflow_dispatch）と同じやり方で動かす。
@@ -17,8 +17,8 @@ import glob, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.environ.get('GITHUB_REPOSITORY') or 'japan-mma-record/japan-mma-record.github.io'
-GRACE = 9     # 予定の時刻からこの時間は、遅れているだけとみて待つ
-DAILY = 28    # 毎日・数時間ごとのものは、最後に動いてからこの時間
+GRACE = 18    # 予定の時刻からこの時間は、遅れているだけとみて待つ
+DAILY = 30    # 毎日・数時間ごとのものは、最後に動いてからこの時間
 MAX = 8
 SKIP = {'watchdog.yml', 'xpost.yml'}
 
