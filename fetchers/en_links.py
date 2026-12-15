@@ -11,7 +11,10 @@
 3. 2. で決まらないとき、名前の辞書の読み（data/name_readings.tsv。「陽翔」→ はると・ひなと など）でも比べる。
    同じ所属で同じ読みになる日本語名の選手が1人だけで、帯（下がらない）・年齢の区分・男女の流れにも無理がなく、
    同じ日の同じ区分に2人とも出ていないときだけつなぐ（作業H 2026-12-15 4回目）。
-4. data/en_links_manual.tsv に書いた組み合わせ（本人や管理者が同一人物と確かめたもの）は、そのままつなぐ。
+4. 3. でも決まらないとき、姓の読みが同じで、名の漢字1字ずつの読み（data/kanji_readings.tsv。頭の音だけも）をつなげると
+   ローマ字の名になる選手（「陽真」→ はるま、「大雅」→ たいが など、辞書に無い名前）が同じ所属に1人だけで、
+   2年以内に帯・年齢の区分・階級が続いているときもつなぐ。
+5. data/en_links_manual.tsv に書いた組み合わせ（本人や管理者が同一人物と確かめたもの）は、そのままつなぐ。
 
 使い方: pip install pykakasi && python3 fetchers/en_links.py
   → data/en_links.tsv（promotion, name_en, team, name_ja, team_ja）を作り直す。
@@ -80,7 +83,7 @@ def team_key(s):
 
 _TK = {}
 _GAL = None
-_gk = lambda s: re.sub(r'[\s　・･.,\'’`\-‐ー]', '', unicodedata.normalize('NFKC', s or '')).lower()
+_gk = lambda s: re.sub(r'[/\s　・･.,\'’`\-‐ー]', '', unicodedata.normalize('NFKC', s or '').replace('會', '会')).lower()
 def canon(s):
     """所属のそろえ先（data/gym_aliases.tsv。「Impacto Bjj Obu」→「IMPACTO JAPAN B.J.J」など。作業D 2026-12-15）"""
     global _GAL
@@ -103,6 +106,38 @@ def tk(s):
 def tks(s):
     """所属の読みの鍵（そのままの書き方と、そろえ先の書き方）"""
     return {x for x in (tk(s), tk(canon(s))) if x}
+
+
+_KR, _KC = {}, {}
+
+
+def _kana1(c):
+    """漢字1字の読み（そのまま・頭の1〜2音）。「陽」→ you, hi, haru, ha …"""
+    if c not in _KC:
+        o = set()
+        for raw in ([rom(c)] if re.match('[ぁ-んァ-ヶ]', c) else _KR.get(c, ())):
+            o.add(raw)
+            for n in (1, 2):
+                m = re.match(r'(?:(?:[kstnhmrgzbpdyjwf]|sh|ch|ts)?y?[aiueo]n?){%d}' % n, raw)
+                if m:
+                    o |= {m[0], m[0].rstrip('n') if n == 1 else m[0]}
+        _KC[c] = o
+    return _KC[c]
+
+
+def composes(g, b):
+    """名 g の漢字の読みを1字ずつつなげると、ローマ字 b（rn でそろえたもの）になるか"""
+    if not _KR:
+        _KR.update({r['kanji']: r['readings'].split() for r in tsv('kanji_readings.tsv')})
+    cur = {''}
+    for i, c in enumerate(g):
+        rs = _kana1(g[i - 1] if c == '々' and i else c)
+        if i:   # 連濁（「大輝」→ だいき、「真悟」など）
+            rs = rs | {re.sub(r'^(sh|ch|[ksth])', lambda m: {'k': 'g', 's': 'z', 't': 'd', 'h': 'b', 'sh': 'j', 'ch': 'j'}[m[0]], r) for r in rs}
+        cur = {p + r for p in cur for r in rs if len(p + r) <= len(b) + 4}
+        if not cur or len(cur) > 5000:
+            return False
+    return any(rn(x) == b for x in cur)
 
 
 def same_team(a, b):
@@ -220,7 +255,7 @@ def main():
             JR[root(_nm(ja))].add((d, dv, p))
         elif en:
             ER[(name_key(en), t)].add((d, dv, p))
-    _dj = {}
+    _dj, _cj = {}, {}
     def conv(rs):
         out = []
         for d, dv, p in rs:
@@ -229,7 +264,9 @@ def main():
             out.append((d, p, _dj[dv]))
         return out
     def fits(nk, t, k):
-        a, b = conv(ER[(nk, t)]), conv(JR.get(k, ()))
+        if k not in _cj:
+            _cj[k] = conv(JR.get(k, ()))
+        a, b = conv(ER[(nk, t)]), _cj[k]
         if {x for x in a if len(x[0]) == 10} & set(b):
             return False   # 同じ団体の同じ日の同じ区分に2人とも出ている
         return bjjsame.ok([(d, i, v) for i, (d, _, v) in enumerate(a + b) if len(d) >= 4])
@@ -334,7 +371,7 @@ def main():
             if (SC[s][a] or ns < 5) and (GC[g][b] or ng < (2 if ns >= 25 else 8)):
                 return True
         return False
-    done = set()
+    done, SIDX = set(), {}
     for key, nk, want, ks in pend:
         p, en, t = key
         if key in done:
@@ -350,10 +387,28 @@ def main():
                 elif os.environ.get('EN_DEBUG'):
                     print('珍しい読み', en, t, root(k), fits(nk, t, root(k)), sep='\t')
         h2 = [k for k in h2 if fits(nk, t, k)]
+        lab = '辞書の読みと所属が同じ'
+        if not h2 and not any(want in RD2[k] for k in ks):
+            # 4) 名の漢字1字ずつの読みで比べる
+            if t not in SIDX:
+                SIDX[t] = collections.defaultdict(set)
+                for k in ks:
+                    if re.fullmatch(r'[一-龥々ヶぁ-んァ-ヶー﨑]+', k):
+                        for i in range(1, len(k)):
+                            s, g = k[:i].translate(OLD), k[i:].translate(OLD)
+                            if s in DS or s in SUR or k[:i] in SUR:
+                                for a in {rn(rom(s))} | {a for a, n in SC[s].items() if n} | (DS.get(s, set()) if sum(SC[s].values()) < 5 else set()):
+                                    SIDX[t][a].add((root(k), g))
+            toks = tuple(want) if len(want) == 2 else tuple(want) * 2
+            h4 = {k for a, b in {toks, toks[::-1]} for k, g in SIDX[t].get(a, ()) if composes(g, b)}
+            if len(h4) == 1:
+                k = next(iter(h4))
+                if fits(nk, t, k) and bjjsame.close([(d, 0, v) for d, _, v in conv(ER[(nk, t)])], [(d, 0, v) for d, _, v in conv(JR.get(k, ()))]):
+                    h2, lab = [k], '1字ずつの読みと所属が同じ'
         if len(h2) == 1:
-            out[key] = (h2[0], next((x for x in sorted(jp[h2[0]]['teams']) if x in tcache[t]), '')); st['辞書の読みと所属が同じ'] += 1
+            out[key] = (h2[0], next((x for x in sorted(jp.get(h2[0], {'teams': ()})['teams']) if x in tcache[t]), '')); st[lab] += 1
             if os.environ.get('EN_DEBUG'):
-                print('辞書', en, t, h2[0], sep='\t')
+                print(lab[:2], en, t, h2[0], sep='\t')
         else:
             st['つながらない'] += 1
     with open(os.path.join(DATA, 'en_links.tsv'), 'w', encoding='utf-8', newline='') as f:

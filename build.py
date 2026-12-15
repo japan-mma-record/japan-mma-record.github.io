@@ -2566,13 +2566,17 @@ def main():
     for r in read_tsv(os.path.join(DATA, 'split_person.tsv')):
         if r.get('name') and r.get('gym'):
             # 「WSR荒川|フェアテックス」のように | で区切った所属は、同じ1人の所属の書き方違い・移籍先としてまとめる（作業B 12回目）
-            SPLIT[norm(unicodedata.normalize('NFKC', r['name'])).lower()].append((norm(r['name']), [x for x in map(gkey, r['gym'].split('|')) if x]))
-    def split_id(name, gym):
+            # 「所属@区分の正規表現」：同じジムの親子など、所属では分けられない人を区分（キッズ・マスターなど）で分ける（作業H 2026-12-15 4回目）
+            _g, _, _d = r['gym'].partition('@')
+            SPLIT[norm(unicodedata.normalize('NFKC', r['name'])).lower()].append((norm(r['name']), [x for x in map(gkey, _g.split('|')) if x], _d))
+    for _v in SPLIT.values():
+        _v.sort(key=lambda x: not x[2])   # 区分まで書いた行を先に見る
+    def split_id(name, gym, div=''):
         gs = SPLIT.get(norm(unicodedata.normalize('NFKC', name or '')).lower())
         if not gs or not gym:
             return ''
         g, g0 = gkey(GNAME(gym)), gkey(gym)   # 所属の書き方をそろえる前の名前でも見る（作業H 2026-12-15）
-        hit = next(((nm, xs[0]) for nm, xs in gs if any(x in g or x in g0 for x in xs)), None)
+        hit = next(((nm, xs[0] + ('@' + d if d else '')) for nm, xs, d in gs if any(x in g or x in g0 for x in xs) and (not d or re.search(d, div or ''))), None)
         if not hit:
             return ''
         fid = 'n' + hashlib.md5('|'.join(hit).encode()).hexdigest()[:9]   # 番号は表に書いた名前で作る（「HAYATO」と「hayato」を同じページにする。作業B 12回目）
@@ -2626,7 +2630,7 @@ def main():
             if b.get('_orig2'):
                 g2 = g2 or gym_of(e['event_id'], b.get('match_no'), b['_orig2']) or (gym_of(b['_oeid'], b.get('_ono'), b['_orig2']) if b.get('_oeid') and b['_oeid'] != e['event_id'] else '')
             for k, g in (('1', g1), ('2', g2)):
-                sid = split_id(b.get(f'fighter{k}'), g)
+                sid = split_id(b.get(f'fighter{k}'), g, b.get('weight') or '')
                 if sid:
                     b[f'fighter{k}_id'] = sid
             ngym += bool(g1) + bool(g2)
@@ -2762,7 +2766,7 @@ def main():
                 continue
             if key in SAMEID or norm(raw).lower() in SAMEID:
                 fid = SAMEID.get(key) or SAMEID[norm(raw).lower()]
-                fid = split_id(nm, p[3] or '') or split_id(fighters.get(fid) or nm, p[3] or '') or fid   # data/split_person.tsv に所属まで書いた同じ名前の別の人は、分けるほうを先にする（山田将大・鈴木洋平 など。作業H 2026-12-15 3回目）
+                fid = split_id(nm, p[3] or '', p[0]) or split_id(fighters.get(fid) or nm, p[3] or '', p[0]) or fid   # data/split_person.tsv に所属まで書いた同じ名前の別の人は、分けるほうを先にする（山田将大・鈴木洋平 など。作業H 2026-12-15 3回目）
                 if fid not in fout:
                     fout[fid] = [fighters.get(fid, nm), '', 1]
                 while len(p) < 5:
@@ -2773,7 +2777,7 @@ def main():
                 continue
             if not key:
                 continue
-            fid = split_id(nm, p[3] or '') or here.get(key) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
+            fid = split_id(nm, p[3] or '', p[0]) or here.get(key) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
             if fid and fid not in fout:
                 fout[fid] = [fighters.get(fid, nm), '', 1]
             if not fid:
@@ -2903,10 +2907,22 @@ def main():
             fout.pop(f, None)
     print(f'柔術の試合のローマ字の選手を日本語名の選手ページにつないだ: 同じ大会の入賞者 {nbl[0]:,}人分・名前と所属 {nbl[1]:,}人分（空になったページ {sum(f not in _used for f in _moved):,}）')
     # 同じ大会・同じ区分・同じ順位・同じ所属に、同じ選手が名前の書き方違い（「Moribe Shinsuke」と「Shinsuke Moribe」など）で2行あるものは1行にする（作業H 2026-12-15）
-    ndup = 0
+    ndup = nfillt = 0
     for k, ps in PODIUM.items():
         if k not in ev_ids:
             continue
+        # 所属が空の入賞は、同じ大会の同じ選手のほかの入賞（階級別と無差別など）に所属が1つだけ書かれていれば、それを入れる（作業H 2026-12-15 4回目）
+        _tm = collections.defaultdict(set)
+        for p in ps:
+            if len(p) > 5 and p[5] and GNAME((p[3] or '').strip()):
+                _tm[p[5]].add(p[3].strip())
+        for p in ps:
+            if len(p) > 5 and p[5] and not GNAME((p[3] or '').strip()) and len({gkey(GNAME(x)) for x in _tm.get(p[5], ())}) == 1:
+                p[3] = min(_tm[p[5]])
+                nfillt += 1
+                for v in PF[p[5]]:
+                    if v[1] == k and v[2] == p[0] and v[3] == str(p[1]) and not v[4]:
+                        v[4] = GNAME(p[3])
         seen1, keep1 = set(), []
         for p in ps:
             if len(p) > 5 and p[5]:
@@ -2921,7 +2937,7 @@ def main():
                 seen1.add(q)
             keep1.append(p)
         ps[:] = keep1
-    print(f'同じ入賞が名前の書き方違いで2行あったもの（1行にした）: {ndup}件')
+    print(f'同じ入賞が名前の書き方違いで2行あったもの（1行にした）: {ndup}件、空いた所属を同じ大会のほかの入賞から入れた: {nfillt}件')
     for fid, v in PF.items():
         v.sort(reverse=True)
         fout[fid] = fout[fid][:3] + [len(v)]

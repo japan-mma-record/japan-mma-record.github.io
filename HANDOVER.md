@@ -1840,6 +1840,16 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - IBJJF の結果の名前の「(REPETIDO 123)」「(duplicate 123)」は外す。「--- ---」「[[removed]]」（公式で名前が消されている人）は選手ページにつながない。
   - 見た目が同じ互換漢字（U+F900〜FAFF。「卯都木豪」の都など）は alias() でふつうの漢字にする。
 
+- 4回目（2026-12-15 夕方）に分かったこと・作ったしくみ：
+  - **名前の辞書の読みで自動でつなぐ**：fetchers/en_links.py に、3) 名前の辞書の読み（data/name_readings.tsv）と 4) 名の漢字1字ずつの読み（data/kanji_readings.tsv。「陽真」→ はるま など）を足した。同じ所属で同じ読みになる日本語名の選手が1人だけで、帯・年齢の区分・男女・日付に無理がないときだけつなぐ。辞書には珍しい読み（「佐藤」＝さいとう）もあるので、よく出る漢字で実際に使われたことの無い読みは使わない。毎週の matchlog.yml が en_links.py を動かすので、年明けの新しい大会も自動でつながる。`EN_DEBUG=1 python3 fetchers/en_links.py` で、つないだ組（辞書・1字）と使わなかった珍しい読みが出る。
+  - 2つの読みの表は `python3 fetchers/name_readings.py <jamdict.db>`（`pip download --no-deps jamdict-data` の中のファイル）で作り直す。en_links.py の rn（ローマ字のそろえ方）を直したら必ず作り直すこと（前の rn の読みのままだと当たらない）。
+  - **bjjsame.py**：髙／高・﨑／崎・空白だけが違う日本語の名前の選手ページも、同じジム・帯・年齢が合えば1つにする。ローマ字の書き方だけが違う選手ページは、ジムが違っても、珍しい名前（同じ名前の別の人がほとんどいないはず）で2年以内に帯・年齢・階級が続いていれば1つにする。「プレビギナー」をキッズと読まないようにした。
+  - **data/split_person.tsv の gym の列に「所属@区分の正規表現」と書ける**（「CARPE DIEM KAMAKURA@マイティーマイト」）。同じジムの親子など、所属では分けられない同じ名前の人を区分で分ける。
+  - 大会の丸ごとの写しまちがい：GroundImpact WEST JAPAN 2016（2016-06-26）の公式ページは、2017-10-08 の East JAPAN 2017 と同じ113件の入賞者が載っている（出場者の帯が前後の大会と1つずつずれ、関東の選手ばかりなので分かった）。2016年の分は外し、大会だけ data/core/events.tsv に残した。**公式ページから入れ直さないこと**。
+  - 帯のずれの見つけ方：大会ごとに「その大会だけ前後の大会より上の帯で出ている人」を数えると、区分の読み違い・大会の取り違えが分かる。ASJJF の2016年のノーギの3大会（All Japan Nogi・Nogi Japan Grand Prix・Copa de Saitama Nogi）は、公式の区分が1つ下の帯の選手も入れた合同の区分なので、帯の根拠に使わない（黒帯の一覧からも外した）。
+  - 2つの団体に分かれて二重に出ていた大会：JHOOD CUP 2023・FALL 2023・DEVILOCK MASTER CUP 2024 は ASJJF の公式の結果（92・114・217件）にまとめ、団体は JHOOD のまま、出典を ASJJF の結果ページにした（data/podium.tsv に各1行だけ残してあるのは、大会を作り、公式の結果をまとめるための行。消さないこと）。2008年の JBJJF の道着の3大会の記事に、同じ日のノーギの大会の入賞も載っていて二重だったものは build.py で道着の大会から外す。
+  - WebFetch は許可待ちになって読めないことが多い。WebSearch の結果に出た URL（jiujitsunerd.jp など）は読める。
+
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
 - BreakingDown（団体 breakingdown、大会の番号は bdn＋日付）は fetchers/breakingdown.py が eFight の「全試合結果」の記事（タグ 809）から data/breakingdown/ に書き、毎週火曜に breakingdown.yml が新しい大会を足す。2026年12月14日で37大会（BreakingDown1〜22・.5 の大会・LEGEND FIGHT）724試合。
 - 新しい大会の名前・会場は、Wikipedia の「BreakingDown」の大会一覧に載ったら fetchers/breakingdown.py の EVENTS に1行足す（足さないと記事の『』の名前になる）。

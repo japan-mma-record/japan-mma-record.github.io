@@ -16,8 +16,8 @@
 この部分については上の利用許諾の対象外とし、利用する場合は各自の判断でお願いします。
 日本の資料で確かめられたものから、順に置き換えています。
 
-`data/name_readings.tsv`（漢字の名前の読み）は、JMnedict（The Electronic Dictionary Research and Development Group、
-https://www.edrdg.org/enamdict/enamdict_doc.html ）の姓・名の読みから作ったもので、CC BY-SA 4.0 です。
+`data/name_readings.tsv`・`data/kanji_readings.tsv`（漢字の読み）は、JMnedict と KANJIDIC（The Electronic Dictionary Research and Development Group、
+https://www.edrdg.org/ ）の読みから作ったもので、CC BY-SA 4.0 です。
 
 ## プログラム（build.py、fetch.py、fetchers/、template/）
 
