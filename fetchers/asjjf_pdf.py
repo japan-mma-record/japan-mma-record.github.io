@@ -14,6 +14,7 @@ import collections, concurrent.futures, io, os, re, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bt_bracket as BT   # noqa: E402
+from common import UA   # noqa: E402  このサイトの取り込みだと分かる名乗り（robots.txt は一般の取り込みを許している）
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'data', 'auto', 'asjjf_pdf')
 BT.OUT = OUT   # add() の書き出し先
@@ -23,10 +24,11 @@ nk = BT.nk
 def get(u, tries=3):
     for i in range(tries):
         try:
-            return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=40).read()
+            time.sleep(0.4)   # 相手のサイトに負担をかけない
+            return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=40).read()
         except Exception as e:
             err = e
-            if getattr(e, 'code', 0) == 404:
+            if getattr(e, 'code', 0) in (403, 404):
                 break
             time.sleep(2 * (i + 1))
     print('ERR', u, err)
@@ -193,7 +195,8 @@ def main():
         if m:
             P[m[1]][dk(r['division'])].append(r)
     PR = prior()
-    ex = concurrent.futures.ThreadPoolExecutor(8)
+    fails = 0
+    ex = concurrent.futures.ThreadPoolExecutor(3)
     for r in T:
         if time.time() > lim:
             print('時間切れ。残りは次の回')
@@ -202,11 +205,16 @@ def main():
         n0 = len(bs)
         bs = [o for o in bs if not known(o, PR[r['event_id']])]
         st['記事から入っている'] += n0 - len(bs)
+        if not st['PDF']:
+            fails += 1
+            print(r['no'], r['date'], r['name'], '対戦表の一覧が取れない')
+            if fails >= 3:   # 断られているときは続けない
+                break
+            continue
+        fails = 0
         src = 'https://dumau.asjjf.org/main/bracketsList/' + r['no']
         bo, gy, mt = BT.to_rows(bs, r['event_id'], r['date'], r['name'], src, en=True)
         print(r['no'], r['date'], r['name'], '試合', len(bo), dict(st), flush=True)
-        if not st['PDF']:
-            st['一覧なし'] = 1
         if bo:
             BT.add('events', [dict(event_id=r['event_id'], promotion=r['promotion'], date=r['date'], name=r['name'], venue=r['venue'], sources=src)])
             BT.add('bouts', bo); BT.add('gyms', gy); BT.add('mats', mt)
