@@ -9,7 +9,7 @@ on:
         description: '表示する文字数'
         default: '6000'
       enc:
-        description: '文字コード（cp932 などを指定すると UTF-8 に直して表示。空ならそのまま。b64 なら画像などを base64 で表示）'
+        description: '文字コード（cp932 などを指定すると UTF-8 に直して表示。空ならそのまま。b64 なら画像などを base64 で表示。ldblog ならライブドアブログの月の一覧の URL から題名だけを全ページ分表示）'
         default: ''
 jobs:
   peek:
@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        if: ${{ github.event.inputs.enc == 'euc-jp' }}
+        if: ${{ github.event.inputs.enc == 'euc-jp' || github.event.inputs.enc == 'ldblog' }}
         with:
           sparse-checkout: fetchers
       - env:
@@ -25,6 +25,7 @@ jobs:
           CHARS: ${{ github.event.inputs.chars }}
           ENC: ${{ github.event.inputs.enc }}
         run: |
+          if [ "$ENC" = "ldblog" ]; then python3 fetchers/ldblog_titles.py $URLS; exit 0; fi
           for u in $URLS; do
             echo "== $u"
             if [ "$ENC" = "b64" ]; then curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | base64 -w 2000   # 結果が画像だけの記事（作業F 2026-12-15）
