@@ -1027,3 +1027,11 @@ assert [(f['no'], f['a'], f['b'], f['winner']) for f in _fs] == [
     ('44', 'Kensho Hamada', 'Eiku Kurihara', '2'), ('49', 'Rikiya Matsumoto', 'Eiku Kurihara', '2')], _fs
 assert _asb.tkey('Eiku Kurihara') == _asb.tkey('Kurihara  Eiku')
 print('ASJJF の公開のトーナメント表（asjjf.org/public/bracketsView）の読み取り ok（作業G）')
+# DEEP☆KICK 公式の記事で、決まり手の行が無いまま次の見出しが来る形・「※…中止」「※…反則負けとする」（112回目。前は次の見出しが決まり手に入っていた）
+_pg = ('<p>▼第3試合 DEEP☆KICK-46kg契約 2分3R<br>○奥村幸美（OISHI GYM）<br>×Sero（健心塾）<br>※Seroが体調不良により計量を行えず中止<br>※前日計量をクリアした奥村幸美の不戦勝となる</p>'
+       '<p>第2試合 山本竜輝 vs 高橋颯汰</p><p>▼第2試合 TOP☆RUN40㎏級王座決定戦 2分3R（延長1R）<br>× 西野天翔（KOKUSHI GYM／2位）<br>○ 石田龍大（拳心會舘／1位）<br>※石田が40㎏級新王者に</p>'
+       '<p>▼第1試合 TOP☆RUN関西ジュニア-40Kg王座決定戦 1分30秒3R 延長1R<br>◯富山温陽（月心会チーム侍）<br>×赤坂來依（LEGEND GYM）<br>※2R途中、赤坂の顔面ヒザにより富山が続行不可能に、富山の勝利、赤坂の反則負けとする</p>')
+_r = deepkick.parse(_pg, 'x', '202603')
+_b = _r[1] if isinstance(_r, tuple) else _r
+assert [(x['fighter1'], x['fighter2'], x['winner'], x['method']) for x in _b] == [('西野天翔', '石田龍大', '2', ''), ('富山温陽', '赤坂來依', '1', '反則')], _b
+print('DEEP☆KICK の決まり手の行の無い試合・中止・反則負け ok（112回目）')

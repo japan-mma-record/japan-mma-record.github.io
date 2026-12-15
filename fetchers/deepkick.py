@@ -132,10 +132,20 @@ def parse(page, sb_id, year=''):
                 continue
         if len(fs) == 2:
             t = unicodedata.normalize('NFKC', x)
-            if not t.startswith('※'):
+            if t.startswith('※'):
+                if re.search(r'不戦|中止', t):   # 「※Seroが体調不良により計量を行えず中止」：試合は無かった（入れない。112回目）
+                    add(t)
+                    fs = []
+                elif '反則負け' in t:   # 「※2R途中、…赤坂の反則負けとする」（決まり手の行が無い。112回目）
+                    add('反則')
+                    fs = []
+                continue
+            if not (t.startswith('▼') or re.match(r'^第\s*\d+\s*試合', t)):
                 add(t)
                 fs = []
-            continue
+                continue
+            add('')   # 決まり手の行が無いまま次の試合の見出し（勝敗は印で分かる。TOP☆RUN の王座決定戦など）
+            fs = []   # 決まり手の行が無いまま次の試合の見出し（「▼第4試合 …」「第1試合 山本竜輝 vs 高橋颯汰」）：見出しを決まり手にしない（112回目）
         fs, pend = [], None
         if x.startswith('▼'):
             head = unicodedata.normalize('NFKC', x).lstrip('▼').strip()
