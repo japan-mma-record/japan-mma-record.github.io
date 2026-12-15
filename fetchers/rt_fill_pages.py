@@ -39,8 +39,11 @@ def page_text(raw):
             s = raw.decode(enc); break
         except Exception:
             pass
-    else:
-        s = raw.decode('utf-8', 'replace')
+    else:   # 読めない字が少しだけ混ざったページ（nmf.jugem.jp など）は、書かれている文字コードのまま読む
+        try:
+            s = raw.decode(m.group(1).decode() if m else 'utf-8', 'replace')
+        except LookupError:
+            s = raw.decode('utf-8', 'replace')
     s = re.sub(r'(?is)<script.*?</script>|<style.*?</style>|<!--.*?-->', '', s)
     s = re.sub(r'(?i)<br\s*/?>|</p>|</tr>|</div>|</li>|</h\d>|</td>', '\n', s)
     s = html.unescape(re.sub(r'<[^>]+>', ' ', s))
