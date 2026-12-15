@@ -1,196 +1,38 @@
 <!DOCTYPE html>
-<!--[if IE 7]>
-<html class="ie ie7" lang="ja">
-<![endif]-->
-<!--[if IE 8]>
-<html class="ie ie8" lang="ja">
-<![endif]-->
-<!--[if !(IE 7) & !(IE 8)]><!-->
-<html lang="ja">
-<!--<![endif]-->
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width">
-	<title>道場代表 | 大賀道場</title>
-	<link rel="profile" href="https://gmpg.org/xfn/11">
-	<link rel="pingback" href="https://oga-dojo.com/xmlrpc.php">
-	<!--[if lt IE 9]>
-	<script src="https://s2.wp.com/wp-content/themes/pub/twentyfourteen/js/html5.js?m=1394055187i&amp;ver=3.7.0"></script>
-	<![endif]-->
-	<script>
-document.documentElement.classList.add('wf-active');
-</script>
-<style id="jetpack-custom-fonts-css" data-loading="native" data-rule="wpcom">:root .site-title{font-family:"Libre Baskerville",serif;font-weight:400;font-style:normal}:root body{font-family:"PT Sans",sans-serif}:root body, :root input, :root select, :root textarea{font-family:"PT Sans",sans-serif}:root #page .entry-content div.sharedaddy h3, :root #page .entry-summary div.sharedaddy h3, :root #page .entry-content h3.sd-title, :root #page .entry-summary h3.sd-title, :root #primary div.sharedaddy .jp-relatedposts-headline em, :root .pd-rating{font-family:"PT Sans",sans-serif}:root h1, :root h2:not(.site-description), :root h3, :root h4, :root h5, :root h6{font-family:"Libre Baskerville",serif;font-weight:400;font-style:normal}:root h1{font-style:normal;font-weight:400}:root h2:not(.site-description){font-style:normal;font-weight:400}:root h3{font-style:normal;font-weight:400}:root h4{font-style:normal;font-weight:400}:root h5{font-style:normal;font-weight:400}:root h6{font-style:normal;font-weight:400}:root th{font-weight:400;font-style:normal}:root .entry-title{font-weight:400;font-style:normal}</style>
-<meta name='robots' content='max-image-preview:large' />
-
-<!-- Async WordPress.com Remote Login -->
-<script id="wpcom_remote_login_js">
-var wpcom_remote_login_extra_auth = '';
-function wpcom_remote_login_remove_dom_node_id( element_id ) {
-	var dom_node = document.getElementById( element_id );
-	if ( dom_node ) { dom_node.parentNode.removeChild( dom_node ); }
-}
-function wpcom_remote_login_remove_dom_node_classes( class_name ) {
-	var dom_nodes = document.querySelectorAll( '.' + class_name );
-	for ( var i = 0; i < dom_nodes.length; i++ ) {
-		dom_nodes[ i ].parentNode.removeChild( dom_nodes[ i ] );
-	}
-}
-function wpcom_remote_login_final_cleanup() {
-	wpcom_remote_login_remove_dom_node_classes( "wpcom_remote_login_msg" );
-	wpcom_remote_login_remove_dom_node_id( "wpcom_remote_login_key" );
-	wpcom_remote_login_remove_dom_node_id( "wpcom_remote_login_validate" );
-	wpcom_remote_login_remove_dom_node_id( "wpcom_remote_login_js" );
-	wpcom_remote_login_remove_dom_node_id( "wpcom_request_access_iframe" );
-	wpcom_remote_login_remove_dom_node_id( "wpcom_request_access_styles" );
-}
-
-// Watch for messages back from the remote login
-window.addEventListener( "message", function( e ) {
-	if ( e.origin === "https://r-login.wordpress.com" ) {
-		var data = {};
-		try {
-			data = JSON.parse( e.data );
-		} catch( e ) {
-			wpcom_remote_login_final_cleanup();
-			return;
-		}
-
-		if ( data.msg === 'LOGIN' ) {
-			// Clean up the login check iframe
-			wpcom_remote_login_remove_dom_node_id( "wpcom_remote_login_key" );
-
-			var id_regex = new RegExp( /^[0-9]+$/ );
-			var token_regex = new RegExp( /^.*|.*|.*$/ );
-			if (
-				token_regex.test( data.token )
-				&& id_regex.test( data.wpcomid )
-			) {
-				// We have everything we need to ask for a login
-				var script = document.createElement( "script" );
-				script.setAttribute( "id", "wpcom_remote_login_validate" );
-				script.src = '/remote-login.php?wpcom_remote_login=validate'
-					+ '&wpcomid=' + data.wpcomid
-					+ '&token=' + encodeURIComponent( data.token )
-					+ '&host=' + window.location.protocol
-					+ '//' + window.location.hostname
-					+ '&postid=238'
-					+ '&is_singular=';
-				document.body.appendChild( script );
-			}
-
-			return;
-		}
-
-		// Safari ITP, not logged in, so redirect
-		if ( data.msg === 'LOGIN-REDIRECT' ) {
-			window.location = 'https://wordpress.com/log-in?redirect_to=' + window.location.href;
-			return;
-		}
-
-		// Safari ITP, storage access failed, remove the request
-		if ( data.msg === 'LOGIN-REMOVE' ) {
-			var css_zap = 'html { -webkit-transition: margin-top 1s; transition: margin-top 1s; } /* 9001 */ html { margin-top: 0 !important; } * html body { margin-top: 0 !important; } @media screen and ( max-width: 782px ) { html { margin-top: 0 !important; } * html body { margin-top: 0 !important; } }';
-			var style_zap = document.createElement( 'style' );
-			style_zap.type = 'text/css';
-			style_zap.appendChild( document.createTextNode( css_zap ) );
-			document.body.appendChild( style_zap );
-
-			var e = document.getElementById( 'wpcom_request_access_iframe' );
-			e.parentNode.removeChild( e );
-
-			document.cookie = 'wordpress_com_login_access=denied; path=/; max-age=31536000';
-
-			return;
-		}
-
-		// Safari ITP
-		if ( data.msg === 'REQUEST_ACCESS' ) {
-			console.log( 'request access: safari' );
-
-			// Check ITP iframe enable/disable knob
-			if ( wpcom_remote_login_extra_auth !== 'safari_itp_iframe' ) {
-				return;
-			}
-
-			// If we are in a "private window" there is no ITP.
-			var private_window = false;
-			try {
-				var opendb = window.openDatabase( null, null, null, null );
-			} catch( e ) {
-				private_window = true;
-			}
-
-			if ( private_window ) {
-				console.log( 'private window' );
-				return;
-			}
-
-			var iframe = document.createElement( 'iframe' );
-			iframe.id = 'wpcom_request_access_iframe';
-			iframe.setAttribute( 'scrolling', 'no' );
-			iframe.setAttribute( 'sandbox', 'allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-top-navigation-by-user-activation' );
-			iframe.src = 'https://r-login.wordpress.com/remote-login.php?wpcom_remote_login=request_access&origin=' + encodeURIComponent( data.origin ) + '&wpcomid=' + encodeURIComponent( data.wpcomid );
-
-			var css = 'html { -webkit-transition: margin-top 1s; transition: margin-top 1s; } /* 9001 */ html { margin-top: 46px !important; } * html body { margin-top: 46px !important; } @media screen and ( max-width: 660px ) { html { margin-top: 71px !important; } * html body { margin-top: 71px !important; } #wpcom_request_access_iframe { display: block; height: 71px !important; } } #wpcom_request_access_iframe { border: 0px; height: 46px; position: fixed; top: 0; left: 0; width: 100%; min-width: 100%; z-index: 99999; background: #23282d; } ';
-
-			var style = document.createElement( 'style' );
-			style.type = 'text/css';
-			style.id = 'wpcom_request_access_styles';
-			style.appendChild( document.createTextNode( css ) );
-			document.body.appendChild( style );
-
-			document.body.appendChild( iframe );
-		}
-
-		if ( data.msg === 'DONE' ) {
-			wpcom_remote_login_final_cleanup();
-		}
-	}
-}, false );
-
-// Inject the remote login iframe after the page has had a chance to load
-// more critical resources
-window.addEventListener( "DOMContentLoaded", function( e ) {
-	var iframe = document.createElement( "iframe" );
-	iframe.style.display = "none";
-	iframe.setAttribute( "scrolling", "no" );
-	iframe.setAttribute( "id", "wpcom_remote_login_key" );
-	iframe.src = "https://r-login.wordpress.com/remote-login.php"
-		+ "?wpcom_remote_login=key"
-		+ "&origin=aHR0cHM6Ly9vZ2EtZG9qby5jb20%3D"
-		+ "&wpcomid=140234689"
-		+ "&time=" + Math.floor( Date.now() / 1000 );
-	document.body.appendChild( iframe );
-}, false );
-</script>
-<link rel='dns-prefetch' href='//s2.wp.com' />
-<link rel='dns-prefetch' href='//fonts-api.wp.com' />
-<link rel='dns-prefetch' href='//s1.wp.com' />
-<link rel='dns-prefetch' href='//s0.wp.com' />
-<link href='https://fonts.wp.com' crossorigin='anonymous' rel='preconnect' />
-<link rel="alternate" type="application/rss+xml" title="大賀道場 &raquo; フィード" href="https://oga-dojo.com/feed/" />
-<link rel="alternate" type="application/rss+xml" title="大賀道場 &raquo; コメントフィード" href="https://oga-dojo.com/comments/feed/" />
-	<script type="text/javascript">
-		/* <![CDATA[ */
-		function addLoadEvent(func) {
-			var oldonload = window.onload;
-			if (typeof window.onload != 'function') {
-				window.onload = func;
-			} else {
-				window.onload = function () {
-					oldonload();
-					func();
-				}
-			}
-		}
-		/* ]]> */
-	</script>
-	<script type="application/ld+json">{"@context":"https:\/\/schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https:\/\/oga-dojo.com\/"},{"@type":"ListItem","position":2,"name":"道場代表"}]}]}</script><style id="wp-img-auto-sizes-contain-inline-css">
+<html class="pc" lang="ja">
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb#">
+<meta charset="UTF-8">
+<!--[if IE]><meta http-equiv="X-UA-Compatible" content="IE=edge"><![endif]-->
+<meta name="viewport" content="width=device-width">
+<meta name="format-detection" content="telephone=no">
+<title>NEXUSに関する記事一覧</title>
+<meta name="description" content="NEXUSに関する記事一覧">
+<link rel="pingback" href="https://jiujitsunavi.com/xmlrpc.php">
+<link rel="shortcut icon" href="https://jiujitsunavi.com/wp-content/uploads/2021/04/99-e1618509192613.png">
+<meta name='robots' content='noindex, follow, max-image-preview:large' />
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jiujitsunavi.com/?s=NEXUS">
+<meta property="og:title" content="&#8220;NEXUS&#8221; の検索結果 &#8211; JIU-JITSU  NAVI | 柔術ナビ">
+<meta property="og:description" content="柔術ナビ -Grappling navigation portal site-">
+<meta property="og:site_name" content="JIU-JITSU  NAVI | 柔術ナビ">
+<meta property="og:image" content="https://jiujitsunavi.com/wp-content/uploads/2021/05/14116636676955.jpg">
+<meta property="og:image:secure_url" content="https://jiujitsunavi.com/wp-content/uploads/2021/05/14116636676955.jpg"> 
+<meta property="og:image:width" content="2021"> 
+<meta property="og:image:height" content="529">
+<meta property="fb:app_id" content="780054249348226">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@jiujitsunavi">
+<meta name="twitter:creator" content="jiujitsunavi">
+<meta name="twitter:title" content="&#8220;NEXUS&#8221; の検索結果 &#8211; JIU-JITSU  NAVI | 柔術ナビ">
+<meta property="twitter:description" content="柔術ナビ -Grappling navigation portal site-">
+<link rel="alternate" type="application/rss+xml" title="JIU-JITSU  NAVI | 柔術ナビ &raquo; フィード" href="https://jiujitsunavi.com/feed/" />
+<link rel="alternate" type="application/rss+xml" title="JIU-JITSU  NAVI | 柔術ナビ &raquo; コメントフィード" href="https://jiujitsunavi.com/comments/feed/" />
+<link rel="alternate" type="application/rss+xml" title="JIU-JITSU  NAVI | 柔術ナビ &raquo; 検索結果: &#8220;NEXUS&#8221; フィード" href="https://jiujitsunavi.com/search/NEXUS/feed/rss2/" />
+<style id="wp-img-auto-sizes-contain-inline-css">
 img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 /*# sourceURL=wp-img-auto-sizes-contain-inline-css */
 </style>
-<link crossorigin='anonymous' rel='stylesheet' id='all-css-2-1' href='/wp-content/mu-plugins/likes/jetpack-likes.css?m=1792747087i&cssminify=yes' type='text/css' media='all' />
+<link rel='stylesheet' id='style-css' href='https://jiujitsunavi.com/wp-content/themes/every_tcd075/style.css?ver=2.3.1' media='all' />
 <style id="wp-emoji-styles-inline-css">
 
 	img.wp-smiley, img.emoji {
@@ -207,993 +49,871 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 /*# sourceURL=wp-emoji-styles-inline-css */
 </style>
 <style id="wp-block-library-inline-css">
-:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#3858e9;--wp-admin-theme-color--rgb:56,88,233;--wp-admin-theme-color-darker-10:#2145e6;--wp-admin-theme-color-darker-10--rgb:33.0384615385,68.7307692308,230.4615384615;--wp-admin-theme-color-darker-20:#183ad6;--wp-admin-theme-color-darker-20--rgb:23.6923076923,58.1538461538,214.3076923077;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}body.admin-color-fresh{--wp-admin-theme-color:#006daa;--wp-admin-theme-color--rgb:0,109,170;--wp-admin-theme-color-darker-10:#005d91;--wp-admin-theme-color-darker-10--rgb:0,92.65,144.5;--wp-admin-theme-color-darker-20:#004c77;--wp-admin-theme-color-darker-20--rgb:0,76.3,119;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){body.admin-color-fresh{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}:root .has-inline-color,:root .has-link-color a,:root .has-text-color{-webkit-text-fill-color:currentColor}.has-fit-text{white-space:nowrap!important}:root :where(.has-rotation:not(.alignwide):not(.alignfull):not(.is-layout-flex>*):not(.is-layout-grid>*):not(.has-fit-text):where(.is-layout-flow>*,.wp-site-blocks>*,.wp-block-media-text__content>*)){width:fit-content}:root .has-text-align-center:where(.has-rotation:not(.alignwide):not(.alignfull):not(.is-layout-flex>*):not(.is-layout-grid>*):not(.has-fit-text):where(.is-layout-flow>*,.wp-site-blocks>*,.wp-block-media-text__content>*)){margin-left:auto!important;margin-right:auto!important}:root .has-text-align-right:where(.has-rotation:not(.alignwide):not(.alignfull):not(.is-layout-flex>*):not(.is-layout-grid>*):not(.has-fit-text):where(.is-layout-flow>*,.wp-site-blocks>*,.wp-block-media-text__content>*)){margin-left:auto!important}:root .has-text-align-left:where(.has-rotation:not(.alignwide):not(.alignfull):not(.is-layout-flex>*):not(.is-layout-grid>*):not(.has-fit-text):where(.is-layout-flow>*,.wp-site-blocks>*,.wp-block-media-text__content>*)){margin-right:auto!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;overflow-wrap:normal!important;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}@supports (not (-webkit-backdrop-filter:blur(1px))) and (not (-moz-appearance:none)){mtd[columnalign=right]{text-align:-webkit-right}mtd[columnalign=left]{text-align:-webkit-left}menclose[notation~=top]{border-top:.065em solid;padding-top:.1em}menclose[notation~=bottom]{border-bottom:.065em solid;padding-bottom:.1em}}@property --wp--style--translate-x{syntax:"<length-percentage>";inherits:false;initial-value:0}@property --wp--style--translate-y{syntax:"<length-percentage>";inherits:false;initial-value:0}
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{word-wrap:normal!important;border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}
 
-/*# sourceURL=/wp-content/plugins/gutenberg-core/v24.6.0/build/styles/block-library/common.min.css */
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
 </style>
-<style id="wp-block-library-inline-css-extra">
-.has-text-align-justify {
-	text-align:justify;
-}
-.has-text-align-justify{text-align:justify;}
-/*# sourceURL=wp-block-library-inline-css */
-</style>
-
 <style id="classic-theme-styles-inline-css">
-.wp-block-button__link{background-color:#32373c;border-radius:9999px;box-shadow:none;color:#fff;font-size:1.125em;padding:calc(.667em + 2px) calc(1.333em + 2px);text-decoration:none}.wp-block-file__button{background:#32373c;color:#fff}.wp-block-accordion-heading{margin:0}.wp-block-accordion-heading__toggle{background-color:inherit!important;color:inherit!important}.wp-block-accordion-heading__toggle:not(:focus-visible){outline:none}.wp-block-accordion-heading__toggle:focus,.wp-block-accordion-heading__toggle:hover{background-color:inherit!important;border:none;box-shadow:none;color:inherit;padding:var(--wp--preset--spacing--20,1em) 0;text-decoration:none}.wp-block-accordion-heading__toggle:focus-visible{outline:auto;outline-offset:0}.wp-block-tab-list button:not(.has-text-color){color:inherit!important}.wp-block-tab-list button:not(.has-background){background-color:inherit!important}.wp-block-tab-list button:focus,.wp-block-tab-list button:hover{text-decoration:none}.wp-block-tab-list button:focus-visible{outline:auto;outline-offset:0}
-/*# sourceURL=/wp-content/plugins/gutenberg-core/v24.6.0/build/styles/block-library/classic.min.css */
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
 </style>
 
-<style id="coblocks-inline-format-inline-css">
-.uppercase{text-transform:uppercase}
-/*# sourceURL=coblocks-inline-format-inline-css */
-</style>
-<link crossorigin='anonymous' rel='stylesheet' id='all-css-12-1' href='/_static/??-eJx9jcEKg0AMRH+oaVhorR7Eb9E16IpZg8min2889FZ6GYbhPQYPgbhlo2zIBWQtU8qKcdvJd5be0AmmMfW0Ejv2jKoP/K0daZzIXNdvB6PzvyJ+A8MgO6mCJ6fCYLN/6e113IZXU9WfUL/DcgHSTkDo&cssminify=yes' type='text/css' media='all' />
 <style id="global-styles-inline-css">
-:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #fff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--color--green: #24890d;--wp--preset--color--dark-gray: #2b2b2b;--wp--preset--color--medium-gray: #767676;--wp--preset--color--light-gray: #f5f5f5;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--font-family--albert-sans: 'Albert Sans', sans-serif;--wp--preset--font-family--alegreya: Alegreya, serif;--wp--preset--font-family--arvo: Arvo, serif;--wp--preset--font-family--bodoni-moda: 'Bodoni Moda', serif;--wp--preset--font-family--bricolage-grotesque: 'Bricolage Grotesque', sans-serif;--wp--preset--font-family--cabin: Cabin, sans-serif;--wp--preset--font-family--chivo: Chivo, sans-serif;--wp--preset--font-family--commissioner: Commissioner, sans-serif;--wp--preset--font-family--cormorant: Cormorant, serif;--wp--preset--font-family--courier-prime: 'Courier Prime', monospace;--wp--preset--font-family--crimson-pro: 'Crimson Pro', serif;--wp--preset--font-family--dm-mono: 'DM Mono', monospace;--wp--preset--font-family--dm-sans: 'DM Sans', sans-serif;--wp--preset--font-family--dm-serif-display: 'DM Serif Display', serif;--wp--preset--font-family--domine: Domine, serif;--wp--preset--font-family--eb-garamond: 'EB Garamond', serif;--wp--preset--font-family--epilogue: Epilogue, sans-serif;--wp--preset--font-family--fahkwang: Fahkwang, sans-serif;--wp--preset--font-family--figtree: Figtree, sans-serif;--wp--preset--font-family--fira-sans: 'Fira Sans', sans-serif;--wp--preset--font-family--fjalla-one: 'Fjalla One', sans-serif;--wp--preset--font-family--fraunces: Fraunces, serif;--wp--preset--font-family--gabarito: Gabarito, system-ui;--wp--preset--font-family--ibm-plex-mono: 'IBM Plex Mono', monospace;--wp--preset--font-family--ibm-plex-sans: 'IBM Plex Sans', sans-serif;--wp--preset--font-family--ibarra-real-nova: 'Ibarra Real Nova', serif;--wp--preset--font-family--instrument-serif: 'Instrument Serif', serif;--wp--preset--font-family--inter: Inter, sans-serif;--wp--preset--font-family--josefin-sans: 'Josefin Sans', sans-serif;--wp--preset--font-family--jost: Jost, sans-serif;--wp--preset--font-family--libre-baskerville: 'Libre Baskerville', serif;--wp--preset--font-family--libre-franklin: 'Libre Franklin', sans-serif;--wp--preset--font-family--literata: Literata, serif;--wp--preset--font-family--lora: Lora, serif;--wp--preset--font-family--merriweather: Merriweather, serif;--wp--preset--font-family--montserrat: Montserrat, sans-serif;--wp--preset--font-family--newsreader: Newsreader, serif;--wp--preset--font-family--noto-sans-mono: 'Noto Sans Mono', sans-serif;--wp--preset--font-family--nunito: Nunito, sans-serif;--wp--preset--font-family--open-sans: 'Open Sans', sans-serif;--wp--preset--font-family--overpass: Overpass, sans-serif;--wp--preset--font-family--pt-serif: 'PT Serif', serif;--wp--preset--font-family--petrona: Petrona, serif;--wp--preset--font-family--piazzolla: Piazzolla, serif;--wp--preset--font-family--playfair-display: 'Playfair Display', serif;--wp--preset--font-family--plus-jakarta-sans: 'Plus Jakarta Sans', sans-serif;--wp--preset--font-family--poppins: Poppins, sans-serif;--wp--preset--font-family--raleway: Raleway, sans-serif;--wp--preset--font-family--roboto: Roboto, sans-serif;--wp--preset--font-family--roboto-slab: 'Roboto Slab', serif;--wp--preset--font-family--rubik: Rubik, sans-serif;--wp--preset--font-family--rufina: Rufina, serif;--wp--preset--font-family--sora: Sora, sans-serif;--wp--preset--font-family--source-sans-3: 'Source Sans 3', sans-serif;--wp--preset--font-family--source-serif-4: 'Source Serif 4', serif;--wp--preset--font-family--space-mono: 'Space Mono', monospace;--wp--preset--font-family--syne: Syne, sans-serif;--wp--preset--font-family--texturina: Texturina, serif;--wp--preset--font-family--urbanist: Urbanist, sans-serif;--wp--preset--font-family--work-sans: 'Work Sans', sans-serif;--wp--preset--text-shadow--light: 0.05em 0.05em 0.1em rgba(0, 0, 0, 0.3);--wp--preset--text-shadow--strong: 0.1em 0.1em 0.25em rgba(0, 0, 0, 0.5);--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-green-color{color: var(--wp--preset--color--green) !important;}.has-dark-gray-color{color: var(--wp--preset--color--dark-gray) !important;}.has-medium-gray-color{color: var(--wp--preset--color--medium-gray) !important;}.has-light-gray-color{color: var(--wp--preset--color--light-gray) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-green-background-color{background-color: var(--wp--preset--color--green) !important;}.has-dark-gray-background-color{background-color: var(--wp--preset--color--dark-gray) !important;}.has-medium-gray-background-color{background-color: var(--wp--preset--color--medium-gray) !important;}.has-light-gray-background-color{background-color: var(--wp--preset--color--light-gray) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-green-border-color{border-color: var(--wp--preset--color--green) !important;}.has-dark-gray-border-color{border-color: var(--wp--preset--color--dark-gray) !important;}.has-medium-gray-border-color{border-color: var(--wp--preset--color--medium-gray) !important;}.has-light-gray-border-color{border-color: var(--wp--preset--color--light-gray) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}.has-albert-sans-font-family{font-family: var(--wp--preset--font-family--albert-sans) !important;}.has-alegreya-font-family{font-family: var(--wp--preset--font-family--alegreya) !important;}.has-arvo-font-family{font-family: var(--wp--preset--font-family--arvo) !important;}.has-bodoni-moda-font-family{font-family: var(--wp--preset--font-family--bodoni-moda) !important;}.has-bricolage-grotesque-font-family{font-family: var(--wp--preset--font-family--bricolage-grotesque) !important;}.has-cabin-font-family{font-family: var(--wp--preset--font-family--cabin) !important;}.has-chivo-font-family{font-family: var(--wp--preset--font-family--chivo) !important;}.has-commissioner-font-family{font-family: var(--wp--preset--font-family--commissioner) !important;}.has-cormorant-font-family{font-family: var(--wp--preset--font-family--cormorant) !important;}.has-courier-prime-font-family{font-family: var(--wp--preset--font-family--courier-prime) !important;}.has-crimson-pro-font-family{font-family: var(--wp--preset--font-family--crimson-pro) !important;}.has-dm-mono-font-family{font-family: var(--wp--preset--font-family--dm-mono) !important;}.has-dm-sans-font-family{font-family: var(--wp--preset--font-family--dm-sans) !important;}.has-dm-serif-display-font-family{font-family: var(--wp--preset--font-family--dm-serif-display) !important;}.has-domine-font-family{font-family: var(--wp--preset--font-family--domine) !important;}.has-eb-garamond-font-family{font-family: var(--wp--preset--font-family--eb-garamond) !important;}.has-epilogue-font-family{font-family: var(--wp--preset--font-family--epilogue) !important;}.has-fahkwang-font-family{font-family: var(--wp--preset--font-family--fahkwang) !important;}.has-figtree-font-family{font-family: var(--wp--preset--font-family--figtree) !important;}.has-fira-sans-font-family{font-family: var(--wp--preset--font-family--fira-sans) !important;}.has-fjalla-one-font-family{font-family: var(--wp--preset--font-family--fjalla-one) !important;}.has-fraunces-font-family{font-family: var(--wp--preset--font-family--fraunces) !important;}.has-gabarito-font-family{font-family: var(--wp--preset--font-family--gabarito) !important;}.has-ibm-plex-mono-font-family{font-family: var(--wp--preset--font-family--ibm-plex-mono) !important;}.has-ibm-plex-sans-font-family{font-family: var(--wp--preset--font-family--ibm-plex-sans) !important;}.has-ibarra-real-nova-font-family{font-family: var(--wp--preset--font-family--ibarra-real-nova) !important;}.has-instrument-serif-font-family{font-family: var(--wp--preset--font-family--instrument-serif) !important;}.has-inter-font-family{font-family: var(--wp--preset--font-family--inter) !important;}.has-josefin-sans-font-family{font-family: var(--wp--preset--font-family--josefin-sans) !important;}.has-jost-font-family{font-family: var(--wp--preset--font-family--jost) !important;}.has-libre-baskerville-font-family{font-family: var(--wp--preset--font-family--libre-baskerville) !important;}.has-libre-franklin-font-family{font-family: var(--wp--preset--font-family--libre-franklin) !important;}.has-literata-font-family{font-family: var(--wp--preset--font-family--literata) !important;}.has-lora-font-family{font-family: var(--wp--preset--font-family--lora) !important;}.has-merriweather-font-family{font-family: var(--wp--preset--font-family--merriweather) !important;}.has-montserrat-font-family{font-family: var(--wp--preset--font-family--montserrat) !important;}.has-newsreader-font-family{font-family: var(--wp--preset--font-family--newsreader) !important;}.has-noto-sans-mono-font-family{font-family: var(--wp--preset--font-family--noto-sans-mono) !important;}.has-nunito-font-family{font-family: var(--wp--preset--font-family--nunito) !important;}.has-open-sans-font-family{font-family: var(--wp--preset--font-family--open-sans) !important;}.has-overpass-font-family{font-family: var(--wp--preset--font-family--overpass) !important;}.has-pt-serif-font-family{font-family: var(--wp--preset--font-family--pt-serif) !important;}.has-petrona-font-family{font-family: var(--wp--preset--font-family--petrona) !important;}.has-piazzolla-font-family{font-family: var(--wp--preset--font-family--piazzolla) !important;}.has-playfair-display-font-family{font-family: var(--wp--preset--font-family--playfair-display) !important;}.has-plus-jakarta-sans-font-family{font-family: var(--wp--preset--font-family--plus-jakarta-sans) !important;}.has-poppins-font-family{font-family: var(--wp--preset--font-family--poppins) !important;}.has-raleway-font-family{font-family: var(--wp--preset--font-family--raleway) !important;}.has-roboto-font-family{font-family: var(--wp--preset--font-family--roboto) !important;}.has-roboto-slab-font-family{font-family: var(--wp--preset--font-family--roboto-slab) !important;}.has-rubik-font-family{font-family: var(--wp--preset--font-family--rubik) !important;}.has-rufina-font-family{font-family: var(--wp--preset--font-family--rufina) !important;}.has-sora-font-family{font-family: var(--wp--preset--font-family--sora) !important;}.has-source-sans-3-font-family{font-family: var(--wp--preset--font-family--source-sans-3) !important;}.has-source-serif-4-font-family{font-family: var(--wp--preset--font-family--source-serif-4) !important;}.has-space-mono-font-family{font-family: var(--wp--preset--font-family--space-mono) !important;}.has-syne-font-family{font-family: var(--wp--preset--font-family--syne) !important;}.has-texturina-font-family{font-family: var(--wp--preset--font-family--texturina) !important;}.has-urbanist-font-family{font-family: var(--wp--preset--font-family--urbanist) !important;}.has-work-sans-font-family{font-family: var(--wp--preset--font-family--work-sans) !important;}.has-light-text-shadow{text-shadow: var(--wp--preset--text-shadow--light) !important;}.has-strong-text-shadow{text-shadow: var(--wp--preset--text-shadow--strong) !important;}
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
 /*# sourceURL=global-styles-inline-css */
 </style>
 
-<link rel='stylesheet' id='jetpack-custom-fonts-faces-css' href='https://fonts-api.wp.com/css?family=PT+Sans:r,i,b,bi%7CLibre+Baskerville:r&#038;subset=latin%2Clatin-ext&#038;display=fallback' media='all' />
-<link crossorigin='anonymous' rel='stylesheet' id='all-css-16-1' href='/_static/??-eJyVjbEOgzAQQ3+o1DDQTFU/pSqnKw0kl4i7CPH3RFUHBpZutvVsY80NJTEWQyxNDmX0opjY8ovmn4cWwdMLYWThxdeCnssrqV5w2LQPR1bkMsDWGmzvVBZjrpu2Bf6DrySGkGj+njzivXOuu7Wub/tpB6AESp8=&cssminify=yes' type='text/css' media='all' />
-<link crossorigin='anonymous' rel='stylesheet' id='all-css-18-1' href='/_static/??-eJx9y0EOAiEMheELidVM1LAwnmWGdBBTWkJLyNxedKNu3L3/JR/04oKwIRvYHTMqlLaA9XFsq7RqiAxBFdQ2QtdLkLwfvYMvmZsr1GJihYoLSRwzvtUn/6GI4kjCbEn4J9xKc6ovesvX4/kwTRfv/enxBDp+RCg=&cssminify=yes' type='text/css' media='all' />
-<link crossorigin='anonymous' rel='stylesheet' id='print-css-19-1' href='/wp-content/mu-plugins/global-print/global-print.css?m=1465851035i&cssminify=yes' type='text/css' media='print' />
-<style id="jetpack-global-styles-frontend-style-inline-css">
-:root { --font-headings: unset; --font-base: unset; --font-headings-default: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; --font-base-default: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;}
-/*# sourceURL=jetpack-global-styles-frontend-style-inline-css */
+<script id="jquery-core-js" src="https://jiujitsunavi.com/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://jiujitsunavi.com/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1"></script>
+<link rel="https://api.w.org/" href="https://jiujitsunavi.com/wp-json/" />
+<link rel="stylesheet" href="https://jiujitsunavi.com/wp-content/themes/every_tcd075/css/design-plus.css?ver=2.3.1">
+<link rel="stylesheet" href="https://jiujitsunavi.com/wp-content/themes/every_tcd075/css/sns-botton.css?ver=2.3.1">
+<link rel="stylesheet" media="screen and (max-width:1210px)" href="https://jiujitsunavi.com/wp-content/themes/every_tcd075/css/responsive.css?ver=2.3.1">
+<link rel="stylesheet" media="screen and (max-width:1210px)" href="https://jiujitsunavi.com/wp-content/themes/every_tcd075/css/footer-bar.css?ver=2.3.1">
+
+<script src="https://jiujitsunavi.com/wp-content/themes/every_tcd075/js/jquery.easing.1.4.js?ver=2.3.1"></script>
+<script src="https://jiujitsunavi.com/wp-content/themes/every_tcd075/js/jscript.js?ver=2.3.1"></script>
+<script src="https://jiujitsunavi.com/wp-content/themes/every_tcd075/js/comment.js?ver=2.3.1"></script>
+
+<link rel="stylesheet" href="https://jiujitsunavi.com/wp-content/themes/every_tcd075/js/simplebar.css?ver=2.3.1">
+<script src="https://jiujitsunavi.com/wp-content/themes/every_tcd075/js/simplebar.min.js?ver=2.3.1"></script>
+
+
+<script src="https://jiujitsunavi.com/wp-content/themes/every_tcd075/js/header_fix.js?ver=2.3.1"></script>
+<script src="https://jiujitsunavi.com/wp-content/themes/every_tcd075/js/header_fix_mobile.js?ver=2.3.1"></script>
+
+<style type="text/css">
+
+body, input, textarea { font-family: "Hiragino Sans", "ヒラギノ角ゴ ProN", "Hiragino Kaku Gothic ProN", "游ゴシック", YuGothic, "メイリオ", Meiryo, sans-serif; }
+
+.rich_font, .p-vertical { font-family: "Times New Roman" , "游明朝" , "Yu Mincho" , "游明朝体" , "YuMincho" , "ヒラギノ明朝 Pro W3" , "Hiragino Mincho Pro" , "HiraMinProN-W3" , "HGS明朝E" , "ＭＳ Ｐ明朝" , "MS PMincho" , serif; font-weight:500; }
+
+.rich_font_type1 { font-family: Arial, "ヒラギノ角ゴ ProN W3", "Hiragino Kaku Gothic ProN", "メイリオ", Meiryo, sans-serif; }
+.rich_font_type2 { font-family: "Hiragino Sans", "ヒラギノ角ゴ ProN", "Hiragino Kaku Gothic ProN", "游ゴシック", YuGothic, "メイリオ", Meiryo, sans-serif; font-weight:500; }
+.rich_font_type3 { font-family: "Times New Roman" , "游明朝" , "Yu Mincho" , "游明朝体" , "YuMincho" , "ヒラギノ明朝 Pro W3" , "Hiragino Mincho Pro" , "HiraMinProN-W3" , "HGS明朝E" , "ＭＳ Ｐ明朝" , "MS PMincho" , serif; font-weight:500; }
+
+
+#global_menu > ul > li > a { color:#000000; }
+#global_menu > ul > li > a:after { background:#dd3333; }
+#global_menu ul ul a { color:#FFFFFF; background:#000000; }
+#global_menu ul ul a:hover { background:#dd3333; }
+#global_menu ul ul li.menu-item-has-children > a:before { color:#FFFFFF; }
+#drawer_menu { background:#222222; }
+#mobile_menu a { color:#ffffff; background:#222222; border-bottom:1px solid #444444; }
+#mobile_menu li li a { color:#ffffff; background:#333333; }
+#mobile_menu a:hover, #drawer_menu .close_button:hover, #mobile_menu .child_menu_button:hover { color:#ffffff; background:#dd3333; }
+#mobile_menu li li a:hover { color:#ffffff; }
+.megamenu_recipe_category_list .headline { color:#000000; font-size:18px; }
+.megamenu_recipe_category_list .headline a { color:#000000; }
+.megamenu_blog_list .menu_area a:hover, .megamenu_blog_list .menu_area li.active a, .megamenu_blog_list .post_list { background:#e8e8e8; }
+#header_search { background:rgba(0,0,0,0.7); }
+#header_login, #header_logout { color:#000000; background:#eeeeee; }
+#header_login:hover, #header_logout:hover { color:#ffffff; background:#ff7f00; }
+#header_register { color:#ffffff; background:#ff7f00; }
+#header_register:hover { color:#ffffff; background:#fbc525; }
+.footer_headline { color:#ffffff; }
+.footer_menu ul li a { color:#ffffff; }
+#footer_menu, #footer_category_menu, #footer_widget { border-color:rgba(255,255,255,0.5); }
+
+#styled_post_list1_widget-3 .widget_headline { color:#000000; background:#ffffff; border-color:#dddddd; }
+#styled_post_list1_widget-3 .widget_headline:before { background:#000000; font-family:'headline_icon'; content:'\e90a'; font-size:37px; line-height:65px; }
+@media screen and (max-width:650px) {
+  #styled_post_list1_widget-3 .widget_headline:before { font-size:32px; line-height:52px !important; }
+}
+#styled_post_list1_widget-3 .widget_headline:after { border-color:#000000 transparent transparent transparent; }
+#recipe_post_list_widget-3 .widget_headline { color:#000000; background:#ffffff; border-color:#dddddd; }
+#recipe_post_list_widget-3 .widget_headline:before { background:#000000; font-family:'headline_icon'; content:'\e90a'; font-size:37px; line-height:65px; }
+@media screen and (max-width:650px) {
+  #recipe_post_list_widget-3 .widget_headline:before { font-size:32px; line-height:52px !important; }
+}
+#recipe_post_list_widget-3 .widget_headline:after { border-color:#000000 transparent transparent transparent; }
+#recipe_category_list_widget-2 .widget_headline { color:#000000; background:#ffffff; border-color:#dddddd; }
+#recipe_category_list_widget-2 .widget_headline:before { background:#000000; font-family:'headline_icon'; content:'\e907'; font-size:22px; line-height:62px; }
+@media screen and (max-width:650px) {
+  #recipe_category_list_widget-2 .widget_headline:before { font-size:17px; line-height:48px !important; }
+}
+#recipe_category_list_widget-2 .widget_headline:after { border-color:#000000 transparent transparent transparent; }
+
+
+.cat_id_24 { background:#000000; }
+.cat_id_24:hover { background:#000000; }
+.premium_icon { background:#caa846 !important; }
+.premium_icon:before { content:'\e911'; }
+.index_blog .premium_icon, #post_list .premium_post .premium_icon, #related_post .premium_icon { background:#caa846 !important; }
+.index_blog .premium_icon:before, #post_list .premium_post .premium_icon:before, #related_post .premium_icon:before { content:'\e911'; }
+#page_header .headline { font-size:14px; }
+#page_header .desc { font-size:16px; color:#FFFFFF; }
+#post_list .title { font-size:20px; }
+#post_title_area .title { font-size:32px; }
+#article .post_content { font-size:16px; }
+
+#related_post .design_headline { font-size:20px; color:#000000; background:#ffffff; border-color:#dddddd; }
+#related_post .design_headline:before { background:#000000; font-family:'headline_icon'; content:'\e90d'; font-size:23px; line-height:62px; }
+@media screen and (max-width:1210px) {
+  #related_post .design_headline:before { font-size:20px; line-height:47px; }
+}
+#related_post .design_headline:after { border-color:#000000 transparent transparent transparent; }
+#related_post .recipe_list .title_area .title { font-size:16px; }
+
+@media screen and (max-width:650px) {
+  #page_header .headline { font-size:12px; }
+  #page_header .desc { font-size:14px; }
+  #post_list .title { font-size:14px; }
+  #post_title_area .title { font-size:20px; }
+  #article .post_content { font-size:14px; }
+  #related_post .design_headline { font-size:15px; }
+  #related_post .recipe_list .title_area .title { font-size:14px; }
+}
+
+.author_profile a.avatar img, .animate_image img, .animate_background .image, #recipe_archive .blur_image {
+  width:100%; height:auto;
+  -webkit-transition: transform  0.75s ease;
+  transition: transform  0.75s ease;
+}
+.author_profile a.avatar:hover img, .animate_image:hover img, .animate_background:hover .image, #recipe_archive a:hover .blur_image {
+  -webkit-transform: scale(1.2);
+  transform: scale(1.2);
+}
+
+
+
+
+a { color:#000; }
+
+a:hover, #header_logo a, #footer_logo a, #header_user_name .user_name, #comment_headline, .tcd_category_list a:hover, .tcd_category_list .child_menu_button:hover, .register_form_wrap .privacy_policy a, #my_account_edit #delete_account:hover, .widget_tab_post_list a:hover .date, #post_title_area .post_meta a:hover, #news_list a:hover .date,
+  .recipe_list .title_area .title a:hover, .recipe_list .link:hover .title, .recipe_list .link:hover .post_meta, #post_list a:hover .title, #post_list a:hover .post_meta li, #recipe_archive a:hover .desc, .cf_data_list li a:hover, #footer_social_link li a:hover:before, #recipe_title_area .meta li a:hover, #recipe_image_slider .slick-arrow:hover:after, .recipe_slider_widget .slick-arrow:hover:before,
+    #footer a:hover, .cardlink_title a:hover, #related_post .item a:hover, .comment a:hover, .comment_form_wrapper a:hover, #bread_crumb, #bread_crumb .last, #bread_crumb a:hover, #bread_crumb li.home a:hover:after, .author_profile a:hover, .author_profile .author_link li a:hover:before, #post_meta_bottom a:hover, .recipe_list .title_area .post_meta a:hover,
+      #author_page_header .author_link li a:hover:before, #ranking_list_tab li.active a, .ranking_list a:hover .title, #author_list a:hover .title span, #searchform .submit_button:hover:before, .styled_post_list1 a:hover .title_area, .styled_post_list1 a:hover .date, .p-dropdown__title:hover:after, .p-dropdown__list li a:hover,
+        #index_recipe_slider a:hover .title, #index_recipe_slider a:hover .post_meta, #index_recipe_slider .owl-nav button:hover span:after, .recipe_slider_widget .slick-arrow:hover:after, #about_faq_list dt:hover,#about_faq_list dt.active, #about_faq_list dt:hover:after,
+          #menu_button:hover:before, .mobile #header_login:hover, .mobile #header_logout:hover, .mobile #header_search_button:hover:before, .styled_post_list1 .rank,
+          	#next_prev_post a:hover:before, #next_prev_post a:hover, .form_wrap .headline, #my_account_header .name, #index_recipe_slider .title a:hover
+  { color: #000000; }
+
+.pc #header_search_button:hover, #index_slider .search_button:hover input, #return_top a, #comment_tab li a:hover, #comment_tab li.active a, #comment_header #comment_closed p, #submit_comment:hover, #cancel_comment_reply a:hover,
+  #recipe_image_slider .slick-dots button:hover::before, #recipe_image_slider .slick-dots .slick-active button::before, .form_wrap .submit input, .login_form_wrap #create_account, .register_form_wrap .register_form_header, .recipe_list2 .delete:hover,
+    #wp-calendar #prev a:hover, #wp-calendar #next a:hover, #wp-calendar td a:hover, #p_readmore .button, .page_navi span.current, .page_navi a:hover, #post_pagination p, #post_pagination a:hover, .c-pw__btn:hover, #post_pagination a:hover
+  { background-color: #000000; }
+
+.form_wrap .input_field:focus, #guest_info input:focus, #comment_textarea textarea:focus, .c-pw__box-input:focus, .page_navi span.current, .page_navi a:hover, #post_pagination p, #post_pagination a:hover
+  { border-color: #000000; }
+
+#comment_tab li.active a:after, #comment_header #comment_closed p:after
+  { border-color:#000000 transparent transparent transparent; }
+
+.modal_wrap .close_modal_button:hover:before
+  { color: #000000 !important; }
+
+#header_logo a:hover, #footer_logo a:hover, .register_form_wrap .privacy_policy a:hover, .megamenu_recipe_category_list .headline a:hover
+  { color: #dd3333; }
+#header_register:hover, #return_top a:hover, .form_wrap .submit input:hover, .login_form_wrap #create_account:hover, #p_readmore .button:hover
+  { background-color: #dd3333; }
+.post_content a { color: #000000; }
+.post_content a:hover { color:#999999; }
+
+#recipe_category_list_widget-2 .widget_headline:before {
+    content: '\e90B';
+}
+.index_popular_recipe.num4 .design_headline:before {
+    content: '\e90B';
+}
 </style>
-<link crossorigin='anonymous' rel='stylesheet' id='all-css-22-1' href='/_static/??-eJyNjcsKAjEMRX/IGh0cBxfip0inLW3GNCmmQfx7H7gRN+7ugcs5cGsuCPfEHaq5RpaRFZbUmw+XD4MaQ5VolBS0+GuKPsb7eyLndVBdwd+iM3KA2ZAiqAT05Eiy6Bf8KHtJ9RkvO8gks6fX4VSP2+mwn8Zh2IzLA38QSqM=&cssminify=yes' type='text/css' media='all' />
-<script id="wpcom-actionbar-placeholder-js-extra">
-var actionbardata = {"siteID":"140234689","postID":"238","siteURL":"https://oga-dojo.com","xhrURL":"https://oga-dojo.com/wp-admin/admin-ajax.php","nonce":"2e3616a71b","isLoggedIn":"","statusMessage":"","statusSubscribed":"","subsEmailDefault":"instantly","proxyScriptUrl":"https://s0.wp.com/wp-content/js/wpcom-proxy-request.js?m=1513050504i&amp;ver=20211021","shortlink":"https://wp.me/P9uprP-3Q","i18n":{"followedText":"\u3053\u306e\u30b5\u30a4\u30c8\u306e\u65b0\u3057\u3044\u6295\u7a3f\u306f \u003Ca href=\"https://wordpress.com/reader\"\u003EReader\u003C/a\u003E \u306b\u8868\u793a\u3055\u308c\u308b\u3088\u3046\u306b\u306a\u308a\u307e\u3057\u305f","foldBar":"\u3053\u306e\u30d0\u30fc\u3092\u6298\u308a\u305f\u305f\u3080","unfoldBar":"\u3053\u306e\u30d0\u30fc\u3092\u5c55\u958b","shortLinkCopied":"\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u306b\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f\u3002"}};
-//# sourceURL=wpcom-actionbar-placeholder-js-extra
-</script>
-<script id="jetpack-mu-wpcom-settings-js-before">
-var JETPACK_MU_WPCOM_SETTINGS = {"assetsUrl":"https://s1.wp.com/wp-content/mu-plugins/jetpack-mu-wpcom-plugin/sun/jetpack_vendor/automattic/jetpack-mu-wpcom/src/build/"};
-//# sourceURL=jetpack-mu-wpcom-settings-js-before
-</script>
-<script crossorigin='anonymous' type='text/javascript'  src='/_static/??-eJzTLy/QTc7PK0nNK9HPKtYvyinRLSjKr6jUyyrW0QfKZeYl55SmpBaDJLMKS1OLKqGUXm5mHkFFurmZ6UWJJalQxfa5tobmliYWJmbGhpZZACdpLJ0='></script>
-<script id="rlt-proxy-js-after">
-	rltInitialize( {"token":null,"iframeOrigins":["https:\/\/widgets.wp.com"]} );
-//# sourceURL=rlt-proxy-js-after
-</script>
-<link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://ogadojo.wordpress.com/xmlrpc.php?rsd" />
-<meta name="generator" content="WordPress.com" />
-<link rel="canonical" href="https://oga-dojo.com/rep/" />
-<link rel='shortlink' href='https://wp.me/P9uprP-3Q' />
-<link rel="alternate" type="application/json+oembed" href="https://public-api.wordpress.com/oembed/?format=json&amp;url=https%3A%2F%2Foga-dojo.com%2Frep%2F&amp;for=wpcom-auto-discovery" /><link rel="alternate" type="application/xml+oembed" href="https://public-api.wordpress.com/oembed/?format=xml&amp;url=https%3A%2F%2Foga-dojo.com%2Frep%2F&amp;for=wpcom-auto-discovery" />
-<!-- Jetpack Open Graph Tags -->
-<meta property="og:type" content="article" />
-<meta property="og:title" content="道場代表" />
-<meta property="og:url" content="https://oga-dojo.com/rep/" />
-<meta property="og:description" content="大賀 幹夫　Mikio Oga 175cm　65kg ブラジリアン柔術黒帯四段、 柔道初段、剣道初段、空手初段&hellip;" />
-<meta property="article:published_time" content="2017-12-22T11:47:29+00:00" />
-<meta property="article:modified_time" content="2019-07-31T12:52:29+00:00" />
-<meta property="og:site_name" content="大賀道場" />
-<meta property="og:image" content="https://oga-dojo.com/wp-content/uploads/2018/01/2.png" />
-<meta property="og:image:width" content="200" />
-<meta property="og:image:height" content="207" />
-<meta property="og:image:alt" content="2" />
-<meta property="og:locale" content="ja_JP" />
-<meta property="article:publisher" content="https://www.facebook.com/WordPresscom" />
-<meta name="twitter:creator" content="@oga390" />
-<meta name="twitter:site" content="@oga390" />
-<meta name="twitter:text:title" content="道場代表" />
-<meta name="twitter:image" content="https://oga-dojo.com/wp-content/uploads/2018/01/2.png?w=144" />
-<meta name="twitter:image:alt" content="2" />
-<meta name="twitter:card" content="summary" />
 
-<!-- End Jetpack Open Graph Tags -->
-<link rel="search" type="application/opensearchdescription+xml" href="https://oga-dojo.com/osd.xml" title="大賀道場" />
-<link rel="search" type="application/opensearchdescription+xml" href="https://s1.wp.com/opensearch.xml" title="WordPress.com" />
-<meta name="theme-color" content="#32394c" />
-<meta name="description" content="大賀 幹夫　Mikio Oga 175cm　65kg ブラジリアン柔術黒帯四段、 柔道初段、剣道初段、空手初段&hellip;" />
-<style id="custom-background-css">
-body.custom-background { background-color: #32394c; }
+
+<link rel="icon" href="https://jiujitsunavi.com/wp-content/uploads/2021/04/cropped-111-32x32.png" sizes="32x32" />
+<link rel="icon" href="https://jiujitsunavi.com/wp-content/uploads/2021/04/cropped-111-192x192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://jiujitsunavi.com/wp-content/uploads/2021/04/cropped-111-180x180.png" />
+<meta name="msapplication-TileImage" content="https://jiujitsunavi.com/wp-content/uploads/2021/04/cropped-111-270x270.png" />
+<style id="wp-custom-css">
+.more_view{
+	width:auto;
+	padding-top:15px;	
+	margin-right:10px;
+}
+.more_view p{
+	text-align:right;
+	color:#007FFF;
+	font-weight:bold;
+}
+
+@media screen and (min-width: 650px){
+.recipe_list.type2 .item{
+	width:100%;
+	height:150px;
+ 	padding:0px 0px;
+	display:flex;
+}
+.recipe_list .link{
+	width:150px;
+	height:150px;
+}
+.recipe_list.type2 .image_wrap{
+	width:150px;
+	height:150px;
+}
+.recipe_list.type2 .image{
+	width:150px;
+	height:150px!important;
+}
+.recipe_list .title_area{
+	height:150px;
+	width:100%;
+}
+}
+
+@media screen and (max-width: 650px){
+.recipe_list.type2 .item{
+	width:100%;
+	height:100px;
+ 	padding:5px 0px;
+	display:flex;
+}
+.recipe_list .link{
+	width:100px;
+	height:100px;
+}
+.recipe_list.type2 .image_wrap{
+	width:100px;
+	height:100px;
+}
+.recipe_list.type2 .image{
+	width:100px;
+	height:100px!important;
+}
+.recipe_list .title_area{
+	height:100px!important;
+	width:100%;
+}
+
+}
 </style>
-<style type="text/css" id="custom-colors-css">	.site-description {
-		margin-top: 13px;
-	}
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZCVW23GC5C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
 
-	.search-box .search-field {
-		border-style: solid;
-		border-width: 1px;
-	}
+  gtag('config', 'G-ZCVW23GC5C');
+</script>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+<script async src="//www.instagram.com/embed.js"></script>
 
-	.primary-sidebar .widget input,
-	.primary-sidebar .widget textarea,
-	.footer-sidebar .widget input,
-	.footer-sidebar .widget textarea {
-		background-color: #fff;
-		color: #2b2b2b;
-	}
-
-	@media screen and (max-width: 782px) {
-		.primary-navigation ul ul,
-		.primary-navigation ul ul a:hover,
-		.primary-navigation ul ul li.focus > a,
-		.primary-navigation li:hover > a,
-		.primary-navigation li.focus > a,
-		.secondary-navigation ul ul,
-		.secondary-navigation ul ul a:hover,
-		.secondary-navigation ul ul li.focus > a,
-		.secondary-navigation li:hover > a,
-		.secondary-navigation li.focus > a {
-			background-color: transparent !important;
-		}
-	}
-
-	.featured-content,
-	.featured-content .entry-header,
-	.slider-direction-nav a {
-		background-color: #efefef;
-	}
-
-	.grid .featured-content .entry-header {
-		border-color: #efefef;
-	}
-
-	.featured-content .hentry,
-	.featured-content a,
-	.featured-content .entry-meta,
-	.slider-direction-nav a:before {
-		color: #2b2b2b;
-	}
-
-	.slider-control-paging a:before {
-		background-color: #ccc;
-	}
-
-	.slider-control-paging a:hover:before {
-		background-color: #777;
-	}
-
-	.slider-control-paging .slider-active:before,
-	.slider-control-paging .slider-active:hover:before {
-		background-color: #222;
-	}
-body { background-color: #32394c;}
-.page-links a,
-			#secondary,
-			.content-sidebar .widget_twentyfourteen_ephemera .widget-title:before,
-			.site-footer,
-			.site:before,
-			.primary-sidebar.widget-area .milestone-countdown,
-			.footer-sidebar.widget-area .milestone-countdown { background-color: #32394c;}
-.site-header { background-color: #2C3243;}
-.page-links a,
-			.paging-navigation { border-color: #32394c;}
-#secondary,
-			.content-sidebar .widget .widget-title { border-top-color: #32394c;}
-.widget mark,
-			.widget ins { color: #32394c;}
-.site-navigation li,
-			.primary-navigation .nav-menu,
-			.secondary-navigation,
-			#secondary,
-			#supplementary + .site-info,
-			.secondary-navigation  li,
-			.primary-sidebar .widget pre,
-			.primary-sidebar .widget fieldset,
-			.primary-sidebar .widget table,
-			.primary-sidebar .widget th,
-			.primary-sidebar .widget td,
-			.primary-sidebar .widget hr,
-			.primary-sidebar .widget input,
-			.primary-sidebar .widget textarea,
-			.primary-sidebar .widget_twentyfourteen_ephemera > ol > li,
-			.primary-sidebar .widget_archive li,
-			.primary-sidebar .widget_categories li,
-			.primary-sidebar .widget_links li,
-			.primary-sidebar .widget_meta li,
-			.primary-sidebar .widget_nav_menu li,
-			.primary-sidebar .widget_pages li,
-			.primary-sidebar .widget_recent_comments li,
-			.primary-sidebar .widget_recent_entries li,
-			.primary-sidebar .widget_jp_blogs_i_follow li,
-			.primary-sidebar .widget_delicious li,
-			.primary-sidebar .widgets-list-layout li,
-			.primary-sidebar .widget_top-clicks li,
-			.primary-sidebar .widget_top-posts li,
-			.primary-sidebar .top_rated li,
-			.primary-sidebar .widget_upcoming_events_widget .upcoming-events li,
-			.primary-sidebar.widget-area .milestone-header,
-			.primary-sidebar.widget-area .milestone-countdown,
-			.footer-sidebar .widget pre,
-			.footer-sidebar .widget fieldset,
-			.footer-sidebar .widget table,
-			.footer-sidebar .widget th,
-			.footer-sidebar .widget td,
-			.footer-sidebar .widget hr,
-			.footer-sidebar .widget input,
-			.footer-sidebar .widget textarea,
-			.footer-sidebar .widget_twentyfourteen_ephemera > ol > li,
-			.footer-sidebar .widget_archive li,
-			.footer-sidebar .widget_categories li,
-			.footer-sidebar .widget_links li,
-			.footer-sidebar .widget_meta li,
-			.footer-sidebar .widget_nav_menu li,
-			.footer-sidebar .widget_pages li,
-			.footer-sidebar .widget_recent_comments li,
-			.footer-sidebar .widget_recent_entries li,
-			.footer-sidebar .widget_jp_blogs_i_follow li,
-			.footer-sidebar .widget_delicious li,
-			.footer-sidebar .widgets-list-layout li,
-			.footer-sidebar .widget_top-clicks li,
-			.footer-sidebar .widget_top-posts li,
-			.footer-sidebar .top_rated li,
-			.footer-sidebar .widget_upcoming_events_widget .upcoming-events li,
-			.footer-sidebar .widget-area .milestone-header,
-			.footer-sidebar.widget-area .milestone-message { border-color: #4A5272;}
-.primary-sidebar .widget input:focus,
-			.primary-sidebar .widget textarea:focus,
-			.footer-sidebar .widget input:focus,
-			.footer-sidebar .widget textarea:focus { border-color: #606D94;}
-.primary-sidebar .widget del,
-			.footer-sidebar .widget del { color: #8690B0;}
-.primary-sidebar .widget abbr[title],
-			.footer-sidebar .widget abbr[title] { border-color: #ECF0F2;}
-#secondary,
-			.primary-sidebar .widget blockquote,
-			.primary-sidebar .widget .wp-caption,
-			.primary-sidebar .widget_twentyfourteen_ephemera .entry-meta a,
-			.primary-sidebar .entry-meta,
-			.footer-sidebar .widget blockquote,
-			.footer-sidebar .widget .wp-caption,
-			.footer-sidebar .widget_twentyfourteen_ephemera .entry-meta a,
-			.footer-sidebar .entry-meta,
-			.site-footer,
-			.site-info,
-			.site-info a { color: #ECF0F2;}
-.site-title a,
-			.site-title a:hover,
-			.primary-navigation .menu-item-has-children a:after,
-			.primary-navigation .page_item_has_children a:after,
-			.secondary-navigation .menu-item-has-children > a:after,
-			.site-navigation a,
-			.page-links a,
-			.page-links a:hover,
-			.content-sidebar .widget_twentyfourteen_ephemera .widget-title:before,
-			.primary-sidebar .widget a,
-			.primary-sidebar .widget blockquote cite,
-			.primary-sidebar .widget-title,
-			.primary-sidebar .widget-title a,
-			.primary-sidebar .widget_calendar caption,
-			.primary-sidebar .widget_calendar tbody a,
-			.primary-sidebar .widget_flickr #flickr_badge_uber_wrapper a:link,
-			.primary-sidebar .widget_flickr #flickr_badge_uber_wrapper a:active,
-			.primary-sidebar .widget_flickr #flickr_badge_uber_wrapper a:visited,
-			.primary-sidebar.widget-area .milestone-countdown,
-			.primary-sidebar.widget-area .milestone-header,
-			.footer-sidebar .widget a,
-			.footer-sidebar .widget blockquote cite,
-			.footer-sidebar .widget-title,
-			.footer-sidebar .widget-title a,
-			.footer-sidebar .widget_calendar caption,
-			.footer-sidebar .widget_calendar tbody a,
-			.footer-sidebar .widget_flickr #flickr_badge_uber_wrapper a:link,
-			.footer-sidebar .widget_flickr #flickr_badge_uber_wrapper a:active,
-			.footer-sidebar .widget_flickr #flickr_badge_uber_wrapper a:visited,
-			.footer-sidebar.widget-area .milestone-countdown,
-			.footer-sidebar.widget-area .milestone-header { color: #FFFFFF;}
-.primary-sidebar .widget mark,
-			.primary-sidebar .widget ins,
-			.footer-sidebar .widget mark,
-			.footer-sidebar .widget ins { background-color: #FFFFFF;}
-::selection { background-color: #988146;}
-::-moz-selection { background-color: #988146;}
-.search-toggle,
-			.search-toggle:hover,
-			.search-toggle.active,
-			.search-box,
-			.slider-direction-nav a:hover,
-			.primary-navigation ul ul,
-			.primary-navigation li:hover > a,
-			.primary-navigation li.focus > a,
-			#infinite-handle span,
-			.secondary-navigation ul ul,
-			.secondary-navigation li:hover > a,
-			.secondary-navigation li.focus > a,
-			button,
-			.contributor-posts-link,
-			input[type="button"],
-			input[type="reset"],
-			input[type="submit"],
-			.primary-sidebar .widget button,
-			.primary-sidebar .widget input[type="button"],
-			.primary-sidebar .widget input[type="reset"],
-			.primary-sidebar .widget input[type="submit"],
-			.primary-sidebar .widget_calendar tbody a,
-			.footer-sidebar .widget button,
-			.footer-sidebar .widget input[type="button"],
-			.footer-sidebar .widget input[type="reset"],
-			.footer-sidebar .widget input[type="submit"],
-			.footer-sidebar .widget_calendar tbody a,
-			.content-sidebar .widget button,
-			.content-sidebar .widget input[type="button"],
-			.content-sidebar .widget input[type="reset"],
-			.content-sidebar .widget input[type="submit"],
-			.content-sidebar .widget_calendar tbody a { background-color: #988146;}
-.paging-navigation .page-numbers.current { border-top-color: #988146;}
-a,
-			.content-sidebar .widget a,
-			.content-sidebar .widget_flickr #flickr_badge_uber_wrapper a:link,
-			.content-sidebar .widget_flickr #flickr_badge_uber_wrapper a:active,
-			.content-sidebar .widget_flickr #flickr_badge_uber_wrapper a:visited { color: #8C763F;}
-::selection { color: #000000;}
-::-moz-selection { color: #000000;}
-.search-toggle:before,
-			.search-toggle:hover:before,
-			.search-toggle.active:before,
-			.slider-direction-nav a:hover:before,
-			.primary-navigation li:hover a,
-			.primary-navigation li.focus a,
-			.primary-navigation .menu-item-has-children:hover a:after,
-			.primary-navigation .page_item_has_children:hover a:after,
-			.primary-navigation .menu-item-has-children.focus a:after,
-			.primary-navigation .page_item_has_children.focus a:after,
-			.secondary-navigation li:hover a,
-			.secondary-navigation li.focus a,
-			.secondary-navigation .menu-item-has-children:hover a:after { color: #000000;}
-button,
-			.contributor-posts-link,
-			input[type="button"],
-			input[type="reset"],
-			input[type="submit"],
-			.primary-sidebar .widget button,
-			.primary-sidebar .widget input[type="button"],
-			.primary-sidebar .widget input[type="reset"],
-			.primary-sidebar .widget input[type="submit"],
-			.primary-sidebar .widget_calendar tbody a,
-			.footer-sidebar .widget button,
-			.footer-sidebar .widget input[type="button"],
-			.footer-sidebar .widget input[type="reset"],
-			.footer-sidebar .widget input[type="submit"],
-			.footer-sidebar .widget_calendar tbody a,
-			.content-sidebar .widget button,
-			.content-sidebar .widget input[type="button"],
-			.content-sidebar .widget input[type="reset"],
-			.content-sidebar .widget input[type="submit"],
-			.content-sidebar .widget_calendar tbody a,
-			#infinite-handle span { color: #000000;}
-.featured-content a:hover { color: #7B6637;}
-.entry-meta .tag-links a:hover,
-			.page-links a:hover,
-			.primary-navigation ul ul a:hover,
-			.primary-navigation ul ul li.focus > a,
-			.secondary-navigation ul ul a:hover,
-			.secondary-navigation ul ul li.focus > a,
-			button:hover,
-			button:focus,
-			.contributor-posts-link:hover,
-			input[type="button"]:hover,
-			input[type="button"]:focus,
-			input[type="reset"]:hover,
-			input[type="reset"]:focus,
-			input[type="submit"]:hover,
-			input[type="submit"]:focus,
-			.primary-sidebar .widget input[type="button"]:hover,
-			.primary-sidebar .widget input[type="button"]:focus,
-			.primary-sidebar .widget input[type="reset"]:hover,
-			.primary-sidebar .widget input[type="reset"]:focus,
-			.primary-sidebar .widget input[type="submit"]:hover,
-			.primary-sidebar .widget input[type="submit"]:focus,
-			.primary-sidebar .widget_calendar tbody a:hover,
-			.footer-sidebar .widget input[type="button"]:hover,
-			.footer-sidebar .widget input[type="button"]:focus,
-			.footer-sidebar .widget input[type="reset"]:hover,
-			.footer-sidebar .widget input[type="reset"]:focus,
-			.footer-sidebar .widget input[type="submit"]:hover,
-			.footer-sidebar .widget input[type="submit"]:focus,
-			.footer-sidebar .widget_calendar tbody a:hover,
-			.content-sidebar .widget input[type="button"]:hover,
-			.content-sidebar .widget input[type="button"]:focus,
-			.content-sidebar .widget input[type="reset"]:hover,
-			.content-sidebar .widget input[type="reset"]:focus,
-			.content-sidebar .widget input[type="submit"]:hover,
-			.content-sidebar .widget input[type="submit"]:focus,
-			.content-sidebar .widget_calendar tbody a:hover,
-			#infinite-handle span:hover { background-color: #b09758;}
-.entry-meta .tag-links a:hover:before { border-right-color: #b09758;}
-.page-links a:hover { border-color: #b09758;}
-.paging-navigation a:hover { border-top-color: #b09758;}
-.entry-meta .tag-links a:hover { color: #312710;}
-.tag-links a:hover:after { background-color: #312710;}
-.search-box .search-field { border-color: #8E7842;}
-a:active,
-			a:hover,
-			.entry-title a:hover,
-			.entry-meta a:hover,
-			.cat-links a:hover,
-			.entry-content .edit-link a:hover,
-			.post-navigation a:hover,
-			.image-navigation a:hover,
-			.comment-author a:hover,
-			.comment-list .pingback a:hover,
-			.comment-list .trackback a:hover,
-			.comment-metadata a:hover,
-			.comment-reply-title small a:hover,
-			.content-sidebar .widget a:hover,
-			.content-sidebar .widget .widget-title a:hover,
-			.content-sidebar .widget_twentyfourteen_ephemera .entry-meta a:hover,
-			.content-sidebar .widget_flickr #flickr_badge_uber_wrapper a:hover,
-			#infinite-footer .blog-info a:hover,
-			#infinite-footer .blog-credits a:hover { color: #A9904F;}
-.primary-sidebar .widget a:hover,
-			.primary-sidebar .widget-title a:hover,
-			.primary-sidebar .widget_twentyfourteen_ephemera .entry-meta a:hover,
-			.primary-sidebar .widget_flickr #flickr_badge_uber_wrapper a:hover,
-			.footer-sidebar .widget a:hover,
-			.footer-sidebar .widget-title a:hover,
-			.footer-sidebar .widget_twentyfourteen_ephemera .entry-meta a:hover,
-			.footer-sidebar .widget_flickr #flickr_badge_uber_wrapper a:hover,
-			.site-info a:hover { color: #CEC3A0;}
-button:active,
-			.contributor-posts-link:active,
-			input[type="button"]:active,
-			input[type="reset"]:active,
-			input[type="submit"]:active,
-			.primary-sidebar .widget input[type="button"]:active,
-			.primary-sidebar .widget input[type="reset"]:active,
-			.primary-sidebar .widget input[type="submit"]:active,
-			.footer-sidebar .widget input[type="button"]:active,
-			.footer-sidebar .widget input[type="reset"]:active,
-			.footer-sidebar .widget input[type="submit"]:active,
-			.content-sidebar .widget input[type="button"]:active,
-			.content-sidebar .widget input[type="reset"]:active,
-			.content-sidebar .widget input[type="submit"]:active,
-			#infinite-handle span:active { background-color: #B8A269;}
-.site-navigation .current_page_item > a,
-			.site-navigation .current_page_ancestor > a,
-			.site-navigation .current-menu-item > a,
-			.site-navigation .current-menu-ancestor > a,
-			.site-navigation .current_page_item > a:after,
-			.site-navigation .current_page_ancestor > a:after,
-			.site-navigation .current-menu-item > a:after,
-			.site-navigation .current-menu-ancestor > a:after { color: #FDFCFB;}
-.primary-sidebar .widget button:hover,
-			.primary-sidebar .widget button:focus,
-			.primary-sidebar .widget input[type="button"]:hover,
-			.primary-sidebar .widget input[type="button"]:focus,
-			.primary-sidebar .widget input[type="reset"]:hover,
-			.primary-sidebar .widget input[type="reset"]:focus,
-			.primary-sidebar .widget input[type="submit"]:hover,
-			.primary-sidebar .widget input[type="submit"]:focus,
-			.primary-sidebar .widget_calendar tbody a:hover,
-			.footer-sidebar .widget button:hover,
-			.footer-sidebar .widget button:focus,
-			.footer-sidebar .widget input[type="button"]:hover,
-			.footer-sidebar .widget input[type="button"]:focus,
-			.footer-sidebar .widget input[type="reset"]:hover,
-			.footer-sidebar .widget input[type="reset"]:focus,
-			.footer-sidebar .widget input[type="submit"]:hover,
-			.footer-sidebar .widget input[type="submit"]:focus,
-			.footer-sidebar .widget_calendar tbody a:hover,
-			.content-sidebar .widget button:hover,
-			.content-sidebar .widget button:focus,
-			.content-sidebar .widget input[type="button"]:hover,
-			.content-sidebar .widget input[type="button"]:focus,
-			.content-sidebar .widget input[type="reset"]:hover,
-			.content-sidebar .widget input[type="reset"]:focus,
-			.content-sidebar .widget input[type="submit"]:hover,
-			.content-sidebar .widget input[type="submit"]:focus,
-			.content-sidebar .widget_calendar tbody a:hover,
-			.primary-navigation ul ul a:hover,
-			.primary-navigation ul ul li.focus > a,
-			.primary-navigation .menu-item-has-children li a:hover:after,
-			.primary-navigation .page_item_has_children li a:hover:after,
-			.primary-navigation .menu-item-has-children.focus .menu-item-has-children.focus a:after,
-			.primary-navigation .page_item_has_children.focus .page_item_has_children.focus a:after,
-			.secondary-navigation ul ul a:hover,
-			.secondary-navigation ul ul li.focus > a,
-			.secondary-navigation .menu-item-has-children li a:hover:after
-			 { color: #000000;}
-</style>
-<link rel="icon" href="https://oga-dojo.com/wp-content/uploads/2017/12/e38384e382a4e38383e382bfe383bce382a2e382a4e382b3e383b3.png?w=32" sizes="32x32" />
-<link rel="icon" href="https://oga-dojo.com/wp-content/uploads/2017/12/e38384e382a4e38383e382bfe383bce382a2e382a4e382b3e383b3.png?w=192" sizes="192x192" />
-<link rel="apple-touch-icon" href="https://oga-dojo.com/wp-content/uploads/2017/12/e38384e382a4e38383e382bfe383bce382a2e382a4e382b3e383b3.png?w=180" />
-<meta name="msapplication-TileImage" content="https://oga-dojo.com/wp-content/uploads/2017/12/e38384e382a4e38383e382bfe383bce382a2e382a4e382b3e383b3.png?w=270" />
-<link crossorigin='anonymous' rel='stylesheet' id='all-css-2-3' href='/_static/??-eJyNjMEKgzAQBX9IfS0NqIfipxRdF4kmm+Bm8fdLwXr2OMMwOHJNSQpLQbQ6B1u8KFYueaTtZKgJPl4IU0i0KfTwmfeGVCvcHsQ0W2AFjXsy5XA1f/H7DfH9bPtH51z/cusXroE6rg==&cssminify=yes' type='text/css' media='all' />
 
 </head>
+<body id="body" class="search search-results wp-theme-every_tcd075 logout use_header_fix header_fix_type3 use_mobile_header_fix guest">
 
-<body class="wp-singular page-template-default page page-id-238 custom-background wp-embed-responsive wp-theme-pubtwentyfourteen customizer-styles-applied header-image full-width singular jetpack-reblog-enabled custom-colors">
-<div id="page" class="hfeed site">
-		<div id="site-header">
-		<a href="https://oga-dojo.com/" rel="home">
-			<img src="https://oga-dojo.com/wp-content/uploads/2021/12/cropped-newe5a4a7e8b380e98193e5a0b4hpe382abe38390e383bc.jpg" width="1260" height="240" alt="大賀道場" />
-		</a>
-	</div>
-	
-	<header id="masthead" class="site-header">
-		<div class="header-main">
-			<h1 class="site-title"><a href="https://oga-dojo.com/" rel="home">大賀道場</a></h1>
 
-			<div class="search-toggle">
-				<a href="#search-container" class="screen-reader-text" aria-expanded="false" aria-controls="search-container">検索</a>
-			</div>
+<div id="container">
 
-			<nav id="primary-navigation" class="site-navigation primary-navigation">
-				<button class="menu-toggle">メインメニュー</button>
-				<a class="screen-reader-text skip-link" href="#content">コンテンツへ移動</a>
-				<div class="menu-%e9%81%93%e5%a0%b4-container"><ul id="primary-menu" class="nav-menu"><li id="menu-item-498" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-498"><a href="https://oga-dojo.com/philosophy-features/">大賀道場</a></li>
-<li id="menu-item-502" class="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-238 current_page_item menu-item-502"><a href="https://oga-dojo.com/rep/" aria-current="page">道場代表</a></li>
-<li id="menu-item-496" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-496"><a href="https://oga-dojo.com/guide/">入会案内</a>
+ <header id="header">
+
+  <div id="header_inner">
+
+   <div id="header_logo">
+    
+<h2 class="logo">
+ <a href="https://jiujitsunavi.com/" title="JIU-JITSU  NAVI | 柔術ナビ">
+    <img class="pc_logo_image type1" src="https://jiujitsunavi.com/wp-content/uploads/2021/05/Navi_500.png?1797334350" alt="JIU-JITSU  NAVI | 柔術ナビ" title="JIU-JITSU  NAVI | 柔術ナビ" width="250" height="50" />
+      <img class="mobile_logo_image" src="https://jiujitsunavi.com/wp-content/uploads/2021/05/Navi_300.png?1797334350" alt="JIU-JITSU  NAVI | 柔術ナビ" title="JIU-JITSU  NAVI | 柔術ナビ" width="175" height="35" />
+   </a>
+</h2>
+
+        <h3 class="desc">柔術ナビ -Grappling navigation portal site-</h3>
+       </div>
+
+      <div id="header_button_area" class="clearfix">
+                    <a id="header_search_button" href="#">SEARCH</a>   </div>
+   
+  </div>
+
+    <a href="#" id="menu_button"><span>メニュー</span></a>
+  <nav id="global_menu">
+   <ul id="menu-%e3%82%b0%e3%83%ad%e3%83%bc%e3%83%90%e3%83%ab%e3%83%a1%e3%83%8b%e3%83%a5%e3%83%bc" class="menu"><li id="menu-item-394" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-394"><a href="https://jiujitsunavi.com/">TOP</a></li>
+<li id="menu-item-56" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-56"><a href="#">NEWS</a>
 <ul class="sub-menu">
-	<li id="menu-item-501" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-501"><a href="https://oga-dojo.com/introduction/">３つの道場</a></li>
-	<li id="menu-item-509" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-509"><a href="https://oga-dojo.com/benefits/">入会特典</a></li>
-	<li id="menu-item-505" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-505"><a href="https://oga-dojo.com/price/">料金・コース</a></li>
-	<li id="menu-item-497" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-497"><a href="https://oga-dojo.com/instructor/">インストラクター</a></li>
-	<li id="menu-item-511" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-511"><a href="https://oga-dojo.com/voice/">会員さんの声</a></li>
+	<li id="menu-item-410" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-410"><a href="https://jiujitsunavi.com/article_category/newsall/">NEWS ALL</a></li>
+	<li id="menu-item-57" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-57"><a href="https://jiujitsunavi.com/article_category/domestic/">DOMESTIC | 国内</a></li>
+	<li id="menu-item-58" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-58"><a href="https://jiujitsunavi.com/article_category/world/">WORLD | 海外</a></li>
+	<li id="menu-item-62" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-62"><a href="https://jiujitsunavi.com/article_category/close_up/">CLOSE UP | 柔術家紹介</a></li>
+	<li id="menu-item-1703" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1703"><a href="https://jiujitsunavi.com/article_category/interview">INTERVIEW | インタビュー</a></li>
+	<li id="menu-item-2486" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2486"><a href="https://jiujitsunavi.com/article_category/judo">JUDO｜柔道</a></li>
+	<li id="menu-item-1730" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1730"><a href="https://jiujitsunavi.com/article_category/sambo">SAMBO | サンボ</a></li>
+	<li id="menu-item-3976" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-3976"><a href="https://jiujitsunavi.com/article_category/announcement">ANNOUNCEMENT｜告知</a></li>
+	<li id="menu-item-1701" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1701"><a href="https://jiujitsunavi.com/article_category/special">SPECIAL | スペシャル</a></li>
+	<li id="menu-item-5509" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-5509"><a href="https://jiujitsunavi.com/event/">EVENT｜イベント</a></li>
 </ul>
 </li>
-<li id="menu-item-491" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-491"><a target="_blank" rel="noopener" href="http://blog.livedoor.jp/newawa/">NEWS</a></li>
-<li id="menu-item-506" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-506"><a href="https://oga-dojo.com/tour/">見学・体験・出稽古</a></li>
-<li id="menu-item-507" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-507"><a href="https://oga-dojo.com/entry/">入会申込</a>
+<li id="menu-item-140" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-140"><a href="https://jiujitsunavi.com/schedule">SCHEDULE</a></li>
+<li id="menu-item-455" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-455"><a href="#">NAVI PLUS</a>
 <ul class="sub-menu">
-	<li id="menu-item-508" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-508"><a href="https://oga-dojo.com/entryform/">入会申込</a>
-	<ul class="sub-menu">
-		<li id="menu-item-512" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-512"><a href="https://oga-dojo.com/contract/">入会契約・同意書</a></li>
-	</ul>
-</li>
-	<li id="menu-item-510" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-510"><a href="https://oga-dojo.com/gi/">道着・ウェアの準備</a></li>
+	<li id="menu-item-119" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-119"><a href="https://jiujitsunavi.com/navi-plus">About NAVI PLUS</a></li>
+	<li id="menu-item-64" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-64"><a href="https://jiujitsunavi.com/article_category/column/">COLUMN | コラム</a></li>
+	<li id="menu-item-4011" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-4011"><a href="https://jiujitsunavi.com/photo-library/">PHOTO LIBRARY｜フォトライブラリー</a></li>
+	<li id="menu-item-65" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-65"><a href="https://jiujitsunavi.com/article_category/movies/">MOVIES | 動画</a></li>
+	<li id="menu-item-1047" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1047"><a href="https://jiujitsunavi.com/navi-plus-kiyaku/">NAVI PLUS 利用規約｜NAVI PLUS Terms of Use</a></li>
 </ul>
 </li>
-<li id="menu-item-492" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-492"><a href="https://oga-dojo.com/access/">アクセス</a></li>
-<li id="menu-item-503" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-503"><a href="https://oga-dojo.com/schedules/">スケジュール</a></li>
-<li id="menu-item-495" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-495"><a href="https://oga-dojo.com/inquiry/">お問い合わせ</a></li>
-<li id="menu-item-514" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-514"><a href="https://oga-dojo.com/en/">English</a>
+<li id="menu-item-224" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-224"><a href="#">About Site</a>
 <ul class="sub-menu">
-	<li id="menu-item-493" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-493"><a href="https://oga-dojo.com/about-mikio-oga/">About Mikio Oga</a></li>
-	<li id="menu-item-499" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-499"><a href="https://oga-dojo.com/location-en/">location</a></li>
-	<li id="menu-item-494" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-494"><a href="https://oga-dojo.com/schedules-en/">Schedules</a></li>
-	<li id="menu-item-500" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-500"><a href="https://oga-dojo.com/members-visitors/">Members and Visitors</a></li>
-	<li id="menu-item-567" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-567"><a href="https://oga-dojo.com/contact-en/">Contact Information</a></li>
+	<li id="menu-item-232" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-232"><a href="https://jiujitsunavi.com/about-jiu-jitsu-navi-jiu-jitsu-navi%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6/">About JIU-JITSU NAVI</a></li>
+	<li id="menu-item-67" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-67"><a href="https://jiujitsunavi.com/company">COMPANY</a></li>
+	<li id="menu-item-128" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-128"><a href="https://jiujitsunavi.com/partnership">PARTNERSHIP</a></li>
+	<li id="menu-item-134" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-134"><a href="https://jiujitsunavi.com/biography-of-yusuke-shinmyo/">BIOGRAPHY OF SHINMYO</a></li>
+	<li id="menu-item-231" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-231"><a href="https://jiujitsunavi.com/takashi-iga-photo-exhibition/">Takashi Iga Photo Exhibition</a></li>
+	<li id="menu-item-151" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-151"><a href="https://jiujitsunavi.com/trade/">特定商取引法に基づく表示について</a></li>
+	<li id="menu-item-949" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-949"><a rel="privacy-policy" href="https://jiujitsunavi.com/privacy-policy/">プライバシーポリシー</a></li>
 </ul>
 </li>
-</ul></div>			</nav>
-		</div>
+<li id="menu-item-1370" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1370"><a href="https://jiujitsunavi.base.shop/">ONLINE SHOP</a></li>
+</ul>  </nav>
+  
+    <div id="header_search">
+   <form method="get" action="https://jiujitsunavi.com/">
+    <div class="search_input"><input type="text" value="" name="s" placeholder="キーワードを入力してください" required /></div>
+    <div class="search_button"><label for="header_search_submit_button">検索</label><input id="header_search_submit_button" type="submit" value="検索" /></div>
+   </form>
+  </div>
+  
+  
+  
+ </header>
 
-		<div id="search-container" class="search-box-wrapper hide">
-			<div class="search-box">
-				<form role="search" method="get" class="search-form" action="https://oga-dojo.com/">
-				<label>
-					<span class="screen-reader-text">検索:</span>
-					<input type="search" class="search-field" placeholder="検索 &hellip;" value="" name="s" />
-				</label>
-				<input type="submit" class="search-submit" value="検索" />
-			</form>			</div>
-		</div>
-	</header><!-- #masthead -->
+ 
 
-	<div id="main" class="site-main">
+<div id="bread_crumb">
 
-<div id="main-content" class="main-content">
-
-	<div id="primary" class="content-area">
-		<div id="content" class="site-content" role="main">
-
-			
-<article id="post-238" class="post-238 page type-page status-publish hentry">
-	<header class="entry-header"><h1 class="entry-title">道場代表</h1></header><!-- .entry-header -->
-	<div class="entry-content">
-		<h3><img data-attachment-id="453" data-permalink="https://oga-dojo.com/en/attachment/2/" data-orig-file="https://oga-dojo.com/wp-content/uploads/2018/01/2.png" data-orig-size="778,778" data-comments-opened="1" data-image-title="2" data-image-description="" data-image-caption="" data-large-file="https://oga-dojo.com/wp-content/uploads/2018/01/2.png?w=474" class="  wp-image-453 alignright" src="https://oga-dojo.com/wp-content/uploads/2018/01/2.png?w=200&#038;h=207" alt="2" width="200" height="207" />大賀 幹夫　Mikio Oga</h3>
-<p>175cm　65kg<br />
-ブラジリアン柔術黒帯四段、<br />
-柔道初段、剣道初段、空手初段</p>
-<p>2007年マスター＆シニア インターナショナル（年齢別）黒帯 シニア1 ライトフェザー級・優勝で日本人で初めての柔術黒帯世界チャンピオン。</p>
-<p>2007年ムンジアル（年齢無差別の柔術世界大会）黒帯ルースター級・３位入賞</p>
-<p>その他、国際大会・国内大会での優勝＆入賞多数。</p>
-<p><strong>経　歴</strong></p>
-<p>1971年1月17日大阪生まれ。<br />
-父親の転勤に伴い、大阪→熊本→東京→愛知→福岡と転校。<br />
-小学6年生～大学卒業までは、父親の実家がある福岡県太宰府市で育つ。<br />
-九州大学で柔道を始め、寝技を中心とする七帝柔道を学ぶ。</p>
-<p>1999年から柔術を始め、2003年に中井祐樹（柔術連盟会長。当時）から黒帯を認定される。<br />
-39歳まで第一線の選手として試合に出場。<br />
-ブラジリアン柔術競技で日本人としては最高レベルの戦績を残す。<br />
-現在は、技術指導はもとより、ブラジリアン柔術や七大学柔道を普及・発展させるための活動を精力的に行っている。</p>
-<p>九州大学工学部資源工学科卒業。<br />
-京セラ株式会社にて、５年間半導体部品開発に従事。<br />
-東京の調布市・千代田区にて「大賀道場 調布」「大賀道場 千代田」を運営。<br />
-ブラジリアン柔術団体「ねわざワールド」代表（全国にグループを展開）。</p>
-<p><strong>柔術戦績</strong></p>
-<ul>
-<li>マスター＆シニアインターナショナル2007 黒・シニア1・ライトフェザー 優勝</li>
-<li>ムンジアル2007 黒・ルースター3位</li>
-<li>DUMAU KIMONOS BJJ INTERNATIONAL CUP 2007 黒・アダルト・ライトフェザー 準優勝</li>
-<li>DUMAU KIMONOS BJJ INTERNATIONAL CUP 2007 黒・アダルト・オープン(-75kg) 準優勝</li>
-<li>プロ柔術&amp;グラップリング・大阪夏の陣 勝利</li>
-<li>DUMAU INTERNATIONAL CUP 2006 黒・アダルト・ライトフェザー 準優勝</li>
-<li>コパ・パラエストラ イースト・ジャパン2006 黒・マスター・ライトフェザー 優勝</li>
-<li>マスター＆シニアインターナショナル2005 黒・マスター・ライトフェザー 準優勝</li>
-<li>プロ柔術Ｇｉ－０６ ガロ級ジャパンカップ 準優勝</li>
-<li>カンペオナート2004 黒・アダルト・ライトフェザー 準優勝</li>
-<li>COPA DUMAU2004 黒・アダルト・オープン 準優勝</li>
-<li>第3回イサミ杯無差別柔術トーナメント 黒・アダルト・オープン 優勝</li>
-<li>カンペオナート2003 茶・アダルト・ライトフェザー 準優勝</li>
-<li>コパ・パレストラ イースト・ジャパン2003 茶・マスター・ライトフェザー 優勝</li>
-<li>カンペオナート2002 紫・マスター・ライトフェザー 優勝</li>
-<li>プロ柔術Ｇｉ－ＺＥＲＯ 勝利</li>
-<li>コパ・パレストラ イースト・ジャパン2001 紫・マスター・ライトフェザー 優勝</li>
-<li>カンペオナート2000 紫・アダルト・オープン 準優勝</li>
-<li>第二回全日本　紫・アダルト・ライトフェザー 準優勝</li>
-<li>カンペオナート1999 青・アダルト・ライトフェザー 優勝</li>
+<ul class="clearfix" itemscope itemtype="http://schema.org/BreadcrumbList">
+ <li itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem" class="home"><a itemprop="item" href="https://jiujitsunavi.com/"><span itemprop="name">ホーム</span></a><meta itemprop="position" content="1"></li>
+ <li class="last" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem"><span itemprop="name">検索結果</span><meta itemprop="position" content="2"></li>
 </ul>
-<div id="jp-post-flair" class="sharedaddy sd-like-enabled sd-sharing-enabled"><div class="sharedaddy sd-sharing-enabled"><div class="robots-nocontent sd-block sd-social sd-social-official sd-sharing"><div class="sd-content"><ul><li class="share-facebook"><div class="fb-share-button" data-href="https://oga-dojo.com/rep/" data-layout="button_count"></div></li><li class="share-twitter"><a href="https://twitter.com/share" class="twitter-share-button" data-url="https://oga-dojo.com/rep/" data-text="道場代表" data-via="oga390" data-related="wordpressdotcom">Tweet</a></li><li class="share-end"></li></ul></div></div></div></div>	</div><!-- .entry-content -->
-</article><!-- #post-238 -->
 
-		</div><!-- #content -->
-	</div><!-- #primary -->
-	</div><!-- #main-content -->
-
-<div id="secondary">
-			<h2 class="site-description">ブラジリアン柔術を通じて日常生活を豊かに</h2>
-	
-		<nav class="navigation site-navigation secondary-navigation">
-		<div class="menu-%e3%82%bd%e3%83%bc%e3%82%b7%e3%83%a3%e3%83%ab%e3%83%aa%e3%83%b3%e3%82%af-container"><ul id="menu-%e3%82%bd%e3%83%bc%e3%82%b7%e3%83%a3%e3%83%ab%e3%83%aa%e3%83%b3%e3%82%af" class="menu"><li id="menu-item-504" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-504"><a target="_blank" rel="noopener" href="https://www.facebook.com/newawachofu/">Facebook 大賀道場調布</a></li>
-<li id="menu-item-12" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-12"><a target="_blank" rel="noopener" href="https://www.facebook.com/newawachiyoda/">Facebook 大賀道場千代田</a></li>
-<li id="menu-item-11" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-11"><a target="_blank" rel="noopener" href="https://twitter.com/oga390">X 旧Twitter 大賀幹夫</a></li>
-</ul></div>	</nav>
-	
-		<div id="primary-sidebar" class="primary-sidebar widget-area" role="complementary">
-		<aside id="text-1" class="widget widget_text"><h1 class="widget-title">新規会員募集中！</h1>			<div class="textwidget"><p>初心者でも・女性でも・若者も・年配の方も、大歓迎！<br />
-経験者も深く長く学べます。日本人で最初の柔術黒帯世界チャンピオン 大賀幹夫による、わかりやすく実践的な寝技理論で柔術を学んでみませんか？</p>
-<p>駅からアクセスの良い、千代田（神田/秋葉原）・調布の都内２道場。会員さんはどちらでも練習できます。在籍年数に応じた会費割引もあり、会員特典も豊富。大賀幹夫セミナーも好評開催中。『寝技の学校』4部作を著書に持つ、大賀のテクニックを直接学べます。</p>
-<p>見学・体験、随時受付中！気さくな仲間たちとお待ちしてます。</p>
 </div>
-		</aside><aside id="text-6" class="widget widget_text"><h1 class="widget-title">MIKIO OGA WEBSITE</h1>			<div class="textwidget"><p><a href="https://ogamikio.jimdofree.com/"><img loading="lazy" class="alignnone wp-image-453 size-medium" src="https://ogadojo.wordpress.com/wp-content/uploads/2018/01/2.png?w=300" alt="" width="300" height="300" srcset="https://ogadojo.wordpress.com/wp-content/uploads/2018/01/2.png?w=300 300w, https://ogadojo.wordpress.com/wp-content/uploads/2018/01/2.png?w=600 600w, https://ogadojo.wordpress.com/wp-content/uploads/2018/01/2.png?w=150 150w" sizes="auto, (max-width: 300px) 100vw, 300px" /></a></p>
+
+<div id="main_contents" class="clearfix">
+
+ <div id="main_col" class="clearfix">
+
+  <h3 class="design_headline clearfix rich_font"><span class="search_keyword">「NEXUS」の検索結果</span></h3>
+
+  <div id="blog_archive">
+
+   
+   <div id="post_list" class="clearfix">
+        <article class="item clearfix">
+     <a class="link animate_background" href="https://jiujitsunavi.com/article/asjjfnexusgame05/">
+      <div class="image_wrap">
+              <div class="image" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2021/12/NEXUS-GAMES-05柔術-520x520.jpeg) no-repeat center center; background-size:cover;"></div>
+      </div>
+      <div class="title_area">
+       <h3 class="title rich_font">【ASJJF】「NEXUS GAMES 05」レポート</h3>
+              <ul class="post_meta clearfix">
+        <li class="date"><time class="entry-date updated" datetime="2021-12-16T22:21:51+09:00">2021.12.16</time></li>       </ul>
+             </div>
+     </a>
+    </article>
+        <article class="item clearfix">
+     <a class="link animate_background" href="https://jiujitsunavi.com/article/rizinxjbjjf2024/">
+      <div class="image_wrap">
+              <div class="image" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2024/12/名称​未​設定-1-520x520.png) no-repeat center center; background-size:cover;"></div>
+      </div>
+      <div class="title_area">
+       <h3 class="title rich_font">【RIZIN柔術フェスティバル】いよいよ明日開催！RIZIN甲子園柔術フェスティバルカップ・RIZIN軍vs芸人軍・護身術講座！</h3>
+              <ul class="post_meta clearfix">
+        <li class="date"><time class="entry-date updated" datetime="2024-12-29T22:10:06+09:00">2024.12.29</time></li>       </ul>
+             </div>
+     </a>
+    </article>
+        <article class="item clearfix">
+     <a class="link animate_background" href="https://jiujitsunavi.com/article/gongkakutougi-asia2023/">
+      <div class="image_wrap">
+              <div class="image" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2023/08/6A157727-48D7-4EA4-84A8-0D37A656EB73-520x520.png) no-repeat center center; background-size:cover;"></div>
+      </div>
+      <div class="title_area">
+       <h3 class="title rich_font">【ゴング格闘技】4年ぶりに開催されたIBJJF主催のアジア選手権</h3>
+              <ul class="post_meta clearfix">
+        <li class="date"><time class="entry-date updated" datetime="2023-08-01T21:51:36+09:00">2023.08.01</time></li>       </ul>
+             </div>
+     </a>
+    </article>
+        <article class="item clearfix">
+     <a class="link animate_background" href="https://jiujitsunavi.com/article/100a-jiu-jitsu-gi-customizing-art-exhibition/">
+      <div class="image_wrap">
+              <div class="image" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2023/04/90YQ1Noo-520x520.jpeg) no-repeat center center; background-size:cover;"></div>
+      </div>
+      <div class="title_area">
+       <h3 class="title rich_font">【Special】アートイベント『100A JIU-JITSU Gi CUSTOMIZING ART EXHIBITION』｜本日4月5日～11日まで京都大丸で開催決定！</h3>
+              <ul class="post_meta clearfix">
+        <li class="date"><time class="entry-date updated" datetime="2023-04-05T19:49:21+09:00">2023.04.05</time></li>       </ul>
+             </div>
+     </a>
+    </article>
+        <article class="item clearfix">
+     <a class="link animate_background" href="https://jiujitsunavi.com/article/jbjjfpancrase-jiu-jitsu-cup-2022/">
+      <div class="image_wrap">
+              <div class="image" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2022/11/1619678E-1D76-4050-A570-8CF944A0A0F0-520x520.png) no-repeat center center; background-size:cover;"></div>
+      </div>
+      <div class="title_area">
+       <h3 class="title rich_font">【JBJJF】『PANCRASE JIU-JITSU CUP 2022』大会参加者は当日会場にて『PANCRASE 330』観戦チケットを特別料金で購入可能！</h3>
+              <ul class="post_meta clearfix">
+        <li class="date"><time class="entry-date updated" datetime="2022-11-29T00:15:16+09:00">2022.11.29</time></li>       </ul>
+             </div>
+     </a>
+    </article>
+        <article class="item clearfix">
+     <a class="link animate_background" href="https://jiujitsunavi.com/article/jbjjfgroundimpact2022/">
+      <div class="image_wrap">
+              <div class="image" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2022/10/8AE2DAC5-8780-4A83-A2EB-F035B3E1532A-520x520.png) no-repeat center center; background-size:cover;"></div>
+      </div>
+      <div class="title_area">
+       <h3 class="title rich_font">【JBJJF】ＭＭＡファイターが柔術マッチに多数参戦！『GroundImpact2022』試合レポート</h3>
+              <ul class="post_meta clearfix">
+        <li class="date"><time class="entry-date updated" datetime="2022-10-24T22:02:13+09:00">2022.10.24</time></li>       </ul>
+             </div>
+     </a>
+    </article>
+        <article class="item clearfix">
+     <a class="link animate_background" href="https://jiujitsunavi.com/article/2022/">
+      <div class="image_wrap">
+              <div class="image" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2022/01/43691A4B-4F92-470B-BB2E-ADE0ECFFCCF3-520x520.jpeg) no-repeat center center; background-size:cover;"></div>
+      </div>
+      <div class="title_area">
+       <h3 class="title rich_font">【JBJJF・ASJJF・SJJJF】2022年上半期の大会スケジュール</h3>
+              <ul class="post_meta clearfix">
+        <li class="date"><time class="entry-date updated" datetime="2022-01-27T23:47:54+09:00">2022.01.27</time></li>       </ul>
+             </div>
+     </a>
+    </article>
+       </div><!-- END .post_list2 -->
+
+   
+   
+  </div><!-- END #blog_archive -->
+
+ </div><!-- END #main_col -->
+
+ <div id="side_col">
+<div class="widget_text widget_content clearfix widget_custom_html" id="custom_html-2">
+<h3 class="widget_headline rich_font"><span>NAVI PLUS ログイン</span></h3><div class="textwidget custom-html-widget"><style>
+.loginform {
+  margin-top: 80px;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 720px;
+}
+@media screen and (max-width: 480px) {
+  .loginform {
+    margin-top: 40px;
+  }
+}
+.form-required{
+  border-radius: 6px;
+  margin-right: 8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  width: 48px;
+  display: inline-block;
+  text-align: center;
+  background: #e91010;
+  color: #fff;
+  font-size: 14px;
+}
+@media screen and (max-width: 480px) {
+  .form-required {
+    border-radius: 4px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    width: 32px;
+    font-size: 10px;
+  }
+}
+.form-att{
+  font-size: 14px;
+}
+@media screen and (max-width: 480px) {
+  .form-att{
+    font-size: 10px;
+  }
+}
+
+.form-item {
+  border-top: 1px solid #ddd;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+@media screen and (max-width: 480px) {
+  .form-item {
+    padding-left: 14px;
+    padding-right: 14px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    flex-wrap: wrap;
+    width: auto;
+  }
+}
+.form-item:nth-child(5) {
+  border-bottom: 1px solid #ddd;
+}
+
+.form-parts{
+  display: flex;
+  align-items: center;
+}
+
+.form-item label {
+  width: 100%;
+  max-width: 100px;
+  letter-spacing: 0.05em;
+  font-weight: bold;
+  font-size: 18px;
+}
+@media screen and (max-width: 480px) {
+  .form-item label {
+    max-width: inherit;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+  }
+}
+.form-item label.isMsg {
+  margin-top: 8px;
+  margin-bottom: auto;
+}
+@media screen and (max-width: 480px) {
+  .form-item label.isMsg {
+    margin-top: 0;
+  }
+}
+
+
+.form-item input,
+.form-item select {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  margin-left: 40px;
+  padding-left: 1em;
+  padding-right: 1em;
+  height: 48px;
+  flex: 1;
+  width: 100%;
+  max-width: 410px;
+  background: #eaedf2;
+  font-size: 18px;
+}
+@media screen and (max-width: 480px) {
+  .form-item input,
+  .form-item select {
+    margin-left: 0;
+    margin-top: 18px;
+    height: 40px;
+    flex: inherit;
+    font-size: 15px;
+  }
+}
+.form-item textarea {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  margin-left: 40px;
+  padding-left: 1em;
+  padding-right: 1em;
+  height: 216px;
+  flex: 1;
+  width: 100%;
+  max-width: 410px;
+  background: #eaedf2;
+  font-size: 18px;
+}
+@media screen and (max-width: 480px) {
+  .form-item textarea {
+    margin-top: 18px;
+    margin-left: 0;
+    height: 200px;
+    flex: inherit;
+    font-size: 15px;
+  }
+}
+.form-btn,
+.form-btn-return {
+  border-radius: 6px;
+  margin-top: 32px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 64px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  width: 180px;
+  display: block;
+  letter-spacing: 0.05em;
+  color: #fff;
+  font-weight: bold;
+  font-size: 20px;
+}
+.form-btn{
+  background: #ff7f00;
+}
+.form-btn-return{
+  background: #91887f;
+}
+a.form-btn {
+  text-align: center;
+  color: #fff;
+  border: 2px solid #000;
+}
+a.form-btn:hover{
+  color: #fff;
+}
+@media screen and (max-width: 480px) {
+  .form-btn,
+  .form-btn-return {
+    margin-top: 24px;
+    margin-bottom: 32px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    width: 160px;
+    font-size: 16px;
+  }
+}
+</style>
+<form class="loginform aform" action="/login_exe.php" method="post" name="loginform"><input type="hidden" name="redirect_to" value="/?s=NEXUS"><input type="hidden" name="hdnType" value="login">
+  <div class="form-item">
+    <label for="id">ログインID<br></label>
+    <input type="email" name="txtLoginID" id="id" required  autocomplete="email" autocorrect="off" autocapitalize="off">
+  </div>
+  <div class="form-item">
+    <label for="password">パスワード</label>
+    <input type="password" name="txtLoginPassword" id="password" required autocomplete="current-password" autocorrect="off" autocapitalize="off">
+  </div>
+  <a href="/member/mypage/mypage_index.php">マイページ</a><br><input class="form-btn aform" type="submit" value="ログイン">
+  <p><a href="https://jiujitsunavi.com/member/entry_input.php">会員登録する</a><br><a href="/member/reminder_input.php">パスワードをお忘れの場合はこちら</a></p>
+</form></div></div>
+<div class="widget_content clearfix tcd_ad_widget" id="tcd_ad_widget-4">
+<a href="https://triforce-online.com/" target="_blank"><img src="https://jiujitsunavi.com/wp-content/uploads/2021/11/名称未設定-1-04-1.jpg" alt="" /></a>
 </div>
-		</aside><aside id="text-7" class="widget widget_text"><h1 class="widget-title">NEWAZA WORLD WEBSITE</h1>			<div class="textwidget"><p><a href="https://newaza-world.jimdofree.com/"><img loading="lazy" class="alignnone wp-image-583 size-medium" src="https://ogadojo.wordpress.com/wp-content/uploads/2018/01/ci.png?w=300" alt="" width="300" height="300" srcset="https://ogadojo.wordpress.com/wp-content/uploads/2018/01/ci.png?w=300 300w, https://ogadojo.wordpress.com/wp-content/uploads/2018/01/ci.png 600w, https://ogadojo.wordpress.com/wp-content/uploads/2018/01/ci.png?w=150 150w" sizes="auto, (max-width: 300px) 100vw, 300px" /></a></p>
+<div class="widget_content clearfix tcd_ad_widget" id="tcd_ad_widget-8">
+<a href="" target="_blank"><img src="https://jiujitsunavi.com/wp-content/uploads/2022/05/xtend-scaled.jpg" alt="" /></a>
 </div>
-		</aside>	</div><!-- #primary-sidebar -->
-	</div><!-- #secondary -->
+<div class="widget_content clearfix tcd_ad_widget" id="tcd_ad_widget-6">
+<a href="https://ro-man.site/" target="_blank"><img src="https://jiujitsunavi.com/wp-content/uploads/2026/06/roman_banner.jpg" alt="" /></a>
+</div>
+<div class="widget_content clearfix recipe_category_list_widget" id="recipe_category_list_widget-2">
+<h3 class="widget_headline rich_font"><span>カテゴリー</span></h3><ul>
+  <li><a href="https://jiujitsunavi.com/article_category/newsall/">NEWS ALL</a></li>
+ </ul>
+</div>
+</div>
+</div><!-- END #main_contents -->
 
-		</div><!-- #main -->
 
-		<footer id="colophon" class="site-footer">
+ <footer id="footer">
 
-			
-			<div class="site-info">
-												<a href="https://wordpress.com/ja/?ref=footer_custom_com" rel="nofollow">WordPress.com でサイトを構築</a>.
-			</div><!-- .site-info -->
-		</footer><!-- #colophon -->
-	</div><!-- #page -->
+    <div id="footer_top" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2021/06/IMG_2271_mobile_02.jpg) no-repeat center center; background-size:cover;">
 
-	<!--  -->
+   
+   <div id="footer_top_inner" class="clearfix no_menu">
+
+            <div id="footer_menu" class="footer_menu">
+     <h3 class="footer_headline rich_font">MENU</h3>
+     <ul id="menu-%e3%83%95%e3%83%83%e3%82%bf%e3%83%bc" class="menu"><li id="menu-item-447" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-447"><a href="https://jiujitsunavi.com/schedule/">SCHEDULE</a></li>
+<li id="menu-item-448" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-448"><a href="https://jiujitsunavi.com/navi-plus/">NAVI PLUS | 有料</a></li>
+<li id="menu-item-444" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-444"><a href="https://jiujitsunavi.com/movies/">MOVIES | 動画</a></li>
+<li id="menu-item-443" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-443"><a href="https://jiujitsunavi.com/?page_id=440">COLUMN | コラム</a></li>
+<li id="menu-item-445" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-445"><a href="https://jiujitsunavi.com/player-directory-%e9%81%b8%e6%89%8b%e5%90%8d%e9%91%91/">PLAYER DIRECTORY</a></li>
+<li id="menu-item-446" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-446"><a href="https://jiujitsunavi.com/jiu-jitsu-technique-%e6%9f%94%e8%a1%93%e3%83%86%e3%82%af%e3%83%8b%e3%83%83%e3%82%af%e8%be%9e%e5%85%b8/">Technique Encyclopedia</a></li>
+<li id="menu-item-459" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-459"><a href="https://jiujitsunavi.com/online-shop/">ONLINE SHOP</a></li>
+</ul>    </div>
+    
+    
+        <div id="footer_widget" class="clearfix">
+     <div class="widget_content clearfix recipe_post_list_widget" id="recipe_post_list_widget-3">
+<h3 class="footer_headline rich_font">新着News</h3><ol class="styled_post_list1 clearfix">
+ <li class="clearfix has_date">
+  <a class="clearfix animate_background" href="https://jiujitsunavi.com/article/photo-library_ws_ch13_2/">
+   <div class="image_wrap">
+    <div class="image" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2026/11/ws_ch13_phot2-520x520.jpeg) no-repeat center center; background-size:cover;"></div>
+   </div>
+   <div class="title_area">
+    <div class="title_area_inner">
+     <h4 class="title"><span>【PHOTO LIBRARY】第13回西日本柔術選手権 DAY 2 | 13th WEST JAPAN JIUJITSU CHAMPIONSHIP DAY 2</span></h4>
+     <p class="date"><time class="entry-date updated" datetime="2026-11-28T19:58:41+09:00">2026.11.28</time></p>    </div>
+   </div>
+  </a>
+ </li>
+ <li class="clearfix has_date">
+  <a class="clearfix animate_background" href="https://jiujitsunavi.com/article/photo-library_ws_ch13/">
+   <div class="image_wrap">
+    <div class="image" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2026/11/ws_ch13_phot-520x520.jpeg) no-repeat center center; background-size:cover;"></div>
+   </div>
+   <div class="title_area">
+    <div class="title_area_inner">
+     <h4 class="title"><span>【PHOTO LIBRARY】第13回西日本柔術選手権 DAY 1 | 13th WEST JAPAN JIUJITSU CHAMPIONSHIP DAY 1</span></h4>
+     <p class="date"><time class="entry-date updated" datetime="2026-11-26T20:01:54+09:00">2026.11.26</time></p>    </div>
+   </div>
+  </a>
+ </li>
+ <li class="clearfix has_date">
+  <a class="clearfix animate_background" href="https://jiujitsunavi.com/article/photo-library_ws_ng2/">
+   <div class="image_wrap">
+    <div class="image" style="background:url(https://jiujitsunavi.com/wp-content/uploads/2026/11/ws_ng2_phot-520x520.jpeg) no-repeat center center; background-size:cover;"></div>
+   </div>
+   <div class="title_area">
+    <div class="title_area_inner">
+     <h4 class="title"><span>【PHOTO LIBRARY】第2回西日本ノーギ柔術選手権 | 2nd NOGI WEST JAPAN JIUJITSU CHAMPIONSHIP</span></h4>
+     <p class="date"><time class="entry-date updated" datetime="2026-11-25T20:34:47+09:00">2026.11.25</time></p>    </div>
+   </div>
+  </a>
+ </li>
+</ol>
+</div>
+    </div>
+    
+   </div><!-- END #footer_top_inner -->
+      <div id="widget_area_overlay" style="background:rgba(0,0,0,0.5);"></div>
+     </div><!-- END #footer_top -->
+
+  <div id="footer_bottom">
+
+      <div id="footer_logo">
+    
+<h3 class="logo">
+ <a href="https://jiujitsunavi.com/" title="JIU-JITSU  NAVI | 柔術ナビ">
+    <img class="pc_logo_image" src="https://jiujitsunavi.com/wp-content/uploads/2021/05/Navi_500.png?1797334350" alt="JIU-JITSU  NAVI | 柔術ナビ" title="JIU-JITSU  NAVI | 柔術ナビ" width="250" height="50" />
+      <img class="mobile_logo_image" src="https://jiujitsunavi.com/wp-content/uploads/2021/05/Navi_420.png?1797334350" alt="JIU-JITSU  NAVI | 柔術ナビ" title="JIU-JITSU  NAVI | 柔術ナビ" width="210" height="42" />
+   </a>
+</h3>
+
+        <h3 class="desc">柔術ナビ -Grappling navigation portal site-</h3>
+       </div>
+
+         <ul id="footer_social_link" class="clearfix">
+    <li class="facebook"><a href="https://www.facebook.com/JIU-JITSU-NAVI-105060658461523" rel="nofollow" target="_blank" title="Facebook"><span>Facebook</span></a></li>    <li class="twitter"><a href="https://twitter.com/jiujitsunavi" rel="nofollow" target="_blank" title="Twitter"><span>Twitter</span></a></li>    <li class="insta"><a href="https://www.instagram.com/jiujitsunavi" rel="nofollow" target="_blank" title="Instagram"><span>Instagram</span></a></li>        <li class="youtube"><a href="https://www.youtube.com/channel/UCKe9RRqtYpGr19fQdr7YRRg" rel="nofollow" target="_blank" title="Youtube"><span>Youtube</span></a></li>           </ul>
+   
+  </div><!-- END #footer_bottom -->
+
+  <div id="return_top">
+   <a href="#body"><span>PAGE TOP</span></a>
+  </div>
+
+  <p id="copyright">Copyright © 2021 jiujitsunavi.com</p>
+
+ </footer>
+
+ 
+</div><!-- #container -->
+
+<div id="drawer_menu">
+  <nav>
+  <ul id="mobile_menu" class="menu"><li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-394"><a href="https://jiujitsunavi.com/">TOP</a></li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-56"><a href="#">NEWS</a>
+<ul class="sub-menu">
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-410"><a href="https://jiujitsunavi.com/article_category/newsall/">NEWS ALL</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-57"><a href="https://jiujitsunavi.com/article_category/domestic/">DOMESTIC | 国内</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-58"><a href="https://jiujitsunavi.com/article_category/world/">WORLD | 海外</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-62"><a href="https://jiujitsunavi.com/article_category/close_up/">CLOSE UP | 柔術家紹介</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1703"><a href="https://jiujitsunavi.com/article_category/interview">INTERVIEW | インタビュー</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2486"><a href="https://jiujitsunavi.com/article_category/judo">JUDO｜柔道</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1730"><a href="https://jiujitsunavi.com/article_category/sambo">SAMBO | サンボ</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-3976"><a href="https://jiujitsunavi.com/article_category/announcement">ANNOUNCEMENT｜告知</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1701"><a href="https://jiujitsunavi.com/article_category/special">SPECIAL | スペシャル</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-5509"><a href="https://jiujitsunavi.com/event/">EVENT｜イベント</a></li>
+</ul>
+</li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-140"><a href="https://jiujitsunavi.com/schedule">SCHEDULE</a></li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-455"><a href="#">NAVI PLUS</a>
+<ul class="sub-menu">
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-119"><a href="https://jiujitsunavi.com/navi-plus">About NAVI PLUS</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-64"><a href="https://jiujitsunavi.com/article_category/column/">COLUMN | コラム</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-4011"><a href="https://jiujitsunavi.com/photo-library/">PHOTO LIBRARY｜フォトライブラリー</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-65"><a href="https://jiujitsunavi.com/article_category/movies/">MOVIES | 動画</a></li>
+	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1047"><a href="https://jiujitsunavi.com/navi-plus-kiyaku/">NAVI PLUS 利用規約｜NAVI PLUS Terms of Use</a></li>
+</ul>
+</li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-224"><a href="#">About Site</a>
+<ul class="sub-menu">
+	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-232"><a href="https://jiujitsunavi.com/about-jiu-jitsu-navi-jiu-jitsu-navi%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6/">About JIU-JITSU NAVI</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-67"><a href="https://jiujitsunavi.com/company">COMPANY</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-128"><a href="https://jiujitsunavi.com/partnership">PARTNERSHIP</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-134"><a href="https://jiujitsunavi.com/biography-of-yusuke-shinmyo/">BIOGRAPHY OF SHINMYO</a></li>
+	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-231"><a href="https://jiujitsunavi.com/takashi-iga-photo-exhibition/">Takashi Iga Photo Exhibition</a></li>
+	<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-151"><a href="https://jiujitsunavi.com/trade/">特定商取引法に基づく表示について</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-949"><a rel="privacy-policy" href="https://jiujitsunavi.com/privacy-policy/">プライバシーポリシー</a></li>
+</ul>
+</li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1370"><a href="https://jiujitsunavi.base.shop/">ONLINE SHOP</a></li>
+</ul> </nav>
+  <div id="mobile_banner">
+    <div class="banner">
+   <a href="https://triforce-online.com/" target="_blank"><img src="" alt="" title="" /></a>
+  </div>
+    <div class="banner">
+   <a href=""><img src="" alt="" title="" /></a>
+  </div>
+   </div><!-- END #header_mobile_banner -->
+</div>
+
+<script>
+jQuery(document).ready(function($){
+  });
+</script>
+
+
 <script type="speculationrules">
-{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/files/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/pub/twentyfourteen/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/every_tcd075/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
 </script>
-<script id="grofiles-cards-js" src="//0.gravatar.com/js/hovercards/hovercards.min.js?ver=202651fffb5f6f8dc7a9c7ad08f16ba2e694fddff32cc1793b3fe3b32aaa232a52550e"></script>
-<script id="wpgroho-js-extra">
-var WPGroHo = {"my_hash":""};
-//# sourceURL=wpgroho-js-extra
-</script>
-<script crossorigin='anonymous' type='text/javascript'  src='/wp-content/mu-plugins/gravatar-hovercards/wpgroho.js?m=1795391107i'></script>
-
-	<script>
-		// Initialize and attach hovercards to all gravatars
-		( function() {
-			function init() {
-				if ( typeof Gravatar === 'undefined' ) {
-					return;
-				}
-
-				if ( typeof Gravatar.init !== 'function' ) {
-					return;
-				}
-
-				Gravatar.profile_cb = function ( hash, id ) {
-					WPGroHo.syncProfileData( hash, id );
-				};
-
-				Gravatar.my_hash = WPGroHo.my_hash;
-				Gravatar.init(
-					'body',
-					'#wp-admin-bar-my-account',
-					{
-						i18n: {
-							'Edit your profile →': 'プロフィールを編集 →',
-							'View profile →': 'プロフィールを表示→',
-							'Contact': 'お問い合わせ',
-							'Send money': '送金する',
-							'Sorry, we are unable to load this Gravatar profile.': 'この Gravatar プロフィールを読み込めません。',
-							'Gravatar not found.': 'Gravatar が見つかりません。',
-							'Too Many Requests.': 'リクエスト数が多すぎます。',
-							'Internal Server Error.': '内部サーバーエラー。',
-							'Is this you?': 'このユーザーはあなたですか ?',
-							'Claim your free profile.': '無料プロフィールを取得しましょう。',
-							'Email': 'メール',
-							'Home Phone': '自宅電話番号',
-							'Work Phone': '職場電話番号',
-							'Cell Phone': '携帯電話番号',
-							'Contact Form': 'お問い合わせフォーム',
-							'Calendar': 'カレンダー',
-						},
-					}
-				);
-			}
-
-			if ( document.readyState !== 'loading' ) {
-				init();
-			} else {
-				document.addEventListener( 'DOMContentLoaded', init );
-			}
-		} )();
-	</script>
-
-		<div style="display:none">
+<div id="modal_overlay">
+	<div class="login_form_wrap form_wrap modal_wrap" id="login_modal_wrap">
+		<div class="login_form_area">
+			<form id="js-modal-login-form" class="membership-form" action="https://jiujitsunavi.com/?memberpage=login" method="post">
+				<h2 class="headline">ログイン</h2>
+				<div class="email">
+					<input class="input_field" type="email" name="log" value="" placeholder="メールアドレス" required>
+				</div>
+				<div class="password">
+					<input class="input_field" type="password" name="pwd" value="" placeholder="パスワード" required>
+				</div>
+				<div class="remember"><label><input name="rememberme" type="checkbox" value="forever">ログイン情報を記憶する</label></div>
+				<div class="submit">
+					<input type="submit" value="ログイン">
+					<input type="hidden" name="redirect_to" value="https://jiujitsunavi.com/?s=NEXUS">
+				</div>
+				<a id="lost_password" href="https://jiujitsunavi.com/?memberpage=reset_password">パスワードを忘れた場合</a>
+			</form>
+		</div>
+		<a class="close_modal_button" href="#">CLOSE</a>
 	</div>
-			<div id="actionbar" dir="ltr" style="display: none;"
-				class="actnbr-pub-twentyfourteen" role="region" aria-label="サイトのアクション">
-			<span class="actnbr-live" aria-live="polite"></span>
-			<ul>
-								<li class="actnbr-ellipsis actnbr-hidden">
-					<button type="button" class="actnbr-more-toggle" aria-haspopup="true" aria-expanded="false" aria-label="詳細設定">
-						<svg class="actnbr-icon actnbr-icon-more-horizontal" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor"><path d="M11 13h2v-2h-2v2zm-6 0h2v-2H5v2zm12-2v2h2v-2h-2z"/></svg>					</button>
-					<div class="actnbr-popover actnbr-menu" role="menu" aria-label="サイトオプション">
-						<div class="actnbr-menu__group" role="group"><a role="menuitem" class="actnbr-menu__item actnbr-sitename" href="http://oga-dojo.com"><img loading='lazy' alt='' src='https://oga-dojo.com/wp-content/uploads/2017/12/e38384e382a4e38383e382bfe383bce382a2e382a4e382b3e383b3.png?w=50' srcset='https://oga-dojo.com/wp-content/uploads/2017/12/e38384e382a4e38383e382bfe383bce382a2e382a4e382b3e383b3.png?w=50 1x, https://oga-dojo.com/wp-content/uploads/2017/12/e38384e382a4e38383e382bfe383bce382a2e382a4e382b3e383b3.png?w=75 1.5x, https://oga-dojo.com/wp-content/uploads/2017/12/e38384e382a4e38383e382bfe383bce382a2e382a4e382b3e383b3.png?w=100 2x, https://oga-dojo.com/wp-content/uploads/2017/12/e38384e382a4e38383e382bfe383bce382a2e382a4e382b3e383b3.png?w=150 3x, https://oga-dojo.com/wp-content/uploads/2017/12/e38384e382a4e38383e382bfe383bce382a2e382a4e382b3e383b3.png?w=200 4x' class='avatar avatar-50' height='50' width='50' /><span class="actnbr-menu__label">大賀道場</span></a></div><div class="actnbr-menu__group" role="group"><a role="menuitem" class="actnbr-menu__item actnbr-shortlink" href="https://wp.me/P9uprP-3Q"><span class="actnbr-menu__label actnbr-shortlink__text">短縮リンクをコピー</span><span class="actnbr-menu__icon actnbr-shortlink__icon"><svg class="actnbr-icon actnbr-icon-copy" width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"/></svg></span><span class="actnbr-menu__icon actnbr-shortlink__icon-copied"><svg class="actnbr-icon actnbr-icon-check" width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="fill: none" stroke="currentColor" stroke-width="1.5"><path d="M7 12L10 15L17 8" vector-effect="non-scaling-stroke"/></svg></span></a></div><div class="actnbr-menu__group" role="group"><a role="menuitem" class="actnbr-menu__item actnbr-subs" href="https://subscribe.wordpress.com/"><span class="actnbr-menu__label">購読管理</span></a><a role="menuitem" class="actnbr-menu__item actnbr-signup" href="https://wordpress.com/start/"><span class="actnbr-menu__label">登録</span></a><a role="menuitem" class="actnbr-menu__item actnbr-login" href="https://wordpress.com/log-in?redirect_to=https%3A%2F%2Fr-login.wordpress.com%2Fremote-login.php%3Faction%3Dlink%26back%3Dhttps%253A%252F%252Foga-dojo.com%252Frep%252F"><span class="actnbr-menu__label">ログイン</span></a></div><div class="actnbr-menu__group" role="group"><a role="menuitem" class="actnbr-menu__item flb-report" href="https://wordpress.com/abuse/?report_url=https://oga-dojo.com/rep/" target="_blank" rel="noopener noreferrer"><span class="actnbr-menu__label">このコンテンツを報告</span><span class="actnbr-menu__icon"><svg class="actnbr-icon actnbr-icon-external" width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor"><path d="M19.5 4.5h-7V6h4.44l-5.97 5.97 1.06 1.06L18 7.06v4.44h1.5v-7Zm-13 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3H17v3a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h3V5.5h-3Z"/></svg></span></a></div>					</div>
-				</li>
-			</ul>
-		</div>
-		<script>
-window.addEventListener( "DOMContentLoaded", function () {
-				var link = document.createElement( "link" );
-				link.href = "\/wp-content\/mu-plugins\/jetpack-plugin\/sun\/jetpack_vendor\/automattic\/jetpack-newsletter\/src\/..\/build\/action-bar.css?ver=53f8c839663979c89a1c";
-				link.rel = "stylesheet";
-				document.head.appendChild( link );
-
-				var script = document.createElement( "script" );
-				script.src = "\/wp-content\/mu-plugins\/jetpack-plugin\/sun\/jetpack_vendor\/automattic\/jetpack-newsletter\/src\/..\/build\/action-bar.js?ver=53f8c839663979c89a1c";
-				document.body.appendChild( script );
-			} );
-</script>
-<link rel="prefetch" href="/wp-content/mu-plugins/jetpack-plugin/sun/_inc/blocks/swiper.js" as="script" />
-		<div id="jp-carousel-loading-overlay" style="display: none;">
-			<div id="jp-carousel-loading-wrapper">
-				<span id="jp-carousel-library-loading"><svg class="jetpack-spinner" width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="none" stroke="#ddd" stroke-width="8"/><path d="M 50 4 A 46 46 0 0 1 96 50" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" dur="1.4s" from="0 50 50" to="360 50 50" repeatCount="indefinite"/></path></svg></span>
-			</div>
-		</div>
-		<div class="jp-carousel-overlay" style="display: none;">
-
-		<div class="jp-carousel-container">
-			<!-- The Carousel Swiper -->
-			<div
-				class="jp-carousel-wrap swiper jp-carousel-swiper-container jp-carousel-transitions"
-				itemscope
-				itemtype="https://schema.org/ImageGallery">
-				<div class="jp-carousel swiper-wrapper"></div>
-				<div class="jp-swiper-button-prev swiper-button-prev">
-					<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-						<mask id="maskPrev" mask-type="alpha" maskUnits="userSpaceOnUse" x="8" y="6" width="9" height="12">
-							<path d="M16.2072 16.59L11.6496 12L16.2072 7.41L14.8041 6L8.8335 12L14.8041 18L16.2072 16.59Z" fill="white"/>
-						</mask>
-						<g mask="url(#maskPrev)">
-							<rect x="0.579102" width="23.8823" height="24" fill="#FFFFFF"/>
-						</g>
-					</svg>
+	<div class="password_form_wrap form_wrap modal_wrap" id="password_modal_wrap">
+		<div class="password_form_area">
+			<form id="js-modal-reset-password-form" class="membership-form" action="https://jiujitsunavi.com/?memberpage=reset_password" method="post">
+				<h2 class="headline">パスワード再設定</h2>
+				<p>メールアドレスを入力してください。<br>
+入力されたメールアドレスにパスワード再発行のメールをお送りします。</p>
+				<div class="email">
+					<input class="input_field" type="email" name="email" value="" placeholder="メールアドレス" required>
 				</div>
-				<div class="jp-swiper-button-next swiper-button-next">
-					<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-						<mask id="maskNext" mask-type="alpha" maskUnits="userSpaceOnUse" x="8" y="6" width="8" height="12">
-							<path d="M8.59814 16.59L13.1557 12L8.59814 7.41L10.0012 6L15.9718 12L10.0012 18L8.59814 16.59Z" fill="white"/>
-						</mask>
-						<g mask="url(#maskNext)">
-							<rect x="0.34375" width="23.8822" height="24" fill="#FFFFFF"/>
-						</g>
-					</svg>
+				<div class="submit">
+					<input type="submit" value="メールを送信する">
+					<input type="hidden" name="nonce" value="233b959c53">
 				</div>
-			</div>
-			<!-- The main close buton -->
-			<div class="jp-carousel-close-hint">
-				<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-					<mask id="maskClose" mask-type="alpha" maskUnits="userSpaceOnUse" x="5" y="5" width="15" height="14">
-						<path d="M19.3166 6.41L17.9135 5L12.3509 10.59L6.78834 5L5.38525 6.41L10.9478 12L5.38525 17.59L6.78834 19L12.3509 13.41L17.9135 19L19.3166 17.59L13.754 12L19.3166 6.41Z" fill="white"/>
-					</mask>
-					<g mask="url(#maskClose)">
-						<rect x="0.409668" width="23.8823" height="24" fill="#FFFFFF"/>
-					</g>
-				</svg>
-			</div>
-			<!-- Image info, comments and meta -->
-			<div class="jp-carousel-info">
-				<div class="jp-carousel-info-footer">
-					<div class="jp-carousel-pagination-container">
-						<div class="jp-swiper-pagination swiper-pagination"></div>
-						<div class="jp-carousel-pagination"></div>
-					</div>
-					<div class="jp-carousel-photo-title-container">
-						<div class="jp-carousel-photo-caption"></div>
-					</div>
-					<div class="jp-carousel-photo-icons-container">
-						<a href="#" class="jp-carousel-icon-btn jp-carousel-icon-info" aria-label="写真のメタデータ表示を切り替え">
-							<span class="jp-carousel-icon">
-								<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-									<mask id="maskInfo" mask-type="alpha" maskUnits="userSpaceOnUse" x="2" y="2" width="21" height="20">
-										<path fill-rule="evenodd" clip-rule="evenodd" d="M12.7537 2C7.26076 2 2.80273 6.48 2.80273 12C2.80273 17.52 7.26076 22 12.7537 22C18.2466 22 22.7046 17.52 22.7046 12C22.7046 6.48 18.2466 2 12.7537 2ZM11.7586 7V9H13.7488V7H11.7586ZM11.7586 11V17H13.7488V11H11.7586ZM4.79292 12C4.79292 16.41 8.36531 20 12.7537 20C17.142 20 20.7144 16.41 20.7144 12C20.7144 7.59 17.142 4 12.7537 4C8.36531 4 4.79292 7.59 4.79292 12Z" fill="white"/>
-									</mask>
-									<g mask="url(#maskInfo)">
-										<rect x="0.8125" width="23.8823" height="24" fill="#FFFFFF"/>
-									</g>
-								</svg>
-							</span>
-						</a>
-												<a href="#" class="jp-carousel-icon-btn jp-carousel-icon-comments" aria-label="写真のコメント表示を切り替え">
-							<span class="jp-carousel-icon">
-								<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-									<mask id="maskComments" mask-type="alpha" maskUnits="userSpaceOnUse" x="2" y="2" width="21" height="20">
-										<path fill-rule="evenodd" clip-rule="evenodd" d="M4.3271 2H20.2486C21.3432 2 22.2388 2.9 22.2388 4V16C22.2388 17.1 21.3432 18 20.2486 18H6.31729L2.33691 22V4C2.33691 2.9 3.2325 2 4.3271 2ZM6.31729 16H20.2486V4H4.3271V18L6.31729 16Z" fill="white"/>
-									</mask>
-									<g mask="url(#maskComments)">
-										<rect x="0.34668" width="23.8823" height="24" fill="#FFFFFF"/>
-									</g>
-								</svg>
-
-								<span class="jp-carousel-has-comments-indicator" aria-label="この画像にはコメントがあります。"></span>
-							</span>
-						</a>
-											</div>
-				</div>
-				<div class="jp-carousel-info-extra">
-					<div class="jp-carousel-info-content-wrapper">
-						<div class="jp-carousel-photo-title-container">
-							<div class="jp-carousel-photo-title"></div>
-						</div>
-						<div class="jp-carousel-comments-wrapper">
-															<div id="jp-carousel-comments-loading">
-									<span>コメントを読み込み中…</span>
-								</div>
-								<div class="jp-carousel-comments"></div>
-								<div id="jp-carousel-comment-form-container">
-									<span id="jp-carousel-comment-form-spinner"><svg class="jetpack-spinner" width="20" height="20" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="none" stroke="#ddd" stroke-width="8"/><path d="M 50 4 A 46 46 0 0 1 96 50" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" dur="1.4s" from="0 50 50" to="360 50 50" repeatCount="indefinite"/></path></svg></span>
-									<div id="jp-carousel-comment-post-results"></div>
-																														<form id="jp-carousel-comment-form">
-												<label for="jp-carousel-comment-form-comment-field" class="screen-reader-text">コメントをどうぞ</label>
-												<textarea
-													name="comment"
-													class="jp-carousel-comment-form-field jp-carousel-comment-form-textarea"
-													id="jp-carousel-comment-form-comment-field"
-													placeholder="コメントをどうぞ"
-												></textarea>
-												<div id="jp-carousel-comment-form-submit-and-info-wrapper">
-													<div id="jp-carousel-comment-form-commenting-as">
-																													<fieldset>
-																<label for="jp-carousel-comment-form-email-field">メール (必須)</label>
-																<input type="text" name="email" class="jp-carousel-comment-form-field jp-carousel-comment-form-text-field" id="jp-carousel-comment-form-email-field" />
-															</fieldset>
-															<fieldset>
-																<label for="jp-carousel-comment-form-author-field">名前 (必須)</label>
-																<input type="text" name="author" class="jp-carousel-comment-form-field jp-carousel-comment-form-text-field" id="jp-carousel-comment-form-author-field" />
-															</fieldset>
-															<fieldset>
-																<label for="jp-carousel-comment-form-url-field">サイト</label>
-																<input type="text" name="url" class="jp-carousel-comment-form-field jp-carousel-comment-form-text-field" id="jp-carousel-comment-form-url-field" />
-															</fieldset>
-																											</div>
-													<input
-														type="submit"
-														name="submit"
-														class="jp-carousel-comment-form-button"
-														id="jp-carousel-comment-form-button-submit"
-														value="コメントを送信" />
-												</div>
-											</form>
-																											</div>
-													</div>
-						<div class="jp-carousel-image-meta">
-							<div class="jp-carousel-title-and-caption">
-								<div class="jp-carousel-photo-info">
-									<div class="jp-carousel-caption" itemprop="caption description"></div>
-								</div>
-
-								<div class="jp-carousel-photo-description"></div>
-							</div>
-							<a class="jp-carousel-image-download" href="#" aria-label="画像をダウンロード" target="_blank" style="display: none;">
-								<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-									<mask id="mask0" mask-type="alpha" maskUnits="userSpaceOnUse" x="3" y="3" width="19" height="18">
-										<path fill-rule="evenodd" clip-rule="evenodd" d="M5.84615 5V19H19.7775V12H21.7677V19C21.7677 20.1 20.8721 21 19.7775 21H5.84615C4.74159 21 3.85596 20.1 3.85596 19V5C3.85596 3.9 4.74159 3 5.84615 3H12.8118V5H5.84615ZM14.802 5V3H21.7677V10H19.7775V6.41L9.99569 16.24L8.59261 14.83L18.3744 5H14.802Z" fill="white"/>
-									</mask>
-									<g mask="url(#mask0)">
-										<rect x="0.870605" width="23.8823" height="24" fill="#FFFFFF"/>
-									</g>
-								</svg>
-								<span class="jp-carousel-download-text"></span>
-							</a>
-							<div class="jp-carousel-image-map" style="display: none;"></div>
-						</div>
-					</div>
-				</div>
-			</div>
+			</form>
 		</div>
-
-		</div>
-					<div id="fb-root"></div>
-			<script>(function(d, s, id) { var js, fjs = d.getElementsByTagName(s)[0]; if (d.getElementById(id)) return; js = d.createElement(s); js.id = id; js.src = 'https://connect.facebook.net/ja_JP/sdk.js#xfbml=1&amp;appId=249643311490&version=v2.3'; fjs.parentNode.insertBefore(js, fjs); }(document, 'script', 'facebook-jssdk'));</script>
-			<script>
-			document.body.addEventListener( 'is.post-load', function() {
-				if ( 'undefined' !== typeof FB ) {
-					FB.XFBML.parse();
-				}
-			} );
-			</script>
-						<script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'https';if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src=p+'://platform.twitter.com/widgets.js';fjs.parentNode.insertBefore(js,fjs);}}(document, 'script', 'twitter-wjs');</script>
-			
-	<script type="text/javascript">
-		(function () {
-			var wpcom_reblog = {
-				source: 'toolbar',
-
-				toggle_reblog_box_flair: function (obj_id, post_id) {
-
-					// Go to site selector. This will redirect to their blog if they only have one.
-					const postEndpoint = `https://wordpress.com/post`;
-
-					// Ideally we would use the permalink here, but fortunately this will be replaced with the 
-					// post permalink in the editor.
-					const originalURL = `${ document.location.href }?page_id=${ post_id }`; 
-					
-					const url =
-						postEndpoint +
-						'?url=' +
-						encodeURIComponent( originalURL ) +
-						'&is_post_share=true' +
-						'&v=5';
-
-					const redirect = function () {
-						if (
-							! window.open( url, '_blank' )
-						) {
-							location.href = url;
-						}
-					};
-
-					if ( /Firefox/.test( navigator.userAgent ) ) {
-						setTimeout( redirect, 0 );
-					} else {
-						redirect();
-					}
-				},
-			};
-
-			window.wpcom_reblog = wpcom_reblog;
-		})();
-	</script>
-<script id="jetpack-carousel-js-extra">
-var jetpackSwiperLibraryPath = {"url":"/wp-content/mu-plugins/jetpack-plugin/sun/_inc/blocks/swiper.js"};
-var jetpackCarouselStrings = {"widths":[370,700,1000,1200,1400,2000],"is_logged_in":"","lang":"ja","ajaxurl":"https://oga-dojo.com/wp-admin/admin-ajax.php","nonce":"e24dedf3e2","display_exif":"1","display_comments":"1","single_image_gallery":"1","single_image_gallery_media_file":"","background_color":"black","comment":"\u30b3\u30e1\u30f3\u30c8","post_comment":"\u30b3\u30e1\u30f3\u30c8\u3092\u9001\u4fe1","write_comment":"\u30b3\u30e1\u30f3\u30c8\u3092\u3069\u3046\u305e","image_label":"\u753b\u50cf\u3092\u30d5\u30eb\u30b9\u30af\u30ea\u30fc\u30f3\u3067\u958b\u304d\u307e\u3059\u3002","download_original":"\u30d5\u30eb\u30b5\u30a4\u30ba\u8868\u793a \u003Cspan class=\"photo-size\"\u003E{0}\u003Cspan class=\"photo-size-times\"\u003E\u00d7\u003C/span\u003E{1}\u003C/span\u003E","no_comment_text":"\u30b3\u30e1\u30f3\u30c8\u306e\u30e1\u30c3\u30bb\u30fc\u30b8\u3092\u3054\u8a18\u5165\u304f\u3060\u3055\u3044\u3002","no_comment_email":"\u30b3\u30e1\u30f3\u30c8\u3059\u308b\u306b\u306f\u30e1\u30fc\u30eb\u30a2\u30c9\u30ec\u30b9\u3092\u3054\u8a18\u5165\u304f\u3060\u3055\u3044\u3002","no_comment_author":"\u30b3\u30e1\u30f3\u30c8\u3059\u308b\u306b\u306f\u304a\u540d\u524d\u3092\u3054\u8a18\u5165\u304f\u3060\u3055\u3044\u3002","comment_post_error":"\u30b3\u30e1\u30f3\u30c8\u6295\u7a3f\u306e\u969b\u306b\u30a8\u30e9\u30fc\u304c\u767a\u751f\u3057\u307e\u3057\u305f\u3002\u5f8c\u307b\u3069\u3082\u3046\u4e00\u5ea6\u304a\u8a66\u3057\u304f\u3060\u3055\u3044\u3002","comment_approved":"\u30b3\u30e1\u30f3\u30c8\u304c\u627f\u8a8d\u3055\u308c\u307e\u3057\u305f\u3002","comment_unapproved":"\u30b3\u30e1\u30f3\u30c8\u306f\u627f\u8a8d\u5f85\u3061\u4e2d\u3067\u3059\u3002","camera":"\u30ab\u30e1\u30e9","aperture":"\u7d5e\u308a","shutter_speed":"\u30b7\u30e3\u30c3\u30bf\u30fc\u30b9\u30d4\u30fc\u30c9","focal_length":"\u7126\u70b9\u8ddd\u96e2","copyright":"\u8457\u4f5c\u6a29\u8868\u793a","comment_registration":"0","require_name_email":"1","login_url":"https://ogadojo.wordpress.com/wp-login.php?redirect_to=https%3A%2F%2Foga-dojo.com%2Frep%2F","blog_id":"140234689","meta_data":["camera","aperture","shutter_speed","focal_length","copyright"],"loading_comments":"\u30b3\u30e1\u30f3\u30c8\u3092\u8aad\u307f\u8fbc\u307f\u4e2d\u2026","stats_query_args":"blog=140234689&v=wpcom&tz=9&user_id=0&subd=ogadojo","is_public":"1"};
-//# sourceURL=jetpack-carousel-js-extra
+		<a class="close_modal_button" href="#">CLOSE</a>
+	</div>
+</div>
+<script id="jquery-form-js" src="https://jiujitsunavi.com/wp-includes/js/jquery/jquery.form.min.js?ver=4.3.0"></script>
+<script id="tcd-membership-js-extra">
+var TCD_MEMBERSHIP = {"ajax_url":"https://jiujitsunavi.com/wp-admin/admin-ajax.php","ajax_error_message":"\u30a8\u30e9\u30fc\u304c\u767a\u751f\u3057\u307e\u3057\u305f\u3002\u3082\u3046\u4e00\u5ea6\u304a\u8a66\u3057\u304f\u3060\u3055\u3044\u3002","not_image_file":"\u753b\u50cf\u30d5\u30a1\u30a4\u30eb\u3092\u9078\u629e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"};
+//# sourceURL=tcd-membership-js-extra
 </script>
-<script id="sharing-js-js-extra">
-var sharing_js_options = {"lang":"en","counts":"1","is_stats_active":"1"};
-//# sourceURL=sharing-js-js-extra
-</script>
-<script crossorigin='anonymous' type='text/javascript'  src='/_static/??-eJydjsEOgjAQRH9I2KBE48H4Kaa0KxTabe12Q/h7iQFDOHjwNjN5uzMwxkIHykgZvBTRSWuJwdkBGV6Cgp0i4zCVPR9gA+cO/YxEaSCPczA9g6SMSNAzPIV0toF4f7Wp6DFHpYfFAwvBw5KGRqwzoFUKwui+2BqU3tKPrytWjFEHv7N/r+FOJTTKmOkjLbXLjLu/VZfr+VRX9bHq3ylifVM='></script>
-<script id="sharing-js-js-after">
-window.WPCOM_sharing_popups = window.WPCOM_sharing_popups || {};
-window.WPCOM_sharing_popups[ "facebook" ] = "menubar=1,resizable=1,width=600,height=400";
-//# sourceURL=sharing-js-js-after
-</script>
+<script id="tcd-membership-js" src="https://jiujitsunavi.com/wp-content/themes/every_tcd075/js/membership.js?ver=2.3.1"></script>
 <script id="wp-emoji-settings" type="application/json">
-{"baseUrl":"https://s0.wp.com/wp-content/mu-plugins/wpcom-smileys/twemoji/2/72x72/","ext":".png","svgUrl":"https://s0.wp.com/wp-content/mu-plugins/wpcom-smileys/twemoji/2/svg/","svgExt":".svg","source":{"concatemoji":"/wp-includes/js/wp-emoji-release.min.js?m=1794848738i&ver=7.2-RC4-65917"}}
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://jiujitsunavi.com/wp-includes/js/wp-emoji-release.min.js?ver=7.1.4"}}
 </script>
 <script type="module">
 /*! This file is auto-generated */
-var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const o=JSON.parse(t.text),s=(window._wpemojiSettings=o,"wpEmojiSettingsSupports"),i=["flag","emoji"];function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function f(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\udec8")}}function l(e,t,n,r){let a;if(!(a=("undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0})))throw new Error("Unable to obtain a 2D context for the emoji support tests.");a.textBaseline="top",a.font="600 32px Arial";const o={};return e.forEach(e=>{o[e]=t(a,e,n,r)}),o}function g(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}o.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{var e=function(){try{var e=sessionStorage.getItem(s);if(null===e)return null;var t=JSON.parse(e);if("object"==typeof t&&"number"==typeof t.timestamp&&(new Date).valueOf()<t.timestamp+604800&&"object"==typeof t.supportTests)return t.supportTests}catch(e){}return null}();if(e)t(e);else{if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&"function"==typeof URL.createObjectURL&&"undefined"!=typeof Blob)try{var n="postMessage("+l.toString()+"("+[JSON.stringify(i),u.toString(),p.toString(),f.toString()].join(",")+"));",r=new Blob([n],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{c(e.data),a.terminate(),t(e.data)})}catch(e){}e=l(i,u,p,f);c(e),t(e)}}).then(e=>{for(const a in e){var t=a,n=e[t];o.supports[t]=n,o.supports.everything=o.supports.everything&&n,"flag"!==t&&(o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&n)}var r;o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&!o.supports.flag,o.supports.everything||((r=o.source||{}).concatemoji?g(r.concatemoji):r.wpemoji&&r.twemoji&&(g(r.twemoji),g(r.wpemoji)))});
-//# sourceURL=/wp-includes/js/wp-emoji-loader.min.js
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const r=JSON.parse(t.text),s=(window._wpemojiSettings=r,"wpEmojiSettingsSupports"),o=["flag","emoji"];function i(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function c(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function p(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\u1fac8")}return!1}function f(e,t,n,r){let a;const s=(a="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0}),o=(s.textBaseline="top",s.font="600 32px Arial",{});return e.forEach(e=>{o[e]=t(s,e,n,r)}),o}function a(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}r.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{let n=function(){try{var e=JSON.parse(sessionStorage.getItem(s));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+f.toString()+"("+[JSON.stringify(o),u.toString(),c.toString(),p.toString()].join(",")+"));",r=new Blob([e],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{i(n=e.data),a.terminate(),t(n)})}catch(e){}i(n=f(o,u,c,p))}t(n)}).then(e=>{for(const n in e)r.supports[n]=e[n],r.supports.everything=r.supports.everything&&r.supports[n],"flag"!==n&&(r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&r.supports[n]);var t;r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&!r.supports.flag,r.supports.everything||((t=r.source||{}).concatemoji?a(t.concatemoji):t.wpemoji&&t.twemoji&&(a(t.twemoji),a(t.wpemoji)))});
+//# sourceURL=https://jiujitsunavi.com/wp-includes/js/wp-emoji-loader.min.js
 </script>
-<script src="//stats.wp.com/w.js?72" defer></script> <script type="text/javascript">
-_tkq = window._tkq || [];
-_stq = window._stq || [];
-_tkq.push(['storeContext', {'blog_id':'140234689','blog_tz':'9','user_lang':'ja','blog_lang':'ja','user_id':'0'}]);
-		// Prevent sending pageview tracking from WP-Admin pages.
-		_stq.push(['view', {'blog':'140234689','v':'wpcom','tz':'9','user_id':'0','post':'238','subd':'ogadojo'}]);
-		_stq.push(['extra', {'crypt':'UE5tW3cvZGQ/JUs1UEpqTEJUUE5JaFo0OVtmenYtbV1PLDEmZjZdSm12N2xaaXJuN0hVMWRVVy0mRjRMfkM0bzVDK2dpUXZUWCVJWjNbV1traVpoJj85Y0c0WFlSfmxZbS9IUGRlR3crTzFXT2JLanwyUjY2OG98TitdQV9WRixyfmcyQUtLWTFHNXZlalYuSlpqazQ1VGRnJjlQUV9YLXl0X0p3RXQ0R1pGNTNIUmRkLD90M04='}]);
-_stq.push([ 'clickTrackerInit', '140234689', '238' ]);
-</script>
-<noscript><img src="https://pixel.wp.com/b.gif?v=noscript" style="height:1px;width:1px;overflow:hidden;position:absolute;bottom:1px;" alt="" /></noscript>
-<meta id="bilmur" property="bilmur:data" content="" data-provider="wordpress.com" data-service="simple" data-site-tz="Asia/Tokyo" data-custom-props="{&quot;font_type&quot;:&quot;customizer&quot;,&quot;font_customizer_mode&quot;:&quot;native&quot;,&quot;enq_jquery&quot;:&quot;1&quot;,&quot;logged_in&quot;:&quot;0&quot;,&quot;wptheme&quot;:&quot;pub\/twentyfourteen&quot;,&quot;wptheme_is_block&quot;:&quot;0&quot;}"   >
-		<script defer src="/wp-content/js/bilmur.min.js?i=24&amp;m=202651"></script> 	</body>
+</body>
 </html>
-<!--
-	generated in 0.624 seconds
-	103695 bytes batcached for 300 seconds
--->
