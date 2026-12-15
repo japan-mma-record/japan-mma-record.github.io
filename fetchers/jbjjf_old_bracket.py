@@ -8,7 +8,7 @@
 - 順位に名前の無い選手の試合は、欠場だったかもしれないので入れない。同じ所属どうしも入れない（試合をせずに順位を決めることがある）。
 - 表が2ページにまたがる区分、表と順位の名前・つながりが合わない区分は、区分ごと入れない。決まり手は出典に無いので空。
 大会は PDF の選手と入賞者（data/podium.tsv の jbjjf）の名前が区分ごとに合う大会に決める（略号の名前では決めない）。
-使い方：python3 fetchers/jbjjf_old_bracket.py <PDF のフォルダ> [--save] [--show]   PDF の名前は「<年>__<略号>__<ファイル名>.pdf」（表の PDF が無い大会は「…__entry_list2.htm」を置くと、参加2人の区分の決勝だけ入れる）
+使い方：python3 fetchers/jbjjf_old_bracket.py <PDF のフォルダ> [--save] [--show] [--pro 団体キー,団体キー]   PDF の名前は「<年>__<略号>__<ファイル名>.pdf」（表の PDF が無い大会は「…__entry_list2.htm」を置くと、参加2人の区分の決勝だけ入れる）
   （_site を作ったあとに動かす。大会番号を _site/data/events.json から取るため）
 """
 import collections, csv, difflib, glob, json, os, re, sys, unicodedata
@@ -154,8 +154,9 @@ def read(p):
 def main():
     import kok_bracket as K
     show = '--show' in sys.argv
+    pro = set(sys.argv[sys.argv.index('--pro') + 1].split(',')) if '--pro' in sys.argv else {'jbjjf'}   # JBJJF と同じ形の表を使うほかの主催（IF-PROJECT の dellariva・gi_amateur など）
     p = os.environ.get('EVENTS_JSON') or os.path.join(ROOT, '_site', 'data', 'events.json')
-    ev = [e for e in json.load(open(p, encoding='utf-8')) if e[2] == 'jbjjf'] if os.path.exists(p) else []
+    ev = [e for e in json.load(open(p, encoding='utf-8')) if e[2] in pro] if os.path.exists(p) else []
     bySrc = collections.defaultdict(list)
     for e in ev:
         for u in e[5]:
@@ -163,7 +164,7 @@ def main():
     pod = collections.defaultdict(lambda: collections.defaultdict(list))   # 大会 → 区分 → 入賞者
     info = {}
     for r in read(os.path.join(ROOT, 'data', 'podium.tsv')):
-        if r['promotion'] == 'jbjjf':
+        if r['promotion'] in pro:
             k = (r['date'], r['event_name_ja'])
             pod[k][dkey(r['division'])].append(r)
             info[k] = r
@@ -200,6 +201,9 @@ def main():
         except Exception as e:
             print(base, '読めない', e)
             continue
+        if 'jbjjf' not in pro:   # IF-PROJECT の2014年の表は「内藤裕希 ないとう ゆうき」と読みが付く
+            for c in ch:
+                c[2][:] = [(e[0], re.sub(r'^(.*[一-龥々ァ-ヶー]\S*)\s+[ぁ-んー\s]+$', r'\1', e[1])) + tuple(e[2:]) for e in c[2]]
         # 大会を決める：同じ年の大会で、区分と名前の合う入賞者の数
         sc = collections.Counter()
         for k in pod:
@@ -298,7 +302,7 @@ def main():
                 if q['team']:
                     files['gyms'].append(dict(event_id=e[0], match_no=n, name=nm, gym=q['team'], source=q['source_url'].split(' ')[0]))
         if e[0] not in olde:
-            files['events'].append(dict(event_id=e[0], promotion='jbjjf', date=e[1], name=e[3], venue=r0['venue'] or e[4], sources=' '.join(dict.fromkeys([r0['source_url'].split(' ')[0]] + [s for _, _, _, s in bs]))))
+            files['events'].append(dict(event_id=e[0], promotion=e[2], date=e[1], name=e[3], venue=r0['venue'] or e[4], sources=' '.join(dict.fromkeys([r0['source_url'].split(' ')[0]] + [s for _, _, _, s in bs]))))
     for n, rows in files.items():
         cols = open(os.path.join(ROOT, 'data', 'bjj_reports', n + '.tsv'), encoding='utf-8').readline().rstrip('\n').split('\t')
         p = os.path.join(OUT, n + '.tsv')
