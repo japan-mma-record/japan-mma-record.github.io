@@ -39,12 +39,15 @@ def belt(d):
 
 
 def age(d):
-    if re.search('キッズ|ティーン|プレ|ミリン|インファ', d):
+    if re.search('キッズ|ティーン|プレ|ミリン|インファ|ピーウィー|マイティ|ジュニア|ユース|トドラー|キンダー', d):
         return 'K'
     if re.search('ジュブナイル|ジュベナイル', d):
         return 'J'
     m = re.search(r'マスター\s*(\d)', d)
-    return 'M' + m[1] if m else 'M1' if 'マスター' in d else 'A' if 'アダルト' in d else ''
+    n = re.search(r'シニア\s*(\d)', d)   # 古い区分名：シニア1＝マスター2
+    if n:
+        return 'M%d' % min(7, int(n[1]) + 1)
+    return 'M' + m[1] if m else 'M2' if 'シニア' in d else 'M1' if 'マスター' in d else 'A' if 'アダルト' in d else ''
 
 
 def ok(rows):
@@ -74,7 +77,7 @@ def ok(rows):
         return False
     top = None
     for dt, b in sorted(bl):
-        if top and b < top[1] and dt > top[0]:
+        if top and b < top[1] and dt > top[0] and top[1] >= 5:   # キッズの色帯のあとの白帯（大人・ジュブナイルになったとき、団体ごとの違い）はよくあるので見ない
             return False
         if top is None or b > top[1]:
             top = (dt, b)

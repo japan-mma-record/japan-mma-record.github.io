@@ -166,7 +166,7 @@ function divNorm(raw){ let s=String(raw||'').trim(); if(!s) return ['','',''];
   else if((m=s.match(/\b(infant|kids?|mirim|infantil)\s*(\d)?/i))) age='キッズ'+(m[2]||'');
   if(!belt&&!wt&&!age) return [s.trim(),'',kg];
   return [(fem?'女子':'')+age+(belt?belt+'帯':''), wt, kg]; }
-const AGES=['キッズ','マイティーマイト','ピーウィー','ジュニア','ティーン','ジュベニウ','ジュブナイル','アダルト','マスター','シニア'];
+const AGES=['トドラー','キンダーガーテン','キッズ','マイティーマイト','ピーウィー','ユース','プレティーン','ジュニアティーン','ジュニア','ティーン','ジュベニウ','ジュブナイル','アダルト','マスター','シニア'];
 const WALIAS={'ガロ':'ルースター','プルーマ':'ライトフェザー','ペナ':'フェザー','レーヴィ':'ライト','レービ':'ライト','メジオ':'ミドル','メイオペサード':'ミディアムヘビー','ペサード':'ヘビー','スーペルペサード':'スーパーヘビー','ペサディシモ':'ウルトラヘビー','アブソルート':'オープンクラス','無差別':'オープンクラス','オープン':'オープンクラス'};
 function bjjOrd(cat,w){ const bi=BELTS.findIndex(x=>cat.includes(x+'帯')||cat.includes(x+'/')); let w2=w.replace(/級$/,''); for(const [a,b] of Object.entries(WALIAS)) if(w2.startsWith(a)&&!WTS.some(x=>w2.startsWith(x)&&x.length>a.length)) { w2=b; break; }
   const wi=WTS.findIndex(x=>w2.startsWith(x)); const ai=AGES.findIndex(x=>cat.includes(x)); const an=+((cat.match(/(?:マスター|シニア|ジュブナイル|ジュベニウ|ティーン|ジュニア|ピーウィー|キッズ)(\d)/)||[])[1]||0);
@@ -350,7 +350,7 @@ function loadPF(id){ const f=D.fighters[id]; if(!f||!f[3]) return;
     const team=(ps.find(x=>x[4])||[])[4]||'', belt=(ps.map(x=>beltOf(x[2])).find(Boolean))||'';
     const orgs=[...new Set(ps.map(x=>en[x[1]]?pl(en[x[1]][2]):'').filter(Boolean))];
     const cnt=a=>{ const m=new Map(); a.filter(Boolean).forEach(x=>m.set(x,(m.get(x)||0)+1)); return [...m].sort((a,b)=>b[1]-a[1]); };
-    const bc=cnt(ps.map(x=>beltOf(x[2]))), wc=cnt(ps.map(x=>wtOf(x[2]))), dc=cnt(ps.map(x=>{ const d=String(x[2]||''); return /マスター|master/i.test(d)?'マスター':/アダルト|adult/i.test(d)?'アダルト':/ジュベニ|juvenile|ティーン|teen/i.test(d)?'ジュブナイル・ティーン':/キッズ|kids|ジュニア|ピーウィー|pee/i.test(d)?'キッズ':''; }));
+    const bc=cnt(ps.map(x=>beltOf(x[2]))), wc=cnt(ps.map(x=>wtOf(x[2]))), dc=cnt(ps.map(x=>{ const d=String(x[2]||''); return /マスター|master/i.test(d)?'マスター':/アダルト|adult/i.test(d)?'アダルト':/ジュベニ|juvenile|ティーン|teen/i.test(d)?'ジュブナイル・ティーン':/キッズ|kids|ジュニア|ピーウィー|pee|トドラー|キンダー|ユース|マイティー/i.test(d)?'キッズ':''; }));
     // 帯の変遷（出場した区分の帯から。その帯で最初に入賞した年）
     const bt=[]; ps.slice().reverse().forEach(x=>{ const bb=beltOf(x[2]); if(bb&&!bt.find(t=>t[0]===bb)) bt.push([bb,x[0].slice(0,4)]); }); bt.sort((a,b)=>BELTJ.findIndex(t=>t[0]===a[0])-BELTJ.findIndex(t=>t[0]===b[0]));
     const byY=new Map(); ps.forEach(x=>{ const y=x[0].slice(0,4); const o=byY.get(y)||[0,0,0]; if(x[3]>='1'&&x[3]<='3') o[+x[3]-1]++; byY.set(y,o); });

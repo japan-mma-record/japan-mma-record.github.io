@@ -821,6 +821,15 @@ assert _dj('男子 プロフェッショナル +99kg') == 'プロフェッショ
 assert _dj('男子 35歳以上 インターミディエイト 体重無制限') == '35歳以上インターミディエイト 体重無制限'
 assert _dj('女子アダルト茶黒帯 70kg') == '女子アダルト茶/黒帯 70kg'
 assert _dj('ピーウィー 灰・白帯混合 フェザー級') == 'ピーウィー灰/白帯 フェザー級'
+# ASJJF のキッズの年代（Toddler・Kindergarten・Youth が落ち、Pre Teen と Junior Teen が同じ「ティーン」になっていた。作業H 2026-12-15）
+assert _dj('Male White Youth Light Feather') == 'ユース白帯 ライトフェザー級' == _dj('ユース白帯 ライトフェザー級')
+assert _dj('Male Gray Pre Teen Feather') == 'プレティーン灰帯 フェザー級' and _dj('Male Gray Junior Teen Feather') == 'ジュニアティーン灰帯 フェザー級'
+assert _dj('Mighty-Mite 1 / Female / Grey / Feather') == '女子マイティーマイト1灰帯 フェザー級' and _dj('Teen 2 / Male / Grey / Light') == 'ティーン2灰帯 ライト級'
+# ローマ字の書き方だけが違う選手ページのまとめ（bjjsame.py。作業H 2026-12-15）
+import bjjsame as _bs
+_pg = {'n1': [['2024-01-01', 'a', 'アダルト青帯 ライト級', '1', 'X']], 'n2': [['2025-01-01', 'b', 'アダルト青帯 ライト級', '1', 'X']],
+       'n3': [['2025-02-01', 'c', 'アダルト白帯 ライト級', '1', 'X']], 'n4': [['2025-03-01', 'd', 'アダルト青帯 ライト級', '1', 'Y']]}
+assert _bs.merge_map(_pg, {'n1': 'Syoutarou Nakajima', 'n2': 'Nakajima Shotaro', 'n3': 'NAKAJIMA SHOTARO', 'n4': 'Shotaro Nakajima'}, str.lower) == {'n2': 'n1'}   # 帯が下がるもの・ジムが違うものはまとめない
 assert _dj('プロフェッショナル 紫帯ライトヘビー(-94kg)') == '紫帯プロフェッショナル ライトヘビー級（-94kg）'
 assert _dj('修斗グラップリング ウェルター級（-70kg）') == '修斗グラップリング ウェルター級（-70kg）'
 print('divja ok')
