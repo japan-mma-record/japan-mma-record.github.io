@@ -1111,6 +1111,9 @@ assert _dv == 'Male White Adult 18 Light' and _ch == 'Eiku Kurihara', (_dv, _ch)
 assert [(f['no'], f['a'], f['b'], f['winner']) for f in _fs] == [
     ('35', 'Toma Matsura', 'Rikiya Matsumoto', '2'), ('43', 'Rikiya Matsumoto', 'Shuntaro Takemura', '1'),
     ('44', 'Kensho Hamada', 'Eiku Kurihara', '2'), ('49', 'Rikiya Matsumoto', 'Eiku Kurihara', '2')], _fs
+_dv, _fs, _ch = _asb.parse_view(read('asjjf_trio_view.html'))   # 3人の区分（1試合目の敗者が残りの1人と戦う形。作業G 4回目）
+assert [(f['a'], f['b'], f['winner']) for f in _fs] == [('Kodai Miwa', 'Ryoichi Kudou', '1'), ('Christian Matsuo', 'Ryoichi Kudou', '1'), ('Kodai Miwa', 'Christian Matsuo', '2')], _fs
+assert _asb.trio_ok(_fs, 'Miwa Kodai', lambda x, y: _asb.tkey(x) == _asb.tkey(y)) and not _asb.trio_ok(_fs, '', lambda x, y: True)
 assert _asb.tkey('Eiku Kurihara') == _asb.tkey('Kurihara  Eiku')
 assert _asb.trunc_same('Nikki Marie Gray Mur..', 'Gray Murphy Nikki M..') and not _asb.trunc_same('Taiki Aaron Montalva..', 'Montalva Linares Ta..')
 assert _asb.resolve_trunc('Nikki Marie Gray Mur..', ['Gray Murphy Nikki M..', 'Nikki Other']) == 'Gray Murphy Nikki M..'
