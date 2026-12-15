@@ -44,6 +44,8 @@ def words(b):
 
 def chart(W):
     """1枚の対戦表 → 見出し・人数・枚数・選手（位置・名前・所属）・試合番号の位置"""
+    base = next((y for x, y, s, t in W if t == 'Max Weight'), 78)   # 大会名が2行だと、全体が下にずれる
+    W = [(x, y - base + 78, s, t) for x, y, s, t in W]
     h = sorted((x, t) for x, y, s, t in W if 80 < y < 92 and x < 235 and not re.fullmatch(r'Max Weight|Bracket|\d+', t))
     num = sorted((x, t) for x, y, s, t in W if 92 < y < 103 and t.isdigit())
     if len(num) < 2:
