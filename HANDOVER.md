@@ -254,6 +254,8 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - KOK（キング・オブ・ザ・キッズ）は2026年9月の大会から、表が PDF ではなく大会のページの中（「ENTRY」の札）に載る。fetchers/kok_bracket.py の webcharts() が読むので、年明けからの大会も自動で入る（ページの PDF のリンクは前の大会のままのことがある）。
   - ブルテリアの2014〜2016年のキッズ・ジュニアの表は Excel から作ったページ（…chave.htm）。画面に出して枠の位置を読み、bt_bracket.py の match() に渡した。b-j-j.com にあった2012〜2015年の表は 404。
   - D-NET（dnetjapan.com/wp-content/uploads/…result.pdf）、グラップリングツアー（grapplingtour.uijin.com/pdf/）は結果入りの表の PDF。ADCC JAPAN（adccj.com/to/YYYYMMDD.htm が表、/repo/YYYYMMDD/ がレポート）。アブダビ・グランドスラム東京は BJJ Heroes の大会結果の記事。
+  - 海外の ADCC 予選などの日本の選手の試合は、MMAPLANET の大会ごとのタグのページ（mmaplanet.net/tag/adcc-asia-oceania-trial など。記事の本文は mmaplanet.jp/番号 と同じ）に「日本勢、ADCC予選の軌跡」として技・時間つきで載っている。次に見るとよいもの：同じサイトのほかのグラップリング大会のタグ、JBJJF・IBJJF の全日本などの文に決まり手が書かれた記事。
+  - Jiu Jitsu NERD（jiujitsunerd.jp）の全413記事（2024年2月〜）は `wp-json/wp/v2/posts?per_page=100&page=1〜5&_fields=id,date,link,title,content` で本文ごと取れる。公式の表には決まり手が無いので、記事の文にある決まり手を data/fixes.tsv の method に足せる（24試合を入れた。海外のグランドスラムの2026年の試合も29試合入れた。残り：2024・2025年のムンジアルなど、SJJIF ワールド・ASJJF アジアオープン、ワールドマスター）。
   - data/event_fixes.tsv の merge は、入賞者だけの大会（番号が j…）を、試合のある同じ大会にまとめるのにも使える（build.py の _PMERGE。まとめる側の番号を data/bjj_reports/events.tsv に書いてはいけない）。data/bjj_reports/bouts.tsv の winner には draw（引き分け）も書ける。
 - **試合番号の重なりに注意（作業G 3回目）**：JBJJF の大会は試合番号がマットごと・日ごとに重なる。data/fixes.tsv に番号で書くと同じ番号の別の試合にも当たるので、重なる大会では「name:選手A 選手B」で書く（番号で書いていた86行を直した。重なりは _site/data/fixes_multi.tsv に出る）。
 - **2021年以降の ASJJF・SJJJF・SJJIF の全対戦表は sjjif.com にある（作業G 4回目 2026年12月15日）**：SJJIF の公式サイトは asjjf.org と同じ仕組み・同じ大会番号で、`sjjif.com/public/bracketsList/<番号>?gender=MALE|FEMALE&age=ADULT|KIDS` と `sjjif.com/public/bracketsView/<表の番号>` が、2021年8月ごろ（番号 980）から2025年12月までの大会でもログインなしで見られる（2020年以前は無い）。約390大会・約3万枚。asjjf_bracket.py が、asjjf.org で見られない大会をこちらで読む。
