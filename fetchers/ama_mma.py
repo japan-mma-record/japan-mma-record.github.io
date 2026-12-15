@@ -279,7 +279,7 @@ def run(kind, getter=A.get):
     known = {u for e in A.read(os.path.join(ROOT, 'data', 'core', 'events.tsv')) for u in (e.get('sources') or '').split()}
     evs, bts, seen = (A.read(os.path.join(out, f)) for f in ('events.tsv', 'bouts.tsv', 'seen.tsv'))
     done = {r['url'] for r in seen}
-    for u, (pid, t) in sorted(arts.items(), key=lambda kv: int(kv[1][0])):
+    for u, (pid, t) in sorted(arts.items(), key=lambda kv: kv[1][0].zfill(14)):
         if u in known or u in done:
             continue
         page = get1(u) if kind == 'ammac' and getter is A.get else getter(u)
@@ -329,5 +329,11 @@ if __name__ == '__main__':
         for b in bs:
             print(b)
         sys.exit(0)
-    ok = [run(k) for k in [*SITES, 'ammac']]
+    ok = []
+    for k in [*SITES, 'ammac']:
+        try:
+            ok.append(run(k))
+        except Exception as e:   # 1つのサイトの書き方が変わっても、ほかのサイトは取り込む（保存もする）
+            print('!!! 失敗', k, repr(e))
+            ok.append(False)
     sys.exit(0 if all(ok) else 1)
