@@ -17,6 +17,7 @@ data/ama_shooto/seen.tsv（読んだ記事と試合の数。同じ記事を読�
 使い方: python3 fetchers/ama_shooto.py [保存した記事のファイル…]   （ファイルを渡すと、読めた試合を表示するだけで書き込まない）
 """
 import csv
+import datetime
 import html as H
 import os
 import re
@@ -35,7 +36,7 @@ BT = ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gy
 KAN = {c: i for i, c in enumerate('〇一二三四五六七八九')}
 HEAD = re.compile(r'^[［\[【]?\s*第\s*([0-9]+|[一二三四五六七八九十]+)\s*試合\s*[】\]］]?\s*[:：]?\s*(.*?)[］\]】]?$')
 MARK = {'○': 'w', '〇': 'w', '◯': 'w', '⚪': 'w', '×': 'l', '✕': 'l', '✖': 'l', '●': 'l', '△': 'd', '▲': 'd'}
-METH = re.compile(r'^(?:※?\s*(?:延長|再延長)?\s*(?:判定|ドロー|引き?分け)|(?:S|TS|TKO|KO|DQ)(?=[\s(（\d※]|$)|一本|反則|失格|※.{0,12}反則勝ち|不戦|中止|無効|ノーコンテスト|NC\b)')
+METH = re.compile(r'^(?:※?\s*(?:延長|再延長)?\s*(?:判定|ドロー|引き?分け)|(?:S|TS|TKO|KO|DQ)(?=[\s(（\d※]|$)|\dR\s*(?:S|TS|TKO|KO)\b|[PＰ]\s*\d+\s*-\s*\d+|Draw|レフ[ェリ]\S*判定|一本|反則|失格|※.{0,12}反則勝ち|不戦|中止|計量失格|無効|ノーコンテスト|NC\b)')
 
 
 def get(url):
@@ -88,22 +89,31 @@ def method(x, notes, draw):
     tm = re.search(r"(\d+)\s*[’‘'′`:分]\s*(\d{1,2})", x[rd.end():] if rd else x)
     r, t = (rd[1] if rd else ''), (f'{int(tm[1])}:{int(tm[2]):02d}' if tm else '')
     det = ''
-    for n in ([x.split('※', 1)[1]] if '※' in x else []) + notes:
+    tail = re.sub(r'''^.*?\d+\s*[’‘'′`:分]\s*\d{1,2}\s*[”“"″秒’‘'′`]*\s*''', '', x) if tm else ''   # 「S 1’03” ニーバー」のように時間の後ろに技
+    for n in ([x.split('※', 1)[1]] if '※' in x else [tail] if tail and tail != x else []) + notes:
         n = re.sub(r'^[※*\s]+', '', n)
-        n = re.sub(r'\(レフェリーストップ\)|による$|により$', '', n).strip()
-        if n and len(n) <= 25 and not re.search(r'注意|減点|ジャッジ|選手|支持|赤|青|[0-9]+\s*-\s*[0-9]+', n):
+        for _ in range(3):   # 「出血によるレフェリーストップ」→「出血」
+            n = re.sub(r'\(?レフ[ェリ]\S{0,2}ー?・?ストップ\)?$|(?:による)?(?:テクニカル)?(?:一本|KO|TKO)?(?:勝ち|ノックアウト)?$|による$|により$', '', n).strip(' 。、')
+        n = re.sub(r'^RNC\(リアネイキッドチョーク\)$', 'RNC', n)
+        if n and n.count('(') == n.count(')') and len(n) <= 25 and not re.search(r'注意|減点|ジャッジ|選手|支持|赤|青|級|試合|勝者|まで|出場|/|^本戦|[0-9]+\s*-\s*[0-9]+', n):
             det = n
             break
+    if re.match(r'P\s*\d', x):
+        return 'ポイント' + re.sub(r'\s', '', x[1:]).split('(')[0], '', ''
+    if x.startswith('Draw'):
+        return '引き分け', '', ''
     if '反則' in x or x.startswith(('DQ', '失格')):
         return '反則', '', ''
     if re.search(r'判定|ドロー|引き?分け', x):
-        s = re.search(r'(\d)\s*-\s*(\d)', x)
-        e = '延長' if '延長' in x else ''
+        e = '延長' if re.search('延長|EX', x) else ''
+        # 延長は「延長判定3-0(本戦1-0)」「判定1-0(延長3-0)」「判定 1-0(EX 0-3)」。延長の採点だけを書く
+        s = re.findall(r'(?:延長|EX)[^\d※]{0,8}(\d)\s*-\s*(\d)(?!\d)' if e else r'(\d)\s*-\s*(\d)(?!\d)', x.split('A:')[0])
         sc = ''
         if s:
-            a, b = int(s[1]), int(s[2])
+            a, b = int(s[0][0]), int(s[0][1])
             sc = f'{a}-{b}' if draw else f'{max(a, b)}-{min(a, b)}'
         return f'{e}判定{sc}', '', ''
+    x = re.sub(r'^\dR\s*', '', x)
     k = re.match(r'(TKO|KO)', x)
     if k:
         return k[1] + (f'（{det}）' if det else ''), r, t
@@ -146,14 +156,23 @@ def parse(page):
             elif b is None:
                 bad.append((cur[0], cur[1], cur[2][:4]))
         cur = (num(m[1]), m[2].strip(' 　'), [])
+    champ = {nn(re.sub(r'\(.*$', '', re.sub(r'^.*?優\s*勝\s*[:：]?', '', x))) for x in L if re.match(r'^[■・\s]*優\s*勝', x)}
+    for i, b in enumerate(bouts):
+        if b.pop('_susp'):
+            later = {nn(x[k]) for x in bouts[i + 1:] for k in ('fighter1', 'fighter2')}
+            a, c = nn(b['fighter1']) in later, nn(b['fighter2']) in later
+            if re.search(r'決勝', b['title']) and not re.search(r'準', b['title']):   # 決勝は、記事の上の「優勝 名前」で決める
+                a, c = nn(b['fighter1']) in champ, nn(b['fighter2']) in champ
+            w = ('1' if a else '2') if a != c and re.search(r'回戦|決勝', b['title']) else ''   # トーナメントで次の試合に出た方が勝ち。分からなければ勝敗不明のまま
+            print('印と採点が逆の試合', b['match_no'], b['title'], b['fighter1'], b['fighter2'], b['method'], '印', b['winner'], '→', w or '不明')
+            b['winner'] = w
     return ev, bouts, bad
 
 
 def bout(no, title, body):
     f, me, notes = [], '', []
-    if not title and body and re.search(r'級|ルール|修斗|kg', body[0]) and body[0][:1] not in MARK:
-        title, body = re.sub(r'[\[\]【】]', ' ', body[0]).strip(), body[1:]   # 「第1試合」の次の行に「【ビギナー修斗】フライ級 …」
-        title = re.sub(r'\s+', ' ', title)
+    while body and re.search(r'級|ルール|修斗|kg|\d分', body[0]) and body[0][:1] not in MARK and not METH.match(body[0]) and (not title or not re.search(r'\)$', body[0])):
+        title, body = re.sub(r'\s+', ' ', re.sub(r'[\[\]【】]', ' ', title + ' ' + body[0])).strip(), body[1:]   # 「第1試合」の次の行に「【ビギナー修斗】フライ級 …」
     if not any(x[:1] in MARK for x in body):
         return False   # 「大会ベストバウト 第14試合 A vs B」など、結果でないもの
     for x in body:
@@ -171,20 +190,33 @@ def bout(no, title, body):
             f.append(fighter(x))
         elif len(f) == 2:
             break
-    if re.match(r'不戦|中止', me) or re.search(r'中止|エキシビ', title):
+    if re.match(r'不戦|中止|計量失格', me) or re.search(r'中止|エキシビ', title):
         return False
     if len(f) != 2 or not me or not f[0][1] or not f[1][1]:
         return None
     a, b = f[0][0], f[1][0]
-    win = 'draw' if (a, b) == ('d', 'd') else '1' if a == 'w' and b in ('l', '') else '2' if b == 'w' and a in ('l', '') else ''
+    win = 'draw' if (a, b) == ('d', 'd') else '1' if a == 'w' and b != 'w' else '2' if b == 'w' and a != 'w' else ''   # 負けた方に△を付ける記事もある（岩手）
+    if not win and (a, b) == ('', '') and re.match(r'Draw|引き?分け|ドロー', me):
+        win = 'draw'
+    susp = False
+    sc = re.findall(r'(\d)\s*-\s*(\d)(?!\d)', me.split('A:')[0]) if '判定' in me else []
+    if win in ('1', '2') and sc and sc[-1][0] != sc[-1][1] and (int(sc[-1][0]) > int(sc[-1][1])) != (win == '1') and not re.search('延長|EX', me):
+        # 印と採点の向きが逆のとき：勝者の票を先に書いた記事か、印の付け間違い。ジャッジの採点も印と逆なら、印を信じないで parse で決める
+        ls = rs = 0
+        for m in re.finditer(r'(?<![\d-])(\d{1,2})\s*-\s*(\d{1,2})(?![\d-])', re.sub(r'\([^)]*\)', '', me.partition('A:')[2] + ' ' + ' '.join(body[body.index(me) + 1:][:6]))):
+            if 7 <= int(m[1]) <= 30 and 7 <= int(m[2]) <= 30:
+                ls, rs = ls + (int(m[1]) > int(m[2])), rs + (int(m[1]) < int(m[2]))
+        susp = ls != rs and (ls > rs) != (win == '1')
     if re.match(r'無効|ノーコンテスト|NC', me):
         win, mt = 'nc', ('無効試合', '', '')
     elif not win:
         return None
     else:
         mt = method(me, notes, win == 'draw')
+    if not mt[1] and mt[2] and re.findall(r'(?<!\d)\d\s*分\s*[×x]?\s*(\d)\s*(?:R|ラウンド)', title) == ['1'] and '延長' not in title:
+        mt = (mt[0], '1', mt[2])   # 見出しが「4分1R」なら1R
     return {'match_no': str(no), 'label': f'第{no}試合', 'title': title, 'fighter1': f[0][1], 'gym1': f[0][2], 'fighter2': f[1][1], 'gym2': f[1][2],
-            'winner': win, 'method': mt[0], 'round': mt[1], 'time': mt[2], 'video': ''}
+            '_susp': susp, 'winner': win, 'method': mt[0], 'round': mt[1], 'time': mt[2], 'video': ''}
 
 
 def read(p):
@@ -231,6 +263,10 @@ def run(getter=get):
             continue
         ev, bs, bad = parse(page)
         note = ''
+        if ev['date'] and abs((datetime.date.fromisoformat(ev['date']) - datetime.date.fromisoformat(d)).days) > 120:
+            # 記事の年の書き間違い（2026年の沖縄選手権の記事の「2025年4月26日」）：記事の出た年にして、それでも離れていれば入れない
+            fx = d[:4] + ev['date'][4:]
+            ev['date'] = fx if abs((datetime.date.fromisoformat(fx) - datetime.date.fromisoformat(d)).days) <= 120 else ''
         if bs and not ev['date']:
             note, bs = '日付が読めない', []
         mine = {frozenset((nn(b['fighter1']), nn(b['fighter2']))) for b in bs}
