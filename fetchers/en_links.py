@@ -155,7 +155,14 @@ def main():
                 hit |= ts
         return hit
     RD = {}
-    manual = [(name_key(m['name_en']), re.compile(m.get('team') or '.', re.I), m['name_ja']) for m in tsv('en_links_manual.tsv') if m.get('name_en') and m.get('name_ja')]
+    manual = collections.defaultdict(list)   # ローマ字の名前ごと（行が多くなっても速く引けるように。作業H 2026-12-15 2回目）
+    for m in tsv('en_links_manual.tsv'):
+        if m.get('name_en') and m.get('name_ja'):
+            manual[name_key(m['name_en'])].append((re.compile(m.get('team') or '.', re.I), m['name_ja']))
+    by_en = collections.defaultdict(set)
+    for k, v in jp.items():
+        for e in v['en']:
+            by_en[e].add(k)
     out, st, tcache = {}, collections.Counter(), {}
     for p, ja, en, t in rows:
         if ja or not en:
@@ -164,11 +171,11 @@ def main():
         if key in out:
             continue
         nk = name_key(en)
-        m = next((m for m in manual if m[0] == nk and m[1].search(t or '')), None)
+        m = next((m for m in manual.get(nk, ()) if m[0].search(t or '')), None)
         if m:
-            out[key] = (m[2], t); st['管理者が確かめた組み合わせ'] += 1; continue
+            out[key] = (m[1], t); st['管理者が確かめた組み合わせ'] += 1; continue
         # 1) JBJJF の公式結果のローマ字が同じ
-        cands = {k for k, v in jp.items() if nk in v['en']} if nk else set()
+        cands = by_en.get(nk, set()) if nk else set()
         if len(cands) == 1:
             k = next(iter(cands))
             hit = next((x for x in sorted(jp[k]['teams']) if same_team(t, x)), None)
