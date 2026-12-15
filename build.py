@@ -320,9 +320,10 @@ def load():
         k = next((_bysrc[u] for u in (e.get('sources') or '').split() if u in _bysrc), None)
         if not k:
             continue
-        _have = {(norm((b.get('weight') or '').split('・')[0]), frozenset((norm(b.get('fighter1')), norm(b.get('fighter2'))))) for b in bouts[k]}
+        _dv = lambda w: re.sub(r'[（(][^）)]*[）)]|\s', '', unicodedata.normalize('NFKC', (w or '').split('・')[0]))
+        _have = {(_dv(b.get('weight')), frozenset((norm(b.get('fighter1')), norm(b.get('fighter2'))))) for b in bouts[k]}
         for b in _sm.get(e['event_id'], []):
-            if (norm((b.get('weight') or '').split('・')[0]), frozenset((norm(b['fighter1']), norm(b['fighter2'])))) in _have:
+            if (_dv(b.get('weight')), frozenset((norm(b['fighter1']), norm(b['fighter2'])))) in _have:
                 continue
             b['_oeid'], b['_ono'] = e['event_id'], str(b.get('match_no') or '').strip()
             bouts[k].append(b)
@@ -1543,6 +1544,9 @@ def load():
     def ibk(u):
         m = re.search(r'ibjjf(?:db)?\.com/(?:events|ChampionshipResults)/(\d+)', u or '')
         return 'ibjjf#' + m.group(1) if m else None
+    def _ask(u):
+        m = re.search(r'asjjf\.org/main/event(?:Results|Info)/(\d+)', u or '')
+        return m.group(1) if m else None
     for k, e in events.items():
         bypr[e.get('promotion')].append(k)
         for u in (e.get('sources') or '').split():
@@ -1591,6 +1595,10 @@ def load():
                 cn = {ibk(u) for u in (events[c].get('sources') or '').split()} - {None}
                 if ibk(off) and cn and ibk(off) not in cn:
                     continue   # IBJJF の大会番号が違う（別の大会）
+                ca = {_ask(u) for u in (events[c].get('sources') or '').split()} - {None}
+                if _ask(off) and ca and _ask(off) not in ca and abs((datetime.date.fromisoformat(events[c]['date'][:10]) - dd).days if re.match(r'\d{4}-\d\d-\d\d', events[c].get('date') or '') else 99) > 3:
+                    continue   # ASJJF の大会番号が違い、日付も4日以上離れている（別の大会。Asian Open 2026〔11月7日〕が Central Japan Open 2026〔12月12日〕にまとまっていた。
+                               # 同じ日のキッズ・マスターの部〔番号が別〕は今までどおり1つの大会にまとめる。作業G 2026-12-15）
                 try:
                     gap = abs((datetime.date.fromisoformat(events[c]['date']) - dd).days)
                 except ValueError:
