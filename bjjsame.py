@@ -505,3 +505,82 @@ def divisions(bout_out, podium, dates):
             else:
                 out.update({(k, i): x for i, x in v if x})
     return out
+
+
+_KA = (('プレ・?ミリン|トドラー', 3, 5), ('マイティ', 3, 7), ('キンダー', 4, 7), ('(?<!プレ)ミリン', 5, 8), ('ピーウィー', 6, 10), ('ユース', 6, 10), ('プレティーン', 8, 12),
+       ('インファントジュブ', 12, 16), ('インファン', 8, 13), ('ジュニアティーン', 10, 14), ('ジュニア', 9, 13), ('ティーン', 12, 16), ('ジュブナイル|ジュベニ', 14, 19))
+
+
+def _born(rows):
+    """キッズの区分から、生まれ年の範囲に無理がないか（キンダーガーテンの子とジュニア2の子は別の人）"""
+    lo, hi = 0, 9999
+    for r in rows:
+        y = int((r[0] or '0')[:4] or 0)
+        for pat, a, b in _KA:
+            if re.search(pat, r[2]):
+                lo, hi = max(lo, y - b), min(hi, y - a)
+                break
+        else:
+            m = re.search(r'キッズ(\d)', r[2])   # ASJJF のキッズ1（3〜4歳）〜6（14〜15歳）
+            if m:
+                a = int(m[1]) * 2
+                lo, hi = max(lo, y - a - 4), min(hi, y - a + 1)
+            elif age(r[2]) == 'A':
+                hi = min(hi, y - 14)
+    return lo <= hi
+
+
+def by_reading(bout_out, podium, pages, name, gkey, dates, keep=()):
+    """ローマ字の名前だけの小さい選手ページ（5件以下）を、同じ読み（姓と名の順番・長音・ヘボン式と訓令式の違いは見ない）のローマ字で同じジムの試合・入賞がある選手のページにつなぐ。
+    JBJJF の結果の「三浦健太郎」と ASJJF のトーナメント表の「Miura Kentaro」（どちらも同じジム）など。
+    つなぎ先が1人に決まり、帯・年齢・男女に無理がなく、2年以内に帯・年齢・階級が続いていて、同じ大会に別々に出ていないときだけ。{消える番号: 残る番号}"""
+    GEN = re.compile(r'^(free|other|無所属|フリー|なし|none|no ?team|individual|independent)', re.I)
+    key, gy, ev = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(dict)
+
+    def add(f, nm, g, k, d):
+        if not f or k not in dates:
+            return
+        if nm and not JP.search(nm) and not re.match(r'[A-Z]\.? \S+$', nm):
+            t = toks(nm)
+            if len(t) >= 2 and len(''.join(t)) >= 7 and min(map(len, t)) >= 2:
+                key[f].add(vkey(t) or tuple(t))
+        if g and not GEN.match(g) and not g.endswith('..'):
+            gy[f].add(gkey(g))
+        ev[f].setdefault((k, _dk(d)), [dates[k], k, d or '', ''])
+    for k, ps in podium.items():
+        for p in ps:
+            if len(p) > 5:
+                add(p[5], p[2], p[3] or '', k, p[0])
+    for k, rows in bout_out.items():
+        for r in rows:
+            if len(r) > 17 and ('柔術' in (r[11] or '') or 'グラップ' in (r[11] or '')):
+                add(r[1], r[2], r[16] or '', k, r[9])
+                add(r[3], r[4], r[17] or '', k, r[9])
+    at = collections.defaultdict(set)
+    for f, ks in key.items():
+        for t in ks:
+            for g in gy[f]:
+                at[(t, g)].add(f)
+    out = {}
+    for a in sorted(key, key=lambda f: (len(ev[f]), f)):
+        if not a.startswith('n') or a in keep or JP.search(name.get(a) or '') or len(ev[a]) > 5 or a not in name:
+            continue
+        c = {out.get(f, f) for t in key[a] for g in gy[a] for f in at[(t, g)]} - {a}
+        ja = {f for f in c if JP.search(name.get(f) or '')}
+        c = ja or c
+        if len(c) != 1:
+            continue
+        b = next(iter(c))
+        if b not in name or (not ja and len(ev[b]) < len(ev[a])) or {x[0] for x in ev[a]} & {x[0] for x in ev[b]}:
+            continue
+        u = dict(ev[b])
+        u.update(ev[a])
+        if not ok(list(u.values())) or not _born(list(u.values())) or not close(list(ev[a].values()), list(ev[b].values())):
+            continue
+        for x, y in list(out.items()):
+            if y == a:
+                out[x] = b
+        out[a] = b
+        ev[b] = u
+        gy[b] |= gy[a]
+    return out

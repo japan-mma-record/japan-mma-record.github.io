@@ -3066,30 +3066,36 @@ def main():
         g = next((p[3] for p in PODIUM[k] if len(p) > 5 and p[5] == f and bjjsame._dk(p[0]) == bjjsame._dk(r[9]) and p[3]), '')
         if g and len(r) > 17:
             r[16 if n == 1 else 17] = GNAME(g.strip())
-    for a, b in _fmap.items():
-        PF[b] += PF.pop(a, [])
-        OLDID[a][b] += 1
-    for c in OLDID.values():
-        for a in [x for x in c if x in _fmap]:
-            c[_fmap[a]] += c.pop(a)
-    for ps in PODIUM.values():
-        for p in ps:
-            if len(p) > 5 and p[5] in _fmap:
-                p[5] = _fmap[p[5]]
-    for bl in bouts.values():
-        for b in bl:
-            for n in ('fighter1_id', 'fighter2_id'):
-                if b.get(n) in _fmap:
-                    b[n] = _fmap[b[n]]
-    for rows in bout_out.values():
-        for r in rows:
-            for n in (1, 3):
-                if r[n] in _fmap:
-                    r[n] = _fmap[r[n]]
-    for a in _fmap:
-        fout.pop(a, None)
+    def _merge(mp):   # {消える番号: 残る番号} のとおりに選手ページを1つにする
+        for a, b in mp.items():
+            PF[b] += PF.pop(a, [])
+            OLDID[a][b] += 1
+        for c in OLDID.values():
+            for a in [x for x in c if x in mp]:
+                c[mp[a]] += c.pop(a)
+        for ps in PODIUM.values():
+            for p in ps:
+                if len(p) > 5 and p[5] in mp:
+                    p[5] = mp[p[5]]
+        for bl in bouts.values():
+            for b in bl:
+                for n in ('fighter1_id', 'fighter2_id'):
+                    if b.get(n) in mp:
+                        b[n] = mp[b[n]]
+        for rows in bout_out.values():
+            for r in rows:
+                for n in (1, 3):
+                    if r[n] in mp:
+                        r[n] = mp[r[n]]
+        for a in mp:
+            fout.pop(a, None)
+    _merge(_fmap)
     _fg.append(_fullgym())
     _ndv += _samediv()
+    # ローマ字だけの小さい選手ページ（5件以下）を、同じ読みのローマ字・同じジムの選手のページにつなぐ（bjjsame.by_reading。作業H 2026-12-16 7回目）
+    _rmap = bjjsame.by_reading(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey, _dt, set(SPLITID))
+    _merge(_rmap)
+    print(f'同じ読みのローマ字・同じジムの選手ページを1つにまとめた: {len(_rmap)}')
     print(f'試合の区分の書き方を入賞者の一覧にそろえた: {_ndv}試合')
     print(f'途中で切れた所属を元の名前にした: 試合 {sum(x[0] for x in _fg):,}人分・入賞 {sum(x[1] for x in _fg)}件')
     print(f'決勝と入賞者の突き合わせ：同じ名前の別のページに付いていた試合 {len(_fsame):,}人分をつなぎ直し、書き方違いの選手ページ {len(_fmap):,}をまとめた')
