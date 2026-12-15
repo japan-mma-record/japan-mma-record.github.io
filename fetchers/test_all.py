@@ -779,6 +779,15 @@ assert breakingdown.rule_of('バンタム級ワンマッチ MMAルール 61kg以
 assert breakingdown.rule_of('ミドル級ワンマッチ 84kg以下', '2022-11-03') == 'MMA' and breakingdown.rule_of('バンタム級 ワンマッチ', '2025-05-10') == 'キック'
 assert breakingdown.method_of('一本 50秒 ※腕十字', '2') == ('一本（腕十字）', '', '0:50')
 assert breakingdown.method_of('延長0-3', '2') == ('延長判定3-0', '', '')
+bm = breakingdown.better_method   # 全試合結果と速報の記事（作業E 9回目）
+assert bm('判定5-0', '延長判定5-0') == '延長判定5-0' and bm('延長判定5-0', '判定5-0') == '延長判定5-0'
+assert bm('判定5-0', '判定5-0', '〇涼太\n判定5-0\n●平石光一\nジャッジは5者ドロー。\n延長では、涼太が前へ') == '延長判定5-0'
+assert bm('判定5-0', '判定5-0', '昨年は延長判定負けした。延長になったこともある') == '判定5-0'
+assert bm('判定4-0', '判定5-0', '●バン仲村\n判定0-5\n〇ユン\n判定はオーディエンス以外の4者がユン') == '判定4-0'
+assert bm('判定3-0', '判定5-0', '○YOSHIDA\n判定5-0\n●エド\n判定5-0で吉田が完勝した') == '判定5-0'
+assert bm('KO', 'KO（右フック）') == 'KO（右フック）' and bm('KO（延長R）', 'KO（右フック・延長R）') == 'KO（右フック・延長R）'
+assert bm('KO', 'TKO（パンチ連打）') == 'TKO（パンチ連打）' and bm('KO（左フック）', 'KO') == 'KO（左フック）'
+assert breakingdown.method_of('KO ※左フック 延長R', '1')[0] and breakingdown.method_of('KO 延長R ※右フック', '1')[0] == 'KO（右フック・延長R）'
 print('breakingdown ok')
 
 # 格闘技 Wiki（bout.fandom.com/ja）の戦績表（Fight-cont）の読み取り（106回目、fetchers/fandom_wiki.py）
@@ -1057,3 +1066,20 @@ print('DEEP☆KICK の決まり手の行の無い試合・中止・反則負け 
 import hoostcup as _hc
 assert _hc.old_method('【3R 2:30】TKO(パンチの連打)') == ('TKO', '3', '2:30') and _hc.old_method('【3R】KO(ローキック)') == ('KO', '3', ''), _hc.old_method('【3R 2:30】TKO(パンチの連打)')
 print('HOOST CUP の古い結果ページの「【3R 2:30】TKO」 ok（112回目）')
+
+# 作業E：アマチュア修斗（日本修斗協会の試合結果の記事。fetchers/ama_shooto.py）。主催者で違う4つの書き方
+import ama_shooto
+ev, b, bad = ama_shooto.parse('''<h1>x</h1><p>琉球フリーファイトVol.27<br />【日時】 ２０２６年１２月１３日（日）<br />【会場】 THE BLACK BELT JAPAN NAHA</p>
+<p>第一試合　アマチュア修斗　バンタム級<br />×甲野一(BJ MMA SCHOOL)<br />S 2R 2’26”※アームバー<br />○乙山二(NAHA)<br />［ジャッジ］<br />A：畠山1R 9-10</p>
+<p>第二試合　ビギナー修斗　フライ級<br />○丙川三(DROP)<br />3-0<br />×丁田四(KOZA)</p>
+<p>第十一試合　ビギナー修斗　フェザー級<br />△戊五(A)<br />判定0-0<br />△己六(B)</p>''')
+assert ev == {'date': '2026-12-13', 'name': '琉球フリーファイトVol.27', 'venue': 'THE BLACK BELT JAPAN NAHA'} and not bad, (ev, bad)
+assert [(x['match_no'], x['fighter1'], x['gym2'], x['winner'], x['method'], x['round'], x['time']) for x in b] == [
+    ('1', '甲野一', 'NAHA', '2', '一本（アームバー）', '2', '2:26'), ('2', '丙川三', 'KOZA', '1', '判定3-0', '', ''), ('11', '戊五', 'B', 'draw', '判定0-0', '', '')], b
+ev, b, bad = ama_shooto.parse('''<h1>x</h1><p>［大会名］大阪大会<br />［日　程］2026年10月4日（日）<br />［第1試合　ビギナー修斗フライ級2分2R］<br />甲野一（A）<br />判定（0-2）<br />〇乙山二（B）<br />［レフリー］丙</p>
+<p>［第2試合　アマチュア修斗 ストロー級3分2R］<br />〇丙川三（C）<br />S（2R1‘33“）<br />丁田四（D）<br />※スリーパーホールド</p>
+<p>第3試合<br />【ビギナー修斗】フライ級 56.7kg以下（-125lb）<br />⚪︎戊五（E）<br />TKO 1R 0’16<br />×己六（F）<br />＊ 肩の負傷により</p>
+<p>第4試合フェザー級準決勝<br />⚪︎庚七（G）<br />不戦　※辛選手負傷<br />×辛八（H）</p>''')
+assert [(x['title'], x['winner'], x['method'], x['round'], x['time']) for x in b] == [('ビギナー修斗フライ級2分2R', '2', '判定2-0', '', ''), ('アマチュア修斗 ストロー級3分2R', '1', '一本（スリーパーホールド）', '2', '1:33'),
+    ('ビギナー修斗 フライ級 56.7kg以下(-125lb)', '1', 'TKO（肩の負傷）', '1', '0:16')] and not bad, (b, bad)
+print('ama_shooto ok')

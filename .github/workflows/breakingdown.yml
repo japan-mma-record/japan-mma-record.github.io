@@ -2,6 +2,7 @@ name: BreakingDown の試合結果の取り込み（eFight の全試合結果の
 on:
   schedule:
     - cron: '20 23 * * 1'   # 毎週火曜 日本時間 8:20
+    - cron: '37 10 * * 3'   # 毎週水曜 日本時間 19:37（GitHub の定時起動はよく取りこぼすので、予備にもう1つ。同じ結果になるので2回動いてもよい）
   workflow_dispatch:
 permissions:
   contents: write

@@ -195,11 +195,15 @@ def method_of(m, winner):
         rest = re.sub(r'\d+\s*R|\d+\s*分\s*\d+\s*秒|\d+:\d{2}|\d+\s*秒|再々延長\s*R?|再延長\s*R?|延長\s*R?|[()（）]', ' ', rest)
         rest = clean(rest).strip(' ・')
         det = '・'.join(x for x in (rest, note) if x)
+        det = det.replace('ドククター', 'ドクター')
+        det = re.sub(r'\s*[(/／・]?\s*トーナメント(?:準決勝)?は1ダウン(?:制|でKO)\)*', '', det).strip(' ・／/')   # 大会の決まりの注で、決まり手ではない
+        det = re.sub(r'^勝ち(?:・|$)', '', det) if kind in ('反則', '失格') else det
+        if exr:
+            en = re.search(r'延長\s*(\d*)\s*R', m)
+            det = '・'.join(x for x in (det, f'{ext or "延長"}{en[1] if en else ""}R') if x)
         if det:
             kind = f'{kind}（{det}）'
         if exr:
-            en = re.search(r'延長\s*(\d*)\s*R', m)
-            kind += f'（{ext or "延長"}{en[1] if en else ""}R）'
             rd = ''   # 延長の何ラウンド目かは本戦と数え方が違うので R の欄には入れない
     else:
         kind = ''   # 「延長勝利」など、決まり手の書いていないもの
@@ -222,6 +226,12 @@ def parse_block(b):
     head = b[0]
     toks = []
     for x in b[1:]:
+        x = re.sub(r'^[/>\s]+', '', x)
+        if not x:
+            continue
+        if not toks and re.search(r'級|ルール', x) and re.search(r'ワンマッチ|トーナメント|ルール', x):
+            head = f'{head} {x.lstrip("・/ ")}'   # 「▼第14試合（対抗戦）」の次の行の「・キックルール　バンタム級ワンマッチ」は見出しの続き
+            continue
         if x.startswith('【') or x.startswith('▶') or x.startswith('※') or len(x) > 45 or '続きを読む' in x:
             if toks and any(t[0] == 'X' for t in toks) and sum(t[0] == 'N' for t in toks) >= 2:
                 break
@@ -338,7 +348,53 @@ def title_winner(title, f1, f2):
 
 
 def norm_name(n):
-    return re.sub(r'[\s・･.．=＝“”"]', '', n).lower().replace('冨', '富')
+    return re.sub(r'[\s・･.．=＝“”"]', '', n).lower().replace('冨', '富').replace('齋', '斎')
+
+
+# 速報の記事の本文で、その試合が延長になったと分かる書き方（文の始めの「延長では、」「延長戦は」「延長R、」など）。過去の試合の話（「延長判定負け」）は文の始めに来ないので入らない
+EXT_BODY = re.compile(r'(?:^|[。／\n!！」])\s*延長(?:戦|R|ラウンド)?(?:では|は|も|、|,)')
+_KO = re.compile(r'^(KO|TKO)(?:（(.*)）)?$')
+
+
+def better_method(old, new, body=''):
+    """全試合結果の決まり手 old に、同じ試合の速報の記事の決まり手 new と本文から分かること（延長・KO の技・採点）を足したもの。勝者が同じときだけ使う。
+    全試合結果の記事は「延長判定5-0」を「5-0」とだけ書くことがよくあり、KO の技も書かない（作業E 9回目）"""
+    ext = bool(EXT_BODY.search(body))
+    po, pn = (re.match(r'^(再々延長|再延長|延長)?判定(\d-\d)?$', x) for x in (old, new))
+    if po:
+        e = po[1] or ''
+        if pn and len(pn[1] or '') > len(e):
+            e = pn[1]
+        sc = po[2] or ''
+        if pn and pn[2] and pn[2] != sc:
+            # 採点が違うときは、速報の本文にも同じ採点が書いてあるか、「5者」がそろって支持と書いてあるときだけ速報に合わせる
+            a, b = pn[2].split('-')
+            rest = re.sub(rf'(?:{a}\s*[-－―]\s*{b}|{b}\s*[-－―]\s*{a})', '', body, count=1)   # 見出しの採点（最初の1つ）は数えない
+            if not sc or re.search(rf'判定\s*は?\s*(?:{a}\s*[-－―]\s*{b}|{b}\s*[-－―]\s*{a})', rest) or (pn[2] == '5-0' and re.search(r'(?:5者|5名)(?:と|全員|そろ)', rest)):
+                sc = pn[2]
+        return (e or ('延長' if ext else '')) + '判定' + sc
+    if old == '延長勝利' or not old:
+        return old
+    ko, kn = _KO.match(old), _KO.match(new)
+    if ko:
+        kind, parts = ko[1], [x for x in (ko[2] or '').split('・') if x]
+        er = [x for x in parts if re.fullmatch(r'(?:再々|再)?延長\d*R', x)]
+        det = [x for x in parts if x not in er]
+        if kn:
+            np = [x for x in (kn[2] or '').split('・') if x]
+            ner = [x for x in np if re.fullmatch(r'(?:再々|再)?延長\d*R', x)]
+            nd = [x for x in np if x not in ner]
+            er = er or ner
+            if nd and not det:
+                kind, det = kn[1], nd
+        if ext and not er:
+            er = ['延長R']
+        det += er
+        return f'{kind}（{"・".join(det)}）' if det else kind
+    for k in ('一本', '反則'):
+        if old == k and new.startswith(k + '（'):
+            return new
+    return old
 
 
 def key(a, b):
@@ -376,6 +432,14 @@ def add(cur, x, d, unknown, extra=False):
                 if x['round'] or x['time']:
                     old['round'], old['time'] = x['round'], x['time']
                 return 'fix'
+            if w in ('1', '2'):
+                bm = better_method(old['method'], x['method'], x.get('_text', ''))
+                if bm != old['method']:
+                    print('速報の記事で決まり手を詳しくした試合', d, old['fighter1'], 'vs', old['fighter2'], old['method'], '→', bm)
+                    old['method'] = bm
+                if '延長' in bm and '判定' not in bm:
+                    old['round'] = ''   # 延長の KO は R の欄に入れない（method_of と同じ）
+                    x['round'] = ''
             if w == old['winner'] and not old['round'] and not old['time'] and (x['round'] or x['time']) and x['method'][:2] == old['method'][:2]:
                 old['round'], old['time'] = x['round'], x['time']   # 全試合結果の記事に R・時間が無く、速報の記事にあるもの
                 if len(x['method']) > len(old['method']) and x['method'].startswith(old['method']):
@@ -434,6 +498,7 @@ def run(jsonl=''):
         x = bs[0]
         x['match_no'] = x['match_no'] or ''
         x['_title'] = p['title']
+        x['_text'] = '\n'.join(clean(v) for v in p['text'].split('\n'))
         r = add(byday[sid], x, d, unknown, extra=True)
         if r in ('fix', 'fill'):
             filled += r == 'fill'
