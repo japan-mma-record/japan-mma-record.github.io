@@ -1789,7 +1789,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - jjfj.org・dumau.com（売りに出た跡のページ）・dumaukimonos.com は読めない。JJFJ の結果の記事の題名だけは検索に出る（サウスジャパン2010＝article/1628、ウェスト・ジャパン2011＝1925 など）。
 - 2026年12月15日 作業D 12回目に分かったこと：
   - **IF-PROJECT の公式サイト（www.if-pro.com/taikai/gi/年/west・east・south・north/index.html）に GroundImpact の公式結果の全文**がある（2014〜2016年。字は自動で見分ける）。JBJJF の結果記事が別の大会の写しになっているときの確かめに使える。
-  - **ブラジルブログ（btbrasil.livedoor.biz）は月別のページ `archives/YYYY-MM.html`（と `?p=2`）で題名も本文も全部たどれる**（EUC-JP）。2012年4月からの記事は「続きを読む」で切れているので記事のページも読む。2009〜2016年は、表彰台の行も「決勝」の対戦の行も全部比べ終わった。
+  - **ブラジルブログ（btbrasil.livedoor.biz）は月別のページ `archives/YYYY-MM.html`（と `?p=2`）で題名も本文も全部たどれる**（EUC-JP）。2012年4月からの記事は「続きを読む」で切れているので記事のページも読む。2009〜2022年は、表彰台の行も「決勝」の対戦の行も比べ終わった（2022年7月からは題名だけ）。
   - **ボンサイ柔術浜松のブログ btgym.livedoor.blog**（EUC-JP）も月別で全部読み終わった。seesaa（ねわざワールド阪神）は robots.txt で断られる。goo ブログ（NR柔術・TRINITY-SUNS など）は閉じていて読めない。jjfj.smoothcomp.com は止められる。
   - 2014年以降のグランドスラムは毎週の自動の取り込み（matchlog・ibjjf_gs）で全部入る。2013年以前は公式の古い結果ページを全部比べ終わった。日本に住む日系ブラジル人の選手は、所属が海外の名前のときに抜けやすい。
   - bjj_master.py は、別の団体（jhood など）の大会でも asjjf.org の大会番号が同じなら当てるようにした。
