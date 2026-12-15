@@ -37,24 +37,43 @@ def dec_full_time(title, method, winner):
     （延長・負傷・テクニカル・途中・ドクター・反則・ポイント・優勢・減点の無いもの）の試合だけ。ラウンドで時間が違うルール（「1R3分2R2分」）・
     延長のあるルールで勝者がいるのに採点が2票に届かないもの（延長で決まったかもしれない）は出さない。"""
     t = re.sub(r'\s', '', unicodedata.normalize('NFKC', title or ''))
+    t = re.sub(r'(?<![\d.])(\d)\.5分', r'\1分30秒', t)   # 「1.5分2R」は1分30秒2R（「5分2R」と読まない。作業B 10回目）
     t = re.sub(r'(\d{1,2})min[×xX*](\d{1,2})R', r'\1分\2R', t)   # 「3min×3R」（GBR の RISE の見出し。103回目）
     t = re.sub(r'(\d{1,2})回戦\(1R(\d{1,2})分(?:(\d{1,2})秒)?\)', lambda k: f'{k[2]}分{k[3] + "秒" if k[3] else ""}{k[1]}R', t)   # 「3回戦(1R2分)」（古い BOUTREVIEW の MA日本キックなど。110回目）
     m = re.sub(r'\s', '', unicodedata.normalize('NFKC', method or ''))
-    if not m.startswith('判定') or re.search(r'延長|負傷|テクニカル|途中|ドクター|反則|ポイント|優勢|減点|没収|無効|失格|一本|KO', m):
+    # 「延長判定3-0」で、見出しが「3分3R・延長1R」（延長は1回だけ、長さは本戦と同じ）の試合は、延長の1ラウンドまで（R4・3:00）（作業B 10回目）
+    ext = bool(re.match(r'延長R?(終了)?(判定|$)', m)) and not re.search(r'\dR.*判定|\d回|\d分|引き分け.*引き分け', re.sub(r'[(（].*', '', m)) and len(re.findall('延長', t)) == 1 \
+        and bool(re.search(r'R[・/、,+(（]*延長(1R|戦?R?[・:(（]*\d{1,2}分(\d{1,2}秒)?1R)(?!\d)', t)) and not re.search(r'最大|無制限|マスト|再延長|決勝のみ|のみ延長', t)
+    if not (m.startswith('判定') and '延長' not in m or ext) or re.search(r'負傷|テクニカル|途中|ドクター|反則|ポイント|優勢|減点|没収|無効|失格|一本|KO', m):
         return '', ''
     if re.search(r'\dR\d+分|R目|ラウンド毎|ラウンドごと|最終R|1R目', t):
         return '', ''
-    rr = set(re.findall(r'(\d{1,2})分(?:(\d{1,2})秒)?(\d{1,2})R', t))
-    if len(rr) != 1:
+    # 「3分3R（延長2分1R）」の延長の分は別にして、本戦のルールだけを見る。「延長3分1Rあり」だけのものは本戦のルールが分からない（作業B 10回目）
+    XR = r'延長戦?R?[・:(（]*(\d{1,2})分(?:(\d{1,2})秒)?(\d{1,2})R'
+    xr = re.findall(XR, t)
+    rr = set(re.findall(r'(\d{1,2})分(?:(\d{1,2})秒)?(\d{1,2})R', re.sub(XR, '延長', t)))
+    if len(rr) != 1 or len(xr) > 1:
         return '', ''
     mi, se, n = rr.pop()
     if int(n) < 1 or int(n) > 12 or int(mi) > 10:
         return '', ''
+    if ext:
+        if xr:
+            mi, se = xr[0][:2]
+        return str(int(n) + 1), '%d:%02d' % (int(mi), int(se or 0))
     if '延長' in t and winner in ('1', '2'):
         sc = re.search(r'(\d)[-‐−–](\d)', m)
         if not sc or max(int(sc.group(1)), int(sc.group(2))) < 2:
             return '', ''
     return str(int(n)), '%d:%02d' % (int(mi), int(se or 0))
+
+def dec_kind(m):
+    """判定の試合の決まり手の種類（「延長判定…」か「判定…」か）。判定でないものはそのまま。採点の書き方の違いは同じとみなす。"""
+    m = re.sub(r'\s', '', unicodedata.normalize('NFKC', m or ''))
+    if re.search(r'負傷|テクニカル|途中|KO|反則|一本', m):
+        return m
+    return '延長' if '延長' in m else '判定' if '判定' in m else m
+
 
 def read_tsv(path):
     if not os.path.exists(path):
@@ -238,8 +257,10 @@ def load():
     auto_b = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'auto', 'bouts.tsv')):
         r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
-        if not r.get('round') and not r.get('time'):   # 判定の試合の R・時間を見出しのルール（weight 列の「DEEPフェザー級 5分2R」など）から（99回目）
-            r['round'], r['time'] = dec_full_time(r.get('weight'), r.get('method'), r.get('winner'))
+        if not r.get('time'):   # 判定の試合の R・時間を見出しのルール（weight 列の「DEEPフェザー級 5分2R」など）から（99回目）
+            _r, _t = dec_full_time(r.get('weight'), r.get('method'), r.get('winner'))
+            if _r and str(r.get('round') or _r) == _r:
+                r['round'], r['time'] = _r, _t
         auto_b[r['event_id']].append(r)
     for e in auto_ev:
         if e.get('promotion') == 'groundimpact':
@@ -756,10 +777,13 @@ def load():
             have = {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))): b for b in cur}
             nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
             for x in sbb.get(r['sb_id'], []):
-                if not x.get('round') and not x.get('time'):
+                if SRCDIR in ('rise', 'hoostcup') and x.get('round') and not x.get('time') and re.match(r'(延長)?判定', x.get('method') or ''):
+                    # RISE 公式の判定の試合の「R」は、最終ラウンドではなくダウンのあったラウンド（THE MATCH 2022 那須川天心 vs 武尊〔3分3R、1R にダウン〕が「1」）なので使わない。HOOST CUP 公式も同じ（2026-06-07 の 3分3R の判定が「1R」「2R」）（作業B 10回目）
+                    x = dict(x, round='')
+                if not x.get('time'):
                     _r, _t = dec_full_time(x.get('title'), x.get('method'), x.get('winner'))
-                    if _r:
-                        x = dict(x, round=_r, time=_t, _decfill=1)
+                    if _r and str(x.get('round') or _r) == _r:   # R だけ書かれていて見出しのルールと合うときは時間だけ足す（作業B 10回目）
+                        x = dict(x, round=_r, time=_t, _decfill=('time',) if x.get('round') else ('round', 'time'))
                 # K-1 公式は「森川 絆」「ケンジ ザノリニ」のように名前の間に空白がある。このサイトの書き方（森川絆・ケンジ・ザノリニ）にそろえる
                 jn = lambda n: re.sub(r'(?<=[ァ-ヶー])[ 　]+(?=[ァ-ヶ])', '・', re.sub(r'(?<=[一-龥ぁ-んァ-ヶ々ー])[ 　]+(?=[一-龥ぁ-ん々])|(?<=[一-龥々])[ 　]+(?=[ァ-ヶ])', '', (n or '').strip()))
                 f1, f2 = alias(jn(x['fighter1'])), alias(jn(x['fighter2']))
@@ -807,7 +831,7 @@ def load():
                                     ob['round'], ob['time'] = x['round'], x['time']
                         ob['note'] = ''
                     for k, v in (('winner', w), ('method', x['method']), ('round', x['round']), ('time', x['time']), ('weight', wt)):
-                        if k in ('round', 'time') and x.get('_decfill') and ((ob.get('round') and str(ob.get('round')) != x['round']) or ob.get('time') or (ob.get('method') and ob.get('method') != x['method'])):
+                        if k in (x.get('_decfill') or ()) and ((ob.get('round') and str(ob.get('round')) != x['round']) or ob.get('time') or (ob.get('winner') or '') != (w or '') or (ob.get('method') and dec_kind(ob.get('method')) != dec_kind(x['method']))):
                             continue   # 見出しのルールから出した R・時間は、ほかの出典の R・時間・決まり手がある試合には入れない（99回目）
                         if v and not ob.get(k):
                             ob[k] = v
@@ -1090,15 +1114,18 @@ def load():
     # 個別の訂正
     fix_miss = []   # どの試合にも当たらなかった訂正（まとめる前の別の大会番号の試合など）。_site/data/fixes_unmatched.tsv に書き出す
     for f in read_tsv(os.path.join(DATA, 'fixes.tsv')):
-        n_hit = 0
+        n_hit, hits = 0, []
         for b in bouts.get(f['event_id'], []):
             mn = str(f['match_no'])
             hit = (mn[5:] in (b.get('fighter1') or '') + ' ' + (b.get('fighter2') or '')) if mn.startswith('name:') else str(b.get('match_no')) == mn   # 「name:選手名」なら名前で試合を特定する
             if hit and f['field'] in b:
                 if f['field'] in ('fighter1', 'fighter2') and b[f['field']] and b[f['field']] != f['value']:
                     b.setdefault('_orig' + f['field'][-1], b[f['field']])   # 直す前の名前（所属の行を探すときに使う。87回目）
+                hits.append(f"{b.get('fighter1')} vs {b.get('fighter2')}〔前は「{b[f['field']] or ''}」〕")
                 b[f['field']] = f['value']
                 n_hit += 1
+        if n_hit > 1 and f['field'] not in ('note', 'rule'):
+            FIXMULTI.append(dict(f, hits=' / '.join(hits)))   # 試合番号が重なっている大会で、2つ以上の試合に当たった訂正（別の試合まで書き換えているかもしれない。作業B 10回目）
         if not n_hit and str(f['match_no']).startswith('name:'):
             # 名前の書き方違い（「マイティー・モー」と「マイティ・モー」など、aliases.tsv でそろえる前の名前）でも探す。
             # 「name:選手A 選手B」の各部分が、表記をそろえた名前で試合の2人のどちらかとちょうど同じで、それが1試合だけのときに当てる
@@ -1821,6 +1848,7 @@ PRO = {}
 SDCHG = []
 GYM_USED = set()   # 所属を当てた（大会, 名前）。使われなかった data/gyms.tsv の行は _site/data/gyms_unmatched.tsv
 GYM_ROWS = []
+FIXMULTI = []  # data/fixes.tsv で、2つ以上の試合に当たった行（_site/data/fixes_multi.tsv）
 EVFIXMISS = []   # data/event_fixes.tsv で、大会番号が見つからなかった行（_site/data/fixes_unmatched.tsv の後ろに event_fixes として書く）
 FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
 SDBIRTH = {}
@@ -2992,6 +3020,10 @@ def main():
         fp.write('kind\tevent_id\tdate\tmatch_no\tfighter\topponent\tours\twiki\tpage\n')
         for c in chk:
             fp.write('\t'.join(str(x or '') for x in c) + '\n')
+    with open(os.path.join(OUT, 'data', 'fixes_multi.tsv'), 'w', encoding='utf-8') as fp:
+        fp.write('event_id\tmatch_no\tfield\tvalue\tsource\thits\n')
+        for r in FIXMULTI:
+            fp.write('\t'.join(re.sub(r'[\t\n]', ' ', str(r.get(k) or '')) for k in ('event_id', 'match_no', 'field', 'value', 'source', 'hits')) + '\n')
     with open(os.path.join(OUT, 'data', 'fixes_unmatched.tsv'), 'w', encoding='utf-8') as fp:
         fp.write('event_id\tmatch_no\tfield\tvalue\n')
         for f in FIXMISS:
