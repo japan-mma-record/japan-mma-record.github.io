@@ -1,12 +1,12 @@
 name: probe-web
 on:
   push:
-    branches: [probe-web3]
+    branches: [probe-web3c]
     paths: ['probe/urls.txt']
 permissions:
   contents: write
 concurrency:
-  group: probe-web3
+  group: probe-web3c
 jobs:
   probe:
     runs-on: ubuntu-latest
