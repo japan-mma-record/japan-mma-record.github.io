@@ -110,11 +110,11 @@ def div_ja(raw):
     belt = '/'.join(dict.fromkeys(j for _, j in _bs))
     wt = next((j for j, r in EWT if re.search(r, t, re.I)), '')
     if not wt and s.endswith('..'):
-        # 区分名が「… Fe..」のように途中で切れているもの：頭の字で1つに決まる階級だけ（「Li..」は Light と Light Feather のどちらか分からないのでそのまま）
+        # 区分名が「… Fe..」のように途中で切れているもの：頭の字で1つに決まる階級だけ（「Li..」は Light と Light Feather のどちらか分からないので「ライトフェザー級かライト級」と書く）
         _tk = re.search(r'([A-Za-z]+)\.\.$', s)
         if _tk:
             _c = {j for n, j in EWTN if n.startswith(_tk.group(1).lower())}
-            wt = _c.pop() if len(_c) == 1 else _tk.group(1) + '..'
+            wt = _c.pop() if len(_c) == 1 else 'ライトフェザー級かライト級' if _tk.group(1) == 'Li' else _tk.group(1) + '..'   # 公式のページでも「Li..」で切れている（作業H 2026-12-15 3回目）
     age = ''
     if len(_ms := re.findall(r'\bmaster\s*(\d+)', t, re.I)) > 1:
         # 「Master 36 Master 41 Master 46」のように年代が並ぶ合同の区分（作業D 2026-12-14。前は最初の年代だけ）

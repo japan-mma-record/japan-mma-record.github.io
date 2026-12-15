@@ -827,7 +827,7 @@ assert _dj('インファントジュベニウ男子73.0ｋｇ超') == 'インフ
 assert _dj('マスター2黒帯 フェザー級') == 'マスター2黒帯 フェザー級' and _dj('アダルト黒帯（-76kg）') == 'アダルト黒帯（-76kg）'
 assert _dj('Master 1 Black Feather') == 'マスター1黒帯 フェザー級'
 assert _dj('Male White Blue Purple Juvenile 16-17 Fe..') == 'ジュブナイル白/青/紫帯 フェザー級'   # 合同の帯・途中で切れた階級
-assert _dj('Male White Blue Purple Juvenile 16-17 Li..') == 'ジュブナイル白/青/紫帯 Li..'   # Light か Light Feather か決められない
+assert _dj('Male White Blue Purple Juvenile 16-17 Li..') == 'ジュブナイル白/青/紫帯 ライトフェザー級かライト級'   # Light か Light Feather か決められない
 assert _dj('Male Black Master 36 Master 41 Master 46..') == 'マスター2/3/4黒帯'
 # 作業H（2026-12-15）：ADCC の「プロフェッショナル」「35歳以上」・「+99kg」の「+」・区切りの無い合同の帯（茶黒帯・灰・白帯混合）・ライトヘビー
 assert _dj('男子 プロフェッショナル -65.9kg') == 'プロフェッショナル -65.9kg'
