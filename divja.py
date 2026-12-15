@@ -5,7 +5,8 @@ import unicodedata
 EBELT = [('白', r'\b(white|branca)\b'), ('灰', r'\b(gr[ae]y|cinza)\b'), ('黄', r'\b(yellow|amarela)\b'), ('オレンジ', r'\b(orange|laranja)\b'),
          ('緑', r'\b(green|verde)\b'), ('青', r'\b(blue|azul)\b'), ('紫', r'\b(purple|roxa)\b'), ('茶', r'\b(brown|marrom)\b'), ('黒', r'\b(black|preta)\b')]
 EWT = [('オープンクラス ライト', r'\b(?:open|absolut[eo])\b(?:\s*(?:class|weight))?\s*light\b'), ('オープンクラス ヘビー', r'\b(?:open|absolut[eo])\b(?:\s*(?:class|weight))?\s*heavy\b'),   # 「Open Class Light」「Open Heavy」（体重で2つに分かれた無差別。前は1つの「オープンクラス」にまざり、優勝が2人の区分に見えていた。作業D 2026-12-15）
-       ('ライトフェザー級', r'light[\s-]*feather|pluma|super[\s-]*feather'),   # 「Super Feather」は2008年までの IBJJF の英語の名前（Pluma＝今の Light Feather） ('ミディアムヘビー級', r'medium[\s-]*heavy|meio[\s-]*pesado'),
+       ('ライトフェザー級', r'light[\s-]*feather|pluma|super[\s-]*feather'),   # 「Super Feather」は2008年までの IBJJF の英語の名前（Pluma＝今の Light Feather）
+       ('ミディアムヘビー級', r'medium[\s-]*heavy|meio[\s-]*pesado'),
        ('スーパーヘビー級', r'super[\s-]*heavy|super[\s-]*pesado'), ('ウルトラヘビー級', r'ultra[\s-]*heavy|pesad[ií]ssimo'),
        ('オープンクラス', r'open|absolut'), ('ルースター級', r'rooster|\bgalo\b'), ('フェザー級', r'feather|\bpena\b'),
        ('ライト級', r'\blight\b|\bleve\b'), ('ミドル級', r'middle|m[eé]dio'), ('ヘビー級', r'heavy|pesado')]

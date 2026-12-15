@@ -820,6 +820,9 @@ assert _dj('Female Adult Black Open Heavy') == '女子アダルト黒帯 オー�
 assert _dj('male blue adult open weight') == 'アダルト青帯 オープンクラス'
 assert _dj('ノーギマスター1青帯フェザー級') == 'ノーギマスター1青帯 フェザー級'
 assert _dj('Adult / White / Male / Super Feather') == 'アダルト白帯 ライトフェザー級'
+for _w, _j in (('Rooster', 'ルースター級'), ('Light Feather', 'ライトフェザー級'), ('Feather', 'フェザー級'), ('Light', 'ライト級'), ('Middle', 'ミドル級'), ('Medium Heavy', 'ミディアムヘビー級'),
+               ('Heavy', 'ヘビー級'), ('Super Heavy', 'スーパーヘビー級'), ('Ultra Heavy', 'ウルトラヘビー級'), ('Open Class', 'オープンクラス')):   # 全部の階級（「Medium Heavy」が「ヘビー級」にまざったことがあった）
+    assert _dj(f'Male / Adult / Blue / {_w} (99.9kg)').startswith('アダルト青帯 ' + _j), _w
 assert _dj('インファントジュベニウ男子73.0ｋｇ超') == 'インファントジュブナイル 73.0kg超'   # ジュベニウとは別の年代（第1回全日本キッズ2007 など9大会で両方の区分がある。作業D 2026-12-15 に直した）
 assert _dj('マスター2黒帯 フェザー級') == 'マスター2黒帯 フェザー級' and _dj('アダルト黒帯（-76kg）') == 'アダルト黒帯（-76kg）'
 assert _dj('Master 1 Black Feather') == 'マスター1黒帯 フェザー級'
