@@ -1,4 +1,4 @@
-name: アマチュアDEEP公武堂ファイト・KROSS×OVER アマチュア大会の試合結果の取り込み
+name: アマチュアの MMA の大会の試合結果の取り込み（公武堂ファイト・KROSS×OVER アマ・AMMAC）
 on:
   schedule:
     - cron: '53 21 * * 2'   # 毎週水曜 日本時間 6:53
@@ -24,7 +24,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/ama_kobudo data/ama_kross 2>/dev/null || git add data
+          git add data
           git diff --cached --quiet && exit 0
           git commit -m "アマチュアDEEP公武堂ファイト・KROSS×OVER アマチュア大会の試合結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

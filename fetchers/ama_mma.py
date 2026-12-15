@@ -1,5 +1,6 @@
 """アマチュアの MMA の大会の結果を主催者のページから自動で取り込む（作業E 9回目）。
  ・アマチュアDEEP公武堂ファイト（名古屋、主催スプラッシュ。ns-splash.com。MMA甲子園の中部地区大会を含む） → data/ama_kobudo/（団体 deep_ama、大会の番号は akb＋日付）
+ ・AMMAC のアマチュアMMAコンペティション（ammac-japan.org） → data/ama_ammac/（団体 ammac、大会の番号は aam＋日付）
  ・KROSS×OVER のアマチュア大会（ameblo.jp/krossoverfighting の「アマチュア … 試合結果」の記事） → data/ama_kross/（団体 krossxover_ama、大会の番号は akx＋記事の番号）
 まだ読んでいない新しい記事だけを読む（seen.tsv）。手で入れた大会（data/core/events.tsv の出典に住所があるもの）は読まない。
 書く形は fetchers/ama_shooto.py と同じ（events.tsv・bouts.tsv・seen.tsv）。GRACHANチャレンジは fetchers/grachan.py、アマ修斗は fetchers/ama_shooto.py。
@@ -24,14 +25,38 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ama_shooto as A   # noqa: E402
 
 ROOT = A.ROOT
-HEAD = re.compile(r'^[◆・■▼]\s*第\s*(\d+)(?:\.\d+)?\s*試合\s*(.*)$')
-RES = re.compile(r'^(?:延長|ポイント|旗)?\s*判定|^\d+\s*分|^\d+\s*秒|^\d\s*R|^(?:TKO|KO|不戦|反則|失格|無効|ノーコンテスト|ドロー|引き?分け|一本)|^\d+\s*[:′’\']\s*\d+|^※\s*ノーコンテスト')
+HEAD = re.compile(r'^[◆・■▼]?\s*第\s*(\d+)(?:\.\d+)?\s*試合\s*(.*)$')
+RES = re.compile(r'^(?:延長|ポイント|旗)?\s*判定|^\d+\s*分|^\d+\s*秒|^\d\s*R|^(?:TKO|KO|SUB|不戦|反則|失格|無効|ノーコンテスト|ドロー|引き?分け|一本)|^\d+\s*[:′’\']\s*\d+|^※\s*ノーコンテスト|^[^()]{0,12}(?:ホールド|フック|絞め|締め|十字|チョーク|ロック|固め?|アームバー|スリーパー|RNC)$')
 SITES = {
     'kobudo': {'lists': ['https://ns-splash.com/wp/'], 'dir': 'ama_kobudo',
                'link': r'(?s)<a [^>]*href="(https://ns-splash\.com/wp/(\d{6})amadeep[^"/]*/)"[^>]*>(.*?)</a>', 'title': r'結果', 'full': '{}'},
     'kross': {'lists': ['https://ameblo.jp/krossoverfighting/entrylist.html', 'https://ameblo.jp/krossoverfighting/entrylist-2.html'], 'dir': 'ama_kross',
               'link': r'(?s)<a [^>]*href="((?:https://ameblo\.jp)?/krossoverfighting/entry-(\d+)\.html)"[^>]*>(.*?)</a>', 'title': r'アマチュア.*結果', 'full': 'https://ameblo.jp{}'},
 }
+
+
+AMMAC = 'https://www.ammac-japan.org/events'
+
+
+def ammac_list(getter):
+    """AMMAC（アマチュアMMAコンペティション）の大会の一覧（「2026年12月6日（日）/大会名/主催/会場」の行）から、結果のページの住所（events/result_YYYYMMDD）を作る。
+    最近120日の終わった大会だけ（結果がまだ無ければ 404 なので、次の週にまた見る）"""
+    t = H.unescape(re.sub(r'<[^>]+>', '', re.sub(r'<br\s*/?>|</p>|</div>|</li>|</h\d>', '\n', getter(AMMAC))))
+    out = {}
+    for m in re.finditer(r'(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日[^/\n]{0,8}/([^/\n]*)', t):
+        d = datetime.date(int(m[1]), int(m[2]), int(m[3]))
+        if 0 <= (datetime.date.today() - d).days <= 120:
+            out[f'{AMMAC}/result_{d:%Y%m%d}'] = (f'{d:%Y%m%d}', A.clean(m[4])[:70])
+    return out
+
+
+def get1(u):
+    """まだ無いページ（404）は待たずに空"""
+    try:
+        return A.urllib.request.urlopen(A.urllib.request.Request(u, headers={'User-Agent': A.UA}), timeout=60).read().decode('utf-8', 'replace')
+    except Exception as e:
+        print('まだ読めない', u, e)
+        return ''
 
 
 def lines_of(page):
@@ -48,7 +73,7 @@ def fighter(x):
     if not mk and A.MARK.get(x[-1:]):   # 「名前(所属)○」と後ろに印のある記事
         mk, x = A.MARK[x[-1]], x[:-1].strip()
         x = ' ' + x
-    x = re.sub(r'[☆★①-⑳]', '', x[1:] if mk else x).strip()
+    x = re.sub(r'[☆★①-⑳*＊]', '', x[1:] if mk else x).strip()
     if mk and A.MARK.get(x[:1]) == mk:
         x = x[1:].strip()   # 「××田 英毅」
     m = re.match(r'^(.*?)\s*\((.*)\)\s*[0-9]?$', x)
@@ -62,11 +87,12 @@ def fighter(x):
 
 
 def method(x, draw):
-    tm = re.search(r'''(\d+)\s*(?::|′|’|'|分)\s*(\d{1,2})''', x)
+    """決まり手の行（「1R 0:23 TKO」「1R 1′09″ TKO パンチ連打」「SUB 1R 2'29" タップアウト：肩固め」「判定 3-0」）→ (決まり手, R, 時間)"""
+    Q = r"(?::|[′’'‘“\"]|分)"
     rd = re.search(r'(?<!\d)(\d)\s*R(?![A-Za-z])', x)
-    if not tm and re.match(r'(?:\d\s*R\s*)?\d{1,2}\s*秒', x):
-        x = re.sub(r'(\d{1,2})\s*秒', r'0分\1秒', x, count=1)
-        tm = re.search(r'(\d+)分(\d{1,2})', x)
+    if not re.search(rf'\d\s*{Q}\s*\d', x):
+        x = re.sub(r'(?<!\d)(\d{1,2})\s*秒', r'0分\1秒', x, count=1)
+    tm = re.search(rf'(\d+)\s*{Q}\s*(\d{{1,2}})', x)
     r, t = (rd[1] if rd else ''), (f'{int(tm[1])}:{int(tm[2]):02d}' if tm else '')
     if x == '-':
         return '', '', ''
@@ -79,26 +105,45 @@ def method(x, draw):
         e = '延長' if '延長' in x else ''
         sc = '-'.join(s[-1] if draw else sorted(s[-1], reverse=True)) if s else ''
         return (f'引き分け（{e}判定{sc}）' if draw else f'{e}判定{sc}'), '', ''
-    d = re.sub(r'''^\d\s*R\s*|\d+\s*(?::|′|’|'|分)\s*\d{1,2}\s*(?:″|”|"|''|′′|秒)?''', '', x).strip()
-    d = re.sub(r'\(?レフ[ェリ]\S*ストップ\)?|による$', '', re.sub(r'\s+', ' ', d)).strip(' ※・()')
-    d = re.sub(r'(?<=\S)\s+※.*$', '', d)   # 「KO 右フック ※佐々木は1R、膝蹴りにてダウンあり」の注
-    k = re.match(r'(TKO|KO)\s*[※・(]*\s*(.*?)\)?$', d)
-    if k:
-        return k[1] + (f'（{k[2]}）' if k[2] and len(k[2]) <= 25 else ''), r, t
-    if re.search(r'パウンド|ドクターストップ|出血|負傷|脱臼|打撃|パンチ', d):
-        return 'TKO' + (f'（{d}）' if len(d) <= 25 and d.count('(') == d.count(')') else ''), r, t
-    if not d and re.search(r'レフ[ェリ]\S*ストップ', x):
-        return 'TKO（レフェリーストップ）', r, t
-    d = re.sub(r'^(?:一本|S|TS)\b\s*[※(]*', '', d).strip(' ※()')
-    if re.search(r'TKO|KO', d):
-        return ('TKO' if 'TKO' in d else 'KO') + (f'（{d}）' if len(d) <= 25 and d not in ('TKO', 'KO') else ''), r, t
-    return ('一本' + (f'（{d}）' if len(d) <= 25 else '') if d else '一本' if '一本' in x else ''), r, t
+    d = re.sub(rf'\d+\s*{Q}\s*\d{{1,2}}\s*[″”“"\'′’秒]*', ' ', x)      # 時間
+    d = re.sub(r'(?<!\d)\d\s*R(?![A-Za-z])', ' ', d)                     # ラウンド
+    d = re.sub(r'\s+', ' ', d).strip()
+    stop = bool(re.search(r'レフ[ェリ]\S*?ストップ', d))
+    d = re.sub(r'(?<=\S)\s+※.*$', '', d)                                 # 「KO 右フック ※佐々木は1R、膝蹴りにてダウンあり」の注
+    d = re.sub(r'\(?レフ[ェリ]\S*?ストップ\)?\s*:?|テクニカルサブミッション\s*:?|タップアウト\s*:?|による$', ' ', d)
+    d = re.sub(r'\s+', ' ', d).strip(' ※・:')
+    m = re.match(r'(TKO|KO|SUB|一本|TS|S)(?![A-Za-z])\s*(.*)$', d) or re.match(r'(.*?)\s*(TKO|KO)$', d)
+    k, det = '', d
+    if m:
+        k, det = (m[1], m[2]) if m[1] in ('TKO', 'KO', 'SUB', '一本', 'TS', 'S') else (m[2], m[1])
+    det = re.sub(r'^\((.*)\)$', r'\1', det.strip(' ※・:')).strip()
+    det = re.sub(r'^勝ち\s*[※:]\s*|\s*による$', '', det)
+    if det.count('(') != det.count(')'):
+        det = det.strip('()') if det.strip('()').count('(') == det.strip('()').count(')') else ''
+    if not k:
+        k = 'TKO' if stop or re.search(r'パウンド|ドクターストップ|出血|負傷|脱臼|打撃|パンチ', det) else '一本' if det else ''
+    k = {'SUB': '一本', 'TS': '一本', 'S': '一本'}.get(k, k)
+    if not det and stop and k == 'TKO' and not m:
+        det = 'レフェリーストップ'
+    return k + (f'（{det}）' if k and det and len(det) <= 25 else ''), r, t
 
 
 def parse(page, kind):
     L = lines_of(page)
     ev = {'date': '', 'name': '', 'venue': ''}
-    if kind == 'kobudo':
+    if kind == 'ammac':
+        i = max([k for k, x in enumerate(L) if x == 'Instagram'] or [-1])
+        L = L[i + 1:]   # 上のメニューを外す
+        for x in L[:20]:
+            m = re.match(r'^(大会名|開催日|会場)\s*:\s*(.*)$', x)
+            if m and m[1] == '大会名':
+                ev['name'] = re.sub(r'^アマ大会名:', '', m[2])
+            elif m and m[1] == '会場':
+                ev['venue'] = m[2]
+            elif m:
+                d = re.search(r'(\d{4})年(\d{1,2})月(\d{1,2})日', m[2])
+                ev['date'] = f'{d[1]}-{int(d[2]):02d}-{int(d[3]):02d}' if d else ''
+    elif kind == 'kobudo':
         for x in L[:40]:
             m = re.search(r'【開催日時】\s*(\d{4})年(\d{1,2})月(\d{1,2})日', x)
             if m:
@@ -133,7 +178,18 @@ def parse(page, kind):
             elif b is None:
                 bad.append((cur[0], cur[1], cur[2][:4]))
         cur = (int(m[1]), m[2].strip(), [])
-    return ev, bouts, bad
+    keep = []
+    for i, b in enumerate(bouts):
+        if b.pop('_susp'):   # 印と採点が逆の試合：トーナメントで次の試合に出た方が印の通りなら入れる。分からなければ入れない
+            later = {A.nn(x[k]) for x in bouts[i + 1:] for k in ('fighter1', 'fighter2')}
+            a, c = A.nn(b['fighter1']) in later, A.nn(b['fighter2']) in later
+            ok = re.search(r'回戦|準決勝', b['title']) and a != c
+            print('印と採点が逆の試合', b['match_no'], b['title'], b['fighter1'], b['fighter2'], b['method'], '印', b['winner'], '→', ('1' if a else '2') if ok else '入れない')
+            if not ok:
+                continue
+            b['winner'] = '1' if a else '2'
+        keep.append(b)
+    return ev, keep, bad
 
 
 def bout(no, title, body):
@@ -159,8 +215,8 @@ def bout(no, title, body):
             break
     if re.search(r'中止|エキシビ', title + me) or not f or (not me and '欠場' in ' '.join(body[:4])):
         return False
-    if any('試合の勝者' in x[1] for x in f) or (me.startswith('不戦') and 'ルール' in title and 'kg以下' not in title):
-        return False   # KROSS×OVER の不戦勝は入れない（手で入れた大会と同じ）。公武堂ファイトの不戦勝は入れる
+    if any('試合の勝者' in x[1] for x in f) or (me.startswith('不戦') and not re.search(r'級\s*(?:レギュラー|マスターズ)|MMA甲子園', title)):
+        return False   # KROSS×OVER・AMMAC の不戦勝は入れない（手で入れた大会と同じ）。公武堂ファイトの不戦勝は入れる
     if not me and len(f) == 2 and {f[0][0], f[1][0]} == {'w', 'l'}:
         me = '-'   # 決まり手の書いていない試合（勝ち負けの印はある）
     if len(f) != 2 or not me or not f[0][1] or not f[1][1]:
@@ -173,27 +229,29 @@ def bout(no, title, body):
         return None
     else:
         mt = method(me, win == 'draw')
+    susp = False
     s = re.findall(r'(\d)\s*-\s*(\d)', me) if '判定' in me else []
     if win in ('1', '2') and s and s[-1][0] != s[-1][1] and (s[-1][0] > s[-1][1]) != (win == '1'):
-        print('印と採点が逆で勝者が決められないので入れない試合', no, title, f, me)
-        return False
+        susp = True
     if not mt[1] and mt[2] and re.findall(r'\d\s*分\s*(?:\d+秒)?\s*×?\s*(\d)\s*R', title) == ['1']:
         mt = (mt[0], '1', mt[2])
     return {'match_no': str(no), 'label': f'第{no}試合', 'title': title, 'fighter1': f[0][1], 'gym1': f[0][2], 'fighter2': f[1][1], 'gym2': f[1][2],
-            'winner': win, 'method': mt[0], 'round': mt[1], 'time': mt[2], 'video': ''}
+            '_susp': susp, 'winner': win, 'method': mt[0], 'round': mt[1], 'time': mt[2], 'video': ''}
 
 
 def run(kind, getter=A.get):
-    c = SITES[kind]
+    c = SITES.get(kind) or {'dir': 'ama_ammac'}
     out = os.path.join(ROOT, 'data', c['dir'])
-    s = ''.join(getter(u) for u in c['lists'])
-    arts = {}
-    for m in re.finditer(c['link'], s):
+    arts = ammac_list(getter) if kind == 'ammac' else {}
+    s = ''.join(getter(u) for u in c.get('lists', ()))
+    for m in re.finditer(c.get('link') or r'(?!)', s):
         t = A.clean(H.unescape(re.sub(r'<[^>]+>', ' ', m[3])))
         u = m[1] if m[1].startswith('http') else c['full'].format(m[1])
         if re.search(c['title'], t):
             arts.setdefault(u, (m[2], t[:70]))
     print(kind, '記事', len(arts))
+    if not arts and kind == 'ammac':
+        return True   # 最近の大会が無いだけのこともある
     if not arts:
         print('!!! 一覧が読めない', kind)
         return False
@@ -203,11 +261,13 @@ def run(kind, getter=A.get):
     for u, (pid, t) in sorted(arts.items(), key=lambda kv: int(kv[1][0])):
         if u in known or u in done:
             continue
-        page = getter(u)
+        page = get1(u) if kind == 'ammac' and getter is A.get else getter(u)
         if not page:
             continue
         ev, bs, bad = parse(page, kind)
         note = ''
+        if kind == 'ammac' and not bs:
+            continue   # 結果がまだ書かれていないページは、次の週にまた読む
         if bs and (not ev['date'] or ev['date'] > datetime.date.today().isoformat()):
             note, bs = '日付が読めない', []
         for x in bad:
@@ -233,5 +293,5 @@ if __name__ == '__main__':
         for b in bs:
             print(b)
         sys.exit(0)
-    ok = [run(k) for k in SITES]
+    ok = [run(k) for k in [*SITES, 'ammac']]
     sys.exit(0 if all(ok) else 1)
