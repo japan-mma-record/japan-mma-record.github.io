@@ -1696,7 +1696,14 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **GBR** の月ごとの題名の一覧：gbring.com/sokuho/result/result_overall.htm から（2004年4月〜2012年）。勝者の印が FIGHTS SPIRAL と食い違うときは点数・文章と合う GBR を採った（第3回全日本ライトヘビー級決勝）。
   - 協会のブログ japancombatwrestling.blogspot.com（feeds の JSON）、レスリングの wrestling-spirits.jp（WordPress）。
   - peek.yml の enc に b64 を足した（結果表が画像のときに base64 で読む）。mmaplanet.jp は検索・wp-json とも読めない（403）。
-- 5回目に足した団体キー：tohoku_brave・echigo_aranami・combat_wrestling・shooto_grappling・pancrase_catch・gcm_grappling・zendokai_jj・grapple_master・gfc_girls・desafio・axis_jj・dumau_pro・pro_jj_x・uww_grappling・dnet・vtj_grapplers。大会番号 e19901〜e19966。
+- 5回目に足した団体キー：tohoku_brave・echigo_aranami・combat_wrestling・shooto_grappling・pancrase_catch・gcm_grappling・zendokai_jj・grapple_master・gfc_girls・desafio・axis_jj・dumau_pro・pro_jj_x・uww_grappling・dnet・vtj_grapplers。大会番号 e19901〜e19972。
+- 2026-12-15（5回目の続き）ブルテリアの公式結果：
+  - **ブルテリアブログ**（bjj.livedoor.biz、EUC-JP）。月ごとの一覧 `archives/YYYY-MM.html?p=N`（1ページ5件ほどずつ）、カテゴリ cat_60239857（大会結果）・cat_60239279（大会レポート）・cat_60241387（コパブルテリア）、検索 `/search?q=EUC-JPでURLエンコードした語&p=N`。2007〜2019年の大会の公式結果の記事はここにしか無い。btbjj.com は2026年末で閉まるので、結果はブログの記事を出典にする。
+  - 2020年以降は fetchers/bullterrier.py（自動）が読む。[読み] の無い行は、ほかの入賞で2回以上使われている所属の名前で、名前と所属を切る（split_known）。切れ目が決められない行は入れない。
+  - 記事の区分の見出しに帯が書かれていないもの（2007・2008年のキッズのオープンクラス、2015年の女子アダルトの一部）は、前の見出しの帯を引きつがず、帯なしの区分で入れてある。
+  - EUC-JP のページは fetchers/common.py の decode_euc で読む（ふつうの euc_jp では「髙」「﨑」が消えて名前が化ける）。peek.yml の enc=euc-jp も同じ。
+  - 香港・ブラジルなど海外の大会の記事は入れない。DUMAU の記事は作業D。
+  - 月ごとの一覧の題名は2006年8月〜2014年をほぼ全部見た。DEEP X・club DEEP 浜松・HEAT・STRIKER の全試合の記事もあり、サイトに無かったグラップリング・柔術・キックの試合を足した。新しい入賞者が出る見込みは薄いので、次はほかの主催を探す。
 - smoothcomp・asjjf.org・ajptour.com の結果ページ（ログイン・Cloudflare）は読めない（ajptour は WebFetch で読めても順位の印が無い）。ブラジルブログの一部の記事・カテゴリの2ページ目以降は WebFetch で読めないことがある（次の回に検索結果に出た URL から読む）。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
