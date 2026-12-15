@@ -167,6 +167,13 @@ def main():
             r0 += [dict(r, match_no=str(b + int(r['match_no']))) for r in rows if (r['fighter1'], r['fighter2'], r['title']) not in have]
         else:
             day[ev['sb_id']] = (ev, rows)
+    old = {}
+    for r in S.read(os.path.join(OUT, 'bouts.tsv')):
+        old.setdefault(r['sb_id'], []).append(r)
+    for k, (ev, rows) in day.items():   # pdftotext の版によって読めない試合があるので、前に読めた試合番号は残す
+        have = {r['match_no'] for r in rows}
+        rows += [r for r in old.get(k, []) if rows and r['match_no'] not in have]
+        rows.sort(key=lambda r: int(r['match_no']))
     save(OUT, [v for v in day.values() if v[1]])
 
 

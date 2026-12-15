@@ -1609,6 +1609,12 @@ _e, _b = rise_nova.parse(_l[1:], _l[0])
 assert _e['date'] == '2025-09-14' and _e['venue'] == '北海道・北ガスアリーナ札幌46' and len(_b) == 46, (_e, len(_b))
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method']) == ('秋田桜輝', 'S-ROUND', '池田壮摩', '1', 'KO') and (_b[1]['winner'], _b[1]['method']) == ('2', 'ポイント判定7-4') and _b[2]['winner'] == 'draw', _b[:3]
 assert rise_nova.fighter('○大家 晴人 おおや はると KKC越谷 ※') == ('○', '大家晴人', 'KKC越谷') and rise_nova.fighter('×廣瀬龍臣　TSK japan　※') == ('×', '廣瀬龍臣', 'TSK japan')
+import nmf_brave   # 東北格闘技連合会 BRAVE-57 の PDF（左右に分けて読んだ文字）と、BRAVE-28 のブログの本文（作業E 14回目）
+_b = nmf_brave.parse_pdf(read('nmf_brave_57.txt').split('\f==\n'), '57')
+assert len(_b) == 38 and (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['gym2'], _b[0]['winner'], _b[0]['method']) == ('佐藤麻衣', 'スタートゲート24ジム', '古舘梓', '仙台青葉ジム岩手', '1', '判定3-0'), (len(_b), _b[0])
+assert [(r['method'], r['round'], r['rule']) for r in _b if r['match_no'] == '25'] == [('一本（三角締め）', '2', 'グラップリング')], _b[24]
+_b = nmf_brave.parse_text(read('nmf_brave_28.txt').split('\n'), '28')
+assert len(_b) == 24 and (_b[2]['fighter2'], _b[2]['gym2'], _b[2]['winner'], _b[2]['method'], _b[2]['round']) == ('今野憂麻', '笹羅ジム', '2', 'KO', '1') and _b[6]['winner'] == 'draw', _b[2]
 print('同じ大会の同じ人・二重の試合 ok')
 # パラエストラのブログの「試合結果/MMA」の記事（fetchers/paraestra_mma.py。作業A 121回目）
 import paraestra_mma as _pm
