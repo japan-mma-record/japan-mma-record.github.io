@@ -56,6 +56,8 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | MMA の団体の大会を BOUTREVIEW の記事から（boutreview_mma.yml。作業E、2026年12月15日から） | 毎週水曜 7:37（予備：土曜 19:13） | fetchers/boutreview_mma.py（公式の結果を自動で読んでいない KROSS×OVER・PFC・ROMAN・BLOOM FC・HEAT・ACF・POUNDOUT・Breakthrough Combat・TTF・TOPTIER・DEFEAT・BEAST・STYLE FC。2026年12月からの大会。団体を足すときは PROMOS と build.py の一覧の「'bm_' + k」の両方に書く）。DEEP・NEXUS・GRACHAN・修斗は公式から入った大会に、キック・グラップリングの試合だけ足す（build.py の BMX） | data/bm_<団体>/ | あり（KROSS×OVER・PFC・ACF の記事） |
 | アマチュアDEEP公武堂ファイト・KROSS×OVER アマチュア大会・AMMAC・MMA甲子園（ama_mma.yml。作業E） | 毎週水曜 6:53（予備：金曜 18:23） | fetchers/ama_mma.py（主催スプラッシュの ns-splash.com と KROSS×OVER の公式ブログ。まだ読んでいない記事だけ読み、data/ama_kobudo/・data/ama_kross/・data/ama_ammac/ に足す。AMMAC は ammac-japan.org/events の一覧の日付から結果のページ result_YYYYMMDD を作り、最近120日の分を見る（まだ無ければ次の週に見る）。MMA甲子園の中部地区大会は公武堂ファイトの中に入る。大会の番号は akb…・akx…。印と採点の向きが逆の試合は入れずログに出す） |
 | 小さな大会を週刊ファイトの記事から（miruhon.yml。作業E、2026年12月15日から） | 毎週火曜 7:52（予備：木曜 20:23） | fetchers/miruhon.py（週刊ファイト miruhon.net の新しい記事250本から、公式に結果の一覧が無い IMPACT・ACF・キングダムエルガイツ・NEXT☆LEVEL・スックワンキントーン・達人・HKF・NEW GATE・TWOFC・新日本キック・JAPAN CUP KICK・RKS・BEAST の「＜見出し＞○A●B」の試合を読む。団体は PROMOS に1行足せば増やせる〔build.py の mh_ の一覧にも同じキーが要る〕。前からある行は変えず、新しい大会だけ足す。ほかの出典から入った同じ日の大会とは build.py がまとめる。ルールの分からない試合・プロレス・ナックルクラッシュ・タイヤファイトなどはログに「入れない試合」と出す。○と判定の点が逆の試合は勝者が空） | data/mh_*/ | あり（スックワンキントーン・IMPACT・ACF120） |
+| レキオバトル名護（lequio.yml。作業E、2026年12月16日から） | 毎週水曜 7:41（予備：金曜 21:17） | fetchers/lequio.py（公式ブログ lequiobattle.blog.jp の試合結果の記事。プロとアマチュア・ミニ大会。data/mh_lequio_official/ に書く） |
+| アマチュアキック NEXT☆LEVEL（next_level.yml。作業E、2026年12月16日から） | 毎週水曜 7:13（予備：金曜 21:49） | fetchers/next_level.py（BOUTREVIEW の NEXT☆LEVEL の結果の記事。前に週刊ファイトから入れた大会は data/mh_next_level_kick/、ここからは data/mh_next_level_br/） |
 | 鹿砦社通信の観戦記からキック（rokusaisha.yml、104回目） | 毎週木曜 5:40 | fetchers/roku_add.py --auto（rokusaisha.com の格闘技のカテゴリの一覧の最初の3ページで、まだ読んでいない記事。堀田春樹さんの観戦記に全試合の結果と所属がある。新日本キック・ジャパンキック・全日本キック・NJKF・NKB・WPMF など） | data/roku_*（団体ごと。build.py が同じ日の同じ団体の大会にまとめ、無い大会を作る。既にある大会には、両方の選手とも名前の似ていない勝敗のある試合だけ足す） | あり（KICK Insist 29・MAGNUM.42・SAMURAI WARRIORS vol.5 の記事） |
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
@@ -1960,6 +1962,10 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 入れていないもの：プロレス・タイヤファイト（タイヤインパクト）・チキンコンバット・ナックルクラッシュ／カイザー・BOXFIGHT・シュートダウン・IMPACTルール・GTB・エキシビション・不戦勝。THE OUTSIDER の試合の少ない大会は、出典に使えるものが無い。
   - 2026年12月15日（作業E 12回目）に、記事の全部（約29,900本）を fetchers/miruhon.py の parse_body で読み直し、「大会はサイトにあるのに試合が無い」ものを足した。記事に無いほうの確かめは、同じ日の大会の選手名と比べ、片方の選手が同じ・時間が同じ試合があれば書き方違いとみなす。英字のままの選手（海外の記録サイトから入った修斗のキッズの試合など）は見つからずに二重になるので、足したあとに同じ大会の英字の選手を見ること。
   - 掣圏（武道 掣圏 第零〜二回）と巌流島トライアウトは、前からある掣圏道・巌流島の大会と同じルールの書き方（空）にした。
+- 2026年12月15〜16日（作業E 13回目）：BOUTREVIEW の年ごとの大会日程（2018〜2026年、プロとアマチュア）と結果の記事の全部（約3,800本、`www.boutreview.com/3/wp-json/wp/v2/posts?categories=2&per_page=50&page=N`）をサイトと比べ、抜けていた大会・試合を足した。データは data/mh_<団体キー>/（BOUTREVIEW からの分は名前の最後が _br のものが多い）、build.py の取り込みの一覧の mh3l〜mh4i。
+  - NEXT☆LEVEL：2018-03-21 の週刊ファイトの記事（miruhon.net/93958）は、千島体育館の「関西45」と、3月25日に倉敷であった「中四国28」の結果を1本に続けて書いている。中四国28 の46試合は BOUTREVIEW の item_3824 の大会（mh3w3824）に分けた。同じ日に関西と中四国の2大会があった日（2024-05-26 など）は data/event_fixes.tsv の separate で別にしてある。
+  - 「西角まりあ」の「角」は BOUTREVIEW のほとんどの記事で表示できない特別な文字になっている（item_83146 だけ普通の「西角」）。fetchers/next_level.py で直す。
+  - レキオバトル名護は、前からあった data/mh_lequio_battle（週刊ファイト）と、公式ブログの data/mh_lequio_official の2つ。vol.2 のアマの部は vol.1 のプロの大会とは別の日（2017-12-02）。
 
 ### 作業I（昔のキックボクシング、1966〜1999年の担当。2026年12月15日から3時間ごと。進み具合は data/kick_old_progress.tsv）
 - ユーザーの指示（2026-12-15）「キックは大昔まで遡ってね。沢村忠の時代」。1回目で、1966年4月11日の日本キックボクシング協会の旗揚げから1999年までの大会・試合を足した（大会は data/core/events.tsv の e20500〜、試合は data/core/bouts.tsv、所属は data/gyms.tsv）。大会番号は、ほかの担当とぶつからないように e20500 から始めた。

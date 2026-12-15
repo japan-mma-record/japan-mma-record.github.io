@@ -1,0 +1,29 @@
+name: アマチュアキックボクシング NEXT☆LEVEL の試合結果の取り込み（BOUTREVIEW）
+on:
+  schedule:
+    - cron: '13 22 * * 2'   # 毎週水曜 日本時間 7:13
+    - cron: '49 12 * * 5'   # 毎週金曜 日本時間 21:49（予備。同じ結果になるので2回動いてもよい）
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: next_level
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/next_level.py
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/mh_next_level_br
+          git diff --cached --quiet && exit 0
+          git commit -m "NEXT☆LEVEL の試合結果を取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
