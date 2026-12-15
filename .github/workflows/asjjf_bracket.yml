@@ -1,5 +1,6 @@
 name: ASJJF・SJJJF の日本の大会のトーナメント表の取り込み
-# asjjf.org の公開のトーナメント表（2026年の大会から）を毎週と土・日・祝日の夜に読む（fetchers/asjjf_bracket.py。作業G 2026-12-15）。1回は最大95分で、残りは次の回に読む
+# asjjf.org の公開のトーナメント表（2026年の大会から）と、sjjif.com の公開の表（2025年以前の大会。作業G 4回目）を毎週と土・日・祝日の夜に読む（fetchers/asjjf_bracket.py。作業G 2026-12-15）。1回は最大95分で、残りは次の回に読む
+# 2025年以前の大会でまだ読んでいないものがあるうちは、終わったあとに自分で次の回を始める（全部読んだら、もとの毎週・土日祝だけに戻る）
 on:
   schedule:
     - cron: '43 21 * * 1'   # 毎週火曜 日本時間 6:43
@@ -14,6 +15,7 @@ on:
         default: ''
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: asjjf_bracket
   cancel-in-progress: false
@@ -30,12 +32,14 @@ jobs:
         name: 土・日・祝日の夜か（22:03 の起動のときだけ見る）
         run: |
           if [ "${{ github.event.schedule }}" = "3 13 * * *" ]; then pip install -q jpholiday && python3 fetchers/bjj_day.py; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
-      - run: python3 fetchers/asjjf_bracket.py
+      - id: read
+        run: python3 fetchers/asjjf_bracket.py
         if: steps.day.outputs.run == 'true'
         env:
           ASJJF_BRACKET_IDS: ${{ github.event.inputs.ids }}
           ASJJF_BRACKET_MAX_MIN: ${{ github.event.inputs.max_min }}
       - name: 保存
+        id: save
         if: steps.day.outputs.run == 'true'
         run: |
           git config user.name 'github-actions[bot]'
@@ -43,4 +47,9 @@ jobs:
           git add data/auto/asjjf_bracket
           git diff --cached --quiet && exit 0
           git commit -m "ASJJF・SJJJF の日本の大会のトーナメント表を取り込んだ（自動）"
-          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && echo "saved=1" >> "$GITHUB_OUTPUT" && break; sleep 10; done
+      - name: 残りがあれば続きを始める
+        if: steps.save.outputs.saved == '1' && steps.read.outputs.left != '' && steps.read.outputs.left != '0' && github.event.inputs.ids == ''
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/asjjf_bracket.yml/dispatches" -f ref=main
+        env:
+          GH_TOKEN: ${{ github.token }}

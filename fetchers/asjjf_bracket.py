@@ -17,6 +17,9 @@
   3. 優勝の選手（表の決勝の勝者）が、同じ大会・同じ区分の入賞者の1位と違う区分は入れない。
   4. data/auto/asjjf_bracket/events.tsv・bouts.tsv・gyms.tsv・mats.tsv（jbjjf_auto.py と同じ列）、done.tsv（id, status, divisions, bouts, checked）に書く。
      大会の番号は as＋ASJJF の番号。出典に https://www.asjjf.org/main/eventResults/<番号> を入れるので、build.py が入賞者と同じ大会にまとめる。
+  - 2026-12-15（4回目）：asjjf.org で見られない大会は sjjif.com/public/brackets/<同じ番号> で読む（出典もその住所）。
+  - 3人の区分（1試合目の敗者が残りの1人と戦い、その勝者が1試合目の勝者と決勝を戦う形。3試合）は、決勝に「Final」と書かれ、優勝の枠の名前があるものだけ、
+    1試合目の勝者＝直接決勝に進んだ選手、2試合目の勝者＝決勝のもう1人、として入れる。入賞者の2位・3位とも合うときだけ（trio_ok）。
 使い方: python3 fetchers/asjjf_bracket.py   （ASJJF_BRACKET_IDS="2035 1849" で番号を指定。ASJJF_BRACKET_MAX_MIN で1回に使う分数〔ふだん 95〕）
 """
 import collections
@@ -36,6 +39,7 @@ ROOT = os.path.dirname(here)
 DATA = os.path.join(ROOT, 'data')
 OUT = os.path.join(DATA, 'auto', 'asjjf_bracket')
 BASE = 'https://asjjf.org'
+BASE2 = 'https://sjjif.com'   # 上の団体 SJJIF の公式サイト。同じ番号・同じ形の表で、asjjf.org で見られない2025年以前の大会の表も公開している（2026-12-15 作業G 4回目）
 UA = 'Mozilla/5.0 (compatible; JapanMMARecordBot/1.0; +https://japan-mma-record.github.io/)'
 COLS = {
     'events.tsv': ['event_id', 'promotion', 'date', 'name', 'venue', 'sources'],
@@ -166,6 +170,8 @@ def parse_view(page):
     champ = champ[-1] if champ else ''
     if champ not in (last['a'], last['b']):
         return div, [], ''
+    if len(fights) == 3 and len({n for f in fights for n in (f['a'], f['b'])}) == 3 and _trio(fights, champ, page):
+        return div, fights, champ
     for i, f in enumerate(fights):
         if f['a'] == f['b']:
             return div, [], ''
@@ -186,8 +192,31 @@ def parse_view(page):
     return div, fights, champ
 
 
+def _trio(F, champ, page):
+    """3人の区分（1試合目の敗者が残りの1人と戦う形）なら、3試合の勝者を入れて True。3人の総当たりと見分けるため、決勝の見出し「Final」があるものだけ。"""
+    s1, s2, s3 = ({f['a'], f['b']} for f in F)
+    both = s1 & s2
+    if len(both) != 1 or len(s1) != 2 or len(s2) != 2 or len(s3) != 2 or not re.search(r'>\s*Final\s*<', page):
+        return False
+    y = next(iter(s1 - both))          # 1試合目だけに出て、次は決勝に出る選手＝1試合目の勝者
+    z = s3 - {y}
+    if y not in s3 or not z or not z <= s2 or champ not in s3:
+        return False
+    z = next(iter(z))
+    for f, w in zip(F, (y, z, champ)):
+        f['winner'] = '1' if w == f['a'] else '2'
+        f['trio'] = True
+    return True
+
+
+def trio_ok(F, second, same):
+    """3人の区分の決勝の敗者が、公式の入賞者の2位と同じ人か（2位が分からなければ入れない）"""
+    f = F[-1]
+    return bool(second) and same(f['b'] if f['winner'] == '1' else f['a'], second)
+
+
 def division_links(page):
-    return list(dict.fromkeys(re.findall(r'href="/public/bracketsView/(\d+)"', page)))
+    return list(dict.fromkeys(re.findall(r'href="(?:https?://[\w.]+)?/public/bracketsView/(\d+)"', page)))
 
 
 def load_matchlog():
@@ -219,8 +248,8 @@ def load_matchlog():
                     continue
                 byev[r['tid']][k] = norm(r['name'])
                 allk[k].add(norm(r['name']))
-                if r.get('place') == '1':
-                    champs[r['tid']][dkey(r.get('division'))] = norm(r['name'])
+                if r.get('place') in ('1', '2'):
+                    champs[r['tid']][dkey(r.get('division')) + ('' if r['place'] == '1' else '#2')] = norm(r['name'])
     return ev, champs, byev, allk
 
 
@@ -336,6 +365,14 @@ def promo_of(name):
     return 'asjjf'
 
 
+def save(ev, bouts, gyms, mats, done):
+    write('events.tsv', sorted(ev.values(), key=lambda r: (r['date'], r['event_id'])))
+    write('bouts.tsv', sorted(bouts, key=lambda r: (r['event_id'], int(r['match_no']))))
+    write('gyms.tsv', sorted(gyms, key=lambda r: (r['event_id'], int(r['match_no']))))
+    write('mats.tsv', mats)
+    write('done.tsv', sorted(done.values(), key=lambda r: int(r['id'])))
+
+
 def main():
     t0 = time.time()
     budget = float(os.environ.get('ASJJF_BRACKET_MAX_MIN') or 95) * 60
@@ -346,19 +383,26 @@ def main():
     done = {r['id']: r for r in read('done.tsv')}
     ids = set(ml) | set(off) | set(want)
     todo = [i for i in sorted(ids, key=int, reverse=True)
-            if i in want or done.get(i, {}).get('status') not in ('done', 'none')]
+            if i in want or done.get(i, {}).get('status') not in ('done', 'none', 'none2')
+            or (done.get(i, {}).get('status') == 'none' and int(i) >= 830)]   # none＝asjjf.org に無い（番号 830 ごろ〔2020年〕からは sjjif.com を見る）、none2＝どちらにも無い
     # 2026年より前の大会（番号 1700 より前）は公開の表が無いので、一度「none」と書いたら読み直さない。まだ書いていない古い番号は後回し
     todo.sort(key=lambda i: (i not in want, int(i) < 1700, -int(i)))
     print('ASJJF の日本の大会', len(ids), '件、読む大会', len(todo), '件')
     ev = {r['event_id']: r for r in read('events.tsv')}
+    nev = 0
     bouts, gyms, mats = read('bouts.tsv'), read('gyms.tsv'), read('mats.tsv')
     for aid in todo:
         if time.time() - t0 > budget:
             print('時間切れ。残りは次の回に')
             break
+        base = BASE
         page, u = get(f'{BASE}/public/brackets/{aid}')
+        if u in ('loop', '404') or '/notfound' in u or '/public/brackets/' not in u:
+            p2, u2 = get(f'{BASE2}/public/brackets/{aid}')
+            if division_links(p2):
+                base, page, u = BASE2, p2, u2
         if u in ('loop', '404') or '/notfound' in u:
-            done[aid] = dict(id=aid, status='none', divisions='0', bouts='0', checked=today)
+            done[aid] = dict(id=aid, status='none2', divisions='0', bouts='0', checked=today)
             continue
         if '/public/brackets/' not in u:
             done[aid] = dict(id=aid, status='notyet', divisions='0', bouts='0', checked=today)   # これからの大会（大会情報に移る）
@@ -366,7 +410,7 @@ def main():
         vids = []
         for g in ('MALE', 'FEMALE'):
             for a in ('ADULT', 'KIDS'):
-                p2, u2 = get(f'{BASE}/public/bracketsList/{aid}?gender={g}&age={a}')
+                p2, u2 = get(f'{base}/public/bracketsList/{aid}?gender={g}&age={a}')
                 vids += division_links(p2)
         vids = list(dict.fromkeys(vids)) or division_links(page)
         tid, mdate, mname = ml.get(aid, ('', '', ''))
@@ -378,7 +422,7 @@ def main():
         nskip = nbad = 0
         no = 0
         for vid in vids:
-            url = f'{BASE}/public/bracketsView/{vid}'
+            url = f'{base}/public/bracketsView/{vid}'
             try:
                 vp, _u = get(url)
             except Exception as e:
@@ -409,6 +453,10 @@ def main():
                     print(aid, vid, div, '優勝が入賞者の1位と違うので入れない', champ, '/', pc)
                     nbad += 1
                     continue
+            if fs[0].get('trio') and not trio_ok(fs, champs.get(tid, {}).get(dkey(div) + '#2') if tid else '',
+                                                 lambda x, y: tkey(fix(x) or x) == tkey(y) or ((norm(x).endswith('..') or norm(y).endswith('..')) and trunc_same(x, y, loose=True))):
+                nskip += 1
+                continue
             for f in fs:
                 a, b = over.get(f['a']) or fix(f['a']), over.get(f['b']) or fix(f['b'])
                 if not (a and b):
@@ -436,17 +484,21 @@ def main():
         for r in mt:
             r['date'] = date
         ev[eid] = dict(event_id=eid, promotion=promo_of(name), date=date, name=name, venue=ovenue,
-                       sources=f'https://www.asjjf.org/main/eventResults/{aid} {BASE}/public/brackets/{aid}')
+                       sources=f'https://www.asjjf.org/main/eventResults/{aid} {base}/public/brackets/{aid}')
         bouts = [r for r in bouts if r['event_id'] != eid] + rows
         gyms = [r for r in gyms if r['event_id'] != eid] + gy
         mats = [r for r in mats if r.get('date') != date or r.get('division', '') not in {x['division'] for x in mt}] + mt
         done[aid] = dict(id=aid, status='done', divisions=str(len(vids)), bouts=str(len(rows)), checked=today)
+        nev += 1
+        if nev % 10 == 0:
+            save(ev, bouts, gyms, mats, done)
         print(f'{aid} {date} {name}: 区分 {len(vids)}、試合 {len(rows)}、勝者が決まらず入れない区分 {nskip}、優勝が入賞者と違う区分 {nbad}', flush=True)
-    write('events.tsv', sorted(ev.values(), key=lambda r: (r['date'], r['event_id'])))
-    write('bouts.tsv', sorted(bouts, key=lambda r: (r['event_id'], int(r['match_no']))))
-    write('gyms.tsv', sorted(gyms, key=lambda r: (r['event_id'], int(r['match_no']))))
-    write('mats.tsv', mats)
-    write('done.tsv', sorted(done.values(), key=lambda r: int(r['id'])))
+    save(ev, bouts, gyms, mats, done)
+    left = sum(1 for i in todo if (done.get(i, {}).get('status') in (None, 'none')))
+    print('まだ読んでいない大会', left)
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+            f.write(f'left={left}\n')
 
 
 if __name__ == '__main__':
