@@ -1106,3 +1106,9 @@ assert ama_mma.method('SUB 1R 2\'29" タップアウト:肩固め', False) == ('
 assert ama_mma.method('1R 1:58 RNC', False) == ('一本（RNC）', '1', '1:58')   # 「NC」を無効試合と読まない
 assert ama_mma.fighter('○木原 彩人(パンクラス大阪/14歳/中3)') == ('w', '木原 彩人', 'パンクラス大阪') and ama_mma.fighter('×小黒 剣政(愛知県立杏和高等学校2年)') == ('l', '小黒 剣政', '')
 print('ama_mma ok')
+
+# 作業E：今後の予定に BreakingDown を載せる（キックルールの試合も）
+import upcoming
+assert upcoming.promo_of('BreakingDown 23') == 'BreakingDown' and upcoming.ev('2027-03-13', 'BreakingDown 23', '', 'BreakingDown', '', [['甲', '乙', 'ライト級 キックルール']])['c']
+assert upcoming.ev('2027-03-13', 'DEEP 135', '', 'DEEP', '', [['甲', '乙', 'ライト級 キックルール']])['c'] == []
+print('upcoming BreakingDown ok')

@@ -31,6 +31,7 @@ PROMOS = [
     ('ONE Championship', r'^ONE\s|ONE SAMURAI|ONE Friday|ONE FIGHT NIGHT'),
     ('BLOOM FC', r'BLOOM\s*FC'),
     ('GFG', r'\bGFG\b'),
+    ('BreakingDown', r'BREAKING\s*DOWN|ブレイキングダウン'),
     ('BRAVE FIGHT', r'BRAVE\s*FIGHT'),
     ('GRASP THE FUTURE CAGE', r'GRASP'),
     ('POUNDOUT', r'POUND\s*OUT'),
@@ -112,7 +113,7 @@ def mma_card(c):
 
 
 def ev(d, n, v, p, src, cards):
-    cards = [c for c in cards if mma_card(c)]
+    cards = [c for c in cards if p == 'BreakingDown' or mma_card(c)]   # BreakingDown はキックルールの試合も載せる（大会の結果のページと同じ）
     e = {'d': d, 'n': n, 'v': v, 'p': p, 'c': cards, 'src': [src] if src else []}
     if cards:
         e['m'] = {'f1': cards[0][0], 'f2': cards[0][1], 'l': cards[0][2]}
