@@ -15,7 +15,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'enwiki_kick')
 UA = 'japan-mma-record/1.0 (https://japan-mma-record.github.io/; japan.mma.record@gmail.com)'
-JP = re.compile(r'Japan|Tokyo|Osaka|Nagoya|Yokohama|Sapporo|Korakuen|Budokan|Kawasaki|Chiba|Fukuoka|Hiroshima|Sendai|ญี่ปุ่น|โตเกียว|โอซาก', re.I)
+JP = re.compile(r'\{\{\s*flag[a-z]*\s*\|\s*JPN?\b|Japan|Tokyo|Osaka|Nagoya|Yokohama|Sapporo|Korakuen|Budokan|Kawasaki|Chiba|Fukuoka|Hiroshima|Sendai|ญี่ปุ่น|โตเกียว|โอซาก', re.I)
 MON = {m: i + 1 for i, m in enumerate('jan feb mar apr may jun jul aug sep oct nov dec'.split())}
 
 
