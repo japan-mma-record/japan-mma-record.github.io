@@ -156,12 +156,16 @@ ITAIJI = str.maketrans({'邊': '辺', '邉': '辺', '齋': '斎', '齊': '斎', 
 
 # 同じ人の名前の書き方をそろえる（data/aliases.tsv：name, to, note）
 ALIAS = {}
+_COMPAT = re.compile('[\uF900-\uFAFF]')
 def alias(n):
     if not ALIAS:
         ALIAS[None] = None
         for r in read_tsv(os.path.join(DATA, 'aliases.tsv')):
             if r.get('name') and r.get('to'):
                 ALIAS[norm(r['name']).lower()] = r['to'].strip()
+    # 見た目が同じ互換漢字（「卯都木豪」の都 U+FA26・「大塚」の塚 U+FA10 など）は、ふつうの漢字にしてから引く（同じ選手のページが2つに分かれていた。作業H 2026-12-15 3回目）
+    if n and _COMPAT.search(n):
+        n = _COMPAT.sub(lambda m: unicodedata.normalize('NFKC', m.group()), n)
     return ALIAS.get(norm(n).lower(), n) if n else n
 
 
