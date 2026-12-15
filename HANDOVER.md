@@ -1744,6 +1744,14 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - **ブラジルブログ（btbrasil.livedoor.biz）は準一次情報として扱う**（ユーザーの指示 2026-12-15。全部の作業担当に共通）。信用する順番は、主催の公式結果 → ブラジルブログ → ほかの記事・記録サイト・Wikipedia。食い違ったら、主催の公式結果が無いかぎりブラジルブログの方を採る。日付の書き間違い（「4月30日（日）」など曜日と合わないもの）だけは、記事の投稿日とほかの記事で確かめる。
 - 2026-12-15（5回目のあと）ブラジルブログの全部の月（2007年〜）の記事の題名を読んだ：`peek.yml` の enc=ldblog に月の一覧の URL（`https://btbrasil.livedoor.biz/archives/2012-05.html` など、空白区切りで24か月ぶんまで）を渡すと、全ページの「番号・日付・題名」だけが出る（fetchers/ldblog_titles.py。ほかのライブドアブログにも使える）。題名に大会名や「結果」が無い記事（「デラヒーバカップ・広島大会」など）にも入賞者が書かれていることがある。足した団体キー：jhood（JHOOD CUP・DEVILOCK MASTER CUP）・marianas_pro・copa_alavanca。大会番号 e19973・e19974。
 - smoothcomp・asjjf.org・ajptour.com の結果ページ（ログイン・Cloudflare）は読めない（ajptour は WebFetch で読めても順位の印が無い）。ブラジルブログの一部の記事・カテゴリの2ページ目以降は WebFetch で読めないことがある（次の回に検索結果に出た URL から読む）。
+- 2026-12-15（6回目）に分かった出典：
+  - **修斗クロニクル**（w.atwiki.jp/shooto、1994〜2011年の公式結果の写し）：fetchers/shooto_wiki.py で一度だけ取り込み、data/ama_shootowiki/（アマチュア修斗、番号 asw＋ページ番号）と data/ama_shootowikig/（修斗グラップリング、番号 asg＋ページ番号）に入れた。前からある大会と同じものは data/event_fixes.tsv で結んだ。もう読まなくてよい。
+  - **BJJ PLUS ブログ**（bjjplus2013.blogspot.com、2013〜2018年）：`feeds/posts/default?alt=json&q=語&max-results=40` で本文ごと読める。全記事の題名を見終わった。
+  - **ADCC JAPAN の公式サイト**（www.adccj.com/convention/年/east|west|north|south/index.html、2014〜2015年は cp932、2016年から UTF-8）。2014〜2016年の地方大会の公式結果。一覧のページは無い。
+  - ストライプルのブログ（plaza.rakuten.co.jp/strapple、楽天ブログ）、gladiator-cup.com/news、dnetjapan.com（?cat=3&paged=N と ?p=番号。wp-json は 404）、グラップラーズゲーム（grapplers-game.jimdofree.com/result/）、SIT の公式サイトの PDF。
+  - **MMA・キックの大会の中のグラップリング・柔術の試合**は、元の出典（海外の記録サイトなど）に入っていないことが多い。eFight の本文を「グラップリングマッチ・グラップリングルール・柔術マッチ」などで検索して、サイトの試合と突き合わせると見つかる（同じ日〜8日前の大会の2人の名前で比べる。タッグ戦は「＆」でつなぐ）。6回目に抜けていた72試合を足した。
+- 6回目に足した団体キー：edge_bjj・gladiator_cup・sit_grappling・okinawa_invitational・strapple・barikata・mild_cup・triforce_challenge・nagasaki_bjj・hideskick_wolf・grapplers_game・hope_aichi（どれも bjj_promotions）。大会番号 e19980〜e20014。
+- marianas_pro（MARIANAS PRO）は消した：ASJJF の公式の大会と同じものの二重だった。また足さない。rebase で TSV を「両方残す」にすると消した行が戻ることがあるので、プッシュのあとに確かめる。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
 - 新しい大会・入賞者は足さず（作業D・F の担当）、今ある柔術の入賞記録の名前・所属・区分・選手ページのまざりを直す。黒帯の入賞がある選手の一覧は data/bjj_blackbelts.tsv（fighter_id, name, team〔いちばん新しい入賞の所属〕, first_black_event, first_black_date, first_black_promotion, black_podiums, source_url。_site を作ったあとに作り直す）。

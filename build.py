@@ -1150,6 +1150,8 @@ def load():
             c1, c2 = lk(b.get('fighter1')), lk(b.get('fighter2'))
             if (sim(a1, c1) and sim(a2, c2)) or (sim(a1, c2) and sim(a2, c1)):   # 両方の名前が似ている（富平辰文／富平辰丈、田嶋はる／田島はる）
                 return True
+            if (events.get(b.get('event_id')) or {}).get('promotion', '').endswith(('_ama', '_grappling')):   # アマチュア修斗などの同じ日の大会に名前の似た別の人がいても（川口雄太郎と川口雄介、2010年9月）、片方だけ似ているなら別の試合（作業F、2026-12-15）
+                return False
             if id(b) in kw_added:
                 if x['src'] & kw_added[id(b)]:
                     return False
