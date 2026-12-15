@@ -1683,3 +1683,19 @@ _rn = {'n1': '三浦健太郎', 'n2': 'Kentarou Miura', 'n3': 'Ryuji Ono', 'n4':
 assert _bjs.by_reading({}, _rp, {}, _rn, str.lower, {'e1': '2016-01-01', 'e2': '2016-05-01'}) == {'n2': 'n1'}
 assert _bjs.by_reading({}, _rp, {}, _rn, str.lower, {'e1': '2016-01-01', 'e2': '2016-05-01'}, {'n2'}) == {}
 print('柔術の決勝と入賞者の突き合わせ・切れた所属 ok')
+# アマチュアのキックの公式の結果2（ama_kick.yml。作業E 15回目）：SMASHERS・FIRSTMATCH・KNOCK OUT アマチュア・KPKB アマチュアの記事の書き方の見本
+import smashers as _sm, firstmatch as _fm, knockout_ama as _ka, kpkb_ama as _kp
+_e, _b = _sm.parse(['2099/11/01（日）第270回JAKF定期戦SMASHERS　東京・大森大会　試合結果', '開催日時：2099年11月1日（日）', '会場：ゴールドジムサウス東京ANNEX',
+                    '第1試合　Kクラス　25㎏級　P.Kﾙｰﾙ　1RKO　0\'39"', '◎甲山 太郎（橋本道場/113cm/小2） ※1', '✕乙川 次郎（Refre\'K/112cm/小2）', '第2試合 Kクラス 28㎏級 2R判定0-1', '△丙田 三郎（AXGYM）', '△丁野 四郎（TORNADO）',
+                    '第3試合 Kクラス 30㎏級', '中止', '« BACK'], 's1', 'u')[0]
+assert (_e['date'], _e['name'], _e['venue'], len(_b)) == ('2099-11-01', '第270回 SMASHERS 東京・大森大会', '東京・ゴールドジムサウス東京アネックス', 2), (_e, _b)
+assert [_b[0][k] for k in ('fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time')] == ['甲山太郎', '橋本道場', '乙川次郎', "Refre'K", '1', 'KO', '1', '0:39'] and _b[1]['winner'] == 'draw', _b
+assert _sm.who('×田畑華依哉\xa0マイウェイジム') == ('×', '田畑華依哉', 'マイウェイジム') and _sm.side("Refre'K　二見　竜丞◎", True) == ('◎', '二見竜丞', "Refre'K")
+_e, _b = _fm.fm(['大会ページに戻るFIRSTMATCH & THEFIGHTDAYジム大会', '2026年9月6日（日） / パラエストラ東大阪', '第1試合FIRSTMATCH', 'イエロー', '甲山 太郎', 'JOE GYM', 'VS62kg契約', 'グリーン', '大輝', '勝者: 大輝 — 判定'], 'x')[0]
+assert (_e['date'], _e['venue'], _b[0]['fighter2'], _b[0]['gym2'], _b[0]['winner'], _b[0]['title']) == ('2026-09-06', '大阪・パラエストラ東大阪', '大輝', '', '2', 'アマチュア FIRSTMATCH 62kg'), (_e, _b)
+assert _ka.method('KO 1R 0\'37"') == ('KO', '1', '0:37') and _ka.method('延長判定2-1')[0] == '延長判定2-1' and _ka.fighter('○ 甲山 太郎/橋本道場') == ('W', '甲山太郎', '橋本道場')
+assert _kp.who('○　※岡本　空来オカモト　ソラ') == ('W', '岡本空来') and _kp.who('×ミコト ミコト') == ('L', 'ミコト')
+_b = _kp.bout(5, '小学生 -25kg Bクラス 90秒x1R 12oz', ('L', '甲山太郎'), '(Reaf)', ('W', '乙川次郎'), 'MSKC', '(判定:0-3)', 'x')
+assert (_b['winner'], _b['method'], _b['title']) == ('2', '判定3-0', 'アマチュア 小学生 -25kg Bクラス'), _b
+assert _kp.bout(5, '', ('W', '甲山太郎'), '', ('L', '乙川次郎'), '', '判定:0-3', 'x')['winner'] == ''   # 印と点が逆なら勝者を空にする
+print('アマチュアのキックの公式の結果2 ok')

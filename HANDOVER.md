@@ -61,6 +61,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | レキオバトル名護（lequio.yml。作業E、2026年12月16日から） | 毎週水曜 7:41（予備：金曜 21:17） | fetchers/lequio.py（公式ブログ lequiobattle.blog.jp の試合結果の記事。プロとアマチュア・ミニ大会。data/mh_lequio_official/ に書く） |
 | アマチュアキック NEXT☆LEVEL（next_level.yml。作業E、2026年12月16日から） | 毎週水曜 7:13（予備：金曜 21:49） | fetchers/next_level.py（BOUTREVIEW の NEXT☆LEVEL の結果の記事。前に週刊ファイトから入れた大会は data/mh_next_level_kick/、ここからは data/mh_next_level_br/） |
 | 地方・アマチュアのキックの公式の結果（seiiki.yml。作業E、2026年12月16日から） | 毎週火曜 7:23（予備：木曜 21:33） | 1つの自動にまとめた8つの取り込み：fetchers/seiiki.py（宮城の HARDCORE聖域・聖域チャレンジ）・go_one.py（大阪の剛腕 GO-ONE）・mondomuyou.py（岡山の問答無用）・okinawa_kick.py（琉球かきだみし・全沖縄アマチュア。PDF）・nicemiddle.py（NICE MIDDLE）・njkf_explosion.py（NJKF のアマチュア EXPLOSION。PDF）・rise_nova.py（RISE Nova）・nmf_brave.py（東北格闘技連合会の BRAVE。58回から。ブログは EUC-JP、結果は左右2列の PDF） | data/mh_seiiki・mh_go_one・mh_mondo_muyou・mh_rka・mh_rka_ama・mh_nice_middle・mh_njkf_explosion・mh_rise_nova・mh_nmf_brave | あり（それぞれ公式の結果1〜2つ） |
+| アマチュアのキックの公式の結果2（ama_kick.yml。作業E、2026年12月16日から） | 毎週水曜 6:41（予備：金曜 20:17） | knockout_ama.py（KNOCK OUT アマチュア、knockoutkb.com の「試合結果」の記事）・smashers.py（JAKF の SMASHERS、kick-innovation.com）・firstmatch.py（大阪の FIRSTMATCH／THEFIGHTDAY と GKL）・kpkb_ama.py（KPKB アマチュアキックボクシング九州大会。ブログと結果の PDF） | data/mh_knockout_ama・mh_smashers・mh_firstmatch・mh_gkl・mh_kpkb_ama | あり（書き方の見本を1つずつ） |
 | 鹿砦社通信の観戦記からキック（rokusaisha.yml、104回目） | 毎週木曜 5:40 | fetchers/roku_add.py --auto（rokusaisha.com の格闘技のカテゴリの一覧の最初の3ページで、まだ読んでいない記事。堀田春樹さんの観戦記に全試合の結果と所属がある。新日本キック・ジャパンキック・全日本キック・NJKF・NKB・WPMF など） | data/roku_*（団体ごと。build.py が同じ日の同じ団体の大会にまとめ、無い大会を作る。既にある大会には、両方の選手とも名前の似ていない勝敗のある試合だけ足す） | あり（KICK Insist 29・MAGNUM.42・SAMURAI WARRIORS vol.5 の記事） |
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
@@ -2097,6 +2098,13 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 全沖縄アマと K-SPIRIT の2013〜2021年の分は、真樹道場と RIOT GYM のブログから一度だけ取り込んだ（data/mh_rka_ama の a130922〜a41・jr2016・jt*、data/mh_k_spirit_old）。記事の略称のジム（真樹＝真樹ジムオキナワ、名護＝名護ムエタイスクール など）は、記事の最後の一覧にあるとおりに直した。
   - 東北の BRAVE の前の分（手で入れた e19908〜e20120）は、nmf_brave.py の読み取りで BRAVE-44〜57 の PDF と比べて、勝者の違いは0だった。
   - AKC（アマチュアキックボクシング協議会、amakick-council.info）：公式サイトの大会ページ（2026年）と news.amakick-council.info の記事（2021年〜）から、結果の PDF（Google ドライブ。`https://drive.google.com/uc?export=download&id=番号` を textdump.yml で取れる）を読んで data/mh_akc に入れた。PDF の形は大会（主催のジム）ごとに違う。「★勝者：」だけで印の無い形が多い。京都の JAPAN BEST KICKBOXING は「準決勝①で勝利した選手」とあるので、前の試合の勝者の名前に置きかえた。残りの PDF の番号は data/breakingdown_progress.tsv の最後。
+- 2026年12月16日（作業E 15回目）：アマチュアのキックの公式の結果をさらに足した（build.py の取り込みの一覧の mh5a〜mh5l）。
+  - 毎週の自動：ama_kick.yml（上の一覧）。手で一度だけ取り込んだもの：AKC の残り（data/mh_akc）・SK-チャレンジカップ（静岡、mh_sk_challenge）・STAY DREAM・四国アマ（第55・64回）・静岡キック・甲斐拳（山梨、mywaygym.com の PDF。mh_kaiken）・Bigbang アマチュア（第58〜74回。mh_bigbang_ama。第61〜74回は表が画像なので目で読んで書き写した）・アマチュアキックボクシング全国大会2025（mh_ama_kick_zenkoku。トーナメント表の赤い線から勝ち上がりを読んだ。優勝者は BOUTREVIEW の一覧と全部合う）。
+  - 新しい大会が出たら手で足すもの：甲斐拳（https://www.mywaygym.com/ の RESULT 欄の PDF）、Bigbang アマチュア（https://bigbang-kick.com/category/試合結果速報/ の画像）、AKC・SK-チャレンジカップ（静岡KICK のブログの PDF・画像）。
+  - 勝敗の決め方：○×の印と「勝者」の行を見る。「判定0-3」のように赤-青の順で書く大会で印と点が逆の試合は、勝者を空にした。SMASHERS の一部の大会は勝った方の点を先に書くので、その大会では点の向きを見ない（fetchers/smashers.py）。Bigbang 第61・62回は勝った方のマスに色が付いているだけで決まり手は書かれていない。色の無い試合は入れていない。
+  - SMASHERS の「東京・大森大会」はゴールドジムサウス東京アネックス、「新宿大会」は新宿FACE、「品川大会」は品川インターシティホール（どれも募集の記事に会場がある）。はじめてのガチスパー（非公式のスパーリング大会）は入れていない。
+  - 甲斐拳・SMASHERS の「ＭＷＳ」は同じ選手がほかの大会で「マイウェイスピリッツ」と書かれているので、マイウェイスピリッツにそろえた。
+
 
 ### 作業I（昔のキックボクシング、1966〜1999年の担当。2026年12月15日から3時間ごと。進み具合は data/kick_old_progress.tsv）
 - ユーザーの指示（2026-12-15）「キックは大昔まで遡ってね。沢村忠の時代」。1回目で、1966年4月11日の日本キックボクシング協会の旗揚げから1999年までの大会・試合を足した（大会は data/core/events.tsv の e20500〜、試合は data/core/bouts.tsv、所属は data/gyms.tsv）。大会番号は、ほかの担当とぶつからないように e20500 から始めた。
