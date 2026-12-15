@@ -1158,6 +1158,17 @@ _st, _bs, _bad = _btb.match('', _rr, [])
 _btb.divs = _old
 assert [(b['a'], b['b'], b['lab']) for b in _bs] == [('山田太郎', 'Joao Silva', '決勝'), ('山田太郎', '鈴木一郎', '準決勝')], (_bs, _bad)   # 同じ所属どうし（Joao Silva と 佐藤次郎）は入れない
 print('ブルテリアのトーナメント表と公式結果から試合を入れる（bt_bracket.py）の決まり ok（作業G）')
+import kok_bracket as _kok
+_kl = _kok.lines("<title>キッズフェスティバル2026 [2026.12.27]【ブラジリアン柔術大会】</title><h2>公式結果</h2><p>女 子</p><p>■ピーウィー２｜灰帯｜ライト級（-30.20kg/3分）</p><p>【優　勝】佐藤 花音 サトウ カノン（Aジム）<br>【準優勝】フェレイラ ジュニオル（Bジム）</p><dt>会場</dt><dd>三郷市総合体育館</dd>")
+assert _kok.meta(_kl) == ('キッズフェスティバル2026', '2026-12-27', '三郷市総合体育館'), _kok.meta(_kl)
+assert dict(_kok.podium(_kl)) == {(0, '女子ピーウィー2灰帯 ライト級（-30.20kg）'): [(1, '佐藤花音', 'Aジム'), (2, 'フェレイラ・ジュニオル', 'Bジム')]}, _kok.podium(_kl)
+_kl = _kok.lines('<p>▼ 女 子 GIRLS</p><p>▼ジュニア１｜白帯｜ヘビー級（-45.30kg/4分）</p><p>WINNERS</p><p>🥇</p><p>女 子</p><p>#046</p><p>土屋 絢</p><p>ツチヤ ジュン</p><p>Cジム</p>')
+assert dict(_kok.podium(_kl)) == {(0, '女子ジュニア1白帯 ヘビー級（-45.30kg）'): [(1, '土屋絢', 'Cジム')]}, _kok.podium(_kl)
+_ke = [(10, '山田 太郎 ヤマダ タロウ', 'A'), (20, '鈴木 一 スズキ ハジメ', 'B'), (40, '田中 次郎 タナカ ジロウ', 'C'), (50, '佐藤 三 サトウ サン', 'D')]
+assert _kok.solve(_ke, None, ('T', ((0, 1), (2, 3))), [(1, '鈴木一', 'B'), (2, '佐藤サン', 'D'), (3, '山田太郎', 'A')]) == ([(1, 0, '準決勝'), (1, 3, '決勝')], '')
+assert _kok.solve(_ke, None, ('T', ((0, 1), (2, 3))), [(1, '鈴木一', 'B'), (2, '山田太郎', 'A')])[0] == []   # 同じ山の2人が決勝に出ることはない
+assert _kok.solve(_ke[:3], 2, None, [(1, '田中次郎', 'C'), (2, '山田太郎', 'A'), (3, '鈴木一', 'B')]) == ([(0, 1, '1回戦'), (2, 1, '2回戦'), (2, 0, '決勝')], '')
+print('KOK（キッズ）の公式結果とトーナメント表の読み取り（kok_bracket.py）ok（作業G）')
 import asjjf_bracket as _asb
 _dv, _fs, _ch = _asb.parse_view(read('asjjf_bracket_view.html'))
 assert _dv == 'Male White Adult 18 Light' and _ch == 'Eiku Kurihara', (_dv, _ch)

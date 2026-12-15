@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -35,12 +37,20 @@ jobs:
           DRY: ${{ github.event.inputs.dry }}
         run: |
           if [ "$DRY" = "true" ]; then python3 fetchers/kok.py --dry $URLS; else python3 fetchers/kok.py $URLS; fi
+      - name: トーナメント表（PDF）と入賞者から試合を入れる（fetchers/kok_bracket.py。作業G。失敗しても入賞者は保存する）
+        if: steps.day.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          DRY: ${{ github.event.inputs.dry }}
+        run: |
+          pip install -q pdfplumber
+          if [ "$DRY" = "true" ]; then python3 fetchers/kok_bracket.py --dry; else python3 fetchers/kok_bracket.py; fi
       - name: 保存
         if: steps.day.outputs.run == 'true' && github.event.inputs.dry != 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/auto/kok
+          git add data/auto/kok data/auto/kok_bracket
           git diff --cached --quiet && exit 0
           git commit -m "KOK の大会の公式結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
