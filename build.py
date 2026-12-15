@@ -17,6 +17,7 @@ import methods
 import bjjsame
 import tzlocal
 import sdperson, gymperson
+from htmlslim import slim
 from divja import div_ja
 import profiles
 
@@ -225,29 +226,35 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
                 if n0:
                     nid2name.setdefault('n' + hashlib.md5(norm(n0).encode()).hexdigest()[:9], n0)
     added = []
+    sdadd = set()
+    from fetchers.sherdog import FOLLOW_ORGS
     for u, e in sorted(sev.items(), key=lambda x: x[1].get('date') or ''):
         d = e.get('date') or ''
         if not (cut <= d <= last) or u in mapped:
             continue
         fs = fl.get(u, [])
-        if not fs or not any(f.get('winner') for f in fs) or not o2p.get(e.get('org')):
+        follow = (site.get('sherdog_org_promotions') or {}).get(e.get('org'))   # 続けて載せている海外の団体（fetchers/sherdog.py の FOLLOW_ORGS。119回目）
+        if not fs or not any(f.get('winner') for f in fs) or not (follow or o2p.get(e.get('org'))):
             continue
+        if follow and not any(re.match(rx, u) for o, rx in FOLLOW_ORGS.items() if o == e['org']):
+            continue   # アカデミーなど載せていない大会
         # 海外の大会は、このサイトがこれまで続けて載せてきた団体（結んだ試合が20以上：UFC・ONE など）のものだけ
-        if 'Japan' not in (e.get('location') or '') and sum(o2p[e['org']].values()) < 20:
+        if not follow and 'Japan' not in (e.get('location') or '') and sum(o2p[e['org']].values()) < 20:
             continue
         # 海外の大会は、その団体の海外の大会をこの3年のうちに載せているときだけ（K-1 は HERO'S の頃に海外の大会を載せていたので、
         # 2026年の「K-1 - Fighting Network Bulgaria」が HERO'S の大会として入っていた。110回目）
-        if 'Japan' not in (e.get('location') or '') and flast.get(e['org'], '') < (datetime.date.fromisoformat(d) - datetime.timedelta(days=1095)).isoformat():
+        if not follow and 'Japan' not in (e.get('location') or '') and flast.get(e['org'], '') < (datetime.date.fromisoformat(d) - datetime.timedelta(days=1095)).isoformat():
             continue
-        promo = o2p[e['org']].most_common(1)[0][0]
+        promo = follow or o2p[e['org']].most_common(1)[0][0]
         dd = datetime.date.fromisoformat(d)
-        if any((promo, (dd + datetime.timedelta(days=k)).isoformat()) in have for k in (-1, 0, 1)):
+        near = have - sdadd if follow else have   # Cage Warriors は金・土と続けて別の大会を開くので、ここで足した大会とは比べない（番号が同じ大会だけ下で外す）
+        if any((promo, (dd + datetime.timedelta(days=k)).isoformat()) in near for k in (-1, 0, 1)):
             continue
         eid = 'sd' + (re.search(r'-(\d+)$', u) or [None, re.sub(r'\W', '', u)[-12:]])[1]
         if eid in events:
             continue
         events[eid] = {'event_id': eid, 'promotion': promo, 'date': d, 'name': methods.event_name(e.get('name')),
-                       'venue': (e.get('location') or '').split(',')[0].strip(), 'sources': '海外の記録サイト'}
+                       'venue': (e.get('location') or '').split(',')[0].strip(), 'sources': '海外の記録サイト', '_loc': e.get('location') or ''}
         for i, f in enumerate(sorted(fs, key=lambda f: int(f['match_no']) if str(f.get('match_no') or '').isdigit() else 0)):
             b = {'event_id': eid, 'match_no': f.get('match_no') or '', 'winner': f.get('winner') or '', 'method': f.get('method') or '',
                  'round': f.get('round') or '', 'time': f.get('time') or '', 'weight': '', 'note': '', 'rule': ''}
@@ -261,6 +268,7 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
                     b[f'fighter{k}_id'], b[f'fighter{k}'] = '', alias(f[nk])
             bouts[eid].append(b)
         added.append(eid)
+        sdadd.add((promo, d))
         have.add((promo, d))   # あちらで同じ大会が2つの番号で載っていることがある（UFC Fight Night 295）
     if added:
         print('海外の記録サイトにしか無い大会を足した:', ' '.join(added))
@@ -2273,7 +2281,8 @@ def main():
     for e in events.values():
         if e.get('promotion') not in abroad0 or not re.match(r'\d{4}-\d{2}-\d{2}$', e.get('date') or ''):
             continue
-        z = tzlocal.zone_of(e.get('venue'), e.get('name'))
+        lo_ = (e.get('_loc') or '').split(',', 1)   # 海外の記録サイトの「会場, 市, 国」。市と国を先に見る（O2 Arena はプラハにもロンドンにもある）
+        z = (len(lo_) > 1 and tzlocal.zone_of(lo_[1])) or tzlocal.zone_of(e.get('_loc') or e.get('venue'), e.get('name'))
         if not z or e.get('_jst'):
             continue
         y, m, d = map(int, e['date'].split('-'))
@@ -3054,7 +3063,7 @@ def main():
                 + team_html(teams.get(eid)) + podium_html(PODIUM.get(eid)) +
                 f'<p class="src">出典：{src_html}</p></main>' + foot(site, len(ev_list), n_b))
         with open(os.path.join(OUT, 'e', f'{eid}.html'), 'w', encoding='utf-8') as fp:
-            fp.write(page)
+            fp.write(slim(page))
         urls.append(f'e/{eid}.html')
 
     # Wikipediaの通算戦績（wiki_fetch.py が取り込んだもの）
@@ -3491,7 +3500,7 @@ def main():
                 f'<div class="tbl"><table><thead><tr><th>結果</th><th>対戦相手</th><th>大会</th><th class="num">日付</th><th>決まり手</th><th class="num">R・時間</th></tr></thead><tbody>{"".join(h for d, h in sorted(rows, key=lambda t: t[0], reverse=True))}</tbody></table></div></main>'
                 + foot(site, len(ev_list), n_b))
         with open(os.path.join(OUT, 'f', f'{fid}.html'), 'w', encoding='utf-8') as fp:
-            fp.write(page)
+            fp.write(slim(page))
         urls.append(f'f/{fid}.html')
 
     # 団体ごとの静的ページ（大会の一覧。年ごと・新しい順）
@@ -3521,7 +3530,7 @@ def main():
                 f'<p class="sub"><a class="lnk" href="../index.html#p-{pk.replace("_", "-")}">検索・絞り込みつきの一覧を開く</a></p></div></div>'
                 + ''.join(secs) + '</main>' + foot(site, len(ev_list), n_b))
         with open(os.path.join(OUT, 'p', f'{pk}.html'), 'w', encoding='utf-8') as fp:
-            fp.write(page)
+            fp.write(slim(page))
         urls.append(f'p/{pk}.html')
         plinks.append(f'<a href="p/{pk}.html">{html.escape(pn)}</a>')
     # 団体ページへのリンクの一覧はトップに出さない（ユーザーの指示 2026-12-09）。検索エンジンには下のサイトマップで知らせる

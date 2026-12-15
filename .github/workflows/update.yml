@@ -59,6 +59,8 @@ jobs:
           fi
       - name: サイトを作る
         run: python3 build.py
+      - name: 公開できる大きさ（1GB）に収まっているか確かめ、超えそうなときだけ減らす
+        run: python3 trim_site.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

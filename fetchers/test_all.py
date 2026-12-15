@@ -274,6 +274,11 @@ _ev = {'/events/a': {'date': '2026-12-06', 'location': 'Tokyo, Japan', 'org': ''
 _fi = [{'event_url': '/events/b', 'winner': '1'}, {'event_url': '/events/c', 'winner': ''}]
 assert sherdog.refresh_targets(_ev, _fi, {'/organizations/One': {}}, _today) == ['/events/a', '/events/c'], sherdog.refresh_targets(_ev, _fi, {'/organizations/One': {}}, _today)
 assert sherdog.stale_org({'done': '2026-12-01'}, _today) and not sherdog.stale_org({'done': '2026-12-03'}, _today) and not sherdog.stale_org({'done': ''}, _today)
+_orgp = read('sherdog_org_cw.html')
+_or = sherdog.org_recent(_orgp)
+assert ('/events/CW-216-Cage-Warriors-216-Newcastle-114629', '2026-12-05') in _or and len(_or) > 12, _or
+_fn = sherdog.follow_new('/organizations/Cage-Warriors-186', _orgp, {'/events/CW-215-Cage-Warriors-215-Manchester-114550': {}}, _dt2.date(2026, 12, 15))
+assert _fn[:2] == ['/events/CW-216-Cage-Warriors-216-Newcastle-114629', '/events/CW-214-Cage-Warriors-214-Unplugged-114549'] and not any('Academy' in x or '-217-' in x for x in _fn), _fn   # 続けて載せている海外の団体（119回目）
 print('海外の記録サイトの最近の大会の読み直し: 正常')
 
 # 海外の記録サイトにしか無い日本の大会を自動で足したもの（大会番号 sd…、build.py の add_sherdog_only。66回目）が、
@@ -285,10 +290,11 @@ if os.path.exists(_bj):
     _pd = _co.defaultdict(list)
     for _e in _E:
         _pd[(_e[2], _e[1])].append(_e[0])
+    _fol = set((_json.load(open(os.path.join(_root, 'data', 'site.json'), encoding='utf-8')).get('sherdog_org_promotions') or {}).values())
     for _e in _E:
         if _e[0].startswith('sd'):
             _d = _dt3.date.fromisoformat(_e[1])
-            _near = [x for k in (-1, 0, 1) for x in _pd[(_e[2], (_d + _dt3.timedelta(days=k)).isoformat())] if x != _e[0]]
+            _near = [x for k in (-1, 0, 1) for x in _pd[(_e[2], (_d + _dt3.timedelta(days=k)).isoformat())] if x != _e[0] and not (_e[2] in _fol and x.startswith('sd'))]   # Cage Warriors は金・土と続けて開く（119回目）
             assert not _near, ('あちらの記録から足した大会が同じ団体の大会と重なっている', _e[0], _e[1], _e[2], _near)
             assert _e[5] == ['海外の記録サイト'] or '海外の記録サイト' in _e[5], _e
             # その団体のほかの大会がこの3年のうちにあること（K-1 のブルガリアの大会が HERO'S として入っていた。110回目）
@@ -1274,3 +1280,33 @@ _x = [_r2(1, 'a', 'b', 1, '決勝'), _r2(5, 'c', 'a', 1, '1回戦'), _r2(8, 'd',
 assert gymperson.fix_rounds(_x) == 2 and [r[15] for r in _x] == ['MAT1-1・1回戦', 'MAT1-5・1回戦', 'MAT1-8・1回戦', 'MAT1-9・準決勝', 'MAT1-10・決勝'], _x   # 最初の1試合・ブロックの決勝が「決勝」になっていたもの
 assert gymperson.namekey('Saito Akihiko', _k) == gymperson.namekey('Akihiko SAITO', _k) != gymperson.namekey('Saito Akihiro', _k) and gymperson.namekey('山田太郎', _k) == '山田太郎'
 print('gymperson ok')
+# 静的ページを同じ中身のまま小さくする（htmlslim.py）・公開できる大きさに収める（trim_site.py）（119回目）
+from htmlslim import slim
+_pg = '<html><head><meta name="a" content="b"></head><body class="x"><table><thead><tr><th class="num">日付</th></tr></thead><tbody><tr><td><a class="u nb" href="../f/n1.html">甲</a></td><td></td></tr></tbody></table><a href="x/">乙</a><script>var a = "<td>b</td></tr>";</script><input value=""></body></html>'
+_sl = slim(_pg)
+assert '<meta name="a" content="b">' in _sl and 'var a = "<td>b</td></tr>";' in _sl and 'href="x/"' in _sl and 'value=""' in _sl and 'class="u nb" href=../f/n1.html>' in _sl, _sl
+assert '<table><thead><tr><th class=num>日付<tbody><tr><td><a' in _sl and '甲</a><td></table>' in _sl, _sl
+try:
+    import lxml.html as _lh
+    assert _lh.tostring(_lh.document_fromstring(_pg)) == _lh.tostring(_lh.document_fromstring(_sl))
+except ImportError:
+    pass
+import trim_site
+with tempfile.TemporaryDirectory() as _d:
+    os.makedirs(_d + '/data'); os.makedirs(_d + '/f')
+    for _p2, _n2 in (('data/bouts.json', 500), ('data/events.json', 100), ('f/f1.html', 50), ('f/n1.html', 60), ('f/n2.html', 90)):
+        open(os.path.join(_d, _p2), 'w').write('x' * _n2)
+    open(_d + '/sitemap-1.xml', 'w').write('<url><loc>https://a/f/n1.html</loc></url><url><loc>https://a/f/n2.html</loc></url>')
+    _t = trim_site.total(_d)
+    assert trim_site.trim(_d, 10000)[0] == _t and os.path.exists(_d + '/data/bouts.json')
+    _s3, _m3, _g3 = trim_site.trim(_d, _t - 501)
+    assert _g3 == {'f/n1.html'} and not os.path.exists(_d + '/data/bouts.json') and os.path.exists(_d + '/f/f1.html') and open(_d + '/sitemap-1.xml').read() == '<url><loc>https://a/f/n2.html</loc></url>'
+print('htmlslim・trim_site ok')
+# 今後の予定：Fighting NEXUS 公式の年間スケジュールと対戦カード、ゴング格闘技の大会日程（119回目）
+_ns = upcoming.parse_nexus_schedule(read('nexus_schedule.html'))
+assert [x[:3] for x in _ns] == [('2026-12-20', 'Fighting NEXUS vol.46', 'GENスポーツパレス'), ('2027-03-20', 'Fighting NEXUS vol.48', '後楽園ホール')], _ns
+_nc = upcoming.parse_nexus_cards([l for l in text_lines(read('nexus_event46.html')) if l])
+assert _nc[0] == ['荒田敬未', '世界の山ちゃん', 'NEXUS MMA 5分2R（延長1R） ストロー級52.2kg契約'] and len(_nc) == 9 and not any('村元' in x[0] or '岩松' in x[0] for x in _nc), _nc
+_gk = upcoming.parse_gonkaku(['MMA', 'Lemino修斗.11', '2027年1月22日(金)', '東京', 'キックボクシング', 'RISE 204', '2027年1月24日(日)', '東京・後楽園ホール', 'MMA', 'MMA甲子園2027 全国大会', '2027年2月14日(日)', 'MMA'])
+assert _gk == [('2027-01-22', 'Lemino修斗.11', '東京'), ('2027-02-14', 'MMA甲子園2027 全国大会', '')] and upcoming.promo_of('Lemino修斗.11') == '修斗' and upcoming.promo_of('STRIKE NEXUS 11') == '', _gk
+print('upcoming NEXUS・ゴング格闘技 ok')

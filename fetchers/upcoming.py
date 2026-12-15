@@ -35,6 +35,8 @@ PROMOS = [
     ('BRAVE FIGHT', r'BRAVE\s*FIGHT'),
     ('GRASP THE FUTURE CAGE', r'GRASP'),
     ('POUNDOUT', r'POUND\s*OUT'),
+    ('Fighting NEXUS', r'Fighting\s*NEXUS|NEXUS MANIA'),
+    ('GLADIATOR', r'GLADIATOR\s*\d'),
     ('格闘技のおもちゃ箱ACF（ATOYS CHALLENGE FIGHT）', r'\bACF\s*\d|ATOYS|A-Toys'),
 ]
 NOT_MMA = r'キック|KICK|ボクシング|BOXING|ムエタイ|柔術|グラップリング|GRAPPLING|アマチュア|AMATEUR|チャレンジ|CHALLENGE|ジュニア|キッズ|空手|Lethwei'
@@ -69,7 +71,7 @@ def clean_fighter(s):
     s = re.sub(r'^(王者|挑戦者|暫定王者)\s*[：:]', '', s)
     s = re.sub(r'[：:]\s*(王者|挑戦者|暫定王者)$', '', s)
     s = re.split(r'\s*[（(]', s, maxsplit=1)[0]
-    return s.strip(' 　※')
+    return s.strip(' 　※、，')
 
 
 def is_label(s):
@@ -370,8 +372,80 @@ def from_ibjjf(now):
     return out
 
 
+def parse_nexus_schedule(page):
+    """Fighting NEXUS 公式の年間スケジュール（schedule.php）→ プロの MMA の大会の [(日付, 大会名, 会場, 住所)]（119回目）"""
+    out = []
+    for m in re.finditer(r'<a class="calendar-row[^"]*"([^>]*)>(.*?)</a>', page, re.S):
+        at, blk = m.group(1), m.group(2)
+        if 'data-type="FIGHTING NEXUS"' not in at or not re.search(r'data-level="(?:PRO)?"', at) or not re.search(r'data-discipline="(?:MMA[^"]*)?"', at):
+            continue
+        d = date_of((re.search(r'calendar-date">([^<]*)<', blk) or ['', ''])[1])
+        n = re.sub(r'<[^>]+>', '', (re.search(r'calendar-title">(.*?)</div>', blk, re.S) or ['', ''])[1]).strip()
+        v = re.sub(r'<[^>]+>', '', (re.search(r'calendar-meta">(.*?)</div>', blk, re.S) or ['', ''])[1])
+        v = re.sub(r'\s*OPEN\b.*$', '', v.replace('　', ' ')).strip()
+        u = (re.search(r'href="([^"]+)"', at) or ['', ''])[1]
+        if d and n:
+            out.append((d, n, v, 'https://fighting-nexus.net/' + u if u else ''))
+    return out
+
+
+def parse_nexus_cards(L):
+    """大会ページの「第N試合（見出し）／名前／所属／VS／名前／所属」。中止・MMA でない試合は入れない"""
+    out = []
+    for i, s in enumerate(L):
+        m = re.match(r'^第\d+試合\s*(.*)$', s)
+        if not m or 'MMA' not in m.group(1) or '中止' in m.group(1):
+            continue
+        j = next((k for k in range(i + 1, min(i + 5, len(L))) if re.fullmatch(r'(?i)vs', L[k])), 0)
+        if j and j + 1 < len(L) and j > i + 1 and not re.match(r'^第\d+試合', L[j + 1]):
+            out.append([clean_fighter(L[i + 1]), clean_fighter(L[j + 1]), re.sub(r'^(?:セミファイナル|セミメイン(?:イベント)?|コ・?メイン(?:イベント)?|メインイベント)\s*', '', m.group(1)).strip()])
+    return out
+
+
+def from_nexus(now):
+    res = []
+    for d, n, v, u in parse_nexus_schedule(fetch('https://fighting-nexus.net/schedule.php')):
+        cards = []
+        if u and d >= now.strftime('%Y-%m-%d'):
+            try:
+                cards = parse_nexus_cards([l for l in text_lines(fetch(u)) if l])
+            except Exception as e:
+                print(f'[予定] NEXUS 大会ページ読めず {u}: {e}')
+        res.append(ev(d, n, v, 'Fighting NEXUS', u or 'https://fighting-nexus.net/schedule.php', cards))
+    return res
+
+
+def parse_gonkaku(L):
+    """ゴング格闘技の大会日程（月ごと）の行 →「MMA」の印のある大会の [(日付, 大会名, 会場)]（119回目）"""
+    out = []
+    for i in range(2, len(L)):
+        m = re.fullmatch(r'(\d{4})年(\d{1,2})月(\d{1,2})日\(.\)', L[i])
+        if m and L[i - 2] == 'MMA':
+            v = L[i + 1] if i + 1 < len(L) else ''
+            if v in ('MMA', 'キックボクシング', 'ムエタイ', 'K-1', 'ボクシング', 'シュートボクシング', 'グラップリング', 'BreakingDown', 'その他') or re.fullmatch(r'\d{1,2}月', v):
+                v = ''
+            out.append((f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}', L[i - 1], v))
+    return out
+
+
+def from_gonkaku(now):
+    """eFight と公式にまだ出ていない大会（Lemino修斗 など）を補う。対戦カードは読まない"""
+    res, y, m = [], now.year, now.month
+    for _ in range(5):
+        u = f'https://gonkaku.jp/events?event%5Bmonth%5D={m}&event%5Byear%5D={y}'
+        for d, n, v in parse_gonkaku([l for l in text_lines(fetch(u)) if l]):
+            p = promo_of(n)
+            if p and (p != 'ONE Championship' or 'ONE SAMURAI' in n or (v and in_japan(v))):   # ONE はタイの大会が多い
+                res.append(ev(d, n, jvenue(v), p, u, []))
+        m += 1
+        if m > 12:
+            y, m = y + 1, 1
+    return res
+
+
 SOURCES = [('eFight', from_efight), ('DEEP', from_deep), ('修斗', from_shooto), ('パンクラス', from_pancrase),
            ('GRACHAN', from_grachan), ('PFC', from_pfc), ('ROMAN', from_roman), ('WARDOG', from_wardog),
+           ('NEXUS', from_nexus), ('ゴング格闘技', from_gonkaku),
            ('柔術（BJJ MATCH LOG）', from_matchlog), ('IBJJF', from_ibjjf)]
 
 

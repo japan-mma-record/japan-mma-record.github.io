@@ -29,6 +29,17 @@ SEED_FIGHTERS = ['/fighter/Kazushi-Sakuraba-84', '/fighter/Shinya-Aoki-10774', '
                  '/fighter/Rumina-Sato-238', '/fighter/Kyoji-Horiguchi-62545', '/fighter/Tatsuya-Kawajiri-1326', '/fighter/Yuki-Kondo-26',
                  '/fighter/Masakazu-Imanari-3220', '/fighter/Mikuru-Asakura-221795', '/fighter/Kai-Asakura-117331', '/fighter/Ayaka-Hamasaki-41823']
 SEED_ORGS = []   # 日本で開かれた大会から自動で見つける
+# このサイトが続けて載せている海外の団体（日本で大会を開いていないので、上の「日本の団体」には入らない）。大会一覧の1ページ目から、
+# 終わったばかりの大会だけを読む（昔の大会は読まない）。値は、載せる大会の住所の形（アカデミー・若手の大会は載せない）。
+# 2026年11月までは Wikipedia から手で入れていて、そこで止まっていた（119回目）。このサイトの団体との対応は data/site.json の sherdog_org_promotions。
+FOLLOW_ORGS = {
+    '/organizations/Legacy-Fighting-Alliance-LFA-11339': r'/events/(?:LFA|Legacy-Fighting-Alliance)-.*\d',
+    '/organizations/Cage-Warriors-186': r'/events/CW-\d',
+    '/organizations/Konfrontacja-Sztuk-Walki-668': r'/events/KSW-\d',
+    '/organizations/Absolute-Championship-Akhmat-8185': r'/events/ACA-\d',
+    '/organizations/Oktagon-MMA-5383': r'/events/Oktagon-(?!.*(?:Challenge|Qualification|Kickboxing)).*\d',
+}
+FOLLOW_FROM = '2026-11-01'   # これより前の大会は手で入れてある
 
 
 def get(path):
@@ -166,6 +177,23 @@ def stale_org(o, today):
     return bool(d) and d < (today - datetime.timedelta(days=ORG_REFRESH_DAYS)).isoformat()
 
 
+def org_recent(h):
+    """団体のページ（大会一覧の1ページ目）の [(大会の住所, 日付)]"""
+    out = []
+    for row in re.findall(r'<tr[^>]*itemtype="[^"]*/Event".*?</tr>', h or '', re.S):
+        u = re.search(r'href="(/events/[^"]+)"', row)
+        d = re.search(r'itemprop="startDate" content="(\d{4}-\d{2}-\d{2})', row)
+        if u and d and (u[1], d[1]) not in out:
+            out.append((u[1], d[1]))
+    return out
+
+
+def follow_new(o, h, ev, today):
+    """FOLLOW_ORGS の団体のページから、新しく読む大会（終わっていて、まだ読んでいないもの）の住所"""
+    lo = max(FOLLOW_FROM, (today - datetime.timedelta(days=REFRESH_DAYS + 30)).isoformat())
+    return [u for u, d in org_recent(h) if lo <= d < today.isoformat() and u not in ev and re.match(FOLLOW_ORGS[o], u)]
+
+
 def refresh_targets(ev, fights, orgs, today):
     """読み直す大会：日本で開かれた（または日本の団体の）大会で、大会の日が今日から REFRESH_DAYS 日前までのあいだにあり、
     試合が1つも無い、または勝者が空の試合があるもの（大会の前に読んで結果が無いまま残っていたもの。2026-12-09・66回目）。"""
@@ -179,7 +207,7 @@ def refresh_targets(ev, fights, orgs, today):
         d = e.get('date') or ''
         if not (lo <= d <= hi):
             continue
-        if not ('Japan' in (e.get('location') or '') or (e.get('org') and e['org'] in orgs)):
+        if not ('Japan' in (e.get('location') or '') or (e.get('org') and (e['org'] in orgs or e['org'] in FOLLOW_ORGS))):
             continue
         fs = by.get(u, [])
         if not fs or any(not f.get('winner') for f in fs):
@@ -223,6 +251,12 @@ def main():
         with open(rp, 'w', encoding='utf-8') as fp:
             fp.write(''.join(u + '\n' for u in sorted(refetch)))
         print(f'保存：大会 {len(ev)}・試合 {len(fights)}・選手 {len(fr)}・団体 {len(orgs)}（{int(time.time() - T0)}秒）', flush=True)
+
+    for o in FOLLOW_ORGS:   # 続けて載せている海外の団体の、終わったばかりの大会（119回目）
+        new = follow_new(o, get(o), ev, today)
+        ev_q = new + ev_q
+        print('海外の団体:', o, '新しい大会', len(new), flush=True)
+        time.sleep(0.6)
 
     # 0. 結果が出たはずなのに試合が無い・勝者が空の最近の大会を読み直す。結果が新しく入ったら、その大会の選手のページも読み直す
     #    （選手ページの全試合から通算戦績を作るので、読み直さないと新しい試合が通算に入らない）

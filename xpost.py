@@ -42,10 +42,24 @@ def short_venue(v):
     return v
 
 
+def get_bouts():
+    # 公開の大きさの都合で data/bouts.json が無いとき（trim_site.py）は、同じ中身の data/b/<年>.json を読む
+    try:
+        return get('data/bouts.json')
+    except Exception:
+        out = {}
+        for y in sorted({(e[1] or '')[:4] or 'x' for e in get('data/events.json')}):
+            try:
+                out.update(get(f'data/b/{y}.json'))
+            except Exception:
+                pass
+        return out
+
+
 def build_text(day, long_post, with_url, limit=None, wfun=None):
     up = get('data/upcoming.json')
     ev = get('data/events.json')
-    bouts = get('data/bouts.json')
+    bouts = get_bouts()
     meta = get('data/meta.json')
     skip = set(meta.get('bjj') or []) | set(meta.get('grappling') or [])
     world = set(meta.get('world') or [])

@@ -61,6 +61,7 @@ ZONES = [
     ('Asia/Yekaterinburg', r'Yekaterinburg|Ufa|エカテリンブルク|ウファ'),
     ('Asia/Almaty', r'Almaty|Astana|Kazakhstan|アルマトイ|アスタナ|カザフスタン'),
     ('Asia/Tashkent', r'Tashkent|Uzbekistan|タシケント|ウズベキスタン'),
+    ('Asia/Bishkek', r'Bishkek|Kyrgyzstan|ビシュケク|キルギス'),
     ('Asia/Dubai', r'Abu Dhabi|Dubai|United Arab Emirates|UAE|Yas Island|アブダビ|ドバイ|アラブ首長国連邦|ヤス島'),
     ('Asia/Riyadh', r'Riyadh|Saudi|Bahrain|Manama|Qatar|Doha|Kuwait|リヤド|サウジアラビア|バーレーン|マナーマ|カタール|ドーハ|クウェート'),
     ('Asia/Kolkata', r'India|Mumbai|Delhi|New Delhi|インド|ムンバイ|デリー'),
