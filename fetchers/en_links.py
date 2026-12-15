@@ -310,6 +310,8 @@ def main():
             continue
         nk = name_key(en)
         m = next((m for m in manual.get(nk, ()) if m[0].search(t or '')), None)
+        if m and m[1] == '×':   # 読みと所属が合っても別の人と分かっているもの（自動でつながない。作業H 2026-12-15 4回目）
+            continue
         if m:
             out[key] = (m[1], t); st['管理者が確かめた組み合わせ'] += 1; continue
         # 1) JBJJF の公式結果のローマ字が同じ
