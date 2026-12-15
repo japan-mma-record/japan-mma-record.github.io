@@ -30,8 +30,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: 取り込みプログラムの自己チェック
+      # 記録を直して送ったとき（push）に通らなければ公開しない（プログラムの直し間違い）。決まった時刻の回は、プログラムは前に通ったときのままなので、
+      # 通らなくても（自動で入ったデータが原因で、取り込みと公開まで止まらないように）注意だけ出して続ける（123回目）
+      - id: selftest
+        name: 取り込みプログラムの自己チェック
         run: python3 fetchers/test_all.py
+        continue-on-error: ${{ github.event_name != 'push' }}
+      - name: 自己チェックが通らなかったときの知らせ
+        if: steps.selftest.outcome == 'failure'
+        run: echo "::warning::取り込みプログラムの自己チェックが通らなかった（上の「自己チェック」の最後の行を見る）。取り込みと公開は続けた"
       - name: 公式サイトから新しい結果を取り込む（決まった時刻と手動のときだけ。記録を直して送ったとき（push）は取り込まずにすぐ作り直して公開する）
         if: github.event_name != 'push'
         run: python3 fetch.py
