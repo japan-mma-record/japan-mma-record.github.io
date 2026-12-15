@@ -108,7 +108,13 @@ def parse_event(page, slug):
             rd = rm[1] if rm and not re.search(r'\d+-\d+', det) else ''
         method = meth
         if meth.startswith('判定') or meth.startswith('延長判定'):
+            if '延長' in det:   # 「30 - 29 | 29 - 29 | 29 - 29 延長判定 9 - 10 | …」「延長 9-10 | …」「（延長 10-9 | …）」：延長の採点だけを使う（作業B 14回目。前は本戦の採点と足して「判定3-1」になっていた）
+                det = det[det.rindex('延長'):]
+                meth = '延長判定'
             x, y = judge(det)
+            tot = re.fullmatch(r'\s*([0-3])\s*-\s*([0-3])\s*', det)
+            if tot:   # 採点でなく票の数だけ「2-1」（KNOCK OUT REBELS SERIES.2。作業B 14回目。前は1人の採点とみなして「判定1-0」になっていた）
+                x, y = int(tot[1]), int(tot[2])
             if x + y:
                 method = re.match(r'(延長)?判定', meth)[0] + f'{max(x, y)}-{min(x, y)}'
         elif meth in ('引き分け', 'ドロー'):

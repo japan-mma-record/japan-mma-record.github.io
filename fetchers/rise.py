@@ -125,18 +125,42 @@ def split_fighter(line):
     return mark, name, g
 
 
+def ext_part(s):
+    """「判定1-0（29-29、30-29、29-29）延長3-0（三者とも10-9）」「本戦1-0 延長0-3」「判定1-0（…）延長 TKO 1分40秒」のように、勝ち負けの付かない本戦の判定の
+    後ろに延長の結果が続く文 → 延長の結果だけの文（parse_method に渡せる形）。延長が無ければそのまま（作業B 14回目。前は本戦の「判定1-0」が勝ちの決まり手になっていた）。"""
+    s = re.sub(r'^判定\s*延長\s*(?=\d\s*-\s*\d)', '延長判定', s)   # 「判定 延長3-0」（HOOST CUP 2019年）
+    m = re.match(r'^(?:本戦)?\s*(?:R\s*)?(?:判定)?\s*(?:本戦)?\s*([01])\s*-\s*([01])(?!\d)(.*)$', s)
+    if not m:
+        return s
+    e = re.search(r'(?:延長|EX|ex|Ex)\s*(?:\d*\s*R|戦)?\s*(?:判定)?\s*[:：]?\s*(\d)\s*-\s*(\d)(?!\d)(.*)$', m[3])
+    if e:
+        return f'延長判定{e[1]}-{e[2]}{e[3]}'
+    e = re.search(r'(?:延長|EX|ex|Ex)\s*(?:\d*\s*R|戦)?\s*判定\s*(?=[(（])(.*)$', m[3])
+    if e:
+        return '延長判定' + ('3-0' if re.match(r'[(（]三者とも', e[1]) else '') + e[1]
+    e = re.search(r'(?:延長|EX|ex|Ex)\s*(?:\d*\s*R|戦)?\s*(T?KO)\s*(?:EX|延長)?\s*(?:\d*\s*R)?\s*(\d+)分\s*(\d+)秒', m[3])
+    if e:
+        return f'{e[1]} 延長R{e[2]}分{e[3]}秒'
+    return s
+
+
 def parse_method(s, title=''):
     """決まり手の行 → (method, round, time)。「KO［1R 1分35秒］左フック」「判定 3-0（29-28、…）」「2R反則勝ち」「KO（延長R 0分33秒）」"""
     s = unicodedata.normalize('NFKC', s or '').strip()
     s = re.sub(r'^ドロー', '判定', s)                      # 「ドロー0-1」
     s = re.sub(r'[‐‑−–—ー](?=\d)', '-', s)
     s = re.sub(r'(延長|本戦)\s*R\s*(?=判定)', r'\1', s)   # 「延長R判定」「本戦R 判定」
+    s = ext_part(s)
     s = re.sub(r'^本戦\s*', '', s)
     lead = re.match(r'^(\d+)\s*R\s*(?=判定|T?KO|反則|失格|ドクター|負傷)', s)   # 「3R 判定2-1」「2R KO」
     lead_rd = ''
     if lead:
         lead_rd, s = lead[1], s[lead.end():]
-    s = re.sub(r'^(延長|負傷)?判定\s*', lambda m: (m[1] or '') + '判定', s)
+        # BOUTREVIEW の「4R 判定3-0（…）」「3R 判定1-0（…）」：ルールの「3分3R(延長1R)」より後のラウンドの判定は延長の判定（作業B 14回目）
+        tr = re.findall(r'分(?:30秒)?\s*[×xX]?\s*(\d+)\s*R', re.sub(r'(?:延長|EX|ex)[^(（)）]*', '', unicodedata.normalize('NFKC', title or '')))
+        if len(set(tr)) == 1 and int(lead_rd) > int(tr[0]) and s.startswith('判定'):
+            s = {1: '', 2: '再'}.get(int(lead_rd) - int(tr[0]), '再々') + '延長' + s
+    s = re.sub(r'^((?:再々|再)?延長|負傷)?判定\s*', lambda m: (m[1] or '') + '判定', s)
     rd, tm = '', ''
     m = re.search(r'(延長\s*)?(\d*)\s*R\s*(?:(\d+)\s*分\s*(\d+)\s*秒)?', s)
     if m and (m[2] or m[1]):
@@ -154,8 +178,8 @@ def parse_method(s, title=''):
     dm = re.search(r'[］\]）)]\s*([^※（(［\[]+?)\s*$', s)
     if dm and not re.search(r'\d', dm[1]):
         detail = dm[1].strip()
-    if re.match(r'^(延長|負傷)?判定', main):
-        sm = re.match(r'^(?:延長|負傷)?判定\s*(\d)\s*-\s*(\d)(?!\d)', s)
+    if re.match(r'^((?:再々|再)?延長|負傷)?判定', main):
+        sm = re.match(r'^(?:(?:再々|再)?延長|負傷)?判定\s*(\d)\s*-\s*(\d)(?!\d)', s)
         if sm:
             a, b = int(sm[1]), int(sm[2])
         else:   # 「判定(29-28、29-28、30-28)」：採点から数える
@@ -163,7 +187,7 @@ def parse_method(s, title=''):
             for x, y in re.findall(r'(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)', s):
                 a += float(x) > float(y)
                 b += float(y) > float(x)
-        method = re.match(r'^(延長|負傷)?判定', main)[0] + (f'{max(a, b)}-{min(a, b)}' if a + b or sm else '')
+        method = re.match(r'^((?:再々|再)?延長|負傷)?判定', main)[0] + (f'{max(a, b)}-{min(a, b)}' if a + b or sm else '')
     elif re.search(r'反則', main):
         method = '反則'
     elif re.search(r'失格', main):
@@ -245,6 +269,9 @@ def parse_event(page, url):
             ext = next((x for x in rest if re.match(r'^延長\s*R?\s*(判定|T?KO|反則)', x)), '')
             if ext and re.match(r'^本戦', mline):
                 mline = ext   # 「本戦判定0-1」と「延長判定0-3」が両方あるときは延長の結果
+            xko = next((m for m in (re.match(r'^(T?KO)\s*[\[(（［]\s*(?:EX|延長)\s*R?\s*(\d+)分\s*(\d+)秒', unicodedata.normalize('NFKC', x)) for x in rest) if m), None)
+            if xko and re.match(r'^(本戦)?\s*判定', mline):
+                mline = f'{xko[1]} 延長R{xko[2]}分{xko[3]}秒'   # 「本戦判定［30-29、29-29、29-30］」「KO［EXR1分50秒］」（2026年11月8日。作業B 14回目）
             if re.search(r'修斗|MMA|総合格闘技', label + ' ' + title + ' ' + sub):
                 continue   # MMA の試合（修斗の提供試合など）は修斗・海外の記録サイトの側で入る
             if re.search(r'不戦|中止|延期|勝敗なし|エキシ', mline + title + label) or (not mline and not any(m in 'wd' for m, _, _ in fs)):

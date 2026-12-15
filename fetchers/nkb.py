@@ -69,7 +69,7 @@ def method_of(x, title):
     x = re.sub(r"(\d+)\s*R\s*(\d+)['’](\d{2})[\"”]?\s*(T?KO)", r'\4 \1R\2分\3秒', x)   # 「2R 1’35” KO」
     x = re.sub(r'^(\d+)\s*R\s*([^\sTK]*)(T?KO).*$', lambda m: f'{m[3]} {m[1]}R' + (f' ］{m[2]}' if m[2] else ''), x)   # 「5R TKO」「2R パンチKO」                                     # 「5R TKO」
     x = re.sub(r'・', '、', x)
-    x = re.sub(r'(判定\s*\d\s*-\s*\d)\s*ドロー', r'\1', x)
+    x = re.sub(r'(判定\s*\d\s*-\s*\d)\s*ドロー', r'\1 ', x)
     return parse_method(x, title)
 
 
@@ -113,6 +113,13 @@ def parse_post(content, sb_id):
                 x = re.sub(r'^延長\s*', '延長', nx)
             if re.search(r'不戦|中止|エキシ', x + head):
                 continue
+            if (m1, m2) != ('d', 'd') and re.match(r'^判定\s*[01]\s*-\s*[01](?!\d)', x) and not re.search('延長', x):   # 「判定1-1 ドロー」「49-48 …」の後ろの行の「延長判定 0-3」（作業B 14回目）
+                for nx in lines[i + 1:i + 4]:
+                    if HEAD.match(nx) or fighter(nx):
+                        break
+                    if nx.startswith('延長'):
+                        x = nx
+                        break
             method, rd, tm = method_of(x, head)
             # 2019年の記事は「●」が勝ち、「×」が負け（「ひろあき×」「●髙橋 亮」「(判定0-3 …)」）。判定の向きと合わないときは入れない
             if {m1, m2} == {'b', 'l'}:

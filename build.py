@@ -62,6 +62,8 @@ def dec_full_time(title, method, winner):
     t = re.sub(r'(\d{1,2})回戦\(1R(\d{1,2})分(?:(\d{1,2})秒)?\)', lambda k: f'{k[2]}分{k[3] + "秒" if k[3] else ""}{k[1]}R', t)   # 「3回戦(1R2分)」（古い BOUTREVIEW の MA日本キックなど。110回目）
     # 「3分3回戦」「3分×3R」「3分2ラウンド」（1ラウンドの分数とラウンド数が続けて書かれているもの。トーナメントの「1回戦」は分数のすぐ後ろに来ない）（作業B 12回目）
     t = re.sub(r'(\d{1,2}分(?:\d{1,2}秒)?)[×xX*]?([2-9])(?:回戦|ラウンド|R)(?!\d)', r'\1\2R', t)
+    t = re.sub(r'(?<![A-QS-Za-z])(?:EXR?|Ex|ex)(?:1R?|R1R)(?![\dA-Za-z])', '延長1R', t)   # 「3分3R(EX1)」「(ex1R)」「(EXR1R)」（NJKF・DEEP☆KICK。作業B 14回目）
+    t = re.sub(r'延長(\d{1,2}分(?:\d{1,2}秒)?)(?!\d|[×x]?\d*R)', r'延長\g<1>1R', t)   # 「2分3R 延長1分」
     m = re.sub(r'\s', '', unicodedata.normalize('NFKC', method or ''))
     # 「延長判定3-0」で、見出しが「3分3R・延長1R」（延長は1回だけ、長さは本戦と同じ）の試合は、延長の1ラウンドまで（R4・3:00）（作業B 10回目）
     ext = bool(re.match(r'延長R?(終了)?(判定|$)', m)) and not re.search(r'\dR.*判定|\d回|\d分|引き分け.*引き分け', re.sub(r'[(（].*', '', m)) and len(re.findall('延長', t)) == 1 \
@@ -995,6 +997,14 @@ def load():
                                 if x['round']:
                                     ob['round'], ob['time'] = x['round'], x['time']
                         ob['note'] = ''
+                    # 前からある記録が本戦・延長の区別の無い「判定3-0」で、勝者が同じ別の出典（公式など）に「延長R判定0-3」とあれば延長の判定にする。
+                    # 前からある記録が「判定」だけなら、別の出典の「判定3-0」の点数を入れる（作業B 14回目。シュートボクシングで約60試合が「判定」のままだった）
+                    if w in ('1', '2') and ob.get('winner') == w and re.match(r'^判定\s*(\d\s*[-‐−–－]\s*\d)?\s*$', ob.get('method') or ''):
+                        mm = re.match(r'^(再々|再)?(延長)?[-‐]?\s*\d?R?\s*判定\s*(\d)\s*[-‐−–－]\s*(\d)(?!\d)', unicodedata.normalize('NFKC', x['method'] or ''))
+                        if mm and (mm[2] or not re.search(r'\d', ob['method'])) and max(mm[3], mm[4]) >= '2':
+                            ob['method'] = f"{mm[1] or ''}{mm[2] or ''}判定{max(mm[3], mm[4])}-{min(mm[3], mm[4])}"
+                            if mm[2] and x['round'] and x['time']:
+                                ob['round'], ob['time'] = x['round'], x['time']
                     for k, v in (('winner', w), ('method', x['method']), ('round', x['round']), ('time', x['time']), ('weight', wt)):
                         if k in (x.get('_decfill') or ()) and ((ob.get('round') and str(ob.get('round')) != x['round']) or ob.get('time') or (ob.get('winner') or '') != (w or '') or (ob.get('method') and dec_kind(ob.get('method')) != dec_kind(x['method']))):
                             continue   # 見出しのルールから出した R・時間は、ほかの出典の R・時間・決まり手がある試合には入れない（99回目）

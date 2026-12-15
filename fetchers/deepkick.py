@@ -118,7 +118,16 @@ def parse(page, sb_id, year=''):
                       'title': re.sub(r'^▼?\s*\S+\s*', '', head), 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2,
                       'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})
 
+    dec = None   # 直前に入れた試合の決まり手が「判定1-0」「判定1-1」「判定0-0」（勝ちの付かない本戦の判定）なら、その試合と決まり手の行
     for x in lines:
+        if dec and not fs and re.match(r'^延長', unicodedata.normalize('NFKC', x)):   # 次の行の「延長3-0（三者とも10-9）」（作業B 14回目。前は本戦の判定のままだった）
+            b, t0 = dec
+            ext = method_of(t0 + ' ' + unicodedata.normalize('NFKC', x), b['title'])
+            if ext[0] and not re.match(r'^(本戦)?(判定)?\d-\d', ext[0]):
+                b.update(method=ext[0], round=ext[1], time=ext[2])
+            dec = None
+            continue
+        dec = None
         f = fighter(x)
         if f:
             fs.append(f)
@@ -148,7 +157,10 @@ def parse(page, sb_id, year=''):
                     fs = []
                 continue
             if not (t.startswith('▼') or re.match(r'^第\s*\d+\s*試合', t)):
+                n0 = len(bouts)
                 add(t)
+                if len(bouts) > n0 and bouts[-1]['winner'] in ('1', '2') and re.match(r'^(本戦|判定|ドロー)?\s*(判定)?\s*[01]\s*-\s*[01](?!\d)', t):
+                    dec = (bouts[-1], re.sub(r'^ドロー', '判定', t))
                 fs = []
                 continue
             add('')   # 決まり手の行が無いまま次の試合の見出し（勝敗は印で分かる。TOP☆RUN の王座決定戦など）
