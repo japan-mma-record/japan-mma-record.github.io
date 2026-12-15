@@ -8,6 +8,7 @@ import base64
 import io
 import re
 import tarfile
+import time
 
 from enwiki_kick import api, walk
 
@@ -20,6 +21,7 @@ HIT = re.compile(r'KO|判定|勝利|敗|破|対戦|王座|○|×|●|引き分�
 def texts(pages):
     pages = sorted(pages)
     for i in range(0, len(pages), 50):
+        time.sleep(2)   # 続けて読むと Wikipedia から 429（読みすぎ）で断られる
         j = api('ja', action='query', prop='revisions', rvprop='content', rvslots='main', titles='|'.join(pages[i:i + 50]))
         for p in (j.get('query') or {}).get('pages', []):
             r = p.get('revisions')
