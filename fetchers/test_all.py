@@ -1474,6 +1474,8 @@ try:
 except ImportError:
     pass
 import trim_site
+_ln = '<head><meta name="description" content="甲">\n<link rel="canonical" href="u"><meta property="og:title" content="甲"><meta property="og:description" content="甲">\n<meta property="og:type" content="website"><script type="application/ld+json">{"a":1}</script>\n</head><body><script type="application/ld+json">x</script>本文</body>'
+assert trim_site.lean(_ln) == '<head><meta name="description" content="甲">\n<link rel="canonical" href="u"><meta property="og:title" content="甲"></head><body><script type="application/ld+json">x</script>本文</body>' and trim_site.lean('頭の無いページ') == '頭の無いページ'
 with tempfile.TemporaryDirectory() as _d:
     os.makedirs(_d + '/data'); os.makedirs(_d + '/f')
     for _p2, _n2 in (('data/bouts.json', 500), ('data/events.json', 100), ('f/f1.html', 50), ('f/n1.html', 60), ('f/n2.html', 90)):
