@@ -58,6 +58,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 小さな大会を週刊ファイトの記事から（miruhon.yml。作業E、2026年12月15日から） | 毎週火曜 7:52（予備：木曜 20:23） | fetchers/miruhon.py（週刊ファイト miruhon.net の新しい記事250本から、公式に結果の一覧が無い IMPACT・ACF・キングダムエルガイツ・NEXT☆LEVEL・スックワンキントーン・達人・HKF・NEW GATE・TWOFC・新日本キック・JAPAN CUP KICK・RKS・BEAST の「＜見出し＞○A●B」の試合を読む。団体は PROMOS に1行足せば増やせる〔build.py の mh_ の一覧にも同じキーが要る〕。前からある行は変えず、新しい大会だけ足す。ほかの出典から入った同じ日の大会とは build.py がまとめる。ルールの分からない試合・プロレス・ナックルクラッシュ・タイヤファイトなどはログに「入れない試合」と出す。○と判定の点が逆の試合は勝者が空） | data/mh_*/ | あり（スックワンキントーン・IMPACT・ACF120） |
 | レキオバトル名護（lequio.yml。作業E、2026年12月16日から） | 毎週水曜 7:41（予備：金曜 21:17） | fetchers/lequio.py（公式ブログ lequiobattle.blog.jp の試合結果の記事。プロとアマチュア・ミニ大会。data/mh_lequio_official/ に書く） |
 | アマチュアキック NEXT☆LEVEL（next_level.yml。作業E、2026年12月16日から） | 毎週水曜 7:13（予備：金曜 21:49） | fetchers/next_level.py（BOUTREVIEW の NEXT☆LEVEL の結果の記事。前に週刊ファイトから入れた大会は data/mh_next_level_kick/、ここからは data/mh_next_level_br/） |
+| 地方・アマチュアのキックの公式の結果（seiiki.yml。作業E、2026年12月16日から） | 毎週火曜 7:23（予備：木曜 21:33） | 1つの自動にまとめた7つの取り込み：fetchers/seiiki.py（宮城の HARDCORE聖域・聖域チャレンジ）・go_one.py（大阪の剛腕 GO-ONE）・mondomuyou.py（岡山の問答無用）・okinawa_kick.py（琉球かきだみし・全沖縄アマチュア。PDF）・nicemiddle.py（NICE MIDDLE）・njkf_explosion.py（NJKF のアマチュア EXPLOSION。PDF）・rise_nova.py（RISE Nova） | data/mh_seiiki・mh_go_one・mh_mondo_muyou・mh_rka・mh_rka_ama・mh_nice_middle・mh_njkf_explosion・mh_rise_nova | あり（それぞれ公式の結果1〜2つ） |
 | 鹿砦社通信の観戦記からキック（rokusaisha.yml、104回目） | 毎週木曜 5:40 | fetchers/roku_add.py --auto（rokusaisha.com の格闘技のカテゴリの一覧の最初の3ページで、まだ読んでいない記事。堀田春樹さんの観戦記に全試合の結果と所属がある。新日本キック・ジャパンキック・全日本キック・NJKF・NKB・WPMF など） | data/roku_*（団体ごと。build.py が同じ日の同じ団体の大会にまとめ、無い大会を作る。既にある大会には、両方の選手とも名前の似ていない勝敗のある試合だけ足す） | あり（KICK Insist 29・MAGNUM.42・SAMURAI WARRIORS vol.5 の記事） |
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
@@ -2026,6 +2027,13 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - NEXT☆LEVEL：2018-03-21 の週刊ファイトの記事（miruhon.net/93958）は、千島体育館の「関西45」と、3月25日に倉敷であった「中四国28」の結果を1本に続けて書いている。中四国28 の46試合は BOUTREVIEW の item_3824 の大会（mh3w3824）に分けた。同じ日に関西と中四国の2大会があった日（2024-05-26 など）は data/event_fixes.tsv の separate で別にしてある。
   - 「西角まりあ」の「角」は BOUTREVIEW のほとんどの記事で表示できない特別な文字になっている（item_83146 だけ普通の「西角」）。fetchers/next_level.py で直す。
   - レキオバトル名護は、前からあった data/mh_lequio_battle（週刊ファイト）と、公式ブログの data/mh_lequio_official の2つ。vol.2 のアマの部は vol.1 のプロの大会とは別の日（2017-12-02）。
+- 2026年12月16日（作業E 14回目）：これまで勝敗の一覧がサイトに無かった、地方とアマチュアのキックの公式の結果を足した（build.py の取り込みの一覧の mh4j〜mh4s）。自動の取り込みは seiiki.yml にまとめてある。
+  - 聖域（seiiki.org の結果）：「勝者・」の文と○の印が合わない試合は、判定の点・KO の印と合う方（多数決）を取る。◎は KO。公式の HARDCORE 2018-FINAL の「10月14日」は書き間違い（2018-11-18。fetchers/seiiki.py の DATEFIX）。笹羅ジムの選手の結果（sasara-gym.jp/fight/年.html）と比べて、読めた分は221試合が同じ・違い5。
+  - 問答無用の THE WARS は NKB の大会の中で行われることがある。同じ大会にまとめるのは data/event_fixes.tsv の source 行。
+  - CREED CUP（Vol.3〜7）は公式の PDF から一度だけ手で取り込んだ（自動ではない）。SCRAP&BUILD も同じ。
+  - NJKF EXPLOSION の PDF には決まり手が書かれていない（勝ち負けだけ）。NICE MIDDLE のページの年齢・職業は取り込まない。
+  - RISE Nova は、1部・2部で試合番号が1に戻るので、番号に200ずつ足している。【P 4-7】は点数（ポイント判定）。
+  - fetchers/mondomuyou.py の save() は、ほかの取り込みも使う共通の書き込み（前からある大会を読み直した時に試合が8割より減るなら前のまま）。
 
 ### 作業I（昔のキックボクシング、1966〜1999年の担当。2026年12月15日から3時間ごと。進み具合は data/kick_old_progress.tsv）
 - ユーザーの指示（2026-12-15）「キックは大昔まで遡ってね。沢村忠の時代」。1回目で、1966年4月11日の日本キックボクシング協会の旗揚げから1999年までの大会・試合を足した（大会は data/core/events.tsv の e20500〜、試合は data/core/bouts.tsv、所属は data/gyms.tsv）。大会番号は、ほかの担当とぶつからないように e20500 から始めた。

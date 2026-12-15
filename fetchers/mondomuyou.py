@@ -131,6 +131,9 @@ def save(out, got):
         if not rows or len(rows) < len(bts.get(ev['sb_id'], [])) * 0.8:
             print('試合が読めない', ev)
             continue
+        old = evs.get(ev['sb_id']) or {}
+        if not ev['venue']:   # 手で足した会場を消さない
+            ev['venue'] = old.get('venue') or ''
         evs[ev['sb_id']], bts[ev['sb_id']] = ev, rows
         n += 1
         print(ev['date'], ev['name'], ev['venue'], len(rows))

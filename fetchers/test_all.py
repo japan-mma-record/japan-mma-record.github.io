@@ -1568,4 +1568,27 @@ _b = [b for b in _d['2015-11-22'][1] if b['fighter1'] == '岩城悠介'][0]
 assert (_b['winner'], _b['method'], _b['round'], _b['time'], _b['rule']) == ('1', 'KO', '3', '1:49', 'キック'), _b
 _d, _b = go_one.parse(read('go_one_2026.txt'))
 assert _d == '2026-03-29' and len(_b) == 28 and _b[0]['fighter2'] == '槙永吏紡' and _b[0]['winner'] == '2' and _b[0]['method'] == '判定2-0' and _b[6]['winner'] == 'draw' and _b[9]['method'] == 'TKO', _b[0]
+import mondomuyou, okinawa_kick   # 問答無用（大阪）の結果のページ（最初の10試合ほど）と、琉球かきだみし86・全沖縄アマの表のますの分け方（作業E 14回目）
+_g = mondomuyou.parse(read('mondomuyou_87.txt').split('\n'), 'x')
+assert len(_g) == 1 and _g[0][0]['date'] == '2026-06-21' and _g[0][0]['name'] == '問答無用 第87回' and _g[0][0]['venue'] == '大阪・176BOX', _g[0][0]
+_b = _g[0][1]
+assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method']) == ('出原吉', 'draw', '引き分け（判定1-1）') and (_b[1]['fighter2'], _b[1]['winner'], _b[1]['method'], _b[1]['round']) == ('川野優', '2', 'TKO', '2') and _b[2]['method'] == '判定2-1', _b[:3]
+_b = {b['no']: b for b in okinawa_kick.rka(read('rka86.txt').split('\n'))}
+assert len(_b) == 9 and (_b[9]['fighter1'], _b[9]['winner'], _b[9]['method'], _b[9]['round']) == ('KJヒロシ', '1', 'KO', '3') and _b[3]['winner'] == '2' and _b[2]['winner'] == 'draw', _b
+assert okinawa_kick.split_kana('神谷 一扇 カミヤ ヒトミ') == '神谷一扇' and okinawa_kick.split_kana('石 家豪 SHIH CHIA-HAO') == '石家豪' and okinawa_kick.split_kana('MICHAEL VASQUEZ') == 'Michael Vasquez'
+assert okinawa_kick.cell('野原 秀太 ノハラ シュウタ\nDROP/166/70//3戦3勝') == ('野原 秀太 ノハラ シュウタ', 'DROP')
+assert okinawa_kick.verdict('×', '2-0 ○') == ('2', '判定2-0', '') and okinawa_kick.verdict('△ 1-0', '△')[0] == 'draw' and okinawa_kick.verdict('◎', '×')[1] == 'KO'
+import nicemiddle, njkf_explosion   # NICE MIDDLE 81 のページと、NJKF EXPLOSION.55 の PDF の文字（作業E 14回目）
+_e, _b = nicemiddle.parse(read('nicemiddle_81.txt').split('\n'), 208)
+assert _e['name'] == 'NICE MIDDLE 81' and _e['date'] == '2026-11-08' and _e['venue'] == '東京・新木場ファーストリング' and len(_b) == 14, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('たくちゃん', 'ビクトリージム川越オヤジーズ', '1', 'KO', '1', '0:38') and _b[1]['method'] == '引き分け（判定1-0）', _b[:2]
+_e, _b = njkf_explosion.parse(read('njkf_explosion_55.txt'))
+assert _e['date'] == '2025-11-23' and _e['name'] == 'NJKF EXPLOSION.55' and _e['venue'] == '東京・GENスポーツパレス' and len(_b) == 77, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner']) == ('北上弘海', "Refre'K", '小林星空', '1') and _b[2]['fighter2'] == '松本丈' and _b[2]['winner'] == '2', _b[:3]
+import rise_nova   # RISE Nova（アマチュア）の大会のページ（作業E 14回目）
+_l = read('rise_nova_20250914.txt').split('\n')
+_e, _b = rise_nova.parse(_l[1:], _l[0])
+assert _e['date'] == '2025-09-14' and _e['venue'] == '北海道・北ガスアリーナ札幌46' and len(_b) == 46, (_e, len(_b))
+assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method']) == ('秋田桜輝', 'S-ROUND', '池田壮摩', '1', 'KO') and (_b[1]['winner'], _b[1]['method']) == ('2', 'ポイント判定7-4') and _b[2]['winner'] == 'draw', _b[:3]
+assert rise_nova.fighter('○大家 晴人 おおや はると KKC越谷 ※') == ('○', '大家晴人', 'KKC越谷') and rise_nova.fighter('×廣瀬龍臣　TSK japan　※') == ('×', '廣瀬龍臣', 'TSK japan')
 print('同じ大会の同じ人・二重の試合 ok')

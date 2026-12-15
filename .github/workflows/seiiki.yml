@@ -1,4 +1,4 @@
-name: 聖域・聖域チャレンジ（宮城）と 剛腕 GO-ONE（大阪のアマチュアキック）の公式の試合結果の取り込み
+name: 地方・アマチュアのキックの公式の試合結果の取り込み（聖域・剛腕 GO-ONE・問答無用・沖縄県キックボクシング連盟・NICE MIDDLE・NJKF EXPLOSION・RISE Nova）
 on:
   schedule:
     - cron: '23 22 * * 1'   # 毎週火曜 日本時間 7:23
@@ -21,12 +21,22 @@ jobs:
       - run: python3 fetchers/seiiki.py
       - run: python3 fetchers/go_one.py
         if: always()
+      - run: python3 fetchers/mondomuyou.py
+        if: always()
+      - run: pip install -q pdfplumber && python3 fetchers/okinawa_kick.py
+        if: always()
+      - run: python3 fetchers/nicemiddle.py
+        if: always()
+      - run: python3 fetchers/rise_nova.py
+        if: always()
+      - run: sudo apt-get install -y -q poppler-utils > /dev/null && python3 fetchers/njkf_explosion.py
+        if: always()
       - name: 保存
         if: always()
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/mh_seiiki data/mh_go_one
+          git add data/mh_seiiki data/mh_go_one data/mh_mondo_muyou data/mh_rka data/mh_rka_ama data/mh_nice_middle data/mh_njkf_explosion data/mh_rise_nova
           git diff --cached --quiet && exit 0
-          git commit -m "聖域・剛腕の試合結果を取り込んだ（自動）"
+          git commit -m "聖域・剛腕・問答無用・沖縄のキックの試合結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
