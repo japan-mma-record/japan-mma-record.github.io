@@ -94,6 +94,14 @@ FIXES = {
                                           '（https://efight.jp/result_s-20241208_1562731 「●安保璃紅 延長判定0-5 〇杉村昴汰」）、のちの記事「杉村はBD14で安保璃紅に判定勝利」'
                                           '（https://efight.jp/result_s-20251101_1659048）、Wikipedia の安保璃紅の記事の戦績表で杉村の勝ち'),
 }
+# 記事の見出しに階級・ルールが無い試合の見出しを手で入れるもの（日付, 左の選手, 右の選手）→ 見出し
+_LF = '75kg以下 / LEGEND FIGHTトーナメント {}/キックルール 75kg以下'   # 40歳以上・75kg以下のトーナメント（Wikipedia・breakingdown-result.com/archive/）
+TITLES = {
+    ('2026-09-19', '村田将一', '尾田優也'): 'ウェルター級 72kg以下 / ウェルター級ワンマッチ/ボクシングルール 72kg以下',   # sakkki の代役。Wikipedia「ボクシングルールで勝利」、breakingdown-result.com/archive/「72kg以下（ボクシング）」
+    ('2026-10-31', 'cazya', '谷本涼介'): _LF.format('準々決勝'), ('2026-10-31', '石井修羅', 'OGJ'): _LF.format('準々決勝'),
+    ('2026-10-31', '貴aka悪魔王子', 'かずきんぐ'): _LF.format('リザーブファイト'), ('2026-10-31', '啓之輔', '山本真司'): _LF.format('準々決勝'),
+    ('2026-10-31', 'ヒロ三河', '拓己'): _LF.format('準々決勝'), ('2026-10-31', '啓之輔', 'OGJ'): _LF.format('準決勝'), ('2026-10-31', 'ヒロ三河', 'cazya'): _LF.format('準決勝'),
+}
 RULE_DEFAULT = {}
 WIN = '○〇◯◎'
 LOSE = '●⚫×✕'
@@ -401,6 +409,14 @@ def key(a, b):
     return frozenset((norm_name(a), norm_name(b)))
 
 
+def title_of(head, date):
+    """見出し → 「階級 / 見出し（ / MMAルール）」"""
+    g = re.search(r'(無差別級|[^\s(（:：】]*級)', head)
+    kg = re.search(r'(\d+(?:\.\d+)?)\s*[kK]g\s*(以下|超|未満)?', head)
+    weight = ' '.join(v for v in ((g[1] if g else ''), (kg[1] + 'kg' + (kg[2] or '') if kg else '')) if v)
+    return (weight + ' / ' if weight else '') + head + (' / MMAルール' if rule_of(head, date) == 'MMA' and not re.search(r'MMA|総合', head) else '')
+
+
 def add(cur, x, d, unknown, extra=False):
     have = {key(b['fighter1'], b['fighter2']): b for b in cur['bouts']}
     old = have.get(key(x['fighter1'], x['fighter2']))
@@ -411,6 +427,11 @@ def add(cur, x, d, unknown, extra=False):
             #   BreakingDown13.5・15.5 の「MMAルール」「ベアナックルMMA」の4試合。作業E 4回目）
             oh = re.sub(r' / MMAルール$', '', old['title'])
             xr = explicit_rule(x['head'])
+            if not re.search(r'級|kg', old['title']) and 'SLAP' not in old['title'] and re.search(r'\d\s*[kK]g', x['head']):
+                # 全試合結果の記事の見出しに階級が無く、速報の記事の見出し（「▼第1試合 ウェルター級キック 75kg以下」）にあるもの（BreakingDown13.5 の7試合。作業E 11回目）
+                old['title'] = title_of(x['head'], d)
+                print('速報の記事の見出しで階級を入れた試合', d, old['fighter1'], 'vs', old['fighter2'], old['title'])
+                oh = old['title']
             if xr and not explicit_rule(oh) and xr != rule_of(oh, d):
                 old['title'] = (oh + (' / MMAルール' if xr == 'MMA' else ' / キックルール')) if oh else x['head']
                 print('速報の記事の見出しでルールを直した試合', d, old['fighter1'], 'vs', old['fighter2'], '→', xr)
@@ -453,10 +474,7 @@ def add(cur, x, d, unknown, extra=False):
     rule = rule_of(x['head'], d)
     if not re.search(r'MMA|総合|キック|立ち技|ボクシング|ベアナックル', x['head']):
         unknown.append((d, rule, x['head']))
-    g = re.search(r'(無差別級|[^\s(（:：】]*級)', x['head'])
-    kg = re.search(r'(\d+(?:\.\d+)?)\s*[kK]g\s*(以下|超|未満)?', x['head'])
-    weight = ' '.join(v for v in ((g[1] if g else ''), (kg[1] + 'kg' + (kg[2] or '') if kg else '')) if v)
-    title = (weight + ' / ' if weight else '') + x['head'] + (' / MMAルール' if rule == 'MMA' and not re.search(r'MMA|総合', x['head']) else '')
+    title = title_of(x['head'], d)
     cur['bouts'].append({'sb_id': cur['ev']['sb_id'], 'match_no': x['match_no'], 'label': x['label'], 'title': title, 'fighter1': x['fighter1'], 'gym1': '',
                          'fighter2': x['fighter2'], 'gym2': '', 'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'video': ''})
     return True
@@ -516,6 +534,10 @@ def run(jsonl=''):
             if (x['fighter1'], x['fighter2']) == (a, b) and x['winner'] != w:
                 x['winner'] = w
                 print('手で直した試合', d, a, 'vs', b, '→', w)
+    for (d, a, b), t in TITLES.items():
+        for x in byday.get(d.replace('-', ''), {}).get('bouts', []):
+            if (x['fighter1'], x['fighter2']) == (a, b):
+                x['title'] = t
     evs, bs = [], []
     for sid, v in sorted(byday.items()):
         evs.append(v['ev'])
