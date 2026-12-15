@@ -253,11 +253,57 @@ def _tw(n):
     return set(ws), None
 
 
-def trunc_same(a, b):
+def _toks(n):
+    """語の並び（小文字）。切れた名前なら最後の語に印 True。"""
+    s = norm(n)
+    cut = s.endswith('..')
+    ws = re.findall(r'[a-z]+', s[:-2].lower() if cut else s.lower())
+    return [(w, cut and i == len(ws) - 1) for i, w in enumerate(ws)]
+
+
+def _tok_eq(x, y):
+    (a, pa), (b, pb) = x, y
+    return a == b or (pa and b.startswith(a)) or (pb and a.startswith(b))
+
+
+def _rot_same(a, b):
+    """A＝（名…＋姓…）の頭、B＝（姓…＋名…）の頭、と読める並べ方があるか（合う語が2つ以上）。
+    A の名の部分を A の頭の k 語とし、残り（姓の頭）が B の頭と合い、B のそのあと（A で隠れた姓の続きは A が切れているときだけ飛ばせる）が A の名の頭と合うこと。"""
+    LA, LB = _toks(a), _toks(b)
+    acut = bool(LA) and LA[-1][1]
+    bcut = bool(LB) and LB[-1][1]
+    if not (acut or bcut):
+        return False
+    for k in range(1, len(LA) + 1):
+        G, F = LA[:k], LA[k:]
+        if len(F) > len(LB) or not all(_tok_eq(x, y) for x, y in zip(F, LB)):
+            continue
+        for j in range(len(F), len(LB) + 1):
+            if j > len(F) and not acut:
+                break   # A が切れていなければ、A に無い姓の語は B に入れられない
+            rest = LB[j:]
+            if len(rest) > len(G):
+                continue
+            if len(rest) < len(G) and not bcut and j < len(LB):
+                continue
+            if not all(_tok_eq(x, y) for x, y in zip(rest, G)):
+                continue
+            if len(rest) < len(G) and not bcut:
+                continue
+            if len(F) + len(rest) >= 2:
+                return True
+    return False
+
+
+def trunc_same(a, b, loose=False):
     """切れた名前どうし（「Nikki Marie Gray Mur..」と「Gray Murphy Nikki M..」）が同じ人と読めるか。
-    両方の切れていない語が2つ以上共通で、どちらの切れていない語も、相手の切れていない語にあるか相手の切れた語で始まる（2026-12-15 作業G）。"""
+    両方の切れていない語が2つ以上共通で、どちらの切れていない語も、相手の切れていない語にあるか相手の切れた語で始まる（2026-12-15 作業G）。
+    loose=True（同じ区分の優勝者どうしを比べるときだけ）：表は「名 姓」、入賞者は「姓 名」の順なので、名前を「名＋姓」と「姓＋名」に
+    並べ替えた2つの書き方の、それぞれ頭から切れたものと読めて、合う語が2つ以上あれば同じ人とする（_rot_same。「Luiz Carlos Hiroshi ..」と「Tsukino Luiz Carlos..」）。"""
     wa, pa = _tw(a)
     wb, pb = _tw(b)
+    if loose:
+        return _rot_same(a, b) or _rot_same(b, a)
     if len(wa & wb) < 2:
         return False
     ok = lambda w, ws, p: w in ws or (p is not None and w.startswith(p))
@@ -355,12 +401,16 @@ def main():
                     return next(iter(allk[k]))
                 return n
             pc = champs.get(tid, {}).get(dkey(div)) if tid else None
-            if pc and tkey(pc) != tkey(fix(champ) or champ) and not (norm(champ).endswith('..') and norm(pc).endswith('..') and trunc_same(champ, pc)):
-                print(aid, vid, div, '優勝が入賞者の1位と違うので入れない', champ, '/', pc)
-                nbad += 1
-                continue
+            over = {}
+            if pc and tkey(pc) != tkey(fix(champ) or champ):
+                if (norm(champ).endswith('..') or norm(pc).endswith('..')) and trunc_same(champ, pc, loose=True):
+                    over[champ] = pc   # 切れた名前どうしで同じ人と読める優勝者は、入賞者の書き方にそろえる
+                else:
+                    print(aid, vid, div, '優勝が入賞者の1位と違うので入れない', champ, '/', pc)
+                    nbad += 1
+                    continue
             for f in fs:
-                a, b = fix(f['a']), fix(f['b'])
+                a, b = over.get(f['a']) or fix(f['a']), over.get(f['b']) or fix(f['b'])
                 if not (a and b):
                     continue   # 名前が切れていて決まらない選手の試合は入れない（区分のほかの試合は入れる）
                 no += 1

@@ -1037,6 +1037,8 @@ assert [(f['no'], f['a'], f['b'], f['winner']) for f in _fs] == [
 assert _asb.tkey('Eiku Kurihara') == _asb.tkey('Kurihara  Eiku')
 assert _asb.trunc_same('Nikki Marie Gray Mur..', 'Gray Murphy Nikki M..') and not _asb.trunc_same('Taiki Aaron Montalva..', 'Montalva Linares Ta..')
 assert _asb.resolve_trunc('Nikki Marie Gray Mur..', ['Gray Murphy Nikki M..', 'Nikki Other']) == 'Gray Murphy Nikki M..'
+assert _asb.trunc_same('Luiz Carlos Hiroshi ..', 'Tsukino Luiz Carlos..', loose=True) and _asb.trunc_same('Taiki Aaron Montalva..', 'Montalva Linares Ta..', loose=True)
+assert not _asb.trunc_same('Maria Silva Santos..', 'Ana Silva Santos..', loose=True) and not _asb.trunc_same('Maria Silva Santos..', 'Santos Silva Ana..', loose=True)
 print('ASJJF の公開のトーナメント表（asjjf.org/public/bracketsView）の読み取り ok（作業G）')
 import jbjjf_small as _jsm
 _t3 = _jsm.trios(jbjjf_bracket.parse(os.path.join(here, 'tests', 'jbjjf_bracket_20260920.csv')))
