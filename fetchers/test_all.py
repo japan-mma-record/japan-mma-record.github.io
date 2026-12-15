@@ -1121,3 +1121,9 @@ import upcoming
 assert upcoming.promo_of('BreakingDown 23') == 'BreakingDown' and upcoming.ev('2027-03-13', 'BreakingDown 23', '', 'BreakingDown', '', [['甲', '乙', 'ライト級 キックルール']])['c']
 assert upcoming.ev('2027-03-13', 'DEEP 135', '', 'DEEP', '', [['甲', '乙', 'ライト級 キックルール']])['c'] == []
 print('upcoming BreakingDown ok')
+
+# 作業E：二重のかっこ・「パウンドアウト」（methods.tidy）
+import methods as _m
+assert _m.tidy('TKO（（ドクターストップ）/目の負傷）') == 'TKO（ドクターストップ・目の負傷）' and _m.tidy('TKO（パウンドアウト）') == 'TKO（グラウンドのパンチ）'
+assert _m.tidy('KO（左フック）（延長R）') == 'KO（左フック・延長R）' and _m.tidy('一本（アームバー） ※コーナーストップ') == '一本（アームバー）※コーナーストップ'
+print('methods 二重のかっこ ok')
