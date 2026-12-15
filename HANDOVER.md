@@ -1757,8 +1757,9 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **BJJ PLUS ブログ**（bjjplus2013.blogspot.com、2013〜2018年）：`feeds/posts/default?alt=json&q=語&max-results=40` で本文ごと読める。全記事の題名を見終わった。
   - **ADCC JAPAN の公式サイト**（www.adccj.com/convention/年/east|west|north|south/index.html、2014〜2015年は cp932、2016年から UTF-8）。2014〜2016年の地方大会の公式結果。一覧のページは無い。
   - ストライプルのブログ（plaza.rakuten.co.jp/strapple、楽天ブログ）、gladiator-cup.com/news、dnetjapan.com（?cat=3&paged=N と ?p=番号。wp-json は 404）、グラップラーズゲーム（grapplers-game.jimdofree.com/result/）、SIT の公式サイトの PDF。
-  - **MMA・キックの大会の中のグラップリング・柔術の試合**は、元の出典（海外の記録サイトなど）に入っていないことが多い。eFight の本文を「グラップリングマッチ・グラップリングルール・柔術マッチ」などで検索して、サイトの試合と突き合わせると見つかる（同じ日〜8日前の大会の2人の名前で比べる。タッグ戦は「＆」でつなぐ）。6回目に抜けていた72試合を足した。
-- 6回目に足した団体キー：edge_bjj・gladiator_cup・sit_grappling・okinawa_invitational・strapple・barikata・mild_cup・triforce_challenge・nagasaki_bjj・hideskick_wolf・grapplers_game・hope_aichi（どれも bjj_promotions）。大会番号 e19980〜e20014。
+  - **MMA・キックの大会の中のグラップリング・柔術の試合**は、元の出典（海外の記録サイトなど）に入っていないことが多い。eFight の本文を「グラップリングマッチ・グラップリングルール・柔術マッチ」などで検索して、サイトの試合と突き合わせると見つかる（同じ日〜8日前の大会の2人の名前で比べる。タッグ戦は「＆」でつなぐ）。6回目に、eFight（約1,300記事）・GBR（2004〜2012年、総合と組技の1,274ページ。月ごとの一覧 all_topics_YYYYMM.htm から）・BOUTREVIEW（2018年〜、タグ236・108・158）を見終わり、抜けていた試合を足した。次は2000〜2004年の古い BOUTREVIEW（/data/reports/index.html・/report/2000.html〜）が残っている。
+  - ほかの担当へ：東北の BRAVE-9（2009-04-05）・BRAVE-10（2009-08-02）・BRAVE-15・16 はアマチュアキックの試合がまだ入っていない（GBR の 0405_brave.htm・0802_brave.htm、eFight の 20110828_15048・20111218_13837 に全試合がある。組技の試合だけ入れた）。禅道会のカルチュラルエクスチェンジトーナメント（GBR の *_zendokai.htm・*_zendo.htm）は総合の大会なので入れていない。
+- 6回目に足した団体キー：edge_bjj・gladiator_cup・sit_grappling・okinawa_invitational・strapple・barikata・mild_cup・triforce_challenge・nagasaki_bjj・hideskick_wolf・grapplers_game・hope_aichi（どれも bjj_promotions）。大会番号 e19980〜e20020。
 - marianas_pro（MARIANAS PRO）は消した：ASJJF の公式の大会と同じものの二重だった。また足さない。rebase で TSV を「両方残す」にすると消した行が戻ることがあるので、プッシュのあとに確かめる。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
