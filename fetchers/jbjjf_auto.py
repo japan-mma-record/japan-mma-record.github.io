@@ -5,7 +5,8 @@
   1. https://www.jbjjf.com/category/news/result/ の1ページ目の【公式結果】の記事のうち、data/auto/jbjjf/done.tsv に無いものを読む。
   2. 記事の「【公式結果】大会名 記事の日付 大会の日付 会場 …」から大会の日付・会場を取る。2日に分かれた大会（「2026年11月7-8日」）は、
      リンクの文字が「11.7トーナメント表」「11.8トーナメント表」のように日ごとに表が1つずつあるときだけ、両日の試合を初日の大会に入れる
-     （2日目の試合番号には 10000 を足す）。それ以外の2日の大会と、1日の大会で表が2つ以上ある記事は入れない（手で入れる）。
+     （2日目の試合番号には 10000 を足す）。それ以外の2日の大会と、1日の大会で表が2つ以上ある記事も、表ごとに試合番号に 10000 ずつ足して全部の表を初日の大会に入れる
+     （同じ区分・同じ2人の試合は1つだけ。記事の優勝者が表の選手に1人もいない表は別の大会の表なので入れない。作業G 2026-12-15。年明けからは手で入れないため）。
   3. スプレッドシートの pubhtml からタブ（「１マット」など）の gid を読み、各タブの CSV を jbjjf_bracket.parse・usable・teams で読む。
   4. 決勝の勝者は、記事の表彰台の「区分 優 勝 名前 (所属)」と照らし、合わない・見つからない決勝は入れない（推測しない）。
   5. data/auto/jbjjf/events.tsv・bouts.tsv・gyms.tsv・mats.tsv に書き、done.tsv に記事の住所を書く。
@@ -122,27 +123,54 @@ def one(url, info):
     """1つの記事の大会を取り込む。戻り値は done.tsv に書く状態。"""
     if not info:
         return 'skip:記事の形が読めない'
-    if not info['date'] and not info['days']:
-        return 'skip:2日に分かれた大会'
     if (info['date'] or info['day1']) < FROM:
         return 'skip:手で入れる期間'
-    if info['date'] and len(info['sheets']) != 1:
-        return f'skip:トーナメント表が{len(info["sheets"])}つ'
-    # 2日の大会は、両日の試合を1つの大会（初日の日付）に入れる（手で入れてきた大会と同じ。2日目の試合番号には 10000 を足す）
-    plan = [(info['sheets'][0], 0)] if info['date'] else [(sid, k) for k, (sid, _d) in enumerate(info['days'])]
+    if not info['sheets']:
+        return 'skip:トーナメント表が無い'
+    # 2日の大会は、両日の試合を1つの大会（初日の日付）に入れる（手で入れてきた大会と同じ。2日目の試合番号には 10000 を足す）。
+    # 日ごとの表が分からない2日の大会や、1日で表が2つ以上の大会も、表ごとに試合番号に 10000 ずつ足して全部の表を読む
+    # （年明けからは手で入れないため。同じ区分・同じ2人の試合が2つの表にあれば1つだけ。作業G 2026-12-15）
+    if info['days']:
+        plan = [(sid, k) for k, (sid, _d) in enumerate(info['days'])]
+    else:
+        plan = [(sid, k) for k, sid in enumerate(info['sheets'])]
     date = info['date'] or info['day1']
     eid = 'jb' + re.search(r'/(\d+)/$', url).group(1)
     bouts, gyms, mats, pubs = [], [], [], []
     used = set()
+    champs = {norm(v) for v in info['champ'].values()}
     for sid, dayk in plan:
         pub = f'https://docs.google.com/spreadsheets/d/e/{sid}/pubhtml'
         ts = tabs(fetch(pub) or '')
         if not ts:
-            return 'skip:タブが読めない'
-        pubs.append(pub)
+            if len(plan) == 1:
+                return 'skip:タブが読めない'
+            continue
+        n0, g0, m0 = len(bouts), len(gyms), len(mats)
         bouts, gyms, mats = sheet(info, eid, date, sid, pub, ts, dayk, used, bouts, gyms, mats)
+        if len(plan) > 1 and len(champs) >= 3 and not champs & {norm(b[k]) for b in bouts[n0:] for k in ('fighter1', 'fighter2')}:
+            print(url, '表の選手に記事の優勝者がいないので入れない', pub)   # 別の大会の表
+            del bouts[n0:], gyms[g0:], mats[m0:]
+            continue
+        pubs.append(pub)
+    seen = set()
+    keep = []
+    for b in bouts:
+        k = (b['weight'], b['fighter1'], b['fighter2'])
+        if k not in seen:
+            seen.add(k)
+            keep.append(b)
+    if len(keep) != len(bouts):
+        ok = {(b['event_id'], b['match_no']) for b in keep}
+        bouts = keep
+        gyms = [g for g in gyms if (g['event_id'], g['match_no']) in ok]
     if not bouts:
         return 'skip:使える試合なし'
+    # 記事からつながる表が別の大会の表のことがある（修斗杯柔術選手権2023 大阪の表は第2回横浜柔術オープンの表だった）。
+    # 優勝者が3人以上書かれているのに、表の選手に優勝者が1人もいなければ入れない（作業G 2026-12-15）
+    champs = {norm(v) for v in info['champ'].values()}
+    if len(champs) >= 3 and not champs & {norm(b[k]) for b in bouts for k in ('fighter1', 'fighter2')}:
+        return 'skip:表の選手に記事の優勝者がいない（別の大会の表）'
     add('events.tsv', [{'event_id': eid, 'promotion': 'jbjjf', 'date': date, 'name': info['name'], 'venue': info['venue'], 'sources': ' '.join([url] + pubs)}])
     add('bouts.tsv', bouts)
     add('gyms.tsv', gyms)
@@ -261,7 +289,7 @@ def main():
             print('[JBJJF] 失敗:', url, e)
             continue
         print(url, st, flush=True)
-        if st.startswith('skip:手で入れる期間') or st.startswith('ok') or st.startswith('skip:2日') or st.startswith('skip:トーナメント表が'):
+        if st.startswith('skip:手で入れる期間') or st.startswith('ok') or st.startswith('skip:2日') or st.startswith('skip:トーナメント表が') or st.startswith('skip:表の選手'):
             add('done.tsv', [{'url': url, 'status': st}])
 
 

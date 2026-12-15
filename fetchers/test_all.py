@@ -1035,7 +1035,15 @@ assert [(f['no'], f['a'], f['b'], f['winner']) for f in _fs] == [
     ('35', 'Toma Matsura', 'Rikiya Matsumoto', '2'), ('43', 'Rikiya Matsumoto', 'Shuntaro Takemura', '1'),
     ('44', 'Kensho Hamada', 'Eiku Kurihara', '2'), ('49', 'Rikiya Matsumoto', 'Eiku Kurihara', '2')], _fs
 assert _asb.tkey('Eiku Kurihara') == _asb.tkey('Kurihara  Eiku')
+assert _asb.trunc_same('Nikki Marie Gray Mur..', 'Gray Murphy Nikki M..') and not _asb.trunc_same('Taiki Aaron Montalva..', 'Montalva Linares Ta..')
+assert _asb.resolve_trunc('Nikki Marie Gray Mur..', ['Gray Murphy Nikki M..', 'Nikki Other']) == 'Gray Murphy Nikki M..'
 print('ASJJF の公開のトーナメント表（asjjf.org/public/bracketsView）の読み取り ok（作業G）')
+import jbjjf_small as _jsm
+_t3 = _jsm.trios(jbjjf_bracket.parse(os.path.join(here, 'tests', 'jbjjf_bracket_20260920.csv')))
+assert [(b['match_no'], b['f1'], b['f2'], b['winner'], b['final']) for b in _t3 if b['division'] == 'マスター6茶帯ライト級'] == [
+    ('92', '小池孝典', '福井久紀', '1', False), ('99', '福井久紀', '松本良太郎', '2', False), ('105', '小池孝典', '松本良太郎', '2', True)], _t3
+assert [(b['match_no'], b['final']) for b in _t3 if b['division'] == 'マスター1紫帯ミドル級'] == [('31', True)], _t3   # 欠場の付いた2試合は入れない
+print('JBJJF のトーナメント表の参加3人の区分の読み取り ok（作業G）')
 # DEEP☆KICK 公式の記事で、決まり手の行が無いまま次の見出しが来る形・「※…中止」「※…反則負けとする」（112回目。前は次の見出しが決まり手に入っていた）
 _pg = ('<p>▼第3試合 DEEP☆KICK-46kg契約 2分3R<br>○奥村幸美（OISHI GYM）<br>×Sero（健心塾）<br>※Seroが体調不良により計量を行えず中止<br>※前日計量をクリアした奥村幸美の不戦勝となる</p>'
        '<p>第2試合 山本竜輝 vs 高橋颯汰</p><p>▼第2試合 TOP☆RUN40㎏級王座決定戦 2分3R（延長1R）<br>× 西野天翔（KOKUSHI GYM／2位）<br>○ 石田龍大（拳心會舘／1位）<br>※石田が40㎏級新王者に</p>'

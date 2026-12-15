@@ -238,7 +238,32 @@ def resolve_trunc(n, cands):
         cw = re.findall(r'[a-z]+', c.lower())
         if all(w in cw for w in full) and any(w.startswith(part) for w in cw if w not in full):
             hit.add(c)
+    if not hit:   # 入賞者の名前も切れているとき（「Gray Murphy Nikki M..」）は、両方の見えている語が食い違わないものだけ
+        hit = {c for c in cands if norm(c).endswith('..') and trunc_same(n, c)}
     return next(iter(hit)) if len(hit) == 1 else ''
+
+
+def _tw(n):
+    """名前の語（小文字）と、切れた最後の語（切れていなければ None）。"""
+    s = norm(n)
+    cut = s.endswith('..')
+    ws = re.findall(r'[a-z]+', s[:-2].lower() if cut else s.lower())
+    if cut and ws:
+        return set(ws[:-1]), ws[-1]
+    return set(ws), None
+
+
+def trunc_same(a, b):
+    """切れた名前どうし（「Nikki Marie Gray Mur..」と「Gray Murphy Nikki M..」）が同じ人と読めるか。
+    両方の切れていない語が2つ以上共通で、どちらの切れていない語も、相手の切れていない語にあるか相手の切れた語で始まる（2026-12-15 作業G）。"""
+    wa, pa = _tw(a)
+    wb, pb = _tw(b)
+    if len(wa & wb) < 2:
+        return False
+    ok = lambda w, ws, p: w in ws or (p is not None and w.startswith(p))
+    return all(ok(w, wb, pb) for w in wa) and all(ok(w, wa, pa) for w in wb) and \
+        (pa is None or any(w.startswith(pa) for w in wb) or (pb is not None and (pa.startswith(pb) or pb.startswith(pa)))) and \
+        (pb is None or any(w.startswith(pb) for w in wa) or (pa is not None and (pa.startswith(pb) or pb.startswith(pa))))
 
 
 def dkey(d):
@@ -330,7 +355,7 @@ def main():
                     return next(iter(allk[k]))
                 return n
             pc = champs.get(tid, {}).get(dkey(div)) if tid else None
-            if pc and tkey(pc) != tkey(fix(champ) or champ):
+            if pc and tkey(pc) != tkey(fix(champ) or champ) and not (norm(champ).endswith('..') and norm(pc).endswith('..') and trunc_same(champ, pc)):
                 print(aid, vid, div, '優勝が入賞者の1位と違うので入れない', champ, '/', pc)
                 nbad += 1
                 continue
