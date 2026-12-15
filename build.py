@@ -1650,7 +1650,7 @@ def load():
         _rd = r.get('division') or ''
         if re.search(r'ノーギ|no-?gi', nm, re.I) and not re.search(r'[&＆]\s*no-?gi|no-?gi\s*[&＆]|道着|グラップリング', nm, re.I):
             _rd = re.sub(r'(?i)ノーギ|no-?gi', '', _rd)   # ノーギだけの大会は、区分の「ノーギ」を外す（道着とノーギが両方ある大会だけ「ノーギ…」と分ける。作業D 2026-12-15）
-        PODIUM[k].append([div_ja(_rd), r.get('place', ''), r.get('name_ja') or r.get('name_en', ''), r.get('team', ''), (r.get('entrants') or '').strip()])
+        PODIUM[k].append([div_ja(_rd), r.get('place', ''), re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', r.get('name_ja') or r.get('name_en', ''), flags=re.I), r.get('team', ''), (r.get('entrants') or '').strip()])
     # 柔術の入賞記録（data/matchlog/：BJJ MATCH LOG の全大会。サイトの管理者の了解済みで、出典には各大会の公式ページを書く）
     # 同じ団体・同じ日の大会がすでにあればそこに足し（同じ区分・同じ順位・同じ名前の入賞は重ねない）、なければ新しい大会にする。
     # 選手番号（athlete_id）が同じ入賞は同じ選手としてまとめる（PAID）。
@@ -1664,7 +1664,7 @@ def load():
         #   この形の行は区分も読み違えていることが多い〔キッズの入賞が「女子アダルト青帯アブソルート級」になっている〕ので、印を付けておき、
         #   下で data/podium.tsv の同じ大会・同じ順位・同じ名前・同じ所属の入賞があれば、区分が違っても同じ入賞として重ねない）
         _n0 = r.get('name') or ''
-        _n1 = re.sub(r'\s*\(DUPLICATED \d+\)$', '', re.sub(r'^#+\s*', '', _n0))   # IBJJF の結果ページの選手の登録の印も外す
+        _n1 = re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', re.sub(r'^#+\s*', '', _n0), flags=re.I)   # IBJJF の結果ページの選手の登録の印も外す
         _mj = re.match(r'^([ぁ-んァ-ヶー一-龥々・･\s　]*[ぁ-んァ-ヶー一-龥々][ぁ-んァ-ヶー一-龥々・･\s　]*?)[\s　]+[A-Za-z][A-Za-z .\'’\-]+$', _n1)
         if _mj and len(re.sub(r'[\s　・･]', '', _mj.group(1))) >= 2:
             _n1 = _mj.group(1).strip()
@@ -2658,11 +2658,14 @@ def main():
                 nm = ja
             nm = alias(nm)   # 名前の書き方をそろえる（data/aliases.tsv）
             key = norm(nm).lower()
-            if not key:
+            if not key or re.fullmatch(r'-+|\[\[removed\]\]', key):   # 公式の結果で名前が消されている入賞（「--- ---」「[[removed]]」）は、別の人が1つのページにまとまらないように、選手ページにつながない（作業H 2026-12-15 3回目）
+                while len(p) < 5:
+                    p.append('')
+                p[5:] = ['']
                 continue
             if key in SAMEID or norm(raw).lower() in SAMEID:
                 fid = SAMEID.get(key) or SAMEID[norm(raw).lower()]
-                fid = split_id(fighters.get(fid) or nm, p[3] or '') or fid   # data/split_person.tsv に所属まで書いた同じ名前の別の人は、分けるほうを先にする（山田将大・鈴木洋平 など。作業H 2026-12-15 3回目）
+                fid = split_id(nm, p[3] or '') or split_id(fighters.get(fid) or nm, p[3] or '') or fid   # data/split_person.tsv に所属まで書いた同じ名前の別の人は、分けるほうを先にする（山田将大・鈴木洋平 など。作業H 2026-12-15 3回目）
                 if fid not in fout:
                     fout[fid] = [fighters.get(fid, nm), '', 1]
                 while len(p) < 5:
