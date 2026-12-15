@@ -814,6 +814,12 @@ assert _dj('アダルト青帯スペルぺサード級') == 'アダルト青帯 
 assert _dj('アダルト白帯男子75kg未満') == 'アダルト白帯 75kg未満'   # 括弧の無い体重が落ちていた
 assert _dj('アダルト黒帯 -67.0kg') == 'アダルト黒帯 -67.0kg'
 assert _dj('アダルト茶帯アブソリュート級') == 'アダルト茶帯 オープンクラス'
+# 体重で2つに分かれた無差別・道着とノーギの両方がある大会・IBJJF の2008年までの「Super Feather」（作業D 2026-12-15）
+assert _dj('Male / Juvenile 1 / Blue / Open Class Light') == 'ジュブナイル1青帯 オープンクラス ライト'
+assert _dj('Female Adult Black Open Heavy') == '女子アダルト黒帯 オープンクラス ヘビー'
+assert _dj('male blue adult open weight') == 'アダルト青帯 オープンクラス'
+assert _dj('ノーギマスター1青帯フェザー級') == 'ノーギマスター1青帯 フェザー級'
+assert _dj('Adult / White / Male / Super Feather') == 'アダルト白帯 ライトフェザー級'
 assert _dj('インファントジュベニウ男子73.0ｋｇ超') == 'インファントジュブナイル 73.0kg超'   # ジュベニウとは別の年代（第1回全日本キッズ2007 など9大会で両方の区分がある。作業D 2026-12-15 に直した）
 assert _dj('マスター2黒帯 フェザー級') == 'マスター2黒帯 フェザー級' and _dj('アダルト黒帯（-76kg）') == 'アダルト黒帯（-76kg）'
 assert _dj('Master 1 Black Feather') == 'マスター1黒帯 フェザー級'

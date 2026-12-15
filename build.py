@@ -1616,7 +1616,10 @@ def load():
             e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
         if (r.get('name_en') or '').strip():
             _PODEN[(k, len(PODIUM[k]))] = r['name_en'].strip()   # ローマ字の名前（BJJ MATCH LOG の重なりを見つけるときだけ使う）
-        PODIUM[k].append([div_ja(r.get('division', '')), r.get('place', ''), r.get('name_ja') or r.get('name_en', ''), r.get('team', ''), (r.get('entrants') or '').strip()])
+        _rd = r.get('division') or ''
+        if re.search(r'ノーギ|no-?gi', nm, re.I) and not re.search(r'[&＆]\s*no-?gi|no-?gi\s*[&＆]|道着|グラップリング', nm, re.I):
+            _rd = re.sub(r'(?i)ノーギ|no-?gi', '', _rd)   # ノーギだけの大会は、区分の「ノーギ」を外す（道着とノーギが両方ある大会だけ「ノーギ…」と分ける。作業D 2026-12-15）
+        PODIUM[k].append([div_ja(_rd), r.get('place', ''), r.get('name_ja') or r.get('name_en', ''), r.get('team', ''), (r.get('entrants') or '').strip()])
     # 柔術の入賞記録（data/matchlog/：BJJ MATCH LOG の全大会。サイトの管理者の了解済みで、出典には各大会の公式ページを書く）
     # 同じ団体・同じ日の大会がすでにあればそこに足し（同じ区分・同じ順位・同じ名前の入賞は重ねない）、なければ新しい大会にする。
     # 選手番号（athlete_id）が同じ入賞は同じ選手としてまとめる（PAID）。
@@ -1669,6 +1672,9 @@ def load():
         'event', 'only', 'kids', 'kid', 'master', 'masters', 'adult', 'adults', 'open', 'international', 'st', 'nd', 'rd', 'th', 'cup', 'day'}
     nml = 0
     nbroken = 0
+    nfull = nsame2 = 0
+    MLDUP = []
+    PFULL = {ibk(r.get('url')) for r in read_tsv(os.path.join(DATA, 'podium_full.tsv'))} - {None}
     for t in mt:
         rows = mp.get(t['tid']) or []
         # 区分の読み違い（作業H 2026-12-15）：1つの区分に優勝が3人以上・準優勝が3人以上・3位が5人以上いるものは、結果ページの区分の見出しを
@@ -1819,6 +1825,13 @@ def load():
                                 hit.append((c, i)); break
                         if hit:
                             break
+            if not hit:
+                # (b2) 所属の頭の語が名前に付いたもの（「Alexandre Avakiants CARPE」所属「DIEM」。第1回東日本マスター2017）：名前と所属をつなげた字が同じ・順位が同じ（作業D 2026-12-15）
+                _nt = dn(name + (r.get('team') or ''))
+                for c in sib:
+                    _h = next(((c, i) for i, p in enumerate(PODIUM[c]) if str(p[1]) == str(r.get('place')) and dn(p[2] + (p[3] or '')) == _nt and dn(p[0]) == dn(dv)), None)
+                    if _h:
+                        hit.append(_h); break
             # (c) 名字だけ・名前だけのローマ字の行（第2回全日本キッズ2012 の「Takashima」など。区分も「女子ジュニア黄/オレンジ帯」などに読み違えている）で、
             # 同じ順位・同じ所属の入賞のローマ字の名前（data/podium.tsv の name_en）にその語があるもの。選手番号も別の大人の選手に付いているので使わない（作業H 2026-12-15）
             if not hit and re.fullmatch(r'[A-Za-z]{2,}', name.strip()):
@@ -1832,14 +1845,50 @@ def load():
                 if r.get('athlete_id') and hit[0] and (dn(PODIUM[hit[0][0]][hit[0][1]][2]) == dn(name) or dn(_PODEN.get(hit[0])) == dn(name)):
                     PAID[hit[0]] = r['athlete_id']
                 continue
+            if not PFULL.isdisjoint({ibk(u) for u in (e.get('sources') or '').split()}):
+                # 公式の結果ページの全区分の入賞者が data/podium.tsv にある大会（data/podium_full.tsv。作業D 2026-12-15）。ここに残るのは、選手の登録の名前が
+                # 後で変わって書き方が違うだけの同じ入賞（「Conrado Jonathon Aponte IV」と「Conrad Jonathon Aponte」など）なので足さない。
+                # 同じ区分・同じ順位で名前の語が重なる入賞が1つだけなら、選手番号だけ使う
+                _nw = set(re.findall(r'[a-z]{2,}', unicodedata.normalize('NFKD', name).lower()))
+                _cd = [(c, i) for c in sib for i, p in enumerate(PODIUM[c]) if str(p[1]) == str(r.get('place')) and dn(p[0]) == dn(dv)
+                       and len(_nw & set(re.findall(r'[a-z]{2,}', unicodedata.normalize('NFKD', _PODEN.get((c, i)) or p[2]).lower()))) >= 2]
+                if len(_cd) == 1 and r.get('athlete_id'):
+                    PAID.setdefault(_cd[0], r['athlete_id'])
+                nfull += 1
+                continue
+            if pr in ('asjjf', 'sjjjf', 'sjjif'):
+                # ASJJF の大会の結果で、同じ入賞が名前の書き方違いで2回入っているもの（「Cavalcante Alison」と「Cavalcanti Alison」、「Suzuki Toma」と「Toma Suzuki」、
+                # 「Da Silva Dos Santos..」と「Dos Santos Pablio」。1つの区分に優勝が2人いるように見えていた。作業D 2026-12-15）は、同じ区分・同じ順位・同じ所属のときだけ重ねない
+                _tk = lambda x: sorted(re.findall(r'[a-z]{2,}', unicodedata.normalize('NFKD', x or '').lower()))
+                _rn = lambda v: re.sub(r'([aiueo])\1', r'\1', ''.join(v).replace('ou', 'o').replace('oh', 'o').replace('tsu', 'tu'))
+                _a, _dup = _tk(name), None
+                for i, p in enumerate(PODIUM[k]):
+                    if str(p[1]) != str(r.get('place')) or dn(p[0]) != dn(dv) or dn(p[3]) != dn(r.get('team')) or not _a:
+                        continue
+                    _b = _tk(p[2])
+                    if not _b:
+                        continue
+                    # 3位は2人いるので、兄弟姉妹（「Yuki Fujimoto」と「Yuri Fujimoto」）を落とさないように、ほとんど同じときだけ
+                    _cut = name.endswith('..') or p[2].endswith('..')
+                    if _rn(_a) == _rn(_b) or difflib.SequenceMatcher(None, ''.join(_a), ''.join(_b)).ratio() >= (0.95 if str(p[1]) == '3' else 0.88) \
+                            or (_cut and str(p[1]) in ('1', '2') and any(len(x) >= 4 for x in set(_a) & set(_b))):
+                        _dup = i; break
+                if _dup is not None:
+                    if PODIUM[k][_dup][2].endswith('..') and not name.endswith('..'):
+                        PODIUM[k][_dup][2] = name
+                    nsame2 += 1
+                    MLDUP.append([k, dv, r.get('place'), PODIUM[k][_dup][2], name, r.get('team')])
+                    continue
             if _dv in _brk:
                 nbroken += 1   # 区分を読み違えたかもしれない行で、同じ入賞が見つからないもの（キッズのオープントーナメントは1つの区分に組が分かれて優勝が何人もいることがあるので、そのまま出す）
             PODIUM[k].append([div_ja(r.get('division', '')), r.get('place', ''), name, r.get('team', ''), ''])
             nml += 1
             if r.get('athlete_id'):
                 PAID[(k, len(PODIUM[k]) - 1)] = r['athlete_id']
+    if os.environ.get('MLDUP'):
+        open(os.environ['MLDUP'], 'w').write('\n'.join('\t'.join(map(str, x)) for x in MLDUP))
     if mt:
-        print(f'柔術の入賞記録（BJJ MATCH LOG）から足した入賞: {nml:,}件（1つの区分に優勝・準優勝が3人以上いて、data/podium.tsv に同じ入賞が見つからなかった行: {nbroken:,}件）')
+        print(f'柔術の入賞記録（BJJ MATCH LOG）から足した入賞: {nml:,}件（1つの区分に優勝・準優勝が3人以上いて、data/podium.tsv に同じ入賞が見つからなかった行: {nbroken:,}件）・公式の全部の入賞がある大会で名前の書き方だけ違うもの {nfull:,}件、同じ大会の中で名前の書き方違いの二重 {nsame2:,}件は足さない')
     # 表彰台から作った大会（j…・m…）にも data/venues.tsv の会場を入れる（上の会場の補いはこれらの大会ができる前に動くため）
     for r in read_tsv(os.path.join(DATA, 'venues.tsv')):
         e = events.get(r.get('event_id'))

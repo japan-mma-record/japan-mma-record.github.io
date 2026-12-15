@@ -13,7 +13,7 @@
 使い方: pip install pykakasi && python3 fetchers/en_links.py
   → data/en_links.tsv（promotion, name_en, team, name_ja, team_ja）を作り直す。
 """
-import csv, collections, difflib, os, re, sys, unicodedata
+import csv, collections, difflib, json, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(HERE, 'data')
@@ -73,17 +73,34 @@ def team_key(s):
 
 
 _TK = {}
+_GAL = None
+_gk = lambda s: re.sub(r'[\s　・･.,\'’`\-‐ー]', '', unicodedata.normalize('NFKC', s or '')).lower()
+def canon(s):
+    """所属のそろえ先（data/gym_aliases.tsv。「Impacto Bjj Obu」→「IMPACTO JAPAN B.J.J」など。作業D 2026-12-15）"""
+    global _GAL
+    if _GAL is None:
+        _GAL = {_gk(r['name']): r['to'].strip() for r in tsv('gym_aliases.tsv') if r.get('name') and r.get('to')}
+    for _ in range(3):
+        n = _GAL.get(_gk(s))
+        if not n or n == s:
+            break
+        s = n
+    return s
+
+
 def tk(s):
     if s not in _TK:
         _TK[s] = team_key(s)
     return _TK[s]
 
 
+def tks(s):
+    """所属の読みの鍵（そのままの書き方と、そろえ先の書き方）"""
+    return {x for x in (tk(s), tk(canon(s))) if x}
+
+
 def same_team(a, b):
-    x, y = tk(a), tk(b)
-    if not x or not y:
-        return False
-    return x == y or difflib.SequenceMatcher(None, x, y).ratio() >= 0.85
+    return any(x == y or difflib.SequenceMatcher(None, x, y).ratio() >= 0.85 for x in tks(a) for y in tks(b))
 
 
 def fedp(f):
@@ -111,6 +128,26 @@ def main():
                 jp[k]['teams'].add(t)
             if en:
                 jp[k]['en'].add(name_key(en))
+    # 入賞していない選手も：JBJJF などのトーナメント表・試合の記録（2021年〜）に「日本語名（所属）」で出た選手（作業D 2026-12-15）。
+    # JBJJF では入賞が無く ASJJF で入賞している選手が、ローマ字のままだった
+    bjj = {'jbjjf', 'ibjjf', 'asjjf', 'sjjjf', 'sjjif', 'jjfj'}
+    try:
+        bjj |= set(json.load(open(os.path.join(DATA, 'site.json'), encoding='utf-8')).get('bjj_promotions') or [])
+    except (OSError, ValueError):
+        pass
+    evs = {r['event_id'] for p in ('core/events.tsv', 'auto/jbjjf/events.tsv', 'auto/jbjjf_small/events.tsv', 'bjj_reports/events.tsv') for r in tsv(p)
+           if (r.get('promotion') or 'jbjjf') in bjj}
+    nb = 0
+    for p in ('gyms.tsv', 'auto/jbjjf/gyms.tsv', 'auto/jbjjf_small/gyms.tsv', 'bjj_reports/gyms.tsv'):
+        for r in tsv(p):
+            n, g = (r.get('name') or '').strip(), (r.get('gym') or '').strip()
+            if p == 'gyms.tsv' and r.get('event_id') not in evs:
+                continue
+            k = re.sub(r'[\s　・･]', '', n)
+            if JP.search(n) and g and len(k) >= 3:
+                nb += k not in jp
+                jp[k]['teams'].add(g)
+    print('トーナメント表だけに出た日本語名の選手', nb)
     # 読みを覚える（日本語名とローマ字の両方が載った選手から、姓・名の漢字の読み）
     SUR, GIV = collections.defaultdict(set), collections.defaultdict(set)
     for k, v in jp.items():
@@ -144,15 +181,15 @@ def main():
             by_team[t].add(k)
     tkeys = collections.defaultdict(set)
     for t in by_team:
-        tkeys[tk(t)].add(t)
+        for x in tks(t):
+            tkeys[x].add(t)
     def teams_like(t):
-        x = tk(t)
-        if not x:
-            return set()
-        hit = set(tkeys.get(x, set()))
-        for y, ts in tkeys.items():
-            if y != x and y[:2] == x[:2] and difflib.SequenceMatcher(None, x, y).ratio() >= 0.85:
-                hit |= ts
+        hit = set()
+        for x in tks(t):
+            hit |= tkeys.get(x, set())
+            for y, ts in tkeys.items():
+                if y != x and y[:2] == x[:2] and difflib.SequenceMatcher(None, x, y).ratio() >= 0.85:
+                    hit |= ts
         return hit
     RD = {}
     manual = collections.defaultdict(list)   # ローマ字の名前ごと（行が多くなっても速く引けるように。作業H 2026-12-15 2回目）
@@ -197,10 +234,20 @@ def main():
                 RD[k] = readings(k)
             if want in RD[k]:
                 hits.append(k)
+        if len(hits) > 1:
+            # 同じ所属・同じ読みで、かな書きと漢字（「加藤チハヤ」と「加藤千早」）・字の形だけの違い（山﨑／山崎）は同じ選手なので、漢字の多い方・記録の所属の多い方にする（作業D 2026-12-15）
+            kj = lambda x: len(re.findall(r'[一-龥々]', x))
+            old = lambda x: x.translate(str.maketrans('﨑髙濵濱邉邊澤齋齊廣國眞德瀨惠', '崎高浜浜辺辺沢斎斎広国真徳瀬恵'))
+            full = [h for h in hits if kj(h) == len(h)]
+            part = [h for h in hits if kj(h) < len(h)]
+            if len({old(h) for h in full}) == 1 and all(not re.search(r'[一-龥々]', h) or h[0] == full[0][0] for h in part):
+                hits = [max(full, key=lambda h: (len(jp[h]['teams']), h))]
         if len(hits) == 1:
             k = hits[0]
             out[key] = (k, next((x for x in sorted(jp[k]['teams']) if x in tcache[t]), '')); st['読みと所属が同じ'] += 1
         else:
+            if hits and os.environ.get('EN_DEBUG'):
+                print('2人以上', en, t, hits)
             st['つながらない' if not hits else '同じ所属に同じ読みが2人以上'] += 1
     with open(os.path.join(DATA, 'en_links.tsv'), 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')

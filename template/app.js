@@ -139,12 +139,12 @@ function promoStats(){
 }
 /* 柔術の大会：トーナメント（カテゴリー・階級）ごとにまとめて見せる */
 const BELTS=['白','灰','黄','オレンジ','緑','青','紫','茶','黒'];
-const WTS=['ルースター','ライトフェザー','フェザー','ライト','ミドル','ミディアムヘビー','ヘビー','スーパーヘビー','ウルトラヘビー','オープンクラス','オープン','無差別','アブソルート'];
+const WTS=['ルースター','ライトフェザー','フェザー','ライト','ミドル','ミディアムヘビー','ヘビー','スーパーヘビー','ウルトラヘビー','オープンクラス ライト','オープンクラス ヘビー','オープンクラス','オープン','無差別','アブソルート'];
 function bjjSplit(s){ s=(s||'').trim(); const ws=[...WTS,...Object.keys(WALIAS)].sort((a,b)=>b.length-a.length); const m=s.match(new RegExp('^(.*?)((?:'+ws.join('|')+')(?:級)?)$')); return m?[m[1].trim(),m[2]]:[s,'']; }
 function bjjKey(cat,w){ return (cat+' '+w).trim(); }
 // 英語・ポルトガル語の区分名（IBJJF・ASJJF など）を JBJJF と同じ日本語の書き方に直す。どの団体の大会も同じ並び順・同じ帯の絞り込みにするため
 const EBELT=[['白',/\b(white|branca)\b/i],['灰',/\b(gr[ae]y|cinza)\b/i],['黄',/\b(yellow|amarela)\b/i],['オレンジ',/\b(orange|laranja)\b/i],['緑',/\b(green|verde)\b/i],['青',/\b(blue|azul)\b/i],['紫',/\b(purple|roxa)\b/i],['茶',/\b(brown|marrom)\b/i],['黒',/\b(black|preta)\b/i]];
-const EWT=[['ライトフェザー級',/light[\s-]*feather|pluma/i],['ミディアムヘビー級',/medium[\s-]*heavy|meio[\s-]*pesado/i],['スーパーヘビー級',/super[\s-]*heavy|super[\s-]*pesado/i],['ウルトラヘビー級',/ultra[\s-]*heavy|pesad[ií]ssimo/i],['オープンクラス',/open|absolut/i],['ルースター級',/rooster|\bgalo\b/i],['フェザー級',/feather|\bpena\b/i],['ライト級',/\blight\b|\bleve\b/i],['ミドル級',/middle|m[eé]dio/i],['ヘビー級',/heavy|pesado/i]];
+const EWT=[['オープンクラス ライト',/\b(?:open|absolut[eo])\b(?:\s*(?:class|weight))?\s*light\b/i],['オープンクラス ヘビー',/\b(?:open|absolut[eo])\b(?:\s*(?:class|weight))?\s*heavy\b/i],['ライトフェザー級',/light[\s-]*feather|pluma|super[\s-]*feather/i],['ミディアムヘビー級',/medium[\s-]*heavy|meio[\s-]*pesado/i],['スーパーヘビー級',/super[\s-]*heavy|super[\s-]*pesado/i],['ウルトラヘビー級',/ultra[\s-]*heavy|pesad[ií]ssimo/i],['オープンクラス',/open|absolut/i],['ルースター級',/rooster|\bgalo\b/i],['フェザー級',/feather|\bpena\b/i],['ライト級',/\blight\b|\bleve\b/i],['ミドル級',/middle|m[eé]dio/i],['ヘビー級',/heavy|pesado/i]];
 const MAGE={30:1,35:2,36:2,40:3,41:3,45:4,46:4,50:5,51:5,55:6,56:6,60:7,61:7};
 function divJa(raw){ const [c,w,kg]=divNorm(raw); return (c+(w?' '+w:'')+(kg?'（'+kg+'）':'')).trim()||String(raw||''); }
 function divNorm(raw){ let s=String(raw||'').trim(); if(!s) return ['','',''];
@@ -340,7 +340,7 @@ function vFighter(id){
 const BELTJ=[['白','white'],['青','blue'],['紫','purple'],['茶','brown'],['黒','black']];
 const WTJ=[['ルースター','rooster'],['ライトフェザー','light ?feather'],['フェザー','feather'],['ライト','light'],['ミドル','middle'],['ミディアムヘビー','medium ?heavy'],['スーパーヘビー','super ?heavy'],['ウルトラヘビー','ultra ?heavy'],['ヘビー','heavy'],['オープンクラス','open|absolute|オープン|無差別|アブソルート']];
 function beltOf(d){ d=String(d||''); for(const [j,e] of BELTJ){ if(d.includes(j+'帯')||new RegExp('\\b'+e+'\\b','i').test(d)) return j; } return ''; }
-function wtOf(d){ d=String(d||''); for(const [j,e] of WTJ){ if(d.includes(j)&&!(j==='ライト'&&/ライトフェザー/.test(d))&&!(j==='ヘビー'&&/(ミディアム|スーパー|ウルトラ)ヘビー/.test(d))) return j+(j==='オープンクラス'?'':'級'); if(new RegExp('\\b('+e+')\\b','i').test(d)&&!(j==='feather'&&/light ?feather/i.test(d))) return j+(j==='オープンクラス'?'':'級'); } return ''; }
+function wtOf(d){ d=String(d||''); if(/オープンクラス|\bopen\b/i.test(d)) return 'オープンクラス'; for(const [j,e] of WTJ){ if(d.includes(j)&&!(j==='ライト'&&/ライトフェザー/.test(d))&&!(j==='ヘビー'&&/(ミディアム|スーパー|ウルトラ)ヘビー/.test(d))) return j+(j==='オープンクラス'?'':'級'); if(new RegExp('\\b('+e+')\\b','i').test(d)&&!(j==='feather'&&/light ?feather/i.test(d))) return j+(j==='オープンクラス'?'':'級'); } return ''; }
 function loadPF(id){ const f=D.fighters[id]; if(!f||!f[3]) return;
   fetch('pf/'+encodeURIComponent(id)+'.json').then(r=>r.ok?r.json():null).then(J=>{ const b=document.getElementById('fpod'); if(!J||!b||location.hash!=='#f-'+id) return;
     const ps=Array.isArray(J)?J:(J.r||[]), same=Array.isArray(J)?[]:(J.s||[]);
