@@ -1658,6 +1658,14 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 3回目に足した団体キー：peace_cup・splash・nbjc・barbosa・jiujitsu_shinbun（bjj_promotions）、finish（grappling_promotions）。大会番号 e19803〜e19811。
 - 2026-12-15（4回目）に分かった出典：IF-PROJECT の公式サイト if-pro.com の公式結果（taikai/kekka/index.htm〔cp932〕から Ground Impact 2013 の7大会・デラヒーバ杯2013〔adult/masters/kids/no-gi.html〕・2014〔results.html、cp932〕。taikai/gi/2014/south/result.html・gi/2015/north/result.html〔cp932〕もある。Ground Impact 2013 のページは UTF-8）。行は「区分」の次に「優勝　名前 よみがな（所属）」。「※優勝」は1人トーナメントなので入れていない。2016年以降の Ground Impact・デラヒーバ杯は JBJJF の大会として入っている（作業D）。FIGHTS SPIRAL（boutreview.com/fightsspiral/、cp932）にグラップリングチャレンジ10・12（愛知、2005・2006）。柔術ナビ（jiujitsunavi.com）の記事は wp-sitemap-posts-recipe-1.xml の /article/名前/ をそのまま peek.yml で読める（IRE vol.5 の全試合結果 ire-2、FINISH 10 finish-10-special-onematch など）。eFight の全試合結果（efight.jp/result-日付_番号）は web-fetch で読める（IRE 2022-01-10 のプロ大会）。ブラジルブログの大きいカテゴリ「大会結果」cat_50243740（1〜60ページ）・「試合レポート」cat_50241446（1〜55ページ）・「大会」cat_50233269・「グラップリング」cat_50233270 の題名は全部見た。
 - 4回目に足した団体キー：hashimoto_cup・mega_fight・lutador・gi_amateur・newaza_de_go・bjj_riddim（bjj_promotions）、rizin_grappling・ire・grappling_challenge（grappling_promotions と bjj_promotions）。大会番号 e19812〜e19823。
+- 2026-12-15（5回目）に分かった出典：
+  - **eFight**（efight.jp、2011年7月〜）は `wp-json/wp/v2/posts?search=語&after=…&before=…&per_page=100&_fields=id,date,link,title` で題名を、`posts/<番号>?_fields=id,date,link,title,content` で本文を読める。2012〜2018年の小さなグラップリング大会（GT-F・D-NET・VTJ GRAPPLERS CROWN・コンバットレスリング・COPA ALMA）の全試合・入賞者がある。
+  - **古い BOUTREVIEW**（cp932）：2002年8月〜2004年12月は /data/reports/index.html に一覧、2000〜2002年は /report/2000.html〜2002.html、2005〜2008年5月は /data/reports05/YYMMDD名前.html（一覧なし）、2001〜2002年のグラップリングは /news/data/grappling/。今の BOUTREVIEW は /3/wp-json/wp/v2（タグ番号：BRAVE 256・柔術 108・グラップリング 236・コンバットレスリング 158）。
+  - **FIGHTS SPIRAL**（boutreview.com/fightsspiral/）：修斗グラップリングの全日本は shooto_g_jpa_2・3・4_.html（4.html は東日本の第4回）、ADCC_2000_jpn・ADCC_2005_jpn・Gi_2005・combat_w_ot_4・shooto_g_torao_1。組み技の大会の一覧ページは無い。
+  - **GBR** の月ごとの題名の一覧：gbring.com/sokuho/result/result_overall.htm から（2004年4月〜2012年）。勝者の印が FIGHTS SPIRAL と食い違うときは点数・文章と合う GBR を採った（第3回全日本ライトヘビー級決勝）。
+  - 協会のブログ japancombatwrestling.blogspot.com（feeds の JSON）、レスリングの wrestling-spirits.jp（WordPress）。
+  - peek.yml の enc に b64 を足した（結果表が画像のときに base64 で読む）。mmaplanet.jp は検索・wp-json とも読めない（403）。
+- 5回目に足した団体キー：tohoku_brave・echigo_aranami・combat_wrestling・shooto_grappling・pancrase_catch・gcm_grappling・zendokai_jj・grapple_master・gfc_girls・desafio・axis_jj・dumau_pro・pro_jj_x・uww_grappling・dnet・vtj_grapplers。大会番号 e19901〜e19966。
 - smoothcomp・asjjf.org・ajptour.com の結果ページ（ログイン・Cloudflare）は読めない（ajptour は WebFetch で読めても順位の印が無い）。ブラジルブログの一部の記事・カテゴリの2ページ目以降は WebFetch で読めないことがある（次の回に検索結果に出た URL から読む）。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
