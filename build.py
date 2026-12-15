@@ -16,6 +16,7 @@ import csv, json, glob, os, re, sys, shutil, html, datetime, collections, urllib
 import methods
 import bjjsame
 import tzlocal
+import sdperson
 from divja import div_ja
 import profiles
 
@@ -29,6 +30,20 @@ if os.environ.get('BUILD_TIMING'):   # BUILD_TIMING=1 python3 build.py で、出
     _t0 = _t.time(); _p0 = builtins.print
     builtins.print = lambda *a, **k: _p0(f'[{_t.time() - _t0:7.1f}s]', *a, **k)
 
+
+
+# 引き分けの決まり手の書き方をそろえる（いちばん多い「引き分け（判定1-0）」の形に。117回目）。海外の記録サイトの Draw (Split) は、
+# 3人の採点が1人ずつ分かれた引き分けなので「判定1-1」（前は勝ちの Split と同じ「判定2-1」にしていた）
+DRAWM = {'引き分け（判定 多数）': '引き分け（判定1-0）', '引き分け（判定・マジョリティ）': '引き分け（判定1-0）', '引き分け（判定・スプリット）': '引き分け（判定1-1）',
+         '引き分け（判定2-1）': '引き分け（判定1-1）', '引き分け（判定・全員一致）': '引き分け（判定0-0）', '判定 -': '引き分け'}
+def drawm(bouts):
+    for bl in bouts.values():
+        for b in bl:
+            m = (b.get('method') or '').strip()
+            if b.get('winner') == 'draw':
+                b['method'] = DRAWM.get(m, m)
+            elif m == '判定 -':
+                b['method'] = '判定'
 
 
 def dec_full_time(title, method, winner):
@@ -2199,6 +2214,11 @@ def main():
                     fighters.setdefault(r['fighter_id'], re.sub(r'[\s　]+', '', r.get('name_to') or b[f'fighter{k}']))
                     nbid += 1
     print(f'試合ごとに付け直した選手ページ: {nbid}')
+    # 外国人選手のページを、海外の記録サイトの選手番号で自動でまとめる・分ける（sdperson.py。117回目）。bout_ids.tsv で手で決めた試合は動かさない
+    _nm, _ns, _sdlog = sdperson.link(events, bouts, fighters, DATA, read_tsv, norm, {(r['event_id'], str(r['match_no'] or '0'), norm(x)) for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')) for x in (r['name'], r.get('name_to') or r['name'])})
+    print(f'海外の記録サイトの選手番号でつないだ外国人選手: {_nm}組・分けた同じ名前の別の人: {_ns}人')
+    for x in _sdlog[:40]:
+        print('   ', *x)
     for fid0, nm0 in list(fighters.items()):
         if isinstance(nm0, str) and alias(nm0) != nm0:
             fighters[fid0] = alias(nm0)   # 選手名簿の名前も data/aliases.tsv の書き方にそろえる
@@ -2347,6 +2367,7 @@ def main():
     def nolink(e, name):
         sc = NOLINK.get(re.sub(r'\s', '', name or ''))
         return sc == 'all' or (sc == 'bjj' and e.get('promotion') in bjj_set)
+    drawm(bouts)
     # 同じ名前の別の人（data/split_person.tsv：name, gym, note）。その名前でその所属の試合・入賞は、別の人として名前だけのページにまとめる
     SPLIT = collections.defaultdict(list)
     SPLITID = set()   # 分けた人の選手ページ。所属の合わない入賞を、同じ名前だからとこのページにつながないため（作業H 2026-12-15）

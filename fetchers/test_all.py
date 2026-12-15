@@ -1179,3 +1179,24 @@ assert _n == 8 and (_b['青木大地']['winner'], _b['青木大地']['method']) 
 _e, _b, _bad, _n = _p['atoys_challenge_fight']
 assert _n == 15 and (_b['アンドレイ・サジキ']['winner'], _b['アンドレイ・サジキ']['time']) == ('2', '0:47'), (_n, _b)
 print('boutreview_mma ok')
+# 外国人選手のページを海外の記録サイトの選手番号でまとめる・分ける（sdperson.py。117回目）
+sys.path.insert(0, os.path.dirname(here))
+import sdperson, tempfile
+assert sdperson.sim('マイケル・ファルカォン', 'マイケル・ファルカン') > 0.85 and sdperson.sim('ルアナ・ピニェイロ', 'ルアナ・ピニェーロ') > 0.85
+assert sdperson.sim('ジョン・ロペス', 'アンデウソン・シウバ') < 0.5
+assert sdperson.foreign('ライアン・パーカー') and not sdperson.foreign('井上雄策') and not sdperson.foreign('タケル')
+with tempfile.TemporaryDirectory() as _d:
+    os.makedirs(os.path.join(_d, 'sherdog'))
+    open(os.path.join(_d, 'sherdog', 'bout_map.tsv'), 'w', encoding='utf-8').write('event_id\tmatch_no\tsd_event\tf1_url\tf2_url\tflip\tscore\n' + ''.join(
+        f'{e}\t1\t/e/{e}\t{a}\t/f/opp{e}\t\tid\n' for e, a in (('e1', '/f/A-1'), ('e2', '/f/A-1'), ('e3', '/f/A-1'), ('e4', '/f/A-2'))))
+    open(os.path.join(_d, 'sherdog', 'fighters.tsv'), 'w', encoding='utf-8').write('url\tname\tnickname\tbirth\tnationality\trecord\n/f/A-1\tMaiquel Falcao\t\t1981-01-01\t\t\n/f/A-2\tMaiquel Falcao\t\t1999-01-01\t\t\n')
+    def _rt(p):
+        L = open(p, encoding='utf-8').read().rstrip('\n').split('\n'); h = L[0].split('\t')
+        return [dict(zip(h, x.split('\t'))) for x in L[1:]]
+    _b = {e: [{'match_no': '1', 'fighter1': n, 'fighter1_id': i, 'fighter2': f'相手{e}', 'fighter2_id': '', 'winner': '1'}] for e, n, i in (
+        ('e1', 'マイケル・ファルカン', 'f1'), ('e2', 'マイケル・ファルカン', 'f1'), ('e3', 'マイケル・ファルカォン', 'n9'), ('e4', 'マイケル・ファルカン', 'f1'))}
+    _r = sdperson.link({e: {'date': '2020-01-01'} for e in _b}, _b, {}, _d, _rt, lambda s: s)
+    assert _r[:2] == (1, 1) and _b['e3'][0]['fighter1_id'] == 'f1' and _b['e4'][0]['fighter1_id'] not in ('f1', 'n9'), (_r, _b)
+import tzlocal
+assert tzlocal.zone_of('Philips Arena') == 'America/New_York' and tzlocal.zone_of('デルタ・センター, ソルトレイクシティ アメリカ合衆国') == 'America/Denver' and tzlocal.zone_of('さいたまスーパーアリーナ') is None
+print('sdperson ok')
