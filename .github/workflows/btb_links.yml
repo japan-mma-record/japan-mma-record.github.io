@@ -1,0 +1,34 @@
+name: 記事の漢字の名前と公式結果のローマ字の名前を突き合わせる（ASJJF など）
+on:
+  schedule:
+    - cron: '20 22 * * 0,3'   # 毎週月曜・木曜 日本時間 7:20（BJJ MATCH LOG の取り込み〔月曜 2:40〕のあと）
+  workflow_dispatch:
+    inputs:
+      months:
+        description: '読む月（空なら今月と先月。例 2023-01:2026-11）'
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: btb_links
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - env:
+          BTB_MONTHS: ${{ github.event.inputs.months }}
+        run: pip install -q pykakasi && python3 fetchers/btb_links.py --auto && python3 fetchers/en_links.py
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/auto/btb_links data/en_links.tsv
+          git diff --cached --quiet && exit 0
+          git commit -m "ブラジルブログの記事の漢字の名前を、公式結果のローマ字の名前の選手につないだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

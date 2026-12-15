@@ -1125,6 +1125,14 @@ assert [(x['name_ja'], x['name_en']) for x in _gs.rows_for('1', 'Dallas Internat
 assert [_gs.overseas_ok(*x) for x in (('Koji Shibamoto', 'Tri-Force Jiu-Jitsu Academy'), ('Sieun Kim', 'Tri-Force Jiu-Jitsu Academy'), ('Yoonseo Ha', 'Tri-Force'), ('Michel Goffart', 'Tri-Force Jiu-Jitsu Academy'),
                                       ('Jason Mondigo', 'Over Limit BJJ'), ('Thomas Mietz', 'Carpe Diem'))] == [True, False, False, False, False, True]
 print('IBJJF のグランドスラム大会の結果ページの読み取り ok')
+# ブラジルブログの記事とローマ字の公式結果の突き合わせ（fetchers/btb_links.py。作業D 2026-12-16 16回目）
+import btb_links as _bl
+import btbrasil_podium as _bp2
+_x = _bl.clean('**■ジュブナイル青帯**  \n[![a](http://x/y.jpg)](http://z)フェザー<br>優　勝　高橋夢羽人 / CARPE DIEM KURUME  \n準優勝　坂口稀成 / CARPE DIEM HOPE')
+assert _bp2.parse([f'【{v[1:]}】' if v.startswith('■') else v for v in _x]) == [['ジュブナイル青帯フェザー', '1', '高橋夢羽人', 'CARPE DIEM KURUME'], ['ジュブナイル青帯フェザー', '2', '坂口稀成', 'CARPE DIEM HOPE']], _x
+assert _bl.canon('キッド6橙帯ライトフェザー') == _bl.canon('キッズ6オレンジ帯 ライトフェザー級') and _bl.canon('女子キッズ2灰帯 フェザー級')[0]
+assert [r[:3] for r in _bl.rows_of({('Kanada Ryan', 'Impacto Bjj Nagoya'): {'ライアン・カナダ': [('u', 1, 'Impacto BJJ')]}, ('A B', 'C'): {'甲': [('u', 1, '')], '乙': [('u', 1, '')]}})] == [['Kanada Ryan', '^impacto', 'ライアン・カナダ']]
+print('記事の漢字の名前と公式結果のローマ字の名前の突き合わせ ok')
 # BOUTREVIEW の「第N試合」の見出しの無い記事（boutreview_kick.parse_loose、110回目。BOUT・INNOVATION・野良犬祭・STRIKE NEXUS・PRO-KARATEDO達人）
 _L = boutreview_kick.body_lines('2019年4月20日(土)新宿フェイス<br>メインイベント キックボクシング 52.5kg契約 3分3R<br>○大﨑孔稀(OISHI GYM/WMC日本&J-NETWORKスーパーフライ級王者/52.5kg)<br>'
                                 '×高坂侑弥(エイワスポーツジム/元TENKAICHIフライ級王者/52.4kg)<br>2R 1’12” KO (右ストレート)<br>'

@@ -120,7 +120,7 @@ def home_events(page):
 
 def gs_events(page, this_year):
     """IBJJF の結果の一覧から、去年と今年のグランドスラム大会 {番号: (名前, 年)}（古い大会の対戦表は消えている）。"""
-    return {n: (nm, y) for n, nm, y in ibjjf_gs.events(page) if int(y) >= this_year - 1}
+    return {n: (nm, y) for n, nm, y in ibjjf_gs.events(page) if int(y) >= this_year - 1 and not ibjjf_gs.other_open(nm)}   # アメリカ・ヨーロッパのオープンは数が多いので読まない
 
 
 def gs_home_events(page):
