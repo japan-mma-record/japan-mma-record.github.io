@@ -66,7 +66,7 @@ OTHER = re.compile(r'\b(?:Open|National|Nationals|Championships?|Campeonato|Cham
 NOT_OTHER = re.compile(r'\bAsian?\b|Japan|Tokyo|Nagoya|Osaka|Kyoto|Kids|Crian|Juvenile|Juvenil\b|Para\b|Teen|Team|Equipes|Social|Escolar|School|Grand Prix', re.I)
 # キッズの大会（パンキッズ・ヨーロピアンキッズ・ブラジルのクリアンサ など。作業D 2026-12-16 16回目）。日本で開かれたアジアンキッズは全区分が別に入っている
 KIDS = re.compile(r'\bKids\b|Crian[cç]as?\b', re.I)
-SCAN = '2'
+SCAN = '3'
 MAX_MIN = 100
 NOT_OVERSEAS = re.compile(r'\bAsian?\b|Japan|Tokyo|Nagoya|Osaka', re.I)
 JP_PLACE = re.compile(r'\b(Japan|Tokyo|Tokio|Osaka|Yokohama|Nagoya|Kyoto|Kobe|Fukuoka|Sapporo|Sendai|Okinawa|Hiroshima|Chiba|Saitama|'
@@ -328,6 +328,13 @@ def event_info(path=os.path.join(DATA, 'ibjjf_gs', 'events.tsv')):
     return {r['event']: r for r in read_tsv(path)}
 
 
+def final_date(page):
+    """結果ページの「Final result Dec/12/2026 19:02:14」の日付（結果が確定した日。ふつうは大会の最後の日）。"""
+    m = re.search(r'Final result\s+([A-Z][a-z]{2})/(\d{1,2})/(\d{4})', norm(re.sub(r'<[^>]+>', ' ', page)))
+    mon = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+    return f'{m.group(3)}-{mon.index(m.group(1)) + 1:02d}-{int(m.group(2)):02d}' if m and m.group(1) in mon else ''
+
+
 def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None, ath=None, cand=None):
     url = f'https://ibjjf.com/events/{n}/results'
     if n in ev:
@@ -371,6 +378,7 @@ def main():
     old = read_tsv(os.path.join(OUT, 'podium.tsv'))
     ath = load_athletes()
     oldcand = read_tsv(os.path.join(OUT, 'candidates.tsv'))
+    candev = {r['event'] for r in oldcand}
     cand, t0 = [], time.time()
     allm = os.environ.get('IBJJF_GS_ALL') == '1'
     this = datetime.date.today().year
@@ -378,7 +386,8 @@ def main():
     print(len(lst), 'grand slam events')
     res = {}
     for n, name, year in lst:
-        if not allm and n in done and done[n].get('scan') == SCAN and int(year) < this - 1:
+        if not allm and n in done and int(year) < this - 1 and (
+                done[n].get('scan') == SCAN or done[n].get('scan') == '2' and done[n]['japan_rows'] == '0' and n not in candev and not kids(name)):   # 2→3 は結果の確定した日を読むだけなので、日本の選手のいない大会は読み直さない
             continue
         if time.time() - t0 > MAX_MIN * 60:
             print('time up')
@@ -391,7 +400,7 @@ def main():
         cats = parse(page)
         res[n] = rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km, ath, cand)
         done[n] = {'event': n, 'name': name, 'year': year, 'divisions': str(len({c[0] for c in cats})), 'japan_rows': str(len(res[n])),
-                   'checked': datetime.date.today().isoformat(), 'scan': SCAN}
+                   'checked': datetime.date.today().isoformat(), 'scan': SCAN, 'final': final_date(page)}
         print(n, name, year, len(cats), len(res[n]))
         time.sleep(1)
     keep = [r for r in old if (re.search(r'/events/(\d+)/', r['source_url']) or [None, ''])[1] not in res]
@@ -402,7 +411,7 @@ def main():
         w.writeheader()
         w.writerows(new)
     with open(os.path.join(OUT, 'done.tsv'), 'w', encoding='utf-8', newline='') as f:
-        w = csv.DictWriter(f, ['event', 'name', 'year', 'divisions', 'japan_rows', 'checked', 'scan'], delimiter='\t', lineterminator='\n')
+        w = csv.DictWriter(f, ['event', 'name', 'year', 'divisions', 'japan_rows', 'checked', 'scan', 'final'], delimiter='\t', lineterminator='\n')
         w.writeheader()
         w.writerows(sorted(done.values(), key=lambda r: int(r['event'])))
     cand = [r for r in oldcand if r['event'] not in res] + cand

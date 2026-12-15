@@ -1108,6 +1108,7 @@ _p = ("<div class='title'>Results of academies</div><h3 class=\"category mt-4 mb
       "<td class='place'>2</td>\n<td class='athlete-academy'>\n<div class='athlete-name'>Chikara Yoshinaga </div>\n<div class='academy-name'>Tri-Force Jiu-Jitsu Academy</div>\n</td></tr><tr>"
       "<td class='place'>3</td>\n<td class='athlete-academy'>\n<div class='athlete-name'>Taro Yamada</div>\n<div class='academy-name'>Splash</div>\n</td></tr><tr>"
       "<td class='place'>3</td>\n<td class='athlete-academy'>\n<div class='athlete-name'>Ken Abe</div>\n<div class='academy-name'>Carpe Diem BJJ Manila</div>\n</td></tr></tbody></table>")
+assert _gs.final_date('<p>Final result\n Dec/12/2026 19:02:14 (UTC-08:00)</p>') == '2026-12-12' and _gs.final_date('x') == ''
 assert _gs.parse(_p.replace('Ken Abe', 'Ken Abe (repetido 215896)'))[3][2] == 'Ken Abe'
 assert _gs.parse(_p)[1] == ['Male / Adult / Black / Rooster (57.50kg)', '2', 'Chikara Yoshinaga', 'Tri-Force Jiu-Jitsu Academy'], _gs.parse(_p)
 _T = _gs.load_teams()
