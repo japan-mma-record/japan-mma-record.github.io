@@ -53,7 +53,7 @@ def method_of(m, winner):
     return m
 
 
-def parse(page, eid):
+def parse(page, eid, want='K-1甲子園'):
     L = text_lines(page)
     name = L[0] if L else ''
     name = re.sub(r'^[「『]|[」』]$', '', name).strip()
@@ -80,7 +80,7 @@ def parse(page, eid):
             if re.search(r'K-1|トーナメント|ワンマッチ|決勝|回戦', x) and len(x) <= 60:
                 head = re.sub(r'^[▼◆]\s*', '', unicodedata.normalize('NFKC', x))
             continue
-        if 'K-1甲子園' not in head or (final_elsewhere and re.search(r'(?<![準々])決勝', head)):
+        if want not in head or (final_elsewhere and re.search(r'(?<![準々])決勝', head)):
             continue
         k1, n1, res, n2, k2 = m.groups()
         if '不戦' in res or 'エキシ' in res:

@@ -615,6 +615,8 @@ def load():
                                              ('br100_k1koshien', 'k1_koshien', 'b100k', 'キック', False),
                                              # 100回目：K-1 アマチュア公式の大会ページ（img.k-1.co.jp/ama/event/番号）の K-1甲子園の試合（fetchers/k1koshien.py、一度だけ。2016〜2020年。所属はページに無い）
                                              ('k1ama_koshien', 'k1_koshien', 'k1a', 'キック', False),
+                                             # 113回目：K-1 アマチュア公式のトーナメント表の PDF（2021年から）の K-1甲子園と、K-1カレッジの2016〜2026年（fetchers/k1koshien_pdf.py、一度だけ）
+                                             ('k1ama_bracket', 'k1_koshien', 'k1p', 'キック', False), ('k1ama_college', 'k1_college', 'k1c', 'キック', False),
                                              # 100回目：eFight の【K-1甲子園】の全試合結果の記事（fetchers/ef_koshien.py、一度だけ。2011年の東日本ラウンド）。所属は（高校/ジム）のジムだけ
                                              ('efk_koshien', 'k1_koshien', 'efk', 'キック', True),
                                              # 100回目：GBR の K-1甲子園の地区予選（fetchers/gbr_koshien.py、一度だけ。2009年6月28日 関東地区予選の特別試合・査定試合、2010年8月25日 東日本ラウンド）
@@ -775,7 +777,7 @@ def load():
                             break
                 fzflip = None
                 # 108回目に足した eFight のタグの取り込み（efight_mtsf など）も、前からある大会に足すときは名前の似た試合を同じ試合とみなす
-                if not ob and (SRCDIR.startswith(('br_', 'bro_', 'gbr_', 'gbr113_', 'eft113_', 'brt113_', 'ggs113_', 'efh_', 'roku_')) or SRCDIR in EFIGHT108):
+                if not ob and (SRCDIR.startswith(('br_', 'bro_', 'gbr_', 'gbr113_', 'eft113_', 'brt113_', 'ggs113_', 'k1ama_bracket', 'efh_', 'roku_')) or SRCDIR in EFIGHT108):
                     # 記事から入る試合（BOUTREVIEW・GBR）は、同じ大会の別の出典と名前の字が少し違うことがある（「富樫龍一」と「冨樫龍一」、
                     # 「栗本直基」と「栗本直樹」）。片方の名前が同じで、もう片方がよく似ていれば同じ試合（91回目）
                     a1, a2 = sbn(f1), sbn(f2)
