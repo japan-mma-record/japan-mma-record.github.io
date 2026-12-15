@@ -1131,6 +1131,11 @@ ev, b, bad = ama_shooto.parse('''<h1>x</h1><p>［大会名］大阪大会<br />�
 <p>第4試合フェザー級準決勝<br />⚪︎庚七（G）<br />不戦　※辛選手負傷<br />×辛八（H）</p>''')
 assert [(x['title'], x['winner'], x['method'], x['round'], x['time']) for x in b] == [('ビギナー修斗フライ級2分2R', '2', '判定2-0', '', ''), ('アマチュア修斗 ストロー級3分2R', '1', '一本（スリーパーホールド）', '2', '1:33'),
     ('ビギナー修斗 フライ級 56.7kg以下(-125lb)', '1', 'TKO（肩の負傷）', '1', '0:16')] and not bad, (b, bad)
+ev, b, bad = ama_shooto.parse('''<h1>x</h1><p>［日　程］2026年7月19日（日） 試合開始 11:00　第1試合<br />キッズ柔術ルール 4分<br />○甲野一（A）<br />P7-0<br />△乙山二（B）</p>
+<p>第2試合<br />グラップリングルール ライト級(-70.3kg) 3分2R<br />丙川三（C）<br />Draw<br />丁田四（D）</p>
+<p>第3試合<br />サブミッション ルール<br />-68.0kgキャッチウエイト 5分2R<br />戊五（E）<br />判定1-0 draw<br />己六（F）</p>
+<p>第4試合<br />柔術ルール 5分<br />○庚七（G）<br />レフリー判定<br />△辛八（H）</p>''')
+assert [(x['match_no'], x['fighter1'], x['winner'], x['method']) for x in b] == [('1', '甲野一', '1', 'ポイント7-0'), ('2', '丙川三', 'draw', '引き分け'), ('3', '戊五', 'draw', '判定1-0'), ('4', '庚七', '1', '判定')] and not bad, (b, bad)
 print('ama_shooto ok')
 
 # 作業E：アマチュアDEEP公武堂ファイト・KROSS×OVER のアマチュア大会（fetchers/ama_mma.py）

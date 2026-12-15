@@ -63,7 +63,7 @@ def lines_of(page):
     b = re.sub(r'(?s)<(script|style).*?</\1>', '', b)
     b = re.sub(r'<br\s*/?>|</p>|</div>|</li>|</h\d>|</tr>|</td>', '\n', b)
     b = H.unescape(re.sub(r'<[^>]+>', '', b))
-    return [clean(x) for x in b.split('\n') if clean(x)]
+    return [y for x in b.split('\n') if clean(x) for y in re.split(r'\s(?=第\d+試合$)', clean(x))]   # 「試合開始 11:00　第1試合」のように、前の行の終わりに続けて書いた見出しは分ける
 
 
 def num(s):
@@ -173,12 +173,12 @@ def bout(no, title, body):
     f, me, notes = [], '', []
     while body and re.search(r'級|ルール|修斗|kg|\d分', body[0]) and body[0][:1] not in MARK and not METH.match(body[0]) and (not title or not re.search(r'\)$', body[0]) or re.search(r'\dR|禁止', body[0])):
         title, body = re.sub(r'\s+', ' ', re.sub(r'[\[\]【】]', ' ', title + ' ' + body[0])).strip(), body[1:]   # 「第1試合」の次の行に「【ビギナー修斗】フライ級 …」
-    if not any(x[:1] in MARK for x in body):
+    if not any(x[:1] in MARK for x in body) and not any(METH.match(x) and re.search(r'(?i)draw|ドロー|引き?分け', x) for x in body):   # 引き分けの試合に印を書かない記事もある（岩手）
         return False   # 「大会ベストバウト 第14試合 A vs B」など、結果でないもの
     for x in body:
         if f and not me and re.match(r'^\d\s*-\s*\d$', x):
             x = '判定' + x   # 判定の字が無く「3-0」だけの記事（沖縄）
-        if re.match(r'^[［\[【]?\s*(レフ[ェリ]|ジャッジ|審判)', x) or re.match(r'^[A-C]\s*:', x):
+        if re.match(r'^[［\[【]?\s*(レフ[ェリ](?!\S*判定)|ジャッジ|審判)', x) or re.match(r'^[A-C]\s*:', x):
             if len(f) == 2:
                 break
             continue
@@ -196,7 +196,7 @@ def bout(no, title, body):
         return None
     a, b = f[0][0], f[1][0]
     win = 'draw' if (a, b) == ('d', 'd') else '1' if a == 'w' and b != 'w' else '2' if b == 'w' and a != 'w' else ''   # 負けた方に△を付ける記事もある（岩手）
-    if not win and (a, b) == ('', '') and re.match(r'Draw|引き?分け|ドロー', me):
+    if not win and (a, b) == ('', '') and re.search(r'(?i)draw|引き?分け|ドロー', me):
         win = 'draw'
     susp = False
     sc = re.findall(r'(\d)\s*-\s*(\d)(?!\d)', me.split('A:')[0]) if '判定' in me else []

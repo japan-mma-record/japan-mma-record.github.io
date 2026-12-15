@@ -264,6 +264,7 @@ def load():
     bouts = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'core', 'bouts.tsv')):
         r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
+        r['winner'] = {'d': 'draw', 'n': 'nc'}.get((r.get('winner') or '').strip().lower(), (r.get('winner') or '').strip().lower())   # 「D」「NC」と書いた行も引き分け・無効試合として読む（作業B 11回目）
         bouts[r['event_id']].append(r)
     fighters = {r['fighter_id']: r['name'] for r in read_tsv(os.path.join(DATA, 'core', 'fighters.tsv'))}
     renamed = {}
@@ -2270,7 +2271,9 @@ def main():
                 continue
             for k in ('1', '2'):
                 if norm(b.get(f'fighter{k}')) == norm(r['name']):
-                    b[f'fighter{k}_id'] = r['fighter_id']
+                    _n = norm(r.get('name_to') or r['name'])
+                    # 名前だけから作った番号（n…）を書いた行は、その名前があとで same_person.tsv でまとめられていれば、まとめた先のページにつなぐ（作業B 11回目）
+                    b[f'fighter{k}_id'] = SAMEID.get(_n.lower(), r['fighter_id']) if r['fighter_id'] == 'n' + hashlib.md5(_n.encode()).hexdigest()[:9] else r['fighter_id']
                     if r.get('name_to'):
                         b.setdefault(f'_orig{k}', b[f'fighter{k}'])   # 直す前の名前（data/gyms.tsv の行は直す前の名前で書かれていることがあるので、所属を探すときに使う。87回目）
                         b[f'fighter{k}'] = r['name_to']
