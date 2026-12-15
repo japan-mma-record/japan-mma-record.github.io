@@ -2318,6 +2318,7 @@ def main():
         return sc == 'all' or (sc == 'bjj' and e.get('promotion') in bjj_set)
     # 同じ名前の別の人（data/split_person.tsv：name, gym, note）。その名前でその所属の試合・入賞は、別の人として名前だけのページにまとめる
     SPLIT = collections.defaultdict(list)
+    SPLITID = set()   # 分けた人の選手ページ。所属の合わない入賞を、同じ名前だからとこのページにつながないため（作業H 2026-12-15）
     for r in read_tsv(os.path.join(DATA, 'split_person.tsv')):
         if r.get('name') and r.get('gym'):
             SPLIT[norm(r['name']).lower()].append(gkey(r['gym']))
@@ -2330,6 +2331,7 @@ def main():
         if not hit:
             return ''
         fid = 'n' + hashlib.md5((norm(name) + '|' + hit).encode()).hexdigest()[:9]
+        SPLITID.add(fid)
         fighters[fid] = re.sub(r'[\s　]+', '', name)
         return fid
     ngym = 0
@@ -2423,7 +2425,7 @@ def main():
         for b in bouts[e['event_id']]:
             for k in ('1', '2'):
                 fid = b.get(f'fighter{k}_id')
-                if fid and fid in fout and fid not in grap[norm(fout[fid][0]).lower()]:
+                if fid and fid in fout and fid not in SPLITID and fid not in grap[norm(fout[fid][0]).lower()]:
                     grap[norm(fout[fid][0]).lower()].append(fid)
     # アルファベット表記の入賞者を日本語名の選手につなぐ表（data/en_links.tsv、fetchers/en_links.py で作る。フルネームと所属が同じものだけ）
     ENJA = {(r['promotion'], re.sub(r'\s+', ' ', r['name_en']).strip().lower(), r['team'].strip()): r['name_ja']
