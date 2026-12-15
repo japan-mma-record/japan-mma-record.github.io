@@ -1700,7 +1700,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 区分名（divja.py・app.js。2026年12月15日 作業D 10回目）：「Open Class Light／Heavy」（体重で2つに分かれた無差別）は「オープンクラス ライト」「オープンクラス ヘビー」、道着とノーギの両方がある大会の「ノーギ…」は「ノーギアダルト青帯 フェザー級」と分けて出す（ノーギだけの大会は付けない）。前は1つの区分に優勝が2人いるように見えていた。IBJJF の2008年までの「Super Feather」は「ライトフェザー級」。
 - グランドスラムの古い結果ページ（https://ibjjf.com/events/results/年-world-jiu-jitsu-ibjjf-championship など82ページ。住所は一覧のリンク）も GitHub Actions から読めて ibjjf_gs.py の parse() で読める。名前がローマ字の日本の名前でない日本在住の選手は ibjjf_gs.py の in_japan（日本の大会に日本のジムの所属で2大会以上入賞）で入れる。
 - en_links.py（2026年12月15日 作業D 10回目）：日本語名の選手を、入賞者だけでなく JBJJF などのトーナメント表（gyms.tsv）の選手からも集め、所属は data/gym_aliases.tsv のそろえ先でも比べる。かな書きと漢字・異体字だけの違いで2人以上になるときは漢字の方にする（EN_DEBUG=1 で決められなかったものが出る）。
-- 次の回に残したもの（作業D 10回目の終わり）：①ASJJF の残り33・SJJJF の残り2・SJJIF の残り9・JJFJ の残り7（公式の結果がログインの画面か閉じている。別の出典もまだ見つからない）。②2020年以降の ASJJF の大会は BJJ MATCH LOG だけが出典なので、公式の件数とは比べられていない。③DUMAU・JJFJ の試合レポートの記事にだけある表彰台。
+- 次の回に残したもの（作業D 10回目の終わり）：①ASJJF の残り33・SJJJF の残り2・SJJIF の残り9・JJFJ の残り7（公式の結果がログインの画面か閉じている。別の出典もまだ見つからない）。②2020年以降の ASJJF の大会は BJJ MATCH LOG だけが出典なので、公式の件数とは比べられていない。③DUMAU・JJFJ の試合レポートの記事にだけある表彰台は全部比べて入れ終わった。
 
 ### 作業F（柔術・グラップリングのローカル大会とプロ興行の担当。2026年12月14日から3時間ごと。進み具合は data/bjj_local_progress.tsv）
 - 6団体（JBJJF・ASJJF・SJJJF・IBJJF・SJJIF・JJFJ）以外の日本の大会。入賞者は data/podium.tsv、ワンマッチの試合は data/core/events.tsv・bouts.tsv。主催ごとに団体キーを作り data/promotions.tsv と data/site.json の bjj_promotions（試合のある興行は grappling_promotions でもよい）に足す。
