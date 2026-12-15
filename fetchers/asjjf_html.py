@@ -145,7 +145,7 @@ def main():
         print(r['no'], date, name, '試合', len(bo), n0, dict(st), flush=True)
         if not bo:
             continue
-        BT.add('events', [dict(event_id=eid, promotion='sjjjf' if re.match('sjjjf', name, re.I) else 'asjjf', date=date, name=name, venue='', sources=f"https://www.asjjf.org/main/eventResults/{r['no']}; {src}")])
+        BT.add('events', [dict(event_id=eid, promotion='sjjjf' if re.match('sjjjf', name, re.I) else 'asjjf', date=date, name=name, venue='', sources='https://www.asjjf.org/main/eventResults/' + r['no'] + ' ' + src)])
         BT.add('bouts', bo)
         BT.add('gyms', gy)
         BT.add('mats', mt)

@@ -45,6 +45,9 @@ def main():
             try:
                 d = page(v)
             except Exception as e:
+                if getattr(e, 'code', 0) in (403, 429):   # 取りすぎと言われたら、そこで終える（取り直しを続けない）
+                    print('断られたので終える', v, e)
+                    break
                 d = dict(id=v, err=str(e))
             miss = 0 if d.get('title') else miss + 1
             out.append(d)
