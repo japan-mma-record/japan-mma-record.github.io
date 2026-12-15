@@ -1259,6 +1259,10 @@ def load():
             parts = [norm(alias(p)) for p in str(f['match_no'])[5:].split(' ') if p]
             cand = [b for b in bouts.get(f['event_id'], [])
                     if parts and all(p in (norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))) for p in parts)]
+            if not cand:   # 空白のあるローマ字の名前（「name:Lee Suna 川村竜子」など）は、2人の名前をつなげた形で比べる（作業G 2026-12-15）
+                w = re.sub(r'[\s　]', '', str(f['match_no'])[5:])
+                nm2 = lambda b: [re.sub(r'[\s　]', '', x + y) for x, y in ((b.get('fighter1') or '', b.get('fighter2') or ''), (alias(b.get('fighter1') or ''), alias(b.get('fighter2') or '')))]
+                cand = [b for b in bouts.get(f['event_id'], []) if w in nm2(b)]
             if not cand and parts and f['event_id'] in events:
                 # まとめる前は同じ日・同じ団体の別の大会番号に入っている試合（あとで1つの大会にまとめられるもの）も探す
                 e0 = events[f['event_id']]
@@ -2187,8 +2191,7 @@ def head(site, title, desc, path, css_prefix='', ld=None):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{html.escape(url)}">
-<link rel="alternate" type="application/rss+xml" title="本日の大会・過去のこの日の大会" href="{site['base_url'].rstrip('/')}/onthisday.xml">
-<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
+{'' if path.startswith('f/') else f'<link rel="alternate" type="application/rss+xml" title="本日の大会・過去のこの日の大会" href="{site["base_url"].rstrip("/")}/onthisday.xml">' + chr(10)}<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{html.escape(url)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
@@ -2506,6 +2509,9 @@ def main():
     for f in list(FIXMISS):
         ps = [norm(alias(p)) for p in str(f['match_no'])[5:].split(' ') if p] if str(f['match_no']).startswith('name:') else []
         hit = [b for b in bouts.get(f['event_id'], []) if len(ps) == 2 and sorted(ps) == sorted((norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))))]
+        if not hit and ps:   # 空白のあるローマ字の名前（作業G 2026-12-15）
+            hit = [b for b in bouts.get(f['event_id'], []) if re.sub(r'[\s　]', '', str(f['match_no'])[5:]) in
+                   (re.sub(r'[\s　]', '', (b.get('fighter1') or '') + (b.get('fighter2') or '')), re.sub(r'[\s　]', '', alias(b.get('fighter1') or '') + alias(b.get('fighter2') or '')))]
         if len(hit) == 1 and f['field'] in ('weight', 'title', 'note', 'rule', 'round', 'time', 'method', 'winner'):
             hit[0][f['field']] = f['value']
             FIXMISS.remove(f)
@@ -2983,7 +2989,7 @@ def main():
                 fid = b.get(f'fighter{k}_id')
                 n = html.escape(b[f'fighter{k}'])
                 g = b.get(f'gym{k}') or ''
-                gh = f'<br><small class="gy" style="color:var(--fg3);font-size:12px">{html.escape(g)}</small>' if g else ''
+                gh = f'<br><small class="gy">{html.escape(g)}</small>' if g else ''
                 return (f'<a class="u nb" href="{fhref(fid)}">{n}</a>' if fid and fid in fout else f'<span class="nb">{n}</span>') + gh
             unc = '<span class="unc">未確定</span>' if b.get('note') == 'uncertain' else ''
             rtag = f'<span class="unc">{html.escape(b["rule"])}・戦績に数えない</span>' if b.get('rule') else ''
@@ -3440,6 +3446,8 @@ def main():
               {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
                   {'@type': 'ListItem', 'position': 1, 'name': 'トップ', 'item': base_u},
                   {'@type': 'ListItem', 'position': 2, 'name': name, 'item': base_u + f'f/{fid}.html'}]}]
+        if not fid.startswith('f'):   # 名前だけの選手のページ（5万以上）は、サイト全体の大きさ（GitHub Pages は1GBまで）のため、パンくずの構造化データを付けない（作業G 2026-12-15）
+            ld = ld[:1]
         page = (head(site, f'{name}の戦績｜日本格闘技戦績録', f'{name}（{sport}）の戦績 {rec}。全{len(lst)}試合の結果と出典。', f'f/{fid}.html', '../', ld) + static_header('../') +
                 f'<main class="wrap"><p class="crumb"><a class="lnk" href="../index.html">トップ</a>　›　<a class="lnk" href="../index.html#fighters">選手</a></p>'
                 f'<div class="ph"><div><h1>{html.escape(name)}</h1><p class="sub">{rec}{"　所属：" + html.escape(ghist[-1][0]) if ghist else ""}</p><p class="sub" style="font-size:13px;color:var(--fg3)">{note}</p></div></div>'
