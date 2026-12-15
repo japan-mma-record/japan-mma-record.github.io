@@ -14,6 +14,7 @@ Pythonの標準機能だけで動きます（追加のインストールは不�
 """
 import csv, json, os, re, sys, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
 import methods
+import bjjsame
 import tzlocal
 from divja import div_ja
 import profiles
@@ -2161,6 +2162,9 @@ def main():
     GCANON = {}
     for g0, _c in gcnt.most_common():
         GCANON.setdefault(gkey(g0), g0)
+    # 柔術の入賞者の所属も、大文字小文字・空白・点・アクセントだけの違い（Club Barbarian と CLUB BARBARIAN）は、いちばん多い書き方にそろえる（作業H 2026-12-15）
+    for g0, _c in sorted(collections.Counter((p[3] or '').strip() for ps in PODIUM.values() for p in ps if len(p) > 3 and (p[3] or '').strip()).items(), key=lambda x: (-x[1], x[0])):
+        GCANON.setdefault(gkey(g0), g0)
     # data/gym_aliases.tsv の to（そろえ先）。87回目にアポストロフィ・會＝会などを同じとみなしたので、同じ所属に2つのそろえ先（DRAGON'S DEN と DRAGON’S DEN など）が
     # できたときは、ユーザーの指示の行、次に data/gyms.tsv で多い書き方を使う
     GAL = [(r['name'].strip(), r['to'].strip(), 'ユーザーの指示' in (r.get('note') or '')) for r in read_tsv(os.path.join(DATA, 'gym_aliases.tsv')) if r.get('name') and r.get('to')]
@@ -2257,8 +2261,8 @@ def main():
         gs = SPLIT.get(norm(name).lower())
         if not gs or not gym:
             return ''
-        g = gkey(GNAME(gym))
-        hit = next((x for x in gs if x and x in g), None)
+        g, g0 = gkey(GNAME(gym)), gkey(gym)   # 所属の書き方をそろえる前の名前でも見る（作業H 2026-12-15）
+        hit = next((x for x in gs if x and (x in g or x in g0)), None)
         if not hit:
             return ''
         fid = 'n' + hashlib.md5((norm(name) + '|' + hit).encode()).hexdigest()[:9]
@@ -2395,6 +2399,7 @@ def main():
                 aja[aid].add(j)
     AJA = {aid: next(iter(v)) for aid, v in aja.items() if len(v) == 1}
     PF = collections.defaultdict(list)
+    OLDID = collections.defaultdict(collections.Counter)   # 名前をそろえる前の選手ページの番号 → まとめ先（data/sns/manual.tsv などの古い番号をつなぐため。作業H 2026-12-15）
     for k, ps in PODIUM.items():
         if k not in ev_ids:
             continue
@@ -2441,6 +2446,36 @@ def main():
             p[5:] = [fid]
             e = ev_by_id[k]
             PF[fid].append([e['date'], k, p[0], str(p[1]), GNAME((p[3] or '').strip())])   # 所属の書き方をそろえる（管理者の指示 2026-12-11）
+    for k, ps in PODIUM.items():
+        if k in ev_ids:
+            for p in ps:
+                if len(p) > 5 and p[5]:
+                    OLDID['n' + hashlib.md5(norm((p[2] or '').strip()).encode()).hexdigest()[:9]][p[5]] += 1
+    # ローマ字の名前の、姓と名の順番・大文字小文字・長音の書き方だけが違う選手ページを1つにする（bjjsame.py。同じジム・帯・年齢・男女が合うときだけ。作業H 2026-12-15）
+    ENSAME = bjjsame.merge_map(PF, {f: v[0] for f, v in fout.items()}, gkey)
+    if ENSAME:
+        for a, b in ENSAME.items():
+            PF[b] += PF.pop(a)
+            OLDID[a][b] += 1
+            fout.pop(a, None)
+        for c in OLDID.values():
+            for a in [x for x in c if x in ENSAME]:
+                c[ENSAME[a]] += c.pop(a)
+        for k, ps in PODIUM.items():
+            for p in ps:
+                if len(p) > 5 and p[5] in ENSAME:
+                    p[5] = ENSAME[p[5]]
+        for bl in bouts.values():
+            for b in bl:
+                for n in ('fighter1_id', 'fighter2_id'):
+                    if b.get(n) in ENSAME:
+                        b[n] = ENSAME[b[n]]
+        for rows in bout_out.values():
+            for r in rows:
+                for n in (1, 3):
+                    if r[n] in ENSAME:
+                        r[n] = ENSAME[r[n]]
+        print(f'ローマ字の書き方だけが違う選手ページをまとめた: {len(ENSAME):,}ページ')
     for fid, v in PF.items():
         v.sort(reverse=True)
         fout[fid] = fout[fid][:3] + [len(v)]
@@ -2859,6 +2894,8 @@ def main():
         print(f'団体公式の選手ページから付けた SNS: {nos}')
     # 最後に、出典で確かめて手で足した SNS（data/sns/manual.tsv：fighter_id, x, instagram, source_url）。いちばん優先する
     for r in read_tsv(os.path.join(DATA, 'sns', 'manual.tsv')):
+        if r['fighter_id'] not in fout and len(OLDID.get(r['fighter_id']) or ()) == 1:   # 名前をそろえて消えた選手ページの番号は、まとめ先に付ける
+            r['fighter_id'] = next(iter(OLDID[r['fighter_id']]))
         fid = alias_id(r['fighter_id']) if 'alias_id' in globals() else r['fighter_id']
         x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
         if r.get('x'):
