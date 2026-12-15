@@ -1,2030 +1,489 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <script>document.documentElement.classList.add('preloading');</script>
-  <style>
-    .preloader{
-      position:fixed; inset:0; display:flex;      /* â† å¸¸ã« flexã€‚è¦‹ãˆãªã„ãªã‚‰CSSãŒåŽŸå› ã¨å³åˆ†ã‹ã‚‹ */
-      align-items:center; justify-content:center;
-      background:#fff; z-index:100000; opacity:1; transition:opacity .2s;
-    }
-    .preloader.is-hidden{opacity:0; pointer-events:none}
-    html.preloading body{overflow:hidden}         /* â† bodyã¯æ¶ˆã•ãªã„ï¼ˆvisibility: hidden ã¯ä½¿ã‚ãªã„ï¼‰ */
-  </style>
-  <meta charset="UTF-8"/>
-  <!-- pre connect -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-  <!-- viewport, csrf -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="csrf-token" content="aWu8Vmvo2uoRu0rNiOanm5MsAZ3DERS3oPXdZ5MF">
-  <!-- meta data -->
-  <title>MAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€ | å¤§ä¼šæƒ…å ± | KNOCK OUTï¼ˆãƒŽãƒƒã‚¯ã‚¢ã‚¦ãƒˆï¼‰å…¬å¼ã‚µã‚¤ãƒˆ</title>
-<meta name="description" content="ã€ŒMAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€ã€ã®é–‹å‚¬æ—¥æ™‚ã€ä¼šå ´ã€å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰ã€é¸æ‰‹æƒ…å ±ã€ãƒã‚±ãƒƒãƒˆãªã©æœ€æ–°æƒ…å ±ã‚’æŽ²è¼‰ã€‚">
-<meta name="keywords" content="æ ¼é—˜æŠ€, ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°, ãƒŽãƒƒã‚¯ã‚¢ã‚¦ãƒˆ, knockout, KNOCKOUT, KNOCK OUT">
-<link rel="canonical" href="https://knockoutkb.com/events/marooms_presents_knock_out_2023_vol5_red_zone">
-<meta property="og:title" content="MAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€ | å¤§ä¼šæƒ…å ±">
-<meta property="og:description" content="ã€ŒMAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€ã€ã®é–‹å‚¬æ—¥æ™‚ã€ä¼šå ´ã€å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰ã€é¸æ‰‹æƒ…å ±ã€ãƒã‚±ãƒƒãƒˆãªã©æœ€æ–°æƒ…å ±ã‚’æŽ²è¼‰ã€‚">
-<meta property="og:url" content="https://knockoutkb.com/events/marooms_presents_knock_out_2023_vol5_red_zone">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="KNOCK OUTï¼ˆãƒŽãƒƒã‚¯ã‚¢ã‚¦ãƒˆï¼‰å…¬å¼ã‚µã‚¤ãƒˆ">
-<meta property="og:image" content="/images/event/000010/f4a29ff4-a1cc-476e-99a6-9ebcab8b4d7e.jpg">
-
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@kb_knockout">
-<meta name="twitter:title" content="MAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€ | å¤§ä¼šæƒ…å ±">
-<meta name="twitter:description" content="ã€ŒMAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€ã€ã®é–‹å‚¬æ—¥æ™‚ã€ä¼šå ´ã€å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰ã€é¸æ‰‹æƒ…å ±ã€ãƒã‚±ãƒƒãƒˆãªã©æœ€æ–°æƒ…å ±ã‚’æŽ²è¼‰ã€‚">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€ | å¤§ä¼šæƒ…å ±","description":"ã€ŒMAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€ã€ã®é–‹å‚¬æ—¥æ™‚ã€ä¼šå ´ã€å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰ã€é¸æ‰‹æƒ…å ±ã€ãƒã‚±ãƒƒãƒˆãªã©æœ€æ–°æƒ…å ±ã‚’æŽ²è¼‰ã€‚","url":"https://knockoutkb.com/events/marooms_presents_knock_out_2023_vol5_red_zone","image":"https://knockoutkb.com/assets/img/og-kokb.jpg"}</script>
-
-<!-- JSON-LD -->
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SportsOrganization",
-    "name": "KNOCK OUT",
-    "url": "https://knockoutkb.com/",
-    "logo": "https://knockoutkb.com/assets/img/logo.png",
-    "sport": "Kickboxing",
-    "sameAs": [
-      "https://twitter.com/knockoutkb",
-      "https://www.instagram.com/knockoutkb/",
-      "https://www.youtube.com/@knockoutkb"
-    ]
-  }
-</script>
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "KNOCK OUT",
-    "url": "https://knockoutkb.com/"
-  }
-</script>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-7C6SYV0DDH"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-7C6SYV0DDH');
-</script>
-
-  <!-- favicon -->
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <!-- fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,600;1,700&display=swap" rel="stylesheet">
-  
-  <!-- css, js -->
-<link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/app-rx5KCsUV.css" /><link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" /><link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/event-BzOPD1B2.css" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/app-MfvbDLru.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/swiperFactory-CbiXq0b_.js" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/app-rx5KCsUV.css" data-navigate-track="reload" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" data-navigate-track="reload" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/event-BzOPD1B2.css" data-navigate-track="reload" /><script type="module" src="https://knockoutkb.com/build-web/assets/app-MfvbDLru.js" data-navigate-track="reload"></script>    <!-- etc -->
-  <meta property="og:locale" content="ja_JP">
-  <link rel="canonical" href="https://knockoutkb.com/">
-  <meta name="theme-color" content="#fffafa">
-  <meta name="robots" content="index, follow">
-</head>
-<body class="page-body ">
-
-
-<!--===== PRELOADER STARTS =======-->
-<div
-  class="preloader"
-  data-preloader
-  data-min-visible-ms="200"
->
-  <div class="loading-container">
-    <div class="loading"></div>
-    <div id="loading-icon"><img src="/assets/img/logo/preloader.png" alt="KNOCK OUT"/></div>
-  </div>
-</div>
-<!--===== PRELOADER ENDS =======-->
-
-
-  <!--===== PAGE PROGRESS START=======-->
-<div class="progress-wrap" x-data="scrollProgress" x-init="init()" @click="scrollToTop">
-  <svg class="progress-circle" width="100%" height="100%" viewBox="0 0 100 100">
-    <path d="M50,1 a49,49 0 1,1 -0.1,0" stroke-width="4" fill="none"/>
-  </svg>
-</div>
-<!--===== PAGE PROGRESS END=======-->
-
-      <!--=====HEADER START=======-->
-<header>
-  <div x-data="stickyHeader"
-       x-init="init()"
-       x-bind:class="{ 'sticky': isSticky }"
-       class="header-area header header-sticky hidden lg:block"
-       id="header"
-  >
-    <div class="container">
-      <div class="flex flex-wrap">
-        <div class="w-full">
-          
-          <div class="menu-top-area">
-    <div class="flex flex-wrap items-center justify-between top-menu-area">
-      <div class="w-full lg:w-1/2 next-event-title">ã‚´ãƒ¼ãƒ«ãƒ‡ãƒ³ãƒ›ã‚¤ãƒ¤ãƒ¼ Ã— ã‚«ã‚¤ã‚¸ presents KNOCK OUT.71 ï½žK.O CLIMAX 2026ï½ž @ å›½ç«‹ä»£ã€…æœ¨ç«¶æŠ€å ´ ç¬¬äºŒä½“è‚²é¤¨</div>
-      <div class="w-full lg:w-1/3 next-event-countdown">
-        <p>2026å¹´12æœˆ30æ—¥ï¼ˆæ°´ï¼‰</p>
-        <ul x-data="countdownTimer('2026-12-30T13:00:00')" x-init="start()">
-          <li>ã‚ã¨</li>
-          <li>
-            <span x-text="days" class="countdown-num"></span><span>æ—¥</span>
-          </li>
-          <li>
-            <span x-text="hours" class="countdown-num"></span><span>æ™‚é–“</span>
-          </li>
-          <li>
-            <span x-text="minutes" class="countdown-num"></span><span>åˆ†</span>
-          </li>
-          <li>
-            <span x-text="seconds" class="countdown-num"></span><span>ç§’</span>
-          </li>
-        </ul>
-      </div>
-      <div class="w-full lg:w-1/6 next-event-detail">
-        <a class="buy-ticket-btn" href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026">
-                    <span x-data="ticketWiggle" x-init="init()" x-on:destroy="destroy()" class="icon">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="white">
-                        <path stroke-linecap="round" stroke-linejoin="round" fill="none" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-                      </svg>
-                    </span>
-          <span class="text">è©³ç´°ã¯ã‚³ãƒãƒ©</span>
-        </a>
-      </div>
-    </div>
-  </div>
-          
-          <div class="header-elements flex items-center justify-between">
-            <div class="site-logo">
-              <a href="/"><img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ãƒ­ã‚´"/></a>
-            </div>
-            <nav class="main-menu" aria-label="ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼">
-              <ul>
-                                   
-                  <li>
-                                                                  <a href="https://knockoutkb.com/news">NEWS</a>
-                                                            </li>
-                                   
-                  <li>
-                                          <span >KOã«ã¤ã„ã¦ <i class="fa-solid fa-angle-down"></i></span>
-                      <ul class="dropdown-padding">
-                                                                           
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/knockout">KNOCK OUT ã«ã¤ã„ã¦</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/guide">è¦³æˆ¦ã‚¬ã‚¤ãƒ‰</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/rules">ãƒ«ãƒ¼ãƒ« ã«ã¤ã„ã¦</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/rebels">REBELS ã«ã¤ã„ã¦</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/ko-girls">KNOCK OUT ã‚¬ãƒ¼ãƒ«ã‚º</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/faq">ã‚ˆãã‚ã‚‹è³ªå•</a>
-                                                      </li>
-                                              </ul>
-                                      </li>
-                                   
-                  <li>
-                                                                                            <a href="https://knockoutkb.com/events" class="current">å¤§ä¼šæƒ…å ±</a>
-                                                                                    </li>
-                                   
-                  <li>
-                                          <span >é¸æ‰‹ <i class="fa-solid fa-angle-down"></i></span>
-                      <ul class="dropdown-padding">
-                                                                           
-                          <li>
-                                                          <a href="https://knockoutkb.com/fighters/champions">ãƒãƒ£ãƒ³ãƒ”ã‚ªãƒ³</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fighters/list">é¸æ‰‹ä¸€è¦§</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fighters/prize-ranking">è³žé‡‘ãƒ©ãƒ³ã‚­ãƒ³ã‚°</a>
-                                                      </li>
-                                                                        </ul>
-                                      </li>
-                                   
-                  <li>
-                                                                  <a href="https://knockoutkb.com/sponsors">ã‚¹ãƒãƒ³ã‚µãƒ¼</a>
-                                                            </li>
-                                   
-                  <li>
-                                          <span >ãƒ•ã‚¡ãƒ³ã‚¯ãƒ©ãƒ– <i class="fa-solid fa-angle-down"></i></span>
-                      <ul class="dropdown-padding">
-                                                                           
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/about">ãƒ•ã‚¡ãƒ³ã‚¯ãƒ©ãƒ–ã«ã¤ã„ã¦</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/kov">å‹æ•—äºˆæƒ³ã‚²ãƒ¼ãƒ  (KOV)</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/score_ranking"><i class="fa-solid fa-user-lock"></i> ã‚¹ã‚³ã‚¢ãƒ©ãƒ³ã‚­ãƒ³ã‚°</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/news">ãŠçŸ¥ã‚‰ã›</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/mypage"><i class="fa-solid fa-user-lock"></i> ãƒžã‚¤ãƒšãƒ¼ã‚¸</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/kov_current"><i class="fa-solid fa-user-lock"></i> ç›´è¿‘ã®KOV</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/kov_ranking"><i class="fa-solid fa-user-lock"></i> KOV ãƒ©ãƒ³ã‚­ãƒ³ã‚°</a>
-                                                      </li>
-                                              </ul>
-                                      </li>
-                                   
-                  <li>
-                                          <span >ã‚¢ãƒžãƒãƒ¥ã‚¢å¤§ä¼š <i class="fa-solid fa-angle-down"></i></span>
-                      <ul class="dropdown-padding">
-                                                                           
-                          <li>
-                                                          <a href="https://knockoutkb.com/amateur/about">ã‚¢ãƒžãƒãƒ¥ã‚¢å¤§ä¼šã«ã¤ã„ã¦</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/amateur/schedule">é–‹å‚¬ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ«</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/amateur/champions">ã‚¢ãƒžãƒãƒ¥ã‚¢å¤§ä¼šãƒãƒ£ãƒ³ãƒ”ã‚ªãƒ³</a>
-                                                      </li>
-                                              </ul>
-                                      </li>
-                                   
-                  <li>
-                                          <span >ãŠå•ã„åˆã‚ã› <i class="fa-solid fa-angle-down"></i></span>
-                      <ul class="dropdown-padding">
-                                                  <li><a href="https://knockoutkb.com/contact">ãŠå•ã„åˆã‚ã›ãƒ•ã‚©ãƒ¼ãƒ </a></li>
-                                                  <li><a href="https://knockoutkb.com/application">ãƒ—ãƒ­é¸æ‰‹å¿œå‹Ÿãƒ•ã‚©ãƒ¼ãƒ </a></li>
-                                                  <li><a href="https://knockoutkb.com/kog-application">ãƒ©ã‚¦ãƒ³ãƒ‰ã‚¬ãƒ¼ãƒ«å¿œå‹Ÿãƒ•ã‚©ãƒ¼ãƒ </a></li>
-                                                                                                </ul>
-                                      </li>
-                                                                                                                             
-                  <li>
-                                                                  <a href="https://knockoutkb.com/shop">ã‚·ãƒ§ãƒƒãƒ—</a>
-                                                            </li>
-                                <li>
-                                  <a href="https://knockoutkb.com/mypage"
-                                      ><i class="fa-solid fa-right-to-bracket"></i> FCãƒ­ã‚°ã‚¤ãƒ³</a>
-                                </li>
-              </ul>
-            </nav>
-
-            <div class="header-search-form-wrapper">
-              <div class="tx-search-close tx-close"><i class="fa-solid fa-xmark"></i></div>
-              <div class="header-search-container">
-                <form role="search" class="search-form">
-                  <input type="search" class="search-field" placeholder="Search â€¦" value="" name="s"/>
-                  <button type="submit" class="search-submit"><img src="/assets/img/icons/search1.svg" alt="æ¤œç´¢"/></button>
-                </form>
-              </div>
-            </div>
-            <div class="body-overlay"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</header>
-<!--=====HEADER END =======-->
-  
-
-  <!--===== MOBILE HEADER STARTS =======-->
-<div x-data="{ mobileMenuOpen: false }">
-
-  <!-- ãƒ¢ãƒã‚¤ãƒ«ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆãƒ­ã‚´ã¨ãƒãƒ³ãƒãƒ¼ã‚¬ãƒ¼ï¼‰ -->
-  <div class="mobile-header block lg:hidden">
-    <div class="mobile-header-elements">
-      <div class="mobile-logo">
-        <a href="/"><img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ãƒ­ã‚´"></a>
-      </div>
-      <div class="mobile-nav-icon" @click="mobileMenuOpen = true">
-        <i class="fa-solid fa-bars-staggered"></i>
-      </div>
-    </div>
-  </div>
-
-  <!-- ãƒ¢ãƒã‚¤ãƒ«ã‚µã‚¤ãƒ‰ãƒãƒ¼ -->
-  <div class="mobile-sidebar"
-       x-bind:class="{ 'mobile-menu-active': mobileMenuOpen }"
-       x-cloak
-       @keydown.escape.window="mobileMenuOpen = false"
-  >
-    <!-- ãƒ­ã‚´ï¼†é–‰ã˜ã‚‹ -->
-    <div class="logos-icon-area">
-      <div class="logos">
-        <img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ãƒ­ã‚´"/>
-      </div>
-      <div class="menu-close" @click="mobileMenuOpen = false">
-        <i class="fa-solid fa-xmark"></i>
-      </div>
-    </div>
-
-    <!-- ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼ -->
-    <nav class="mobile-nav">
-      <ul class="mobile-nav-list">
-                   
-                      <li>
-                              <a href="https://knockoutkb.com/news">NEWS</a>
-                          </li>
-                             
-                      <li x-data="mobileSubmenu">
-              <div @click="toggle" class="menu-item submenu-toggle-row">
-                <span >KOã«ã¤ã„ã¦</span>
-                <span class="submenu-toggle">
-                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
-                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
-                </span>
-              </div>
-              <template x-if="open">
-                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
-                                                         
-                    <li>
-                                              <a href="https://knockoutkb.com/about/knockout">KNOCK OUT ã«ã¤ã„ã¦</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/about/guide">è¦³æˆ¦ã‚¬ã‚¤ãƒ‰</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/about/rules">ãƒ«ãƒ¼ãƒ« ã«ã¤ã„ã¦</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/about/rebels">REBELS ã«ã¤ã„ã¦</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/about/ko-girls">KNOCK OUT ã‚¬ãƒ¼ãƒ«ã‚º</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/about/faq">ã‚ˆãã‚ã‚‹è³ªå•</a>
-                                          </li>
-                                  </ul>
-              </template>
-            </li>
-                             
-                      <li>
-                                                <a href="https://knockoutkb.com/events" class="current">å¤§ä¼šæƒ…å ±</a>
-                                          </li>
-                             
-                      <li x-data="mobileSubmenu">
-              <div @click="toggle" class="menu-item submenu-toggle-row">
-                <span >é¸æ‰‹</span>
-                <span class="submenu-toggle">
-                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
-                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
-                </span>
-              </div>
-              <template x-if="open">
-                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
-                                                         
-                    <li>
-                                              <a href="https://knockoutkb.com/fighters/champions">ãƒãƒ£ãƒ³ãƒ”ã‚ªãƒ³</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fighters/list">é¸æ‰‹ä¸€è¦§</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fighters/prize-ranking">è³žé‡‘ãƒ©ãƒ³ã‚­ãƒ³ã‚°</a>
-                                          </li>
-                                                      </ul>
-              </template>
-            </li>
-                             
-                      <li>
-                              <a href="https://knockoutkb.com/sponsors">ã‚¹ãƒãƒ³ã‚µãƒ¼</a>
-                          </li>
-                             
-                      <li x-data="mobileSubmenu">
-              <div @click="toggle" class="menu-item submenu-toggle-row">
-                <span >ãƒ•ã‚¡ãƒ³ã‚¯ãƒ©ãƒ–</span>
-                <span class="submenu-toggle">
-                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
-                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
-                </span>
-              </div>
-              <template x-if="open">
-                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
-                                                         
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/about">ãƒ•ã‚¡ãƒ³ã‚¯ãƒ©ãƒ–ã«ã¤ã„ã¦</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/kov">å‹æ•—äºˆæƒ³ã‚²ãƒ¼ãƒ  (KOV)</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/score_ranking"><i class="fa-solid fa-user-lock"></i> ã‚¹ã‚³ã‚¢ãƒ©ãƒ³ã‚­ãƒ³ã‚°</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/news">ãŠçŸ¥ã‚‰ã›</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/mypage"><i class="fa-solid fa-user-lock"></i> ãƒžã‚¤ãƒšãƒ¼ã‚¸</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/kov_current"><i class="fa-solid fa-user-lock"></i> ç›´è¿‘ã®KOV</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/kov_ranking"><i class="fa-solid fa-user-lock"></i> KOV ãƒ©ãƒ³ã‚­ãƒ³ã‚°</a>
-                                          </li>
-                                  </ul>
-              </template>
-            </li>
-                             
-                      <li x-data="mobileSubmenu">
-              <div @click="toggle" class="menu-item submenu-toggle-row">
-                <span >ã‚¢ãƒžãƒãƒ¥ã‚¢å¤§ä¼š</span>
-                <span class="submenu-toggle">
-                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
-                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
-                </span>
-              </div>
-              <template x-if="open">
-                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
-                                                         
-                    <li>
-                                              <a href="https://knockoutkb.com/amateur/about">ã‚¢ãƒžãƒãƒ¥ã‚¢å¤§ä¼šã«ã¤ã„ã¦</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/amateur/schedule">é–‹å‚¬ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ«</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/amateur/champions">ã‚¢ãƒžãƒãƒ¥ã‚¢å¤§ä¼šãƒãƒ£ãƒ³ãƒ”ã‚ªãƒ³</a>
-                                          </li>
-                                  </ul>
-              </template>
-            </li>
-                             
-                      <li x-data="mobileSubmenu">
-              <div @click="toggle" class="menu-item submenu-toggle-row">
-                <span >ãŠå•ã„åˆã‚ã›</span>
-                <span class="submenu-toggle">
-                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
-                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
-                </span>
-              </div>
-              <template x-if="open">
-                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
-                                      <li><a href="https://knockoutkb.com/contact">ãŠå•ã„åˆã‚ã›ãƒ•ã‚©ãƒ¼ãƒ </a></li>
-                                      <li><a href="https://knockoutkb.com/application">ãƒ—ãƒ­é¸æ‰‹å¿œå‹Ÿãƒ•ã‚©ãƒ¼ãƒ </a></li>
-                                      <li><a href="https://knockoutkb.com/kog-application">ãƒ©ã‚¦ãƒ³ãƒ‰ã‚¬ãƒ¼ãƒ«å¿œå‹Ÿãƒ•ã‚©ãƒ¼ãƒ </a></li>
-                                                                        </ul>
-              </template>
-            </li>
-                                                                               
-                      <li>
-                              <a href="https://knockoutkb.com/shop">ã‚·ãƒ§ãƒƒãƒ—</a>
-                          </li>
-                          <li>
-                              <a href="https://knockoutkb.com/mypage">FCãƒ­ã‚°ã‚¤ãƒ³</a>
-                          </li>
-      </ul>
-    </nav>
-
-    
-      <!-- ã‚»ãƒ‘ãƒ¬ãƒ¼ã‚¿ -->
-      <div class="glove-divider">
-        <div class="line-left"></div>
-        <span class="glove glove-left">ðŸ¥Š</span>
-        <span class="glove-text">ðŸ’¥</span>
-        <span class="glove glove-right">ðŸ¥Š</span>
-        <div class="line-right"></div>
-      </div>
-
-      <!-- ãƒ¡ãƒ‹ãƒ¥ãƒ¼ä»¥å¤– -->
-      <div class="single-footer">
-
-        <div class="event-header-row">
-          <h3>Next Event</h3>
-          <a class="buy-ticket-btn" href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026">
-            <span x-data="ticketWiggle" x-init="init()" x-on:destroy="destroy()" class="icon">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" fill="none" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-              </svg>
-            </span>
-            <span class="text">è©³ç´°ã¯ã‚³ãƒãƒ©</span>
-          </a>
-        </div>
-
-        <div class="h-2.5"></div>
-
-        <div class="event-info">
-          <div class="event-date">
-            <span class="icon"><i class="fa-solid fa-calendar-day"></i></span>
-            <span class="value">2026.12.30</span>
-            <span class="dow-3">(æ°´)</span>
-            <div class="event-time">
-              <div class="open">
-                <span class="icon"><i class="fa-solid fa-clock"></i></span>
-                <span class="value">13:00</span>
-              </div>
-              <div class="start">
-                <span class="icon"><i class="fa-solid fa-bell-concierge"></i></span>
-                <span class="value">14:00</span>
-              </div>
-            </div>
-          </div>
-          <div class="event-title">
-            <span class="icon"><i class="fa-solid fa-bolt-lightning"></i></span>
-            <span class="value">ã‚´ãƒ¼ãƒ«ãƒ‡ãƒ³ãƒ›ã‚¤ãƒ¤ãƒ¼ Ã— ã‚«ã‚¤ã‚¸ presents KNOCK OUT.71 ï½žK.O CLIMAX 2026ï½ž</span>
-          </div>
-          <div class="event-venue">
-            <span class="icon"><i class="fa-solid fa-location-dot"></i></span>
-            <span class="value">å›½ç«‹ä»£ã€…æœ¨ç«¶æŠ€å ´ ç¬¬äºŒä½“è‚²é¤¨</span>
-          </div>
-        </div>
-      </div>
-
-    
-    <!-- ã‚»ãƒ‘ãƒ¬ãƒ¼ã‚¿ -->
-    <div class="glove-divider">
-      <div class="line-left"></div>
-      <span class="glove glove-left">ðŸ¥Š</span>
-      <span class="glove-text">ðŸ’¥</span>
-      <span class="glove glove-right">ðŸ¥Š</span>
-      <div class="line-right"></div>
-    </div>
-
-    <div class="single-footer">
-      <div class="social-links">
-        <h3>Follow us !</h3>
-        <div class="sns-links sns-list">
-          <ul>
-                          <li>
-                <a
-                  href="https://www.youtube.com/channel/UCdKXH8g9PqVo_22zPjSWWFg"
-                  target="_blank"
-                ><i class="fa-brands fa-youtube"></i>
-                </a>
-              </li>
-                          <li>
-                <a
-                  href="https://www.instagram.com/kb_knockout/"
-                  target="_blank"
-                ><i class="fa-brands fa-instagram"></i>
-                </a>
-              </li>
-                          <li>
-                <a
-                  href="https://www.tiktok.com/@kb_knockout"
-                  target="_blank"
-                ><i class="fa-brands fa-tiktok"></i>
-                </a>
-              </li>
-                          <li>
-                <a
-                  href="https://x.com/kb_knockout"
-                  target="_blank"
-                ><i class="fa-brands fa-x-twitter"></i>
-                </a>
-              </li>
-                          <li>
-                <a
-                  href="https://www.facebook.com/kbknockout/"
-                  target="_blank"
-                ><i class="fa-brands fa-facebook-f"></i>
-                </a>
-              </li>
-                      </ul>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</div>
-<!--===== MOBILE HEADER END =======-->
-
-
-<!--===== HEADER =====-->
-    <div class="inner-page-header">
-        <div class="container mx-auto px-4">
-            <h1>[2023.11.05] MAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€ï½œKNOCK OUT å¤§ä¼šæƒ…å ±</h1>
-            <nav class="breadcrumb" aria-label="Breadcrumb">
-  <ol>
-                <li class="depth-1" >
-                                        <a href="https://knockoutkb.com">HOME</a>
-                        </li>
-                <li class="depth-2" >
-                                        <a href="https://knockoutkb.com/events">å¤§ä¼šæƒ…å ±</a>
-                        </li>
-                <li class="depth-3"  aria-current="page" >
-                  <span class="current">[2023.11.05] MAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€</span>
-              </li>
-      </ol>
-</nav>
-        </div>
-    </div>
-    <!--===== HEADER // =====-->
-
-    <!--===== EVENT POSTER =====-->
-    <section class="container mx-auto py-12 px-4" id="eventPoster">
-        <article class="event-detail">
-            <div class="event-detail__poster">
-              
-              <div class="swiper event-poster-swiper">
-                <div class="swiper-wrapper">
-                                      <div class="swiper-slide">
-                      <img
-                        src="/images/event/000010/f4a29ff4-a1cc-476e-99a6-9ebcab8b4d7e.jpg"
-                        alt="MAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€"
-                        loading="lazy"
-                      >
-                    </div>
-                                  </div>
-
-                
-                <div class="swiper-pagination"></div>
-              </div>
-            </div>
-
-            <div class="event-detail__info">
-                <h2 class="event-detail__title">MAROOMS presents KNOCK OUT 2023 vol.5 â€œRED ZONEâ€</h2>
-
-                <dl class="event-detail__meta">
-                    <div class="row">
-                        <dt>é–‹å‚¬æ—¥æ™‚</dt>
-                        <dd>
-                            <time datetime="2023-11-05">
-                                2023å¹´11æœˆ05æ—¥ï¼ˆæ—¥ï¼‰
-                            </time>
-                            <span class="time-chip">é–‹å ´: 17:00</span>
-                            <span class="time-chip">é–‹å§‹: 17:30</span>
-                        </dd>
-                    </div>
-                    <div class="row">
-                        <dt>é–‹å‚¬å ´æ‰€</dt>
-                        <dd>å¾Œæ¥½åœ’ãƒ›ãƒ¼ãƒ«</dd>
-                    </div>
-                </dl>
-
-                
-                <section class="sponsors">
-                    <ul class="sponsors__kinds">
-                                                                                    <li class="kind">
-                                    <span class="kind__label">ä¸»å‚¬ï¼š</span>
-                                    <ul class="kind__list">
-                                                                                    <li>
-                                                <a href="" rel="æ ªå¼ä¼šç¤¾Def Fellow" target="_blank">
-                                                    æ ªå¼ä¼šç¤¾Def Fellow
-                                                </a>
-                                            </li>
-                                                                            </ul>
-                                </li>
-                                                                                                                <li class="kind">
-                                    <span class="kind__label">ç‰¹åˆ¥å”è³›ï¼š</span>
-                                    <ul class="kind__list">
-                                                                                    <li>
-                                                <a href="https://marooms.jp/" rel="MAROOMSï¼ˆæ ªå¼ä¼šç¤¾ã‚¸ãƒ¼ãƒ“ãƒ¼ã‚¨ã‚¹ï¼‰" target="_blank">
-                                                    MAROOMSï¼ˆæ ªå¼ä¼šç¤¾ã‚¸ãƒ¼ãƒ“ãƒ¼ã‚¨ã‚¹ï¼‰
-                                                </a>
-                                            </li>
-                                                                            </ul>
-                                </li>
-                                                                                                                <li class="kind">
-                                    <span class="kind__label">å”è³›ï¼š</span>
-                                    <ul class="kind__list">
-                                                                                    <li>
-                                                <a href="https://j-akua.com/" rel="æ ªå¼ä¼šç¤¾ã‚¸ã‚§ã‚¤ã‚¢ã‚¯ã‚¢" target="_blank">
-                                                    æ ªå¼ä¼šç¤¾ã‚¸ã‚§ã‚¤ã‚¢ã‚¯ã‚¢
-                                                </a>
-                                            </li>
-                                                                                    <li>
-                                                <a href="https://sacredforce.co.jp/" rel="ã‚»ã‚¤ã‚¯ãƒªãƒƒãƒ‰ãƒ•ã‚©ãƒ¼ã‚¹æ ªå¼ä¼šç¤¾" target="_blank">
-                                                    ã‚»ã‚¤ã‚¯ãƒªãƒƒãƒ‰ãƒ•ã‚©ãƒ¼ã‚¹æ ªå¼ä¼šç¤¾
-                                                </a>
-                                            </li>
-                                                                                    <li>
-                                                <a href="" rel="æ ªå¼ä¼šç¤¾FOREST PLANET" target="_blank">
-                                                    æ ªå¼ä¼šç¤¾FOREST PLANET
-                                                </a>
-                                            </li>
-                                                                            </ul>
-                                </li>
-                                                                        </ul>
-                </section>
-
-                
-                            </div>
-        </article>
-    </section>
-    <!--===== EVENT POSTER // =====-->
-
-    <!--===== TICKET =====-->
-    <section class="container mx-auto py-12 px-4" id="ticket">
-        <div class="text-center mb-8 lg:mb-16">
-            <h2 class="section-title">ãƒã‚±ãƒƒãƒˆæƒ…å ±</h2>
-        </div>
-        <article class="ticket-card">
-
-                            <dl class="ticket-card__list">
-                    <div class="row">
-                        <dt>ãƒã‚±ãƒƒãƒˆæ–™é‡‘</dt>
-                        <dd class="preline">ãƒã‚±ãƒƒãƒˆæ–™é‡‘
-SRSå¸­ Â¥20,000
-RSå¸­ Â¥10,000
-Så¸­ Â¥8,000
-Aå¸­ Â¥6,000
-å°ä¸­å­¦ç”Ÿ 1,000å††(å½“æ—¥ã®ã¿)</dd>
-                    </div>
-                                            <div class="row mt-4">
-                            <dt>ãƒã‚±ãƒƒãƒˆç™ºå£²æ—¥</dt>
-                            <dd class="preline">â—‡ï½œãƒã‚±ãƒƒãƒˆç™ºå£²æ—¥
-ã‚ªãƒ•ã‚£ã‚·ãƒ£ãƒ«å…ˆè¡Œç™ºå£²ï¼š2023å¹´9æœˆ11æ—¥(æœˆ)10:00ï½žâ–¶ <a href="https://deffellow.stores.jp/" target="_blank" rel="noopener noreferrer">https://deffellow.stores.jp/</a>
-ä¸€èˆ¬ç™ºå£²ï¼š2023å¹´9æœˆ15æ—¥(é‡‘)10:00ï½ž</dd>
-                        </div>
-                                                                <div class="row mt-4">
-                            <dt>ãƒã‚±ãƒƒãƒˆè²©å£²æ‰€</dt>
-                            <dd class="preline">â—‡ï½œãƒã‚±ãƒƒãƒˆè²©å£²æ‰€
-KNOCK OUTã‚ªãƒ•ã‚£ã‚·ãƒ£ãƒ«ã‚·ãƒ§ãƒƒãƒ—
-ã‚¤ãƒ¼ãƒ—ãƒ©ã‚¹
-ãƒã‚±ãƒƒãƒˆã´ã‚
-ãƒ­ãƒ¼ã‚½ãƒ³ãƒã‚±ãƒƒãƒˆ</dd>
-                        </div>
-                                                                <div class="row mt-4">
-                            <dt>ã”æ³¨æ„</dt>
-                            <dd class="muted preline">â€»å…¨å¸­æŒ‡å®š/æ¶ˆè²»ç¨Žè¾¼ã¿/å½“æ—¥åˆ¸ã¯å„å¸­ã¨ã‚‚500å††ã‚¢ãƒƒãƒ—
-â€»6æ­³æœªæº€ã¯å…¥å ´ç„¡æ–™ã§ã™ã€‚ãŸã ã—ä¿è­·è€…åŒä¼´ã§è†ä¸Šã«ã¦ã”è¦³æˆ¦ãã ã•ã„ã€‚ãªãŠå°å­¦ç”Ÿã‹ã‚‰æœ‰æ–™ã€6æ­³æœªæº€ã§ã‚‚åº§å¸­ã‚’å¿…è¦ã¨ã™ã‚‹å ´åˆã¯æœ‰æ–™ã¨ãªã‚Šã¾ã™ã€‚
-
-ã€å°ä¸­å­¦ç”Ÿã€‘åˆ¸ã«ã¤ã„ã¦
-â€»ã€Œå°ä¸­å­¦ç”Ÿã€åˆ¸ã¯ã€å½“æ—¥ã®ã¿è²©å£²ã•ã‚Œã‚‹ãƒã‚±ãƒƒãƒˆã¨ãªã‚Šã¾ã™ã€‚å‰å£²åˆ¸ã«ã¦æŒ‡å®šå¸­å®Œå£²ã®éš›ã«ã¯ç™ºå£²ã•ã‚Œã¾ã›ã‚“ã“ã¨ã‚’ã€ã‚ã‚‰ã‹ã˜ã‚ã”äº†æ‰¿ãã ã•ã„ã€‚
-â€»å¸­ç¨®ã‚’é¸ã¹ãªã„ä»£ã‚ã‚Šã«æ ¼å®‰ã§è¦³è¦§ã—ã¦é ‚ã‘ã‚‹ã‚µãƒ¼ãƒ“ã‚¹ã§ã€é–‹å‚¬å½“æ—¥ã«ç©ºã„ã¦ã„ã‚‹å¸­ã‚ˆã‚Šã”æ¡ˆå†…ã„ãŸã—ã¾ã™ã€‚
-â€»ã€Œå°ä¸­å­¦ç”Ÿã€ã®ãŠå®¢æ§˜ã§ã‚‚å‰å£²åˆ¸ã‚’ãŠè²·ã„æ±‚ã‚ã„ãŸã ã‘ã¾ã™ãŒé€šå¸¸æ–™é‡‘ã¨ãªã‚Šã¾ã™ã€‚
-â€»ã€Œå°ä¸­å­¦ç”Ÿã€åˆ¸ã‚’ã”è³¼å…¥ã®å ´åˆã¯ã€å½“æ—¥5Få—ä»˜ã«ã¦ã€å¯¾è±¡ã¨ãªã‚‹ã”æœ¬äººæ§˜åŒä¼´ã®ä¸Šã§ã€å¹´é½¢ã®ç¢ºèªã§ãã‚‹èº«åˆ†è¨¼æ˜Žæ›¸(å­¦ç”Ÿè¨¼ãƒ»å¥åº·ä¿é™ºè¨¼ãªã©)ã‚’ã”æç¤ºãã ã•ã„ã€‚
-â€»å‰å£²åˆ¸ã§äº‹å‰ã«è³¼å…¥ã•ã‚ŒãŸãƒã‚±ãƒƒãƒˆã¨ã€å½“æ—¥ã«ã®ã¿ç™ºå£²ã•ã‚Œã‚‹ã€Œå°ä¸­å­¦ç”Ÿã€åˆ¸ã‚’åˆ¥ã€…ã«è³¼å…¥ã•ã‚ŒãŸå ´åˆã¯ã€é€£ç•ªã§ã®ã”ç”¨æ„ã¯è‡´ã—ã‹ã­ã¾ã™ã€‚é€£ç•ªã‚’å¸Œæœ›ã•ã‚Œã‚‹å ´åˆã¯ã€å‰å£²åˆ¸ã¾ãŸã¯å½“æ—¥åˆ¸ã§ã¾ã¨ã‚ã¦ã®ã”è³¼å…¥ã‚’ãŠé¡˜ã„è‡´ã—ã¾ã™ã€‚å‰å£²åˆ¸ã§ã®è³¼å…¥ã¯ã€ã€Œå°ä¸­å­¦ç”Ÿã€ã®ãŠå®¢æ§˜ã§ã‚‚å‰å£²æ–™é‡‘ã¨ãªã‚Šã¾ã™ã€‚</dd>
-                        </div>
-                                    </dl>
-                    </article>
-    </section>
-    <!--===== TICKET // =====-->
-
-    
-    <!--===== MVP =====-->
-        <!--===== MVP // =====-->
-
-    <!--===== FIGHTS =====-->
-    <section class="container mx-auto py-12 px-4" id="fights">
-        <div class="text-center mb-8 lg:mb-16">
-            <h2 class="section-title">è©¦åˆä¸€è¦§</h2>
-        </div>
-
-        <div class="space-y-5">
-                            <article id="fight-97" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ãƒ¡ã‚¤ãƒ³ã‚¤ãƒ™ãƒ³ãƒˆ(ç¬¬8è©¦åˆ)
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/ogasawara_eisaku" class="cursor-pointer">
-                                <img src="/images/fighter/000037/aedc4346-114c-4c58-8780-3571374a9674.JPG" alt="å°ç¬ åŽŸ ç‘›ä½œ" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ã‚¡ã‚¤ãƒˆ/KNOCK OUT OFG-REDãƒ•ã‚§ã‚¶ãƒ¼ç´š</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3Rãƒ»å»¶é•·1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                            <div class="text-xs md:text-sm text-gray-400 font-medium">THE FLASH</div>
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">å°ç¬ åŽŸ ç‘›ä½œ</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">OGASAWARA Eisaku</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ã‚¦ã‚£ãƒ³ãƒ»ã‚·ãƒƒãƒˆãƒã‚§ãƒ‹ã‚¤ãƒ </div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">WIN Sitchenim</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">åˆ¤å®š</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">9 - 10 | 9 - 10 | 9 - 10</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/win_sitchenim_128" class="cursor-pointer">
-                                <img src="/images/fighter/000128/eed88621-732d-48a9-9d89-bf574ff748cd.jpg" alt="ã‚¦ã‚£ãƒ³ãƒ»ã‚·ãƒƒãƒˆãƒã‚§ãƒ‹ã‚¤ãƒ " class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-96" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ã‚»ãƒŸãƒ•ã‚¡ã‚¤ãƒŠãƒ«(ç¬¬7è©¦åˆ)
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/fukashi_127" class="cursor-pointer">
-                                <img src="/images/fighter/000127/0e749c1a-d9d7-4019-92c8-596b7a40786a.jpg" alt="ä¸å¯æ€" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT OFG-REDã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ©ã‚¤ãƒˆç´š</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3Rãƒ»å»¶é•·1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ä¸å¯æ€</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">FUKASHI</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ãƒ‡ãƒ³ã‚µãƒ¤ãƒ¼ãƒ ãƒ»ã‚¦ã‚£ãƒ©ã‚µã‚¯ãƒ¬ãƒƒã‚¯</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">DANSIAM Weerasakreck</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">åˆ¤å®š</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">28 - 30 | 28 - 30 | 27 - 30</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/dansiam_weerasakreck" class="cursor-pointer">
-                                <img src="/images/fighter/000048/4d628615-3a86-4b41-b227-c537a9671ea4.JPG" alt="ãƒ‡ãƒ³ã‚µãƒ¤ãƒ¼ãƒ ãƒ»ã‚¦ã‚£ãƒ©ã‚µã‚¯ãƒ¬ãƒƒã‚¯" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-95" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ç¬¬6è©¦åˆ
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/shigemori_yota" class="cursor-pointer">
-                                <img src="/images/fighter/000035/eb9efd06-6a38-4a31-a25a-1ef9652aa39e.JPG" alt="é‡æ£® é™½å¤ª" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ã‚¡ã‚¤ãƒˆ/KNOCK OUT OFG-RED -61.0kgå¥‘ç´„</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3Rãƒ»å»¶é•·1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                            <div class="text-xs md:text-sm text-gray-400 font-medium">ç¥žæ’ƒã‚­ãƒƒã‚«ãƒ¼</div>
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">é‡æ£® é™½å¤ª</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">SHIGEMORI Yota</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ãƒ«ãƒ³ãƒšãƒƒãƒˆãƒ»ã‚»ãƒ³ãƒãƒ£ã‚¤ã‚¸ãƒ </div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">RUNGPETCH Saenchai gym</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">TKO</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">2R 2:08</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/rungpetch_saenchai_gym_126" class="cursor-pointer">
-                                <img src="/images/fighter/000126/e6e9f284-8fc2-4e0c-a793-86a910dcd7e2.jpg" alt="ãƒ«ãƒ³ãƒšãƒƒãƒˆãƒ»ã‚»ãƒ³ãƒãƒ£ã‚¤ã‚¸ãƒ " class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-94" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ç¬¬5è©¦åˆ
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/otsu_riku_124" class="cursor-pointer">
-                                <img src="/images/fighter/000124/b20fe5d5-a346-42ca-80d1-8dad6516e909.JPG" alt="ä¹™æ´¥ é™¸" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ã‚¡ã‚¤ãƒˆ/KNOCK OUT OFG-RED ãƒãƒ³ã‚¿ãƒ ç´š</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3Rãƒ»å»¶é•·1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                            <div class="text-xs md:text-sm text-gray-400 font-medium">ç¢§ã„é‡Žç£</div>
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ä¹™æ´¥ é™¸</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">OTSU Riku</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ã‚µãƒ³ãƒãƒ£ã‚¤ãƒ»TEPPEN GYM</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">SANCHAI Teppen-gym</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">åˆ¤å®š</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">28 - 30 | 29 - 30 | 29 - 30</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/sanchai_teppengym_125" class="cursor-pointer">
-                                <img src="/images/fighter/000125/85200d0f-7434-411e-b7dd-d39d6752eda1.jpg" alt="ã‚µãƒ³ãƒãƒ£ã‚¤ãƒ»TEPPEN GYM" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-93" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ç¬¬4è©¦åˆ
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/kuntap_charoenchai_123" class="cursor-pointer">
-                                <img src="/images/fighter/000123/946d8d7f-5ffb-4bd9-b6b2-dc8da2328c57.JPG" alt="ã‚¯ãƒ³ã‚¿ãƒƒãƒ—ãƒ»ãƒãƒ£ãƒ­ãƒ³ãƒãƒ£ã‚¤" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ã‚¡ã‚¤ãƒˆ/KNOCK OUT OFG-RED ã‚¹ãƒ¼ãƒ‘ãƒ¼ã‚¦ã‚§ãƒ«ã‚¿ãƒ¼ç´š</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3Rãƒ»å»¶é•·1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ã‚¯ãƒ³ã‚¿ãƒƒãƒ—ãƒ»ãƒãƒ£ãƒ­ãƒ³ãƒãƒ£ã‚¤</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">KUNTAP Charoenchai</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                            <div class="text-xs md:text-sm text-gray-400 font-medium">é—˜ã†ãƒ‰ã‚¯ã‚¿ãƒ¼</div>
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">MASATO BRAVELY</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">MASATO BRAVELY</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">åˆ¤å®š</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">28 - 29 | 28 - 29 | 29 - 29</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/masato_bravely" class="cursor-pointer">
-                                <img src="/images/fighter/000014/b11d1c59-d528-494e-b2d4-1fe612cf00f8.jpg" alt="MASATO BRAVELY" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-92" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ç¬¬3è©¦åˆ
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/issei_saenchaigym" class="cursor-pointer">
-                                <img src="/images/fighter/000031/e768a2c5-8064-42c1-8043-4a0972cce9d4.JPG" alt="å£±ãƒ»ã‚»ãƒ³ãƒãƒ£ã‚¤ã‚¸ãƒ " class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT OFG-RED ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒãƒ³ã‚¿ãƒ ç´š</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3Rãƒ»å»¶é•·1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                            <div class="text-xs md:text-sm text-gray-400 font-medium">é¡”é¢åå·®å€¤æ±å¤§ç´š</div>
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">å£±ãƒ»ã‚»ãƒ³ãƒãƒ£ã‚¤ã‚¸ãƒ </div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">ISSEI Saenchai-Gym</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ç‰‡å³¶ è¡å¿—</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">KATASHIMA Satoshi</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">åˆ¤å®š</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">30 - 25 | 30 - 25 | 30 - 25</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/katashima_satoshi_122" class="cursor-pointer">
-                                <img src="/images/fighter/000122/fd8753ee-e6b9-417c-9e55-dbfe274f0225.jpg" alt="ç‰‡å³¶ è¡å¿—" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-91" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ç¬¬2è©¦åˆ
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/furumura_kyohei_71" class="cursor-pointer">
-                                <img src="/images/fighter/000071/61296e79-3f94-411f-8318-0f777cb13f16.jpg" alt="å¤æ‘ åŒ¡å¹³" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT OFG-REDãƒ©ã‚¤ãƒˆç´š</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3Rãƒ»å»¶é•·1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                            <div class="text-xs md:text-sm text-gray-400 font-medium">é­”çŽ‹</div>
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">å¤æ‘ åŒ¡å¹³</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">FURUMURA Kyohei</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ãƒãƒƒãƒˆãƒžãƒ³ãƒ»ã‚ªãƒ¼.ã‚¢ãƒƒãƒãƒ£ãƒªãƒ¤ãƒ¼</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">BATMAN O.Atchariya</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">åˆ¤å®š</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">29 - 28 | 29 - 28 | 29 - 28</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/batman_o_atchariya_121" class="cursor-pointer">
-                                <img src="/images/fighter/000121/fee967a3-d033-4b8f-8cd3-f7ba1c230fd5.jpg" alt="ãƒãƒƒãƒˆãƒžãƒ³ãƒ»ã‚ªãƒ¼.ã‚¢ãƒƒãƒãƒ£ãƒªãƒ¤ãƒ¼" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-90" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ç¬¬1è©¦åˆ
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/takahiro_120" class="cursor-pointer">
-                                <img src="/images/fighter/000120/312af576-a4a4-47f3-9ebe-a01f94d76a50.jpg" alt="é·¹å¤§" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT OFG-RED ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ã‚§ã‚¶ãƒ¼ç´š</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3Rãƒ»å»¶é•·1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">é·¹å¤§</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">TAKAHIRO</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">å„ªç¿”</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">YUTO</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">KO</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">3R 2:29</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/yuto" class="cursor-pointer">
-                                <img src="/images/fighter/000052/a75e9677-05b3-4fa5-871b-ead393d589d0.JPG" alt="å„ªç¿”" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-89" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ãƒ—ãƒ¬ãƒªãƒŸãƒŠãƒªãƒ¼ãƒ•ã‚¡ã‚¤ãƒˆç¬¬4è©¦åˆ
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/haguro_jimu" class="cursor-pointer">
-                                <img src="/images/fighter/000008/bc30a00e-54a1-4885-84dc-2bde876bb676.jpg" alt="ç¾½é»’ æ…ˆå¤¢" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT-BLACKã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ•ã‚§ã‚¶ãƒ¼ç´š</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                            <div class="text-xs md:text-sm text-gray-400 font-medium">ç„¡æ•—ã®ãƒ–ãƒ©ãƒƒã‚¯ã‚¨ãƒ³ã‚¸ã‚§ãƒ«</div>
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ç¾½é»’ æ…ˆå¤¢</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">HAGURO Jimu</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">æ—­é‡Ž ç©‚</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">ASAHINO Minoru</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">KO</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">1R 2:44</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/asahino_minoru_119" class="cursor-pointer">
-                                <img src="/images/fighter/000119/aeff2046-8e43-43f2-8eca-d358d731fe4f.jpg" alt="æ—­é‡Ž ç©‚" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-88" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ãƒ—ãƒ¬ãƒªãƒŸãƒŠãƒªãƒ¼ãƒ•ã‚¡ã‚¤ãƒˆç¬¬3è©¦åˆ
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/fukuda_takumi" class="cursor-pointer">
-                                <img src="/images/fighter/000030/f8983b28-a209-4c34-9b45-6f23094bd8f6.JPG" alt="ç¦ç”° æ‹“æµ·" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT-BLACKãƒ•ã‚§ã‚¶ãƒ¼ç´š</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ç¦ç”° æ‹“æµ·</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">FUKUDA Takumi</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">ç¥è¼</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">YOSHIKI</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">KO</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">1R 2:07</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/yoshiki_82" class="cursor-pointer">
-                                <img src="/images/fighter/000082/f4a3f851-f20b-4ef9-9a6e-e866d8ebd826.JPG" alt="ç¥è¼" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-87" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ãƒ—ãƒ¬ãƒªãƒŸãƒŠãƒªãƒ¼ãƒ•ã‚¡ã‚¤ãƒˆç¬¬2è©¦åˆ
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/orito_atom_117" class="cursor-pointer">
-                                <img src="/images/fighter/000117/ae3e6d91-7b45-4df2-a889-98c545aa6126.JPG" alt="æŠ˜æˆ¸ ã‚¢ãƒˆãƒ " class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT-RED 61.5kgå¥‘ç´„</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">æŠ˜æˆ¸ ã‚¢ãƒˆãƒ </div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">ORITO Atom</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">å¡šæœ¬ å‹å½¦</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">TSUKAMOTO Katsuhiko</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">åˆ¤å®š</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">30 - 29 | 30 - 29 | 29 - 28</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/tsukamoto_katsuhiko_118" class="cursor-pointer">
-                                <img src="/images/fighter/000118/36a8d076-7ca5-4a34-90de-93152defe009.jpg" alt="å¡šæœ¬ å‹å½¦" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-86" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ï¼ˆè©¦åˆåï¼‰ã€‚è£…é£¾ã¯ä»»æ„ -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            ãƒ—ãƒ¬ãƒªãƒŸãƒŠãƒªãƒ¼ãƒ•ã‚¡ã‚¤ãƒˆç¬¬1è©¦åˆ
-                        </h3>
-                    </header>
-
-                    <!-- æœ¬ä½“ï¼šmd+ ã¯ 3 ã‚«ãƒ©ãƒ ï¼ˆå·¦å†™çœŸ / ä¸­å¤®æƒ…å ± / å³å†™çœŸï¼‰ -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- å·¦ï¼šREDï¼ˆãƒ¢ãƒã‚¤ãƒ«1ç•ªç›®ã€md+ã¯å·¦ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero red-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/kimura_akihiro_98" class="cursor-pointer">
-                                <img src="/images/fighter/000098/d04f1f9d-3145-48e8-a0c9-afb83f9cfbd5.jpg" alt="æœ¨æ‘ äº®å½¦" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- ä¸­å¤®ï¼šè©¦åˆæƒ…å ±ï¼ˆãƒ¢ãƒã‚¤ãƒ«ã¯2åˆ—ã¶ã¡æŠœãã§å†™çœŸã®ä¸‹ / md+ã¯ä¸­å¤®ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT-BLACKã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒ©ã‚¤ãƒˆç´š</p>
-                                                                                                    <p class="text-gray-600">3åˆ†3R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">æœ¨æ‘ äº®å½¦</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">KIMURA Akihiro</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">Ã—</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">å‰ç”° åœ­ä½‘</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">YOSHIDA Keisuke</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- â—‹/Ã—/â–³ ã®è¡¨ç¤ºï¼ˆä¸­å¤®ãƒ‘ãƒãƒ«å†…ã®å·¦å³ã‚¢ã‚¤ã‚³ãƒ³éƒ¨ï¼‰ -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            â—‹
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">åˆ¤å®š</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            Ã—
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">30 - 28 | 30 - 28 | 30 - 28</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- å³ï¼šBLUEï¼ˆãƒ¢ãƒã‚¤ãƒ«2ç•ªç›®ã€md+ã¯å³ã‚«ãƒ©ãƒ ï¼‰ -->
-                        <figure class="fighter-hero blue-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/yoshida_keisuke_95" class="cursor-pointer">
-                                <img src="/images/fighter/000095/f43f7593-49a6-4a40-b25c-0615b288bc40.jpg" alt="å‰ç”° åœ­ä½‘" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                    </div>
-    </section>
-    <!--===== FIGHTS // =====-->
-
-
-  <!--===== FOOTER STARTS =======-->
-<div class="footer-area">
-  <div class="container">
-
-    <div class="flex flex-wrap -mx-4 mb-8">
-
-      <div class="w-full md:w-1/2 lg:w-1/4 px-4">
-
-        <div class="footer-logo-area">
-          <img src="/assets/img/logo/logo_w.png" alt="KNOCK OUT ãƒ­ã‚´"/>
-          <div class="h-4"></div>
-          <p>
-            <b>KNOCK OUT (ãƒŽãƒƒã‚¯ã‚¢ã‚¦ãƒˆ)</b>ã¯ã€â€œè¦³ã‚‹è€…ã™ã¹ã¦ã‚’é­…äº†ã™ã‚‹æ ¼é—˜æŠ€â€ã‚’æŽ²ã’ã‚‹ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ã‚¤ãƒ™ãƒ³ãƒˆã€‚
-            å”¯ä¸€ç„¡äºŒã®æ¼”å‡ºã¨ãƒ«ãƒ¼ãƒ«ã§é¸æ‰‹ãŸã¡ã®é­‚ãŒã¶ã¤ã‹ã‚Šåˆã†ã‚¹ãƒ†ãƒ¼ã‚¸ã‚’å‰µã‚Šå‡ºã—ã¾ã™ã€‚
-            ãœã²ã€ãã®ç†±ç‹‚ã‚’ä½“æ„Ÿã—ã¦ãã ã•ã„ã€‚
-          </p>
-        </div>
-
-        <div class="h-6"></div>
-
-        <div class="sns-links sns-list">
-          <ul>
-            <li>
-              <a
-                href="https://www.youtube.com/channel/UCdKXH8g9PqVo_22zPjSWWFg"
-                target="_blank"
-              ><i class="fa-brands fa-youtube"></i>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.instagram.com/kb_knockout/"
-                target="_blank"
-              ><i class="fa-brands fa-instagram"></i>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.tiktok.com/@kb_knockout"
-                target="_blank"
-              ><i class="fa-brands fa-tiktok"></i>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://x.com/kb_knockout"
-                target="_blank"
-              ><i class="fa-brands fa-x-twitter"></i>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.facebook.com/kbknockout/"
-                target="_blank"
-              ><i class="fa-brands fa-square-facebook"></i>
-              </a>
-            </li>
-          </ul>
-        </div>
-
-      </div>
-
-      <!-- ã”æ¡ˆå†… -->
-      <div class="w-full md:w-1/2 lg:w-1/4 px-4">
-        <div class="link-content">
-          <h3>ã”æ¡ˆå†…</h3>
-          <ul>
-            <li><a href="https://knockoutkb.com/contact">ãŠå•ã„åˆã‚ã›</a></li>
-            <li><a href="https://knockoutkb.com/info/term">åˆ©ç”¨è¦ç´„</a></li>
-            <li><a href="https://knockoutkb.com/info/policy">ãƒ—ãƒ©ã‚¤ãƒã‚·ãƒ¼ãƒãƒªã‚·ãƒ¼</a></li>
-            <li><a href="https://knockoutkb.com/info/about_us">é‹å–¶ä¼šç¤¾æ¦‚è¦</a></li>
-            <li><a href="https://knockoutkb.com/info/recruit">æŽ¡ç”¨æƒ…å ±</a></li>
-            <li><a href="https://knockoutkb.com/info/sitemap">ã‚µã‚¤ãƒˆãƒžãƒƒãƒ—</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- ãƒ”ãƒƒã‚¯ã‚¢ãƒƒãƒ— -->
-      <div class="w-full lg:w-2/4 px-4">
-        <div class="footer-recommend-box">
-          <h3>ãƒ”ãƒƒã‚¯ã‚¢ãƒƒãƒ—</h3>
-
-          <div class="h-3"></div>
-
-          <div class="flex flex-wrap -mx-2">
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2273" target="_blank">
-                    <img src="/images/article/thumbnail/002273/df317a9b-3657-4b48-8594-9fd72784c567.jpg" alt="12.30 KNOCK OUT.71 ï½žK.O CLIMAX 2026ï½ž| å† ã‚¹ãƒãƒ³ã‚µãƒ¼æ±ºå®šï¼"/>
-                  </a>
-                </div>
-              </div>
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2271" target="_blank">
-                    <img src="/images/article/thumbnail/002271/378e0dd7-8f5f-4b89-ace9-82f7fc404079.jpg" alt="è½åˆé™½ä¸€æ°ãƒ»æˆæ¾¤ä¿Šè¼”æ°ã¨å…±ã«ä¼ç”»ãƒ»é–‹ç™ºã™ã‚‹ã€å…‰ã¨éŸ³ã§è¦–è¦šéšœãŒã„è€…ã¨æ™´çœ¼è€…ãŒæˆ¦ã†ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ã‚·ãƒ–æ ¼é—˜æŠ€ã€ŒLow Vision Boxingã€ã®é–‹å‚¬ãŒæ±ºå®šâ€¼"/>
-                  </a>
-                </div>
-              </div>
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2192" target="_blank">
-                    <img src="/images/article/thumbnail/002192/9bc96679-b242-4440-b5a5-fdf199ec3316.png" alt="KNOCK OUT å…¬å¼ã‚ªãƒ³ãƒ©ã‚¤ãƒ³ã‚·ãƒ§ãƒƒãƒ— ãƒªãƒ‹ãƒ¥ãƒ¼ã‚¢ãƒ«ã‚ªãƒ¼ãƒ—ãƒ³ã®ãŠçŸ¥ã‚‰ã›"/>
-                  </a>
-                </div>
-              </div>
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2161" target="_blank">
-                    <img src="/images/article/thumbnail/002161/9212271d-6214-4771-8d8d-ac85b7b1a2cf.png" alt="KNOCK OUTå…¬å¼LINEã‚¢ã‚«ã‚¦ãƒ³ãƒˆé–‹è¨­ã®ãŠçŸ¥ã‚‰ã›"/>
-                  </a>
-                </div>
-              </div>
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2351" target="_blank">
-                    <img src="/images/article/thumbnail/002351/6cb441c7-1a8c-4e2d-ab2f-22d37debfb3f.JPG" alt="ã‚´ãƒ¼ãƒ«ãƒ‡ãƒ³ãƒ›ã‚¤ãƒ¤ãƒ¼ Ã— ã‚«ã‚¤ã‚¸ presents KNOCK OUT.71 ï½žK.O CLIMAX 2026ï½žï½œæœ¨æ‘ äº®å½¦ã‚¤ãƒ³ã‚¿ãƒ“ãƒ¥ãƒ¼å…¬é–‹ï¼"/>
-                  </a>
-                </div>
-              </div>
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2350" target="_blank">
-                    <img src="/images/article/thumbnail/002350/d3249051-12e6-41d4-98c2-a97781bd8a05.jpg" alt="ã‚´ãƒ¼ãƒ«ãƒ‡ãƒ³ãƒ›ã‚¤ãƒ¤ãƒ¼ Ã— ã‚«ã‚¤ã‚¸ presents KNOCK OUT.71 ï½žK.O CLIMAX 2026ï½žï½œå¯ºå³¶ è¼ã‚¤ãƒ³ã‚¿ãƒ“ãƒ¥ãƒ¼å…¬é–‹ï¼"/>
-                  </a>
-                </div>
-              </div>
-                      </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="h-4"></div>
-
-    <div class="copyright text-center">
-      <p>&copy; 2025 KNOCKOUT MANAGEMENT Inc. All rights reserved.</p>
-    </div>
-
-  </div>
-</div>
-<!--===== FOOTER ENDS =======-->
-
-
-<!--===== JS SCRIPT LINK =======-->
-<!-- js -->
-<link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/event-BvU9uESS.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/swiperFactory-CbiXq0b_.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/scheduleSlider-C8Q59MnH.js" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" data-navigate-track="reload" /><script type="module" src="https://knockoutkb.com/build-web/assets/event-BvU9uESS.js" data-navigate-track="reload"></script>
-
-
-  <div
-  x-data="floatingPanel({
-            storageKey: 'fp:v2',          
-            ttlMs: 86400000  
-          })"
-  x-init="init()"
-  class="fixed bottom-2 top-auto left-2 right-auto sm:bottom-auto sm:top-24 sm:left-auto sm:right-4 z-50"
-  x-cloak
->
-  
-  <div
-    x-show="open"
-    x-ref="panel"
-    role="region"
-    aria-label="ãƒ•ãƒ­ãƒ¼ãƒ†ã‚£ãƒ³ã‚°ãƒ‘ãƒãƒ«"
-    class="relative w-52 aspect-[3/1] border border-amber-400 shadow-lg rounded-lg
-          origin-bottom-left will-change-transform"
-    :inert="!open"
-    style="display: none;"
-  >
-
-    <div class="w-52 aspect-[3/1] overflow-hidden rounded-lg shadow-md">
-      <div class="opacity-60 hover:opacity-100 relative h-full">
-        
-        <div x-ref="swiper" class="swiper h-full">
-          <div class="swiper-wrapper">
-            <div class="swiper-slide">
-              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/fanclub/kov_current">
-                <img
-                  src="https://knockoutkb.com/build-web/assets/banner_kov-Bm3M_iVl.webp"
-                  alt="KNOCK OUT VISION"
-                  class="w-full h-full object-cover pointer-events-none select-none"
-                >
-              </a>
-            </div>
-
-            <div class="swiper-slide">
-              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/application">
-                <img
-                  src="https://knockoutkb.com/build-web/assets/banner_join_fighter-D5HcrV5G.webp"
-                  alt="å‡ºå ´é¸æ‰‹å‹Ÿé›†ä¸­"
-                  class="w-full h-full object-cover pointer-events-none select-none"
-                >
-              </a>
-            </div>
-
-            <div class="swiper-slide">
-              
-              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/shop" >
-                <img
-                  src="https://knockoutkb.com/build-web/assets/banner_shop-BosECaCX.webp"
-                  alt="ã‚ªãƒ•ã‚£ã‚·ãƒ£ãƒ«ã‚·ãƒ§ãƒƒãƒ—ã‚µã‚¤ãƒˆ"
-                  class="w-full h-full object-cover pointer-events-none select-none"
-                >
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    
-    <div class="absolute -left-2 -top-2 sm:left-auto sm:-right-2
-                flex flex-col items-center gap-1 select-none z-10 opacity-75"
-    >
-      <button
-        type="button"
-        @click="close()"
-        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
-         items-center justify-center text-sm leading-none
-         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
-        aria-label="ãƒ‘ãƒãƒ«ã‚’é–‰ã˜ã‚‹"
-      ><span class="pointer-events-none">Ã—</span></button>
-
-      <button
-        type="button"
-        x-ref="prev"
-        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
-         items-center justify-center text-sm leading-none
-         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
-        aria-label="å‰ã¸"
-      ><span class="pointer-events-none">â†‘</span></button>
-
-      <button
-        type="button"
-        x-ref="next"
-        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
-         items-center justify-center text-sm leading-none
-         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
-        aria-label="æ¬¡ã¸"
-      ><span class="pointer-events-none">â†“</span></button>
-    </div>
-
-  </div>
-
-  
-  <button
-    x-show="!open"
-    x-transition.opacity
-    type="button"
-    @click="reopen()"
-    class="focus:outline-none hover:ring-2 hover:ring-gray-300 rounded-md w-10"
-  >
-    <img
-      class="opacity-40 w-full h-auto"
-      src="https://knockoutkb.com/build-web/assets/knockout-CyofX9km.png"
-      alt="ãƒ‘ãƒãƒ«ã‚’å†è¡¨ç¤º"
-    >
-  </button>
-</div>
-
-<link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/preloader-standalone-vPyUT18l.js" /><script type="module" src="https://knockoutkb.com/build-web/assets/preloader-standalone-vPyUT18l.js" data-navigate-track="reload"></script></body>
-</html>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<!-- saved from url=(0040)index.php -->
+<HTML lang=ja>
+<HEAD>
+<title>GBR&gt;ŽŽ‡Œ‹‰Ê&gt;yK-1zƒVƒ…ƒ‹ƒgA‹t“]KOŸ—˜‚ÅSƒwƒr[‹‰‰¤ŽÒ‚ÉI@•‘ Aƒzƒ“ƒ}ƒ“Aƒoƒ“ƒi‚ª”s‚ê‚é‘å”g—</title>
+<SCRIPT language=javascript src=""></SCRIPT>
+<SCRIPT language=javascript 
+src="../../news/images/jscript.js"></SCRIPT>
+<SCRIPT language=javascript>
+<!--
+function openWin1(myLink,wNo){
+var winNo;winNo="mLink"+wNo;
+var scriptmLink=window.open(myLink,winNo,"location=no,menubar=no,status=no,titlebar=no,toolbar=no,resizable=no,scrollbars=no,width=360,height=370");
+}
+
+function openWin2(myLink,wNo){
+var winNo;winNo="mLink"+wNo;
+var scriptmLink=window.open(myLink,winNo,"location=no,menubar=no,status=no,titlebar=no,toolbar=no,resizable=no,scrollbars=yes,width=540");
+}
+
+//-->
+</SCRIPT>
+<META http-equiv=Content-Type content="text/html; charset=SHIFT_JIS">
+<META content="MSHTML 6.00.2800.1400" name=GENERATOR>
+<LINK media=screen 
+href="../../news/GBR%20--%83S%83b%83h%A5%83u%83%8C%83X%A5%83U%A5%83%8A%83%93%83O--.files/win_ie.css" rel=stylesheet>
+<CSSCRIPTDICT 
+import> 
+<SCRIPT src="../../news/images/CSScriptLib.js" 
+type=text/javascript></SCRIPT>
+</CSSCRIPTDICT><CSACTIONDICT> 
+<SCRIPT type=text/javascript><!--
+var preloadFlag = false;
+function preloadImages() {
+	if (document.images) {
+		over_menu_sokuho_01 = newImage(/*URL*/'image/menu_sokuho_02.gif');
+		over_menu_news = newImage(/*URL*/'image/menu_news_02.gif');
+		over_menu_dream_spa_01 = newImage(/*URL*/'image/menu_dream_spa_02.gif');
+		over_menu_movie_01 = newImage(/*URL*/'image/menu_movie_02.gif');
+		over_menu_report_01 = newImage(/*URL*/'image/menu_report_02.gif');
+		over_menu_tec_01 = newImage(/*URL*/'image/menu_tec_02.gif');
+		over_menu_kike_01 = newImage(/*URL*/'image/menu_kike_02.gif');
+		over_menu_ippitsu_01 = newImage(/*URL*/'image/menu_ippitsu_02.gif');
+		over_menu_midokoro_01 = newImage(/*URL*/'image/menu_midokoro_02.gif');
+		over_menu_link_01 = newImage(/*URL*/'image/menu_link_02.gif');
+		over_menu_meikan_01 = newImage(/*URL*/'image/menu_meikan_02.gif');
+		over_menu_screen_01 = newImage(/*URL*/'image/menu_screen_02.gif');
+		over_menu_sche_01 = newImage(/*URL*/'image/menu_sche_02.gif');
+		over_menu_samurai_01 = newImage(/*URL*/'image/menu_samurai_02.gif');
+		over_menu_gutz_01 = newImage(/*URL*/'image/menu_gutz_02.gif');
+		over_menu_mag_01 = newImage(/*URL*/'image/menu_mag_02.gif');
+		preloadFlag = true;
+	}
+}
+
+// --></SCRIPT>
+</CSACTIONDICT> 
+<style type="text/css">
+<!--
+a {  text-decoration: none}
+a:link {  color: #333333}
+a:hover {  color: #FF3300; text-decoration: underline}
+.news {  line-height: 18px; text-decoration: none; font-size: 13px}
+.style2 {color: #FF0000}
+.style3 {color: #0000FF}
+.style4 {font-size: 12px}
+.style5 {line-height: 18px; text-decoration: none; font-size: 12px; }
+-->
+</style>
+<!-- Copyright 2000, 2001, 2002 Macromedia, Inc. All rights reserved. -->
+<!-- Copyright 2000, 2001, 2002 Macromedia, Inc. All rights reserved. -->
+</HEAD>
+<BODY text=#444444 bgColor=#ffffff leftMargin=0 topMargin=0 
+onload=preloadImages(); marginheight="0" marginwidth="0" vlink="#333333">
+<CENTER>
+  <table border="0" cellspacing="0" cellpadding="0" width="762">
+    <tr> 
+      <td colspan="3"><a name=top></a></td>
+    </tr>
+    <tr> 
+      <td width="160"><img src="../../../images/top_00.gif" width="160" height="57" alt="GBR`ƒSƒbƒgƒuƒŒƒXƒUƒŠƒ“ƒO`Ši“¬‹Z‘‡î•ñƒEƒFƒuƒ}ƒKƒWƒ“"></td>
+      <td width="356"><img src="../../../images/top_01.gif" width="356" height="57" alt="K-1APRIDE(ƒvƒ‰ƒCƒh)‚ÌŽŽ‡‘¬•ñƒjƒ…[ƒX‚©‚çƒeƒNƒjƒbƒNuÀAƒCƒ“ƒ^ƒrƒ…[VTR‚âŠi“¬‹Z‘IŽè•ÇŽ†‚Ü‚ÅŠi“¬‹Zî•ñ–žÚ‚Ì‘‡î•ñƒEƒFƒuƒ}ƒKƒWƒ“IGBR`ƒSƒbƒgEƒuƒŒƒXEƒUEƒŠƒ“ƒO`"></td>
+      <td width="246"><img src="../../../images/top_02.gif" width="227" height="57" alt="Ši“¬‹Z‘¬•ñ•ƒjƒ…[ƒX‚È‚çGBR‚Ìƒƒ‹ƒ}ƒK‚Å‚¢‚¿‚Í‚â‚­GETI‚»‚Ì‘¼AŠi“¬‹ZŒŽŠÔƒXƒPƒWƒ…[ƒ‹E‘IŽè–¼ŠÓEŠi“¬ƒRƒ‰ƒ€“™"></td>
+    </tr>
+    <tr> 
+      <td colspan="3">
+        <table width="730" border="0" cellspacing="0" cellpadding="0">
+          <tr> 
+            <td width="175" align="center" bgcolor="#b91b00" valign="top" rowspan="2"> 
+              <p><br>
+              </p>
+              <table border="1" cellspacing="1" cellpadding="3" bgcolor="#b91b00" width="150" bordercolor="#FFFFFF">
+                <tr> 
+                  <td bgcolor="#003399" height="18" bordercolor="#FFFFFF" align="center"><b><font size="2" color="#FFFFFF">GBR‚É“ü‰ï‚·‚é</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><a href="../../../chrginfo.html"><font size="2">‰ïˆõ“o˜^‚Í‚±‚¿‚ç</font></a></b></td>
+                </tr>
+              </table>
+              <br>
+              <table border="1" cellspacing="1" cellpadding="3" bgcolor="#b91b00" width="150" bordercolor="#FFFFFF">
+                <tr> 
+                  <td bgcolor="#3399FF" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../index.html"><font color="#FFFFFF">ƒTƒCƒgƒgƒbƒv</font></a></font></b></td>
+                </tr>
+              </table>
+              <br>
+              <table border="1" cellspacing="1" cellpadding="3" bgcolor="#b91b00" width="150" bordercolor="#FFFFFF">
+                <tr> 
+                  <td bordercolor="#b91b00" align="center"><b><font size="2" color="#FFFFFF">–³—¿ƒRƒ“ƒeƒ“ƒc</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font size="2" color="#FFFFFF">‘¬•ñ</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../news/news.htm">ƒjƒ…[ƒX</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../result.htm"><font color="#999999">ŽŽ‡Œ‹‰Ê</font></a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font color="#FFFFFF" size="2">‚»‚Ì‘¼</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../schedule/schedule.htm">ŒŽŠÔƒXƒPƒWƒ…[ƒ‹</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../link/link.htm">Ši“¬ƒŠƒ“ƒN</a></font></b></td>
+                </tr>
+              </table>
+              <br>
+              <table border="1" cellspacing="1" cellpadding="3" bgcolor="#b91b00" width="150" bordercolor="#FFFFFF">
+                <tr> 
+                  <td bgcolor="#b91b00" bordercolor="#b91b00" align="center"><b><font size="2" color="#FFFFFF">—L—¿ƒRƒ“ƒeƒ“ƒc</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font color="#FFFFFF" size="2">“ÁW</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../closeup/closeup.htm">ƒNƒ[ƒYƒAƒbƒvI</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font color="#FFFFFF" size="2">“®‰æ</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../ringsidemovie/ringsidemovie.htm">ƒŠƒ“ƒOƒTƒCƒhƒ€[ƒr[</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../dreamspar/dreamspar.htm">ƒhƒŠ[ƒ€ƒXƒp[ƒŠƒ“ƒO</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../technique/technique.htm">ƒeƒNƒjƒbƒNuÀ</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../interviewmovie/interviewmovie.htm">VTRƒCƒ“ƒ^ƒrƒ…[</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../roundgirl/roundgirl.htm">ƒ‰ƒEƒ“ƒhƒK[ƒ‹</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font color="#FFFFFF" size="2">‚æ‚Ý‚à‚Ì</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../fightingreport/fightingreport.htm">ƒtƒ@ƒCƒeƒBƒ“ƒOƒŒƒ|[ƒg</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../interview/interview.htm">ƒCƒ“ƒ^ƒrƒ…[</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../ippitu/ippitu.htm">ƒRƒ‰ƒ€Eˆê•M“ü°</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font color="#FFFFFF" size="2">‚»‚Ì‘¼</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../mailmagazine/mailmagazine.htm">’´‘¬Iƒ[ƒ‹ƒ}ƒKƒWƒ“</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../kabegami/kabegami.htm">•ÇŽ†</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../playermeikan/playermeikan.htm">Ši“¬‘IŽè–¼ŠÓ</a></font></b></td>
+                </tr>
+              </table>
+              <p><br>
+                <a href="mailto:gbr@hajimail.jp"> <img src="../../../images/button_ikenbako.gif" width="150" height="26" alt="‚f‚a‚q‚Ö‚Ì“ŠeE‚²ˆÓŒ©‚Í‚±‚¿‚çI" border="0"></a></p>
+              <p>@ </p>
+              <table width="150" border="1" cellspacing="1" cellpadding="5" bgcolor="#CCCCCC" bordercolor="#666666">
+                <tr> 
+                  <td bgcolor="#FFFFFF" bordercolor="#666666" align="center"> 
+                    <font size="1">“®‰æÄ¶‚É‚ÍWindows Media Player9ˆÈã‚ª•K—v‚Å‚·B<br>
+                    ˆÈ‰º‚æ‚èƒ_ƒEƒ“ƒ[ƒhi–³žj<br>
+                    ‚µ‚Ä‚­‚¾‚³‚¢B<br>
+                    </font><a href="http://www.microsoft.com/japan/windows/windowsmedia/download/" target="_blank"> 
+                    <img src="https://www.microsoft.com/windows/windowsmedia/images/Download_88x31_ani.gif"
+width="88"height="31"border="0" alt="Get Windows Media Player" vspace="7"></a> 
+                  </td>
+                </tr>
+              </table>
+              <p><BR>
+                <BR>
+              </p>
+            </td>
+            <td width="555" valign="top"><font size="2"><img height=19 src="../../../images/bar_01.gif" width=528 border=0> 
+              </font> </td>
+          </tr>
+          <tr>
+            <td width="555" valign="top" align="center"> 
+              <table width="500" border="0" cellspacing="10" cellpadding="0">
+                <tr> 
+                  <td><img src="../bar_result.gif" width="500" height="30"></td>
+                </tr>
+                <tr> 
+                  <td valign="top" align="right" height="415"> <b><a href="../result.htm"><b><font color="#FF0000" size="2">âŽŽ‡Œ‹‰ÊTOP‚É–ß‚é</font></b></a></b><br>
+                    <br>
+                    <table width="100%" border="0" cellspacing="0" cellpadding="3">
+                      <tr bgcolor="#0066CC"> </tr>
+                      <tr> 
+                        <td width="1%" bgcolor="#000066"></td>
+                        <td bgcolor="#CDCDCD"> 
+                          <p><font size="2"><b>yK-1zƒVƒ…ƒ‹ƒgA‹t“]KOŸ—˜‚ÅSƒwƒr[‹‰‰¤ŽÒ‚ÉI@•‘ Aƒzƒ“ƒ}ƒ“Aƒoƒ“ƒi‚ª”s‚ê‚é‘å”g—</b></font></p>
+                        </td>
+                        <td align="right" width="20%" bgcolor="#CCCCCC"> 
+                          <p><font size="2">2007/03/04</font></p>
+                        </td>
+                      </tr>
+                      <tr> 
+                        <td colspan="3" bgcolor="#000066"></td>
+                      </tr>
+                      <tr> 
+                        <td colspan="3"> 
+                          <p class="news"><b><font color="#FF0000"><span class="news">FEG/ƒtƒWƒeƒŒƒr<br>
+                            uK-1 WORLD GP IN YOKOHAMAv</span></font></b><span class="news"><br>
+                            2007”N3ŒŽ4“úi“új_“ÞìE‰¡•lƒAƒŠ[ƒi<br>
+                            ŠJê14F00@ŠJŽn15F00@ŠÏO9.650liŽåÃŽÒ”­•\j<br>
+                            </span><b><font color="#FF0000"><span class="news"><br>
+                            <img src="../images/2007_03/20070304_k-1_01.jpg" width="500" height="331"><br>
+                            <br>
+                            </span></font></b>¥‘æ9ŽŽ‡@K-1ƒX[ƒp[ƒwƒr[‹‰‰‘ã‰¤ŽÒŒˆ’èí@K-1ƒ‹[ƒ‹@3•ª3R‰„’·2R<br>
+                            ›<font color="#FF0000">ƒZ[ƒ€EƒVƒ…ƒ‹ƒg</font>iƒIƒ‰ƒ“ƒ_/³“¹‰ïŠÙj<br>
+                            KO@2R0•ª24•b@¦¶ƒXƒgƒŒ[ƒg<br>
+                            œ<font color="#0000FF">ƒŒƒCEƒZƒtƒH[</font>iƒjƒ…[ƒW[ƒ‰ƒ“ƒh/ƒŒƒCEƒZƒtƒH[ƒtƒ@ƒCƒgƒAƒJƒfƒ~[j<br>
+                            ¦ƒVƒ…ƒ‹ƒg‚ª‰‘ãƒX[ƒp[ƒwƒr[‹‰‰¤ŽÒ‚ÉA‚­B<br>
+                            <br>
+                            <img src="../images/2007_03/20070304_k-1_02.jpg" width="320" height="212" align="right">@”÷Î‚ð•‚‚©‚×‚È‚ª‚çƒŠƒ“ƒO‚ÉŒü‚¤ƒZƒtƒH[AƒVƒ…ƒ‹ƒg‚Í‹óŽèˆß‚ð’…‚Ä‚Ì“üê‚¾Bƒ^ƒCƒgƒ‹ƒ}ƒbƒ`éŒ¾‚ªs‚í‚êA—¼‘‚Ì‘‰Ì‘t‚ÌŒãA‰‘ãƒX[ƒp[ƒwƒr[‹‰‰¤ÀŒˆ’èí‚ª‚¢‚æ‚¢‚æŽn‚Ü‚éB</p>
+                          <p class="news">@1RAƒVƒ…ƒ‹ƒg‚ª‰Eƒ[‚©‚çˆ³—Í‚ðŠ|‚¯‚Ä‘O‚Éo‚éB‚»‚Ì’¼ŒãAƒZƒtƒH[‚ª¶‰E‚ÌƒtƒbƒN‚Åƒ‰ƒbƒVƒ…I@ƒVƒ…ƒ‹ƒg‚ðƒ[ƒv‚É’Ç‚¢‹l‚ß‚Ä‘åŠ½º‚ª•¦‚«‹N‚±‚éB—âÃ‚ÈƒVƒ…ƒ‹ƒg‚Í¶‚Ì‘OR‚è‚Å“Ë‚«•ú‚µA¶ƒnƒCƒLƒbƒN‚ÖŒq‚°‚éB<br>
+                            <br>
+                            <img src="../images/2007_03/20070304_k-1_03.jpg" width="320" height="212" align="right">@ƒZƒtƒH[‚ªƒpƒ“ƒ`‚Å“ü‚Á‚Ä‚¢‚±‚¤‚Æ‚·‚é‚ÆAƒWƒƒƒu‚ÅŒ}‚¦Œ‚‚ÂƒVƒ…ƒ‹ƒgBƒZƒtƒH[‚Í—¼˜r‚Ô‚ç‚è‚Ìƒm[ƒK[ƒh‚Åê“à‚ð•¦‚©‚¹AƒVƒ…ƒ‹ƒg‚Ìƒpƒ“ƒ`‚ÆƒqƒUR‚è‚ð‘Ì‚ð”P‚Á‚Ä‚©‚í‚µ‚Ä‚¢‚­BƒtƒbƒN‚Å‘ÎR‚·‚éƒZƒtƒH[‚ðƒVƒ…ƒ‹ƒg‚ª•ß‚Ü‚¦‚ÄƒqƒUR‚èB<br>
+                            <br>
+                            @‚»‚Ì’¼ŒãAƒSƒ“ƒO‚Æ“¯Žž‚ÉƒZƒtƒH[‚Ì¶ƒtƒbƒN‚ªƒqƒbƒgI@‘±‚­‘«•¥‚¢‹C–¡‚Ì‰Eƒ[‚ÅƒVƒ…ƒ‹ƒg‚Ì‹‘Ì‚ª•ö‚ê—Ž‚¿‚Äƒ_ƒEƒ“‚É‚È‚Á‚½I@g‚Ü‚³‚©Ih‚Æ‚¢‚¤•\î‚Å‰¡“|‚µ‚É‚È‚Á‚½ƒVƒ…ƒ‹ƒg‚¾‚Á‚½‚ªAƒJƒEƒ“ƒgˆÈ“à‚É—§‚¿ã‚ª‚èƒ‰ƒEƒ“ƒhI—¹‚Æ‚È‚Á‚½B</p>
+                          <p class="news"><img src="../images/2007_03/20070304_k-1_05.jpg" width="320" height="212" align="right">@2RA¶‘OR‚è‚ð‘½—p‚·‚éƒVƒ…ƒ‹ƒgB‹ß•t‚­‚ÆƒqƒUR‚èAƒZƒtƒH[‚ªƒtƒbƒN‚Å‘O‚Éo‚½‚Æ‚±‚ë‚ÅAƒVƒ…ƒ‹ƒg‚ª¶ƒXƒgƒŒ[ƒg‚ðƒJƒEƒ“ƒ^[‚ÅƒAƒS‚É“Ë‚«Žh‚·I@¡“x‚ÍƒZƒtƒH[‚ª‘å‚ÌŽš‚Éƒ_ƒEƒ“I@ƒZƒtƒH[‚Í—§‚¿ã‚ª‚é‚±‚Æ‚ªo—ˆ‚¸AƒVƒ…ƒ‹ƒg‚Ì‹t“]KOŸ‚¿‚Æ‚È‚Á‚½B</p>
+                          <p class="news">u‚±‚ÌŸ—˜‚ÅŽ©•ª‚ª^‚Ì‰¤ŽÒ‚¾‚ÆØ–¾‚³‚ê‚½‚ÆŽv‚¢‚Ü‚·vƒVƒ…ƒ‹ƒg‚Í‰ü‚ß‚Ä‚Ìgâ‘Î‰¤ŽÒhéŒ¾BVÝ‚³‚ê‚½”’‚¢ƒX[ƒp[ƒwƒr[‹‰‰¤À‚Ìƒxƒ‹ƒg‚ð˜‚ÉŠª‚¢‚½B</p>
+                          <p class="news"><img src="../images/2007_03/20070304_k-1_06.jpg" width="199" height="300" align="right"><b>œƒVƒ…ƒ‹ƒg‚ÌƒRƒƒ“ƒg</b><br>
+                            uƒxƒ‹ƒg‚ª‚à‚¤ˆê–{‘‚¦‚ÄŠð‚µ‚¢BŽÀ‚Í—ûK’†‚É¶‚Ì‚Â‚Üæ‚ð’É‚ß‚Ä“¾ˆÓ‚Ì‘OR‚è‚ð‚ ‚Ü‚èo‚¹‚È‚©‚Á‚½B‚»‚Ì‚½‚ßƒZƒtƒH[‚ÉŽv‚Á‚½ˆÈã‚ÉŠÔ‡‚¢‚ð‹l‚ß‚ç‚ê‚½‚ÆŽv‚¤BƒZƒtƒH[‚Í‚©‚È‚è‘Îô‚ð—û‚Á‚Ä‚«‚½‚¾‚ë‚¤‚ªAŒ‹‰Ê‚Æ‚µ‚Ä‰´‚Í‚»‚ñ‚È‚ÉŠÈ’P‚¶‚á‚È‚¢‚æB<br>
+                            <br>
+                            @‚Â‚Üæ‚Ì‰ö‰ä‚ª‚ ‚Á‚½‚©‚çA‰^‚æ‚­ƒ_ƒEƒ“‚ðŽæ‚ê‚½‚Æ‚¢‚¤‚¾‚¯‚Ì‚±‚ÆB³’¼Œ¾‚¤‚ÆA‚ ‚ê‚Íƒpƒ“ƒ`‚ÌÕŒ‚‚Å“|‚ê‚½‚Ì‚Å‚Í‚È‚­A‰Ÿ‚³‚ê‚Ä“|‚ê‚½‚¾‚¯B<br>
+                            <br>
+                            @–h‰qí‚Ì‘ŠŽè‚Í“Á‚ÉŠó–]‚Í‚È‚¢‚ªA‰¤ÀŒˆ’èí‚Ì‘ŠŽè‚ª‚È‚ñ‚ÅƒZƒtƒH[‚È‚Ì‚©‚Æ‚¢‚¤‹^–â‚ª‚ ‚Á‚½BƒZƒtƒH[‚¾‚Æ‚¢‚¤——R‚ª•ª‚©‚ç‚È‚¢B‚±‚ê‚©‚ç‚Íƒ‰ƒ“ƒLƒ“ƒO‚ðì‚Á‚Ä‚à‚ç‚Á‚ÄA’§íŽÒ‚ðŒˆ‚ß‚Ä‚à‚ç‚Á‚½•û‚ª‰´‚àŠy‚µ‚¢v</p>
+                          <hr>
+                          <span class="news"><img src="../images/2007_03/20070304_k-1_07.jpg" width="500" height="331"><br>
+                          ¥‘æ8ŽŽ‡@K-1ƒwƒr[‹‰i100kgˆÈ‰ºjƒ^ƒCƒgƒ‹ƒ}ƒbƒ`’§íŽÒŒˆ’èí<br>
+                          K-1ƒ‹[ƒ‹@3•ª3R‰„’·2R<br>
+                          ›<font color="#FF0000">“¡–{—S‰î</font>i“ú–{/MONSTER FACTORYj<br>
+                          KO@‰„’·1R1•ª23•b@¦¶ƒnƒCƒLƒbƒN<br>
+                          œ<font color="#0000FF">•‘ </font>i“ú–{/³“¹‰ïŠÙj<br>
+                          <br>
+                          <img src="../images/2007_03/20070304_k-1_08.jpg" width="320" height="212" align="right">@ƒwƒr[‹‰ƒxƒ‹ƒg‚Ö‚Ì’§íŒ ‚ð“q‚¯‚ÄA“ú–{l“ñl‚ªŒƒ“ËB“ú–{lÅ‹­‚ÌÀ‚Í‚Ç‚¿‚ç‚Ì‚à‚Ì‚É‚È‚é‚Ì‚©H 
+                          </span> 
+                          <p class="news">@1RAƒI[ƒ\ƒhƒbƒNƒX‚É\‚¦‚½•‘ ‚É“¡–{‚ª‰Eƒ[‚ð•ú‚Á‚Ä‚¢‚­Bƒpƒ“ƒ`‚ð‰·‘¶‚µ‚Ä¶‰E‚Ìƒ[‚ð•ú‚Á‚Ä‚¢‚­“¡–{A•‘ ‚ÍƒWƒƒƒuB•‘ ‚Ì¶ƒ~ƒhƒ‹‚Æ“¡–{‚Ì‰EƒtƒbƒN‚ªŒðö‚·‚éB“¡–{‚à¶ƒ~ƒhƒ‹A•‘ ‚Í‰Eƒ[B“¡–{‚Ì“®‚«‚ª‚¢‚¢B</p>
+                          <p class="news"><img src="../images/2007_03/20070304_k-1_09.jpg" width="320" height="212" align="right">@2RA•‘ ‚ÌƒWƒƒƒu‚É¶ƒ~ƒhƒ‹‚ð‡‚í‚¹‚é“¡–{B•‘ ‚ªƒƒ“ƒc[‚ð•ú‚Á‚Ä¶ƒ~ƒhƒ‹B‘O‚Éo‚é•‘ ‚É“¡–{‚Ì¶ƒtƒbƒN‚ª‹ó‚ðØ‚éB<br>
+                            <br>
+                            @ˆ³—Í‚ðŠ|‚¯‚Ä‚¢‚­‚Ì‚Í•‘ ‚¾‚ªA‹——£‚ð‹l‚ß‚é‚Æ“¡–{‚Ìƒpƒ“ƒ`‚ª”ò‚ñ‚Å‚­‚é‚½‚ßUŒ‚‚ÉŒq‚ª‚ç‚È‚¢B“¡–{‚Ìƒƒ“ƒc[A¶ƒAƒbƒp[B•‘ ‚Ìƒpƒ“ƒ`‚Í‹ó‚ðØ‚éB“¡–{‚ÌR‚è‚É‚æ‚é—D¨‚ª–Ú—§‚ÂB</p>
+                          <p class="news"><img src="../images/2007_03/20070304_k-1_10.jpg" width="320" height="212" align="right">@3RA•‘ ‚ªƒTƒEƒXƒ|[‚É‚È‚Á‚Ä¶ƒ~ƒhƒ‹‚ð˜A”­‚µ‚Ä‚¢‚­B“¡–{‚à‰E‚ðL‚Î‚·B•‘ ‚Ìƒeƒ“ƒJƒI‚É“¡–{‚ª¶‰E‚ÌƒtƒbƒN‚ð•Ô‚µA•‘ ‚ª‰EƒXƒgƒŒ[ƒg‚Å“Ë‚Áž‚Þ‚Æ‚â‚Í‚è“¡–{‚ª¶‰E‚ÌƒtƒbƒN‚ÅŒ}‚¦Œ‚‚ÂB•‘ ‚ª‘O‚Éo‚é‚Æ“¡–{‚Í‰EƒCƒ“ƒ[‚Åƒoƒ‰ƒ“ƒX‚ð•ö‚³‚¹Aƒpƒ“ƒ`‚ÖŒq‚°‚Ä‚¢‚­B<br>
+                            <br>
+                            @•‘ ‚Ì¶ƒnƒCA‚·‚®‚É¶‰EƒtƒbƒN‚ð•Ô‚·“¡–{BƒJƒEƒ“ƒ^[‚ðŒx‰ú‚·‚é‚½‚ß‚©A•‘ ‚ÌUŒ‚‚ªŒq‚ª‚ç‚È‚¢B•‘ ‚ª‰E‚ÌƒXƒgƒŒ[ƒg‚ðo‚µ‚Ä‘O‚Éo‚é‚àA“¡–{‚Í¶‰E‚ÌƒtƒbƒN‚©‚ç‘g‚Ý•t‚­B‚»‚µ‚ÄAƒ‰ƒXƒg”•b‚Ì‚Æ‚±‚ë‚Å“¡–{‚Ì‰EƒtƒbƒN‚ªƒqƒbƒgI@ˆê‹C‚Éƒpƒ“ƒ`‚Åƒ‰ƒbƒVƒ…‚ðŠ|‚¯‚é“¡–{I@‚»‚±‚ÅƒSƒ“ƒO‚ª–Â‚Á‚½B</p>
+                          <p class="news"><img src="../images/2007_03/20070304_k-1_11.jpg" width="320" height="238" align="right">@”»’è‚Í30-30A30-29A30-30‚Å“¡–{‚É1•[“ü‚é‚àƒhƒ[B‰„’·í‚Ö“Ë“ü‚·‚é‚±‚Æ‚É‚È‚Á‚½‚ªAŠp“c‹£‹Z“Š‡ƒvƒƒfƒ…[ƒT[‚ªƒŠƒ“ƒO‚Éã‚ª‚èAu—¼‘IŽèA‚±‚ê‚Íƒwƒr[‹‰’§íŽÒŒˆ’èí‚Ì‘åŽ–‚ÈŽŽ‡‚Å‚·B‚»‚ê‚È‚Ì‚É‘g‚Ý•t‚«‚ª‘½‚¢I@‚±‚Ì‚æ‚¤‚È“WŠJ‚ª‘±‚­‚È‚ç—¼ŽÒŽ¸Ši‚É‚µ‚Ü‚·Iv‚Æžú‚ð”ò‚Î‚µ‚½B</p>
+                          <p class="news">@‰„’·íA•‘ ‚Ì¶ƒnƒC‚É“¡–{‚ª‰EƒtƒbƒNB•‘ ‚ÌƒWƒƒƒu‚É“¡–{‚Ì”ò‚Ñž‚Ý—l‚Ì¶‚ªƒqƒbƒgI@•‘ ‚ª‘å‚«‚­‹Â‚¯”½‚éB•‘ ‚à‰EƒXƒgƒŒ[ƒg‚Å‘O‚Éo‚é‚ªA“¡–{‚ª‘g‚Ý•t‚­BƒuƒŒƒCƒN‚ÌŒãAˆêuŠÔ‚ð‚¨‚¢‚Ä“¡–{‚Ü‚³‚©‚Ì¶ƒnƒCƒLƒbƒN‚ªƒqƒbƒgI@‘O‚Ì‚ß‚è‚É•‘ ‚ª•ö‚ê—Ž‚¿‚éI@‚È‚ñ‚ÆƒmƒbƒNƒAƒEƒgI@•‘ ‚Ì‰åé‚ª‚Â‚¢‚É•ö‚ê—Ž‚¿‚½I</p>
+                          <p class="news"><img src="../images/2007_03/20070304_k-1_12.jpg" width="320" height="212" align="right">@¢‘ãŒð‘ã‚ð¬‚µ‹‚°‚½“¡–{‚ÍuŽŸAƒwƒr[‹‰ƒ^ƒCƒgƒ‹ƒ}ƒbƒ`•K‚¸Ÿ‚¿‚Ü‚·I@‰ž‰‡‚æ‚ë‚µ‚­‚¨Šè‚¢‚µ‚Ü‚·v‚ÆƒnƒŠí‚ÖŒü‚¯‚Ä—Y‹©‚Ñ‚ð‹“‚°‚½B</p>
+                          <p class="news"><b>œ“¡–{‚ÌƒRƒƒ“ƒg</b><br>
+                            uƒeƒNƒjƒbƒNŽ©‘Ì‚Í‚»‚ñ‚È‚É•Ï‚í‚Á‚Ä‚È‚¢‚Å‚·‚ªA–l‚ªŒoŒ±‚ðÏ‚ñ‚ÅƒXƒs[ƒh‚àã‚ª‚Á‚Ä‚»‚ê‚ÅŸ‚Ä‚½‚ÆŽv‚¢‚Ü‚·B‘ŠŽè‚Ìƒy[ƒX‚Éæ‚ç‚È‚¢‚æ‚¤‚ÉŽ©•ª‚Ì’†‚Å‹CŽ‚¿‚ð—}‚¦‚Ü‚µ‚½B3RŽc‚è15•b‚Ìƒ‰ƒbƒVƒ…‚ÅŒø‚¢‚Ä‚¢‚é‚ÆŠmM‚µ‚Ü‚µ‚½‚ËB‚»‚ê‚Å‰„’·‚ÅƒnƒCƒLƒbƒN‚ðo‚µ‚Ä‚Ý‚½‚çãŽè‚¢‚±‚Æ“–‚½‚Á‚½‚Æ‚¢‚¤Š´‚¶v</p>
+                          <p class="news"><b>œ•‘ ‚ÌƒRƒƒ“ƒg</b><br>
+                            u³’¼Œ¾‚Á‚ÄA‚¢‚Â‚àƒTƒEƒXƒ|[‚Ås‚­‚ñ‚Å‚·‚ª¡‰ñƒI[ƒ\ƒhƒbƒNƒX‚É‚µ‚½‚Ì‚Í‰E‘«‚ð’É‚ß‚Ä‚¢‚½•”•ª‚ª‚ ‚èA‹——£‚ðì‚Á‚Ä‚¢‚­‚±‚Æ‚ªo—ˆ‚Ü‚¹‚ñ‚Å‚µ‚½BƒI[ƒ\ƒhƒbƒNƒX‚Å“¬‚¤‚Ì‚ÍŠµ‚ê‚Ä‚¢‚È‚¢‚Ì‚Å‚¿‚å‚Á‚ÆŒ©‡‚Á‚Ä‚µ‚Ü‚Á‚½Bi‰ö‰ä‚ÌŒ´ˆö‚Íj‘Ìd‚ð—Ž‚Æ‚·‚Ì‚ª‚µ‚ñ‚Ç‚­‚Ä•‰’S‚ª‚©‚©‚Á‚½‚½‚ß‚Å‚·B‰÷‚µ‚¢‹CŽ‚¿‚Í‚ ‚è‚Ü‚·‚ªA“¡–{‚É‚Íƒ^ƒCƒgƒ‹‚ðŠl‚Á‚Ä‚à‚ç‚¢‚½‚¢v</p>
+                          <hr>
+                          <span class="news"><img src="../images/2007_03/20070304_k-1_13.jpg" width="500" height="331"><br>
+                          <br>
+                          ¥‘æ7ŽŽ‡@K-1ƒwƒr[‹‰i100kgˆÈ‰ºjƒ^ƒCƒgƒ‹ƒ}ƒbƒ`’§íŽÒŒˆ’èí<br>
+                          K-1ƒ‹[ƒ‹@3•ª3R‰„’·2R<br>
+                          ›<font color="#FF0000">ƒoƒ_EƒnƒŠ</font>iƒ‚ƒƒbƒR/ƒVƒ‡[ƒ^ƒCƒ€j<br>
+                          KO@2R2•ª46•b@¦‰EƒXƒgƒŒ[ƒg<br>
+                          œ<font color="#0000FF">ƒ‹ƒXƒ‰ƒ“EƒJƒ‰ƒGƒt</font>iƒƒVƒA/ƒtƒŠ[j <br>
+                          <br>
+                          <img src="../images/2007_03/20070304_k-1_14.jpg" width="320" height="271" align="right">@ð”N‚Ìƒ[ƒ‹ƒhGPŠJ–‹í‚Å¶‚Ü‚ê‚½ˆö‰‚ÌŒˆ’…íBK-1Žjã‚É—á‚ðŒ©‚È‚¢ˆâ¦ƒ}ƒbƒ`‚ªŽn‚Ü‚éBƒJƒ‰ƒGƒt‚ª•Ô‚è“¢‚¿‚É‚·‚é‚Ì‚©A‚»‚ê‚Æ‚àƒnƒŠ‚ª‘O‰ñ‚Ì”sí‚ð•¥@‚·‚é‚Ì‚©H 
+                          </span> 
+                          <p class="news">@1RAƒnƒŠ‚Ìƒ[‚É¶ƒtƒbƒN‚ð‡‚í‚¹‚½ƒJƒ‰ƒGƒtB‚»‚ê‚ð‡}‚É‚¢‚«‚È‚è‘Å‚¿‡‚¢‚ªŽn‚Ü‚éI@—¼ŽÒ‚Ìƒpƒ“ƒ`‚ÆƒLƒbƒN‚ªŒƒ‚µ‚­ŒðöBƒJƒ‰ƒGƒt‚ÌƒoƒbƒNƒLƒbƒNAƒqƒUR‚èBƒnƒŠ‚Ìƒ[•ƒnƒCƒLƒbƒNB<br>
+                            <br>
+                            @ƒJƒ‰ƒGƒt‚Í”ò‚Ñž‚Þ‚æ‚¤‚È‰EƒtƒbƒN‚©‚çƒ[AƒnƒŠ‚ÍƒJƒ‰ƒGƒt‚ÌUŒ‚‚ð‚©‚í‚µ‚È‚ª‚ç‰Eƒ[‚ð’@‚«ž‚ñ‚Å‚¢‚­BƒJƒ‰ƒGƒt‚Ì”ò‚Ñž‚Ý—l‚Ì‰EƒXƒgƒŒ[ƒgAƒnƒŠ‚à‚·‚®‚É‰EƒtƒbƒN‚ð•Ô‚·BƒXƒs[ƒhŠ´ˆì‚ê‚éU–h‚Éê“à‚ª•¦‚­I</p>
+                          <p class="news"><img src="../images/2007_03/20070304_k-1_15.jpg" width="320" height="212" align="right">@2RAƒpƒ“ƒ`‚Å‘O‚Éo‚éƒJƒ‰ƒGƒtA¨‚¢—]‚Á‚ÄƒnƒŠ‚ªƒgƒbƒvƒ[ƒv‚©‚ç“]—Ž‚µ‚»‚¤‚É‚È‚éB‘O‚Éo‚éƒJƒ‰ƒGƒt‚¾‚ªAƒnƒŠ‚Í‚¤‚Ü‚­‚©‚í‚µ‚È‚ª‚ç¶ƒtƒbƒNAƒ[‚ð‡‚í‚¹‚éB•@ŒŒ‚ª“‚­‚È‚Á‚½ƒJƒ‰ƒGƒt‚ÉƒhƒNƒ^[ƒ`ƒFƒbƒNB<br>
+                            <br>
+                            @‘O‚Éo‚é‚Ì‚ÍƒJƒ‰ƒGƒt‚¾‚ªAƒnƒŠ‚ªƒJƒEƒ“ƒ^[‚ð‚Æ‚Á‚Ä‚¢‚­‚Ì‚ÅƒJƒ‰ƒGƒt‚Í‚â‚è‚É‚­‚»‚¤BƒtƒbƒN‚Å‘O‚Éo‚éƒJƒ‰ƒGƒt‚ÉƒnƒŠ‚ªƒnƒCƒLƒbƒNBƒJƒ‰ƒGƒt‚ÌL‚Î‚µ‚½¶‚ªƒqƒbƒg‚µA‘±‚­‰EƒAƒbƒp[‚©‚ç‚Ì¶ƒtƒbƒN‚ÅƒnƒŠ‚ªƒ_ƒEƒ“I@<br>
+                            <br>
+                            <img src="../images/2007_03/20070304_k-1_16.jpg" width="320" height="212" align="right">@‚Æ‚±‚ë‚ªI@—§‚¿ã‚ª‚Á‚½ƒnƒŠ‚ÉƒJƒ‰ƒGƒt‚ªƒgƒhƒ‚ðŽh‚»‚¤‚Æ“Ë‚Áž‚ñ‚¾uŠÔAƒJƒ‰ƒGƒt‚Ì¶ƒtƒbƒN‚ÉƒnƒŠ‚ªƒCƒ“‚©‚ç‰EƒXƒgƒŒ[ƒg‚ÌƒJƒEƒ“ƒ^[I@‚±‚ê‚ªƒYƒoƒŠ‚ÆŒˆ‚Ü‚èAƒnƒŠ‚ª‘å‹t“]‚ÌKOŸ‚¿I@uŽž‚Ì‹t“]Œ€‚Éê“à‚ª‘›‘R‚Æ‚È‚éBÅ‰‚©‚çÅŒã‚Ü‚Å–Ú‚ª—£‚¹‚È‚¢AƒXƒs[ƒhŠ´ˆì‚ê‚é–¼Ÿ•‰‚¾‚Á‚½B</p>
+                          <p class="news">@ƒnƒŠ‚ÍuŽŸA4ŒŽ28“ú‚Ìƒ^ƒCƒgƒ‹ƒ}ƒbƒ`Bƒ^ƒCƒgƒ‹‚Í‰´‚Ì‚à‚Ì‚¾Iv‚Æ‚‚ç‚©‚Éƒwƒr[‹‰‰¤À’DŽæ‚ðéŒ¾‚µ‚½B‚È‚¨ŽŽ‡ŒãA’JìƒCƒxƒ“ƒgƒvƒƒfƒ…[ƒT[‚ÍuƒJƒ‰ƒGƒt‚Í”M‚ª‚ ‚Á‚½v‚±‚Æ‚ð–¾‚©‚µ‚Ä‚¢‚éB</p>
+                          <hr>
+                          <img src="../images/2007_03/20070304_k-1_17.jpg" width="500" height="389"> 
+                          <p class="news">¥‘æ6ŽŽ‡@K-1ƒ‹[ƒ‹@3•ª3R‰„’·2R<br>
+                            ›<font color="#FF0000">ƒ}ƒCƒeƒBEƒ‚[</font>iƒAƒƒŠƒJ/ƒVƒƒ[ƒNƒ^ƒ“ƒNj<br>
+                            KO@2R0•ª50•b@¦‰EƒtƒbƒN<br>
+                            œ<font color="#0000FF">ƒ`ƒFEƒzƒ“ƒ}ƒ“</font>iŠØ‘/ƒtƒŠ[j <br>
+                            <br>
+                            <img src="../images/2007_03/20070304_k-1_18.jpg" width="320" height="212" align="right">@ƒzƒ“ƒ}ƒ“‚Í‚¢‚Â‚à‚Ì‚æ‚¤‚Éƒ_ƒ“ƒX‚ð—x‚èA‰Ì‚ð‰Ì‚¢‚È‚ª‚ç‚Ì“üêBê“à‚Í‘—§‚¿‚Å‘å‚¢‚É·‚èã‚ª‚éB</p>
+                          <p class="news">@1RAƒzƒ“ƒ}ƒ“‚ÍƒWƒƒƒu•ƒ[‚Æ‘OR‚è‚Å‹——£‚ðŽæ‚éBƒ‚[‚ÍƒWƒƒƒu‚ðo‚µ‚È‚ª‚ç‹——£‚ð‹l‚ßA‘åU‚è‚Ì‰EƒtƒbƒNI@‚±‚ê‚Í‹ó‚ðØ‚éBƒ‚[‚ÍÄ‚ÑƒWƒƒƒu‚©‚ç“ü‚Á‚Ä‰EƒtƒbƒNB‹óU‚è‚·‚é“x‚Éê“à‚©‚ç‹Á‚«‚Ìº‚ª‹“‚ª‚éB“Ëi‚·‚éƒ‚[‚Öƒzƒ“ƒ}ƒ“‚ª¶‰EƒtƒbƒN‚©‚çƒqƒUR‚èB<br>
+                            <br>
+                            <img src="../images/2007_03/20070304_k-1_19.jpg" width="320" height="267" align="right">@ƒzƒ“ƒ}ƒ“‚Ì‹óU‚è‚ð—U‚Á‚Äƒ‚[‚ª¶‰E‚ÌƒtƒbƒN‚Åƒzƒ“ƒ}ƒ“‚ð‰º‚ª‚ç‚¹‚éBƒ‚[‚Ì‰EƒtƒbƒN‚ªày—ôI@ƒzƒ“ƒ}ƒ“‚Í¶‚Ìƒ~ƒhƒ‹A•KŽ€‚ÌŒ`‘Š‚Å‘OR‚è‚ðo‚µ‚È‚ª‚ç‘O‚Öo‚éB</p>
+                          <p class="news">@2RAƒzƒ“ƒ}ƒ“‚Ì¶ƒWƒƒƒu‚Ìˆø‚«Û‚É‡‚í‚¹‚½ƒ‚[‚Ì‰EƒtƒbƒN‚ªƒWƒƒƒXƒgƒ~[ƒgI@‹ÂŒü‚¯‚É‘å‚ÌŽš‚Æ‚È‚Á‚Ä“|‚ê‚éƒzƒ“ƒ}ƒ“I@ƒ‚[‚ÌKOŸ‚¿I@<br>
+                            <br>
+                            @‚Â‚¢‚Éƒzƒ“ƒ}ƒ“‚ª“|‚ê‚½I@‰¡•lƒAƒŠ[ƒi‚Í“ñŽŽ‡˜A‘±‚Ì”Ô‹¶‚í‚¹KO‚É•¦‚«‚É•¦‚­BŽŽ‡Œã‚É‚àŠÏ‹q‚ð‘—§‚¿‚É‚³‚¹‚½‚Ì‚ÍAƒ‚[‚Ì•û‚¾‚Á‚½B</p>
+                          <hr>
+                          <img src="../images/2007_03/20070304_k-1_20.jpg" width="500" height="395"><br>
+                          <br>
+                          <span class="news">¥‘æ5ŽŽ‡@K-1ƒ‹[ƒ‹@3•ª3R‰„’·2‚q<br>
+                          ›<font color="#FF0000">àV‰®•~ƒˆê</font>i“ú–{/ƒ`[ƒ€ƒhƒ‰ƒSƒ“j <br>
+                          ”»’è@3|0@¦30|26A29|27A29|26<br>
+                          œ<font color="#0000FF">ƒWƒFƒƒ€EƒŒEƒoƒ“ƒi</font>iƒtƒ‰ƒ“ƒX/ƒŒEƒoƒ“ƒiƒGƒNƒXƒgƒŠ[ƒ€ƒ`[ƒ€j<br>
+                          <br>
+                          <img src="../images/2007_03/20070304_k-1_21.jpg" width="320" height="212" align="right">@R.I.S.E.‚Ìƒwƒr[‹‰‚ÅŠˆ–ô‚µAJ-NETWORK‚Ìƒwƒr[‹‰ƒ`ƒƒƒ“ƒsƒIƒ“‚Å‚à‚ ‚éƒz[ƒvàV‰®•~BK-1‚Å2í–Ú‚É‚µ‚Äƒoƒ“ƒi‚Æ‘Îí‚·‚é‚Æ‚¢‚¤‘å”²“F‚ðŽó‚¯‚½BgƒJƒEƒ“ƒ^[ƒhƒ‰ƒSƒ“h‚ÌˆÙ–¼‚ðŽæ‚é“¾ˆÓ‚ÌƒJƒEƒ“ƒ^[‚ÅA‘å”Ô‹¶‚í‚¹‚ð‹N‚±‚·‚±‚Æ‚ªo—ˆ‚é‚©H 
+                          </span> 
+                          <p class="news">@1RAƒSƒ“ƒO‚ª–Â‚é‚ÆàV‰®•~‚ÍƒŠƒ“ƒO‚ð‘å‚«‚­Žg‚Á‚ÄƒT[ƒNƒ‹‚ð•`‚­BƒTƒEƒXƒ|[‚Ìƒoƒ“ƒi‚É‘Î‚µ‚ÄA¶‰ñ‚è‚¾Bˆ³—Í‚ðŠ|‚¯‚Ä‚¢‚­ƒoƒ“ƒi‚Íƒ[ƒv‚É‹l‚ß‚Ä‚Ì‰EƒtƒbƒN‚ð•ú‚Â‚ªAàV‰®•~‚ª‰EƒtƒbƒN‚ÌƒJƒEƒ“ƒ^[‚Å‚È‚ñ‚Æƒ_ƒEƒ“‚ð’D‚¤I@<br>
+                            <br>
+                            <img src="../images/2007_03/20070304_k-1_22.jpg" width="320" height="225" align="right">@“|‚µ•Ô‚»‚¤‚ÆÅ‚Á‚Ä”—‚éƒoƒ“ƒi‚É‘«‚ðŽg‚¤àV‰®•~B‰EƒtƒbƒN‚ÅP‚¢Š|‚©‚éƒoƒ“ƒiAƒXƒeƒbƒv‚Å‹——£‚ð‚Æ‚éàV‰®•~‚Éƒoƒ“ƒi‚Í—§‚¿Ž~‚Ü‚Á‚Ä”æ‚ê‚½‚æ‚¤‚È•\î‚ðŒ©‚¹‚éB</p>
+                          <p class="news">@2RAƒoƒ“ƒi‚ªƒOƒb‚Æ‘O‚Éo‚éBƒŠƒ“ƒO‚¢‚Á‚Ï‚¢‚ÉƒT[ƒNƒ‹‚ð•`‚­àV‰®•~A‚»‚ê‚ð’Ç‚¤ƒoƒ“ƒiBP‚¢Š|‚©‚Á‚Ä‚­‚éƒoƒ“ƒi‚ÌƒtƒbƒN‚ð‘~‚¢ö‚èAƒJƒEƒ“ƒ^[‚Ìƒ`ƒƒƒ“ƒX‚ð‘_‚¤àV‰®•~‚ÍŒˆ‚µ‚Ä‘Å‚¿‡‚¢‚Í‚¹‚¸‘«‚ðŽg‚Á‚Ä‹——£‚ð‚Æ‚éB<br>
+                            <br>
+                            @”—‚éƒoƒ“ƒi‚ÉàV‰®•~‚Ì‰E‚ªƒqƒbƒgAƒoƒ“ƒi‚à‰E‚ð‘Å‚¿•Ô‚·B‰E‚ÌƒWƒƒƒu‚©‚ç¶ƒXƒgƒŒ[ƒgA‰EƒtƒbƒN‚ðU‚é‚¤ƒoƒ“ƒiBàV‰®•~‚ÍŠÔˆê”¯‚Ì‚Æ‚±‚ë‚Å‚©‚í‚µA‘«‚ðŽg‚Á‚Äƒoƒ“ƒi‚©‚ç‹——£‚ð‚Æ‚éB’Ç‚¢‚©‚¯‚éƒoƒ“ƒi‚Í”æ‚ê‚ªŒ©‚¦Žn‚ß‚½B</p>
+                          <p class="news"><img src="../images/2007_03/20070304_k-1_23.jpg" width="320" height="212" align="right">@3RAƒoƒ“ƒi‚ªˆê‹C‚É‹——£‚ð‹l‚ßA¶‰E‚ÌƒtƒbƒN‚ð”ò‚Î‚·‚ª‹——£‚ð‚Æ‚éàV‰®•~BÁ‹É«‚Ì’ˆÓ‚ðŽó‚¯‚é‚Æ‰EƒCƒ“ƒ[‚ð•ú‚¿AÄ‚Ñ‰E‚ÌƒJƒEƒ“ƒ^[‚ðƒqƒbƒg‚³‚¹‚éBƒoƒ“ƒi‚ÍàV‰®•~‚ð’Ç‚Á‚Ä¶ƒAƒbƒp[A‚»‚±‚ÖàV‰®•~‚ª¶‰E‚ÌƒtƒbƒN‚ðƒŠƒ^[ƒ“B‘O‚Éo‚Ä¶‰EƒtƒbƒN‚ð•ú‚Âƒoƒ“ƒiB<br>
+                            <br>
+                            @‚µ‚©‚µAƒoƒ“ƒi‚Ì‰EƒXƒgƒŒ[ƒg‚ð‚©‚í‚µ‚½àV‰®•~‚ª¶ƒtƒbƒN‚ð‚©‚Ô‚¹‚éI@ƒoƒ“ƒi‚Ìƒ}ƒEƒXƒs[ƒX‚ª‚Á”ò‚ÔI@‘å‚«‚­˜‚ð—Ž‚Æ‚·ƒoƒ“ƒiI@‚³‚ç‚É’Ç‚¢“¢‚¿‚Ì¶ƒtƒbƒN‚Åƒoƒ“ƒi‚ªƒ_ƒEƒ“I@<br>
+                            <br>
+                            @‚»‚µ‚Äƒ‰ƒEƒ“ƒhI—¹‚ÌƒSƒ“ƒOI@K-1‚Å2í–Ú‚ÌR.I.S.E.ogƒwƒr[‹‰ƒtƒ@ƒCƒ^[àV‰®•~‚ªA“ú–{l‰‚Ìƒoƒ“ƒi‰z‚¦‚ð’B¬‚·‚é‘å”Ô‹¶‚í‚¹‚ð‰‰‚¶‚½B</p>
+                          <hr>
+                          <span class="news"><img src="../images/2007_03/20070304_k-1_24.jpg" width="500" height="420"><br>
+                          <br>
+                          ¥‘æ4ŽŽ‡@K-1ƒ‹[ƒ‹@3•ª3R‰„’·2R<br>
+                          ›<font color="#FF0000">ƒUƒrƒbƒhEƒTƒƒhƒt</font>iƒxƒ‰ƒ‹[ƒV/ƒ`ƒkƒbƒNj<br>
+                          ”»’è@2|0@¦30|29A30|30A30|29 <br>
+                          œ<font color="#0000FF">’†”—@‹­</font>i“ú–{/ZEBRA244j <br>
+                          <br>
+                          <img src="../images/2007_03/20070304_k-1_25.jpg" width="320" height="261" align="right">@14Î‚©‚çK-1‚Ì•‘‘ä‚É“²‚ê‚Ä‚¢‚½‚Æ‚¢‚¤ƒTƒƒhƒtB‰ŽQí‚ÅƒCƒ“ƒpƒNƒg‚ðŽc‚·‚±‚Æ‚ªo—ˆ‚é‚©H@’†”—‚Í’Z‚¢ƒhƒŒƒbƒhƒwƒA‚Å“oêB</span> 
+                          <p class="news"><span class="news">@1RAƒXƒeƒbƒv‚ð“¥‚Ý‚È‚ª‚ç‘O‚Éo‚é‚Ì‚ÍƒTƒƒhƒtB’á‚­\‚¦‚ÄƒnƒCƒLƒbƒN‚ð”ò‚Î‚µAƒtƒbƒN‚ÉŒq‚°‚Ä‚¢‚­B’†”—‚Í‘OR‚èBƒTƒƒhƒt‚ªƒR[ƒi[‚Ö‹l‚ß‚Äƒ{ƒfƒB‚ÆŠç–Ê‚ÖƒtƒbƒN‚ðW‚ß‚éB’†”—‚àƒ~ƒhƒ‹‚©‚çƒXƒgƒŒ[ƒg‚ð‘_‚¤‚ªA‚æ‚­“®‚­ƒTƒƒhƒt‚ð•ß‚ç‚¦‚«‚ê‚È‚¢B<br>
+                            <br>
+                            @“ª‚ð’á‚­ö‚èž‚Ü‚¹‚Ä¶‰EƒtƒbƒN‚ðŒJ‚èo‚·ƒTƒƒhƒtA’†”—‚Í‰Eƒ[BƒWƒƒƒ“ƒv‚µ‚Ä‚Ì‰EƒXƒgƒŒ[ƒg‚Å’†”—‚ªƒ[ƒv‚Ö‰º‚ª‚èAˆê‹C‚ÉƒTƒƒhƒt‚ªƒ‰ƒbƒVƒ…‚ð‚©‚¯‚éB</span></p>
+                          <p class="news"><span class="news"><img src="../images/2007_03/20070304_k-1_26.jpg" width="320" height="263" align="right">@2RA—¼ŽÒ‚ªƒnƒCƒLƒbƒN‚ð”ò‚Î‚µ‡‚¢A’†”—‚ÍƒWƒƒƒu‚ðL‚Î‚·B‰Eƒ[‚ð“–‚ÄAƒTƒƒhƒt‚ª‰ù‚É“ü‚é‚Æ‰E‚ÌƒVƒ‡[ƒgƒAƒbƒp[‚ð‡‚í‚¹‚éBƒTƒƒhƒt‚ª“ü‚Á‚Ä‚­‚é‚Æ¶ƒ~ƒhƒ‹‚ð‡‚í‚¹‚é’†”—‚¾‚ªAƒWƒƒƒ“ƒv‚·‚éƒTƒƒhƒt‚Ì¶ƒtƒbƒN‚ð‚à‚ç‚Á‚Ä‚µ‚Ü‚¤B<br>
+                            <br>
+                            @‰ù‚É“ü‚Á‚Ä¶‰E‚ÌƒtƒbƒN‚ð•ú‚ÂƒTƒƒhƒt‚ðAƒz[ƒ‹ƒfƒBƒ“ƒO‚·‚é’†”—B¡‚Ð‚Æ‚ÂŠš‚Ý‡‚í‚È‚¢“WŠJ‚ª‘±‚­B</span></p>
+                          <p class="news"><span class="news">@3RA‘O‚Éo‚é’†”—‚Íƒpƒ“ƒ`‚ðo‚·‚ªAƒTƒƒhƒt‚Ì¶‰EƒtƒbƒN‚ÌƒXƒs[ƒh‚É’Ç‚¢‚Â‚©‚È‚¢B<br>
+                            <br>
+                            <img src="../images/2007_03/20070304_k-1_27.jpg" width="320" height="212" align="right">@‚È‚ç‚Î‚Æ‰ù‚É“ü‚éƒTƒƒhƒt‚ÖƒqƒUR‚è‚ð“Ë‚«Žh‚·’†”—B‚µ‚©‚µAƒTƒƒhƒt‚ÌƒoƒbƒNƒuƒ[‚É‘Î‚µ‚ÄƒnƒCƒLƒbƒN‚ð‹óU‚è‚µ‚½‚Æ‚±‚ë‚ÅƒTƒƒhƒt‚Ì¶ƒtƒbƒN‚ð‚à‚ç‚Á‚Ä‚µ‚Ü‚¢A˜A‘Å‚É‚³‚ç‚³‚ê‚éB<br>
+                            <br>
+                            @—£‚ê‚Ä“¬‚¢‚½‚¢’†”—‚Æ‰ù‚É“ü‚è‚½‚¢ƒTƒƒhƒtB‹——£‚ª‡‚í‚¸‚É‘g‚Ý‡‚Á‚Ä‚µ‚Ü‚¢AƒNƒŠƒ“ƒ`‚ª‘½‚¢B’†”—‚ÍÚ‹ß‚µ‚Ä˜A‘Å‚ðŒJ‚èo‚·‚ªAƒTƒƒhƒt‚ªŽñ‘Š–o‚ÉŽ‚¿ž‚ñ‚ÅŽŽ‡I—¹B</span></p>
+                          <hr>
+                          <img src="../images/2007_03/20070304_k-1_28.jpg" width="500" height="414"><br>
+                          <br>
+                          <span class="news">¥‘æ3ŽŽ‡@K-1ƒ‹[ƒ‹@3•ª3R‰„’·2R<br>
+                          ›<font color="#FF0000">ƒAƒŒƒLƒTƒ“ƒ_[Eƒsƒ`ƒ…ƒNƒmƒt</font>iƒƒVƒA/‹É^‰ïŠÙj<br>
+                          KO@1R2•ª27•b@¦3ƒmƒbƒNƒ_ƒEƒ“<br>
+                          œ<font color="#0000FF">–xŒ[</font>i“ú–{/ƒ`[ƒ€ƒhƒ‰ƒSƒ“j<br>
+                          <br>
+                          <img src="../images/2007_03/20070304_k-1_29.jpg" width="320" height="250" align="right">@‹É^ƒJƒ‰ƒe‚Ì¢ŠE‘å‰ï‚Å‘æ3ˆÊ‚ÌŽÀÑ‚ðŒÖ‚éƒsƒ`ƒ…ƒNƒmƒt‚ÆA‚©‚Â‚Ä‚Í‘å“¹m‚ÉŠ‘®‚µ‚Ä‚¢‚½–x‚Ì‹óŽè‘ÎŒˆBƒsƒ`ƒ…ƒNƒmƒt‚à’·gi194cmj‚¾‚ªAã”w‚Å‚Í–x‚ª4cmã‰ñ‚Á‚Ä‚¢‚éB 
+                          </span> 
+                          <p class="news"><span class="news">@1RAƒTƒEƒXƒ|[‚©‚ç¶‚ÌƒCƒ“ƒ[‚ð•ú‚Á‚Ä‚¢‚­–xBƒsƒ`ƒ…ƒNƒmƒt‚Í¶‰E‚ÌƒXƒgƒŒ[ƒg‚ðo‚µ‚Ä‘O‚Éo‚Äs‚­‚ªA–x‚Íƒ[‚ðR‚è•Ô‚µ‚ÄƒnƒCƒLƒbƒN‚ÖŒq‚®B‡’²‚É”ò‚Î‚µ‚Ä‚¢‚½‚©‚ÉŒ©‚¦‚½–x‚ÉAƒsƒ`ƒ…ƒNƒmƒt‚Íã’iŒã‚ë‰ô‚µR‚è‚Åƒ[ƒv‚É‹l‚Ü‚Á‚½–x‚ÖA‚»‚Ì‰ñ“]‚ð—˜—p‚µ‚Ä‚Ì¶ƒtƒbƒNI@<br>
+                            <br>
+                            <img src="../images/2007_03/20070304_k-1_30.jpg" width="320" height="212" align="right">@–x‚ªƒ_ƒEƒ“‚·‚éBƒsƒ`ƒ…ƒNƒmƒt‚ªˆê‹C‚É‘O‚Öo‚ÄA¶ƒnƒCƒLƒbƒN‚©‚ç¶ƒtƒbƒN“ñ”­A‚±‚ê‚Å–x‚ª“ñ“x–Ú‚Ìƒ_ƒEƒ“I@<br>
+                            <br>
+                            @–x‚Í¶ƒnƒCƒLƒbƒN‚Å‰ží‚µ‚È‚ª‚çƒXƒeƒbƒv‚Å‰º‚ª‚èA‰½‚Æ‚©‚±‚Ìƒ‰ƒEƒ“ƒh‚ð—½‚²‚¤‚Æ‚·‚é‚ªAƒsƒ`ƒ…ƒNƒmƒt‚ª‘Å‚¿‡‚¢‚É—ˆ‚½‚Æ‚±‚ë‚Å‘Å‚¿‡‚Á‚Ä‚µ‚Ü‚¢A¶ƒAƒbƒp[‚©‚ç‚Ì¶ƒtƒbƒN‚ð‚à‚ç‚Á‚ÄKO•‰‚¯‚ð‹i‚µ‚½Bƒsƒ`ƒ…ƒNƒmƒt‚Í˜AŸ‹L˜^‚ðu4v‚ÉL‚Î‚µ‚Ä‚¢‚éB</span></p>
+                          <hr>
+                          <span class="news"><img src="../images/2007_03/20070304_k-1_31.jpg" width="500" height="361"><br>
+                          <br>
+                          ¥‘æ2ŽŽ‡@K-1ƒ‹[ƒ‹@3•ª3R‰„’·2R<br>
+                          ›<font color="#FF0000">ƒO[ƒJƒ“EƒTƒL</font>iƒgƒ‹ƒR/ƒS[ƒ‹ƒfƒ“ƒOƒ[ƒŠ[j<br>
+                          TKO@2RI—¹Žž@¦ƒZƒRƒ“ƒh‚©‚çƒ^ƒIƒ‹“Š“ü <br>
+                          œ<font color="#0000FF">“V“cƒqƒƒ~</font>i“ú–{/ƒRƒVEƒgƒ‰ƒXƒgj<br>
+                          <br>
+                          <img src="../images/2007_03/20070304_k-1_32.jpg" width="320" height="252" align="right">@ƒnƒŠƒbƒhEgƒfƒBEƒtƒ@ƒEƒXƒgh‚ª‹}•a‚Ì‚½‚ßA‹}ç¯oê‚ªŒˆ‚Ü‚Á‚½ƒO[ƒJƒ“EƒTƒLBƒIƒ‰ƒ“ƒ_GP‚ÅƒCƒOƒiƒVƒ‡ƒt‚ð”j‚Á‚Ä€—DŸ‚ðü‚Á‚Ä‚¢‚éƒgƒ‹ƒRog‚ÌR‚èŽå‘Ìƒtƒ@ƒCƒ^[‚¾B‚±‚Ìƒ`ƒƒƒ“ƒX‚ðƒ‚ƒm‚Éo—ˆ‚é‚©H@ˆê•û‚Ì“V“c‚Íƒ^ƒCCs‚Ì¬‰Ê‚ðo‚µ‚½‚¢‚©‚ç‚ÆŽŽ‡‚ð’¼‘iAŽ©‚ç—Õ‚ñ‚¾ŽŽ‡‚Å¬’·‚ðŒ©‚¹‚ç‚ê‚é‚©B 
+                          </span> 
+                          <p class="news"><span class="news">@1RAƒTƒL‚ª‰Eƒ[‚Åæ§B“V“c‚Íƒpƒ“ƒ`‚Å‘O‚Éo‚æ‚¤‚Æ‚·‚é‚ªA‘OR‚è‚Å’µ‚Ë•Ô‚³‚ê‚éBŠç–Ê‚ðƒuƒƒbƒN‚µ‚È‚ª‚ç¶‰E‚Ìƒ[‚ðR‚Á‚Ä‚¢‚­ƒTƒLA“V“c‚ªƒpƒ“ƒ`‚Å“ü‚Á‚Ä‚¢‚±‚¤‚Æ‚·‚é‚ÆƒuƒƒbƒN‚µ‚È‚ª‚ç‰º‚ª‚Á‚Ä‚¢‚­B<br>
+                            <br>
+                            <img src="../images/2007_03/20070304_k-1_33.jpg" width="320" height="212" align="right">@ƒTƒL‚Ì¶ƒnƒC‚ª“V“c‚Ì“ª•”‚ð‚©‚·‚ß‚é‚ÆA“V“c‚Í¶ƒ[‚©‚çƒpƒ“ƒ`‚ÖŒq‚°‚Ä‚¢‚­B“V“c‚Í‰Ÿ‚µ‚Ä‚Ì¶ƒ[AƒTƒL‚Í“V“c‚Ì‘O‘«i¶j‚ÉƒCƒ“‚ÆƒAƒEƒg‚Ìƒ[‚ðW’†B“V“c‚Ìƒpƒ“ƒ`‚ð‚æ‚­Œ©‚È‚ª‚çAŠmŽÀ‚Éƒ[‚ðƒqƒbƒg‚³‚¹‚Ä‚¢‚­ƒTƒLB</span></p>
+                          <p class="news"><span class="news">@2RA‘O‚Éo‚é‚Ì‚Í“V“c‚¾‚ªAƒTƒL‚Í‰º‚ª‚è‚È‚ª‚ç‚àŠmŽÀ‚Éƒ[‚ðƒqƒbƒg‚³‚¹‚Ä‚¢‚­BŽžÜƒnƒCƒLƒbƒN‚à”ò‚Î‚·B‰Eƒ[A¶ƒCƒ“ƒ[‚ð“V“c‚Ìo‘«‚É‡‚í‚¹‚Ä–Ê”’‚¢‚æ‚¤‚Éƒqƒbƒg‚³‚¹‚éƒTƒL‚ÌãŽè‚³‚ªŒõ‚éB¶ƒCƒ“ƒ[‚Å“V“c‚Ì“®‚«‚ªŽ~‚Ü‚Á‚½I@<br>
+                            <br>
+                            <img src="../images/2007_03/20070304_k-1_34.jpg" width="320" height="256" align="right">@‘O‚Éo‚éƒTƒL‚ª¶ƒCƒ“ƒ[‚ð˜A‘Å‚·‚é‚ªA[’Ç‚¢‚Í‚µ‚È‚¢B“V“c‚ª¶‰EƒtƒbƒN‚ÅŸ•‰‚ð‚©‚¯‚é‚Æ‘OR‚è‚Å“Ë‚«•ú‚µA¶ƒCƒ“ƒ[‚ð“IŠm‚É“–‚Ä‚éƒTƒLBƒpƒ“ƒ`‚Å‘O‚Éo‚é“V“c‚ÖA¶ƒCƒ“ƒ[‚ð“¯‚¶ˆÊ’u‚É³Šm‚ÉR‚è‚±‚ñ‚Å‚¢‚­B<br>
+                            <br>
+                            @ƒTƒL‚Ì‰EƒXƒgƒŒ[ƒg‚©‚ç‚Ì¶ƒCƒ“ƒ[‚ÅƒKƒNƒb‚Æ•G‚ðÜ‚Á‚Äƒ[ƒv‚É‚à‚½‚ê‚©‚©‚èA“V“c‚ªƒXƒ^ƒ“ƒfƒBƒ“ƒOƒ_ƒEƒ“‚ðé‚³‚ê‚éI@‰½‚Æ‚©ƒtƒ@ƒCƒeƒBƒ“ƒOƒ|[ƒY‚ð‚Æ‚Á‚½“V“c‚¾‚Á‚½‚ªA‚à‚¤ˆê“xƒCƒ“ƒ[‚ð‚à‚ç‚Á‚ÄƒSƒ“ƒO‚ª–Â‚é‚Æ‹ê’É‚ÉŠç‚ð˜c‚ß‚Äƒoƒbƒ^ƒŠ‚Æ‚»‚Ìê‚É“|‚ê‚Ä‚µ‚Ü‚¤I</span></p>
+                          <p class="news"><span class="news">@‰½‚Æ‚©ƒR[ƒi[‚Ö–ß‚Á‚½“V“c‚¾‚Á‚½‚ªAƒCƒ“ƒ^[ƒoƒ‹’†‚ÉƒZƒRƒ“ƒh‚©‚çƒ^ƒIƒ‹‚ª“Š“ü‚³‚êAƒTƒL‚ªŸ—˜‚Å“ú–{ƒfƒrƒ…[í‚ðü‚Á‚½B</span></p>
+                          <hr>
+                          <span class="news"><img src="../images/2007_03/20070304_k-1_35.jpg" width="500" height="407"><br>
+                          <br>
+                          ¥‘æ1ŽŽ‡@K-1ƒ‹[ƒ‹@3•ª3R‰„’·2R<br>
+                          ›<font color="#FF0000">–ì“c@v</font>i“ú–{/ƒVƒ‹ƒo[ƒAƒbƒNƒXj <br>
+                          ”»’è@3|0@¦29|27A30|28A29|27<br>
+                          œ<font color="#0000FF">ƒVƒŠƒ‹EƒAƒrƒfƒB</font>iƒtƒ‰ƒ“ƒX/ƒu[ƒŠ[ƒYj<br>
+                          </span> 
+                          <p></p>
+                          <p class="news"><span class="news"><img src="../images/2007_03/20070304_k-1_36.jpg" width="320" height="263" align="right">@Šw¶‘Š–oog‚Ìg˜Q‘¬‚Ìƒ}ƒCƒgƒKƒCh–ì“c‚ªAK-1‚Ìƒxƒeƒ‰ƒ“íŽmƒAƒrƒfƒB‚ð‘ŠŽè‚ÉK-1ƒfƒrƒ…[í‚ðü‚éBƒZƒRƒ“ƒh‚É‚Í‹à‘×‰jBƒAƒrƒfƒB‚Í2”N‚Ô‚è‚Ì“ú–{‚ÌƒŠƒ“ƒO‚Æ‚È‚éB</span></p>
+                          <p class="news"><span class="news">@1RA–ì“c‚ª‰Eƒ[‚©‚ç‰EƒtƒbƒN‚Å‘O‚Éo‚éBƒAƒrƒfƒB‚ð‰Ÿ‚µ‚È‚ª‚ç‰EƒtƒbƒNB¶ƒ[‚ðR‚éƒAƒrƒfƒB‚ð“Ë‚«”ò‚Î‚µA“Ëi‚·‚é‚à¶ƒtƒbƒN‚ðƒ‚ƒ‚É‚à‚ç‚¤B–ì“c‚ªƒpƒ[‚ÅƒvƒbƒVƒ…‚µ‚È‚ª‚ç¶‰E‚Ì˜A‘ÅAƒR[ƒi[‚Ö‹l‚ß‚Ä‚ÌƒqƒUR‚èB<br>
+                            <br>
+                            @‰Ÿ‚µ‚Ä‚Ì¶‰EƒtƒbƒN‚Å‘O‚Éo‚é–ì“c‚ÉƒAƒrƒfƒB‚à‰º‚ª‚è‚È‚ª‚ç¶‰E‚Ìƒpƒ“ƒ`‚ðo‚µ‘±‚¯‚éB”æ‚ê‚ÌŒ©‚¦‚é–ì“c‚Í‘g‚Ý‚ª–Ú—§‚ÂB</span></p>
+                          <p class="news"><span class="news"><img src="../images/2007_03/20070304_k-1_37.jpg" width="320" height="212" align="right">@2RA–ì“c‚Ì“Ëi‚É‰º‚ª‚è‚È‚ª‚ç‚à‰E‚ÌƒnƒCƒLƒbƒNAƒ~ƒhƒ‹A¶‰E‚Ìƒpƒ“ƒ`‚ð•ú‚ÂƒAƒrƒfƒBB‚µ‚©‚µAƒ[ƒv‚É‹l‚ß‚½–ì“c‚ª¶‰E‚ÌƒtƒbƒN‚ÅƒXƒ^ƒ“ƒfƒBƒ“ƒOƒ_ƒEƒ“‚ð’D‚¤I@ƒAƒrƒfƒB‚ÍƒnƒCƒLƒbƒN‚Å‰žíA–ì“c‚Í\‚í‚¸“Ëi‚µ‚Ä¶‰EƒtƒbƒN‚Ì—‚ê‘Å‚¿B–ì“c‚ª‰EƒtƒbƒNA¶ƒAƒbƒp[BƒAƒrƒfƒB‚Ìƒpƒ“ƒ`‚ð‚à‚ç‚Á‚Ä‚à‹¯‚Ü‚¸‚Éƒ[ƒv‚Ö‰Ÿ‚µ•t‚¯‚Ä˜A‘Å‚·‚éB<br>
+                            <br>
+                            @ƒR[ƒi[‚Å–ì“c‚ª¶‰EƒtƒbƒN‚Æƒ{ƒfƒB‚Ö‚ÌƒqƒUR‚èB–ì“c‚ªƒNƒŠƒ“ƒ`‚És‚Á‚½‚Æ‚±‚ë‚Å–ì“c‚ÌŠz•”‚©‚çoŒŒ‚ªŒ©‚ç‚êAƒhƒNƒ^[ƒ`ƒFƒbƒN‚Æ‚È‚éBƒoƒbƒeƒBƒ“ƒO‚¾BƒAƒrƒfƒB‚Í‚æ‚¤‚â‚­Ž©•ª‚©‚ç‘O‚Éo‚Ä‰Eƒ[A–ì“c‚àƒpƒ“ƒ`‚ðo‚µ‚È‚ª‚ç“Ëi‚¾BƒAƒrƒfƒB‚Í¶ƒ~ƒhƒ‹‚Æ‘g‚ñ‚Å‚ÌƒqƒUBƒAƒrƒfƒB‚ª‚©‚È‚è‰ñ•œ‚µ‚½‚æ‚¤‚ÉŒ©‚¦‚éB</span></p>
+                          <p class="news"><span class="news"><img src="../images/2007_03/20070304_k-1_38.jpg" width="320" height="237" align="right">@3RA‚â‚Í‚è“Ëi‚·‚é–ì“c‚ÉƒAƒrƒfƒB‚àƒ[ƒv‚ð”w•‰‚Á‚Ä¶‰EƒtƒbƒN‚ð‘Å‚¿•Ô‚·B–ì“c‚ÌoŒŒ‚ª“‚­‚È‚èÄ‚ÑƒhƒNƒ^[ƒ`ƒFƒbƒNBÄŠJŒãAƒAƒrƒfƒB‚ÌƒtƒbƒN‚ªƒqƒbƒgI@–ì“c‚à‘O‚Éo‚Ä‘Å‚¿‡‚¤‚ªAƒAƒrƒfƒB‚Ì¶‰EƒtƒbƒN‚ÆƒnƒCƒLƒbƒNB‚»‚ê‚Å‚à–ì“c‚Í“Ëi‚µ‚Ä‹——£‚ð’×‚µA¶‰E‚ÌƒtƒbƒN‚ÆƒqƒUR‚èA‚»‚µ‚Ä‚Ü‚½¶‰E‚ÌƒtƒbƒN‚Æˆê•à‚à‘Þ‚©‚È‚¢B<br>
+                            <br>
+                            @‰E‚Ì</span>ƒAƒbƒp[‚ðL‚Î‚µ‚½ƒAƒrƒfƒB‚¾‚ªA‚±‚ê‚Í‹óU‚èB‰Ÿ‚µ‚È‚ª‚çƒpƒ“ƒ`‚ðo‚µ‘±‚¯‚é–ì“cA‚»‚Ìˆ³—Í‚ÉƒAƒrƒfƒB‚Í‰º‚ª‚ç‚´‚é‚ð‚¦‚È‚¢BƒAƒrƒfƒB‚ª“]“|‚µAƒuƒŒƒCƒN‚É‚È‚Á‚ÄÄŠJ‚·‚é‚Æ–ì“c‚Í–Ò“ËiI@3Rƒtƒ‹‚É‘O‚Éo‘±‚¯AŽè‚ðo‚µ‘±‚¯‚½–ì“c‚ª‹à¯‚ð’D‚Á‚½B‹v‚µ‚Ô‚è‚É“ú–{l‚Ìƒz[ƒv‚ª’a¶I<br>
+                            <br>
+                          </p>
+                          </td>
+                      </tr>
+                      <tr> 
+                        <td colspan="3" bgcolor="#F0F0F0"><font size="2">yŠÖ˜AƒŠƒ“ƒNz</font></td>
+                      </tr>
+                      <tr> 
+                        <td colspan="3"><font size="2"><a href="http://www.k-1.co.jp/index.html" target="_blank"><b><font color="#0000FF">âK-1ŒöŽ®ƒTƒCƒg</font></b></a></font></td>
+                      </tr>
+                    </table>
+                    
+                  </td>
+                </tr>
+                <tr> 
+                  <td valign="top" height="101"> 
+                    <table width="100%" border="1" cellpadding="2" cellspacing="0" bordercolor="#666666" height="50">
+                      <tr> 
+                        <td valign="top" bordercolor="#FFFFFF" bgcolor="#003366"><font size="2" color="#FFFFFF">áŠÖ˜Aƒjƒ…[ƒXâ</font></td>
+                      </tr>
+                      <tr> 
+                        <td valign="top" bordercolor="#FFFFFF" bgcolor="#FFFFFF">@ 
+                        </td>
+                      </tr>
+                      <tr> </tr>
+                    </table>
+                    <p><font size="2"><b><a href="../result_overall.htm"><font color="#0000CC">â”N“x•ÊEŽŽ‡Œ‹‰Êˆê——</font></a></b></font></p>
+                  </td>
+                </tr>
+                <tr>
+                  <td valign="top" height="12"> 
+                    <div align="right"><font size="2"><a href="#top"><b>£ƒy[ƒWTOP‚Ö–ß‚é</b></a></font></div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <table cellspacing=0 cellpadding=0 border=0>
+          <tr> 
+            <td class=size1 valign=top align=middle bgcolor=#b91b00 width="714"> 
+              <div align="right"><font size="2"><br>
+                <font color="#FFFFFF"><img title="" height=3 alt="" 
+            src="../images/qqq.gif" width=1 border=0><br>
+                </font><a href="http://www.gbring.com/entry/what_gbr.htm"><span class="style1"><font color="#FFFFFF">‚f‚a‚q‚Æ‚Í</font></span></a><span class="style1">@<a href="http://www.gbring.com/entry/machine.htm"><font color="#FFFFFF">“®ìŠÂ‹«</font></a>@<a href="http://www.gbring.com/entry/rules.htm"><font color="#FFFFFF">—˜—p‹K–ñ</font></a>@<a href="http://www.gbring.com/entry/privacy.htm"><font color="#FFFFFF">ƒvƒ‰ƒCƒoƒV[‚Ìl‚¦•û</font></a>@<a href="https://member1.biglobe.ne.jp/cgi-bin/content_p/contset.pl?url=https://gbring.com/"><font color="#FFFFFF">‰ð–ñ‚Í‚±‚¿‚ç</font></a>@<a href="http://yoshikuradesign.com/" target="_blank"><font color="#FFFFFF">‰^‰c‰ïŽÐ</font></a>@<a href="mailto:gbr@hajimail.jp"><font color="#FFFFFF">‚¨–â‡‚¹</font></a><br>
+                <font color="#FFFFCC">(C)YOSHIKURA DESIGN,LTD. 2003-2007. All 
+                right reserved.</font></span></font></div>
+            </td>
+            <td width="49"><font size="2"><img height=56 src="../../../images/foot02.gif" width=49 border=0><br>
+              </font></td>
+          </tr>
+          <tbody> 
+          <tr> 
+            <td colspan=2><font size="2"><img title="" height=1 alt="" 
+            src="../../news/images/qqq.gif" width=1 
+border=0><br>
+              </font></td>
+          </tr>
+          <tr> 
+            <td bgcolor=#b91b00 colspan=2 height="2"><font size="2"><img title="" height=15 alt="" 
+            src="../../news/images/qqq.gif" width=1 
+        border=0><br>
+              </font></td>
+          </tr>
+          </tbody> 
+        </table>
+      </td>
+    </tr>
+  </table>
+</CENTER>
+<SCRIPT Language="JavaScript">
+<!--
+document.write("<img src='http://gbring.sakura.ne.jp/acc/acclog.cgi?");
+document.write("referrer="+document.referrer+"&");
+document.write("width="+screen.width+"&");
+document.write("height="+screen.height+"&");
+document.write("color="+screen.colorDepth+"'>");
+// -->
+</SCRIPT>
+</BODY></HTML>

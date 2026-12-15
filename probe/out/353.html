@@ -1,1523 +1,349 @@
-<!DOCTYPE html>
-<html lang="ja">
+<html>
 <head>
-  <script>document.documentElement.classList.add('preloading');</script>
-  <style>
-    .preloader{
-      position:fixed; inset:0; display:flex;      /* ← 常に flex。見えないならCSSが原因と即分かる */
-      align-items:center; justify-content:center;
-      background:#fff; z-index:100000; opacity:1; transition:opacity .2s;
-    }
-    .preloader.is-hidden{opacity:0; pointer-events:none}
-    html.preloading body{overflow:hidden}         /* ← bodyは消さない（visibility: hidden は使わない） */
-  </style>
-  <meta charset="UTF-8"/>
-  <!-- pre connect -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-  <!-- viewport, csrf -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="csrf-token" content="EpXziSWxbwsyPDr1Q8de3JZftV0n8CrH6iStOPVJ">
-  <!-- meta data -->
-  <title>SACRED FORCE presents KNOCK OUT-EX 2021 vol.2 | 大会情報 | KNOCK OUT（ノックアウト）公式サイト</title>
-<meta name="description" content="「SACRED FORCE presents KNOCK OUT-EX 2021 vol.2」の開催日時、会場、対戦カード、選手情報、チケットなど最新情報を掲載。">
-<meta name="keywords" content="格闘技, キックボクシング, ノックアウト, knockout, KNOCKOUT, KNOCK OUT">
-<link rel="canonical" href="https://knockoutkb.com/events/sacred_force_presents_knock_outex_2021_vol2">
-<meta property="og:title" content="SACRED FORCE presents KNOCK OUT-EX 2021 vol.2 | 大会情報">
-<meta property="og:description" content="「SACRED FORCE presents KNOCK OUT-EX 2021 vol.2」の開催日時、会場、対戦カード、選手情報、チケットなど最新情報を掲載。">
-<meta property="og:url" content="https://knockoutkb.com/events/sacred_force_presents_knock_outex_2021_vol2">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="KNOCK OUT（ノックアウト）公式サイト">
-<meta property="og:image" content="/images/event/000038/59359dbf-cb8e-4abe-9767-e86d2ca18556.jpg">
-
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@kb_knockout">
-<meta name="twitter:title" content="SACRED FORCE presents KNOCK OUT-EX 2021 vol.2 | 大会情報">
-<meta name="twitter:description" content="「SACRED FORCE presents KNOCK OUT-EX 2021 vol.2」の開催日時、会場、対戦カード、選手情報、チケットなど最新情報を掲載。">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"SACRED FORCE presents KNOCK OUT-EX 2021 vol.2 | 大会情報","description":"「SACRED FORCE presents KNOCK OUT-EX 2021 vol.2」の開催日時、会場、対戦カード、選手情報、チケットなど最新情報を掲載。","url":"https://knockoutkb.com/events/sacred_force_presents_knock_outex_2021_vol2","image":"https://knockoutkb.com/assets/img/og-kokb.jpg"}</script>
-
-<!-- JSON-LD -->
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SportsOrganization",
-    "name": "KNOCK OUT",
-    "url": "https://knockoutkb.com/",
-    "logo": "https://knockoutkb.com/assets/img/logo.png",
-    "sport": "Kickboxing",
-    "sameAs": [
-      "https://twitter.com/knockoutkb",
-      "https://www.instagram.com/knockoutkb/",
-      "https://www.youtube.com/@knockoutkb"
-    ]
-  }
-</script>
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "KNOCK OUT",
-    "url": "https://knockoutkb.com/"
-  }
-</script>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-7C6SYV0DDH"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-7C6SYV0DDH');
-</script>
-
-  <!-- favicon -->
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <!-- fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,600;1,700&display=swap" rel="stylesheet">
-  
-  <!-- css, js -->
-<link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/app-rx5KCsUV.css" /><link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" /><link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/event-BzOPD1B2.css" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/app-MfvbDLru.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/swiperFactory-CbiXq0b_.js" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/app-rx5KCsUV.css" data-navigate-track="reload" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" data-navigate-track="reload" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/event-BzOPD1B2.css" data-navigate-track="reload" /><script type="module" src="https://knockoutkb.com/build-web/assets/app-MfvbDLru.js" data-navigate-track="reload"></script>    <!-- etc -->
-  <meta property="og:locale" content="ja_JP">
-  <link rel="canonical" href="https://knockoutkb.com/">
-  <meta name="theme-color" content="#fffafa">
-  <meta name="robots" content="index, follow">
+<title>GBR���j���[�X���yK-1�z�T�b�v�������{�C�R�b�g�ŃA�[�c�o��A�u���M�[���g�[�i�����g�𐧂�</title>
+<meta http-equiv="Content-Type" content="text/html; charset=Shift_JIS">
+<link rel="stylesheet" href="c.css" type="text/css">
+<style type="text/css">
+<!--
+a {  text-decoration: none}
+a:link {  color: #333333}
+a:hover {  color: #FF3300; text-decoration: underline}
+.news {
+	line-height: 18px;
+; font-size: 13px}
+.news1 {	line-height: 17px;
+	font-size: 12px;
+}
+.style2 {line-height: 17px; font-size: 12px; font-weight: bold; }
+-->
+</style>
 </head>
-<body class="page-body ">
-
-
-<!--===== PRELOADER STARTS =======-->
-<div
-  class="preloader"
-  data-preloader
-  data-min-visible-ms="200"
->
-  <div class="loading-container">
-    <div class="loading"></div>
-    <div id="loading-icon"><img src="/assets/img/logo/preloader.png" alt="KNOCK OUT"/></div>
-  </div>
-</div>
-<!--===== PRELOADER ENDS =======-->
-
-
-  <!--===== PAGE PROGRESS START=======-->
-<div class="progress-wrap" x-data="scrollProgress" x-init="init()" @click="scrollToTop">
-  <svg class="progress-circle" width="100%" height="100%" viewBox="0 0 100 100">
-    <path d="M50,1 a49,49 0 1,1 -0.1,0" stroke-width="4" fill="none"/>
-  </svg>
-</div>
-<!--===== PAGE PROGRESS END=======-->
-
-      <!--=====HEADER START=======-->
-<header>
-  <div x-data="stickyHeader"
-       x-init="init()"
-       x-bind:class="{ 'sticky': isSticky }"
-       class="header-area header header-sticky hidden lg:block"
-       id="header"
-  >
-    <div class="container">
-      <div class="flex flex-wrap">
-        <div class="w-full">
-          
-          <div class="menu-top-area">
-    <div class="flex flex-wrap items-center justify-between top-menu-area">
-      <div class="w-full lg:w-1/2 next-event-title">ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～ @ 国立代々木競技場 第二体育館</div>
-      <div class="w-full lg:w-1/3 next-event-countdown">
-        <p>2026年12月30日（水）</p>
-        <ul x-data="countdownTimer('2026-12-30T13:00:00')" x-init="start()">
-          <li>あと</li>
-          <li>
-            <span x-text="days" class="countdown-num"></span><span>日</span>
-          </li>
-          <li>
-            <span x-text="hours" class="countdown-num"></span><span>時間</span>
-          </li>
-          <li>
-            <span x-text="minutes" class="countdown-num"></span><span>分</span>
-          </li>
-          <li>
-            <span x-text="seconds" class="countdown-num"></span><span>秒</span>
-          </li>
-        </ul>
-      </div>
-      <div class="w-full lg:w-1/6 next-event-detail">
-        <a class="buy-ticket-btn" href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026">
-                    <span x-data="ticketWiggle" x-init="init()" x-on:destroy="destroy()" class="icon">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="white">
-                        <path stroke-linecap="round" stroke-linejoin="round" fill="none" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-                      </svg>
-                    </span>
-          <span class="text">詳細はコチラ</span>
-        </a>
-      </div>
-    </div>
-  </div>
-          
-          <div class="header-elements flex items-center justify-between">
-            <div class="site-logo">
-              <a href="/"><img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ロゴ"/></a>
-            </div>
-            <nav class="main-menu" aria-label="メインメニュー">
-              <ul>
-                                   
-                  <li>
-                                                                  <a href="https://knockoutkb.com/news">NEWS</a>
-                                                            </li>
-                                   
-                  <li>
-                                          <span >KOについて <i class="fa-solid fa-angle-down"></i></span>
-                      <ul class="dropdown-padding">
-                                                                           
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/knockout">KNOCK OUT について</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/guide">観戦ガイド</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/rules">ルール について</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/rebels">REBELS について</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/ko-girls">KNOCK OUT ガールズ</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/about/faq">よくある質問</a>
-                                                      </li>
-                                              </ul>
-                                      </li>
-                                   
-                  <li>
-                                                                                            <a href="https://knockoutkb.com/events" class="current">大会情報</a>
-                                                                                    </li>
-                                   
-                  <li>
-                                          <span >選手 <i class="fa-solid fa-angle-down"></i></span>
-                      <ul class="dropdown-padding">
-                                                                           
-                          <li>
-                                                          <a href="https://knockoutkb.com/fighters/champions">チャンピオン</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fighters/list">選手一覧</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fighters/prize-ranking">賞金ランキング</a>
-                                                      </li>
-                                                                        </ul>
-                                      </li>
-                                   
-                  <li>
-                                                                  <a href="https://knockoutkb.com/sponsors">スポンサー</a>
-                                                            </li>
-                                   
-                  <li>
-                                          <span >ファンクラブ <i class="fa-solid fa-angle-down"></i></span>
-                      <ul class="dropdown-padding">
-                                                                           
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/about">ファンクラブについて</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/kov">勝敗予想ゲーム (KOV)</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/score_ranking"><i class="fa-solid fa-user-lock"></i> スコアランキング</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/news">お知らせ</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/mypage"><i class="fa-solid fa-user-lock"></i> マイページ</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/kov_current"><i class="fa-solid fa-user-lock"></i> 直近のKOV</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/fanclub/kov_ranking"><i class="fa-solid fa-user-lock"></i> KOV ランキング</a>
-                                                      </li>
-                                              </ul>
-                                      </li>
-                                   
-                  <li>
-                                          <span >アマチュア大会 <i class="fa-solid fa-angle-down"></i></span>
-                      <ul class="dropdown-padding">
-                                                                           
-                          <li>
-                                                          <a href="https://knockoutkb.com/amateur/about">アマチュア大会について</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/amateur/schedule">開催スケジュール</a>
-                                                      </li>
-                                                   
-                          <li>
-                                                          <a href="https://knockoutkb.com/amateur/champions">アマチュア大会チャンピオン</a>
-                                                      </li>
-                                              </ul>
-                                      </li>
-                                   
-                  <li>
-                                          <span >お問い合わせ <i class="fa-solid fa-angle-down"></i></span>
-                      <ul class="dropdown-padding">
-                                                  <li><a href="https://knockoutkb.com/contact">お問い合わせフォーム</a></li>
-                                                  <li><a href="https://knockoutkb.com/application">プロ選手応募フォーム</a></li>
-                                                  <li><a href="https://knockoutkb.com/kog-application">ラウンドガール応募フォーム</a></li>
-                                                                                                </ul>
-                                      </li>
-                                                                                                                             
-                  <li>
-                                                                  <a href="https://knockoutkb.com/shop">ショップ</a>
-                                                            </li>
-                                <li>
-                                  <a href="https://knockoutkb.com/mypage"
-                                      ><i class="fa-solid fa-right-to-bracket"></i> FCログイン</a>
-                                </li>
-              </ul>
-            </nav>
-
-            <div class="header-search-form-wrapper">
-              <div class="tx-search-close tx-close"><i class="fa-solid fa-xmark"></i></div>
-              <div class="header-search-container">
-                <form role="search" class="search-form">
-                  <input type="search" class="search-field" placeholder="Search …" value="" name="s"/>
-                  <button type="submit" class="search-submit"><img src="/assets/img/icons/search1.svg" alt="検索"/></button>
-                </form>
-              </div>
-            </div>
-            <div class="body-overlay"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</header>
-<!--=====HEADER END =======-->
-  
-
-  <!--===== MOBILE HEADER STARTS =======-->
-<div x-data="{ mobileMenuOpen: false }">
-
-  <!-- モバイルヘッダー（ロゴとハンバーガー） -->
-  <div class="mobile-header block lg:hidden">
-    <div class="mobile-header-elements">
-      <div class="mobile-logo">
-        <a href="/"><img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ロゴ"></a>
-      </div>
-      <div class="mobile-nav-icon" @click="mobileMenuOpen = true">
-        <i class="fa-solid fa-bars-staggered"></i>
-      </div>
-    </div>
-  </div>
-
-  <!-- モバイルサイドバー -->
-  <div class="mobile-sidebar"
-       x-bind:class="{ 'mobile-menu-active': mobileMenuOpen }"
-       x-cloak
-       @keydown.escape.window="mobileMenuOpen = false"
-  >
-    <!-- ロゴ＆閉じる -->
-    <div class="logos-icon-area">
-      <div class="logos">
-        <img src="/assets/img/logo/logo_b.png" alt="KNOCK OUT ロゴ"/>
-      </div>
-      <div class="menu-close" @click="mobileMenuOpen = false">
-        <i class="fa-solid fa-xmark"></i>
-      </div>
-    </div>
-
-    <!-- メインメニュー -->
-    <nav class="mobile-nav">
-      <ul class="mobile-nav-list">
-                   
-                      <li>
-                              <a href="https://knockoutkb.com/news">NEWS</a>
-                          </li>
-                             
-                      <li x-data="mobileSubmenu">
-              <div @click="toggle" class="menu-item submenu-toggle-row">
-                <span >KOについて</span>
-                <span class="submenu-toggle">
-                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
-                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
-                </span>
-              </div>
-              <template x-if="open">
-                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
-                                                         
-                    <li>
-                                              <a href="https://knockoutkb.com/about/knockout">KNOCK OUT について</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/about/guide">観戦ガイド</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/about/rules">ルール について</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/about/rebels">REBELS について</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/about/ko-girls">KNOCK OUT ガールズ</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/about/faq">よくある質問</a>
-                                          </li>
-                                  </ul>
-              </template>
-            </li>
-                             
-                      <li>
-                                                <a href="https://knockoutkb.com/events" class="current">大会情報</a>
-                                          </li>
-                             
-                      <li x-data="mobileSubmenu">
-              <div @click="toggle" class="menu-item submenu-toggle-row">
-                <span >選手</span>
-                <span class="submenu-toggle">
-                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
-                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
-                </span>
-              </div>
-              <template x-if="open">
-                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
-                                                         
-                    <li>
-                                              <a href="https://knockoutkb.com/fighters/champions">チャンピオン</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fighters/list">選手一覧</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fighters/prize-ranking">賞金ランキング</a>
-                                          </li>
-                                                      </ul>
-              </template>
-            </li>
-                             
-                      <li>
-                              <a href="https://knockoutkb.com/sponsors">スポンサー</a>
-                          </li>
-                             
-                      <li x-data="mobileSubmenu">
-              <div @click="toggle" class="menu-item submenu-toggle-row">
-                <span >ファンクラブ</span>
-                <span class="submenu-toggle">
-                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
-                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
-                </span>
-              </div>
-              <template x-if="open">
-                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
-                                                         
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/about">ファンクラブについて</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/kov">勝敗予想ゲーム (KOV)</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/score_ranking"><i class="fa-solid fa-user-lock"></i> スコアランキング</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/news">お知らせ</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/mypage"><i class="fa-solid fa-user-lock"></i> マイページ</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/kov_current"><i class="fa-solid fa-user-lock"></i> 直近のKOV</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/fanclub/kov_ranking"><i class="fa-solid fa-user-lock"></i> KOV ランキング</a>
-                                          </li>
-                                  </ul>
-              </template>
-            </li>
-                             
-                      <li x-data="mobileSubmenu">
-              <div @click="toggle" class="menu-item submenu-toggle-row">
-                <span >アマチュア大会</span>
-                <span class="submenu-toggle">
-                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
-                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
-                </span>
-              </div>
-              <template x-if="open">
-                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
-                                                         
-                    <li>
-                                              <a href="https://knockoutkb.com/amateur/about">アマチュア大会について</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/amateur/schedule">開催スケジュール</a>
-                                          </li>
-                                       
-                    <li>
-                                              <a href="https://knockoutkb.com/amateur/champions">アマチュア大会チャンピオン</a>
-                                          </li>
-                                  </ul>
-              </template>
-            </li>
-                             
-                      <li x-data="mobileSubmenu">
-              <div @click="toggle" class="menu-item submenu-toggle-row">
-                <span >お問い合わせ</span>
-                <span class="submenu-toggle">
-                  <template x-if="!open"><i class="fa-solid fa-plus"></i></template>
-                  <template x-if="open"><i class="fa-solid fa-minus"></i></template>
-                </span>
-              </div>
-              <template x-if="open">
-                <ul class="sub-menu" x-bind:class="stateClass" x-cloak>
-                                      <li><a href="https://knockoutkb.com/contact">お問い合わせフォーム</a></li>
-                                      <li><a href="https://knockoutkb.com/application">プロ選手応募フォーム</a></li>
-                                      <li><a href="https://knockoutkb.com/kog-application">ラウンドガール応募フォーム</a></li>
-                                                                        </ul>
-              </template>
-            </li>
-                                                                               
-                      <li>
-                              <a href="https://knockoutkb.com/shop">ショップ</a>
-                          </li>
-                          <li>
-                              <a href="https://knockoutkb.com/mypage">FCログイン</a>
-                          </li>
-      </ul>
-    </nav>
-
-    
-      <!-- セパレータ -->
-      <div class="glove-divider">
-        <div class="line-left"></div>
-        <span class="glove glove-left">🥊</span>
-        <span class="glove-text">💥</span>
-        <span class="glove glove-right">🥊</span>
-        <div class="line-right"></div>
-      </div>
-
-      <!-- メニュー以外 -->
-      <div class="single-footer">
-
-        <div class="event-header-row">
-          <h3>Next Event</h3>
-          <a class="buy-ticket-btn" href="https://knockoutkb.com/events/___presents_knock_out71_ko_climax_2026">
-            <span x-data="ticketWiggle" x-init="init()" x-on:destroy="destroy()" class="icon">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" fill="none" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-              </svg>
-            </span>
-            <span class="text">詳細はコチラ</span>
-          </a>
-        </div>
-
-        <div class="h-2.5"></div>
-
-        <div class="event-info">
-          <div class="event-date">
-            <span class="icon"><i class="fa-solid fa-calendar-day"></i></span>
-            <span class="value">2026.12.30</span>
-            <span class="dow-3">(水)</span>
-            <div class="event-time">
-              <div class="open">
-                <span class="icon"><i class="fa-solid fa-clock"></i></span>
-                <span class="value">13:00</span>
-              </div>
-              <div class="start">
-                <span class="icon"><i class="fa-solid fa-bell-concierge"></i></span>
-                <span class="value">14:00</span>
-              </div>
-            </div>
-          </div>
-          <div class="event-title">
-            <span class="icon"><i class="fa-solid fa-bolt-lightning"></i></span>
-            <span class="value">ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～</span>
-          </div>
-          <div class="event-venue">
-            <span class="icon"><i class="fa-solid fa-location-dot"></i></span>
-            <span class="value">国立代々木競技場 第二体育館</span>
-          </div>
-        </div>
-      </div>
-
-    
-    <!-- セパレータ -->
-    <div class="glove-divider">
-      <div class="line-left"></div>
-      <span class="glove glove-left">🥊</span>
-      <span class="glove-text">💥</span>
-      <span class="glove glove-right">🥊</span>
-      <div class="line-right"></div>
-    </div>
-
-    <div class="single-footer">
-      <div class="social-links">
-        <h3>Follow us !</h3>
-        <div class="sns-links sns-list">
-          <ul>
-                          <li>
-                <a
-                  href="https://www.youtube.com/channel/UCdKXH8g9PqVo_22zPjSWWFg"
-                  target="_blank"
-                ><i class="fa-brands fa-youtube"></i>
-                </a>
-              </li>
-                          <li>
-                <a
-                  href="https://www.instagram.com/kb_knockout/"
-                  target="_blank"
-                ><i class="fa-brands fa-instagram"></i>
-                </a>
-              </li>
-                          <li>
-                <a
-                  href="https://www.tiktok.com/@kb_knockout"
-                  target="_blank"
-                ><i class="fa-brands fa-tiktok"></i>
-                </a>
-              </li>
-                          <li>
-                <a
-                  href="https://x.com/kb_knockout"
-                  target="_blank"
-                ><i class="fa-brands fa-x-twitter"></i>
-                </a>
-              </li>
-                          <li>
-                <a
-                  href="https://www.facebook.com/kbknockout/"
-                  target="_blank"
-                ><i class="fa-brands fa-facebook-f"></i>
-                </a>
-              </li>
-                      </ul>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</div>
-<!--===== MOBILE HEADER END =======-->
-
-
-<!--===== HEADER =====-->
-    <div class="inner-page-header">
-        <div class="container mx-auto px-4">
-            <h1>[2021.06.12] SACRED FORCE presents KNOCK OUT-EX 2021 vol.2｜KNOCK OUT 大会情報</h1>
-            <nav class="breadcrumb" aria-label="Breadcrumb">
-  <ol>
-                <li class="depth-1" >
-                                        <a href="https://knockoutkb.com">HOME</a>
-                        </li>
-                <li class="depth-2" >
-                                        <a href="https://knockoutkb.com/events">大会情報</a>
-                        </li>
-                <li class="depth-3"  aria-current="page" >
-                  <span class="current">[2021.06.12] SACRED FORCE presents KNOCK OUT-EX 2021 vol.2</span>
-              </li>
-      </ol>
-</nav>
-        </div>
-    </div>
-    <!--===== HEADER // =====-->
-
-    <!--===== EVENT POSTER =====-->
-    <section class="container mx-auto py-12 px-4" id="eventPoster">
-        <article class="event-detail">
-            <div class="event-detail__poster">
-              
-              <div class="swiper event-poster-swiper">
-                <div class="swiper-wrapper">
-                                      <div class="swiper-slide">
-                      <img
-                        src="/images/event/000038/59359dbf-cb8e-4abe-9767-e86d2ca18556.jpg"
-                        alt="SACRED FORCE presents KNOCK OUT-EX 2021 vol.2"
-                        loading="lazy"
-                      >
-                    </div>
-                                  </div>
-
-                
-                <div class="swiper-pagination"></div>
-              </div>
-            </div>
-
-            <div class="event-detail__info">
-                <h2 class="event-detail__title">SACRED FORCE presents KNOCK OUT-EX 2021 vol.2</h2>
-
-                <dl class="event-detail__meta">
-                    <div class="row">
-                        <dt>開催日時</dt>
-                        <dd>
-                            <time datetime="2021-06-12">
-                                2021年06月12日（土）
-                            </time>
-                            <span class="time-chip">開場: 17:30</span>
-                            <span class="time-chip">開始: 18:00</span>
-                        </dd>
-                    </div>
-                    <div class="row">
-                        <dt>開催場所</dt>
-                        <dd>新宿FACE</dd>
-                    </div>
-                </dl>
-
-                
-                <section class="sponsors">
-                    <ul class="sponsors__kinds">
-                                                                                    <li class="kind">
-                                    <span class="kind__label">主催：</span>
-                                    <ul class="kind__list">
-                                                                                    <li>
-                                                <a href="" rel="株式会社Def Fellow" target="_blank">
-                                                    株式会社Def Fellow
-                                                </a>
-                                            </li>
-                                                                            </ul>
-                                </li>
-                                                                                                                <li class="kind">
-                                    <span class="kind__label">協賛：</span>
-                                    <ul class="kind__list">
-                                                                                    <li>
-                                                <a href="https://sacredforce.co.jp/" rel="セイクリッドフォース株式会社" target="_blank">
-                                                    セイクリッドフォース株式会社
-                                                </a>
-                                            </li>
-                                                                            </ul>
-                                </li>
-                                                                        </ul>
-                </section>
-
-                
-                            </div>
-        </article>
-    </section>
-    <!--===== EVENT POSTER // =====-->
-
-    <!--===== TICKET =====-->
-    <section class="container mx-auto py-12 px-4" id="ticket">
-        <div class="text-center mb-8 lg:mb-16">
-            <h2 class="section-title">チケット情報</h2>
-        </div>
-        <article class="ticket-card">
-
-                            <dl class="ticket-card__list">
-                    <div class="row">
-                        <dt>チケット料金</dt>
-                        <dd class="preline">チケット料金
-カウンター席　　　：¥12,000
-ＳＲＳ席（最前列）：¥12,000
-ＲＳ席　　　　　　：¥8,000
-Ｓ席　　　　　　　：¥6,000</dd>
-                    </div>
-                                            <div class="row mt-4">
-                            <dt>チケット発売日</dt>
-                            <dd class="preline">◇｜チケット発売日
-オフィシャル　　　：2021年4月30日（金）10:00～
-一般・プレイガイド：2021年5月7日（金）10:00～</dd>
-                        </div>
-                                                                <div class="row mt-4">
-                            <dt>チケット販売所</dt>
-                            <dd class="preline">◇｜チケット販売所
-KNOCK OUTオフィシャルショップ　 
-チケットぴあ</dd>
-                        </div>
-                                                                <div class="row mt-4">
-                            <dt>ご注意</dt>
-                            <dd class="muted preline">※全席指定／消費税込み
-※今大会は新型コロナウイルス感染症対策のため、座席数を制限して販売します。
-※当日券は各席とも500円アップとなります。
-※ご入場時にドリンク代500円が別途必要となります。
-※6歳未満は入場無料です。ただし保護者同伴で膝上にてご観戦ください。なお小学生から有料、6歳未満でも座席を必要とする場合は有料となります。</dd>
-                        </div>
-                                    </dl>
-                    </article>
-    </section>
-    <!--===== TICKET // =====-->
-
-    
-    <!--===== MVP =====-->
-        <!--===== MVP // =====-->
-
-    <!--===== FIGHTS =====-->
-    <section class="container mx-auto py-12 px-4" id="fights">
-        <div class="text-center mb-8 lg:mb-16">
-            <h2 class="section-title">試合一覧</h2>
-        </div>
-
-        <div class="space-y-5">
-                            <article id="fight-297" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ヘッダー（試合名）。装飾は任意 -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            メインイベント（第7試合） スーパーファイト
-                        </h3>
-                    </header>
-
-                    <!-- 本体：md+ は 3 カラム（左写真 / 中央情報 / 右写真） -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- 左：RED（モバイル1番目、md+は左カラム） -->
-                        <figure class="fighter-hero red-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/shirahata_yusei_211" class="cursor-pointer">
-                                <img src="/images/fighter/000211/a7cd3d87-b8b7-434b-bdb1-23b76c8a9ded.jpg" alt="白幡 裕星" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- 中央：試合情報（モバイルは2列ぶち抜きで写真の下 / md+は中央カラム） -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT-RED 53kg契約</p>
-                                                                                                    <p class="text-gray-600">3分3R・延長1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">白幡 裕星</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">SHIRAHATA Yusei</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">×</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">悠斗</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">YUTO</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- ○/×/△ の表示（中央パネル内の左右アイコン部） -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            ○
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">判定</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            ×
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">30 - 28 | 30 - 29 | 30 - 27</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- 右：BLUE（モバイル2番目、md+は右カラム） -->
-                        <figure class="fighter-hero blue-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/yuto_268" class="cursor-pointer">
-                                <img src="/images/fighter/000268/0f8950f3-43e2-41cf-b890-c9560e58aa8c.jpg" alt="悠斗" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-296" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ヘッダー（試合名）。装飾は任意 -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            セミファイナル（第6試合）
-                        </h3>
-                    </header>
-
-                    <!-- 本体：md+ は 3 カラム（左写真 / 中央情報 / 右写真） -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- 左：RED（モバイル1番目、md+は左カラム） -->
-                        <figure class="fighter-hero red-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/morioka_yuki_111" class="cursor-pointer">
-                                <img src="/images/fighter/000111/42491c27-6eda-4dbd-9329-733a6ccf0f19.JPG" alt="森岡 悠樹" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- 中央：試合情報（モバイルは2列ぶち抜きで写真の下 / md+は中央カラム） -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT-RED スーパーバンタム級</p>
-                                                                                                    <p class="text-gray-600">3分3R・延長1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                            <div class="text-xs md:text-sm text-gray-400 font-medium">トライデント・ストライカー</div>
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">森岡 悠樹</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">MORIOKA Yuki</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">×</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">鈴木 貫太</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">SUZUKI Kanta</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- ○/×/△ の表示（中央パネル内の左右アイコン部） -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            ○
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">TKO</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            ×
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">3R 2:42</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- 右：BLUE（モバイル2番目、md+は右カラム） -->
-                        <figure class="fighter-hero blue-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/suzuki_kanta" class="cursor-pointer">
-                                <img src="/images/fighter/000050/502ddc3c-e390-4e08-9f2b-5cc3eacc7a5c.jpg" alt="鈴木 貫太" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-295" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ヘッダー（試合名）。装飾は任意 -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            第5試合
-                        </h3>
-                    </header>
-
-                    <!-- 本体：md+ は 3 カラム（左写真 / 中央情報 / 右写真） -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- 左：RED（モバイル1番目、md+は左カラム） -->
-                        <figure class="fighter-hero red-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/erika_266" class="cursor-pointer">
-                                <img src="/images/fighter/000266/9c839795-1ec6-4d7e-a885-69b584e3b130.jpg" alt="erika♡" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- 中央：試合情報（モバイルは2列ぶち抜きで写真の下 / md+は中央カラム） -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT-BLACK女子 47.0kg</p>
-                                                                                                    <p class="text-gray-600">3分3R・延長1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">erika♡</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">erika♡</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">×</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">祥子JSK</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">SHOKO JSK</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- ○/×/△ の表示（中央パネル内の左右アイコン部） -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            ○
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">判定</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            ×
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">30 - 27 | 30 - 27 | 30 - 27</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- 右：BLUE（モバイル2番目、md+は右カラム） -->
-                        <figure class="fighter-hero blue-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/shoko_jsk_267" class="cursor-pointer">
-                                <img src="/images/fighter/000267/5f1f2e5b-6b83-479f-ab8c-33c508dd27ce.jpg" alt="祥子JSK" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-294" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ヘッダー（試合名）。装飾は任意 -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            第4試合
-                        </h3>
-                    </header>
-
-                    <!-- 本体：md+ は 3 カラム（左写真 / 中央情報 / 右写真） -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- 左：RED（モバイル1番目、md+は左カラム） -->
-                        <figure class="fighter-hero red-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/kitamura_miki_225" class="cursor-pointer">
-                                <img src="/images/fighter/000225/fa30e1c8-8cad-4d21-a2a9-d25b1835c52a.jpg" alt="喜多村 美紀" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- 中央：試合情報（モバイルは2列ぶち抜きで写真の下 / md+は中央カラム） -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT-BLACK女子 50.8kg</p>
-                                                                                                    <p class="text-gray-600">3分3R・延長1R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">喜多村 美紀</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">KITAMURA Miki</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">×</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">梅尾 メイ</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">UMEO Mei</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- ○/×/△ の表示（中央パネル内の左右アイコン部） -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            ○
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">判定</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            ×
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">29 - 28 | 29 - 29 | 30 - 29</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- 右：BLUE（モバイル2番目、md+は右カラム） -->
-                        <figure class="fighter-hero blue-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/umeo_mei_265" class="cursor-pointer">
-                                <img src="/images/fighter/000265/4b3a828b-c6ba-415f-b594-ceb6eb85d374.jpg" alt="梅尾 メイ" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-293" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ヘッダー（試合名）。装飾は任意 -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            第3試合
-                        </h3>
-                    </header>
-
-                    <!-- 本体：md+ は 3 カラム（左写真 / 中央情報 / 右写真） -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- 左：RED（モバイル1番目、md+は左カラム） -->
-                        <figure class="fighter-hero red-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/yuya_130" class="cursor-pointer">
-                                <img src="/images/fighter/000130/c8d011d5-b214-438f-9c91-e8a6463d12be.jpg" alt="YUYA" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- 中央：試合情報（モバイルは2列ぶち抜きで写真の下 / md+は中央カラム） -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT-BLACKスーパーライト級</p>
-                                                                                                    <p class="text-gray-600">3分3R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">YUYA</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">YUYA</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">×</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">松山 翔</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">MATSUYAMA Sho</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- ○/×/△ の表示（中央パネル内の左右アイコン部） -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            ×
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">判定</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            ○
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">28 - 29 | 28 - 29 | 29 - 30</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- 右：BLUE（モバイル2番目、md+は右カラム） -->
-                        <figure class="fighter-hero blue-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/matsuyama_sho_158" class="cursor-pointer">
-                                <img src="/images/fighter/000158/a627aebc-a583-4498-afd9-8d0ca0b73a01.jpg" alt="松山 翔" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                            <article id="fight-292" class="fight-card scroll-mt-40rounded-2xl border shadow-sm overflow-hidden bg-white">
-                    <!-- ヘッダー（試合名）。装飾は任意 -->
-                    <header class="px-4 py-3 md:px-6 md:py-4 border-b">
-                        <h3 class="text-center text-base md:text-xl font-semibold leading-tight">
-                            第2試合
-                        </h3>
-                    </header>
-
-                    <!-- 本体：md+ は 3 カラム（左写真 / 中央情報 / 右写真） -->
-                    <div class="grid grid-cols-2 md:grid-cols-[minmax(240px,1fr)_minmax(320px,640px)_minmax(240px,1fr)] gap-3 p-4 items-stretch">
-
-                        <!-- 左：RED（モバイル1番目、md+は左カラム） -->
-                        <figure class="fighter-hero red-corner is-loser
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-1 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/iizuka_tsuyoshi_264" class="cursor-pointer">
-                                <img src="/images/fighter/000264/0cc887d4-debc-46d9-b641-36ef77f0f73b.jpg" alt="飯塚 剛志" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--red absolute top-2 left-2">RED</span>
-                        </figure>
-
-                        <!-- 中央：試合情報（モバイルは2列ぶち抜きで写真の下 / md+は中央カラム） -->
-                        <section class="center-panel relative border-t md:border-y-0 md:border-x px-4 py-5 md:px-10 md:py-10 text-center order-3 col-span-2 md:order-none md:col-span-1">
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="font-medium">KNOCK OUT-BLACKスーパーライト級</p>
-                                                                                                    <p class="text-gray-600">3分3R</p>
-                                                                <div class="my-3 md:my-5 border-t"></div>
-                            </div>
-
-                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-6 mt-1">
-                                <div class="text-left">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">飯塚 剛志</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">IIZUKA Tsuyoshi</div>
-                                                                    </div>
-
-                                <div class="text-2xl md:text-4xl font-bold select-none">×</div>
-
-                                <div class="text-right">
-                                                                        <div class="text-base md:text-2xl font-extrabold leading-tight">Apollo中山</div>
-                                                                            <div class="text-[11px] md:text-sm text-gray-400 tracking-wide">Apollo Nakayama</div>
-                                                                    </div>
-                            </div>
-
-                            <!-- ○/×/△ の表示（中央パネル内の左右アイコン部） -->
-                            <div class="mt-4 md:mt-6 grid grid-cols-[1fr_auto_1fr] items-center text-sm md:text-base">
-                                <div class="justify-self-start">
-                                                                            <span class="result-mark result-mark--lg is-lose">
-                                            ×
-                                        </span>
-                                                                    </div>
-
-                                <div class="justify-self-center text-gray-700">
-                                                                            <span class="font-medium">KO</span>
-                                                                    </div>
-
-                                <div class="justify-self-end">
-                                                                            <span class="result-mark result-mark--lg is-win">
-                                            ○
-                                        </span>
-                                                                    </div>
-                            </div>
-
-                            <div class="space-y-1 text-[13px] md:text-base leading-relaxed">
-                                                                    <p class="text-gray-700">1R 2:58</p>
-                                                                                                                            </div>
-                        </section>
-
-                        <!-- 右：BLUE（モバイル2番目、md+は右カラム） -->
-                        <figure class="fighter-hero blue-corner 
-                            relative h-44 sm:h-56 md:h-[420px] rounded-xl overflow-hidden ring-1 ring-gray-200 bg-gray-50 order-2 md:order-none">
-                            <a href="https://knockoutkb.com/fighters/apollo_nakayama_192" class="cursor-pointer">
-                                <img src="/images/fighter/000192/5c0e3c21-49a7-41d3-a660-398ad46a1dd8.jpg" alt="Apollo中山" class="w-full h-full object-cover" loading="lazy">
-                            </a>
-                            <span class="loser-mask"></span>
-                            <span class="corner-chip corner-chip--blue absolute top-2 right-2">BLUE</span>
-                        </figure>
-
-                    </div>
-                </article>
-                    </div>
-    </section>
-    <!--===== FIGHTS // =====-->
-
-
-  <!--===== FOOTER STARTS =======-->
-<div class="footer-area">
-  <div class="container">
-
-    <div class="flex flex-wrap -mx-4 mb-8">
-
-      <div class="w-full md:w-1/2 lg:w-1/4 px-4">
-
-        <div class="footer-logo-area">
-          <img src="/assets/img/logo/logo_w.png" alt="KNOCK OUT ロゴ"/>
-          <div class="h-4"></div>
-          <p>
-            <b>KNOCK OUT (ノックアウト)</b>は、“観る者すべてを魅了する格闘技”を掲げるキックボクシングイベント。
-            唯一無二の演出とルールで選手たちの魂がぶつかり合うステージを創り出します。
-            ぜひ、その熱狂を体感してください。
-          </p>
-        </div>
-
-        <div class="h-6"></div>
-
-        <div class="sns-links sns-list">
-          <ul>
-            <li>
-              <a
-                href="https://www.youtube.com/channel/UCdKXH8g9PqVo_22zPjSWWFg"
-                target="_blank"
-              ><i class="fa-brands fa-youtube"></i>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.instagram.com/kb_knockout/"
-                target="_blank"
-              ><i class="fa-brands fa-instagram"></i>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.tiktok.com/@kb_knockout"
-                target="_blank"
-              ><i class="fa-brands fa-tiktok"></i>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://x.com/kb_knockout"
-                target="_blank"
-              ><i class="fa-brands fa-x-twitter"></i>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.facebook.com/kbknockout/"
-                target="_blank"
-              ><i class="fa-brands fa-square-facebook"></i>
-              </a>
-            </li>
-          </ul>
-        </div>
-
-      </div>
-
-      <!-- ご案内 -->
-      <div class="w-full md:w-1/2 lg:w-1/4 px-4">
-        <div class="link-content">
-          <h3>ご案内</h3>
-          <ul>
-            <li><a href="https://knockoutkb.com/contact">お問い合わせ</a></li>
-            <li><a href="https://knockoutkb.com/info/term">利用規約</a></li>
-            <li><a href="https://knockoutkb.com/info/policy">プライバシーポリシー</a></li>
-            <li><a href="https://knockoutkb.com/info/about_us">運営会社概要</a></li>
-            <li><a href="https://knockoutkb.com/info/recruit">採用情報</a></li>
-            <li><a href="https://knockoutkb.com/info/sitemap">サイトマップ</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- ピックアップ -->
-      <div class="w-full lg:w-2/4 px-4">
-        <div class="footer-recommend-box">
-          <h3>ピックアップ</h3>
-
-          <div class="h-3"></div>
-
-          <div class="flex flex-wrap -mx-2">
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2273" target="_blank">
-                    <img src="/images/article/thumbnail/002273/df317a9b-3657-4b48-8594-9fd72784c567.jpg" alt="12.30 KNOCK OUT.71 ～K.O CLIMAX 2026～| 冠スポンサー決定！"/>
-                  </a>
-                </div>
-              </div>
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2271" target="_blank">
-                    <img src="/images/article/thumbnail/002271/378e0dd7-8f5f-4b89-ace9-82f7fc404079.jpg" alt="落合陽一氏・成澤俊輔氏と共に企画・開発する、光と音で視覚障がい者と晴眼者が戦うインクルーシブ格闘技「Low Vision Boxing」の開催が決定‼"/>
-                  </a>
-                </div>
-              </div>
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2192" target="_blank">
-                    <img src="/images/article/thumbnail/002192/9bc96679-b242-4440-b5a5-fdf199ec3316.png" alt="KNOCK OUT 公式オンラインショップ リニューアルオープンのお知らせ"/>
-                  </a>
-                </div>
-              </div>
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2161" target="_blank">
-                    <img src="/images/article/thumbnail/002161/9212271d-6214-4771-8d8d-ac85b7b1a2cf.png" alt="KNOCK OUT公式LINEアカウント開設のお知らせ"/>
-                  </a>
-                </div>
-              </div>
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2351" target="_blank">
-                    <img src="/images/article/thumbnail/002351/6cb441c7-1a8c-4e2d-ab2f-22d37debfb3f.JPG" alt="ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～｜木村 亮彦インタビュー公開！"/>
-                  </a>
-                </div>
-              </div>
-                          <div class="w-1/2 md:w-1/3 lg:w-1/3 px-2 mb-4">
-                <div class="img-recommend">
-                  <a href="https://knockoutkb.com/news/2350" target="_blank">
-                    <img src="/images/article/thumbnail/002350/d3249051-12e6-41d4-98c2-a97781bd8a05.jpg" alt="ゴールデンホイヤー × カイジ presents KNOCK OUT.71 ～K.O CLIMAX 2026～｜寺島 輝インタビュー公開！"/>
-                  </a>
-                </div>
-              </div>
-                      </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="h-4"></div>
-
-    <div class="copyright text-center">
-      <p>&copy; 2025 KNOCKOUT MANAGEMENT Inc. All rights reserved.</p>
-    </div>
-
-  </div>
-</div>
-<!--===== FOOTER ENDS =======-->
-
-
-<!--===== JS SCRIPT LINK =======-->
-<!-- js -->
-<link rel="preload" as="style" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/event-BvU9uESS.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/swiperFactory-CbiXq0b_.js" /><link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/scheduleSlider-C8Q59MnH.js" /><link rel="stylesheet" href="https://knockoutkb.com/build-web/assets/swiperFactory-BCAOWX7I.css" data-navigate-track="reload" /><script type="module" src="https://knockoutkb.com/build-web/assets/event-BvU9uESS.js" data-navigate-track="reload"></script>
-
-
-  <div
-  x-data="floatingPanel({
-            storageKey: 'fp:v2',          
-            ttlMs: 86400000  
-          })"
-  x-init="init()"
-  class="fixed bottom-2 top-auto left-2 right-auto sm:bottom-auto sm:top-24 sm:left-auto sm:right-4 z-50"
-  x-cloak
->
-  
-  <div
-    x-show="open"
-    x-ref="panel"
-    role="region"
-    aria-label="フローティングパネル"
-    class="relative w-52 aspect-[3/1] border border-amber-400 shadow-lg rounded-lg
-          origin-bottom-left will-change-transform"
-    :inert="!open"
-    style="display: none;"
-  >
-
-    <div class="w-52 aspect-[3/1] overflow-hidden rounded-lg shadow-md">
-      <div class="opacity-60 hover:opacity-100 relative h-full">
+<body text="#444444" bgColor="#FFFFFF" leftMargin="0" topMargin="0" marginheight="0" marginwidth="0" vlink="#333333">
+<table border="0" cellspacing="0" cellpadding="0" align="center">
+    <tr> 
+      <td colspan="3"><a name=top></a></td>
+    </tr>
+    <tr> 
+      
+    <td width="160"><img src="../../../images/top_00.gif" width="160" height="57" alt="GBR�`�S�b�g�u���X�U�����O�`�i���Z�������E�F�u�}�K�W��"></td>
+      
+    <td width="356"><img src="../../../images/top_01.gif" width="356" height="57" alt="K-1�APRIDE(�v���C�h)�̎�������j���[�X����e�N�j�b�N�u���A�C���^�r���[VTR��i���Z�I��ǎ��܂Ŋi���Z��񖞍ڂ̑������E�F�u�}�K�W���IGBR�`�S�b�g�E�u���X�E�U�E�����O�`"></td>
+      
+    <td width="247"><img src="../../../images/top_02.gif" width="227" height="57" alt="�i���Z���񁕃j���[�X�Ȃ�GBR�̃����}�K�ł����͂₭GET�I���̑��A�i���Z���ԃX�P�W���[���E�I�薼�ӁE�i���R������"></td>
+    </tr>
+    <tr> 
+      <td colspan="3">
+        <table width="730" border="0" cellspacing="0" cellpadding="0">
+          <tr> 
+            <td width="175" align="center" bgcolor="#b91b00" valign="top" rowspan="2"> 
+              <p><br>
+                 </p>
+              <table border="1" cellspacing="1" cellpadding="3" bgcolor="#b91b00" width="150" bordercolor="#FFFFFF">
+                <tr> 
+                  <td bgcolor="#003399" height="18" bordercolor="#FFFFFF" align="center"><b><font size="2" color="#FFFFFF">GBR�ɓ����</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><a href="../../../chrginfo.html"><font size="2">����o�^�͂�����</font></a></b></td>
+                </tr>
+              </table>
+              <br>
+              <table border="1" cellspacing="1" cellpadding="3" bgcolor="#b91b00" width="150" bordercolor="#FFFFFF">
+                <tr> 
+                  <td bgcolor="#3399FF" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../index.html"><font color="#FFFFFF">�T�C�g�g�b�v</font></a></font></b></td>
+                </tr>
+              </table>
+              <br>
+              <table border="1" cellspacing="1" cellpadding="3" bgcolor="#b91b00" width="150" bordercolor="#FFFFFF">
+                <tr> 
+                  <td bordercolor="#b91b00" align="center"><b><font size="2" color="#FFFFFF">�����R���e���c</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font size="2" color="#FFFFFF">����</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../news.htm"><font color="#999999">�j���[�X</font></a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../result/result.htm">��������</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font color="#FFFFFF" size="2">���̑�</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../schedule/schedule.htm">���ԃX�P�W���[��</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../link/link.htm">�i�������N</a></font></b></td>
+                </tr>
+              </table>
+              <br>
+              <table border="1" cellspacing="1" cellpadding="3" bgcolor="#b91b00" width="150" bordercolor="#FFFFFF">
+                <tr> 
+                  <td bgcolor="#b91b00" bordercolor="#b91b00" align="center"><b><font size="2" color="#FFFFFF">�L���R���e���c</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font color="#FFFFFF" size="2">���W</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../closeup/closeup.htm">�N���[�Y�A�b�v�I</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font color="#FFFFFF" size="2">����</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../ringsidemovie/ringsidemovie.htm">�����O�T�C�h���[�r�[</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../dreamspar/dreamspar.htm">�h���[���X�p�[�����O</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../technique/technique.htm">�e�N�j�b�N�u��</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../interviewmovie/interviewmovie.htm">VTR�C���^�r���[</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../roundgirl/roundgirl.htm">���E���h�K�[��</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font color="#FFFFFF" size="2">��݂���</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../fightingreport/fightingreport.htm">�t�@�C�e�B���O���|�[�g</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../interview/interview.htm">�C���^�r���[</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../ippitu/ippitu.htm">�R�����E��M����</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#CC3333" bordercolor="#FFCCCC" align="center"><b><font color="#FFFFFF" size="2">���̑�</font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../mailmagazine/mailmagazine.htm">�����I���[���}�K�W��</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../kabegami/kabegami.htm">�ǎ�</a></font></b></td>
+                </tr>
+                <tr> 
+                  <td bgcolor="#F0F0F0" bordercolor="#FFFFFF" align="center"><b><font size="2"><a href="../../../playermeikan/playermeikan.htm">�i���I�薼��</a></font></b></td>
+                </tr>
+              </table>
+              <p><br>
+                <a href="mailto:gbr@hajimail.jp"> <img src="../../../images/button_ikenbako.gif" width="150" height="26" alt="�f�a�q�ւ̓��e�E���ӌ��͂�����I" border="0"></a></p>
+              <p>�@ </p>
+              <table width="150" border="1" cellspacing="1" cellpadding="5" bgcolor="#CCCCCC" bordercolor="#666666">
+                <tr> 
+                  <td bgcolor="#FFFFFF" bordercolor="#666666" align="center"> 
+                    <font size="1">����Đ��ɂ�Windows Media Player9�ȏオ�K�v�ł��B<br>
+                    �ȉ����_�E�����[�h�i�����j<br>
+                    ���Ă��������B<br>
+                    </font><a href="http://www.microsoft.com/japan/windows/windowsmedia/download/" target="_blank"> 
+                    <img src="https://www.microsoft.com/windows/windowsmedia/images/Download_88x31_ani.gif"
+width="88"height="31"border="0" alt="Get Windows Media Player" vspace="7"></a> 
+                  </td>
+                </tr>
+              </table>
+              <p><BR>
+                <BR>
+              </p>
+            </td>
+            <td width="555" valign="top"><font size="2"><img height=19 src="../../../images/bar_01.gif" width=528 border=0> 
+              </font> </td>
+          </tr>
+          <tr>
+            <td width="555" valign="top" align="center"> 
+              <table width="500" border="0" cellspacing="10" cellpadding="0">
+                <tr> 
+                  
+                <td valign="top" height="29"><img src="../bar_result.gif" width="500" height="30"></td>
+                </tr>
+                <tr> 
+                  
+                <td valign="top" align="right" height="1519"> <a href="../news.htm"><b><font size="2" color="#FF3300">��j���[�XTOP�֖߂�</font></b></a><br>
+                    <br>
+                  <table width="100%" border="0" cellspacing="0" cellpadding="3">
+                    <tr> 
+                      <td width="1%" bgcolor="#000066"></td>
+                      <td bgcolor="#CDCDCD" width="84%"> 
+                        <p><font size="2"><b>�yK-1�z�T�b�v�������{�C�R�b�g�ŃA�[�c�o��A�u���M�[���g�[�i�����g�𐧂�</b></font></p>
+                      </td>
+                      <td align="right" width="15%" bgcolor="#CCCCCC"> 
+                        <p><font size="2">2006/05/13</font></p>
+                      </td>
+                    </tr>
+                    <tr bgcolor="#FFFFFF"> 
+                      <td colspan="3" height="1309"> 
+                        <p><b><font color="#FF0000" size="2"><span class="news"><br>
+                          </span></font><font color="#FF0000"><span class="news">FEG<br>
+                          �uK-1 WORLD GP2006 in AMSTERDAM�v</span></font></b><span class="news"><br>
+                          2006�N5��13���i�y�E���n���ԁj�I�����_/�A���X�e���_���E�A���[�i</span></p>
+                        <p class="news1"><span class="news">���S�������ʁ�</span></p>
+                        <p class="news1"><span class="news">����16�����@�X�[�p�[�t�@�C�g�@K-1���[���@3��3�q����1R<br>
+                          ��<font color="#FF0000">�A�[�l�X�g�E�z�[�X�g</font>�i�I�����_/�{�X�W���j<br>
+                          ����@2�|0�@��30�|29�A30�|28�A30�|30<br>
+                          ��<font color="#0000FF">�s�[�^�[�E�A�[�c</font>�i�č�/�`�[���@�r�[�X�g�j�@���{�u�E�T�b�v�����s���Ƀ{�C�R�b�g�̂��ߋ}篕ύX</span></p>
+                        <p class="news1"><span class="news">����15�����@�g�[�i�����g������@K-1���[���@3��3�q����2R<br>
+                          ��<font color="#FF0000">�r�����E�u���M�[</font>�i�X�C�X�j<br>
+                          KO�@1R1��44�b�@�����t�b�N<br>
+                          ��<font color="#0000FF">�S�N�n���E�T�L</font>�i�I�����_/�S�[���f���E�O���[���[�j<br>
+                          <br>
+                          ����14�����@�X�[�p�[�t�@�C�g�@K-1���[���@3��3�q����1R<br>
+                          ��<font color="#FF0000">���~�[�E�{�����X�L�[</font>�i�I�����_/���W���W���j<br>
+                          ����@2�|0�@��29�|28�A30�|28�A30�|30<br>
+                          ��<font color="#0000FF">�W�F�����E���E�o���i</font>�i�t�����X/Le Banner 
+                          X team Team�j </span></p>
+                        <p class="news1"><span class="news">����13�����@�g�[�i�����g��������@K-1���[���@3��3�q����1R 
+                          <br>
+                          ��<font color="#FF0000">�r�����E�u���M�[</font>�i�X�C�X�j<br>
+                          KO�@2R1��40�b�@���E�q�U�R��@<br>
+                          ���i�I�z�[���g�A�C�A���E���b�O�h�i�t�����X�j</span></p>
+                        <p class="news1"><span class="news">����12�����@�g�[�i�����g��������@K-1���[���@3��3�q����1R<br>
+                          ��<font color="#FF0000">�S�N�n���E�T�L</font>�i�I�����_/�S�[���f���E�O���[���[�j<br>
+                          ����@3�|0�@��30�|27�A30�|27�A30�|27<br>
+                          ��<font color="#0000FF">�A���N�Z�C�E�C�O�i�V���t</font>�i�x�����[�V�j</span></p>
+                        <p class="news1"><span class="news">����11�����@�X�[�p�[�t�@�C�g�@K-1���[���@3��3�q����1R 
+                          <br>
+                          ��<font color="#FF0000">�Z�[���E�V�����g</font>�i�I�����_/������فj<br>
+                          ����@3�|0�@��30�|27�A30�|27�A30�|27<br>
+                          ��<font color="#0000FF">���C�h�E���@���E�_��</font>�i�I�����_/�t�@�C�e�B���O�E�N���u�E���C�h�E���@���E�_���j</span></p>
+                        <p class="news1"><span class="news">����10�����@�g�[�i�����g���X������@K-1���[���@3��3�q����1R<br>
+                          ��<font color="#FF0000">�i�I�z�[���g�A�C�A���E���b�O�h</font>�i�t�����X�j<br>
+                          KO�@1R2��10�b�@���E�n�C�L�b�N<br>
+                          ��<font color="#0000FF">�A�e�B���E�J���`��</font>�i�n���K���[�j</span></p>
+                        <p class="news1"><span class="news">����9�����@�g�[�i�����g���X������@K-1���[���@3��3�q����1R 
+                          <br>
+                          ��<font color="#FF0000">�r�����E�u���M�[</font>�i�X�C�X�j<br>
+                          KO�@3R1��10�b�@���E�X�g���[�g<br>
+                          ��<font color="#0000FF">�t���f�B�E�P�}�C��</font>�i�t�����X�j</span></p>
+                        <p class="news1"><span class="news">����8�����@�g�[�i�����g���X������@K-1���[���@3��3�q����1R 
+                          <br>
+                          ��<font color="#FF0000">�������B���E�}�k�[�t</font>�i�I�����_�j<br>
+                          KO�@1R2��10�b�@���E�t�b�N<br>
+                          ��<font color="#0000FF">�x���C��</font>�i���{�j</span></p>
+                        <p class="news1"><span class="news">����7�����@�g�[�i�����g���X������@K-1���[���@3��3�q����1R 
+                          <br>
+                          ��<font color="#FF0000">�A���N�Z�C�E�C�O�i�V���t</font>�i�x�����[�V�j<br>
+                          KO�@2R2��08�b�@���E�X�g���[�g<br>
+                          ��<font color="#0000FF">�s�[�^�[�E�{���h���`�F�b�N</font>�i�`�F�R�j</span></p>
+                        <p class="news1"><span class="news">����6�����@IT'S SHOW TIME�@K-1���[���@3��3�q����1R�@70�L���_��<br>
+                          ��<font color="#FF0000">���C�E�X�^�[����</font>�i�I�����_/�`�[��IT'S 
+                          SHOW TIME�j<br>
+                          3R����<br>
+                          ��<font color="#0000FF">�h���S</font>�i�A�����j�A/�`�[��IT'S SHOW 
+                          TIME�j<br>
+                          </span></p>
+                        <p class="news1"><span class="news">����5�����@IT'S SHOW TIME�@K-1���[���@3��3�q����1R�@70�L���_��<br>
+                          ��<font color="#FF0000">���[���[�E���X</font>�i�I�����_/�`�[��IT'S SHOW 
+                          TIME�j<br>
+                          3R����<br>
+                          ��<font color="#0000FF">�������E�f�b�J�[</font>�i�I�����_/�S�[���f���E�O���[���[�j<br>
+                          </span></p>
+                        <p class="news1"><span class="news">����4�����@FieLDS K-1 WGP 
+                          2006 IN AMSTERDAM ���U�[�u�t�@�C�g�@K-1���[���@3��3�q����1R<br>
+                          ��<font color="#FF0000">���h�j�[�E�t�@�x�[���X</font>�i�I�����_/�S�[���f���E�O���[���[�j<br>
+                          3R����<br>
+                          ��<font color="#0000FF">�W�����E�f���K�h</font>�i�I�����_/�`�[��IT'S 
+                          SHOW TIME�j</span></p>
+                        <p class="news1"><span class="news">����3�����@FieLDS K-1 WGP 
+                          2006 IN AMSTERDAM ���U�[�u�t�@�C�g�@K-1���[���@3��3�q����1R<br>
+                          ��<font color="#FF0000">�S�N�n���E�T�L</font>�i�I�����_/�S�[���f���E�O���[���[�j<br>
+                          3R���� <br>
+                          ��<font color="#0000FF">���j�E�x���o�[�`</font>�i�t�����X/Le Banner 
+                          X team Team�j</span></p>
+                        <p class="news1"><span class="news">����2�����@IT'S SHOW TIME�@K-1���[���@3��3�q����1R�@70�L���_�� 
+                          <br>
+                          ��<font color="#FF0000">�����b�h�E�f���X�L�[</font>�i�x���M�[/�`�[��IT'S 
+                          SHOW TIME�j<br>
+                          TKO�@1R�@�����t�F���[�X�g�b�v<br>
+                          ��<font color="#0000FF">�t�B�N���E�f���A�o�e</font>�i�I�����_/���V�b�h�j<br>
+                          </span></p>
+                        <p class="news1"><span class="news">����1�����@IT'S SHOW TIME�@�����i���Z���[���@5��2�q�@90�L���_��<br>
+                          ��<font color="#FF0000">�n�L�[���E�S����</font>�i�x���M�[/�`�[��IT'S 
+                          SHOW TIME�j<br>
+                          ��{�@1R�@���r�Ђ����\���ł�<br>
+                          ��<font color="#0000FF">�f�[�u�E�_���E�X</font>�i�I�����_/TT�x�C�t�����@�C�c�N�j<br>
+                          <br>
+                          </span></p>
+                        </td>
+                    </tr>
+                    <tr> 
+                      <td colspan="3" bgcolor="#F0F0F0"><font size="2">�y�֘A�����N�z</font></td>
+                    </tr>
+                    <tr> 
+                      <td colspan="3"><font size="2"><a href="http://www.so-net.ne.jp/feg/" target="_blank"><b><font color="#0000FF">��FEG�����T�C�g</font></b></a></font> 
+                      </td>
+                    </tr>
+                    <tr> 
+                      <td colspan="3"><font size="2"><a href="http://www.so-net.ne.jp/feg/k-1/" target="_blank"><b><font color="#0000FF">��K-1�����T�C�g</font></b></a></font> 
+                      </td>
+                    </tr>
+                  </table>
+                    
+                </td>
+                </tr>
+                <tr>
+                  
+                <td height="116" valign="top"> 
+                  <table width="100%" border="1" cellpadding="2" cellspacing="0" bordercolor="#666666">
+                      <tr> 
+                        
+                      <td valign="top" bordercolor="#FFFFFF" bgcolor="#003366"><font size="2" color="#FFFFFF">��֘A�j���[�X��</font></td>
+                      </tr>
+                      <tr> 
+                        
+                      <td valign="top" bordercolor="#FFFFFF" bgcolor="#FFFFFF" height="24"> 
+                        <table border="0" cellspacing="0" cellpadding="4" width="100%">
+                          <tr class="news1"> 
+                            <td nowrap bgcolor="#FFFFFF" width="15%">�@</td>
+                            <td bgcolor="#FFFFFF" width="85%">�@</td>
+                          </tr>
+                        </table>
+                      </td>
+                      </tr>
+                    </table>  
+                    <p><font size="2"><a href="../news_overall.htm"><font color="#0000CC">��N�x�ʃj���[�X�ꗗ</font></a></font>
+                  </td>
+                </tr>
+                <tr>
+                  
+                <td height="2" valign="top">
+<div align="right"><a href="#top" class="news">���y�[�WTOP�֖߂�</a></div></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
         
-        <div x-ref="swiper" class="swiper h-full">
-          <div class="swiper-wrapper">
-            <div class="swiper-slide">
-              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/fanclub/kov_current">
-                <img
-                  src="https://knockoutkb.com/build-web/assets/banner_kov-Bm3M_iVl.webp"
-                  alt="KNOCK OUT VISION"
-                  class="w-full h-full object-cover pointer-events-none select-none"
-                >
-              </a>
-            </div>
-
-            <div class="swiper-slide">
-              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/application">
-                <img
-                  src="https://knockoutkb.com/build-web/assets/banner_join_fighter-D5HcrV5G.webp"
-                  alt="出場選手募集中"
-                  class="w-full h-full object-cover pointer-events-none select-none"
-                >
-              </a>
-            </div>
-
-            <div class="swiper-slide">
-              
-              <a class="block w-full h-full cursor-pointer select-none" href="https://knockoutkb.com/shop" >
-                <img
-                  src="https://knockoutkb.com/build-web/assets/banner_shop-BosECaCX.webp"
-                  alt="オフィシャルショップサイト"
-                  class="w-full h-full object-cover pointer-events-none select-none"
-                >
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    
-    <div class="absolute -left-2 -top-2 sm:left-auto sm:-right-2
-                flex flex-col items-center gap-1 select-none z-10 opacity-75"
-    >
-      <button
-        type="button"
-        @click="close()"
-        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
-         items-center justify-center text-sm leading-none
-         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
-        aria-label="パネルを閉じる"
-      ><span class="pointer-events-none">×</span></button>
-
-      <button
-        type="button"
-        x-ref="prev"
-        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
-         items-center justify-center text-sm leading-none
-         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
-        aria-label="前へ"
-      ><span class="pointer-events-none">↑</span></button>
-
-      <button
-        type="button"
-        x-ref="next"
-        class="inline-flex w-5 h-5 rounded-full bg-amber-50 border shadow
-         items-center justify-center text-sm leading-none
-         focus:outline-none focus:ring-2 focus:ring-amber-700 hover:bg-amber-400"
-        aria-label="次へ"
-      ><span class="pointer-events-none">↓</span></button>
-    </div>
-
-  </div>
-
-  
-  <button
-    x-show="!open"
-    x-transition.opacity
-    type="button"
-    @click="reopen()"
-    class="focus:outline-none hover:ring-2 hover:ring-gray-300 rounded-md w-10"
-  >
-    <img
-      class="opacity-40 w-full h-auto"
-      src="https://knockoutkb.com/build-web/assets/knockout-CyofX9km.png"
-      alt="パネルを再表示"
-    >
-  </button>
-</div>
-
-<link rel="modulepreload" href="https://knockoutkb.com/build-web/assets/preloader-standalone-vPyUT18l.js" /><script type="module" src="https://knockoutkb.com/build-web/assets/preloader-standalone-vPyUT18l.js" data-navigate-track="reload"></script></body>
-</html>
+      <table cellspacing=0 cellpadding=0 border=0 width="743">
+        <tr> 
+          <td class=size1 valign=top align=middle bgcolor=#b91b00 width="714"> 
+            <div align="right"><font size="2"><br>
+              <font color="#FFFFFF"><img title="" height=3 alt="" 
+            src="../images/qqq.gif" width=1 border=0><br>
+              </font><a href="http://www.gbring.com/entry/what_gbr.htm"><span class="style1"><font color="#FFFFFF">�f�a�q�Ƃ�</font></span></a><span class="style1">�@<a href="http://www.gbring.com/entry/machine.htm"><font color="#FFFFFF">�����</font></a>�@<a href="http://www.gbring.com/entry/rules.htm"><font color="#FFFFFF">���p�K��</font></a>�@<a href="http://www.gbring.com/entry/privacy.htm"><font color="#FFFFFF">�v���C�o�V�[�̍l����</font></a>�@<a href="https://member1.biglobe.ne.jp/cgi-bin/content_p/contset.pl?url=https://gbring.com/"><font color="#FFFFFF">���͂�����</font></a>�@<a href="http://yoshikuradesign.com/" target="_blank"><font color="#FFFFFF">�^�c���</font></a>�@<a href="mailto:gbr@hajimail.jp"><font color="#FFFFFF">���⍇��</font></a><br>
+              <font color="#FFFFCC">(C)YOSHIKURA DESIGN,LTD. 2003,2006. All right 
+              reserved.</font></span></font></div>
+          </td>
+          <td width="49"><font size="2"><img height=56 src="../../../images/foot02.gif" width=49 border=0><br>
+            </font></td>
+        </tr>
+        <tr> 
+          <td colspan=2><font size="2"><img title="" height=1 alt="" 
+            src="../images/qqq.gif" width=1 
+border=0><br>
+            </font></td>
+        </tr>
+        <tr> 
+          <td bgcolor=#b91b00 colspan=2><font size="2"><img title="" height=15 alt="" 
+            src="../images/qqq.gif" width=1 
+        border=0><br>
+            </font></td>
+        </tr>
+        <tbody> </tbody> 
+      </table>
+    </td>
+    </tr>
+</table>
+</BODY></HTML>
