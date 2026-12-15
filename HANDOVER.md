@@ -1810,7 +1810,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - トライフォース五反田のブログ（blog.tf-gotanda.com、はてなブログ。?q= で検索できる）にノーギTFC の公式結果。Vol.3 があれば同じ形。多摩柔術交流大会（tamabjj.jimdofree.com）、AGOT（gokitagym.jimdofree.com）。
   - WebSearch の allowed_domains（サイトを絞った検索）で、主催のサイトの中の古い結果ページがよく見つかる。
   - **FINISH の全試合結果は主催の公式ブログ** ameblo.jp/sunrisepromotion（01〜04・06〜10。05 と 11 は結果の記事が無い）。**琉球フリーファイト（沖縄）の柔術・グラップリング**は主催のブログ ameblo.jp/ryukyuff（vol.2〜27。日本修斗協会の記事には第一部のアマ修斗だけのことが多い）。POD グラップリング大会（札幌）は ameblo.jp/pod-gym と p4pfc.com/results/。アメブロは entrylist-N.html（記事一覧）を peek.yml の enc=b64 で読むと題名と番号が分かる。
-- 7回目に足した団体キー：agot・tama_bjj・copa_jft・pod_grappling（bjj_promotions）。大会番号は e20101〜e20136。
+- 7回目に足した団体キー：agot・tama_bjj・copa_jft・pod_grappling・para_higashiosaka・legnum_jam（bjj_promotions）。大会番号は e20101〜e20140。
 - marianas_pro（MARIANAS PRO）は消した：ASJJF の公式の大会と同じものの二重だった。また足さない。rebase で TSV を「両方残す」にすると消した行が戻ることがあるので、プッシュのあとに確かめる。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
