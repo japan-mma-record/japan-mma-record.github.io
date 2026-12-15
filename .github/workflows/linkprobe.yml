@@ -20,6 +20,16 @@ jobs:
           for u in ${{ github.event.inputs.urls }}; do
             echo "== $u"
             curl -sL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' "$u" -o p.html -w 'HTTP %{http_code} %{size_download}B %{url_effective}\n'
+            # 昔のページ（Shift_JIS・EUC-JP・ISO-2022-JP）は UTF-8 に直してから調べる
+            python3 -c "
+          import re
+          b = open('p.html','rb').read()
+          m = re.search(rb'charset=[^a-zA-Z0-9]*([-_a-zA-Z0-9]+)', b)
+          for c in ['utf-8', (m[1].decode() if m else 'cp932').lower().replace('shift_jis','cp932').replace('x-sjis','cp932'), 'cp932', 'euc_jp']:
+              try:
+                  t = b.decode(c); break
+              except (UnicodeDecodeError, LookupError): t = b.decode('cp932','replace')
+          open('p.html','w',encoding='utf-8').write(t)"
             grep -oE "<title>[^<]*" p.html | head -1
             grep -oE 'href="[^"]*"' p.html | grep -E '${{ github.event.inputs.pat }}' | sort | uniq -c | sort -rn | head -60
             R='${{ github.event.inputs.raw }}'
