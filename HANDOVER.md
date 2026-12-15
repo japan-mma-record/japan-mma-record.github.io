@@ -2055,6 +2055,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - fetchers/mondomuyou.py の save() は、ほかの取り込みも使う共通の書き込み（前からある大会を読み直した時に試合が8割より減るなら前のまま）。
   - 全沖縄アマと K-SPIRIT の2013〜2021年の分は、真樹道場と RIOT GYM のブログから一度だけ取り込んだ（data/mh_rka_ama の a130922〜a41・jr2016・jt*、data/mh_k_spirit_old）。記事の略称のジム（真樹＝真樹ジムオキナワ、名護＝名護ムエタイスクール など）は、記事の最後の一覧にあるとおりに直した。
   - 東北の BRAVE の前の分（手で入れた e19908〜e20120）は、nmf_brave.py の読み取りで BRAVE-44〜57 の PDF と比べて、勝者の違いは0だった。
+  - AKC（アマチュアキックボクシング協議会、amakick-council.info）：公式サイトの大会ページ（2026年）と news.amakick-council.info の記事（2021年〜）から、結果の PDF（Google ドライブ。`https://drive.google.com/uc?export=download&id=番号` を textdump.yml で取れる）を読んで data/mh_akc に入れた。PDF の形は大会（主催のジム）ごとに違う。「★勝者：」だけで印の無い形が多い。京都の JAPAN BEST KICKBOXING は「準決勝①で勝利した選手」とあるので、前の試合の勝者の名前に置きかえた。残りの PDF の番号は data/breakingdown_progress.tsv の最後。
 
 ### 作業I（昔のキックボクシング、1966〜1999年の担当。2026年12月15日から3時間ごと。進み具合は data/kick_old_progress.tsv）
 - ユーザーの指示（2026-12-15）「キックは大昔まで遡ってね。沢村忠の時代」。1回目で、1966年4月11日の日本キックボクシング協会の旗揚げから1999年までの大会・試合を足した（大会は data/core/events.tsv の e20500〜、試合は data/core/bouts.tsv、所属は data/gyms.tsv）。大会番号は、ほかの担当とぶつからないように e20500 から始めた。
