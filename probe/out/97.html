@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>News | Fighting NEXUS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #060a12; color: #f4f7ff; font-family: "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    .header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; background: rgba(6,10,18,.94); border-bottom: 1px solid rgba(75,132,255,.22); }
+    .logo { font-size: 24px; letter-spacing: .08em; font-weight: 900; }
+    .logo span, .blue { color: #2f82ff; }
+    .nav { display: flex; gap: 22px; font-size: 12px; letter-spacing: .14em; font-weight: 800; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 70px 24px 96px; }
+    .eyebrow { color: #2f82ff; letter-spacing: .28em; font-weight: 900; font-size: 12px; text-transform: uppercase; }
+    h1 { margin: 10px 0 34px; font-size: clamp(56px, 10vw, 120px); line-height: .88; text-transform: uppercase; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card { background: #0b1220; border: 1px solid rgba(255,255,255,.1); min-height: 330px; display: flex; flex-direction: column; overflow: hidden; }
+    .thumb { aspect-ratio: 16 / 10; background: linear-gradient(135deg, #07101f, #143c8f); display: grid; place-items: center; color: rgba(255,255,255,.36); font-weight: 900; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .body { padding: 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .date { color: #73a8ff; font-weight: 800; font-size: 13px; }
+    .title { font-size: 20px; line-height: 1.35; font-weight: 900; }
+    .sub { color: rgba(244,247,255,.62); line-height: 1.7; }
+    .btn { margin-top: auto; color: #73a8ff; font-weight: 900; letter-spacing: .12em; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .header { padding: 14px 18px; } .nav { gap: 12px; } }
+
+    .nav-toggle { display: none; }
+    @media (max-width: 760px) {
+      html, body { overflow-x: hidden; }
+      .header { padding: 10px 16px; flex-wrap: wrap; }
+      .logo { font-size: 20px; }
+      .nav-toggle { display: grid; place-content: center; gap: 5px; width: 44px; height: 44px; margin-left: auto; border: 1px solid rgba(244,247,255,.24); background: rgba(5,7,12,.84); color: #fff; cursor: pointer; padding: 0; }
+      .nav-toggle span { display: block; width: 22px; height: 2px; background: currentColor; transition: transform .25s, opacity .25s; }
+      .header.menu-open .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+      .header.menu-open .nav-toggle span:nth-child(2) { opacity: 0; }
+      .header.menu-open .nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+      .header .nav { display: none; width: 100%; flex-direction: column; gap: 0; padding-top: 8px; font-size: 14px; }
+      .header.menu-open .nav { display: flex; }
+      .header .nav a { display: block; padding: 14px 4px; border-top: 1px solid rgba(255,255,255,.08); text-decoration: none; }
+      .wrap { padding: 40px 16px 72px; }
+      h1 { font-size: clamp(48px, 15vw, 72px); margin-bottom: 24px; }
+      .card { min-height: 0; }
+      .thumb { aspect-ratio: auto; display: block; }
+      .thumb.is-empty { aspect-ratio: 16 / 10; display: grid; }
+      .thumb img { height: auto; object-fit: contain; }
+    }
+    .card { position: relative; }
+    .card-link { color: inherit; text-decoration: none; }
+    .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .card-link:focus-visible { outline: none; }
+    .card:focus-within { outline: 2px solid #73a8ff; outline-offset: 2px; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .thumb { overflow: hidden; }
+    .tag-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: -14px 0 24px; }
+    .tag-head h2 { margin: 0; font-size: 20px; }
+    .tag-head a { color: #73a8ff; font-weight: 800; font-size: 14px; }
+    .empty { color: rgba(244,247,255,.62); padding: 24px 0; }
+    @media (min-width: 621px) {
+      .wrap { padding: 46px 24px 64px; }
+      h1 { font-size: clamp(44px,7vw,84px); margin-bottom: 24px; }
+      .card { min-height: 280px; }
+      .body { padding: 16px; gap: 8px; }
+      .title { font-size: 18px; }
+      .sub { font-size: 14px; line-height: 1.65; }
+    }
+    @media (max-width: 620px) { .tag-head h2 { font-size: 16px; } .tag-head { margin-top: -8px; } }
+    @media (max-width: 620px) { h1 { font-size: 40px; } .title { font-size: 16px; } .sub { font-size: 14px; } .btn { font-size: 13px; } }
+  </style>
+  <style>.badge.title-tag{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid rgba(47,130,255,.55);color:#89b6ff;background:rgba(47,130,255,.08);font-family:"Barlow Condensed","Noto Sans JP",sans-serif;font-size:11px;font-weight:800;letter-spacing:.08em;line-height:1.2;text-decoration:none;position:relative;z-index:3;transition:background .2s,border-color .2s}.badge.title-tag:hover,.badge.title-tag:focus-visible{background:rgba(47,130,255,.2);border-color:#73a8ff}.mo-on .mo{opacity:0;translate:0 18px;transition:opacity .6s ease,translate .6s ease}.mo-on .mo.in{opacity:1;translate:0 0}.mo-card{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}.mo-card img{transition:transform .6s ease}@media (hover:hover){.mo-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.35);border-color:rgba(115,168,255,.5)}.mo-card:hover img{transform:scale(1.04)}}@media (hover:none){.mo-card:active{transform:scale(.985)}}@media (prefers-reduced-motion:reduce){.mo-on .mo{opacity:1;translate:none;transition:none}.mo-card,.mo-card img{transition:none}.mo-card:hover,.mo-card:active,.mo-card:hover img{transform:none}}</style><script>if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)&&"IntersectionObserver" in window)document.documentElement.classList.add("mo-on");</script></head>
+<body>
+    <header class="header">
+    <a href="index.php" class="logo">FIGHTING <span>NEXUS</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-label="メニューを開く" onclick="var h=this.parentNode,o=h.classList.toggle('menu-open');this.setAttribute('aria-expanded',o);this.setAttribute('aria-label',o?'メニューを閉じる':'メニューを開く')"><span></span><span></span><span></span></button>
+    <nav class="nav">
+      <a href="news.php">NEWS</a>
+      <a href="result.php">RESULT</a>
+      <a href="schedule.php">EVENT</a>
+      <a href="columns.php">COLUMN</a>
+      <a href="champion.php">CHAMPION</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="eyebrow">LATEST</div>
+    <h1>News</h1>
+    <div class="grid">
+                      <article class="card mo mo-card">
+          <div class="thumb"><img src="uploads/events/6ea79fed6a89b41543e8de4a7cc7cf74.jpg" alt=""></div>
+          <div class="body">
+            <div class="date">2026-12-12</div>
+            <div class="card-tags"><a class="badge title-tag" href="news.php?tag=%E5%AF%BE%E6%88%A6%E3%82%AB%E3%83%BC%E3%83%89" aria-label="【対戦カード】の記事一覧">対戦カード</a></div>            <a class="title card-link" href="content.php?type=news&amp;id=event-20261104-025232">トイカツ道場presents NexusSPROUT.24 in ファイティングラボ国分寺 2026.12.12(sat)</a>
+            <div class="sub">対戦カード</div>
+            <span class="btn" aria-hidden="true">DETAIL →</span>
+          </div>
+        </article>
+                      <article class="card mo mo-card">
+          <div class="thumb is-empty">NEXUS</div>
+          <div class="body">
+            <div class="date">2026-11-14</div>
+            <div class="card-tags"><a class="badge title-tag" href="news.php?tag=%E5%AF%BE%E6%88%A6%E3%82%AB%E3%83%BC%E3%83%89" aria-label="【対戦カード】の記事一覧">対戦カード</a></div>            <a class="title card-link" href="content.php?type=news&amp;id=event-20261014-000448">クラウドWi-Fi presents NEXUS MANIA 2026 3rd ROUND in 後楽園ホール 2026.11.14(Sat)</a>
+            <div class="sub">対戦カード</div>
+            <span class="btn" aria-hidden="true">DETAIL →</span>
+          </div>
+        </article>
+                      <article class="card mo mo-card">
+          <div class="thumb"><img src="uploads/events/saku2026-hero.png" alt=""></div>
+          <div class="body">
+            <div class="date">2026-11-01</div>
+            <div class="card-tags"><a class="badge title-tag" href="news.php?tag=%E8%A9%A6%E5%90%88%E7%B5%90%E6%9E%9C" aria-label="【試合結果】の記事一覧">試合結果</a></div>            <a class="title card-link" href="content.php?type=news&amp;id=saku2026">Fighting NEXUS 昇鯉 in SAKU 2026 in 長野県佐久創造館 2026.11.01（sun）</a>
+            <div class="sub">試合結果</div>
+            <span class="btn" aria-hidden="true">DETAIL →</span>
+          </div>
+        </article>
+                      <article class="card mo mo-card">
+          <div class="thumb"><img src="uploads/events/f15020b8a414335c7dda685a19424512.png" alt=""></div>
+          <div class="body">
+            <div class="date">2026-10-18</div>
+            <div class="card-tags"><a class="badge title-tag" href="news.php?tag=%E8%A9%A6%E5%90%88%E7%B5%90%E6%9E%9C" aria-label="【試合結果】の記事一覧">試合結果</a></div>            <a class="title card-link" href="content.php?type=news&amp;id=nexus44-news">Fighting NEXUS “BAYSIDE BATTLE in YOKOSUKA 2026” in 神奈川歯科大学アリーナ 2026.10.18(Sun)</a>
+            <div class="sub">試合結果</div>
+            <span class="btn" aria-hidden="true">DETAIL →</span>
+          </div>
+        </article>
+                      <article class="card mo mo-card">
+          <div class="thumb"><img src="uploads/events/yokosuka2026-hero.png" alt=""></div>
+          <div class="body">
+            <div class="date">2026-10-01</div>
+            <div class="card-tags"><a class="badge title-tag" href="news.php?tag=%E5%AF%BE%E6%88%A6%E3%82%AB%E3%83%BC%E3%83%89" aria-label="【対戦カード】の記事一覧">対戦カード</a></div>            <a class="title card-link" href="content.php?type=news&amp;id=yokosuka2026">Fighting NEXUS “BAYSIDE BATTLE in YOKOSUKA 2026” in 神奈川歯科大学アリーナ 2026.10.18(Sun)</a>
+            <div class="sub">試合結果</div>
+            <span class="btn" aria-hidden="true">DETAIL →</span>
+          </div>
+        </article>
+                      <article class="card mo mo-card">
+          <div class="thumb"><img src="uploads/events/91ca8356293ad9835e0e587c9a6ba79a.jpg" alt=""></div>
+          <div class="body">
+            <div class="date">2026-08-29</div>
+            <div class="card-tags"><a class="badge title-tag" href="news.php?tag=RESULT" aria-label="【RESULT】の記事一覧">RESULT</a></div>            <a class="title card-link" href="content.php?type=news&amp;id=sprout23">NexusSPROUT.23 in GEN SPORTS PALACE 2026.09.12(Sat)</a>
+            <div class="sub">試合結果</div>
+            <span class="btn" aria-hidden="true">DETAIL →</span>
+          </div>
+        </article>
+                      <article class="card mo mo-card">
+          <div class="thumb"><img src="uploads/events/nexus45-hero.jpg" alt=""></div>
+          <div class="body">
+            <div class="date">2026-08-18</div>
+            <div class="card-tags"><a class="badge title-tag" href="news.php?tag=RESULT" aria-label="【RESULT】の記事一覧">RESULT</a></div>            <a class="title card-link" href="content.php?type=news&amp;id=2026-09-12">Fighting NEXUS vol.45×STRIKE NEXUS 10 in GEN SPORTS PALACE 2026.09.12(Sat)</a>
+            <div class="sub">試合結果</div>
+            <span class="btn" aria-hidden="true">DETAIL →</span>
+          </div>
+        </article>
+                      <article class="card mo mo-card">
+          <div class="thumb"><img src="uploads/content/news-kawagoe-2026.jpg" alt=""></div>
+          <div class="body">
+            <div class="date">2026-07-10</div>
+            <div class="card-tags"><a class="badge title-tag" href="news.php?tag=%E8%A9%A6%E5%90%88%E7%B5%90%E6%9E%9C" aria-label="【試合結果】の記事一覧">試合結果</a></div>            <a class="title card-link" href="content.php?type=news&amp;id=kawagoe-2026">医療法人千清会 Presents FightingNEXUS “SUBLIME GUYS FIGHT in KAWAGOE 2026” inウエスタ川越 2026.08.23(sun)</a>
+            <div class="sub">試合結果</div>
+            <span class="btn" aria-hidden="true">DETAIL →</span>
+          </div>
+        </article>
+                </div>
+  </main>
+  <script>(function(){var nodes=document.querySelectorAll(".mo");if(!document.documentElement.classList.contains("mo-on")){nodes.forEach(function(n){n.classList.add("in")});return;}var io=new IntersectionObserver(function(es){var i=0;es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;io.unobserve(t);var d=Math.min(i++,6)*80;t.style.transitionDelay=d+"ms";t.classList.add("in");setTimeout(function(){t.style.transitionDelay="";},d+700);});},{threshold:0});nodes.forEach(function(n){io.observe(n)});})();</script></body>
+</html>
