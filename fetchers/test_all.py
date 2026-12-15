@@ -1536,4 +1536,17 @@ import dup_events as _du14
 _b1, _b2, _b3 = [1, 'f1', '光', 'f2', '根津瑞希', 1, 'TKO（パンチ）', '1', '1:06', '', 0, ''], [20, 'n1', '光', 'n2', '根津瑞樹', 1, 'TKO', '1', '1:06', '', 0, ''], [3, 'f1', '光', 'f9', '大山太郎', 1, '判定3-0', '3', '3:00', '', 0, '']
 _x = _du14.across([['a', '2014-09-21'], ['b', '2014-09-21'], ['c', '2015-09-21']], {'a': [_b1, _b3], 'b': [_b1], 'c': [_b1]})
 assert [(e[0], f[0], len(v)) for e, f, v in _x] == [('a', 'b', 1)], _x
+import seiiki, go_one   # 聖域・聖域チャレンジ（宮城）の年ごとの結果のページと、剛腕（GO-ONE、大阪）の結果のページ（作業E 14回目）
+_r = seiiki.build([read('seiiki_2026.txt').split('\n'), read('seiiki_2015.txt').split('\n')])
+_d = {e['date']: (e, b) for e, b in _r}
+assert len(_d['2026-11-29'][1]) == 22 and _d['2026-11-29'][0]['name'] == '聖域チャレンジ51' and _d['2026-11-29'][0]['venue'] == '宮城・聖域コロシアム', _d['2026-11-29'][0]
+_b = [b for b in _d['2026-11-29'][1] if b['fighter1'] == '布施英汰'][0]
+assert _b['winner'] == 'draw' and _b['fighter2'] == '大西塁斗', _b   # 「○布施」「判定0-0 引き分け」は王者の引き分け防衛
+assert not any('佐藤快飛' in (b['fighter1'], b['fighter2']) for b in _d['2026-11-29'][1])   # 不戦勝は入れない
+_b = _d['2015-03-29'][1][0]   # 「判定　○　３-０　×」の形
+assert len(_d['2015-03-29'][1]) == 17 and (_b['fighter1'], _b['gym1'], _b['winner'], _b['method']) == ('青沼怜', '笹羅ジム', '1', '判定3-0'), _b
+_b = [b for b in _d['2015-11-22'][1] if b['fighter1'] == '岩城悠介'][0]
+assert (_b['winner'], _b['method'], _b['round'], _b['time'], _b['rule']) == ('1', 'KO', '3', '1:49', 'キック'), _b
+_d, _b = go_one.parse(read('go_one_2026.txt'))
+assert _d == '2026-03-29' and len(_b) == 28 and _b[0]['fighter2'] == '槙永吏紡' and _b[0]['winner'] == '2' and _b[0]['method'] == '判定2-0' and _b[6]['winner'] == 'draw' and _b[9]['method'] == 'TKO', _b[0]
 print('同じ大会の同じ人・二重の試合 ok')
