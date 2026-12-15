@@ -156,6 +156,11 @@ ALIAS = [
     (r'(?i)illegal kick', '反則の蹴り'),
     (r'(?i)eye gouging', '目への攻撃'),
     (r'(?i)single wing choke', '片羽絞め'),
+    (r'(?i)scarf[- ]hold armlock', '袈裟固めアームロック'),   # 英語のまま残っていたもの（作業E 10回目）
+    (r'(?i)^(T?KO)（upkicks?）$', r'\1（下からの蹴り上げ）'),
+    (r'(?i)^TKO（swollen eye）$', 'TKO（目の腫れ）'),
+    (r'(?i)^TKO（strikes）$', 'TKO（打撃）'),
+    (r'(?i)^TKO（ref stop/punches）$', 'TKO（レフェリーストップ：パンチ）'),
     (r'(?i)^一本（leglock）$', '一本（レッグロック）'),
     (r'(?i)^一本（headlock）$', '一本（ヘッドロック）'),
     (r'^Ko（TKO）$', 'TKO'),                                             # 「Ko（TKO）」「Ko（TKO・パンチ）」→「TKO」「TKO（パンチ）」

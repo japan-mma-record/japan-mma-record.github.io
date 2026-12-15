@@ -352,7 +352,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import methods as _methods
 assert _methods.tidy('TKO（Front Kick to the Body and Punches）') == 'TKO（ボディへの前蹴り&パンチ）'
 assert _methods.tidy('ノーコンテスト（Missed Weight）') == 'ノーコンテスト（計量オーバー）'
-assert _methods.tidy('一本（Scarf Hold Armlock）') == '一本（Scarf Hold Armlock）'   # 知らない言葉があればそのまま
+assert _methods.tidy('一本（Side-Naked Choke）') == '一本（Side-Naked Choke）'   # 知らない言葉があればそのまま
 print('英語の決まり手の日本語化: 正常')
 
 # 団体公式の YouTube 動画の一覧（yt_videos.py、毎週）：yt-dlp が読めなくなって動画が大きく減った団体は、前の一覧を残す（75回目）
@@ -1151,3 +1151,31 @@ import methods as _m
 assert _m.tidy('TKO（（ドクターストップ）/目の負傷）') == 'TKO（ドクターストップ・目の負傷）' and _m.tidy('TKO（パウンドアウト）') == 'TKO（グラウンドのパンチ）'
 assert _m.tidy('KO（左フック）（延長R）') == 'KO（左フック・延長R）' and _m.tidy('一本（アームバー） ※コーナーストップ') == '一本（アームバー）※コーナーストップ'
 print('methods 二重のかっこ ok')
+
+# 作業E 10回目：ONE 公式の大会ページと選手のページ（fetchers/one.py）
+import one
+_e, _b = one.parse(read('one_samurai6.html'), 'https://www.onefc.com/jp/events/one-samurai-6/')
+assert (_e['date'], _e['name'], _e['venue'], len(_b)) == ('2026-12-02', 'ONE SAMURAI 6', '横浜BUNTAI', 7), (_e, len(_b))
+assert [(x['fighter1'], x['fighter2'], x['winner'], x['method'], x['round']) for x in _b[-2:]] == [('白鳥大珠', '手塚翔太', '1', 'TKO', '2'), ('和島大海', 'モハメド・シアサラニ', '2', '判定3-0', '3')], _b[-2:]
+assert _b[3]['method'] == '一本' and _b[3]['title'] == 'ストロー級' and _b[-1]['title'] == 'フェザー級・キック（ONEキックボクシング）', _b[3]
+assert one.times(read('one_wajima.html'), 'https://www.onefc.com/jp/events/one-samurai-6/') == [('https://www.onefc.com/jp/athletes/mohammad-siasarani/', '3', '3:00')]
+assert one.rotate('拓髙岩', {'髙岩拓'}) == '髙岩拓' and one.rotate('和島大海', {'和島大海'}) == '和島大海'
+assert one.weight('フライ級 ムエタイ 世界タイトルマッチ') == 'フライ級・キック（ONEムエタイ）・タイトルマッチ'
+print('one ok')
+
+# 作業E 10回目：BOUTREVIEW の記事から MMA の団体（fetchers/boutreview_mma.py）。KROSS×OVER（印）・PFC（vs と「勝者:」）・ACF（「○A(所属)vs B×(所属)」）
+import boutreview_mma
+import json as _json
+_p = {}
+for _x in _json.loads(read('boutreview_mma_posts.json')):
+    _k, _e, _b, _bad = boutreview_mma.parse(_x)
+    _p[_k] = (_e, {x['fighter1']: x for x in _b}, _bad, len(_b))
+_e, _b, _bad, _n = _p['krossxover']
+assert (_e['date'], _e['name'], _n) == ('2026-11-08', 'KROSS×OVER CAGE.11', 21), (_e, _n)
+assert (_b['モリシマン']['winner'], _b['モリシマン']['method'], _b['モリシマン']['time'], _b['モリシマン']['rule']) == ('2', '一本（バックチョーク）', '4:27', 'MMA')
+assert _b['神藤宏晃']['rule'] == 'キック' and _b['神藤宏晃']['method'] == '判定3-0' and not any('零芽' in x for x in _b)   # ジュニアの試合は入れない
+_e, _b, _bad, _n = _p['pound_4_pound_fighting_championship']
+assert _n == 8 and (_b['青木大地']['winner'], _b['青木大地']['method']) == ('2', '延長判定3-0') and _b['池田貴一']['rule'] == 'グラップリング', _b
+_e, _b, _bad, _n = _p['atoys_challenge_fight']
+assert _n == 15 and (_b['アンドレイ・サジキ']['winner'], _b['アンドレイ・サジキ']['time']) == ('2', '0:47'), (_n, _b)
+print('boutreview_mma ok')

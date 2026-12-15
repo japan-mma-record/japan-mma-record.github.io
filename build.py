@@ -540,6 +540,11 @@ def load():
                                              # 作業E：アマチュアDEEP公武堂ファイト（名古屋、ns-splash.com）と KROSS×OVER のアマチュア大会（公式ブログ）。fetchers/ama_mma.py、毎週。手で入れた大会より後の新しい大会
                                              ('ama_kobudo', 'deep_ama', 'akb', '', True), ('ama_kross', 'krossxover_ama', 'akx', '', True),
                                              ('ama_ammac', 'ammac', 'aam', '', True), ('ama_koshien', 'mma_koshien', 'amk', '', True),   # AMMAC（アマチュアMMAコンペティション）。同じ fetchers/ama_mma.py
+                                             # 作業E 10回目：ONE 公式の日本語の大会ページ（fetchers/one.py、毎週2回）。手で入れた大会（2026年12月11日まで）より後の新しい大会
+                                             ('one', 'one', 'oc', '', False),
+                                             # 作業E 10回目：公式の結果を自動で読んでいない MMA の団体：BOUTREVIEW の試合結果の記事（fetchers/boutreview_mma.py、毎週2回）。2026年12月からの新しい大会
+                                             *(('bm_' + k, k, 'bm', '', True) for k in ('krossxover', 'pound_4_pound_fighting_championship', 'roots_of_martial_arts_network', 'bloom_fighting_championship', 'heat',
+                                                                                         'atoys_challenge_fight', 'poundout', 'breakthrough_combat', 'tribe_tokyo_fight', 'top_tier_fighting_championship', 'defeat', 'beast', 'style_fight_challenge')),
                                              # 公式に結果の一覧が無い団体・大会：BOUTREVIEW の試合結果の記事（fetchers/boutreview_kick.py。2018年から。毎週）
                                              ('br_knockout', 'knockout', 'bko', 'キック', True), ('br_rebels', 'rebels', 'bre', 'キック', True),
                                              ('br_hoostcup', 'hoost_cup', 'bhc', 'キック', True), ('br_shinnihon', 'new_japan_kickboxing', 'bsn', 'キック', True),
@@ -771,7 +776,7 @@ def load():
             # （ggs113_* の約85大会の試合が、同じ年の1つの大会に全部入っていた。作業B 10回目）
             if eid and len(URLDATES[r['url']]) > 2 and (events[eid].get('date') != r['date'] or events[eid].get('promotion') not in SAMEDAY.get(PKEY, (PKEY,))):
                 eid = max(sb_day[r['date']], key=lambda c: len(bouts[c])) if sb_day.get(r['date']) and r['url'] not in EVFIX_SEP else ''
-            if SRCDIR.startswith('ama_'):
+            if SRCDIR.startswith('ama_') or SRCDIR == 'one':
                 eid = by_src.get(r['url']) or ''   # アマ修斗は同じ日に別の会場で2つの大会があることが多い（東日本EXトーナメントと沖縄大会など）。記事の住所が同じときだけまとめる
             if SRCDIR.startswith('roku_') and eid and not by_src.get(r['url']):
                 eid = ''   # 鹿砦社通信の観戦記は、同じ日の大会が1つでも選手名で確かめる（同じ日の別の会場の大会にまとめない。DUEL.34 と岡山の NJKF west）
@@ -831,7 +836,7 @@ def load():
                             break
                 fzflip = None
                 # 108回目に足した eFight のタグの取り込み（efight_mtsf など）も、前からある大会に足すときは名前の似た試合を同じ試合とみなす
-                if not ob and (SRCDIR.startswith(('br_', 'bro_', 'gbr_', 'gbr113_', 'eft113_', 'brt113_', 'ggs113_', 'k1ama_bracket', 'efh_', 'roku_')) or SRCDIR in EFIGHT108):
+                if not ob and (SRCDIR.startswith(('br_', 'bm_', 'bro_', 'gbr_', 'gbr113_', 'eft113_', 'brt113_', 'ggs113_', 'k1ama_bracket', 'efh_', 'roku_')) or SRCDIR in EFIGHT108):
                     # 記事から入る試合（BOUTREVIEW・GBR）は、同じ大会の別の出典と名前の字が少し違うことがある（「富樫龍一」と「冨樫龍一」、
                     # 「栗本直基」と「栗本直樹」）。片方の名前が同じで、もう片方がよく似ていれば同じ試合（91回目）
                     a1, a2 = sbn(f1), sbn(f2)
@@ -886,9 +891,9 @@ def load():
                      'rule': RULE, 'title': '', 'tnote': ''}   # シュートボクシングの試合はキック（MMAの戦績に数えない）
                 if re.search(r'MMA|修斗公式戦|総合格闘技|HERO[’\']?Sルール', x['title'] or ''):   # K-1 WORLD MAX 2025 の「HERO’Sルール」も MMA（98回目）   # 公式の見出しが「MMAルール」「修斗公式戦」の試合は MMA（2026-12-07・51回目。前はキックにしていた）
                     b['rule'] = ''
-                if SRCDIR.startswith('ama_') and re.search(r'グラップリング|サブミッション|キック|柔術|KICK|BJJ', x['title'] or ''):
+                if SRCDIR.startswith(('ama_', 'bm_', 'one')) and re.search(r'グラップリング|サブミッション|キック|柔術|KICK|BJJ', x['title'] or ''):
                     b['rule'] = '柔術' if re.search('柔術|BJJ', x['title']) else 'キック' if re.search('キック|KICK', x['title']) else 'グラップリング'
-                if SRCDIR.startswith('ama_'):
+                if SRCDIR.startswith(('ama_', 'bm_', 'one')):
                     b['weight'] = x['title'] or ''   # 手で入れた大会と同じく、見出し（「ビギナー修斗 フライ級」）をそのまま
                 for k in ('1', '2'):
                     hit = by_name.get(norm(b[f'fighter{k}']), [])
