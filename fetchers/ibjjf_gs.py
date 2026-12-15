@@ -135,7 +135,7 @@ def parse(page):
         for pl, nm, tm in re.findall(r"<td class='place'>\s*(\d+)\s*</td>\s*<td class='athlete-academy'>\s*"
                                      r"<div class='athlete-name'>(.*?)</div>\s*(?:<div class='academy-name'>(.*?)</div>)?", blk, re.S):
             if pl in ('1', '2', '3'):
-                out.append([div, pl, norm(re.sub(r'(?i)\((?:repetido|duplicated)[^)]*\)', '', re.sub(r'<[^>]+>', '', nm))), norm(re.sub(r'<[^>]+>', '', tm or ''))])   # 「(repetido 215896)」は公式の重複登録の印
+                out.append([div, pl, norm(re.sub(r'(?i)\(\s*(?:repetido|duplicated)[^)]*\)', '', re.sub(r'<[^>]+>', '', nm))), norm(re.sub(r'<[^>]+>', '', tm or ''))])   # 「(repetido 215896)」は公式の重複登録の印
     return out
 
 
@@ -219,6 +219,30 @@ def kanji_for(name_en, team, km):
     return ''
 
 
+_LOOSE = None
+
+
+def in_japan(name_en, teams):
+    """日本の大会に、日本のジムの所属で入賞したことのある選手か（名前の一部だけのときも：「Huendel Dinelly Osaki」と「Huendel Osaki」）。
+    日本に住む日系ブラジル人などの選手は、名前がローマ字の日本の名前でなく、日本の大会の入賞が1年だけのことがあるので、2つ以上の大会に入賞していればよい（作業D 2026-12-15 10回目）。"""
+    global _LOOSE
+    if _LOOSE is None:
+        _LOOSE, cnt = collections.defaultdict(set), collections.defaultdict(set)
+        for r in read_tsv(os.path.join(DATA, 'podium.tsv')):
+            if r.get('name_en') and r.get('promotion') in ('asjjf', 'sjjjf', 'jbjjf', 'ibjjf') and \
+                    (r['promotion'] == 'jbjjf' or 'asjjf' in (r.get('source_url') or '') or re.search(r'Japan|Tokyo|Nagoya|Osaka|Kyoto|Asian', r.get('event_name_ja') or '')) and \
+                    (team_tier(r.get('team'), teams) or re.search(r'[\u3040-\u30ff\u4e00-\u9fff]', r.get('team') or '')):
+                k = frozenset(x for x in name_key(r['name_en']).split() if len(x) >= 3)
+                if len(k) >= 2:
+                    cnt[k].add((r.get('date'), r.get('event_name_ja')))
+        for k, v in cnt.items():
+            if len(v) >= 2:   # 日本の大会に1回だけ来た海外の支部の選手（トライフォースのベルギーの選手など）は入れない
+                for x in k:
+                    _LOOSE[x].add(k)
+    a = frozenset(x for x in name_key(name_en).split() if len(x) >= 3)
+    return len(a) >= 2 and any(len(k & a) >= 2 and (k <= a or a <= k) for x in a for k in _LOOSE.get(x, ()))
+
+
 def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None):
     url = f'https://ibjjf.com/events/{n}/results'
     if n in ev:
@@ -228,7 +252,7 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None):
     out = []
     for div, pl, nm, tm in parse(page):
         tier = team_tier(tm, teams)
-        if not tier or (name_key(nm) not in jpnames and not romaji_name(nm)):   # 所属が日本のジムでも、海外の支部の選手がいるので名前でも確かめる（作業D 2026-12-15）
+        if not tier or (name_key(nm) not in jpnames and not romaji_name(nm) and not in_japan(nm, teams)):   # 所属が日本のジムでも、海外の支部の選手がいるので名前でも確かめる（作業D 2026-12-15）
             continue
         if (n, div.lower(), pl, name_key(nm)) in have:
             continue
