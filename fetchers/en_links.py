@@ -303,7 +303,7 @@ def main():
         return hit
     RD, RD2, pend = {}, {}, []
     manual = collections.defaultdict(list)   # ローマ字の名前ごと（行が多くなっても速く引けるように。作業H 2026-12-15 2回目）
-    for m in tsv('en_links_manual.tsv') + tsv('auto/btb_links/links.tsv'):   # 2つ目はブラジルブログの記事から自動でつないだ人（fetchers/btb_links.py --auto。作業D 2026-12-16 16回目）
+    for m in tsv('en_links_manual.tsv') + tsv('auto/btb_links/links.tsv') + tsv('auto/paraestra_names/links.tsv'):   # 2つ目はブラジルブログ（fetchers/btb_links.py。作業D 2026-12-16 16回目）、3つ目はパラエストラのブログ（fetchers/paraestra_names.py。作業G 2026-12-16）から自動でつないだ人
         if m.get('name_en') and m.get('name_ja'):
             manual[name_key(m['name_en'])].append((re.compile(m.get('team') or '.', re.I), m['name_ja']))
     by_en = collections.defaultdict(set)
