@@ -32,6 +32,8 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | ASJJF・SJJJF の日本の大会のトーナメント表の取り込み（asjjf_bracket.yml） | 毎週火曜 6:43（土・日・祝日は 22:03 も。1回は最大95分、残りは次の回） | fetchers/asjjf_bracket.py（asjjf.org の公開のトーナメント表 /public/brackets/<大会番号>。2026年の大会から見られる。2021〜2025年の大会は sjjif.com の同じ番号の表〔作業G 4回目〕。読んでいない大会があるうちは続けて動く。大会は BJJ MATCH LOG の一覧の ASJJF/SJJJF と data/bjj_official/asjjf.tsv。手で試すときは workflow_dispatch の ids・max_min） | data/auto/asjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分の表の SVG） |
 | ブルテリア（浜松）の大会の入賞者の取り込み（bullterrier.yml） | 毎週火曜 5:17（土・日・祝日は 22:03 も） | fetchers/bullterrier.py（ブルテリアブログ bjj.livedoor.biz のカテゴリー「コパブルテリア」の1ページ目の「公式結果」の記事。名前と所属の切れ目が [読み] で分からない行は入れない。data/podium.tsv に同じ日のブルテリアの入賞がある大会は読まない。手で試すときは workflow_dispatch の urls と dry=true） | data/auto/bullterrier/（podium・done） | あり（記事の読み取り） |
 | Level-G（グラップリング）のオープン大会の入賞者の取り込み（levelg.yml） | 毎週火曜 5:27（土・日・祝日は 22:03 も） | fetchers/levelg.py（公式の結果一覧 levelggrappling.com/results/ の題名に「オープン」と「結果」のある記事。名前と所属の切れ目は（ ）。同じ見出しが2回ある区分は入れない。data/podium.tsv に同じ日の level_g の入賞がある大会は読まない。プロの大会・アマチュアのワンマッチは KROSS×OVER の大会に入っているので読まない） | data/auto/levelg/（podium・done） | あり（記事の読み取り） |
+| KOK（キッズの柔術大会）の入賞者の取り込み（kok.yml） | 毎週火曜 5:33（土・日・祝日は 22:05 も） | fetchers/kok.py（公式結果の一覧 king-of-kids.com/result.html → 大会のページ。書き方が2通りある。手で入れた大会〔data/podium.tsv の kok〕と同じ日付は読まない） | data/auto/kok/（podium・done） | あり |
+| ブラジルブログの ART・KIT・ADCC JAPAN・PEACE CUP・COPA ALMA などの試合と入賞者の取り込み（btbrasil_local.yml） | 毎週火曜・金曜 5:53 | fetchers/btbrasil_local.py（今月と先月の記事の題名の「【結果】」と、上の PROMO の言葉で選ぶ。新しい興行は PROMO に1行足す。題名だけログに出る「団体が決まっていない結果の記事」を見る） | data/auto/btbrasil_local/（events・bouts・gyms・podium・done） | あり |
 | 柔術の入賞記録の取り込み（matchlog.yml） | 毎週月曜 2:40 | fetchers/matchlog.py、matchlog_dates.py、en_links.py | data/matchlog/、data/en_links.tsv | あり（大会ページ・日付の補い・英字の名前とローマ字のそろえ方（87回目）） |
 | 選手名鑑の取り込み（fighter_sources.yml） | 毎週水曜 3:50 | fetchers/fighter_sources.py penlab / mnews | data/penlab/、data/mnews/ | あり（FIGHT BASE・Mニュースの選手ページ） |
 | シュートボクシング公式の試合結果の取り込み（shootboxing.yml） | 毎週水曜 4:20 | fetchers/shootboxing.py | data/shootboxing/ | あり（結果ページ・結果一覧・R と時間の補い） |
@@ -1841,6 +1843,13 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **FINISH の全試合結果は主催の公式ブログ** ameblo.jp/sunrisepromotion（01〜04・06〜10。05 と 11 は結果の記事が無い）。**琉球フリーファイト（沖縄）の柔術・グラップリング**は主催のブログ ameblo.jp/ryukyuff（vol.2〜27。日本修斗協会の記事には第一部のアマ修斗だけのことが多い）。POD グラップリング大会（札幌）は ameblo.jp/pod-gym と p4pfc.com/results/。アメブロは entrylist-N.html（記事一覧）を peek.yml の enc=b64 で読むと題名と番号が分かる。
 - 7回目に足した団体キー：agot・tama_bjj・copa_jft・pod_grappling・para_higashiosaka・legnum_jam・heatup_dojo（bjj_promotions）。大会番号は e20101〜e20143。
 - marianas_pro（MARIANAS PRO）は消した：ASJJF の公式の大会と同じものの二重だった。また足さない。rebase で TSV を「両方残す」にすると消した行が戻ることがあるので、プッシュのあとに確かめる。
+- 2026-12-15（8回目）に分かった出典：
+  - **ADCC JAPAN の公式サイトのお知らせの古い記事** www.adccj.com/info/info-backnumber.html（cp932）に、2007年の地区大会の公式結果と、2012年九州・北海道、2013年中四国（闘裸男杯）の大会のページへのリンクがある。2014年 EAST の結果は convention/2014/east/result.html（Excel の表。勝者のマスに黄色）。2010年の地区大会の結果ページは消えている（koral.jp は今は賭博サイトなので出典にしない）。
+  - **パラエストラ小岩**（paraestrakoiwa.com）は `wp-json/wp/v2/posts?search=選手&per_page=100&page=N` で1大会1記事の結果（412件、2010〜2022年）が読める。全部見終わった。ドクトル杯の結果は /doctor-cup-result/。
+  - **IPPONジャンボリー**（rjjbjj.com）の結果ページは、写真のほかに文字でもチームの順位が書いてある。登録メンバーは ipponjamboree6/entry/ と ippon7entrylist/。
+  - **スプラッシュ**の結果の記事は `ns-splash.com/wp/wp-json/wp/v2/posts?search=（「スプラッシュ結果」を URL エンコード）` で2021〜2025年の約150件の題名が出る（検索の語を URL エンコードしないと0件になる）。
+  - masterjapan.jp（福岡、柔術Dynamite!・ピースカップの結果の記事がある）は Actions からも web-fetch からも読めない。
+- 8回目に足した団体キー：ippon_jamboree・doctor_cup・pogona_cup・tokkumi・carpediem_hope・jtt_dynamite（bjj_promotions）。大会番号 e20901〜e20914。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
 - 新しい大会・入賞者は足さず（作業D・F の担当）、今ある柔術の入賞記録の名前・所属・区分・選手ページのまざりを直す。黒帯の入賞がある選手の一覧は data/bjj_blackbelts.tsv（fighter_id, name, team〔いちばん新しい入賞の所属〕, first_black_event, first_black_date, first_black_promotion, black_podiums, source_url。_site を作ったあとに作り直す）。

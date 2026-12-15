@@ -948,6 +948,39 @@ assert [x[3:8] for x in _r[2]] == [['グラップリング（サブミッショ�
 assert _r[3] == 3   # （ ）の無い行・見出しが2回ある区分は入れない
 assert _lg.event_date('12／20東京オープン大会結果', '<time datetime="2027-01-05T') == '2026-12-20'
 print('Level-G のオープン大会の公式結果の読み取り ok')
+# KOK（キッズの柔術大会）の公式結果の読み取り（fetchers/kok.py。作業F 2026-12-15）
+import kok as _kk
+_pg = ('<div class="class_title"><span class="i_class">RESULT</span>白灰キッズカーニバル2024</div><a href="comp/shiro_hai2025/"><img></a>'
+       '<span class="i_class">日時</span>2024年11月3日<br><span class="i_class">会場</span>エネクルスポーツアリーナSOKA<br><a href="comp/shiro_hai2024/">公式結果</a>')
+assert _kk.events(_pg) == [('2024-11-03', '白灰キッズカーニバル2024', 'エネクルスポーツアリーナSOKA', 'https://king-of-kids.com/comp/shiro_hai2024/')], _kk.events(_pg)
+_pg = ('<div class="jsidojf_tit">公式結果</div><div>道着部門（ギあり）</div><div>女 子</div><p>■ジュニア１｜白帯｜ミドル級（-39.30kg/4分）<br>【優　勝】土屋 絢 ツチヤ ジュン（ジャンプファイトクラブ）<br>'
+       '【準優勝】小西 アンナ コニシ アンナ（KULA柔術）<br>【三　位】所属が無い</p><div>男 子</div><p>■ピーウィー３｜白帯｜ライト級（-33.20kg/3分）<br>【優　勝】マクメーキン リース マクメーキン リース（Life  BJJ）</p>'
+       '<div>ノーギ部門（ギなし）</div><div>男 子</div><p>■ティーン２｜ヘビー級（-60.50kg/4分）<br>【３　位】山田 太郎（A）</p><div>■アカデミー表彰</div><p>【優　勝】B道場（74P）</p>')
+assert _kk.parse(_pg) == [('女子ジュニア1白帯 ミドル級（-39.30kg）', '1', '土屋絢', 'ジャンプファイトクラブ'), ('女子ジュニア1白帯 ミドル級（-39.30kg）', '2', '小西アンナ', 'KULA柔術'),
+                          ('ピーウィー3白帯 ライト級（-33.20kg）', '1', 'マクメーキン・リース', 'Life BJJ'), ('ノーギ ティーン2 ヘビー級（-60.50kg）', '3', '山田太郎', 'A')], _kk.parse(_pg)
+_cd = lambda m, sx, n, t: f'<div class="marumaru">{m}</div><span class="jjsijf_f">{sx}</span><h1>{n}</h1><h2>ヨミ</h2><span class="dsdfdsdfd">{t}</span>'
+_pg = ('<div class="fjtitks"><span>▼</span>ピーウィー１｜灰帯｜ヘビー級（-36.20kg/3分）</div>' + _cd('🥇', '女 子', 'ハック 柚月', 'CD') + _cd('🥈', '女 子', '会田 夢乃', 'TF')
+       + '<div class="fjtitks"><span>▼</span>ジュブナイル｜男子｜白帯｜ミドル級（-74.00kg/5分）</div>'.replace('｜男子｜', '（男子）｜') + _cd('🥇', '男 子', '上野 ヴィニシウス', 'IM') + _cd('🥉', '女 子', '坂本 理緒', 'P'))
+assert _kk.parse(_pg) == [('女子ピーウィー1灰帯 ヘビー級（-36.20kg）', '1', 'ハック柚月', 'CD'), ('女子ピーウィー1灰帯 ヘビー級（-36.20kg）', '2', '会田夢乃', 'TF'),
+                          ('ジュブナイル白帯 ミドル級（-74.00kg）', '1', '上野ヴィニシウス', 'IM'), ('ジュブナイル白帯 ミドル級（-74.00kg）', '3', '坂本理緒', 'P')], _kk.parse(_pg)
+print('KOK の公式結果の読み取り ok')
+# ブラジルブログの「【結果】」の記事から ART・KIT・ADCC JAPAN などを読む（fetchers/btbrasil_local.py。作業F 2026-12-15）
+import btbrasil_local as _bl
+assert _bl.promo_of('【結果】ASJJFプロ柔術「ART.8」メインは…') == ('art', '柔術') and _bl.promo_of('【結果】ADCC JAPAN TOKYO 2025：主な結果') == ('adcc', 'グラップリング')
+assert _bl.promo_of('【結果】ASJJF「キン肉マン杯2026」大会初日の主な結果') is None and _bl.promo_of('【結果】IBJJF「マスターアジア2026」主な結果') is None
+_pg = ('<div class="mainbody">11/1(日)、愛知碧南の碧南芸術ホールで開催されたASJJF主催のプロ柔術「ART.8」の公式結果です。<br />第2試合・メインイベント<br />■アダルト黒帯ライトフェザー　<br />'
+       '○ 近藤 卓弥 / TAISHO Jiu Jitsu Academy<br />vs<br />× ニュートン・マコト / INFIGHT JAPAN<br />腕十字<br />第1試合<br />■キッド6橙帯54kg<br />× 高亀由宇 / TATORU<br />vs<br />○ リース・ルーイ / STARTA MITA<br />0-2<br />'
+       '第10試合<br />■アダルト青帯<br />大澤希世人 / 石田道場<br />vs<br />ラン・ヨウチェ / H<br />※中止<br />【Today\'s Pickup】<br />■x<br /></div>')
+_L = _bl.body_of(_pg)
+assert _bl.event_of('【結果】ASJJFプロ柔術「ART.8」メインは近藤', _L, '2026-11-02') == ('2026-11-01', 'ART.8', '碧南芸術ホール'), _bl.event_of('【結果】「ART.8」', _L, '2026-11-02')
+assert _bl.event_of('【結果】「ART.8」', _L, '2025-11-02') is None   # 曜日が合わない年は入れない
+assert _bl.bouts_of(_L) == [[1, 'キッド6橙帯54kg', '高亀由宇', 'TATORU', 'リース・ルーイ', 'STARTA MITA', '2', 'ポイント 0-2', ''],
+                            [2, 'アダルト黒帯ライトフェザー', '近藤卓弥', 'TAISHO Jiu Jitsu Academy', 'ニュートン・マコト', 'INFIGHT JAPAN', '1', '一本（腕ひしぎ十字固め）', '']], _bl.bouts_of(_L)
+assert [_bl.method_of(x) for x in ('レフェリー判定 3-0', '3:42 腕十字', 'ゴールデンスコア・スイープ', 'サドンデス DQ')] == [
+    ('判定 3-0', ''), ('一本（腕ひしぎ十字固め）', '3:42'), ('ゴールデンスコア（スイープ）', ''), ('反則', '')]
+_L = _bl.body_of('<div class="mainbody">1/18(土)、東京・錦糸町のひがしんアリーナで開催されたADCC主催「ADCC JAPAN TOKYO 2025」の主な結果です。<br>プロフェッショナル-65.9kg<br>優　勝　安楽龍馬 / BAMF<br>準優勝　鈴木太陽 / CARPE DIEM MITA<br>団体戦・男性マスター・エキスパート<br>優　勝　選抜<br></div>')
+assert _bl.podium_of(_L) == [('プロフェッショナル-65.9kg', '1', '安楽龍馬', 'BAMF'), ('プロフェッショナル-65.9kg', '2', '鈴木太陽', 'CARPE DIEM MITA')], _bl.podium_of(_L)
+print('ブラジルブログの ART・KIT などの結果の記事の読み取り ok')
 # BOUTREVIEW の INNOVATION（山梨）の記事の形（boutreview_kick.py、110回目）：「[MAIN EVENT] 第7試合/…」「1ラウンドTKO 1’17″・…」「判定=0-3(…)」「(所属/県) / 肩書き」
 _L = boutreview_kick.body_lines('JAPAN KICKBOXING INNOVATION「戦闘甲斐士29」<br>2025年5月25日(日)　山梨県流通センター<br>'
                                 '[MAIN EVENT] 第7試合/INNOVATION・ジム対抗戦/‐71.0kg契約/3分3R(SD1)<br>○磯谷幸貴 (渡辺ジム/山梨) / INNOVATION・S.ウェルター級9位<br>'

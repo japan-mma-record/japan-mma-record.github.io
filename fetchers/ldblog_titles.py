@@ -18,23 +18,30 @@ def titles(t):
     return out
 
 
+def month(u):
+    """月の一覧の全部のページの [(番号, 日付, 題名)]"""
+    out, seen = [], set()
+    for p in range(1, 15):
+        r = b''
+        for _ in range(3):
+            r = subprocess.run(['curl', '-sL', '--max-time', '60', '-A', UA, f'{u}?p={p}'], capture_output=True).stdout
+            if len(r) > 2000:
+                break
+        new = [x for x in titles(decode_euc(r)) if x[0] not in seen]
+        seen |= {x[0] for x in new}
+        out += new
+        if not new:
+            break
+    return out
+
+
 def main(urls):
     for u in urls:
         print('==', u)
-        seen = set()
-        for p in range(1, 15):
-            r = b''
-            for _ in range(3):
-                r = subprocess.run(['curl', '-sL', '--max-time', '60', '-A', UA, f'{u}?p={p}'], capture_output=True).stdout
-                if len(r) > 2000:
-                    break
-            new = [x for x in titles(decode_euc(r)) if x[0] not in seen]
-            for x in new:
-                seen.add(x[0])
-                print('\t'.join(x))
-            if not new:
-                break
-        print('--', u, len(seen), p)
+        rows = month(u)
+        for x in rows:
+            print('\t'.join(x))
+        print('--', u, len(rows))
 
 
 if __name__ == '__main__':

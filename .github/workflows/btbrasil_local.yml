@@ -1,0 +1,40 @@
+name: ブラジルブログの結果の記事から、ART・KIT・ADCC JAPAN などの取り込み
+on:
+  schedule:
+    - cron: '53 20 * * 1,4'   # 毎週火曜・金曜 日本時間 5:53
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: '記事の住所（空白区切り。空なら今月と先月の「【結果】」の記事）'
+        default: ''
+      dry:
+        description: '書かずに表示だけ（true / false）'
+        default: 'false'
+permissions:
+  contents: write
+concurrency:
+  group: btbrasil_local
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - env:
+          URLS: ${{ github.event.inputs.urls }}
+          DRY: ${{ github.event.inputs.dry }}
+        run: |
+          if [ "$DRY" = "true" ]; then python3 fetchers/btbrasil_local.py --dry $URLS; else python3 fetchers/btbrasil_local.py $URLS; fi
+      - name: 保存
+        if: github.event.inputs.dry != 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/auto/btbrasil_local
+          git diff --cached --quiet && exit 0
+          git commit -m "ブラジルブログの結果の記事から ART・KIT などの大会を取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
