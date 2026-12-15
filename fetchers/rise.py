@@ -149,7 +149,7 @@ def parse_method(s, title=''):
     s = unicodedata.normalize('NFKC', s or '').strip()
     s = re.sub(r'^ドロー', '判定', s)                      # 「ドロー0-1」
     s = re.sub(r'[‐‑−–—ー](?=\d)', '-', s)
-    s = re.sub(r'(延長|本戦)\s*R\s*(?=判定)', r'\1', s)   # 「延長R判定」「本戦R 判定」
+    s = re.sub(r'(延長|本戦)\s*R?\s*(?=判定)', r'\1', s)   # 「延長R判定」「本戦R 判定」
     s = ext_part(s)
     s = re.sub(r'^本戦\s*', '', s)
     lead = re.match(r'^(\d+)\s*R\s*(?=判定|T?KO|反則|失格|ドクター|負傷)', s)   # 「3R 判定2-1」「2R KO」

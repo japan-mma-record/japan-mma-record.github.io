@@ -569,7 +569,11 @@ def split_rt(m, rnd, tm):
     KO・TKO・一本で始まり、時間が1つだけ書かれているときだけ。欄にすでに別の値があるときは触らない。"""
     t = unicodedata.normalize('NFKC', m or '').strip()
     t = re.sub(r'(\d)\s+(秒)', r'\1\2', t)                    # 「1分13 秒」
-    q = re.match(r'^(\d)\s*R\s*(\d{1,2})\s*[:：\'’]\s*(\d\d)\s*[”"]?\s*', t)    # 「1R 1：38 （ TKO　負傷棄権）」「2R 1’33” KO」
+    q0 = re.match(r'^(\d)\s*R\s*(\d{1,2})\s*秒\s*(?=T?KO)', t)           # 「5R41秒 KO」「1R 37秒KO」「3R 24秒 KO」（作業B 14回目）
+    if q0:
+        t = f'{q0[1]}R0分{int(q0[2]):02d}秒 ' + t[q0.end():]
+        t = re.sub(r'^(\dR)0分(\d\d)秒', r'\g<1>0:\2', t)
+    q = re.match(r'^(\d)\s*R\s*(\d{1,2})\s*[:：;\'’"”]\s*(\d\d)\s*[”"\'’]*\s*', t)    # 「1R 1：38 （ TKO　負傷棄権）」「2R 1’33” KO」
     if q:
         t = t[q.end():].strip() + f' {q.group(1)}R{int(q.group(2))}分{q.group(3)}秒'
         mm = re.match(r'^[（(]\s*(.+?)\s*[)）](.*)$', t)
@@ -747,6 +751,13 @@ _BROKEN = [(re.compile(a), b) for a, b in (
     (r'^(?:DQ|Disqualification)$', '失格'),
     (r'^DQ（(.+)）$', r'失格（\1）'),
     (r'エキジビジョン|エキシビジョン', 'エキシビション'),
+    # 英語と日本語の混ざった技の名前・決まり手の頭に残ったラウンドと時間（作業B 14回目）
+    (r'^一本（三角絞め\s+(?:Armbar|armbar)）$', '一本（三角腕十字）'),
+    (r'^一本（(?:Inverted|Reverse)\s+三角絞め）$', '一本（逆三角絞め）'),
+    (r'^一本（Inverted Heel Hook）$', '一本（内ヒールフック）'),
+    (r'^一本（Bulldog Choke）$', '一本（ブルドッグチョーク）'),
+    (r'^TKO（[12]R\d+[′\'’]\d+[′″”"]*(\S+)）$', r'TKO（\1）'),
+    (r'^△\s*ドロー$', '引き分け'),
 )]
 
 

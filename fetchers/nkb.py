@@ -118,7 +118,7 @@ def parse_post(content, sb_id):
                     if HEAD.match(nx) or fighter(nx):
                         break
                     if nx.startswith('延長'):
-                        x = nx
+                        x = re.sub(r'^延長\s*', '延長', nx)
                         break
             method, rd, tm = method_of(x, head)
             # 2019年の記事は「●」が勝ち、「×」が負け（「ひろあき×」「●髙橋 亮」「(判定0-3 …)」）。判定の向きと合わないときは入れない
