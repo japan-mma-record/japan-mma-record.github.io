@@ -37,6 +37,7 @@ FIX = {'s27': {'date': '2015-04-19', 'name': 'SMASHERS ウィングス'}, 's36':
 
 def z(s):
     s = unicodedata.normalize('NFKC', s)
+    s = re.sub(r'(?<=[ァ-ヶ])[-‐‑–—―－−](?=[ァ-ヶ群塾]|$)', 'ー', s)   # 長音を横棒で書いた「サ-」「ヒ‐ル」
     s = re.sub(r'(?<=\d)\s*[‐‑‒–—―ー−ｰ-]\s*(?=\d)', '-', s)
     return re.sub(r'\s+', ' ', s).strip()
 
@@ -319,6 +320,7 @@ def main():
     one = {ev['sb_id']: (ev, rows) for ev, rows in got}
     if 's195' in one and 's194' in one:   # 同じ大会の前半戦・後半戦
         one['s194'][1].extend(dict(r, sb_id='s194', match_no=str(int(r['match_no']) + 100)) for r in one.pop('s195')[1])
+    one.pop('s56', None)   # 2015-12-12 Champion's Carnival は eFight の結果（INNOVATION の大会）に全試合がある
     save(OUT, [x for x in one.values() if x[0]['date']])
 
 
