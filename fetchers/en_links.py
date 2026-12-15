@@ -114,7 +114,11 @@ def fedp(f):
 def main():
     rows = []   # (promotion, name, team, name_en_of_jbjjf)
     for r in tsv('podium.tsv'):
-        rows.append((r.get('promotion') or 'jbjjf', (r.get('name_ja') or '').strip(), (r.get('name_en') or '').strip(), (r.get('team') or '').strip()))
+        # name_ja の列にローマ字の名前が入っている出典（ブルテリアのブログなど）は、ローマ字の名前として扱う。日本語の名前のつもりで飛ばしていた（作業H 2026-12-15 3回目）
+        ja, en = (r.get('name_ja') or '').strip(), (r.get('name_en') or '').strip()
+        if ja and not JP.search(ja):
+            ja, en = '', ja
+        rows.append((r.get('promotion') or 'jbjjf', ja, en, (r.get('team') or '').strip()))
     fed = {r['tid']: fedp(r.get('federation')) for r in tsv('matchlog/tournaments.tsv')}
     for r in tsv('matchlog/podium.tsv'):
         n = (r.get('name') or '').strip()
