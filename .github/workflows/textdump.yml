@@ -1,6 +1,6 @@
 name: たくさんのページを文字にしてまとめて出す（手動・調べもの用）
 # urls は空白区切り。「http://…?p={1-50}」のように {始め-終わり} を書くと番号で広げる。文字にしたページを1つの tar.gz にして base64 でログに出す（作業G 2026-12-15）
-# PDF はそのままの形で入る。
+# PDF・画像（jpg・png・svg）はそのままの形で入る。links に html と書くと、ページの HTML もそのまま入る。
 # 取り出し方：ログの「BEGIN」から「END」の行をつなげて base64 -d | tar xz
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
         description: 'URL（空白区切り。{1-50} で番号を広げる）'
         required: true
       links:
-        description: 'リンクの住所も残すなら 1'
+        description: 'リンクの住所も残すなら 1（HTML のままなら html）'
         default: ''
       delay:
         description: '1件ごとに空ける秒数（429 になるサイトは 6 など）'
@@ -53,8 +53,9 @@ jobs:
                   last[host] = time.time()
                   continue
               last[host] = time.time()
-              if b[:5] == b'%PDF-':   # PDF はそのまま入れる
-                  ti = tarfile.TarInfo(re.sub(r'[^A-Za-z0-9]+', '_', u)[-120:] + '.pdf')
+              ext = '.pdf' if b[:5] == b'%PDF-' else '.jpg' if b[:3] == b'\xff\xd8\xff' else '.png' if b[:4] == b'\x89PNG' else '.svg' if 'svg' in hd else '.html' if os.environ['LINKS'] == 'html' else ''
+              if ext:   # PDF・画像はそのまま入れる（links が html のときはページの HTML もそのまま）
+                  ti = tarfile.TarInfo(re.sub(r'[^A-Za-z0-9]+', '_', u)[-120:] + ext)
                   ti.size = len(b)
                   tf.addfile(ti, io.BytesIO(b))
                   continue

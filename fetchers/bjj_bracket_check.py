@@ -25,7 +25,7 @@ AUTO_SRC = 'サイトのデータ（build のあと bjj_bracket_check.py で数�
 
 def dkey(s):
     s = unicodedata.normalize('NFKC', s or '')
-    s = re.sub(r'[（(][^）)]*[）)]', '', s.split('・')[0])
+    s = re.sub(r'[（(][^）)]*[）)]', '', re.sub(r'・(?:(?:[0-9]+分|ラウンドロビン|[^・]*(?:決勝|回戦|巴戦|ルール)[^・]*)(?=・|$))', '', s))
     return re.sub(r'\s', '', s).lower()
 
 
@@ -66,7 +66,13 @@ def main():
         for r in pod:
             d, pl, nm = dkey(r[0]), str(r[1]), nkey(r[2])
             ent = int(r[4]) if str(r[4] if len(r) > 4 else '').isdigit() else 0
-            if d not in seen or nm not in seen[d] or len(seen[d]) <= 3 or (ent and ent <= 3):
+            if d not in seen or nm not in seen[d]:
+                continue
+            if len(seen[d]) == 2:   # 試合が決勝の1つだけの区分：優勝の選手が負けていたら食い違い（1対1でくり返し戦う大会は除く）
+                if pl == '1' and loss[d][nm] and not (seen[d] - {nm} and loss[d][next(iter(seen[d] - {nm}))]):
+                    bad.append(f'{r[0]} 優勝 {r[2]} が表で負けている（試合は1つだけ）')
+                continue
+            if len(seen[d]) <= 3 or (ent and ent <= 3):
                 continue
             if pl == '1' and loss[d][nm] > 0:
                 bad.append(f'{r[0]} 優勝 {r[2]} が表で{loss[d][nm]}回負けている')
