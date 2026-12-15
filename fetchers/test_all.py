@@ -1065,6 +1065,11 @@ _gs = _ibb.gs_filter([dict(a='Taro Yamada', ateam='Tri-Force Shinjuku', b='John 
 assert [(m['a'], m['b']) for m in _gs] == [('山田太郎', 'John Smith')], _gs
 assert _ibb.gs_home_events("<div id='tournament-display-3033'>\n<img alt=\"World IBJJF Jiu-Jitsu No-Gi Championship 2026\" src=''> <div id='tournament-display-9'> <img alt=\"Rome Open 2026\" >") == {'3033'}
 print('IBJJF の対戦表（bjjcompsystem.com）の区分のページの読み取り ok（作業G）')
+import bjj_reports as _brp
+_x = _brp.blocks({'full': 'アダルト黒帯プルーマ１回戦\n○武林祐（G-FREE）\nvs\n×高橋廣輝（MIBURO）\nP6-0\nアダルト黒帯ペナ決勝戦\n中村大輔選手（上・PATO STUDIO）\nvs\n塚田市太郎（DAMM FIGHT JAPAN）\nスイープを決めた中村選手が2-0で勝利！'})
+assert [(b['a']['m'], b['a']['n'], b['b']['n'], b['b']['t'], b['lab']) for b in _x] == [('W', '武林祐', '高橋廣輝', 'MIBURO', ['アダルト黒帯プルーマ１回戦']), ('', '中村大輔', '塚田市太郎', 'DAMM FIGHT JAPAN', ['アダルト黒帯ペナ決勝戦'])], _x
+assert _brp.strict('中村大輔', '塚田市太郎', _x[1]['txt']) == 1 and _brp.strict('中村大輔', '塚田市太郎', ['好勝負になった。']) == 0
+print('柔術の試合レポートの記事（bjj_reports.py）の読み取り ok（作業G）')
 import asjjf_bracket as _asb
 _dv, _fs, _ch = _asb.parse_view(read('asjjf_bracket_view.html'))
 assert _dv == 'Male White Adult 18 Light' and _ch == 'Eiku Kurihara', (_dv, _ch)
