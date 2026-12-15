@@ -1751,8 +1751,17 @@ def load():
                                 hit.append((c, i)); break
                         if hit:
                             break
+            # (c) 名字だけ・名前だけのローマ字の行（第2回全日本キッズ2012 の「Takashima」など。区分も「女子ジュニア黄/オレンジ帯」などに読み違えている）で、
+            # 同じ順位・同じ所属の入賞のローマ字の名前（data/podium.tsv の name_en）にその語があるもの。選手番号も別の大人の選手に付いているので使わない（作業H 2026-12-15）
+            if not hit and re.fullmatch(r'[A-Za-z]{2,}', name.strip()):
+                _mn, _mt = name.strip().lower(), dn(r.get('team'))
+                for c in sib:
+                    if any(str(p[1]) == str(r.get('place')) and _mt and dn(p[3]) == _mt and _mn in re.findall(r'[a-z]+', (_PODEN.get((c, i)) or '').lower())
+                           for i, p in enumerate(PODIUM[c])):
+                        hit.append(None); break
             if hit:
-                if r.get('athlete_id'):
+                # 名前の一部だけの行の選手番号は、別の人のことがあるので使わない
+                if r.get('athlete_id') and hit[0] and (dn(PODIUM[hit[0][0]][hit[0][1]][2]) == dn(name) or dn(_PODEN.get(hit[0])) == dn(name)):
                     PAID[hit[0]] = r['athlete_id']
                 continue
             if _dv in _brk:
@@ -2433,6 +2442,11 @@ def main():
             if j:
                 aja[aid].add(j)
     AJA = {aid: next(iter(v)) for aid, v in aja.items() if len(v) == 1}
+    BADAID = {(r['name'].strip(), norm(r['to'])) for r in read_tsv(os.path.join(DATA, 'matchlog_id_bad.tsv')) if r.get('name') and r.get('to')}   # 選手番号が別の人に付いているもの（name＝結果の名前, to＝その番号のほかの入賞の名前）
+    _jpn = lambda x: bool(re.search(r'[ぁ-んァ-ヶ一-龥]', x or ''))
+    def _samejp(a, b):
+        a, b = [re.sub(r'[A-Za-z\s　・･]', '', unicodedata.normalize('NFKC', x or '')).translate(ITAIJI) for x in (a, b)]
+        return a == b or norm(alias(a)) == norm(alias(b)) or (SAMEID.get(norm(a).lower()) or 1) == (SAMEID.get(norm(b).lower()) or 2)
     PF = collections.defaultdict(list)
     OLDID = collections.defaultdict(collections.Counter)   # 名前をそろえる前の選手ページの番号 → まとめ先（data/sns/manual.tsv などの古い番号をつなぐため。作業H 2026-12-15）
     for k, ps in PODIUM.items():
@@ -2448,7 +2462,13 @@ def main():
             nm = raw
             aid = PAID.get((k, pi))
             if aid:
-                nm = ACAN.get(aid, nm)
+                # 選手番号は、兄弟・同じ名字の別の人（「内藤一葉」と「内藤大介」、「渡辺高志」と「渡邉志登」など）に同じ番号が付いていることがあるので、
+                # どちらも日本語の名前で、異体字・後ろのローマ字のほかに違いがあるときは、結果の名前のまま使う（作業H 2026-12-15）
+                _c = ACAN.get(aid, nm)
+                if (raw, norm(_c)) in BADAID or (_jpn(raw) and _jpn(_c) and not _samejp(raw, _c)):
+                    aid = None
+                else:
+                    nm = _c
             ja = enja(ev_by_id[k].get('promotion'), raw, p[3]) if k in ev_by_id else None
             ja = ja or (AJA.get(aid) if aid else None)
             if ja:
@@ -2511,6 +2531,26 @@ def main():
                     if r[n] in ENSAME:
                         r[n] = ENSAME[r[n]]
         print(f'ローマ字の書き方だけが違う選手ページをまとめた: {len(ENSAME):,}ページ')
+    # 同じ大会・同じ区分・同じ順位・同じ所属に、同じ選手が名前の書き方違い（「Moribe Shinsuke」と「Shinsuke Moribe」など）で2行あるものは1行にする（作業H 2026-12-15）
+    ndup = 0
+    for k, ps in PODIUM.items():
+        if k not in ev_ids:
+            continue
+        seen1, keep1 = set(), []
+        for p in ps:
+            if len(p) > 5 and p[5]:
+                q = (p[0], str(p[1]), p[5], gkey(GNAME((p[3] or '').strip())))
+                if q in seen1:
+                    ndup += 1
+                    v = PF[p[5]]
+                    i = next((i for i in range(len(v) - 1, -1, -1) if v[i][1] == k and v[i][2] == p[0] and v[i][3] == str(p[1])), None)
+                    if i is not None:
+                        v.pop(i)
+                    continue
+                seen1.add(q)
+            keep1.append(p)
+        ps[:] = keep1
+    print(f'同じ入賞が名前の書き方違いで2行あったもの（1行にした）: {ndup}件')
     for fid, v in PF.items():
         v.sort(reverse=True)
         fout[fid] = fout[fid][:3] + [len(v)]

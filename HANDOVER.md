@@ -1667,6 +1667,15 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 区分（divja.py）：ADCC の「プロフェッショナル」「35歳以上」が消えてプロと35歳以上が同じ区分にまざっていたのを直した。「茶黒帯」「灰・白帯混合」のような区切りの無い合同の帯が最後の帯だけになっていたのを「茶/黒帯」にした。「+99kg」の「+」、「ライトヘビー」「ウェルター」「体重無制限」も残す。
 - 別の人のまざり：同じ名前の選手ページで、帯が下がっていて（1年以上あとに下の帯で入賞）所属も違うものは data/split_person.tsv で所属ごとに分けた。同じジムの英字と日本語の書き方（DRAGON'S DEN／ドラゴンズデン）、「Other」「FREE」の所属のものは分けていない。
 
+- 2回目（2026-12-15）に作ったしくみ：
+  - **bjjsame.py**（build.py から毎回動く）：ローマ字の名前の、姓と名の順番・大文字小文字・長音の書き方だけが違う選手ページを、同じジム・帯（下がらない）・年齢の区分・男女が合うときだけ1つにまとめる。
+  - ローマ字と日本語の名前のつなぎ方：英字のジムと日本語のジムの対応は、同じ読みの名前の選手が3人以上重なる組で決められる（Club Barbarian＝クラブバーバリアン など）。つなぐ行は data/en_links_manual.tsv に書き、`python3 fetchers/en_links.py`（20秒ほどに速くした）で data/en_links.tsv を作り直す。
+  - 所属：大文字小文字・空白だけの違いは build.py がいちばん多い書き方にそろえる。名前の違うものは data/gym_aliases.tsv。data/split_person.tsv の所属は、そろえる前の名前で書いてあっても効く。
+  - BJJ MATCH LOG の選手番号は、兄弟・同じ名字の別の人に同じ番号が付いていることがある。日本語の名前どうしで異体字のほかに違いがあれば番号を使わない。ローマ字のものは data/matchlog_id_bad.tsv（name, to, note）に書く。
+  - 区分（divja.py）：ASJJF の2020〜2024年のキッズの年代（トドラー・キンダーガーテン・ユース・プレティーン・ジュニアティーン）と IBJJF の Mighty-Mite を読む。
+  - 選手ページの番号が名前のまとめで変わっても、data/sns/manual.tsv の古い番号は build.py（OLDID）がまとめ先に付ける。
+  - 黒帯の一覧は `python3 build.py` のあとに `python3 fetchers/bjj_blackbelts.py` で作り直す。
+
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
 - BreakingDown（団体 breakingdown、大会の番号は bdn＋日付）は fetchers/breakingdown.py が eFight の「全試合結果」の記事（タグ 809）から data/breakingdown/ に書き、毎週火曜に breakingdown.yml が新しい大会を足す。2026年12月14日で37大会（BreakingDown1〜22・.5 の大会・LEGEND FIGHT）724試合。
 - 新しい大会の名前・会場は、Wikipedia の「BreakingDown」の大会一覧に載ったら fetchers/breakingdown.py の EVENTS に1行足す（足さないと記事の『』の名前になる）。
