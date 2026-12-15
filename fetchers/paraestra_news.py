@@ -88,7 +88,7 @@ def person(s):
         n = re.sub(r'[\s　]+', '・', nf(n))
     else:
         n = re.sub(r'\s+', ' ', nf(n))
-    if len(n) < 2:
+    if len(n) < 2 or n.startswith('敢闘賞'):   # 「敢闘賞」は3位ではない（作業H 2026-12-15）
         return None
     return n, gym(g.split('/先鋒')[0]) if not re.search(r'/(先鋒|次鋒|中堅|副将|大将|.将|.+番手)$', g) else gym(g.rsplit('/', 1)[0])
 

@@ -1784,6 +1784,8 @@ def load():
     for r in read_tsv(os.path.join(DATA, 'matchlog', 'podium.tsv')):
         if r.get('tid') == '510':
             continue   # GroundImpact WEST JAPAN 2016 のページには、2017年の East JAPAN 2017 の入賞者が丸ごと載っている（作業H 2026-12-15 4回目）
+        if (r.get('tid'), re.sub(r'\s', '', r.get('name') or '')) == ('1022', '松田泰地'):
+            continue   # 第1回全日本キッズ2007：公式結果はミリン男子～30.0kg の準優勝だけ。「ミリン女子～27.0kg」は読み違い（作業H 2026-12-15 6回目）
         if r.get('tid') == '353':   # 第1回西日本チーム対抗（団体戦）は、チーム名の後ろ半分（「GYM」「CORE」）が選手名になっているので、data/podium.tsv に書いたものを使う（作業H 2026-12-15 3回目）
             continue
         # 名前の読み違いを直す（作業H 2026-12-15）：①頭の「#」「##」（ASJJF の2026年の大会。印が名前に付いて別の選手ページになっていた）
@@ -1792,15 +1794,35 @@ def load():
         #   下で data/podium.tsv の同じ大会・同じ順位・同じ名前・同じ所属の入賞があれば、区分が違っても同じ入賞として重ねない）
         _n0 = r.get('name') or ''
         _n1 = re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', re.sub(r'^#+\s*', '', _n0), flags=re.I)   # IBJJF の結果ページの選手の登録の印も外す
-        _mj = re.match(r'^([ぁ-んァ-ヶー一-龥々・･\s　]*[ぁ-んァ-ヶー一-龥々][ぁ-んァ-ヶー一-龥々・･\s　]*?)[\s　]+[A-Za-z][A-Za-z .\'’\-]+$', _n1)
+        _mj = re.match(r'^([ぁ-んァ-ヶー一-龥々\uf900-\ufaff・･\s　]*[ぁ-んァ-ヶー一-龥々\uf900-\ufaff][ぁ-んァ-ヶー一-龥々\uf900-\ufaff・･\s　]*?)[\s　]+[A-Za-zＡ-Ｚａ-ｚ][A-Za-zＡ-Ｚａ-ｚ .　\'’\-]+$', _n1)
         if _mj and len(re.sub(r'[\s　・･]', '', _mj.group(1))) >= 2:
             _n1 = _mj.group(1).strip()
             r['_garbled'] = 1
+        elif re.fullmatch(r'[ぁ-んァ-ヶー一-龥々]', _n1):
+            r['_garbled'] = 1   # 名前の終わりの1字だけの行（第1回中部2007 の「耀」＝中串耀 が別の区分に出ていた。作業H 2026-12-15 6回目）
         r['name'] = _n1
         for nk in ('name', 'name_ja', 'fighter'):
             if r.get(nk):
                 r[nk] = alias(r[nk])   # 名前の書き方をそろえる（data/aliases.tsv）
         mp[r['tid']].append(r)
+    # ASJJF の選手の登録の名前が後で変わり（結婚・書き直し。「Arakawa Mika」→「Morishita Mika」、「Nagase Junior」→「Nagase Yuji」、「Aimi Valentina」→「Otake Aimi」など）、
+    # 同じ入賞が前の名前と新しい名前（選手番号 94800〜97200 のもの）で2行あるものは、新しい名前の行だけにする（作業H 2026-12-15 6回目。1つの区分に優勝・準優勝が2人いるように見えていた）。
+    # 3位は2人いるので、3人以上になっているか、優勝・準優勝で同じ組が見つかっているときだけ
+    _nid = lambda r: int(r.get('athlete_id') or 0) if str(r.get('athlete_id') or '').isdigit() else 0
+    _rk = lambda x: re.sub(r'\W', '', unicodedata.normalize('NFKC', x or '').lower())
+    _rg = collections.defaultdict(list)
+    for _t, _v in mp.items():
+        for r in _v:
+            _rg[(_t, r.get('division'), str(r.get('place')), _rk(r.get('team')))].append(r)
+    _rp = [(k, a, b) for k, v in _rg.items() if 2 <= len(v) <= 4 for a in v for b in v
+           if 0 < _nid(a) < 60000 and 94800 <= _nid(b) <= 97200 and _rk(a['name']) != _rk(b['name'])]
+    _pl = collections.Counter((r['tid'], r.get('division'), str(r.get('place'))) for v in mp.values() for r in v)
+    _known = {(_rk(a['name']), _rk(b['name'])) for k, a, b in _rp if k[2] in ('1', '2')}
+    _tok = lambda x: set(re.findall(r'[a-z]{3,}', unicodedata.normalize('NFKD', x or '').lower()))
+    _old = {id(a) for k, a, b in _rp if k[2] in ('1', '2') or (_rk(a['name']), _rk(b['name'])) in _known or (_pl[k[:3]] >= 3 and _tok(a['name']) & _tok(b['name']))}
+    for _t in {a['tid'] for k, a, b in _rp if id(a) in _old}:
+        mp[_t] = [r for r in mp[_t] if id(r) not in _old]
+    print(f'ASJJF の選手の登録の名前が変わって2行になっていた入賞: {len(_old)}件は、新しい名前だけにした')
     def fedp(f):
         f = (f or '').upper()
         for k in ('ASJJF', 'SJJJF', 'IBJJF', 'JBJJF'):
@@ -1979,7 +2001,9 @@ def load():
                 # (b) 名前が名字だけ・名前だけ・終わりが欠けたもの（第1回関東柔術選手権2007 の「一弥」と data/podium.tsv の「森一弥」、
                 # 「Ishida Satosh」と「Ishida Satoshi」）で、同じ順位・同じ所属・同じ区分の入賞があるもの
                 _mn, _mt = dn(name), dn(r.get('team'))
-                if _mn and _mt:
+                if _mn and (not _mt or _mt == '3rdplace') and _dv in _brk:   # 所属が無い（「3rd Place」と読んだ）行は、同じ順位・同じ名前だけで比べる（作業H 2026-12-15 6回目）
+                    hit = [(c, i) for c in sib for i, p in enumerate(PODIUM[c]) if str(p[1]) == str(r.get('place')) and dn(p[2]) == _mn][:1]
+                elif _mn and _mt:
                     _isjp = bool(re.search(r'[ぁ-んァ-ヶ一-龥]', _mn))
                     for c in sib:
                         for i, p in enumerate(PODIUM[c]):
@@ -2717,7 +2741,7 @@ def main():
             return ''
         fid = 'n' + hashlib.md5('|'.join(hit).encode()).hexdigest()[:9]   # 番号は表に書いた名前で作る（「HAYATO」と「hayato」を同じページにする。作業B 12回目）
         SPLITID.add(fid)
-        fighters[fid] = re.sub(r'[\s　]+', '', name)
+        fighters[fid] = re.sub(r'[\s　]+', '', name) if re.search(r'[ぁ-んァ-ヶ一-龥]', name) else re.sub(r'\s+', ' ', name).strip()   # ローマ字の名前は姓と名の間を空ける（「HigaDavi」のように出ていた184人。作業H 2026-12-15 6回目）
         return fid
     ngym = 0
     bout_out = {}
@@ -2875,7 +2899,7 @@ def main():
         here = {}
         for b in bouts.get(k, []):
             for n in ('1', '2'):
-                if b.get(f'fighter{n}_id') and b.get(f'fighter{n}_id') in fout:
+                if b.get(f'fighter{n}_id') and b.get(f'fighter{n}_id') in fout and b.get(f'fighter{n}_id') not in SPLITID:   # 所属・区分で分けた別の人のページには、名前だけではつながない（同じ大会に出ている同じ名前の親子。作業H 2026-12-15 6回目）
                     here.setdefault(norm(b[f'fighter{n}']).lower(), b[f'fighter{n}_id'])
         for pi, p in enumerate(ps):
             raw = (p[2] or '').strip()
@@ -3059,18 +3083,25 @@ def main():
                 for v in PF[p[5]]:
                     if v[1] == k and v[2] == p[0] and v[3] == str(p[1]) and not v[4]:
                         v[4] = GNAME(p[3])
-        seen1, keep1 = set(), []
+        seen1, keep1 = {}, []
         for p in ps:
             if len(p) > 5 and p[5]:
-                q = (p[0], str(p[1]), p[5], gkey(GNAME((p[3] or '').strip())))
-                if q in seen1:
+                q = (p[0], str(p[1]), p[5])
+                _o = seen1.get(q)
+                # 所属の書き方が違っても、ローマ字と日本語の名前の組（JHOOD CUP 2023 の「Takasu Shota（The Black Beltmerge）」と「高須将大（パラエストラ千葉）」）か同じ名前なら同じ入賞（作業H 2026-12-15 6回目）。日本語の名前の行を残す
+                if _o is not None and (gkey(GNAME((p[3] or '').strip())) == gkey(GNAME((_o[3] or '').strip())) or _jpn(p[2]) != _jpn(_o[2]) or norm(p[2]).lower() == norm(_o[2]).lower()):
                     ndup += 1
-                    v = PF[p[5]]
-                    i = next((i for i in range(len(v) - 1, -1, -1) if v[i][1] == k and v[i][2] == p[0] and v[i][3] == str(p[1])), None)
+                    _x = p
+                    if _jpn(p[2]) and not _jpn(_o[2]):
+                        _x = list(_o)
+                        _o[:] = list(p)
+                    v = PF[_x[5]]
+                    i = next((i for i in range(len(v) - 1, -1, -1) if v[i][1] == k and v[i][2] == _x[0] and v[i][3] == str(_x[1]) and v[i][4] == GNAME((_x[3] or '').strip())),
+                             next((i for i in range(len(v) - 1, -1, -1) if v[i][1] == k and v[i][2] == _x[0] and v[i][3] == str(_x[1])), None))
                     if i is not None:
                         v.pop(i)
                     continue
-                seen1.add(q)
+                seen1.setdefault(q, p)
             keep1.append(p)
         ps[:] = keep1
     print(f'同じ入賞が名前の書き方違いで2行あったもの（1行にした）: {ndup}件、空いた所属を同じ大会のほかの入賞から入れた: {nfillt}件')

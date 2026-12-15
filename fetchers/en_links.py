@@ -156,7 +156,7 @@ def fedp(f):
 def main():
     rows = []   # (promotion, name, team, name_en_of_jbjjf)
     recs = []   # rows と同じ順の（日付, 区分）。3. の帯・年齢の流れを確かめるのに使う
-    for r in tsv('podium.tsv') + tsv('auto/jbjjf/podium.tsv') + tsv('auto/bullterrier/podium.tsv') + tsv('auto/ibjjf_gs/podium.tsv'):
+    for r in tsv('podium.tsv') + tsv('auto/jbjjf/podium.tsv') + tsv('auto/bullterrier/podium.tsv') + tsv('auto/ibjjf_gs/podium.tsv') + tsv('auto/paraestra_news/podium.tsv') + tsv('auto/btbrasil_local/podium.tsv') + tsv('auto/levelg/podium.tsv'):   # 自動で取り込む大会も全部見る（作業H 2026-12-15 6回目）
         recs.append(((r.get('date') or ''), r.get('division') or ''))
         # name_ja の列にローマ字の名前が入っている出典（ブルテリアのブログなど）は、ローマ字の名前として扱う。日本語の名前のつもりで飛ばしていた（作業H 2026-12-15 3回目）
         ja, en = (r.get('name_ja') or '').strip(), (r.get('name_en') or '').strip()
