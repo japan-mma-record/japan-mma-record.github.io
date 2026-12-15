@@ -207,6 +207,8 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 手で入れたときに試合が抜けた JBJJF の大会は、jbjjf.yml を workflow_dispatch の urls に【公式結果】の記事の住所を入れて動かすと、日付を問わずトーナメント表の試合だけを読んで data/auto/jbjjf に入れます（2026年12月15日：修斗杯柔術選手権2023 大阪の53試合）。
 - 柔術の試合の進み具合（団体ごとの「試合が入っている大会数／大会数」）と、入賞者とトーナメント表の食い違い（優勝の選手が表で負けている など）は、build のあとに `python3 fetchers/bjj_bracket_check.py --write` で data/bjj_bracket_progress.tsv に書けます（作業G）。
 - ASJJF・SJJJF（2026年12月15日に分かった）：asjjf.org/public/brackets/<大会番号>（大会情報のページの「Brackets」）は、2026年の大会（番号 1780 ごろから）ならログインなしで見られます。区分の一覧は /public/bracketsList/<番号>?gender=MALE|FEMALE&age=ADULT|KIDS、区分の表は /public/bracketsView/<表の番号>（SVG の絵。試合ごとに Fight・Mat・日付・時刻・2人の名前と所属。勝った選手は次の試合の枠に書かれ、決勝の勝者は「win」の枠か決勝の枠の3人目の名前）。勝ち負けの印は無いので、fetchers/asjjf_bracket.py は「2人のうち1人だけがあとの試合（優勝の枠）に出てくる」ときだけ勝者にし、1試合でも決まらない区分（総当たりなど）はまるごと入れません。2025年以前の大会は同じ住所へ戻され続ける（302 の繰り返し）か notfound で、見られません。表の名前は「名 姓」の順なので、同じ大会の入賞者（BJJ MATCH LOG、「姓 名」）と語の組が同じならその書き方にそろえます。
+- JBJJF の参加2人の区分の試合（決勝の1試合）：jbjjf_auto.py と手で入れた大会は3人以下の区分を入れていなかった。fetchers/jbjjf_small.py（jbjjf_small.yml、手動。urls に【公式結果】の記事の住所）で、表の勝ち上がりの印と記事の表彰台の優勝が同じ2人の区分の試合だけを data/auto/jbjjf_small に書き、build.py が出典に同じ記事の住所がある大会に足します（同じ区分・同じ2人の試合があれば足さない）。2026年12月15日：95大会を読み、205試合が新しく入った（キッズの大会が多い）。
+- 入賞者の取り込み（BJJ MATCH LOG）で、ASJJF の大会番号（eventResults/N）が違い日付が4日以上離れた大会はまとめないようにした（2026年12月15日。Asian Open 2026 が Central Japan Open 2026 にまとまっていたなど108大会）。同じ日のキッズ・マスターの部（番号が別）は今までどおり1つの大会にまとまる。
 - JJFJ の大会（Smoothcomp）の結果・対戦表のページは、Actions からも Cloudflare の確認（403）で読めません（2026年12月15日）。
 
 ## 13. そのほかの注意
