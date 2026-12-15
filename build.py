@@ -1058,6 +1058,8 @@ def load():
     # 判定の数字は勝った選手の側を先に書く（「判定0-3」で青の勝ちなら「判定3-0」）
     for bl in bouts.values():
         for b in bl:
+            if (b.get('method') or '').startswith('+延長') and '判定' in b['method']:   # 選手名鑑の「+延長R終了 判定3-0」「+延長1R 判定5-0」→「延長判定3-0」（112回目）
+                b['method'] = re.sub(r'^\+延長[^判]*?(?:延長)?判定\s*', '延長判定', b['method'])
             m = re.match(r'^(.*?判定)\s*(\d+)\s*[-－]\s*(\d+)(.*)$', b.get('method') or '')
             if m and b.get('winner') in ('1', '2'):
                 x, y = sorted((int(m[2]), int(m[3])), reverse=True)
