@@ -1713,6 +1713,8 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - EUC-JP のページは fetchers/common.py の decode_euc で読む（ふつうの euc_jp では「髙」「﨑」が消えて名前が化ける）。peek.yml の enc=euc-jp も同じ。
   - 香港・ブラジルなど海外の大会の記事は入れない。DUMAU の記事は作業D。
   - 月ごとの一覧の題名は2006年8月〜2014年をほぼ全部見た。DEEP X・club DEEP 浜松・HEAT・STRIKER の全試合の記事もあり、サイトに無かったグラップリング・柔術・キックの試合を足した。新しい入賞者が出る見込みは薄いので、次はほかの主催を探す。
+- **ブラジルブログ（btbrasil.livedoor.biz）は準一次情報として扱う**（ユーザーの指示 2026-12-15。全部の作業担当に共通）。信用する順番は、主催の公式結果 → ブラジルブログ → ほかの記事・記録サイト・Wikipedia。食い違ったら、主催の公式結果が無いかぎりブラジルブログの方を採る。日付の書き間違い（「4月30日（日）」など曜日と合わないもの）だけは、記事の投稿日とほかの記事で確かめる。
+- 2026-12-15（5回目のあと）ブラジルブログの全部の月（2007年〜）の記事の題名を読んだ：`peek.yml` の enc=ldblog に月の一覧の URL（`https://btbrasil.livedoor.biz/archives/2012-05.html` など、空白区切りで24か月ぶんまで）を渡すと、全ページの「番号・日付・題名」だけが出る（fetchers/ldblog_titles.py。ほかのライブドアブログにも使える）。題名に大会名や「結果」が無い記事（「デラヒーバカップ・広島大会」など）にも入賞者が書かれていることがある。足した団体キー：jhood（JHOOD CUP・DEVILOCK MASTER CUP）・marianas_pro・copa_alavanca。大会番号 e19973・e19974。
 - smoothcomp・asjjf.org・ajptour.com の結果ページ（ログイン・Cloudflare）は読めない（ajptour は WebFetch で読めても順位の印が無い）。ブラジルブログの一部の記事・カテゴリの2ページ目以降は WebFetch で読めないことがある（次の回に検索結果に出た URL から読む）。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
