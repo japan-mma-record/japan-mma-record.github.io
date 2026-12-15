@@ -54,7 +54,7 @@ def charts(pdf):
         ttl = lambda h: ' '.join(w['t'] for w in sorted((w for w in W if h['top'] - 2 < ct(w) < h['bottom'] + 2), key=lambda w: w['x0']))
         bar = [h for h in bar if re.search(r'人$', ttl(h)) and '敗者' not in ttl(h)]   # 灰色の「1回戦の敗者」の枠は見出しではない
         for i, h in enumerate(bar):
-            m = re.match(r'(.+?(?:級|クラス|無差別))\s*(.*?)\s(\d+)\s*人$', ttl(h))
+            m = re.match(r'(.+?(?:級|クラス|無差別|未満|以上))\s*(.*?)\s(\d+)\s*人$', ttl(h))
             if not m:
                 continue
             y0, y1 = h['bottom'], (bar[i + 1]['top'] if i + 1 < len(bar) else pg.height)

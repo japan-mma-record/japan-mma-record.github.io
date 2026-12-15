@@ -110,9 +110,9 @@ def one(url):
     seen = set()
     nbad = 0
     for sid in sheets:
-        pub = f'https://docs.google.com/spreadsheets/d/e/{sid}/pubhtml'
+        pub = f'https://docs.google.com/spreadsheets/d/{ja.dd(sid)}/pubhtml'
         for tname, gid in ja.tabs(fetch(pub) or ''):
-            raw = fetch(f'https://docs.google.com/spreadsheets/d/e/{sid}/pub?gid={gid}&single=true&output=csv')
+            raw = fetch(f'https://docs.google.com/spreadsheets/d/{ja.dd(sid)}/pub?gid={gid}&single=true&output=csv')
             if not raw:
                 continue
             with tempfile.NamedTemporaryFile('w', suffix='.csv', delete=False, encoding='utf-8') as fp:

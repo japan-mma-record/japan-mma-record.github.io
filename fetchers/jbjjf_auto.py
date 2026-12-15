@@ -69,11 +69,11 @@ def post_info(h):
         return None
     name, y, mo, d, d2, venue = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), m.group(5), m.group(6).strip()
     date = '' if d2 else f'{y}-{mo:02d}-{d:02d}'
-    sheets = sorted(set(re.findall(r'docs\.google\.com/spreadsheets/d/e/([\w-]+)/pub', h)))
+    sheets = sorted(set(re.findall(r'docs\.google\.com/spreadsheets/d/(?:e/)?([\w-]{20,})/pub', h)))
     # 2日の大会：リンクの文字が「11.7トーナメント表」「11.8トーナメント表」のように、日ごとに表が1つずつあるときだけ、日ごとの表を覚えておく
     days = []
     if d2:
-        for sid, lab in re.findall(r'<a[^>]+href="[^"]*docs\.google\.com/spreadsheets/d/e/([\w-]+)/pub[^"]*"[^>]*>(.*?)</a>', h, re.S):
+        for sid, lab in re.findall(r'<a[^>]+href="[^"]*docs\.google\.com/spreadsheets/d/(?:e/)?([\w-]{20,})/pub[^"]*"[^>]*>(.*?)</a>', h, re.S):
             dm = re.match(r'\s*(\d{1,2})[./](\d{1,2})\s*トーナメント表', re.sub(r'<[^>]+>', '', lab))
             if dm and int(dm.group(1)) == mo and (sid, int(dm.group(2))) not in days:
                 days.append((sid, int(dm.group(2))))
@@ -87,6 +87,11 @@ def post_info(h):
 
 def norm(s):
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC', s or ''))
+
+
+def dd(sid):
+    """スプレッドシートの住所の番号の部分。「ウェブに公開」した表は d/e/2PACX-…、ふつうの番号のまま公開した表（2024年の第16回全日本キッズ など）は d/<番号>。"""
+    return 'e/' + sid if sid.startswith('2PACX') else sid
 
 
 def tabs(h):
@@ -140,7 +145,7 @@ def one(url, info):
     used = set()
     champs = {norm(v) for v in info['champ'].values()}
     for sid, dayk in plan:
-        pub = f'https://docs.google.com/spreadsheets/d/e/{sid}/pubhtml'
+        pub = f'https://docs.google.com/spreadsheets/d/{dd(sid)}/pubhtml'
         ts = tabs(fetch(pub) or '')
         if not ts:
             if len(plan) == 1:
@@ -182,7 +187,7 @@ def one(url, info):
 def sheet(info, eid, date, sid, pub, ts, dayk, used, bouts, gyms, mats):
     """1つのスプレッドシートの全タブを読み、試合・所属・マットを足す。"""
     for tname, gid in ts:
-        raw = fetch(f'https://docs.google.com/spreadsheets/d/e/{sid}/pub?gid={gid}&single=true&output=csv')
+        raw = fetch(f'https://docs.google.com/spreadsheets/d/{dd(sid)}/pub?gid={gid}&single=true&output=csv')
         if not raw:
             continue
         with tempfile.NamedTemporaryFile('w', suffix='.csv', delete=False, encoding='utf-8') as fp:
