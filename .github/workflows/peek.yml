@@ -8,6 +8,8 @@ on:
         default: '6000'
       enc:
         default: ''
+permissions:
+  contents: write
 jobs:
   peek:
     runs-on: ubuntu-latest
@@ -17,8 +19,8 @@ jobs:
       - env:
           URLS: ${{ github.event.inputs.urls }}
         run: python3 probe/run.py $URLS
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: out
-          path: out
+      - if: always()
+        run: |
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          tar czf out.tgz out; git checkout -q -b r; git add -f out.tgz; git commit -qm "probe results"
+          git push -q -f origin HEAD:refs/heads/probe-web-f-out
