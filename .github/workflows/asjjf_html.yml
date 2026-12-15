@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 待っているあいだに前の回が保存した分も入った、いちばん新しい形から始める（前の回の分を消さないため）
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -30,4 +32,4 @@ jobs:
           git add data/auto/asjjf_pdf
           git diff --cached --quiet && exit 0
           git commit -m "（作業G）ASJJF の2025年の大会の対戦表から試合を入れた"
-          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 10; done

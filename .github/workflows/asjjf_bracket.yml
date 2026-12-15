@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 待っているあいだに前の回が保存した分も入った、いちばん新しい形から始める（前の回の分を消さないため）
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

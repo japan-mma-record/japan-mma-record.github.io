@@ -219,6 +219,16 @@ def division_links(page):
     return list(dict.fromkeys(re.findall(r'href="(?:https?://[\w.]+)?/public/bracketsView/(\d+)"', page)))
 
 
+def lists(base, aid):
+    """大会の区分の表の番号（男女・大人とキッズの4つの一覧）"""
+    v = []
+    for g in ('MALE', 'FEMALE'):
+        for a in ('ADULT', 'KIDS'):
+            p, u = get(f'{base}/public/bracketsList/{aid}?gender={g}&age={a}')
+            v += division_links(p)
+    return list(dict.fromkeys(v))
+
+
 def load_matchlog():
     """{ASJJF の大会番号: (tid, 日付, 名前)}、{tid: {区分のキー: 1位の名前}}、{tid: {語の組: 名前}}、{語の組: {名前}}（ASJJF の全大会）。"""
     ev, champs, byev, allk = {}, collections.defaultdict(dict), collections.defaultdict(dict), collections.defaultdict(set)
@@ -395,27 +405,22 @@ def main():
         if time.time() - t0 > budget:
             print('時間切れ。残りは次の回に')
             break
-        base = BASE
+        base, vids = BASE, []
         page, u = get(f'{BASE}/public/brackets/{aid}')
         if u in ('loop', '404') or '/notfound' in u or '/public/brackets/' not in u:
-            p2, u2 = get(f'{BASE2}/public/brackets/{aid}')
-            if division_links(p2):
-                base, page, u = BASE2, p2, u2
+            v2 = lists(BASE2, aid)
+            if v2:
+                base, u, vids = BASE2, f'/public/brackets/{aid}', v2
         if u in ('loop', '404') or '/notfound' in u:
             done[aid] = dict(id=aid, status='none2', divisions='0', bouts='0', checked=today)
             continue
         if '/public/brackets/' not in u:
             done[aid] = dict(id=aid, status='notyet', divisions='0', bouts='0', checked=today)   # これからの大会（大会情報に移る）
             continue
-        vids = []
-        for g in ('MALE', 'FEMALE'):
-            for a in ('ADULT', 'KIDS'):
-                p2, u2 = get(f'{base}/public/bracketsList/{aid}?gender={g}&age={a}')
-                vids += division_links(p2)
-        vids = list(dict.fromkeys(vids)) or division_links(page)
+        vids = vids or lists(base, aid) or division_links(page)
         tid, mdate, mname = ml.get(aid, ('', '', ''))
         odate, oname, ovenue, _op2 = off.get(aid, ('', '', '', ''))
-        name = mname or oname or norm(re.search(r'<title>(.*?)</title>', page, re.S).group(1) if '<title>' in page else '')
+        name = mname or oname or norm(re.search(r'<title>(.*?)</title>', page, re.S).group(1) if '</title>' in page else '')
         eid = 'as' + aid
         rows, gy, mt = [], [], []
         alldays = []
