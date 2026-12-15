@@ -1,2744 +1,836 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-"http://www.w3.org/TR/html4/loose.dtd">
-
-
-
-
-
-
-
-<html class="webkit ">
-
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<meta http-equiv="Content-Script-Type" content="text/javascript">
-<meta http-equiv="Content-Style-Type" content="text/css">
-<meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
-<meta name="copyright" content="(C) DWANGO Co., Ltd.">
+<!--
+ÁÇºà¤Ïweb*citron(http://www.webcitron.com/)¤è¤êµö²Ä¤òÆÀ¤Æ»ÈÍÑ¤·¤Æ¤¤¤Ş¤¹¡£
+ÁÇºà¤ÎÎ®ÍÑ¡¦ºÆÇÛÉÛ¡¢ÁÇºà²°¤Ø¤Î¥ê¥ó¥¯¤Îºï½ü¡¦²şÊÑ¤ò¶Ø¤¸¤Ş¤¹¡£
+-->
+<meta http-equiv="Content-Type" content="text/html; charset=EUC-JP" />
+<meta http-equiv="Content-Style-Type" content="text/css" />
+<title>ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ</title>
+<link rel="stylesheet" href="/jm_style.css" type="text/css" />
+<link rel="alternate" type="application/rss+xml" title="RSS" href="https://nmf.jugem.jp/?mode=rss" />
+<link rel="alternate" type="application/atom+xml" href="https://nmf.jugem.jp/?mode=atom" />
+<script type="text/javascript" src="./template/js/cookie.js"></script>
+<meta property="og:locale" content="ja_JP" />
+<meta property="og:type" content="blog" />
+<meta property="og:site_name" content="ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ" />
+<meta property="og:title" content="ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ" />
+<meta property="og:description" content="¥¢¥Ş¥Á¥å¥¢³ÊÆ®µ»Âç²ñ¡ØBRAVE¡Ù´ä¼ê¸©À¹²¬»Ô" />
+<meta property="og:url" content="https://nmf.jugem.jp/?page=1" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20240401_3175312.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20240403_3176794.png" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20210805_2646949.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20240403_3176787.jpg" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20240403_3176785.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20240403_3176786.jpg" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20240403_3176784.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20240826_3240954.png" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20210805_2646949.png" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20140402_761041.jpg" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20241214_3278902.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20241216_3279123.jpg" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20241216_3279122.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20241216_3279126.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20241216_3279121.png" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20210805_2646949.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20250331_3309697.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20250331_3309696.png" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20210805_2646949.png" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20140402_761041.jpg" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20250825_3358954.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20250825_3358952.png" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20250825_3358953.png" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20210805_2646949.png" />
 
-<title>FINISHãƒãƒ£ãƒ³ãƒãƒ« - ãƒ‹ã‚³ãƒ‹ã‚³ãƒãƒ£ãƒ³ãƒãƒ«
-</title>
+<link rel="canonical" href="https://nmf.jugem.jp/" />
+<link rel="prev" href="https://nmf.jugem.jp/" />
 
-    
+<link rel="next" href="https://nmf.jugem.jp/?page=2" />
 
-                                                                        <meta property="og:title" content="FINISHãƒãƒ£ãƒ³ãƒãƒ« - ãƒ‹ã‚³ãƒ‹ã‚³ãƒãƒ£ãƒ³ãƒãƒ« ">
-<meta property="og:site_name" content="FINISHãƒãƒ£ãƒ³ãƒãƒ«">
-<meta property="og:description" content="ã‚¢ãƒãƒãƒ¥ã‚¢æ ¼é—˜æŠ€å¤§ä¼šFINISHã®ãƒãƒ£ãƒ³ãƒãƒ«ã§ã™ã€‚ è©¦åˆæ˜ åƒã‚„æ•™å‰‡å‹•ç”»ã‚’é…ä¿¡äºˆå®šã§ã™ã€‚">
-<meta property="og:url" content="https://ch.nicovideo.jp/FINISHCH">
-<meta property="og:image" content="https://img.cdn.nimg.jp/s/comch/channel-icon/original/ch2646267/7029835.jpg/512x512l_FFFFFFFF?key=04e26365d2f5d5e6e7063a4c05bd56016c0c380aacbfe665f4f9c8c0984585a6">
-<meta property="og:type" content="website">
-<meta property="fb:app_id" content="1080595878705344">
-<meta name="twitter:card" content="summary">
+<link rel="shortcut icon" href="https://imaging.jugem.jp/portal/img/favicon.ico" />
+<link rel="apple-touch-icon" href="https://imaging.jugem.jp/portal/img/apple-touch-icon.png" />
+<meta name="twitter:card" content="summary" />
+<script async='async' src='https://securepubads.g.doubleclick.net/tag/js/gpt.js'></script>
 
+<script async src="https://fam.adingo.jp/bid-strap/jugem/pb.js"></script>
 
-    
+<script>
+  var bsttag = window.bsttag || {cmd: []};
+  bsttag.failSafeTimeout = 3000; //header biddingÁ´ÂÎ¤Î¥¿¥¤¥à¥¢¥¦¥È
+  bsttag.launchAuction = function (slots) {
+    var hbm = {};
+    bsttag.cmd.push(function(cmd) {
+      hbm = cmd.requestBids({adUnits: slots});
+    });
+    setTimeout(function () {
+      if (hbm.isRequestSent) {
+        return;
+      }
+      hbm.isRequestSent = true;
+      googletag.cmd.push(function() {
+        googletag.pubads().refresh(slots);
+      });
+    }, bsttag.failSafeTimeout);
+  };
+</script>
 
 <script type="text/javascript">
-  try {
-    window.NicoGoogleTagManagerDataLayer = [];
+  window.googletag = window.googletag || {cmd: []};
+  googletag.cmd.push(function () {
+    function randomInt(min, max) {
+      return Math.floor( Math.random() * (max + 1 - min) ) + min;
+    }
+    googletag.defineSlot('/66065524/jugem_pc_active/jugem_pc_active_footer_1_left', [300, 250], 'div-gpt-ad-1621995771513-0').addService(googletag.pubads());
+googletag.defineSlot('/66065524/jugem_pc_active/jugem_pc_active_footer_1_right', [300, 250], 'div-gpt-ad-1621995717528-0').addService(googletag.pubads());
+googletag.defineSlot('/66065524/jugem_pc_active/jugem_pc_active_footer_2_left', [300, 250], 'div-gpt-ad-1621996027683-0').addService(googletag.pubads());
+googletag.defineSlot('/66065524/jugem_pc_active/jugem_pc_active_footer_2_right', [300, 250], 'div-gpt-ad-1621995812598-0').addService(googletag.pubads());
 
-    var data = {};
-
-        data.user = (function () {
-      var user = {};
-
-                  user.login_status = 'not_login';
-            user.member_plan_id = null;
-
-      return user;
-      })();
-
-    data.content = (function () {
-      var content = {};
-      content.community_id = '5071514';
-      content.ch_screen_name = 'FINISHCH';
-      content.channel_id = 'ch2646267';
-      content.ch_monthly_charge = '825';
-      return content;
-    })();
-
-    window.NicoGoogleTagManagerDataLayer.push(data);
-    } catch (e) {}
-</script>
-<!-- Google Tag Manager For Channel Access Analytics -->
-
-
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-        })(window,document,'script','NicoChannelAccessAnalyticsGtmDataLayer','GTM-K8M6VGZ');</script>
-
-
-<script>
-        window.NicoChannelAccessAnalyticsGtmDataLayer.push({
-        'event': 'TriggerAccessAnalytics',
-        'PageParameter.ChannelId': 'ch2646267',
-        'PageParameter.ContentId': null,
-        'PageParameter.ContentBillingType': null,
-        'PageParameter.IsChannelLiveMemberFree': null,
-        'PageParameter.IsChannelLivePayProgram': null,
-        'PageParameter.FrontendId': 32
-    });
-</script>
-<!-- End Google Tag Manager For Channel Access Analytics -->
-<!-- Google Tag Manager -->
-
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','NicoGoogleTagManagerDataLayer','GTM-KXT7G5G');</script>
-
-<!-- End Google Tag Manager -->
-
-    <meta name="description" content="ã‚¢ãƒãƒãƒ¥ã‚¢æ ¼é—˜æŠ€å¤§ä¼šFINISHã®ãƒãƒ£ãƒ³ãƒãƒ«ã§ã™ã€‚è©¦åˆæ˜ åƒã‚„æ•™å‰‡å‹•ç”»ã‚’é…ä¿¡äºˆå®šã§ã™ã€‚">
+    googletag.pubads().setTargeting("fluct_ad_group", String(randomInt(1, 10)));
+    googletag.pubads().enableSingleRequest();
+    googletag.pubads().disableInitialLoad();
+    googletag.enableServices();
     
-        
-                                
-            
-        
-        
-        
-        
-        
-                
-        
-                
-        
-
-
-                                    <link rel="canonical" href="https://ch.nicovideo.jp/FINISHCH">
-
-
     
+    bsttag.launchAuction();
+  });
+</script>
 
-                        <link rel="alternate" media="only screen and (max-width: 640px)" href="https://sp.ch.nicovideo.jp/FINISHCH" />
-
-    <link rel="shortcut icon" href="https://ch.nicovideo.jp/favicon.ico?111206">
-
-<link rel="stylesheet" href="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/css/legacy-less/base.css?1797211158
-">
-
-
-
-
-
-
-
-    <link rel="alternate" type="application/rss+xml" title="FINISHãƒãƒ£ãƒ³ãƒãƒ« ãƒãƒ£ãƒ³ãƒãƒ«å‹•ç”»" href="/FINISHCH/video?rss=2.0">
-
-
-
-
-            <link rel="stylesheet" href="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/css/legacy-less/channel-channel_top.css?1797211158
-">
-        <style type="text/css"><!--
-                section.site_body  {
-						background-color:#ffffff;
-						background-position:left top;
-			background-repeat:no-repeat;
-			background-attachment:scroll;
-			color:#333333;
-	}
-section.site_body a {
-		color:#6296c1;
-	}
-section.site_body a:visited {
-		color:#6179bf;
-	}
-
-
-div#channel-main  {
-						background-color:#ffffff;
-						background-position:left top;
-			background-repeat:no-repeat;
-			background-attachment:scroll;
-			color:#333333;
-	}
-div#channel-main a {
-		color:#6296c1;
-	}
-
-div#channel-main a:visited {
-		color:#6179bf;
-	}
-
-
-    --></style>
-
-
-
-
-
-<link rel="stylesheet" href="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/css/legacy-less/campaign-ticket_sale-ticket_sale.css?1797211158
-">
-
-
-
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QYWGVMVE0L"></script>
 <script>
-var is_login   = false;
-var is_premium = false;
-var is_channel = true;
-var user_is_joinable = false;
-var nicopo_balance = false;
-var page_code  = "channel_view"||null;
-var page_id    = "ch_page"||null;
-var user       = null,
-    ad_age     = null;
-var community = {
-    "type":"premium"
-};
-var channeloption = {
-    "first_month_free_flag":false};
-var show_danimestore_invitation = false</script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
 
-
-<script src="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/js/polyfill/closest.js"></script>
-
-<script src="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/js/lib/jquery/jquery-3.6.min.js"></script>
-<script src="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/js/lib/jquery/jquery-migrate.3.3.2.min.js"></script>
-
-<script>jQuery.noConflict();</script>
-<script src="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/js/common.js?1797211158
-"></script>
-
-
-
-<script src="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/js/lib/swfobject.js?v1.5.1"></script>
-
-
-<script src="https://res.ads.nicovideo.jp/assets/js/ads2.js?ref=ch"></script>
-
-
-
-
-
-
-
+  gtag('config', 'G-QYWGVMVE0L');
+</script>
 <script>
-    (function (w, k1, k2) {
-        w[k1] = w[k1] || {};
-        w[k1][k2] = w[k1][k2] || {};
-        w[k1][k2]['CurrentChannel'] = {
-            ChannelId: 2646267,
-        };
-    })(window, 'NicochFrontCoreForeignVariableBinding', 'ChFront');
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  var dimensionValuePlanId = '0';
+  var dimensionValueInactive = 'none';
+  var dimensionValueSmpTemplateId = 'none';
+  var dimensionValuePromotionPlus = 'none';
+  var dimensionValueTestPattern = 'none';
+  var dimensionValueAuthority = 'none';
+  ga('create', 'UA-26106898-2', {'name': 'jugemTracker'}, {'allowLinker': true});
+  
+  ga('jugemTracker.require', 'linker');
+  ga('jugemTracker.linker:autoLink', ['jugem.jp', 'jugemkey.jp', 'support.paperboy.co.jp'], false, true);
+  ga('jugemTracker.set', 'dimension1', dimensionValuePlanId);
+  ga('jugemTracker.set', 'dimension2', dimensionValueInactive);
+  ga('jugemTracker.set', 'dimension3', dimensionValueSmpTemplateId);
+  ga('jugemTracker.set', 'dimension8', dimensionValuePromotionPlus);
+  ga('jugemTracker.set', 'dimension9', dimensionValueTestPattern);
+  ga('jugemTracker.set', 'dimension10', dimensionValueAuthority);
+  ga('jugemTracker.send', 'pageview');
+
+  window.onerror = function(msg, url, line) {
+      ga("jugemTracker.send", "exception", { "exDescription": "@" + window.location.href + ";" + msg + ";" + url + ";" + line });
+        return true;
+  };
 </script>
 
 </head>
+<body onload="javascript:initval();">
+<div id="header">
 
-<body id="channel_top"class="
- ja  channel personal">
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KXT7G5G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
+	<h2 class="site_title"><a href="https://nmf.jugem.jp/">ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ</a></h2>
+	<h6 class="description">¥¢¥Ş¥Á¥å¥¢³ÊÆ®µ»Âç²ñ¡ØBRAVE¡Ù´ä¼ê¸©À¹²¬»Ô</h6>
 
-
-
-                <div id="CommonHeader" class="c-siteCommonHeaderUnit"></div>
-
-<!---->
-<!---->
-
-
-<script>
-    window.onCommonHeaderReady = function(commonHeader) {
-        commonHeader.mount('#CommonHeader', {
-                        frontendId: 32,
-            site: 'channel',
-            user: {
-                                isLogin: false            },
-            customization: {
-                nextUrl: '/FINISHCH',
-                logoutNextUrl: '/FINISHCH',
-                size: {
-                    maxWidth: '1024px',
-                    minWidth: '1024px'
-                },
-                userPanelServiceLinksLabel: 'ãƒ‹ã‚³ãƒ‹ã‚³ãƒãƒ£ãƒ³ãƒãƒ«ãƒ¡ãƒ‹ãƒ¥ãƒ¼',
-                userPanelServiceLinks: [
-                    {
-                        href : '/my/purchased',
-                        label: 'è³¼å…¥ã—ãŸã‚‚ã®'
-                    },
-                    {
-                        href : '/my/following',
-                        label: 'å…¥ä¼šï¼ãƒ•ã‚©ãƒ­ãƒ¼ä¸­ã®ãƒãƒ£ãƒ³ãƒãƒ«'
-                    },
-                    {
-                        href : '/my/mail/subscribing',
-                        label: 'è³¼èª­ä¸­ã®ãƒ–ãƒ­ãƒã‚¬'
-                    },
-                    {
-                        href : '/start',
-                        label: 'ãƒãƒ£ãƒ³ãƒãƒ«ã‚’é–‹è¨­'
-                    },
-                    {
-                        href : '/portal/anime',
-                        label: 'ã‚¢ãƒ‹ãƒ¡'
-                    },
-                    {
-                        href : '/portal/blomaga',
-                        label: 'ãƒ–ãƒ­ãƒã‚¬'
-                    }
-                ],
-                helpLink: {
-                    href: 'https://qa.nicovideo.jp/category/show/429?site_domain=default'
-                }
-            }
-        });
-    };
-</script>
-<script type="text/javascript" src="https://common-header.nimg.jp/3.0.0/pc/CommonHeaderLoader.min.js"></script>
-    
-        <header class="site">
-                            <div id="head_cp">
-    <div class="head_inner">
-
-    <nav class="head_breadcrumb" id="head_cp_breadcrumb">
-        <h1 class="channel_name"><a href="/FINISHCH">FINISHãƒãƒ£ãƒ³ãƒãƒ«</a></h1>
-        <div class="site_logo"><a href="https://ch.nicovideo.jp/"><img src="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/img/base/niconico_channel_small.png" alt="ãƒ‹ã‚³ãƒ‹ã‚³ãƒãƒ£ãƒ³ãƒãƒ«"></a></div>
-
-                                <div class="channel_category">
-                <a href="/portal/sports">
-                    ã‚¹ãƒãƒ¼ãƒ„
-                </a>
-                <menu class="switch_category">
-                    <span class="other">â–¼</span>
-                    <ul id="other_categories_list" style="display:none;">
-                        <li ><a href="/portal/blomaga">ãƒ–ãƒ­ãƒã‚¬</a>
-<li ><a href="/portal/anime">ã‚¢ãƒ‹ãƒ¡</a>
-<li ><a href="/portal/movie">æ˜ ç”»ãƒ»ãƒ‰ãƒ©ãƒ</a>
-<li ><a href="/portal/media">ç¤¾ä¼šãƒ»è¨€è«–</a>
-<li ><a href="/portal/tokusatsu">ç‰¹æ’®</a>
-<li ><a href="/portal/music">éŸ³æ¥½</a>
-<li ><a href="/portal/entertainment">ã‚¨ãƒ³ã‚¿ãƒ¡</a>
-<li class="selected"><a href="/portal/sports">ã‚¹ãƒãƒ¼ãƒ„</a>
-<li ><a href="/portal/showbiz">èŠ¸èƒ½</a>
-<li ><a href="/portal/life">ç”Ÿæ´»</a>
-<li ><a href="/portal/politics">æ”¿æ²»</a>
-<li ><a href="/portal/game">ã‚²ãƒ¼ãƒ </a>
-<li ><a href="/portal/variety">ãƒãƒ©ã‚¨ãƒ†ã‚£</a>
-<li ><a href="/portal/gravure">ã‚°ãƒ©ãƒ“ã‚¢</a>
-                    </ul>
-                </menu>
-            </div>
-            <script>Ch.categoryDropdown.init();</script>
-            </nav>
-
-        <menu id="head_sns_share" class="sns_share">
-        <!--SNSå…±æœ‰-->
-        
-        
-                                        <div class="sns_button twitter">
-            <a href="https://x.com/intent/post" class="twitter-share-button" data-count="horizontal" data-url="https://ch.nicovideo.jp/FINISHCH" data-text="FINISHãƒãƒ£ãƒ³ãƒãƒ« #nicoch" data-count="none" data-lang="ja">Post</a>
-        </div>
-
-        <div class="sns_button facebook">
-            <iframe src="https://www.facebook.com/plugins/like.php?href=https://ch.nicovideo.jp/FINISHCH&locale=&app_id=227837487254498&amp;send=false&amp;layout=button&amp;width=100&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21" scrolling="no" frameborder="0" allowTransparency="true"
-            style="width:110px; height:21px"></iframe>
-                    </div>
-
-        <!--ãã®ä»–ã®SNS: hatebu gp+-->
-        <div class="sns_other">
-            <button class="btn_share_toggle"><span class="down">â–¼</span><span class="up">â–²</span></button>
-            <div id="head_sns_share_more">
-                <ul>
-                    <li class="hatebu"><a href="http://b.hatena.ne.jp/entry/s/ch.nicovideo.jp/FINISHCH" class="hatena-bookmark-button" data-hatena-bookmark-title="FINISHãƒãƒ£ãƒ³ãƒãƒ« - ãƒ‹ã‚³ãƒ‹ã‚³ãƒãƒ£ãƒ³ãƒãƒ«" data-hatena-bookmark-layout="basic"><img src="https://b.st-hatena.com/images/entry-button/button-only.gif" alt="ã“ã®ã‚¨ãƒ³ãƒˆãƒªãƒ¼ã‚’ã¯ã¦ãªãƒ–ãƒƒã‚¯ãƒãƒ¼ã‚¯ã«è¿½åŠ " width="20" height="20"></a>
-                </ul>
-            </div>
-        </div>
-        
-        <script>
-        jQuery(".btn_share_toggle").on("click",function(){
-            var sns_other = jQuery(".sns_other");
-            var sns_other_panel = jQuery("#head_sns_share_more");
-            var target_height = sns_other_panel.find("ul").outerHeight();
-            var expanded_class = "expanded";
-            if(sns_other.hasClass(expanded_class)){
-                //close it
-                sns_other_panel.animate({"height":"0"},150);
-                sns_other.removeClass(expanded_class);
-            }else{
-                //open it
-                sns_other_panel.animate({"height":target_height},150);
-                sns_other.addClass(expanded_class);
-            }
-        });
-        </script>
-        
-    </menu>
-    
-    </div>
-    </div>
-    <div id="head_cp_menu">
-    <div class="head_inner">
-                                <nav class="current channel" id="cp_menu">
-                <ul>
-                                                                                                        <li class="selected">
-                        <a href="/FINISHCH">ãƒˆãƒƒãƒ—</a>
-
-                                                                    <li class="">
-                            <a href="/FINISHCH/video">å‹•ç”»</a>
-                    
-                    
-                                                                    <li class="">
-                            <a href="/FINISHCH/live">ç”Ÿæ”¾é€</a>
-                    
-                                                                    <li class="">
-                            <a href="/FINISHCH/blomaga">ãƒ–ãƒ­ãƒã‚¬</a>
-                    
-                                                    </ul>
-            </nav>
-                    
-        <div class="user_control">
-                        <div id="member_continuation_react_pc_root"></div>
-            <script src="https://dcdn.cdn.nimg.jp/nicochannel/nicochfrontcore/main/Component/ChFront/Endpoint/Channel/ContinuationRank/ContinuationRankEntryPoint.js?1797211158
-"></script>
-            
-            <div class="join_leave">
-                    
-    
-    <div class="cell">
-
-                                <a class="join need_login"
-               href="/ch2646267/join?a=a"
-               data-selector="sendGA360Event"
-               data-ga-event-tag="nicoch_click_header-join-button"
-            >
-                                                    ãƒãƒ£ãƒ³ãƒãƒ«ã«å…¥ä¼š
-                            </a>
-            </div>
-                                    <div class="cell">
-            <a href="https://account.nicovideo.jp/login?next_url=%2FFINISHCH&site=channel&time=1797369346&hash_key=75973ee8"
-               class="btn_follow bookmark"
-               onmouseover="jQuery('#please_login').show(); return false;"
-               onmouseout="jQuery('#please_login').hide(); return false;"
-               data-selector="sendGA360Event"
-               data-ga-event-tag="nicoch_click_header-follow-button"
-            >
-            <span class="labels">
-                <span class="off">ãƒ•ã‚©ãƒ­ãƒ¼</span>
-            </span>
-            </a>
-        </div>
-    
-            </div>
-        </div>
-    </div>
-    </div>    
-    
-    
-    
-
-                                            <div class="c-headerMsgBar" data-name="premium">
-                    <div class="headerMsgContentsArea">
-                        <a class="headerMsgContent" href="/FINISHCH/join?hash=1797369346">
-                            <span class="headerMsgIcon">        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-        <path d="M12 2c5.51 0 10 4.49 10 10s-4.49 10-10 10S2 17.51 2 12 6.49 2 12 2m0 2c-4.41 0-8 3.59-8 8s3.59 8 8 8 8-3.59 8-8-3.59-8-8-8m0 6.97c.69 0 1.25.56 1.25 1.25v5a1.25 1.25 0 0 1-2.5 0v-5c0-.69.56-1.25 1.25-1.25m0-5.46a2 2 0 1 1 0 4 2 2 0 0 1 0-4"/>
-    </svg>
-</span>
-                            <span class="headerMsgText">ãƒãƒ£ãƒ³ãƒãƒ«ã¨åŒæ™‚å…¥ä¼šã§ãƒ‹ã‚³ãƒ‹ã‚³ãƒ—ãƒ¬ãƒŸã‚¢ãƒ ãŒåˆæœˆç„¡æ–™ï¼(0å††)</span>
-                        </a>
-                    </div>
-                </div>
-                        
-            
-                                
-        
-        
-    <script>
-
-    //å…±æœ‰ãƒœã‚¿ãƒ³ã«å±•é–‹ã‚¤ãƒ™ãƒ³ãƒˆã‚’å‰²ã‚ŠæŒ¯ã‚Š
-    var panel	= jQuery("#shareMenuBar"),
-            trigger = jQuery("#shareMenuTrigger");
-    jQuery("#shareMenuTrigger").on('click', function(event){
-        if(panel.is(':visible')){
-            toggleShareMenu(false);
-        }else{
-            toggleShareMenu(true);
-        }
-        return false;
-    });
-
-    //ãƒ˜ãƒƒãƒ€ãƒ¼ã®åˆæœˆç„¡æ–™ãƒ—ãƒ©ãƒ³ãƒªãƒ³ã‚¯clickå¾Œã«ã€å…¥ä¼šãƒ—ãƒ©ãƒ³å‘¨ã‚Šã‚’ç›®ç«‹ãŸã›ã‚‹
-    jQuery("a#first_month_free_flag").on('click', function(){
-        var joinMenu = jQuery("#cp_joinmenu");
-        var animateDuration = 500;
-        var isScroll = Ch.smoothScroll("#cp_joinmenu", {"duration": animateDuration});
-        joinMenu
-            .wrapInner('<div class="cp_joinmenu_cnt"></div>')
-            .append('<span class="bg_cp_joinmenu"></span>')
-            .css({"position":"relative"});
-        var cnt = joinMenu.find(".cp_joinmenu_cnt");
-        var bg = joinMenu.find(".bg_cp_joinmenu");
-        cnt.css({"position":"relative", "z-index":"1"});
-        bg.css({
-            "position":"absolute",
-            "top":0,
-            "left":0,
-            "z-index":0,
-            "width": joinMenu.innerWidth(),
-            "height": joinMenu.innerHeight(),
-            "background": "#fff",
-            "opacity":"0"
-        });
-        setTimeout(function(){
-            bg.animate({"opacity":"1"},100).animate({"opacity":"0"},1000,function(){this.remove()})
-        }, animateDuration);
-        if(isScroll) {return false;}
-    });
-
-    </script>
-    
-
-
-
-
-
-    <div id="head_ticket_sale">
-        <div id="template-vars-channel-ticket-sales"></div>
-        <script type="text/x-template"
-                data-wktk-id="channel-ticket-sales"
-                data-wktk-name="channel-ticket-sales"
-                data-wktk-selector="#head_ticket_sale"
-                data-waku-wrapper-id="head_ticket_sale"
-        >
-            {{#each items}}
-            <div class="item">
-                                                    
-                    <div class="banner"><a href="/ch2646267/join?a=a"><img src="{{values.bannerImagePc.url}}" alt="ãƒã‚±ãƒƒãƒˆ"></a></div>
-                    {{#if @last}}
-                        <p class="text"><a href="/ch2646267/join?a=a">å…¥ä¼šã—ã¦ãƒã‚±ãƒƒãƒˆã‚’ç”³ã—è¾¼ã‚€</a></p>
-                    {{/if}}
-                
-                            </div>
-            {{/each}}
-        </script>
-    </div>
-            </header>
-
-                <section class="site_body">
-            <article class="content white" data-page-id="ch_page">
-                
-        <h1 id="channel-title"><img src="https://secure-dcdn.cdn.nimg.jp/nicochannel/material/design/5071514/FINISH.jpg" alt="FINISHãƒãƒ£ãƒ³ãƒãƒ«"></h1>
-
-            <div id="channel-main">
-                        <style type="text/css">
-
-.p-saveid334284 div.p-header
-{
-    color:inherit;    }
-
-.p-saveid334284 div.p-header h3.p-title
-{
-    
-            background-color:#666666;
-                color:#FFFFFF;
-                            text-shadow:none;
-            }
-
-.p-saveid334284 .p-body
-{
-                    background-image:none;
-        color:inherit;}
-
-
-.p-saveid334284   .g-videolist .g-video {
-    background-color:   ;
-    color:   inherit;
-}
-
-.p-saveid334284  .rank-bg-color {
-    background-color:   ;
-    color:   inherit;
-}
-
-.p-saveid334284   .g-thumbnailL .g-video-summary {
-    background-color:   ;
-    color:   ;
-}
-
-.p-saveid334284   .g-thumbnailM .g-video-summary {
-    background-color:   ;
-    color:   ;
-}
-
-
-.p-saveid334285 div.p-header
-{
-    color:inherit;    }
-
-.p-saveid334285 div.p-header h3.p-title
-{
-    
-            background-color:#666666;
-                color:#FFFFFF;
-                            text-shadow:none;
-            }
-
-.p-saveid334285 .p-body
-{
-                    background-image:none;
-        color:inherit;}
-
-
-.p-saveid334285 .p-body {
-    background-color:  !important;
-}
-
-
-
-
-.p-saveid334286 div.p-header
-{
-    color:inherit;    }
-
-.p-saveid334286 div.p-header h3.p-title
-{
-    
-            background-color:#666666;
-                color:#FFFFFF;
-                            text-shadow:none;
-            }
-
-.p-saveid334286 .p-body
-{
-                    background-image:none;
-        color:inherit;}
-
-
-.p-saveid334286 a
-{
-        color:   inherit !important;
-    }
-
-.p-saveid334286 header
-{
-            color:   inherit !important;
-    }
-.p-saveid334286 header a
-{
-        color:   inherit !important;
-    }
-
-
-.p-saveid334286 .article_subject
-{
-            color:   inherit !important;
-    }
-
-</style><table id="layout" border="0" cellpadding="0" cellspacing="0">
-<col><col><col><col class="dummy">
-<tr><td colspan="2" rowspan="1">
-
-</td>
-
-<td colspan="1" rowspan="4">
-
-</td>
-<td class="dummy"></td>
-</tr>
-<tr><td colspan="2" rowspan="1">
-<div class="parts p-video cols2 design2 p-saveid334284 title_text" id="nico_parts_334284">
-
-
-
-
-
-
-
-    <div class="p-header">
-                <h3 class="p-title">å‹•ç”»</h3>
-            </div>
-    <div class="p-body g-has-title">
-
-        
-
-
-            <table cellpadding="0" cellspacing="0"
-    class="g-videolist g-thumbnailS "
-    width="100%">
-            
-        <col width="25%" span="4">
-                            <tr class="rank-bg-color">
-                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd g-item-first from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so40552532"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/40552532/40552532.60748412"
-                     alt="2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®8"
-                >
-                <span class="video_length">0:47</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so40552532"
->2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®8</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>31</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so40399859"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/40399859/40399859.21248173"
-                     alt="2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®7"
-                >
-                <span class="video_length">1:33</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so40399859"
->2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®7</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>17</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so40255190"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/40255190/40255190.82865201"
-                     alt="2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®6"
-                >
-                <span class="video_length">2:21</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so40255190"
->2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®6</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>8</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so40107584"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/40107584/40107584.22561708"
-                     alt="2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®5"
-                >
-                <span class="video_length">1:30</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so40107584"
->2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®5</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>18</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-            </td>
-            </tr>
-                                <tr class="rank-bg-color">
-                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so39967096"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/39967096/39967096.39531072"
-                     alt="2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®4"
-                >
-                <span class="video_length">1:37</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so39967096"
->2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®4</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>41</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so39833659"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/39833659/39833659.28238818"
-                     alt="2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®3"
-                >
-                <span class="video_length">2:17</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so39833659"
->2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®3</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>29</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so39686491"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/39686491/39686491.19170521"
-                     alt="2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®2"
-                >
-                <span class="video_length">1:08</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so39686491"
->2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®2</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>38</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so39560024"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/39560024/39560024.46609207"
-                     alt="2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®1"
-                >
-                <span class="video_length">2:01</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so39560024"
->2020.09.13 ä»Šæˆæ­£å’Œé¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ãã®1</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>43</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-            </td>
-            </tr>
-                                <tr class="rank-bg-color">
-                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so39404773"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/39404773/39404773.21580330"
-                     alt="2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®6"
-                >
-                <span class="video_length">2:35</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so39404773"
->2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®6</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>22</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so39259676"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/39259676/39259676.74857243"
-                     alt="2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®5"
-                >
-                <span class="video_length">7:05</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so39259676"
->2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®5</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>25</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so39110989"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/39110989/39110989.96441343"
-                     alt="2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®4"
-                >
-                <span class="video_length">5:14</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so39110989"
->2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®4</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>17</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so38950704"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/38950704/38950704.62273663"
-                     alt="2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®3"
-                >
-                <span class="video_length">4:11</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so38950704"
->2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®3</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>26</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-            </td>
-            </tr>
-                                <tr class="rank-bg-color">
-                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so38810369"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/38810369/38810369.27210887"
-                     alt="2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®2"
-                >
-                <span class="video_length">2:12</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so38810369"
->2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®2</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>24</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so38653179"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/38653179/38653179.3824900"
-                     alt="2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®1"
-                >
-                <span class="video_length">2:58</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so38653179"
->2021.01.16 ç±³å€‰å¤§è²´é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;Aãã®1</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>31</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so38507099"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/38507099/38507099.95553434"
-                     alt="2020.11.14 å¯’æ²³æ±Ÿå¯¿æ³°é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;A"
-                >
-                <span class="video_length">7:54</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so38507099"
->2020.11.14 å¯’æ²³æ±Ÿå¯¿æ³°é¸æ‰‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼Q&amp;A</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>31</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so38348130"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/38348130/38348130.98413652"
-                     alt="Road to FINISH vol.3"
-                >
-                <span class="video_length">17:11</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so38348130"
->Road to FINISH vol.3</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>18</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-            </td>
-            </tr>
-                                <tr class="rank-bg-color">
-                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so38171340"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/38171340/38171340.96690871"
-                     alt="Road to FINISH vol.2"
-                >
-                <span class="video_length">8:57</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so38171340"
->Road to FINISH vol.2</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>24</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so38098724"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/38098724/38098724.56141654"
-                     alt="Road to FINISH vol.1"
-                >
-                <span class="video_length">12:40</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so38098724"
->Road to FINISH vol.1</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>34</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so38048896"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/38048896/38048896.24668512"
-                     alt="Road to FINISH vol.0"
-                >
-                <span class="video_length">1:07</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so38048896"
->Road to FINISH vol.0</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>25</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so37897130"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/37897130/37897130.61416892"
-                     alt="ã€FINISH 05ã€‘æ©‹æœ¬çŸ¥ä¹‹é¸æ‰‹ã€è©¦åˆè§£èª¬ã€‘"
-                >
-                <span class="video_length">7:33</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so37897130"
->ã€FINISH 05ã€‘æ©‹æœ¬çŸ¥ä¹‹é¸æ‰‹ã€è©¦åˆè§£èª¬ã€‘</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>31</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-            </td>
-            </tr>
-                                <tr class="rank-bg-color">
-                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so37751923"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/37751923/37751923.38919278"
-                     alt="ã€FINISH 05ã€‘æ©‹æœ¬çŸ¥ä¹‹é¸æ‰‹è©¦åˆå¾Œã‚¤ãƒ³ã‚¿ãƒ“ãƒ¥ãƒ¼"
-                >
-                <span class="video_length">13:55</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so37751923"
->ã€FINISH 05ã€‘æ©‹æœ¬çŸ¥ä¹‹é¸æ‰‹è©¦åˆå¾Œã‚¤ãƒ³ã‚¿ãƒ“ãƒ¥ãƒ¼</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>11</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so37585368"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/37585368/37585368.3584790"
-                     alt="ã€FINISH 05ã€‘ä¸Šä¹…ä¿ å‘¨å“‰ VS å¯’æ²³æ±Ÿ å¯¿æ³° ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒ ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚¨ã‚­ã‚¹ãƒ‘ãƒ¼ãƒˆã‚¯ãƒ©ã‚¹ -68.0kgå¥‘ç´„ 5åˆ†3R"
-                >
-                <span class="video_length">18:22</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so37585368"
->ã€FINISH 05ã€‘ä¸Šä¹…ä¿ å‘¨å“‰ VS å¯’æ²³æ±Ÿ å¯¿æ³° ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒ ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚¨ã‚­ã‚¹ãƒ‘ãƒ¼ãƒˆã‚¯ãƒ©ã‚¹ -68.0kgå¥‘ç´„ 5åˆ†3R</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>41</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-odd from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so37584676"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/37584676/37584676.31111378"
-                     alt="ã€FINISH 05ã€‘çŸ³æ©‹ ä½³å¤§ VS ç«¹æµ¦ æ­£èµ· ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒ ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚¨ã‚­ã‚¹ãƒ‘ãƒ¼ãƒˆã‚¯ãƒ©ã‚¹ ãƒ•ã‚§ã‚¶ãƒ¼ç´š(-65.8kg) 5åˆ†3R"
-                >
-                <span class="video_length">18:20</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so37584676"
->ã€FINISH 05ã€‘çŸ³æ©‹ ä½³å¤§ VS ç«¹æµ¦ æ­£èµ· ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒ ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚¨ã‚­ã‚¹ãƒ‘ãƒ¼ãƒˆã‚¯ãƒ©ã‚¹ ãƒ•ã‚§ã‚¶ãƒ¼ç´š(-65.8kg) 5åˆ†3R</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>29</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-                                <td width="25%" align="center" valign="top">
-    
-    
-        
-
-
-    <div class="g-video g-item-even g-item-last from_video">
-
-                    <p class="g-video-thumbnail">
-            <a class="thumb_anchor g-video-link" href="https://www.nicovideo.jp/watch/so37583784"
->
-                <img class="g-thumbnail-image "
-                     src="https://nicovideo.cdn.nimg.jp/thumbnails/37583784/37583784.3405800"
-                     alt="ã€FINISH 05ã€‘æ©‹æœ¬ çŸ¥ä¹‹ VS å’Œç”° ç«œå…‰ ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒ ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚¨ã‚­ã‚¹ãƒ‘ãƒ¼ãƒˆã‚¯ãƒ©ã‚¹ -62.0kgå¥‘ç´„ 5åˆ†3R"
-                >
-                <span class="video_length">3:58</span>
-                    <span class="c-labelPaymentType">
-                    <strong>ä¼šå“¡ç„¡æ–™</strong>
-            </span>
-            </a>
-        </p>
-
-        <p class="g-video-title">
-            <a class="g-video-link" href="https://www.nicovideo.jp/watch/so37583784"
->ã€FINISH 05ã€‘æ©‹æœ¬ çŸ¥ä¹‹ VS å’Œç”° ç«œå…‰ ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒ ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚¨ã‚­ã‚¹ãƒ‘ãƒ¼ãƒˆã‚¯ãƒ©ã‚¹ -62.0kgå¥‘ç´„ 5åˆ†3R</a>
-        </p>
-
-        <div class="g-video_counts">
-            <p class="g-video-view">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M6 21c-.54 0-1.09-.15-1.57-.45A3 3 0 0 1 3 17.99V6c0-1.04.53-2 1.42-2.55s1.98-.6 2.91-.14l12 5.94c1.02.51 1.66 1.53 1.67 2.68 0 1.14-.63 2.17-1.65 2.69l-12 6.05c-.43.22-.89.32-1.35.32z"/>
-</svg>
-                <span>44</span>
-            </p>
-            <p class="g-video-res">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 3H6C4.35 3 3 4.35 3 6v10c0 1.65 1.35 3 3 3v1.8c0 .43.24.84.62 1.05a1.194 1.194 0 0 0 1.21-.03L12.41 19H18c1.65 0 3-1.35 3-3V6c0-1.65-1.35-3-3-3Z"/>
-</svg>
-                <span>0</span></p>
-            <p class="g-video-mylist">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-    <path d="M18 6h-3.89L12.3 3.99c-.57-.63-1.38-.99-2.23-.99H6C4.35 3 3 4.35 3 6v12c0 1.65 1.35 3 3 3h12c1.65 0 3-1.35 3-3V9c0-1.65-1.35-3-3-3Z" />
-</svg>
-                <span>0</span>
-            </p>
-        </div>
-
-            <!---->
-
-
-
-    
-    </div>
-
-
-            </td>
-            </tr>
-                </table>
-
-        
-
-
-            </div>
-    <div class="p-footer"></div>
-
-    </div>
-
-
-</td>
-
-
-<td class="dummy"></td>
-</tr>
-<tr><td colspan="2" rowspan="1">
-<div class="parts p-live_list cols2 design2 p-saveid334285 title_text" id="nico_parts_334285">
-
-
-
-
-
-
-
-    <div class="p-header">
-                <h3 class="p-title">ç”Ÿæ”¾é€</h3>
-            </div>
-    <div class="p-body g-has-title">
-
-
-            <ul class="g-live-list">
-                    <li >
-            
-
-
-
-
-
-
-
-    
-    <div class="p-live-body p-live2 g-live-lv337176546         ">
-
-                    
-
-<span class="thumb_wrapper thumb_wrapper_live">
-    <a href="https://live.nicovideo.jp/watch/lv337176546"
-    class="thumb_live thumb_150">
-                    <img src="https://secure-dcdn.cdn.nimg.jp/comch/channel-icon/128x128/ch2646267.jpg?1651327826" alt="ã€ŒFINISH 07ã€">
-                                                    </a>
-</span>
-        
-        <div class="g-live-title">
-            <a href="https://live.nicovideo.jp/watch/lv337176546">
-            ã€ŒFINISH 07ã€
-            </a>
-        </div>
-
-        <p class="g-live-airtime aired">
-            <span class="p-status_lamp">æ”¾é€çµ‚äº†</span>
-            <strong>06/09</strong>
-            13:00&nbsp;-&nbsp;19:06        </p>
-
-        
-
-
-
-
-<span class="timeshift_button lv337176546  timeshift_play"
-data-live_id="337176546" data-live_status="aired">
-    <a href="https://live.nicovideo.jp/watch/lv337176546" target="_blank">
-            ã‚¿ã‚¤ãƒ ã‚·ãƒ•ãƒˆè¦–è´
-        </a>
-    <span class="timeshift_count">
-        <span class="count">4</span><span class="tail"></span>
-    </span>
-</span>
-<form id="timeshift_button_337176546" style="display: none;">
-    <input type="hidden" name="vid" value="337176546">
-</form>
-
-
-
-        <p class="g-live-description">
-            ã€ä¸» å‚¬ã€‘SUNRISEãƒ—ãƒ­ãƒ¢ãƒ¼ã‚·ãƒ§ãƒ³ 
-ã€å” åŠ›ã€‘ãƒªãƒãƒ¼ã‚µãƒ«ã‚¸ãƒ æ±äº¬ã‚¹ã‚¿ãƒ³ãƒ‰ã‚¢ã‚¦ãƒˆ 
-ã€å” è³›ã€‘æ²¼å±±è¾²åœ’ 
- 
-ã‚¢ãƒãƒãƒ¥ã‚¢æ ¼é—˜æŠ€å¤§ä¼šã€ŒFINISH 07ã€ã®ç¬¬7å›å¤§ä¼šã§ã™ã€‚ 
-ä»Šå¤§ä¼šã§ã¯ãƒ—ãƒ­é¸æ‰‹ã«ã‚ˆã‚‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã®ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒã‚‚é–‹å‚¬ã€‚ 
- 
-ä¸‹è¨˜5è©¦åˆã®å‰å¾Œã«è¡Œã†ã‚¢ãƒãƒ...
-        </p>
-
-                
-        <div class="g-reactions"><ul><li><span>æ¥å ´æ•°</span><var>59</var></li><li><span>ã‚³ãƒ¡æ•°</span><var>0</var></li></ul></div>
-    </div>
-
-
-            </li>
-                    <li >
-            
-
-
-
-
-
-
-
-    
-    <div class="p-live-body p-live2 g-live-lv336900731         ">
-
-                    
-
-<span class="thumb_wrapper thumb_wrapper_live">
-    <a href="https://live.nicovideo.jp/watch/lv336900731"
-    class="thumb_live thumb_150">
-                    <img src="https://secure-dcdn.cdn.nimg.jp/comch/channel-icon/128x128/ch2646267.jpg?1651327826" alt="ã€ŒFINISH 07ã€">
-                                                    </a>
-</span>
-        
-        <div class="g-live-title">
-            <a href="https://live.nicovideo.jp/watch/lv336900731">
-            ã€ŒFINISH 07ã€
-            </a>
-        </div>
-
-        <p class="g-live-airtime aired">
-            <span class="p-status_lamp">æ”¾é€çµ‚äº†</span>
-            <strong>05/29</strong>
-            09:00&nbsp;-&nbsp;15:16        </p>
-
-        
-
-
-
-
-
-        <p class="g-live-description">
-            ã€ä¸» å‚¬ã€‘SUNRISEãƒ—ãƒ­ãƒ¢ãƒ¼ã‚·ãƒ§ãƒ³ 
-ã€å” åŠ›ã€‘ãƒªãƒãƒ¼ã‚µãƒ«ã‚¸ãƒ æ±äº¬ã‚¹ã‚¿ãƒ³ãƒ‰ã‚¢ã‚¦ãƒˆ 
-ã€å” è³›ã€‘æ²¼å±±è¾²åœ’ 
- 
-ã‚¢ãƒãƒãƒ¥ã‚¢æ ¼é—˜æŠ€å¤§ä¼šã€ŒFINISH 07ã€ã®ç¬¬7å›å¤§ä¼šã§ã™ã€‚ 
-ä»Šå¤§ä¼šã§ã¯ãƒ—ãƒ­é¸æ‰‹ã«ã‚ˆã‚‹ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã®ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒã‚‚é–‹å‚¬ã€‚ 
- 
-ä¸‹è¨˜5è©¦åˆã®å‰å¾Œã«è¡Œã†ã‚¢ãƒãƒ...
-        </p>
-
-                
-        <div class="g-reactions"><ul><li><span>æ¥å ´æ•°</span><var>975</var></li><li><span>ã‚³ãƒ¡æ•°</span><var>13</var></li></ul></div>
-    </div>
-
-
-            </li>
-                    <li >
-            
-
-
-
-
-
-
-
-    
-    <div class="p-live-body p-live2 g-live-lv335302722         ">
-
-                    
-
-<span class="thumb_wrapper thumb_wrapper_live">
-    <a href="https://live.nicovideo.jp/watch/lv335302722"
-    class="thumb_live thumb_150">
-                    <img src="https://secure-dcdn.cdn.nimg.jp/comch/channel-icon/128x128/ch2646267.jpg?1640930823" alt="ã€FINISH 06ã€‘ç”Ÿä¸­ç¶™ï¼ï¼">
-                                                    </a>
-</span>
-        
-        <div class="g-live-title">
-            <a href="https://live.nicovideo.jp/watch/lv335302722">
-            ã€FINISH 06ã€‘ç”Ÿä¸­ç¶™ï¼ï¼
-            </a>
-        </div>
-
-        <p class="g-live-airtime aired">
-            <span class="p-status_lamp">æ”¾é€çµ‚äº†</span>
-            <strong>02/06</strong>
-            09:00&nbsp;-&nbsp;13:17        </p>
-
-        
-
-
-
-
-<span class="timeshift_button lv335302722  timeshift_play"
-data-live_id="335302722" data-live_status="aired">
-    <a href="https://live.nicovideo.jp/watch/lv335302722" target="_blank">
-            ã‚¿ã‚¤ãƒ ã‚·ãƒ•ãƒˆè¦–è´
-        </a>
-    <span class="timeshift_count">
-        <span class="count">22</span><span class="tail"></span>
-    </span>
-</span>
-<form id="timeshift_button_335302722" style="display: none;">
-    <input type="hidden" name="vid" value="335302722">
-</form>
-
-
-
-        <p class="g-live-description">
-            2æœˆ6æ—¥(æ—¥)ã«é–‹å‚¬ã•ã‚Œã¾ã™ã€FINISH 06ã€‘ã‚’ç”Ÿä¸­ç¶™ï¼ 
-9æ™‚00åˆ†ã‹ã‚‰ã®é…ä¿¡äºˆå®šã§ã™ï¼ 
-ä»Šå›ã¯ã€æŸ”è¡“ã‹ã‚‰ã€å‰å¤§ä¼šã®ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒã§ç´ æ™´ã‚‰ã—ã„å‹åˆ©ã‚’ãŠã•ã‚ãŸã€Œæ©‹æœ¬çŸ¥ä¹‹ã€é¸æ‰‹(IBJJFãƒ¨ãƒ¼ãƒ­ãƒ”ã‚¢ãƒ³2020å„ªå‹)ã¨ã€MMAã‹ã‚‰ã€ç¾åœ¨ONEãƒãƒ£ãƒ³ãƒ”ã‚ªãƒ³ã‚·ãƒƒãƒ—ã«å‚æˆ¦ã—ã€æ˜¨å¹´11...
-        </p>
-
-                            <p class="g-live-exclude">ãƒãƒ£ãƒ³ãƒãƒ«æœˆé¡ä¼šå“¡é™å®šã®ç•ªçµ„ã§ã™</p>
-        
-        <div class="g-reactions"><ul><li><span>æ¥å ´æ•°</span><var>418</var></li><li><span>ã‚³ãƒ¡æ•°</span><var>334</var></li></ul></div>
-    </div>
-
-
-            </li>
-                    <li >
-            
-
-
-
-
-
-
-
-    
-    <div class="p-live-body p-live2 g-live-lv327993189         ">
-
-                    
-
-<span class="thumb_wrapper thumb_wrapper_live">
-    <a href="https://live.nicovideo.jp/watch/lv327993189"
-    class="thumb_live thumb_150">
-                    <img src="https://img.cdn.nimg.jp/s/nicochannel/live/2646267/00835681-f6c3-4182-b5c0-c3c7b6e2199a.jpg/128x128l_FFFFFFFF" alt="ã€FINISH 05ã€‘ç”Ÿä¸­ç¶™ï¼ï¼">
-                                                    </a>
-</span>
-        
-        <div class="g-live-title">
-            <a href="https://live.nicovideo.jp/watch/lv327993189">
-            ã€FINISH 05ã€‘ç”Ÿä¸­ç¶™ï¼ï¼
-            </a>
-        </div>
-
-        <p class="g-live-airtime aired">
-            <span class="p-status_lamp">æ”¾é€çµ‚äº†</span>
-            <strong>09/13</strong>
-            13:00&nbsp;-&nbsp;19:26        </p>
-
-        
-
-
-
-
-<span class="timeshift_button lv327993189  timeshift_play"
-data-live_id="327993189" data-live_status="aired">
-    <a href="https://live.nicovideo.jp/watch/lv327993189" target="_blank">
-            ã‚¿ã‚¤ãƒ ã‚·ãƒ•ãƒˆè¦–è´
-        </a>
-    <span class="timeshift_count">
-        <span class="count">52</span><span class="tail"></span>
-    </span>
-</span>
-<form id="timeshift_button_327993189" style="display: none;">
-    <input type="hidden" name="vid" value="327993189">
-</form>
-
-
-
-        <p class="g-live-description">
-            9æœˆ13æ—¥(æ—¥)ã«é–‹å‚¬ã•ã‚Œã¾ã™ã€FINISH 05ã€‘ã‚’ç”Ÿä¸­ç¶™ï¼ 
-13æ™‚30åˆ†ã‹ã‚‰ã®é…ä¿¡äºˆå®šã§ã™ï¼ 
- 
-å…¨ï¼–ï¼™è©¦åˆä»–ã€ï¼“è©¦åˆã®ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒã‚’ä¸­ç¶™ã—ã¾ã™ï¼ 
- 
-ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒå¯¾æˆ¦ã‚«ãƒ¼ãƒ‰ 
- 
-ã‚¹ãƒšã‚·ãƒ£ãƒ«ãƒ¯ãƒ³ãƒãƒƒãƒã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚¨ã‚­ã‚¹ãƒ‘ãƒ¼ãƒˆã‚¯ãƒ©ã‚¹ 
--62.0kgå¥‘ç´„ 5åˆ†3R...
-        </p>
-
-                
-        <div class="g-reactions"><ul><li><span>æ¥å ´æ•°</span><var>1,754</var></li><li><span>ã‚³ãƒ¡æ•°</span><var>274</var></li></ul></div>
-    </div>
-
-
-            </li>
-                </ul>
-                </div>
-    <div class="p-footer"></div>
-
-    </div>
-
-
-</td>
-
-
-<td class="dummy"></td>
-</tr>
-<tr><td colspan="2" rowspan="1">
-<div class="parts p-blog cols2 design1 p-saveid334286 title_text" id="nico_parts_334286">
-
-
-
-
-
-
-    <div class="p-header">
-                <h3 class="p-title">ãƒ–ãƒ­ã‚°ãƒ»ãƒ¡ãƒ«ãƒã‚¬</h3>
-            </div>
-    <div class="p-body g-has-title">
-
-
-
-    <ul class="parts_articles">
-                <li class="article has_thumbnail">
-
-            
-            
-            <div class="article_details">
-                                    <a href="/article/ar2102628">
-                    <img src="https://secure-dcdn.cdn.nimg.jp/blomaga/material/channel/article_thumbnail/ch2646267/2101022?1654773482" class="article_thumbnail" alt="2022å¹´05æœˆ29æ—¥ã€ŒFINISH 07ã€ã®ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–æ”¾é€ã«ã¤ãã¾ã—ã¦"></a>
-                
-                <a href="/article/ar2102628" class="article_subject">
-                2022å¹´05æœˆ29æ—¥ã€ŒFINISH 07ã€ã®ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–æ”¾é€ã«ã¤ãã¾ã—ã¦</a>
-
-                                <p class="article_description" style="max-height:6em;">
-                                    2022å¹´05æœˆ29æ—¥ã€ŒFINISH 07ã€ã®ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–æ”¾é€ã«ã¤ãã¾ã—ã¦ã€ ãƒã‚±ãƒƒãƒˆè³¼å…¥ã®ãŠå®¢æ§˜ã¸ã€å¤§å¤‰ãŠå¾…ãŸã›ã—ã¾ã—ãŸã€‚  æœ¬æ—¥ã€6æœˆ9æ—¥ã‚ˆã‚Š30æ—¥é–“ã®ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–è¦–è´ãŒå¯èƒ½ã§ã™ã€‚  ã”è³¼å…¥ã•ã‚Œã¾ã—ãŸãŠå®¢æ§˜ã«ã¯ã€å¤§å¤‰ã€ã”è¿·æƒ‘ã‚’ãŠã‹ã‘ã—ã¦ãŠã‚Šã¾ã™ãŒ å†åº¦ã€è©¦è´ã«ã¦ãŠæ¥½ã—ã¿ãã ã•ã„ã€‚  ã¾ãŸã€ãƒã‚±ãƒƒãƒˆã‚’è³¼å…¥ã•ã‚Œã¦ã„ãªã„æ–¹ã¯ã€ ãƒã‚±ãƒƒãƒˆè³¼å…¥ã•ã‚Œã‚Œã°ã”è¦–è´ãŒã§ãã‚‹ã‚ˆã†ãªã‚Šã¾ã™ã®ã§ã€ ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–ãŒã‚ã‚‹ã†ã¡ã«ã©ã†ãã€ã”åˆ©ç”¨ãã ã•ã„ã€‚  ã‚·ã‚¹ãƒ†ãƒ ã®å¤‰æ›´ã«ä¼´ã„ã€å¤§å¤‰ã€ã”è¿·æƒ‘ã‚’ãŠã‹ã‘ã—ã¾ã—ãŸäº‹ã‚’ãŠè©«ã³ã„ãŸã—ã¾ã™ã€‚  ã“ã‚Œã‹ã‚‰ã‚‚FINISHãƒãƒ£ãƒ³ãƒãƒ«ã‚’å®œã—ããŠé¡˜ã„è‡´ã—ã¾ã™ã€‚  
-                                </p>
-                            </div>
-
-                            <p class="article_start_time"
-                >2022-06-09</p>
-            
-                            <ul class="article_counts">
-                    <li class="comment_count">
-                        <var>0</var>
-                        ã‚³ãƒ¡ãƒ³ãƒˆ
-                    </li>
-                </ul>
-            
-                    </li>
-                <li class="article has_thumbnail">
-
-            
-            
-            <div class="article_details">
-                                    <a href="/article/ar2101022">
-                    <img src="https://secure-dcdn.cdn.nimg.jp/blomaga/material/channel/article_thumbnail/ch2646267/2101022?1654065182" class="article_thumbnail" alt="2022å¹´05æœˆ29æ—¥ã€ŒFINISH 07ã€ã®ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–æ”¾é€ã«ã¤ãã¾ã—ã¦"></a>
-                
-                <a href="/article/ar2101022" class="article_subject">
-                2022å¹´05æœˆ29æ—¥ã€ŒFINISH 07ã€ã®ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–æ”¾é€ã«ã¤ãã¾ã—ã¦</a>
-
-                                <p class="article_description" style="max-height:6em;">
-                                    2022å¹´05æœˆ29æ—¥ã€ŒFINISH 07ã€ã®ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–æ”¾é€ã«ã¤ãã¾ã—ã¦ã€ ç¾åœ¨ã€è¦–è´ãŒã§ããªããªã£ã¦ãŠã‚Šã¾ã™ã€‚  ã”è³¼å…¥ã•ã‚Œã¾ã—ãŸãŠå®¢æ§˜ã«ã¯ã€å¤§å¤‰ã€ã”è¿·æƒ‘ã‚’ãŠã‹ã‘ã—ã¦ãŠã‚Šã¾ã™ãŒ ãƒã‚±ãƒƒãƒˆã‚’è³¼å…¥ã•ã‚Œã¾ã—ãŸãŠå®¢æ§˜ã«ã¯ã€æ”¹ã‚ã¦ã”è¦–è´ãŒã§ãã‚‹ã‚ˆã†ã«è‡´ã—ã¾ã™ã€‚  ç¾åœ¨ã€ã‚·ã‚¹ãƒ†ãƒ ã®å¤‰æ›´ãªã©ã®å¯¾å¿œã‚’ã•ã›ã¦é ‚ã„ã¦ãŠã‚Šã¾ã™ã€‚ å¾©æ—§ã«ãŠæ™‚é–“ã‚’é ‚ãã¾ã™ãŒã€æ”¹ã‚ã¦ãŠçŸ¥ã‚‰ã›ã‚’ã•ã›ã¦é ‚ãã¾ã™ã®ã§ã€ ãŠå¾…ã¡ãã ã•ã„ã€‚   
-                                </p>
-                            </div>
-
-                            <p class="article_start_time"
-                >2022-06-01</p>
-            
-                            <ul class="article_counts">
-                    <li class="comment_count">
-                        <var>0</var>
-                        ã‚³ãƒ¡ãƒ³ãƒˆ
-                    </li>
-                </ul>
-            
-                    </li>
-            </ul>
-
-            <footer>
-                            <a href="/FINISHCH/blomaga/nico" class="more_articles">ã‚‚ã£ã¨è¦‹ã‚‹ &raquo;</a>
-                    </footer>
-    
-
-
-            </div>
-    <div class="p-footer"></div>
-
-    </div>
-
-
-</td>
-
-
-<td class="dummy"></td>
-</tr>
-<tr><td>
-</td>
-<td>
-</td>
-<td>
-</td>
-<td class="dummy"></td>
-</tr>
-<tr><td>
-</td>
-<td>
-</td>
-<td>
-</td>
-<td class="dummy"></td>
-</tr>
-<tr><td>
-</td>
-<td>
-</td>
-<td>
-</td>
-<td class="dummy"></td>
-</tr>
-<tr><td>
-</td>
-<td>
-</td>
-<td>
-</td>
-<td class="dummy"></td>
-</tr>
-<tr><td>
-</td>
-<td>
-</td>
-<td>
-</td>
-<td class="dummy"></td>
-</tr>
-<tr><td>
-</td>
-<td>
-</td>
-<td>
-</td>
-<td class="dummy"></td>
-</tr>
-<tr><td>
-</td>
-<td>
-</td>
-<td>
-</td>
-<td class="dummy"></td>
-</tr>
-
-<tr>
-	<td class="dummy"><img src="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/img/blank.gif" width="320" height="1"></td>
-	<td class="dummy"><img src="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/img/blank.gif" width="320" height="1"></td>
-	<td class="dummy"><img src="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/img/blank.gif" width="320" height="1"></td>
-	<td class="dummy"></td>
-</tr>
-</table>
-        </div>
-        <script>
-                        
-                jQuery("table#layout .dummy").remove();
-            
-        </script>
-    
-        
-                <div id="ChannelAnnouncementListPcRoot"></div>
-        <script>
-            window["NicochFrontCoreForeignVariableBinding"] = window["NicochFrontCoreForeignVariableBinding"] || {};
-            window["NicochFrontCoreForeignVariableBinding"]["ChannelAnnouncementList"] = JSON.parse('{\"DisplayMode\":\"Public\",\"CurrentChannel\":{\"ChannelId\":2646267}}');
-        </script>
-        <script src="https://dcdn.cdn.nimg.jp/nicochannel/nicochfrontcore/main/Component/ChFront/Endpoint/Channel/Announcement/Pc/EntryPoint/ChannelAnnouncementListPcEntryPoint.js"></script>
-                </article>
-        </section>
-    
-        <footer class="c-footer">
-            
-
-    
-                        
-        
-                        
-    
-
-
-                <div class="c-footerCp">
-    <div class="c-footerCp__container">
-        <div class="c-footerCp__container__overview">
-            <div class="c-footerCp__container__overview__symbolImage">
-                <a href="/ch2646267">
-                    <img src="https://secure-dcdn.cdn.nimg.jp/comch/channel-icon/128x128/ch2646267.jpg?1785535344" alt="FINISHãƒãƒ£ãƒ³ãƒãƒ«">
-                </a>
-            </div>
-            <div class="c-footerCp__container__overview__detail">
-                <h3>FINISHãƒãƒ£ãƒ³ãƒãƒ«</h3>
-                <small>æä¾›ï¼šæ ªå¼ä¼šç¤¾ããƒ¼ãšã…</small>
-                <ul>
-                                            <li>
-                            <a href="javascript:void(0);"
-                               onclick="window.open('/blogparts/ch2646267', 'ch_blogparts_popup', 'scrollbars=yes,resizable=yes,width=600,height=560');"
-                            >
-                                è²¼ã‚Šä»˜ã‘ã‚¿ã‚°ã‚’å–å¾—ã™ã‚‹
-                            </a>
-                        </li>
-                                                                <li><a href="https://ch.nicovideo.jp/letter/ch2646267">ã”æ„è¦‹ãƒ»ã”è¦æœ›ã¯ã“ã¡ã‚‰</a></li>
-                                    </ul>
-                                    <dl>
-                        <dt>ã‚¿ã‚°</dt>
-                        <dd>
-                                                            <a href="/search/FINISH?mode=t">FINISH</a>
-                                                            <a href="/search/GRAPPLING?mode=t">GRAPPLING</a>
-                                                            <a href="/search/JIU-JITSU?mode=t">JIU-JITSU</a>
-                                                            <a href="/search/KICKBOXING?mode=t">KICKBOXING</a>
-                                                            <a href="/search/MMA?mode=t">MMA</a>
-                                                            <a href="/search/%E3%82%AD%E3%83%83%E3%82%AF%E3%83%9C%E3%82%AF%E3%82%B7%E3%83%B3%E3%82%B0?mode=t">ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°</a>
-                                                            <a href="/search/%E3%82%B0%E3%83%A9%E3%83%83%E3%83%97%E3%83%AA%E3%83%B3%E3%82%B0?mode=t">ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°</a>
-                                                            <a href="/search/%E6%9F%94%E8%A1%93?mode=t">æŸ”è¡“</a>
-                                                            <a href="/search/%E7%B7%8F%E5%90%88%E6%A0%BC%E9%97%98%E6%8A%80?mode=t">ç·åˆæ ¼é—˜æŠ€</a>
-                                                    </dd>
-                    </dl>
-                                <dl>
-                    <dt>èª¬æ˜æ–‡</dt>
-                    <dd>
-                        <span>ã‚¢ãƒãƒãƒ¥ã‚¢æ ¼é—˜æŠ€å¤§ä¼šFINISHã®ãƒãƒ£ãƒ³ãƒãƒ«ã§ã™ã€‚
-è©¦åˆæ˜ åƒã‚„æ•™å‰‡å‹•ç”»ã‚’é…ä¿¡äºˆå®šã§ã™ã€‚</span>
-                    </dd>
-                </dl>
-
-                                <div class="nAnimeLink">
-                    <script
-                        type="text/x-template"
-                        data-wktk-id="watch-portal-link"
-                        data-wktk-name="watch-portal-link"
-                        data-wktk-selector=".nAnimeLink"
-                    >
-                        
-                        <div class="nAnimeLink__container">
-                            <h3>ãƒãƒ¼ã‚¿ãƒ«ã‚µã‚¤ãƒˆãƒªãƒ³ã‚¯</h3>
-                            <ul>
-                                <li><a href="{{items.[0].values.portalFirstLink.context}}?from=ch_article_2646267" target="_blank">{{items.[0].values.portalFirstText.context}}</a>
-                                </li>
-                                <li><a href="{{items.[0].values.portalSecondLink.context}}?from=ch_article_2646267" target="_blank">{{items.[0].values.portalSecondText.context}}</a>
-                                </li>
-                                <li><a href="{{items.[0].values.portalThirdLink.context}}?from=ch_article_2646267" target="_blank">{{items.[0].values.portalThirdText.context}}</a>
-                                </li>
-                            </ul>
-                        </div>
-                        
-                    </script>
-                </div>
-            </div>
-        </div>
-
-        <div class="c-footerCp__container__joinMenu">
-                                                                                                                                                <div class="c-footerCp__container__joinMenu__join">
-                                <a href="/ch2646267/join?a=a"
-                                   data-selector="sendGA360Event"
-                                   data-ga-event-tag="nicoch_click_footer-join-button"
-                                >
-                                                                                                                ãƒãƒ£ãƒ³ãƒãƒ«ã«å…¥ä¼š
-                                                                    </a>
-                            </div>
-                                                                                                                                    </div>
-    </div>
 </div>
-    
-        <div class="c-footer__common">
-        <div class="c-footer__common__menu">
-            <nav>
-                <h3>ç·åˆ</h3>
-                <div>
-                    <ul>
-                        <li><a href="https://ch.nicovideo.jp/">ãƒ‹ã‚³ãƒ‹ã‚³ãƒãƒ£ãƒ³ãƒãƒ« ãƒˆãƒƒãƒ—</a></li>
-                        <li><a href="/static/rule.html">åˆ©ç”¨è¦ç´„</a></li>
-                        <li><a href="/static/tokutei.html">ç‰¹å®šå•†å–å¼•æ³•ã®è¡¨ç¤º</a></li>
-                        <li><a href="https://qa.nicovideo.jp/category/show/429?site_domain=default">ãƒ˜ãƒ«ãƒ—</a></li>
-                        <li><a href="http://dwango.co.jp/" target="_blank">é‹å–¶ä¼šç¤¾</a></li>
-                    </ul>
-                </div>
-            </nav>
-            <nav>
-                <h3>ã‚«ãƒ†ã‚´ãƒªã¨ãƒãƒ¼ã‚¿ãƒ«</h3>
-                <div>
-                    <ul>
-                        <li><a href="https://ch.nicovideo.jp/portal/blomaga">ãƒ–ãƒ­ãƒã‚¬</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/anime">ã‚¢ãƒ‹ãƒ¡</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/movie">æ˜ ç”»ãƒ»ãƒ‰ãƒ©ãƒ</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/media">ç¤¾ä¼šãƒ»è¨€è«–</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/tokusatsu">ç‰¹æ’®</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/music">éŸ³æ¥½</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/entertainment">ã‚¨ãƒ³ã‚¿ãƒ¡</a></li>
-                    </ul>
-                    <ul>
-                        <li><a href="https://ch.nicovideo.jp/portal/sports">ã‚¹ãƒãƒ¼ãƒ„</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/showbiz">èŠ¸èƒ½</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/life">ç”Ÿæ´»</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/politics">æ”¿æ²»</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/game">ã‚²ãƒ¼ãƒ </a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/variety">ãƒãƒ©ã‚¨ãƒ†ã‚£</a></li>
-                        <li><a href="https://ch.nicovideo.jp/portal/gravure">ã‚°ãƒ©ãƒ“ã‚¢</a></li>
-                    </ul>
-                </div>
-            </nav>
-            <nav>
-                <h3>ã‚¢ã‚«ã‚¦ãƒ³ãƒˆ</h3>
-                <div>
-                    <ul>
-                        <li><a href="https://ch.nicovideo.jp/my/following">å…¥ä¼šï¼ãƒ•ã‚©ãƒ­ãƒ¼ä¸­ã®ãƒãƒ£ãƒ³ãƒãƒ«</a></li>
-                        <li><a href="https://ch.nicovideo.jp/my/purchased">è³¼å…¥ã—ãŸã‚‚ã®</a></li>
-                                                <li><a href="https://www.nicovideo.jp/my/top">ãƒã‚¤ãƒšãƒ¼ã‚¸</a></li>
-                                                    <li><a href="https://account.nicovideo.jp/login?next_url=%2FFINISHCH&site=channel&time=1797369346&hash_key=75973ee8">ãƒ­ã‚°ã‚¤ãƒ³</a></li>
-                            <li><a href="https://account.nicovideo.jp/register">ã‚¢ã‚«ã‚¦ãƒ³ãƒˆã®æ–°è¦ç™»éŒ²</a></li>
-                                            </ul>
-                </div>
-            </nav>
-            <nav>
-                <h3>é–‹è¨­ï¼ãŠå•ã„åˆã‚ã›</h3>
-                <div>
-                    <ul>
-                        <li><a href="https://ch.nicovideo.jp/start">ãƒãƒ£ãƒ³ãƒãƒ«ã‚’é–‹è¨­ã™ã‚‹</a></li>
-                        <li><a href="https://qa.nicovideo.jp/faq/show/5008?site_domain=default">ãƒ‹ã‚³ãƒ‹ã‚³ã¸ã®ã”æ„è¦‹ãƒ»ã”è¦æœ›</a></li>
-                        <li><a href="http://site.nicovideo.jp/sales_ads">åºƒå‘Šå‡ºç¨¿ã«é–¢ã™ã‚‹ãŠå•ã„åˆã‚ã›</a></li>
-                    </ul>
-                </div>
-            </nav>
-        </div>
+<div id="wrapper">
+<div id="content">
 
-                
-        <div class="c-footer__common__copyright">
-            <a href="http://dwango.co.jp/" target="_blank">&copy; DWANGO Co., Ltd.</a>
-        </div>
+
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=345">BRAVE-54- »î¹ç·ë²Ì</a></div>
+<div class="entry_date">2025.08.25 Monday <a href="./?eid=345">10:23</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><!-- google_ad_section_start(name=description) --><img src="http://img-cdn.jg.jugem.jp/12c/421788/20210805_2646949.png" width="120" alt="eagle003" class="pict" /><br />
+BR<span style="color:#FF0000">A</span>VE-54-<br />
+2025Ç¯8·î24Æü<span style="font-size:x-small;">(Æü)</span> ´ä¼ê¸©±ÄÉğÆ»´Û½ÀÆ»¾ì<br />
+<br />
+ <a href="http://nmfight.web.fc2.com/nmf/54result.pdf" target="_blank" rel="nofollow">¢£»î¹ç·ë²Ì(pdf)</a><br />
+<br />
+ <a href="http://nmfight.web.fc2.com/nmf/54bjjresult.pdf" target="_blank" rel="nofollow">¢£½À½Ñ¸òÎ®Àï»î¹ç·ë²Ì(pdf)</a><br />
+<br />
+<a href="https://www.boutreview.com/3/reports/item_132046.html" target="_blank" rel="nofollow">BOUTREVIEW</a> ¤Ë·ÇºÜ¤µ¤ì¤Ş¤·¤¿<br />
+<br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20250825_3358953.png" width="680" alt="54mvp" class="pict" /><br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20250825_3358952.png" width="680" alt="54champ" class="pict" /><br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20250825_3358954.png" width="680" alt="54sp" class="pict" /><br />
+Áª¼ê¤Î³§¤µ¤ó¡¢³Æ¥¸¥àÂåÉ½¼ÔÍÍ¤Ï¤¸¤á¡¢¥»¥³¥ó¥É¤ä¥¹¥¿¥Ã¥Õ¤Î³§¤µ¤ó¡¢¤ªÈè¤ìÍÍ¤Ç¤·¤¿¡£<br />
+Âç²ñ±¿±Ä¤Ø¤Î¤´¶¨ÎÏ¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Ş¤·¤¿¡£<br />
+<span style="color:#FF0000">¼¡²óBRAVE-55-¤Ï2025Ç¯12·î14Æü(Æü)´ä¼ê¸©±ÄÉğÆ»´Û¤Ë¤Æ³«ºÅÍ½Äê¤Ç¤¹</span><br />
+<br />
+<div id="gEntryAdContainer" style="padding:10px 0px;display:none;"></div><span name="svno" svno="302" adptn="0" style="display:none;"></span>
+<script type="text/javascript" charset="euc-jp">
+if(navigator.userAgent != 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)' && 
+   document.referrer.match(/http:\/\/www.facebook.com\/plugins\/like.php/i) === null && 
+   (location.hostname.match(/jugem.jp/i) !== null ||
+   location.hostname.match(/jugem.cc/i) !== null)){
+	document.write('<script type="text/javascript" charset="euc-jp" src="https://imaging.jugem.jp/ad/jg_ads_init_display.js?20140528"><\/script>');
+}
+</script>
+<div style="margin-top: 20px;">
+  <!-- /66065524/jugem_pc_active/jugem_pc_active_footer_1_left -->
+  <div style="display: inline-block;">
+    <div id='div-gpt-ad-1621995771513-0' style='min-width: 300px; min-height: 250px;'>
+      <script>
+        googletag.cmd.push(function() { googletag.display('div-gpt-ad-1621995771513-0'); });
+      </script>
     </div>
-</footer>
+  </div>
+  <!-- /66065524/jugem_pc_active/jugem_pc_active_footer_1_right -->
+  <div style="display: inline-block;">
+    <div id='div-gpt-ad-1621995717528-0' style='min-width: 300px; min-height: 250px;'>
+      <script>
+        googletag.cmd.push(function() { googletag.display('div-gpt-ad-1621995717528-0'); });
+      </script>
+    </div>
+  </div>
+</div>
+<div class="service_button" style="margin:25px 0; padding:0px;">
 
-            
-        <div class="nicoch_notifybar" style="display:none">
-    <h6 class="title"></h6>
-    <div class="body"></div>
-    <span class="close">&times;</span>
+<script src="https://platform.twitter.com/widgets.js" type="text/javascript" charset="UTF-8"></script>
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=345"
+	data-text="BRAVE-54- »î¹ç·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=345" data-layout="button_count" data-width="110"></div>
+
+</div><!-- google_ad_section_end(name=description) --></div></div>
+<a name="sequel"></a><div class="entry_more"><!-- google_ad_section_start(name=sequel) --><!-- google_ad_section_end(name=sequel) --></div>
+<div class="entry_state"><a href="./?cid=10">ÂĞÀïÉ½¡¦·ë²Ì</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=345#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=345#trackback" title="trackback">0</a></div>
+
 </div>
 
-        
-<script src="https://platform.twitter.com/widgets.js" defer async></script>
-<script src="https://b.st-hatena.com/js/bookmark_button.js" defer async></script>
-<div id="fb-root"></div>
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=318">MMA¡¦¥°¥é¥Ã¥×¥ê¥ó¥°½Ğ¾ì¼Ô</a></div>
+<div class="entry_date">2025.04.01 Tuesday <a href="./?eid=318">00:01</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><p><img alt="13963633261120.jpg" class="pict" height="155" src="http://img-cdn.jg.jugem.jp/12c/421788/20140402_761041.jpg" width="320" /></p><br />
+<span style="color:#FF0000">MMA¥ë¡¼¥ëµÚ¤Ó¥°¥é¥Ã¥×¥ê¥ó¥°¥ë¡¼¥ë¤Ë½Ğ¾ì¤µ¤ì¤ëÁª¼ê¤Î³§¤µ¤ó¤Ø¤ªÃÎ¤é¤»¤Ç¤¹</span><br />
+<br />
+<strong>¡Ú½Ğ¾ìÈñ¤Ë¤Ä¤¤¤Æ¡Û</strong><br />
+MMAµÚ¤Ó¥°¥é¥Ã¥×¥ê¥ó¥°¥ï¥ó¥Ş¥Ã¥Á <span style="color:#FF0000">4000±ß</span><br />
+¥È¡¼¥Ê¥á¥ó¥È <span style="color:#FF0000">5000±ß</span><br />
+¥¿¥¤¥È¥ë¥Ş¥Ã¥Á Ä©Àï¼Ô <span style="color:#FF0000">5000±ß</span> ¢¨¸½²¦¼Ô¤ÏÌµÎÁ<br />
+<br />
+<strong>¡ÚÍÑ¶ñ¤Ë¤Ä¤¤¤Æ¡Û</strong><br />
+MMA¥ë¡¼¥ë¤Ï<strong><u>¥Ø¥Ã¥É¥¬¡¼¥É</u></strong>¡¦¥ì¥Ã¥°¥¬¡¼¥É(¥·¥ó¥¬¡¼¥É)¡¦¥Ë¡¼¥Ñ¥Ã¥É¡¦¥Õ¥¡¡¼¥ë¥«¥Ã¥×¡¦¥Ş¥¦¥¹¥Ô¡¼¥¹¤ÏÁª¼ê»ı»²¤È¤Ê¤ê¤Ş¤¹¡£<br />
+¼çºÅ¼Ô¤¬Âß¤·½Ğ¤¹¤Î¤Ï¥ª¡¼¥×¥ó¥Õ¥£¥ó¥¬¡¼¥°¥í¡¼¥Ö¤Î¤ß¤Ç¤¹¡£<br />
+<br />
+ÍÑ¶ñ¤Ï¥¢¥Ş¥Á¥å¥¢½¤ÅÍ¤ä¥¢¥Ş¥Á¥å¥¢¥Ñ¥ó¥¯¥é¥¹¤ÇÇ§¤á¤é¤ì¤¿¤â¤Î¤«¡¢¤½¤ì¤ÈÆ±Åù¤Î¤â¤Î¡£<br />
+¥Ø¥Ã¥É¥¬¡¼¥É¤Ï<u>¥Î¡¼¥º¥¬¡¼¥É¤ÎÌµ¤¤¤â¤Î</u>¡£¥ì¥Ã¥°¥¬¡¼¥É¤ÏÍú¤¯¥¿¥¤¥×¤Î¤â¤Î(¥­¥Ã¥¯ÍÑ¤Î¥Ş¥¸¥Ã¥¯¥Æ¡¼¥×¼°¤ÏÉÔ²Ä)¡£¥Õ¥¡¡¼¥ë¥«¥Ã¥×¤Ï¥×¥é¥¹¥Á¥Ã¥¯À½,¶âÂ°À½¤¤¤º¤ì¤â²Ä¡£<br />
+¿ÈÂÎ¤Ë¥Õ¥£¥Ã¥È¤·¤Ê¤¤¤â¤Î¡¢ÇËÂ»¤Î¤¢¤ë¤â¤Î¤ÏÇ§¤á¤Ş¤»¤ó¡£<br />
+<br />
+¥Ğ¥ó¥Æ¡¼¥¸¤Ï¥¢¥Ş¥Á¥å¥¢½¤ÅÍµ¬Â§¤ÈÆ±ÍÍ¤Ç¤¹¡£<br />
+¥Ğ¥ó¥Æ¡¼¥¸¤ò´¬¤¤¤¿¤é¡¢É¬¤º¥ì¥Õ¥§¥ê¡¼¿Ø¤Î¥Á¥§¥Ã¥¯¤ò¼õ¤±¤Æ¤«¤é¥°¥í¡¼¥Ö¤òÁõÃå¤·¤Æ¤¯¤À¤µ¤¤¡£<br />
+<br />
+¥°¥í¡¼¥Ö¤Ï¼«Ê¬¤Î4¡Á5»î¹çÁ°¤Ë¥°¥í¡¼¥Ö·¸¤Ç¼õ¤±¼è¤Ã¤Æ¤¯¤À¤µ¤¤¡£<br />
+»î¹ç½ªÎ»¸å¤Ï¤½¤Î¾ì¤Ç¥°¥í¡¼¥Ö¤ò³°¤·¤ÆÊÖµÑ¤·¤Æ¤¯¤À¤µ¤¤¡£<br />
+<br />
+¥°¥é¥Ã¥×¥ê¥ó¥°¥ë¡¼¥ë¤Ç¤Ï¼ê¼ó¤Ë¥³¡¼¥Ê¡¼¥«¥é¡¼¤Î¥Æ¡¼¥Ô¥ó¥°¤ò´¬¤¤¤Æ¤¯¤À¤µ¤¤¡£<br />
+¥«¥é¡¼¥Æ¡¼¥×¤Ï³Æ¥³¡¼¥Ê¡¼¤Î¥°¥í¡¼¥Ö·¸¤Ë¤¢¤ê¤Ş¤¹¡£<div class="service_button" style="margin:25px 0; padding:0px;">
 
-<script>
-if (parent != window) {
-    var allowed = false;
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=318"
+	data-text="MMA¡¦¥°¥é¥Ã¥×¥ê¥ó¥°½Ğ¾ì¼Ô"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=318" data-layout="button_count" data-width="110"></div>
 
-    document.addEventListener('click', function(e) {
-        if (!allowed) {
-            e.stopPropagation();
-            e.preventDefault();
-        }
-    }, true);
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state">- <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=318#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=318#trackback" title="trackback">0</a></div>
 
-    window.addEventListener('message', function(e) {
-        if (e.origin == 'https://ch.nicovideo.jp/') {
-            allowed = true;
-        }
-    }, true);
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=340">BRAVE-53- »î¹ç·ë²Ì</a></div>
+<div class="entry_date">2025.03.31 Monday <a href="./?eid=340">15:46</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20210805_2646949.png" width="120" alt="eagle003" class="pict" /><br />
+BR<span style="color:#FF0000">A</span>VE-53-<br />
+2025Ç¯3·î30Æü<span style="font-size:x-small;">(Æü)</span> ´ä¼ê¸©±ÄÉğÆ»´Û½ÀÆ»¾ì<br />
+<a href="https://www.boutreview.com/3/reports/item_124220.html" target="_blank" rel="nofollow">BOUTREVIEW¤Ë¤â·ÇºÜ</a><br />
+<br />
+ <a href="http://nmfight.web.fc2.com/nmf/53result.pdf" target="_blank" rel="nofollow">¢£»î¹ç·ë²Ì(pdf)</a><br />
+<br />
+ <a href="http://nmfight.web.fc2.com/nmf/53bjjresult.pdf" target="_blank" rel="nofollow">¢£½À½Ñ¸òÎ®Àï»î¹ç·ë²Ì(pdf)</a><br />
+<br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20250331_3309696.png" width="680" alt="53champion" class="pict" /><br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20250331_3309697.png" width="680" alt="53spons" class="pict" /><br />
+<br />
+<a href="https://www.boutreview.com/3/reports/item_124220.html" target="_blank" rel="nofollow">BOUTREVIEW¤Ë¤â·ÇºÜ</a><br />
+<br />
+<br />
+Áª¼ê¤Î³§¤µ¤ó¡¢³Æ¥¸¥àÂåÉ½¼ÔÍÍ¤Ï¤¸¤á¡¢¥»¥³¥ó¥É¤ä¥¹¥¿¥Ã¥Õ¤Î³§¤µ¤ó¡¢¤ªÈè¤ìÍÍ¤Ç¤·¤¿¡£<br />
+Âç²ñ±¿±Ä¤Ø¤Î¤´¶¨ÎÏ¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Ş¤·¤¿¡£<br />
+<br />
+<span style="color:#FF0000">¼¡²óBRAVE-54-¤Ï2025Ç¯8·î24Æü(Æü)´ä¼ê¸©±ÄÉğÆ»´Û¤Ë¤Æ³«ºÅÍ½Äê¤Ç¤¹</span><br />
+<br />
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=340"
+	data-text="BRAVE-53- »î¹ç·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=340" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state">- <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=340#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=340#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=335">BRAVE-52- »î¹ç·ë²Ì</a></div>
+<div class="entry_date">2024.12.16 Monday <a href="./?eid=335">11:58</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20210805_2646949.png" width="120" alt="eagle003" class="pict" /><br />
+BR<span style="color:#FF0000">A</span>VE-52-<br />
+2024Ç¯12·î15Æü<span style="font-size:x-small;">(Æü)</span> ´ä¼ê¸©±ÄÉğÆ»´Û½ÀÆ»¾ì<br />
+<br />
+ <a href="http://nmfight.web.fc2.com/nmf/52result.pdf" target="_blank" rel="nofollow">¢£»î¹ç·ë²Ì(pdf)</a><br />
+<br />
+ <a href="http://nmfight.web.fc2.com/nmf/52bjjresult.pdf" target="_blank" rel="nofollow">¢£½À½Ñ¸òÎ®Àï»î¹ç·ë²Ì(pdf)</a><br />
+<br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20241216_3279121.png" width="680" alt="52mvp" class="pict" /><br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20241216_3279126.png" width="640" alt="52sp" class="pict" /><br />
+Áª¼ê¤Î³§¤µ¤ó¡¢³Æ¥¸¥àÂåÉ½¼ÔÍÍ¤Ï¤¸¤á¡¢¥»¥³¥ó¥É¤ä¥¹¥¿¥Ã¥Õ¤Î³§¤µ¤ó¡¢¤ªÈè¤ìÍÍ¤Ç¤·¤¿¡£<br />
+Âç²ñ±¿±Ä¤Ø¤Î¤´¶¨ÎÏ¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Ş¤·¤¿¡£<br />
+<br />
+<span style="color:#FF0000">¼¡²óBRAVE-53-¤Ï2025Ç¯3·î30Æü¤Ë´ä¼ê¸©±ÄÉğÆ»´Û¤Ë¤Æ³«ºÅÍ½Äê¤Ç¤¹</span><div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=335"
+	data-text="BRAVE-52- »î¹ç·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=335" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=10">ÂĞÀïÉ½¡¦·ë²Ì</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=335#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=335#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=336">BRAVE-52- Í¥¾¡¼Ô¡¦²¦¼Ô</a></div>
+<div class="entry_date">2024.12.16 Monday <a href="./?eid=336">11:32</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img src="https://img-cdn.jg.jugem.jp/12c/421788/20241216_3279122.png" width="640" alt="52champ" class="pict" /><br />
+<br />
+<br />
+BRAVE ¥°¥é¥Ã¥×¥ê¥ó¥°¥ë¡¼¥ë<br />
+Âè4ÂåÅìËÌ¥é¥¤¥Èµé²¦¼Ô<br />
+¿ûÌî ·òÂÀ(¥¹¥«¡¼¥Õ¥£¥¹¥È)<br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20241216_3279123.jpg" width="480" alt="light4" class="pict" /><br />
+<br />
+BR<span style="color:#FF0000">A</span>VE-52-<br />
+2024Ç¯12·î15Æü<span style="font-size:x-small;">(Æü)</span> ´ä¼ê¸©±ÄÉğÆ»´Û½ÀÆ»¾ì<br />
+ Á´»î¹ç·ë²Ì¤Ï <a href="https://nmf.jugem.jp/?eid=335" target="_blank">¤³¤Á¤é</a> <br />
+<br />
+<span style="color:#FF0000">¼¡²óBRAVE-53-¤Ï2025Ç¯3·î30Æü¤Ë´ä¼ê¸©±ÄÉğÆ»´Û¤Ë¤Æ³«ºÅÍ½Äê¤Ç¤¹</span><div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=336"
+	data-text="BRAVE-52- Í¥¾¡¼Ô¡¦²¦¼Ô"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=336" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=10">ÂĞÀïÉ½¡¦·ë²Ì</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=336#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=336#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=334">BRAVE¥°¥Ã¥º</a></div>
+<div class="entry_date">2024.12.14 Saturday <a href="./?eid=334">14:10</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img src="https://img-cdn.jg.jugem.jp/12c/421788/20241214_3278902.png" width="780" alt="BT2024" class="pict" /><div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=334"
+	data-text="BRAVE¥°¥Ã¥º"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=334" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=13">Ï¢¹ç²ñ¤è¤ê</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=334#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=334#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=327">¡Ú½ÅÍ×¡Û¿½¹şÊıË¡¤Ë´Ø¤¹¤ë¤ªÃÎ¤é¤»</a></div>
+<div class="entry_date">2024.11.01 Friday <a href="./?eid=327">05:46</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><p><img alt="13963633261120.jpg" class="pict" height="155" src="http://img-cdn.jg.jugem.jp/12c/421788/20140402_761041.jpg" width="320" /></p><br />
+<span style="color:#FF0000"><strong>¢£½Ğ¾ì¿½¤·¹ş¤ß¤Ë´Ø¤¹¤ë¤ªÃÎ¤é¤»¢£</strong></span><br />
+<br />
+BRAVE¤Ç¤Ï½Ğ¾ìÈñ¤ò<span style="color:#FF0000"><strong>¸½¶â½ñÎ±</strong></span>¤Ë¤è¤ë<span style="color:#FF0000">ÀèÊ§¤¤</span>¤È¤Ê¤Ã¤Æ¤ª¤ê¤Ş¤¹¡£<br />
+½Ğ¾ì¿½¹ş½ñ(¥¢¥Ş¥­¥Ã¥¯¤Î¾ì¹ç¤ÏÁª¼êÅĞÏ¿½ñ¤ÈÁª¼êÌ¾Êí)¤È½Ğ¾ìÈñ¤ò¸½¶â½ñÎ±ÉõÅû¤ËÆ±Éõ¤·¡¢¥¸¥àËè¤ËÁ÷ÉÕ´ê¤¤¤Ş¤¹¡£<br />
+¢¨¿½¤·¹ş¤ß¸å¤ÎÁª¼ê¡¢¥¸¥àÅÔ¹ç¤Ë¤è¤ë½Ğ¾ì¥­¥ã¥ó¥»¥ë¤Î¾ì¹ç¤ÏÊÖ¶â¤Ç¤­¤Ş¤»¤ó¡£ÂĞÀïÁê¼ê¤¬¤¤¤Ê¤¤¤Ê¤É¡¢»î¹çÉÔÀ®Î©¤Î¾ì¹ç¤ÏÊÖ¶âÃ×¤·¤Ş¤¹¡£<br />
+¢¨ÄùÀÚÆü(É¬ÃåÆü)¤ò¸·¼é¤·¡¢Í¹ÊØ¶ÉÁë¸ı±Ä¶È»ş´ÖÆâ¤Ë¤ª¼êÂ³¤­¤¯¤À¤µ¤¤¡£<br />
+¢¨½Ğ¾ìÈñ¤Î¤ª´Ö°ã¤¨¤¬Ìµ¤¤¤è¤¦¤´³ÎÇ§¤Î¤¦¤¨Á÷ÉÕ´ê¤¤¤Ş¤¹¡£<br />
+<br />
+<br />
+¡ÚÁ÷ÉÕÀè¡Û<span style="color:#FF0000">¢¨¤ª´Ö°ã¤¨¤Ê¤¯!!</span><br />
+¢©020-0120<br />
+´ä¼ê¸©À¹²¬»Ô¤ß¤¿¤±5ÃúÌÜ17-10<br />
+HOSOKAWA¥¸¥àÆâ NMFÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ<br />
+ÂåÉ½ ºÙÀî±ÑÃË<br />
+TEL:019-601-1977<br />
+<br />
+°Ê¾å¡¢¤´Íı²ò¤Î¤Û¤É¤è¤í¤·¤¯¤ª´ê¤¤Ã×¤·¤Ş¤¹¡£<br />
+¤´ÉÔÌÀ¤ÊÅÀ¤ÏHOSOKAWA¥¸¥àºÙÀî¤Ş¤Ç¤ªÌä¤¤¹ç¤ï¤»¤¯¤À¤µ¤¤¡£<br />
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=327"
+	data-text="¡Ú½ÅÍ×¡Û¿½¹şÊıË¡¤Ë´Ø¤¹¤ë¤ªÃÎ¤é¤»"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=327" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=13">Ï¢¹ç²ñ¤è¤ê</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=327#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=327#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=330">BRAVE-51- »î¹ç·ë²Ì</a></div>
+<div class="entry_date">2024.08.26 Monday <a href="./?eid=330">10:30</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20210805_2646949.png" width="120" alt="eagle003" class="pict" /><br />
+BR<span style="color:#FF0000">A</span>VE-51-<br />
+2024Ç¯8·î25Æü<span style="font-size:x-small;">(Æü)</span> ´ä¼ê¸©±ÄÉğÆ»´Û½ÀÆ»¾ì<br />
+<br />
+¡Ô»î¹ç·ë²Ì¡Õ<br />
+ <a href="http://nmfight.web.fc2.com/nmf/51result.pdf" target="_blank" rel="nofollow">¢£»î¹ç·ë²Ì¡¦¶¨»¿(pdf)</a>¡¡<br />
+<br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20240826_3240954.png" width="640" alt="51c" class="pict" /><br />
+Áª¼ê¤Î³§¤µ¤ó¡¢³Æ¥¸¥àÂåÉ½¼ÔÍÍ¤Ï¤¸¤á¡¢¥»¥³¥ó¥É¤ä¥¹¥¿¥Ã¥Õ¤Î³§¤µ¤ó¡¢¤ªÈè¤ìÍÍ¤Ç¤·¤¿¡£<br />
+Âç²ñ±¿±Ä¤Ø¤Î¤´¶¨ÎÏ¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Ş¤·¤¿¡£<br />
+<br />
+<span style="color:#FF0000">¼¡²óBRAVE-52-¤Ï2024Ç¯12·î15Æü´ä¼ê¸©±ÄÉğÆ»´Û¤Ë¤Æ³«ºÅÍ½Äê¤Ç¤¹</span><div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=330"
+	data-text="BRAVE-51- »î¹ç·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=330" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=10">ÂĞÀïÉ½¡¦·ë²Ì</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=330#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=330#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=326">BRAVE-50- ¥È¡¼¥Ê¥á¥ó¥ÈÍ¥¾¡¼Ô</a></div>
+<div class="entry_date">2024.04.03 Wednesday <a href="./?eid=326">01:16</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img src="https://img-cdn.jg.jugem.jp/12c/421788/20240403_3176784.png" width="760" alt="50t1" class="pict" /><br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20240403_3176786.jpg" width="768" alt="50t1p" class="pict" /><br />
+<br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20240403_3176785.png" width="760" alt="50t2" class="pict" /><br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20240403_3176787.jpg" width="768" alt="50t2p" class="pict" /><br />
+BR<span style="color:#FF0000">A</span>VE-50-<br />
+2024Ç¯3·î31Æü<span style="font-size:x-small;">(Æü)</span> ´ä¼ê¸©±ÄÉğÆ»´Û½ÀÆ»¾ì<br />
+ Á´»î¹ç·ë²Ì¤Ï <a href="https://nmf.jugem.jp/?eid=325" target="_blank">¤³¤Á¤é</a> <div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=326"
+	data-text="BRAVE-50- ¥È¡¼¥Ê¥á¥ó¥ÈÍ¥¾¡¼Ô"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=326" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=10">ÂĞÀïÉ½¡¦·ë²Ì</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=326#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=326#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=325">BRAVE-50- »î¹ç·ë²Ì</a></div>
+<div class="entry_date">2024.04.01 Monday <a href="./?eid=325">11:55</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20210805_2646949.png" width="120" alt="eagle003" class="pict" /><br />
+BR<span style="color:#FF0000">A</span>VE-50-<br />
+2024Ç¯3·î31Æü<span style="font-size:x-small;">(Æü)</span> ´ä¼ê¸©±ÄÉğÆ»´Û½ÀÆ»¾ì<br />
+<br />
+¡Ô»î¹ç·ë²Ì¡Õ<br />
+ <a href="http://nmfight.web.fc2.com/nmf/50result.pdf" target="_blank" rel="nofollow">¢£»î¹ç·ë²Ì(pdf)</a>¡¡<a href="http://nmfight.web.fc2.com/nmf/50ttresult.pdf" target="_blank" rel="nofollow">¢£¥È¡¼¥Ê¥á¥ó¥ÈÉ½(pdf)</a><br />
+<a href="http://nmfight.web.fc2.com/nmf/50bjjresult.pdf" target="_blank" rel="nofollow">¢£½À½Ñ¸òÎ®Àï·ë²Ì(pdf)</a><br />
+<br />
+¢£¥°¥é¥Ã¥×¥ê¥ó¥°¥ë¡¼¥ë ¥Ğ¥ó¥¿¥àµé¥¿¥¤¥È¥ë¥Ş¥Ã¥Á<br />
+¡û<span style="font-size:x-small;">¡ÚÂè3Âå²¦¼Ô¡Û</span><strong>ÌÄ³¤ ¼ş</strong>(¥¹¥«¡¼¥Õ¥£¥¹¥È)<br />
+¡¡2R 2-0<br />
+¡ß<span style="font-size:x-small;">¡ÚÄ©Àï¼Ô¡Û</span>º´Æ£ Íø·ó(ALMA FIGHT GYM SHUKO)<br />
+¢¨Âè3Âå²¦¼ÔÌÄ³¤¤¬2ÅÙÌÜ¤ÎËÉ±Ò¤ËÀ®¸ù<br />
+<br />
+<br />
+<span style="color:#FF0000">¥­¥Ã¥¯ÉôÌç ºÇÍ¥½¨Áª¼ê¾Ş</span><br />
+<strong>¡¡°ëÊÕ ÃÈÂç</strong>(HOSOKAWA¥¸¥à)<br />
+<br />
+<span style="color:#FF0000">MMA¥°¥é¥Ã¥×¥ê¥ó¥°ÉôÌç ºÇÍ¥½¨Áª¼ê¾Ş</span><br />
+<strong>¡¡¹©Æ£ ÍªÌğ</strong>(ALMA FIGHT GYM SHUKO)<br />
+<br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20240403_3176794.png" width="680" alt="50mvp" class="pict" /><br />
+<img src="https://img-cdn.jg.jugem.jp/12c/421788/20240401_3175312.png" width="680" alt="50¶¨»¿" class="pict" /><br />
+<a href="http://nmfight.web.fc2.com/nmf/50cos.pdf" target="_blank" rel="nofollow">¶¨»¿(pdf)</a><br />
+<br />
+Áª¼ê¤Î³§¤µ¤ó¡¢³Æ¥¸¥àÂåÉ½¼ÔÍÍ¤Ï¤¸¤á¡¢¥»¥³¥ó¥É¤ä¥¹¥¿¥Ã¥Õ¤Î³§¤µ¤ó¡¢¤ªÈè¤ìÍÍ¤Ç¤·¤¿¡£<br />
+Âç²ñ±¿±Ä¤Ø¤Î¤´¶¨ÎÏ¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Ş¤·¤¿¡£<br />
+<br />
+<span style="color:#FF0000">¼¡²óBRAVE-51-¤Ï2024Ç¯8·î25Æü´ä¼ê¸©±ÄÉğÆ»´Û¤Ë¤Æ³«ºÅÍ½Äê¤Ç¤¹</span><div style="margin-top: 20px;">
+  <!-- /66065524/jugem_pc_active/jugem_pc_active_footer_2_left -->
+  <div style="display: inline-block;">
+    <div id='div-gpt-ad-1621996027683-0' style='min-width: 300px; min-height: 250px;'>
+      <script>
+        googletag.cmd.push(function() { googletag.display('div-gpt-ad-1621996027683-0'); });
+      </script>
+    </div>
+  </div>
+  <!-- /66065524/jugem_pc_active/jugem_pc_active_footer_2_right -->
+  <div style="display: inline-block;">
+    <div id='div-gpt-ad-1621995812598-0' style='min-width: 300px; min-height: 250px;'>
+      <script>
+        googletag.cmd.push(function() { googletag.display('div-gpt-ad-1621995812598-0'); });
+      </script>
+    </div>
+  </div>
+</div>
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=325"
+	data-text="BRAVE-50- »î¹ç·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=325" data-layout="button_count" data-width="110"></div>
+
+</div>                    <div id="fb-root"></div>
+                    <script>(function(d, s, id) {
+                      var js, fjs = d.getElementsByTagName(s)[0];
+                      if (d.getElementById(id)) return;
+                      js = d.createElement(s); js.id = id;
+                      js.src = "//connect.facebook.net/ja_JP/sdk.js#xfbml=1&version=v2.5&appId=264046217008105";
+                      fjs.parentNode.insertBefore(js, fjs);
+                    }(document, 'script', 'facebook-jssdk'));</script>
+                    <style type="text/css">
+                      .fb_iframe_widget > span {
+                        vertical-align: baseline !important;
+                      }
+                      .fb-like iframe {
+                        max-width: none!important;
+                      }
+                    </style></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=10">ÂĞÀïÉ½¡¦·ë²Ì</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=325#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=325#trackback" title="trackback">0</a></div>
+
+</div>
+
+
+
+
+
+
+
+
+  </div>
+
+
+<div id="sideleft">
+
+
+<div class="side">
+<div class="linktitle">UPDATE</div>
+<div class="linktext"><br><a href="http://nmf.jugem.jp/?eid=36"target="top">ÎòÂåºÇÍ¥½¨Áª¼ê¾Ş¼õ¾Ş¼Ô</a>
+<br><br>BRAVE ³«ºÅÍ½ÄêÆü<br>
+2026Ç¯ ÎáÏÂ8Ç¯<br>
+BRAVE-56- 3/29 ´ä¼ê¸©±ÄÉğÆ»´Û<br>
+BRAVE-57- 8/23 ´ä¼ê¸©±ÄÉğÆ»´Û<br>
+BRAVE-58- 12/20 ´ä¼ê¸©±ÄÉğÆ»´Û<br>
+(BRAVE-59- 2027/3/28)<br>
+<br>
+<br>
+2026Ç¯ ÎáÏÂ8Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=353"target="top">BRAVE-56-»î¹ç·ë²Ì</a><br><br>
+<br>
+2025Ç¯ ÎáÏÂ7Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=349"target="top">BRAVE-55-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=345"target="top">BRAVE-54-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=340"target="top">BRAVE-53-»î¹ç·ë²Ì</a><br>
+<br>
+2024Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=335"target="top">BRAVE-52-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=330"target="top">BRAVE-51-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=325"target="top">BRAVE-50-»î¹ç·ë²Ì</a><br>
+<br>
+2023Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=320"target="top">BRAVE-49-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=315"target="top">BRAVE-48-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=309"target="top">BRAVE-47-»î¹ç·ë²Ì</a><br><br>
+2022Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=303"target="top">BRAVE-46-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=298"target="top">BRAVE-45-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=293"target="top">BRAVE-44-»î¹ç·ë²Ì</a><br>
+<br>2021Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=287"target="top">BRAVE-43-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=279"target="top">BRAVE-42-»î¹ç·ë²Ì</a><br>
+<br>
+2020Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=271"target="top">BRAVE-41-»î¹ç·ë²Ì</a><br><br>
+2019Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=263"target="top">BRAVE-40-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=260"target="top">BRAVE-39-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=253"target="top">BRAVE-38-»î¹ç·ë²Ì</a><br><br>
+
+2018Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=250"target="top">BRAVE-37-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=247"target="top">BRAVE-36-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=244"target="top">BRAVE-35-»î¹ç·ë²Ì</a><br><br>
+
+2017Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=241"target="top">BRAVE-34-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=237"target="top">BRAVE-33-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=230"target="top">BRAVE-32-»î¹ç·ë²Ì</a><br><br>
+
+2016Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=229"target="top">BRAVE-31-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=227"target="top">BRAVE-30-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=222"target="top">BRAVE-29-»î¹ç·ë²Ì</a>
+<br>
+<br>
+<font color="red">BRAVE¤Ï4·î8·î12·î¤Î<br>Ç¯3²ó¤Î³«ºÅ¤òÍ½Äê¤·¤Æ¤¤¤Ş¤¹</font></div>
+</div>
+
+
+
+
+<div class="side">
+<div class="linktitle">category</div>
+<div class="linktext">
+<ul><li><a href="./?cid=2" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">Âç²ñ¾ğÊó</a> (6)</li>
+<li><a href="./?cid=12" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">¥¤¥Ù¥ó¥È¾ğÊó</a> (4)</li>
+<li><a href="./?cid=10" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">ÂĞÀïÉ½¡¦·ë²Ì</a> (49)</li>
+<li><a href="./?cid=7" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">KICKBOXINGµ¬Â§</a> (1)</li>
+<li><a href="./?cid=6" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">GRAPPLINGµ¬Â§</a> (1)</li>
+<li><a href="./?cid=14" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">MMAµ¬Â§</a> (2)</li>
+<li><a href="./?cid=15" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">¥é¥ó¥­¥ó¥°</a> (4)</li>
+<li><a href="./?cid=17" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">½À½Ñ¸òÎ®Àï</a> (2)</li>
+<li><a href="./?cid=13" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">Ï¢¹ç²ñ¤è¤ê</a> (26)</li>
+</ul>
+</div>
+</div>
+
+
+
+<div class="side">
+<div class="linktitle">³Æ¼ï¥À¥¦¥ó¥í¡¼¥É[pdf]</div>
+<div class="linktext"><br>
+¥°¥é¥Ã¥×¥ê¥ó¥°½Ğ¾ì¼Ô<BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/brave_g_app.pdf" target="_blank">¥°¥é¥Ã¥×¥ê¥ó¥°¿½¹ş½ñ</a><br><BR>
+MMA½Ğ¾ì¼Ô<BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/brave_mma_app.pdf" target="_blank">MMA¿½¹ş½ñ</a><BR><BR>
+¥¢¥Ş¥­¥Ã¥¯½Ğ¾ì¼Ô<BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/kick_touroku.pdf" target="_blank">Áª¼êÅĞÏ¿½ñ</a> <small>(Á´Áª¼êÄó½Ğ)</small><BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/kick_meibo.pdf" target="_blank">Áª¼êÌ¾Êí</a> <small>(¥¸¥à¤´¤È¤ËÄó½Ğ)</small><BR><BR><BR>
+
+¥ë¡¼¥ë¡¦µ¬Â§<BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/kickboxing_rule21.pdf" target="_blank">¥¢¥Ş¥­¥Ã¥¯¥ë¡¼¥ë</a><BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/grappling_rule21.pdf" target="_blank">¥°¥é¥Ã¥×¥ê¥ó¥°¥ë¡¼¥ë</a><BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/mma_rule21.pdf" target="_blank">£Í£Í£Á¥ë¡¼¥ë</a></div>
+</div>
+
+
+
+
+
+
+
+
+
+
+<div class="side">
+<div class="linktitle">LINK</div>
+<div class="linktext">
+<div id="linklist"><ul><li><a href="http://kick-innovation.com/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">¥¤¥Î¥Ù¡¼¥·¥ç¥ó</a></li>
+<li><a href="http://www.muay-thai-pck.com/sanctuary/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">À»°è</a></li>
+<li><a href="http://www.echna.ne.jp/~kenei1/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">´ä¼ê¸©±ÄÉğÆ»´Û</a></li>
+<li><a href="http://www.city.morioka.iwate.jp/14kyoiku/sports/moritai/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">WEB¤â¤ê¤ª¤« À¹²¬ÂÎ°é´Û</a></li>
+<li><a href="http://www.fnlweb.com/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">Fight&Life</a></li>
+<li><a href="http://www.iwate-genki.tv/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">¤¤¤ï¤Æ¸µµ¤TV</a></li>
+<li><a href="http://www.sportsanzen.org/index.html" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">ºâÃÄË¡¿Í¥¹¥İ¡¼¥Ä°ÂÁ´¶¨²ñ</a></li>
+<li><a href="http://www.badboy.jp/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">BADBOY</a></li>
+<li><a href="http://www.canal-area.com" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">¥à¥¨¥¿¥¤ ¥¤¥ó¥Õ¥©</a></li>
+<li><a href="http://www.fs-kakuto.com" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">¥Õ¥£¥Ã¥È¥Í¥¹¥·¥ç¥Ã¥×</a></li>
+<li><a href="http://pleinsgaz.info/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">PleinsGaz</a></li>
+<li><a href="http://www.mobstyles.tokyo/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">Mobstyles</a></li>
+<li><a href="http://www.livehouse-daisakusen.com" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">ÅìËÌ¥é¥¤¥Ö¥Ï¥¦¥¹ÂçºîÀï</a></li>
+</ul></div>
+</div>
+</div>
+
+
+
+
+
+
+
+<div class="side">
+<div class="linktitle">special thanks</div>
+<div class="linktext"><!---¶¨»¿--->
+<div align="center">
+<br>
+<a href="http://www.mobstyles.tokyo/" target="_blank"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20191207_2302051.jpg" alt="MOBSTYLES" width="195" /></a>
+<BR><BR>
+<a href="http://www.livehouse-daisakusen.com/" target="_blank"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20140806_871158.jpg" alt="ÅìËÌ¥é¥¤¥Ö¥Ï¥¦¥¹ÂçºîÀï" width="195"></a>
+<BR><BR>
+<a href="http://www.muay-thai-pck.com/sanctuary/" target="_blank"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20150808_1150152.jpg" alt="À»°èSanctuary" width="195" /></a>
+<BR><BR>
+<a href="http://justice45.com/" target="_blank"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20220419_2791624.jpg" alt="JUSTICE" width="195"></a>
+<br>
+<br>
+</div>
+<!---¶¨»¿---></div>
+</div>
+
+
+
+
+
+<!-- BEGIN profile -->
+<div class="side">
+<div class="linktitle">profile</div>
+<div class="linktext">
+<ul><li><a href="./?pid=1" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_user');">ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ</a></li>
+</ul>
+</div>
+<!-- end profile -->
+<br>
+<!-- powered -->
+<div class="linktext">
+<ul>
+<li><a href="./admin/">admin</a></li>
+<li><a href="./?mode=rss">RSS1.0</a></li>
+<li><a href="./?mode=atom">Atom0.3</a></li>
+</ul>
+</div>
+<br><br>
+
+<table align="left"><div class="links"><div class="linktext"><div id="jgSideAdContainer"><!-- ¥æ¡¼¥¶¡¼¥Ö¥í¥° 120*240¥Ğ¥Ê¡¼ -->
+<a href="https://jugem.jp" target="_blank" alt="JUGEM¥Ö¥í¥°|¼«Ê¬¤À¤±¤Î¤³¤À¤ï¤ê¥Ö¥í¥°¤ò¤Ï¤¸¤á¤è¤¦" onclick="ga('jugemTracker.send', 'event', 'userblog_all', 'click', 'side_menu_pr');"><img src="https://imaging.jugem.jp/user_blog/ad/userblog_jugem_bnr.png" width="120" height="240"></a>
+</div></div></div></table>
+
+<!-- /powered/ -->
+
+</div>
+  </div>
+</div>
+
+<div id="footer">
+
+<div align="center"><a href="https://nmf.jugem.jp/?page=0">&lt;&lt;</a>  : 2/13 :  <a href="https://nmf.jugem.jp/?page=2">&gt;&gt;</a></div>
+
+<div align="center"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20100717_642904.jpg" alt="DVC00065.jpg" border="0" width="240"></div>
+<br><br>N.M.F ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ &copy; All Rights Reserved.<br><br>(C) 2026 <a href="https://jugem.jp/" target="_blank" title="JUGEM¥Ö¥í¥°¤Î¥µ¥¤¥È¤Ï¤³¤Á¤é" onclick="ga('jugemTracker.send', 'event', 'userblog_all', 'click', 'footer_copyright');">¥Ö¥í¥° JUGEM</a> Some Rights Reserved.
+<br><br><br><br>
+</div>
+<script type="text/javascript">
+<!--
+function GetElements(tagName, className) {
+var ret = [];
+var obj = this.document.getElementsByTagName(tagName);
+for (var i = 0; i < obj.length; i++)
+if (obj[i].className == className) ret[ret.length] = obj[i];
+return ret;
 }
+// reference from NYAN-NYAN-HANTEN (C) ALIMIKA SATOMI http://www.remus.dti.ne.jp/~a-satomi/
+// -->
 </script>
-
-
-<script type="text/javascript" src="https://wktk.cdn.nimg.jp/wktkjs/3/wktk.min.js"></script>
-<script src="https://secure-dcdn.cdn.nimg.jp/nicochannel/chfront/js/nicoslider.js?1797211158
-"></script>
-<script>
-
-    WKTK.init({
-        baseURL: 'https://wktk.nicovideo.jp/',
-        frontendId: 32,
-        responseType: 'pc'
-        // å€‹åˆ¥ãƒãƒ£ãƒ³ãƒãƒ«ã®å ´åˆã¯ã€WKTKã®tagsã‚’è¨­å®šã™ã‚‹
-                ,tags: ['ch2646267']
-            });
-    // æ ãƒ„ã‚¯ãƒ¼ãƒ«ã‚¿ã‚°ãŒã‚ã£ãŸå ´åˆã€NicoSliderã¯æ ãŒå®Œæˆã—ã¦ã‹ã‚‰å®Ÿè¡Œã™ã‚‹
-    var wktkElements = document.querySelectorAll('[data-wktk-id]');
-    Array.prototype.slice.call(wktkElements).forEach(function(element, index, elements){
-        // æ å›ºæœ‰ã®ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’å–å¾—ã™ã‚‹
-        var templateVars = document.getElementById('template-vars-' + element.dataset.wktkId);
-        var templateData = templateVars ? templateVars.dataset : {};
-
-        WKTK.set(element.dataset.wktkId, {
-            templateData: templateData,
-            onEmpty: function () {
-                // ã‚³ãƒ³ãƒ†ãƒ³ãƒ„ãŒãªã‹ã£ãŸã‚‰æ ã”ã¨æ¶ˆã™
-                if (typeof element.dataset.wakuWrapperId != 'undefined') {
-                    document.getElementById(element.dataset.wakuWrapperId).style.display = "none";
-                }
-            },
-            onLoad: function (frame) {
-                // ãƒã‚±ãƒƒãƒˆé€£æºæ ã§ã¯è¡¨ç¤ºã—ã¦ã„ã‚‹ãƒãƒ£ãƒ³ãƒãƒ«ã®ãƒã‚±ãƒƒãƒˆæƒ…å ±ã®ã¿ã‚’æ¸¡ã™
-                if (element.dataset.wktkId === 'channel-ticket-sales') {
-                    return {
-                        items: frame.items.filter(function (item) {
-                            return item.values.channelId.context === '2646267';
-                        })
-                    }
-                } else {
-                    return {items: frame.items};
-                }
-            },
-            onData: function(){
-                // æ ãƒ„ã‚¯ãƒ¼ãƒ«ã®æ ãŒã‚ã‚‹å ´åˆã«ã€æœ€å¾Œã®æ ãŒæç”»ã•ã‚Œã¦ã‹ã‚‰NicoSliderã‚’å®Ÿè¡Œ
-                if(index === elements.length - 1){
-                    new NicoSlider();
-                }
-            }
-        });
-    });
-    // æ ãƒ„ã‚¯ãƒ¼ãƒ«ãŒãªã‹ã£ãŸå ´åˆã¯å³æ™‚å®Ÿè¡Œ
-    if(wktkElements.length == 0){
-        new NicoSlider();
+<script type="text/javascript">
+<!--
+ChangeMore();
+function ChangeMore() {
+var outText = 'Next>>'; /* ¡ÖÂ³¤­¤òÆÉ¤à¡ä¡ä¡×¤«¤éÃÖ¤­´¹¤¨¤ëÊ¸¶ç */
+var viewMode = window.location.search;
+if ( viewMode.indexOf("?eid=") > -1 || viewMode.indexOf("?mode=comment") > -1 ) return;
+var objMore = GetElements('div','entry_more');
+for (i=0;i<objMore.length;i++) {
+var linkMore = objMore[i].getElementsByTagName('a');
+for (j=0;j<linkMore.length;j++) {
+if ( linkMore[j].getAttribute('href').indexOf('#sequel') > -1 ) linkMore[j].firstChild.nodeValue = outText;
+}
+}
+}
+// -->
+</script>
+<script type="text/javascript">
+<!--
+function makeTreeElements (idName,objList) {
+  if (!objList.innerHTML) return;
+  var objLink = objList.getElementsByTagName('a')[0];
+  var linkUrl = objLink.getAttribute('href');
+  if (idName.indexOf('comment') > -1 || idName.indexOf('tb') > -1) {
+    var tmpText = objList.innerHTML.split("¢Í");
+    tmpText[0] = tmpText[0].slice(0,tmpText[0].search(/<BR/i));
+    this.base = Array('<a href="',linkUrl,'">',tmpText[0],'</a>').join('');
+    this.elem = objLink.innerHTML;
+  } else if (idName.indexOf('entry') > -1) {
+    var tmpText = objList.innerHTML;
+    tmpText.match(/\((\d\d\/\d\d)\)/);
+    this.base = Array('<strong>[',RegExp.$1,']</strong>').join('');
+    this.elem = Array('<a href="',linkUrl,'">',objLink.innerHTML,'</a>').join('');
+  } else if (idName.indexOf('link') > -1) {
+    var tmpText = objList.innerHTML;
+    if ( tmpText.match(/\[(.+)\](.+)/) ) {
+      this.base = Array('<strong>[',RegExp.$1,']</strong>').join('');
+      this.elem = Array('<a href="',linkUrl,'" target="_blank">',RegExp.$2,'</a>').join('');
     }
-    WKTK.fetch();
-
-</script>
-
-<script>
-
-    var sendGaAndGa360Event = function (e) {
-        var el = e.currentTarget;
-        var eventTag = el.hasAttribute('data-ga-event-tag') ? el.getAttribute('data-ga-event-tag') : '';
-
-        var isDebug = cookie('ch_debug') || false;
-        if (eventTag === '') {
-            if (isDebug) {
-                console.log('GAã‚¤ãƒ™ãƒ³ãƒˆãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ãƒ¼ã®ã„ãšã‚Œã‹ãŒæœªè¨­å®šã§ã™ã€‚ã‚¤ãƒ™ãƒ³ãƒˆã¯é€ä¿¡ã•ã‚Œã¾ã›ã‚“');
-                console.log({eventTag: eventTag});
-            }
-            return true;
+  }
+  return this;
+}
+function createTreeList(idName,option) { // version 2.2
+  var objFocus = this.document.getElementById(idName);
+  if (!objFocus) return;
+  if (!objFocus.innerHTML) return;
+  var objLists = objFocus.getElementsByTagName('li');
+  var linkList = new Array();
+  var outText = new Array();
+  if (objLists.length > 0) {
+    for (i=0;i<objLists.length;i++) {
+      var chckFlag = true;
+      var elemText = new makeTreeElements(idName,objLists[i]);
+      if (!elemText.base || !elemText.elem) return;
+      for (j=0;j<linkList.length;j++) {
+        if ( linkList[j].base.indexOf(elemText.base) > -1 ) {
+          chckFlag = false;
+          linkList[j][linkList[j].length] = elemText.elem;
         }
-
-        NicoGoogleTagManagerDataLayer.push({'event': eventTag});
-    };
-
-    Array.prototype.forEach.call(document.querySelectorAll('[data-selector="sendGA360Event"]'), function(gaNodeList) {
-        gaNodeList.addEventListener("click", sendGaAndGa360Event);
-    });
-
+      }
+      if (chckFlag) {
+        var tmpNum = linkList.length;
+        linkList[tmpNum] = new Array();
+        linkList[tmpNum][0] = elemText.elem;
+        linkList[tmpNum].base = elemText.base;
+      }
+    }
+    if (linkList.length > 0) {
+      outText[outText.length] = '<ul>\n';
+      for (i=0;i<linkList.length;i++) {
+        outText[outText.length] = Array('<li>',linkList[i].base,option.top).join('');
+        if (linkList[i].length > 0 && option.sort) linkList[i].reverse();
+        for (j=0;j<linkList[i].length;j++) {
+          outText[outText.length] = (j == linkList[i].length - 1) ? option.end : option.list;
+          outText[outText.length] = Array(linkList[i][j],option.leef).join('');
+        }
+        outText[outText.length] = Array(option.btm,'</li>').join('');
+      }
+      outText[outText.length] = '</ul>\n';
+      objFocus.innerHTML = outText.join('');
+    }
+  }
+}
+var gTreeOption = new Array;
+gTreeOption['sort'] = true;      /* ¥Ä¥ê¡¼Æâ¤ÎÉ½¼¨½ç true:ÊÂ¤ÓÂØ¤¨¤ë false:¤½¤Î¤Ş¤Ş */
+gTreeOption['list'] = '<span style="color:#d4d4d4;">¨§</span> ';      /* ¥Ä¥ê¡¼ÍÑ¥Ş¡¼¥¯(ÄÌ¾ï) */
+gTreeOption['end']  = '<span style="color:#d4d4d4;">¨¦</span> ';      /* ¥Ä¥ê¡¼ÍÑ¥Ş¡¼¥¯(ËöÃ¼) */
+gTreeOption['leef'] = '<br />\n'; /* ³Æ»Ş¤ÎËöÈø */
+gTreeOption['top']  = '<br />\n'; /* ¥Ä¥ê¡¼ËÜÂÎ¤ÎºÇ½é */
+gTreeOption['btm']  = '';         /* ¥Ä¥ê¡¼ËÜÂÎ¤ÎºÇ¸å */
+createTreeList('commentlist',gTreeOption);  // ºÇ¿·¥³¥á¥ó¥È¥ê¥¹¥È¤Î¥Ä¥ê¡¼²½
+createTreeList('tblist',gTreeOption);       // ºÇ¿·¥È¥é¥Ã¥¯¥Ğ¥Ã¥¯¥ê¥¹¥È¤Î¥Ä¥ê¡¼²½
+createTreeList('linklist',gTreeOption);     // ¥ê¥ó¥¯¥ê¥¹¥È¤Î¥Ä¥ê¡¼²½
+// -->
 </script>
-
-
 </body>
 </html>

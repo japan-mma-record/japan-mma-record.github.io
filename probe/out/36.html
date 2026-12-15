@@ -1,1380 +1,1962 @@
-<!DOCTYPE html>
-<html lang="ja" itemscope itemtype="http://schema.org/Blog">
-<head><script>
-window.dataLayer = window.dataLayer || [];
-dataLayer.push({
-'role': 'jp','division': '0','device': 'pc','blogid': '5814000','parent_category': '6','category': '10', 'blogtitle': 'æ²–ç¸„çœŸæ¨¹é“å ´æ—¥èªŒ'
-});
-</script>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-KN4G59GG');</script>
-<!-- End Google Tag Manager -->
-
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja">
+<head>
+<!--
+ÁÇºà¤Ïweb*citron(http://www.webcitron.com/)¤è¤êµö²Ä¤òÆÀ¤Æ»ÈÍÑ¤·¤Æ¤¤¤Þ¤¹¡£
+ÁÇºà¤ÎÎ®ÍÑ¡¦ºÆÇÛÉÛ¡¢ÁÇºà²°¤Ø¤Î¥ê¥ó¥¯¤Îºï½ü¡¦²þÊÑ¤ò¶Ø¤¸¤Þ¤¹¡£
+-->
+<meta http-equiv="Content-Type" content="text/html; charset=EUC-JP" />
 <meta http-equiv="Content-Style-Type" content="text/css" />
-<meta http-equiv="Content-Script-Type" content="text/javascript" />
-<link rel="shortcut icon" type="image/vnd.microsoft.icon" href="https://livedoor.blogimg.jp/makidojookinawa/imgs/3/2/favicon.ico" />
-<link rel="icon" href="https://livedoor.blogimg.jp/makidojookinawa/imgs/3/2/32a8cded.jpg" />
-<link rel="preload" href="https://parts.blog.livedoor.jp/css/template.css?v=20250307" type="text/css" as="style" />
-<link rel="preload" href="https://parts.blog.livedoor.jp/css/comment2/heart.css?v=20180704" type="text/css" as="style" />
-<link rel="preload" href="https://parts.blog.livedoor.jp/css/comment2/icon.css?v=20180704" type="text/css" as="style" />
-<link rel="preload" href="https://kakidamishi.doorblog.jp/site.css?_=20240205145405" type="text/css" as="style" />
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/template.css?v=20250307" type="text/css" />
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/comment2/heart.css?v=20180704" type="text/css" />
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/comment2/icon.css?v=20180704" type="text/css" />
-<link rel="stylesheet" href="https://kakidamishi.doorblog.jp/site.css?_=20240205145405" type="text/css" /><link rel="alternate" type="application/rss+xml" title="RSS" href="https://kakidamishi.doorblog.jp/index.rdf" />
-<link rel="alternate" type="application/atom+xml" title="Atom" href="https://kakidamishi.doorblog.jp/atom.xml" /><link rel="next" href="https://kakidamishi.doorblog.jp/archives/2020-11.html?p=2" />
-<script src="https://parts.blog.livedoor.jp/js/jquery-3.7.1.min.js"></script>
-
-<meta name="description" content="æ²–ç¸„ã§1986å¹´ã«ã‚¹ã‚¿ãƒ¼ãƒˆã—ãŸç©ºæ‰‹ã¨ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ã®çœŸæ¨¹é“å ´æ²–ç¸„æ”¯éƒ¨ï¼ˆçœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯ï¼‰ã®ãƒ–ãƒ­ã‚°ã§ã™ã€‚ãƒ—ãƒ©ã‚¹2024ã‹ã‚‰çœŸæ¨¹ã‚¸ãƒ ç³¸æº€ã®ãƒ–ãƒ­ã‚°ã‚‚ã€‚" />
-
-<meta property="description" content="æ²–ç¸„ã§1986å¹´ã«ã‚¹ã‚¿ãƒ¼ãƒˆã—ãŸç©ºæ‰‹ã¨ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ã®çœŸæ¨¹é“å ´æ²–ç¸„æ”¯éƒ¨ï¼ˆçœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯ï¼‰ã®ãƒ–ãƒ­ã‚°ã§ã™ã€‚ãƒ—ãƒ©ã‚¹2024ã‹ã‚‰çœŸæ¨¹ã‚¸ãƒ ç³¸æº€ã®ãƒ–ãƒ­ã‚°ã‚‚ã€‚" />
-<meta property="og:type" content="blog" />
-<meta property="og:title" content="2020å¹´11æœˆ : æ²–ç¸„çœŸæ¨¹é“å ´æ—¥èªŒ" />
-<meta property="og:description" content="æ²–ç¸„ã§1986å¹´ã«ã‚¹ã‚¿ãƒ¼ãƒˆã—ãŸç©ºæ‰‹ã¨ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ã®çœŸæ¨¹é“å ´æ²–ç¸„æ”¯éƒ¨ï¼ˆçœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯ï¼‰ã®ãƒ–ãƒ­ã‚°ã§ã™ã€‚ãƒ—ãƒ©ã‚¹2024ã‹ã‚‰çœŸæ¨¹ã‚¸ãƒ ç³¸æº€ã®ãƒ–ãƒ­ã‚°ã‚‚ã€‚" />
-<meta property="og:url" content="https://kakidamishi.doorblog.jp/archives/2020-11.html" />
-<meta property="og:site_name" content="æ²–ç¸„çœŸæ¨¹é“å ´æ—¥èªŒ" />
+<title>ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ</title>
+<link rel="stylesheet" href="/jm_style.css" type="text/css" />
+<link rel="alternate" type="application/rss+xml" title="RSS" href="https://nmf.jugem.jp/?mode=rss" />
+<link rel="alternate" type="application/atom+xml" href="https://nmf.jugem.jp/?mode=atom" />
+<script type="text/javascript" src="./template/js/cookie.js"></script>
 <meta property="og:locale" content="ja_JP" />
-<meta property="og:image" content="https://livedoor.blogimg.jp/makidojookinawa/imgs/b/5/b5dba76d.jpg" />
+<meta property="og:type" content="blog" />
+<meta property="og:site_name" content="ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ" />
+<meta property="og:title" content="ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ" />
+<meta property="og:description" content="¥¢¥Þ¥Á¥å¥¢³ÊÆ®µ»Âç²ñ¡ØBRAVE¡Ù´ä¼ê¸©À¹²¬»Ô" />
+<meta property="og:url" content="https://nmf.jugem.jp/?page=5" />
+<meta property="og:image" content="http://wwwimages.adobe.com/images/get_adobe_reader.gif" />
+<meta property="og:image" content="https://img-cdn.jg.jugem.jp/12c/421788/20070226_8794.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20140810_874612.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20140810_874615.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20140806_871141.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20140810_874613.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20140810_874614.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20140810_874616.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20140402_761041.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20141210_975454.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150406_1056917.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151445.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151444.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151447.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151446.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151443.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151448.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151442.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151449.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151441.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20150807_1149452.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20151208_1232653.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20151208_1232652.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20151208_1232651.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20151208_1232650.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20151208_1232649.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20141203_969853.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20160409_1312412.png" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20160410_1313447.jpg" />
+<meta property="og:image" content="http://img-cdn.jg.jugem.jp/12c/421788/20160625_1363284.jpg" />
 
-<meta name="robots" content="max-image-preview:large" />
-<meta name="twitter:site" content="@Asato55562159" />
-<meta name="twitter:title" content="2020å¹´11æœˆ : æ²–ç¸„çœŸæ¨¹é“å ´æ—¥èªŒ" />
-<meta name="twitter:description" content="æ²–ç¸„ã§1986å¹´ã«ã‚¹ã‚¿ãƒ¼ãƒˆã—ãŸç©ºæ‰‹ã¨ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ã®çœŸæ¨¹é“å ´æ²–ç¸„æ”¯éƒ¨ï¼ˆçœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯ï¼‰ã®ãƒ–ãƒ­ã‚°ã§ã™ã€‚ãƒ—ãƒ©ã‚¹2024ã‹ã‚‰çœŸæ¨¹ã‚¸ãƒ ç³¸æº€ã®ãƒ–ãƒ­ã‚°ã‚‚ã€‚" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image:src" content="https://livedoor.blogimg.jp/makidojookinawa/imgs/b/5/b5dba76d.jpg" />
-<link rel="alternate" media="handheld" type="application/xhtml+xml" href="https://kakidamishi.doorblog.jp/" />
+<link rel="canonical" href="https://nmf.jugem.jp/" />
+<link rel="prev" href="https://nmf.jugem.jp/?page=4" />
 
-<title>November 2020 : æ²–ç¸„çœŸæ¨¹é“å ´æ—¥èªŒ</title>
-<!--[if lt IE 9]>
-<script src="https://parts.blog.livedoor.jp/js/html5.js"></script>
-<![endif]-->
-<script src="https://parts.blog.livedoor.jp/js/usr/import.js"></script>
+<link rel="next" href="https://nmf.jugem.jp/?page=6" />
+
+<link rel="shortcut icon" href="https://imaging.jugem.jp/portal/img/favicon.ico" />
+<link rel="apple-touch-icon" href="https://imaging.jugem.jp/portal/img/apple-touch-icon.png" />
+<meta name="twitter:card" content="summary" />
+<script async='async' src='https://securepubads.g.doubleclick.net/tag/js/gpt.js'></script>
+
+<script async src="https://fam.adingo.jp/bid-strap/jugem/pb.js"></script>
+
 <script>
-$(function(){
-    $('.photoEntry').each(function() {
-        if(0 < $(this).find('img').size()) {
-            $(this).addClass('hasImage')
-        }else{
-            $(this).addClass('hasntImage')
-        }
-    })
-    $('.hasImage').hover(
-        function(){
-            $('.listImage', this).find('img').stop().fadeTo("fast", 0.6);
-        },
-        function(){
-            $('.listImage', this).find('img').stop().fadeTo("fast", 1.0);
-        }
-    );
-});
+  var bsttag = window.bsttag || {cmd: []};
+  bsttag.failSafeTimeout = 3000; //header biddingÁ´ÂÎ¤Î¥¿¥¤¥à¥¢¥¦¥È
+  bsttag.launchAuction = function (slots) {
+    var hbm = {};
+    bsttag.cmd.push(function(cmd) {
+      hbm = cmd.requestBids({adUnits: slots});
+    });
+    setTimeout(function () {
+      if (hbm.isRequestSent) {
+        return;
+      }
+      hbm.isRequestSent = true;
+      googletag.cmd.push(function() {
+        googletag.pubads().refresh(slots);
+      });
+    }, bsttag.failSafeTimeout);
+  };
 </script>
-<script async type="text/javascript" src="https://cdp.livedoor.com/client.js?id=GKWANY"></script>
-<script>
-  window.livedoorCdpRequest = window.livedoorCdpRequest || [];
-  window.livedoorCdpRequest.push({
-    method: 'pageview',
-    data: {'blogid': '5814000','category': '10','device': 'pc','division': '0','parent_category': '6','pattern': 'monthly','role': 'jp'}
+
+<script type="text/javascript">
+  window.googletag = window.googletag || {cmd: []};
+  googletag.cmd.push(function () {
+    function randomInt(min, max) {
+      return Math.floor( Math.random() * (max + 1 - min) ) + min;
+    }
+    googletag.defineSlot('/66065524/jugem_pc_active/jugem_pc_active_footer_1_left', [300, 250], 'div-gpt-ad-1621995771513-0').addService(googletag.pubads());
+googletag.defineSlot('/66065524/jugem_pc_active/jugem_pc_active_footer_1_right', [300, 250], 'div-gpt-ad-1621995717528-0').addService(googletag.pubads());
+googletag.defineSlot('/66065524/jugem_pc_active/jugem_pc_active_footer_2_left', [300, 250], 'div-gpt-ad-1621996027683-0').addService(googletag.pubads());
+googletag.defineSlot('/66065524/jugem_pc_active/jugem_pc_active_footer_2_right', [300, 250], 'div-gpt-ad-1621995812598-0').addService(googletag.pubads());
+
+    googletag.pubads().setTargeting("fluct_ad_group", String(randomInt(1, 10)));
+    googletag.pubads().enableSingleRequest();
+    googletag.pubads().disableInitialLoad();
+    googletag.enableServices();
+    
+    
+    bsttag.launchAuction();
   });
 </script>
-<script type="application/javascript" src="//anymind360.com/js/20213/ats.js"></script>
 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QYWGVMVE0L"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
 
-<meta name="referrer" content="always">
-<meta name="referrer" content="unsafe-url">
+  gtag('config', 'G-QYWGVMVE0L');
+</script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  var dimensionValuePlanId = '0';
+  var dimensionValueInactive = 'none';
+  var dimensionValueSmpTemplateId = 'none';
+  var dimensionValuePromotionPlus = 'none';
+  var dimensionValueTestPattern = 'none';
+  var dimensionValueAuthority = 'none';
+  ga('create', 'UA-26106898-2', {'name': 'jugemTracker'}, {'allowLinker': true});
+  
+  ga('jugemTracker.require', 'linker');
+  ga('jugemTracker.linker:autoLink', ['jugem.jp', 'jugemkey.jp', 'support.paperboy.co.jp'], false, true);
+  ga('jugemTracker.set', 'dimension1', dimensionValuePlanId);
+  ga('jugemTracker.set', 'dimension2', dimensionValueInactive);
+  ga('jugemTracker.set', 'dimension3', dimensionValueSmpTemplateId);
+  ga('jugemTracker.set', 'dimension8', dimensionValuePromotionPlus);
+  ga('jugemTracker.set', 'dimension9', dimensionValueTestPattern);
+  ga('jugemTracker.set', 'dimension10', dimensionValueAuthority);
+  ga('jugemTracker.send', 'pageview');
+
+  window.onerror = function(msg, url, line) {
+      ga("jugemTracker.send", "exception", { "exDescription": "@" + window.location.href + ";" + msg + ";" + url + ";" + line });
+        return true;
+  };
+</script>
 
 </head>
-<body class="page-category layout-1col">
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KN4G59GG"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) --><script type="text/javascript"><!--
-var ld_blog_vars = {
-  provider_id : '1',
-  provider_name : 'livedoor',
-  id : '5814000',
-  name : 'makidojookinawa',
-  charset : 'utf8',
-  url : 'https://kakidamishi.doorblog.jp/',
-  title : 'æ²–ç¸„çœŸæ¨¹é“å ´æ—¥èªŒ',
-  blog_design: {
-      version: 1
-  },
-  blog_category: {
-    id: '10',
-    permalink: 'https://blog.livedoor.com/category/10/',
-    name: 'ã‚¹ãƒãƒ¼ãƒ„(ç·åˆ) > æ ¼é—˜æŠ€',
-    is_adult : 0,
-    is_gambling : 0,
-    hierarchy: [{ id: '6', name: 'ã‚¹ãƒãƒ¼ãƒ„(ç·åˆ)', permalink: 'https://blog.livedoor.com/category/6/' },{ id: '10', name: 'æ ¼é—˜æŠ€', permalink: 'https://blog.livedoor.com/category/10/' }]
-  },
-  current_page : {
-    type : 'monthly',
-    year : '2020', month : '11',    page : '1'
-  },
-  articles : [  ]
-};
-//-->
-</script><div id="analyzer_tags" style="display:none">
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/c2.js?v=20191010"></script>
-<script type="text/javascript">blog_counter('makidojookinawa', 5814000, 'https://kakidamishi.doorblog.jp/')</script>
-</div><script type="text/javascript" src="https://parts.blog.livedoor.jp/js/smartphone.js?v=20200824"></script>
-<script type="text/javascript" src="https://kakidamishi.doorblog.jp/settings/header.js?v=20230927"></script><script type="text/javascript" src="https://kakidamishi.doorblog.jp/settings/ad.js"></script>
-<script type="text/javascript">
-var palette_src = 'https://parts.blog.livedoor.jp/img/emoji/1/palette.png';
-if (typeof IMAGE_CACHE == 'object' && IMAGE_CACHE['emoji_palette']) IMAGE_CACHE['emoji_palette'].src = palette_src;
-</script>
+<body onload="javascript:initval();">
+<div id="header">
 
-<!-- Blog Common Header // -->
-<!-- // Blog Common Header -->
+	<h2 class="site_title"><a href="https://nmf.jugem.jp/">ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ</a></h2>
+	<h6 class="description">¥¢¥Þ¥Á¥å¥¢³ÊÆ®µ»Âç²ñ¡ØBRAVE¡Ù´ä¼ê¸©À¹²¬»Ô</h6>
 
-
+</div>
 <div id="wrapper">
-
-    <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ -->
-    <header id="blog-header">
-        <div class="container01">
-            <!-- ãƒ–ãƒ­ã‚°ã‚¿ã‚¤ãƒˆãƒ«-->
-            <h1 id="blog-title"><a href="https://kakidamishi.doorblog.jp/">æ²–ç¸„çœŸæ¨¹é“å ´æ—¥èªŒ</a></h1>
-            <!-- /ãƒ–ãƒ­ã‚°ã‚¿ã‚¤ãƒˆãƒ« -->
-            <!-- ãƒ˜ãƒƒãƒ€ãƒ¼ãƒŠãƒ“ã‚²ãƒ¼ã‚·ãƒ§ãƒ³ -->
-            <div class="blog-header-nav">
-                <ul>
-                    <li><a href="#">About</a></li>
-                    <li><a href="#">Profile</a></li>
-                    <li><a href="#">X</a></li>
-                    <li class="last"><a href="#">Facebook</a></li>
-                </ul>
-            </div>
-            <!-- /ãƒ˜ãƒƒãƒ€ãƒ¼ãƒŠãƒ“ã‚²ãƒ¼ã‚·ãƒ§ãƒ³ -->
-        </div>
-    </header>
-    <!-- /ãƒ˜ãƒƒãƒ€ãƒ¼ -->
+<div id="content">
 
 
-    <section id="content">
 
-        <div class="container01">
-            <!-- èª¬æ˜Ž  -->
-            <h2 id="blog-description">æ²–ç¸„ã§1986å¹´ã«ã‚¹ã‚¿ãƒ¼ãƒˆã—ãŸç©ºæ‰‹ã¨ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ã®çœŸæ¨¹é“å ´æ²–ç¸„æ”¯éƒ¨ï¼ˆçœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯ï¼‰ã®ãƒ–ãƒ­ã‚°ã§ã™ã€‚ãƒ—ãƒ©ã‚¹2024ã‹ã‚‰çœŸæ¨¹ã‚¸ãƒ ç³¸æº€ã®ãƒ–ãƒ­ã‚°ã‚‚ã€‚</h2>
-            <!-- /èª¬æ˜Ž -->
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=223">G-rule¥é¥ó¥­¥ó¥°¹¹¿·</a></div>
+<div class="entry_date">2016.12.01 Thursday <a href="./?eid=223">10:36</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><!-- google_ad_section_start(name=description) --><p><img alt="" class="pict" height="480" src="http://img-cdn.jg.jugem.jp/12c/421788/20160625_1363284.jpg" style="width: 282px; height: 164px" width="991" /></p>
 
-            <span class="bdr"></span>
-
-            <div class="archives-header" id="category-header">
-                <h1>November 2020</h1>
-            </div>
-
-        </div><!-- /container -->
-
-
-        <div class="container02 indexPhotoEntry">
-            <!-- google_ad_section_start -->
-            <div class="autopagerize_page_element">
-
-<script type="text/javascript"><!--
-  if (ld_blog_vars) {
-     ld_blog_vars.articles.push({
-       id : '57446929',
-       permalink : 'https://kakidamishi.doorblog.jp/archives/57446929.html',
-       title : 'æ˜Žæ—¥ã‹ã‚‰12æœˆã€æœ€æ–°çµ„ã¿ã‚ã›ã‚’æŽ²è¼‰ã—ã¾ã™ã€‚',
-       categories : [ { id:'1068697', name:'è©¦åˆãƒ»å¤§ä¼š', permalink:'https://kakidamishi.doorblog.jp/archives/cat_1068697.html' }, { id:'', name:'', permalink:'' } ],
-       date : '2020-11-30 23:40:44'
-     });
-  }
-//-->
+<p>BRAVE¥°¥é¥Ã¥×¥ê¥ó¥°<br />
+»ÃÄê¥é¥ó¥­¥ó¥°(2016Ç¯12·î²þÄû)<br />
+<br />
+¢¨²áµî1Ç¯´Ö(2015Ç¯4·îÂç²ñ°Ê¹ß)¤Ë½Ð¾ì¤·¤¿Áª¼ê¤¬ÂÐ¾Ý¤È¤Ê¤ê¤Þ¤¹<br />
+¢¨¥×¥íÁª¼ê¤ÏÂÐ¾Ý³°¤È¤Ê¤ê¤Þ¤¹<br />
+<br />
+<span style="color: #0000ff">-60kgµé</span><br />
+²¦¼Ô&hellip;¶õ°Ì<br />
+1°Ì&hellip;¶õ°Ì<br />
+2°Ì&hellip;ÃÓÅç Í´²ð(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+3°Ì&hellip;À¯ÌÚ ÂÀÏº(GRAACA MMA)<br />
+4°Ì&hellip;¶õ°Ì<br />
+5°Ì&hellip;¶õ°Ì<br />
+<br />
+<span style="color: #0000ff">-65kgµé</span><br />
+²¦¼Ô&hellip;¶õ°Ì<br />
+1°Ì&hellip;¶õ°Ì<br />
+2°Ì&hellip;¸åÆ£ ½¨¼ù(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+3°Ì&hellip;º´¡¹ÌÚ ¾Ä(¥ª¡¼¥¬¥Õ¥£¥¹¥È)<br />
+4°Ì&hellip;Ì¾µ×°æ Íª(¥ª¡¼¥¬¥Õ¥£¥¹¥È)<br />
+5°Ì&hellip;ÀÐÅÄ ÂóÌé(°ì´Ý½À½Ñ)<br />
+<br />
+<span style="color: #0000ff">-70kgµé</span><br />
+²¦¼Ô&hellip;¶õ°Ì<br />
+1°Ì&hellip;¶õ°Ì<br />
+2°Ì&hellip;¿å¾å Î´»°(GRAACA MMA)<br />
+3°Ì&hellip;À¾¿¹ ÁÔÊ¿(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+4°Ì&hellip;»ÔÀî °¦³¤(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+5°Ì&hellip;Ê¿ ÏÂÌé(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+<br />
+<span style="color: #0000ff">-75kgµé</span><br />
+²¦¼Ô&hellip;¶õ°Ì<br />
+1°Ì&hellip;¶õ°Ì<br />
+2°Ì&hellip;¹â¶¶Àµ¼÷(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+3°Ì&hellip;Ñ£ À¯½Õ(¥µ¥¤¥È¡¼Ðò´Û)<br />
+4°Ì&hellip;Ä¹Æî ¿ò»Ö(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+5°Ì&hellip;»Íºî ¹Ò(¥ï¥ó¥Õ¥©¥ë¥Æ¥£¡¼)<br />
+<br />
+<span style="color: #0000ff">-80kgµé</span><br />
+²¦¼Ô&hellip;¶õ°Ì<br />
+1°Ì&hellip;¶õ°Ì<br />
+2°Ì&hellip;Ý¯Äí ÂÙÍµ(¥ï¥ó¥Õ¥©¥ë¥Æ¥£¡¼)<br />
+3°Ì&hellip;º´Æ£ ÃÎ¾¼(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+4°Ì&hellip;È¢ÀÐ Ê¸É§(¥Þ¥¹¥é¥ªµÜ¸Å)<br />
+5°Ì&hellip;ÃöËô ÎÏ(¥¹¥«¡¼¥Õ¥£¥¹¥È)</p>
+<br />
+<span style="color: #0000ff">+80kgµé</span><br />
+²¦¼Ô&hellip;¶õ°Ì<br />
+1°Ì&hellip;¶õ°Ì<br />
+2°Ì&hellip;¶õ°Ì<br />
+3°Ì&hellip;¶õ°Ì<br />
+4°Ì&hellip;¶õ°Ì<br />
+5°Ì&hellip;°ËÆ£ ²íÊ¸(¥µ¥¤¥È¡¼Ðò´Û)</p>
+<div id="gEntryAdContainer" style="padding:10px 0px;display:none;"></div><span name="svno" svno="302" adptn="0" style="display:none;"></span>
+<script type="text/javascript" charset="euc-jp">
+if(navigator.userAgent != 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)' && 
+   document.referrer.match(/http:\/\/www.facebook.com\/plugins\/like.php/i) === null && 
+   (location.hostname.match(/jugem.jp/i) !== null ||
+   location.hostname.match(/jugem.cc/i) !== null)){
+	document.write('<script type="text/javascript" charset="euc-jp" src="https://imaging.jugem.jp/ad/jg_ads_init_display.js?20140528"><\/script>');
+}
 </script>
-
-
-            <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://kakidamishi.doorblog.jp/archives/57446929.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/makidojookinawa/57446929"
-    dc:title="æ˜Žæ—¥ã‹ã‚‰12æœˆã€æœ€æ–°çµ„ã¿ã‚ã›ã‚’æŽ²è¼‰ã—ã¾ã™ã€‚"
-    dc:identifier="https://kakidamishi.doorblog.jp/archives/57446929.html"
-    dc:subject="è©¦åˆãƒ»å¤§ä¼š"
-    dc:description="ç›´å‰ã«æ€ªæˆ‘ã«ã‚ˆã‚‹æ£„æ¨©ãªã©ãŒã‚ã‚Šã€å¯¾æˆ¦è¡¨ãŒå¤‰æ›´ã«ãªã£ã¦ã„ã‚‹ã¨æ€ã„ã¾ã™ã€‚"
-    dc:creator="makidojookinawa"
-    dc:date="2020-11-30T23:40:44+09:00" />
-</rdf:RDF>
--->
-<div id="ad_rs" class="ad_rs_b"></div>
-            <!-- è¨˜äº‹å…¨ä½“ -->
-            <div class="photoEntry article first-article" itemscope itemtype="http://schema.org/BlogPosting">
-                <div class="photoEntryBox">
-                    <!-- ç”»åƒ -->                    
-                    <div class="listImage">
-                        <a href="https://kakidamishi.doorblog.jp/archives/57446929.html" itemprop="url"><img src="https://resize.blogsys.jp/eb2ac9ee7757ed9d7e38dcbc6d071d5c8300892b/crop1/240x240/https://livedoor.blogimg.jp/makidojookinawa/imgs/d/2/d2dba9ac-s.jpg" /></a>
-                    </div>
-                    
-                    <!-- /ç”»åƒ -->
-                    <a href="https://kakidamishi.doorblog.jp/archives/57446929.html" itemprop="url">
-                    <div class="entryTtlBox">
-                        <!-- ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <h1 itemprop="name">æ˜Žæ—¥ã‹ã‚‰12æœˆã€æœ€æ–°çµ„ã¿ã‚ã›ã‚’æŽ²è¼‰ã—ã¾ã™ã€‚</h1>
-                        <!-- /ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <!-- æ›´æ–°æ—¥ -->
-                        <p class="photo-date"><time datetime="2020-11-30T23:40:44+09:00" pubdate="pubdate">November 30, 2020</time></p>
-                        <!-- /æ›´æ–°æ—¥ -->
-                    </div><!-- /entryTtlBox -->
-                    </a>
-                </div><!-- /photoEntryBox -->
-            </div><!-- /photoEntry -->
-            <!-- /è¨˜äº‹å…¨ä½“ -->
-            
-<script type="text/javascript"><!--
-  if (ld_blog_vars) {
-     ld_blog_vars.articles.push({
-       id : '57445560',
-       permalink : 'https://kakidamishi.doorblog.jp/archives/57445560.html',
-       title : 'æ ¼é—˜æŠ€ã®é­…åŠ›',
-       categories : [ { id:'1076395', name:'æ—¥ã€…é›‘æ„Ÿ', permalink:'https://kakidamishi.doorblog.jp/archives/cat_1076395.html' }, { id:'', name:'', permalink:'' } ],
-       date : '2020-11-30 14:27:00'
-     });
-  }
-//-->
-</script>
-
-
-            <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://kakidamishi.doorblog.jp/archives/57445560.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/makidojookinawa/57445560"
-    dc:title="æ ¼é—˜æŠ€ã®é­…åŠ›"
-    dc:identifier="https://kakidamishi.doorblog.jp/archives/57445560.html"
-    dc:subject="æ—¥ã€…é›‘æ„Ÿ"
-    dc:description="ç¬¬ä½•è©¦åˆã ã£ãŸã‹ã¯æ›¸ã‹ãªã„ãŒã€ã‚ã®ãƒ©ã‚¦ãƒ³ãƒ‰ã§ç¢ºå®Ÿã«é¡”ã¤ããŒå¤‰ã‚ã£ãŸã€‚"
-    dc:creator="makidojookinawa"
-    dc:date="2020-11-30T14:27:00+09:00" />
-</rdf:RDF>
--->
-
-            <!-- è¨˜äº‹å…¨ä½“ -->
-            <div class="photoEntry article" itemscope itemtype="http://schema.org/BlogPosting">
-                <div class="photoEntryBox">
-                    <!-- ç”»åƒ -->                    
-                    <!-- /ç”»åƒ -->
-                    <a href="https://kakidamishi.doorblog.jp/archives/57445560.html" itemprop="url">
-                    <div class="entryTtlBox">
-                        <!-- ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <h1 itemprop="name">æ ¼é—˜æŠ€ã®é­…åŠ›</h1>
-                        <!-- /ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <!-- æ›´æ–°æ—¥ -->
-                        <p class="photo-date"><time datetime="2020-11-30T14:27:00+09:00" pubdate="pubdate">November 30, 2020</time></p>
-                        <!-- /æ›´æ–°æ—¥ -->
-                    </div><!-- /entryTtlBox -->
-                    </a>
-                </div><!-- /photoEntryBox -->
-            </div><!-- /photoEntry -->
-            <!-- /è¨˜äº‹å…¨ä½“ -->
-            
-<script type="text/javascript"><!--
-  if (ld_blog_vars) {
-     ld_blog_vars.articles.push({
-       id : '57440003',
-       permalink : 'https://kakidamishi.doorblog.jp/archives/57440003.html',
-       title : 'æ²–ç¸„ã‹ã‚‰ä»™å°ã¸ã€æ¸©åº¦å·®20åº¦ã®æ—…ã€‚',
-       categories : [ { id:'1068697', name:'è©¦åˆãƒ»å¤§ä¼š', permalink:'https://kakidamishi.doorblog.jp/archives/cat_1068697.html' }, { id:'', name:'', permalink:'' } ],
-       date : '2020-11-28 22:10:00'
-     });
-  }
-//-->
-</script>
-
-
-            <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://kakidamishi.doorblog.jp/archives/57440003.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/makidojookinawa/57440003"
-    dc:title="æ²–ç¸„ã‹ã‚‰ä»™å°ã¸ã€æ¸©åº¦å·®20åº¦ã®æ—…ã€‚"
-    dc:identifier="https://kakidamishi.doorblog.jp/archives/57440003.html"
-    dc:subject="è©¦åˆãƒ»å¤§ä¼š"
-    dc:description="æ˜Žæ—¥ã¯RKAã®ã‚¿ã‚¤ãƒˆãƒ«ãƒžãƒƒãƒãŒã“ã“ä»™å°ã«ã¦è¡Œã‚ã‚Œã‚‹ï¼ã€€ï¼ˆä»™å°é§…ã®ã†ãˆã«ã¯ã‚­ãƒ¬ã‚¤ãªæœˆãŒâ€¦ã€‚ï¼‰æˆ‘ã€…ãŒã‚¤ãƒ™ãƒ³ãƒˆã‚’å°ä¼‘æ­¢ã—ã¦ã‚‹é–“ã¯ãƒ‰ãƒ©ã‚´ãƒ³ã‚¸ãƒ ã®ä½è—¤ä¼šé•·ãŒã‚„ã£ã¦ãã‚Œã‚‹ã€‚ãªã‚“ã¨ã‚‚ã‚ã‚ŠãŒãŸã„è©±ã€‚"
-    dc:creator="makidojookinawa"
-    dc:date="2020-11-28T22:10:00+09:00" />
-</rdf:RDF>
--->
-
-            <!-- è¨˜äº‹å…¨ä½“ -->
-            <div class="photoEntry article" itemscope itemtype="http://schema.org/BlogPosting">
-                <div class="photoEntryBox">
-                    <!-- ç”»åƒ -->                    
-                    <div class="listImage">
-                        <a href="https://kakidamishi.doorblog.jp/archives/57440003.html" itemprop="url"><img src="https://resize.blogsys.jp/63e10f46ae01e551d58a090ee3cc68c594063385/crop1/240x240/https://livedoor.blogimg.jp/makidojookinawa/imgs/f/d/fd76d92a-s.jpg" /></a>
-                    </div>
-                    
-                    <!-- /ç”»åƒ -->
-                    <a href="https://kakidamishi.doorblog.jp/archives/57440003.html" itemprop="url">
-                    <div class="entryTtlBox">
-                        <!-- ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <h1 itemprop="name">æ²–ç¸„ã‹ã‚‰ä»™å°ã¸ã€æ¸©åº¦å·®20åº¦ã®æ—…ã€‚</h1>
-                        <!-- /ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <!-- æ›´æ–°æ—¥ -->
-                        <p class="photo-date"><time datetime="2020-11-28T22:10:00+09:00" pubdate="pubdate">November 28, 2020</time></p>
-                        <!-- /æ›´æ–°æ—¥ -->
-                    </div><!-- /entryTtlBox -->
-                    </a>
-                </div><!-- /photoEntryBox -->
-            </div><!-- /photoEntry -->
-            <!-- /è¨˜äº‹å…¨ä½“ -->
-            
-<script type="text/javascript"><!--
-  if (ld_blog_vars) {
-     ld_blog_vars.articles.push({
-       id : '57438044',
-       permalink : 'https://kakidamishi.doorblog.jp/archives/57438044.html',
-       title : 'å°‘ãªã‚ã®ã‚¹ãƒ‘ãƒ¼ã§ã—ãŸãŒç¶™ç¶šãŒå¤§äº‹ã§ã™',
-       categories : [ { id:'1068695', name:'çœŸæ¨¹é“å ´ã‚¸ãƒ ã«ã¤ã„ã¦', permalink:'https://kakidamishi.doorblog.jp/archives/cat_1068695.html' }, { id:'', name:'', permalink:'' } ],
-       date : '2020-11-28 08:53:04'
-     });
-  }
-//-->
-</script>
-
-
-            <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://kakidamishi.doorblog.jp/archives/57438044.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/makidojookinawa/57438044"
-    dc:title="å°‘ãªã‚ã®ã‚¹ãƒ‘ãƒ¼ã§ã—ãŸãŒç¶™ç¶šãŒå¤§äº‹ã§ã™"
-    dc:identifier="https://kakidamishi.doorblog.jp/archives/57438044.html"
-    dc:subject="çœŸæ¨¹é“å ´ã‚¸ãƒ ã«ã¤ã„ã¦"
-    dc:description="æ¯Žé€±è¡Œã‚ã‚Œã‚‹ã‚¹ãƒ‘ãƒ¼ç·´ç¿’ä¼šæ˜¨æ—¥ã¯è©¦åˆ1é€±é–“å‰ã®é¸æ‰‹ãŒå¤šãã¾ãŸæ˜Žæ—¥è©¦åˆã®é¸æ‰‹ã‚‚ã„ãŸã®ã§ã€ã‚„ã‚„å°‘ãªã‚ã€‚"
-    dc:creator="makidojookinawa"
-    dc:date="2020-11-28T08:53:04+09:00" />
-</rdf:RDF>
--->
-
-            <!-- è¨˜äº‹å…¨ä½“ -->
-            <div class="photoEntry article" itemscope itemtype="http://schema.org/BlogPosting">
-                <div class="photoEntryBox">
-                    <!-- ç”»åƒ -->                    
-                    <div class="listImage">
-                        <a href="https://kakidamishi.doorblog.jp/archives/57438044.html" itemprop="url"><img src="https://resize.blogsys.jp/140aa0ecb9aa7567ec67d775643dd842ca789885/crop1/240x240/https://livedoor.blogimg.jp/makidojookinawa/imgs/1/b/1b4c453c-s.jpg" /></a>
-                    </div>
-                    
-                    <!-- /ç”»åƒ -->
-                    <a href="https://kakidamishi.doorblog.jp/archives/57438044.html" itemprop="url">
-                    <div class="entryTtlBox">
-                        <!-- ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <h1 itemprop="name">å°‘ãªã‚ã®ã‚¹ãƒ‘ãƒ¼ã§ã—ãŸãŒç¶™ç¶šãŒå¤§äº‹ã§ã™</h1>
-                        <!-- /ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <!-- æ›´æ–°æ—¥ -->
-                        <p class="photo-date"><time datetime="2020-11-28T08:53:04+09:00" pubdate="pubdate">November 28, 2020</time></p>
-                        <!-- /æ›´æ–°æ—¥ -->
-                    </div><!-- /entryTtlBox -->
-                    </a>
-                </div><!-- /photoEntryBox -->
-            </div><!-- /photoEntry -->
-            <!-- /è¨˜äº‹å…¨ä½“ -->
-            
-<script type="text/javascript"><!--
-  if (ld_blog_vars) {
-     ld_blog_vars.articles.push({
-       id : '57436653',
-       permalink : 'https://kakidamishi.doorblog.jp/archives/57436653.html',
-       title : 'æ˜Žæ—¥ã¯ä»™å°ã«é å¾ã—ã¾ã™',
-       categories : [ { id:'1076395', name:'æ—¥ã€…é›‘æ„Ÿ', permalink:'https://kakidamishi.doorblog.jp/archives/cat_1076395.html' }, { id:'', name:'', permalink:'' } ],
-       date : '2020-11-27 23:02:00'
-     });
-  }
-//-->
-</script>
-
-
-            <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://kakidamishi.doorblog.jp/archives/57436653.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/makidojookinawa/57436653"
-    dc:title="æ˜Žæ—¥ã¯ä»™å°ã«é å¾ã—ã¾ã™"
-    dc:identifier="https://kakidamishi.doorblog.jp/archives/57436653.html"
-    dc:subject="æ—¥ã€…é›‘æ„Ÿ"
-    dc:description="RKAã®ã‚¿ã‚¤ãƒˆãƒ«ãƒžãƒƒãƒ ãŒä»™å°ã§ã‚ã‚‹ã®ã§è¡Œã£ã¦ãã¾ã™ã€‚"
-    dc:creator="makidojookinawa"
-    dc:date="2020-11-27T23:02:00+09:00" />
-</rdf:RDF>
--->
-
-            <!-- è¨˜äº‹å…¨ä½“ -->
-            <div class="photoEntry article" itemscope itemtype="http://schema.org/BlogPosting">
-                <div class="photoEntryBox">
-                    <!-- ç”»åƒ -->                    
-                    <div class="listImage">
-                        <a href="https://kakidamishi.doorblog.jp/archives/57436653.html" itemprop="url"><img src="https://resize.blogsys.jp/08766a020c56ac0f92af3470bfd30e55d72b12c0/crop1/240x240/https://livedoor.blogimg.jp/makidojookinawa/imgs/9/a/9a74513a-s.jpg" /></a>
-                    </div>
-                    
-                    <!-- /ç”»åƒ -->
-                    <a href="https://kakidamishi.doorblog.jp/archives/57436653.html" itemprop="url">
-                    <div class="entryTtlBox">
-                        <!-- ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <h1 itemprop="name">æ˜Žæ—¥ã¯ä»™å°ã«é å¾ã—ã¾ã™</h1>
-                        <!-- /ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <!-- æ›´æ–°æ—¥ -->
-                        <p class="photo-date"><time datetime="2020-11-27T23:02:00+09:00" pubdate="pubdate">November 27, 2020</time></p>
-                        <!-- /æ›´æ–°æ—¥ -->
-                    </div><!-- /entryTtlBox -->
-                    </a>
-                </div><!-- /photoEntryBox -->
-            </div><!-- /photoEntry -->
-            <!-- /è¨˜äº‹å…¨ä½“ -->
-            
-<script type="text/javascript"><!--
-  if (ld_blog_vars) {
-     ld_blog_vars.articles.push({
-       id : '57435634',
-       permalink : 'https://kakidamishi.doorblog.jp/archives/57435634.html',
-       title : 'ãƒžã‚¦ã‚¹ãƒ”ãƒ¼ã‚¹ã¨ãƒ•ã‚¡ãƒ¼ãƒ«ã‚«ãƒƒãƒ—',
-       categories : [ { id:'1068697', name:'è©¦åˆãƒ»å¤§ä¼š', permalink:'https://kakidamishi.doorblog.jp/archives/cat_1068697.html' }, { id:'', name:'', permalink:'' } ],
-       date : '2020-11-27 16:19:00'
-     });
-  }
-//-->
-</script>
-
-
-            <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://kakidamishi.doorblog.jp/archives/57435634.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/makidojookinawa/57435634"
-    dc:title="ãƒžã‚¦ã‚¹ãƒ”ãƒ¼ã‚¹ã¨ãƒ•ã‚¡ãƒ¼ãƒ«ã‚«ãƒƒãƒ—"
-    dc:identifier="https://kakidamishi.doorblog.jp/archives/57435634.html"
-    dc:subject="è©¦åˆãƒ»å¤§ä¼š"
-    dc:description="æŒã£ã¦ã¾ã™ã‹ï¼Ÿå£ã®ä¸­ã‚’åˆ‡ã‚‰ãªã„ã‚ˆã†ã«ã™ã‚‹ãƒžã‚¦ã‚¹ãƒ”ãƒ¼ã‚¹ã¯å¤§åˆ‡ã§ã™ã€‚"
-    dc:creator="makidojookinawa"
-    dc:date="2020-11-27T16:19:00+09:00" />
-</rdf:RDF>
--->
-
-            <!-- è¨˜äº‹å…¨ä½“ -->
-            <div class="photoEntry article" itemscope itemtype="http://schema.org/BlogPosting">
-                <div class="photoEntryBox">
-                    <!-- ç”»åƒ -->                    
-                    <!-- /ç”»åƒ -->
-                    <a href="https://kakidamishi.doorblog.jp/archives/57435634.html" itemprop="url">
-                    <div class="entryTtlBox">
-                        <!-- ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <h1 itemprop="name">ãƒžã‚¦ã‚¹ãƒ”ãƒ¼ã‚¹ã¨ãƒ•ã‚¡ãƒ¼ãƒ«ã‚«ãƒƒãƒ—</h1>
-                        <!-- /ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <!-- æ›´æ–°æ—¥ -->
-                        <p class="photo-date"><time datetime="2020-11-27T16:19:00+09:00" pubdate="pubdate">November 27, 2020</time></p>
-                        <!-- /æ›´æ–°æ—¥ -->
-                    </div><!-- /entryTtlBox -->
-                    </a>
-                </div><!-- /photoEntryBox -->
-            </div><!-- /photoEntry -->
-            <!-- /è¨˜äº‹å…¨ä½“ -->
-            
-<script type="text/javascript"><!--
-  if (ld_blog_vars) {
-     ld_blog_vars.articles.push({
-       id : '57434899',
-       permalink : 'https://kakidamishi.doorblog.jp/archives/57434899.html',
-       title : 'æ—¥æ—¥ã«æ–°ãŸãªã‚Š',
-       categories : [ { id:'1333715', name:'æœã‚­ãƒƒã‚¯', permalink:'https://kakidamishi.doorblog.jp/archives/cat_1333715.html' }, { id:'', name:'', permalink:'' } ],
-       date : '2020-11-27 11:40:00'
-     });
-  }
-//-->
-</script>
-
-
-            <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://kakidamishi.doorblog.jp/archives/57434899.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/makidojookinawa/57434899"
-    dc:title="æ—¥æ—¥ã«æ–°ãŸãªã‚Š"
-    dc:identifier="https://kakidamishi.doorblog.jp/archives/57434899.html"
-    dc:subject="æœã‚­ãƒƒã‚¯"
-    dc:description="ç”Ÿãã¦ã‚‹é™ã‚Šã€äººã¯é€²æ­©ã—ã¦ã¾ã™ã€‚ã•ã‚ã€ä»Šæœã‚‚çˆ½å¿«ã€‚æ²–ç¸„ã«ç”Ÿã¾ã‚Œã¦è‰¯ã‹ã£ãŸâ˜ºï¸"
-    dc:creator="makidojookinawa"
-    dc:date="2020-11-27T11:40:00+09:00" />
-</rdf:RDF>
--->
-
-            <!-- è¨˜äº‹å…¨ä½“ -->
-            <div class="photoEntry article" itemscope itemtype="http://schema.org/BlogPosting">
-                <div class="photoEntryBox">
-                    <!-- ç”»åƒ -->                    
-                    <div class="listImage">
-                        <a href="https://kakidamishi.doorblog.jp/archives/57434899.html" itemprop="url"><img src="https://resize.blogsys.jp/a7282579f895c0ee54ec4d71b4444e893afd22b3/crop1/240x240/https://livedoor.blogimg.jp/makidojookinawa/imgs/d/0/d0f774d2-s.jpg" /></a>
-                    </div>
-                    
-                    <!-- /ç”»åƒ -->
-                    <a href="https://kakidamishi.doorblog.jp/archives/57434899.html" itemprop="url">
-                    <div class="entryTtlBox">
-                        <!-- ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <h1 itemprop="name">æ—¥æ—¥ã«æ–°ãŸãªã‚Š</h1>
-                        <!-- /ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <!-- æ›´æ–°æ—¥ -->
-                        <p class="photo-date"><time datetime="2020-11-27T11:40:00+09:00" pubdate="pubdate">November 27, 2020</time></p>
-                        <!-- /æ›´æ–°æ—¥ -->
-                    </div><!-- /entryTtlBox -->
-                    </a>
-                </div><!-- /photoEntryBox -->
-            </div><!-- /photoEntry -->
-            <!-- /è¨˜äº‹å…¨ä½“ -->
-            
-<script type="text/javascript"><!--
-  if (ld_blog_vars) {
-     ld_blog_vars.articles.push({
-       id : '57433178',
-       permalink : 'https://kakidamishi.doorblog.jp/archives/57433178.html',
-       title : 'æ°—åˆã‚‚å…¥ã‚Šã¾ã™ã€‚',
-       categories : [ { id:'1068695', name:'çœŸæ¨¹é“å ´ã‚¸ãƒ ã«ã¤ã„ã¦', permalink:'https://kakidamishi.doorblog.jp/archives/cat_1068695.html' }, { id:'', name:'', permalink:'' } ],
-       date : '2020-11-26 23:04:00'
-     });
-  }
-//-->
-</script>
-
-
-            <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://kakidamishi.doorblog.jp/archives/57433178.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/makidojookinawa/57433178"
-    dc:title="æ°—åˆã‚‚å…¥ã‚Šã¾ã™ã€‚"
-    dc:identifier="https://kakidamishi.doorblog.jp/archives/57433178.html"
-    dc:subject="çœŸæ¨¹é“å ´ã‚¸ãƒ ã«ã¤ã„ã¦"
-    dc:description="ã‚¢ãƒžå¤§ä¼šã¾ã§ã‚ã¨å°‘ã—ã€‚æ¥é€±ã§ã™ã€‚ãã‚“ãªæ™‚ã«ã¯ã‚¸ãƒ ã«ã„ã‚‹äººã¯çš†ã€æ°—åˆãŒå…¥ã‚‹ã€‚"
-    dc:creator="makidojookinawa"
-    dc:date="2020-11-26T23:04:00+09:00" />
-</rdf:RDF>
--->
-
-            <!-- è¨˜äº‹å…¨ä½“ -->
-            <div class="photoEntry article" itemscope itemtype="http://schema.org/BlogPosting">
-                <div class="photoEntryBox">
-                    <!-- ç”»åƒ -->                    
-                    <div class="listImage">
-                        <a href="https://kakidamishi.doorblog.jp/archives/57433178.html" itemprop="url"><img src="https://resize.blogsys.jp/552fd33e3fefb20b5d1d4486d1f329d5aa2f3a34/crop1/240x240/https://livedoor.blogimg.jp/makidojookinawa/imgs/5/7/57bdd8da-s.jpg" /></a>
-                    </div>
-                    
-                    <!-- /ç”»åƒ -->
-                    <a href="https://kakidamishi.doorblog.jp/archives/57433178.html" itemprop="url">
-                    <div class="entryTtlBox">
-                        <!-- ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <h1 itemprop="name">æ°—åˆã‚‚å…¥ã‚Šã¾ã™ã€‚</h1>
-                        <!-- /ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <!-- æ›´æ–°æ—¥ -->
-                        <p class="photo-date"><time datetime="2020-11-26T23:04:00+09:00" pubdate="pubdate">November 26, 2020</time></p>
-                        <!-- /æ›´æ–°æ—¥ -->
-                    </div><!-- /entryTtlBox -->
-                    </a>
-                </div><!-- /photoEntryBox -->
-            </div><!-- /photoEntry -->
-            <!-- /è¨˜äº‹å…¨ä½“ -->
-            
-<script type="text/javascript"><!--
-  if (ld_blog_vars) {
-     ld_blog_vars.articles.push({
-       id : '57429874',
-       permalink : 'https://kakidamishi.doorblog.jp/archives/57429874.html',
-       title : 'ã€é‡è¦ã€‘ã‚¢ãƒžå¤§ä¼šé›†åˆæ™‚é–“å¤‰æ›´ã®ãŠçŸ¥ã‚‰ã›',
-       categories : [ { id:'1068697', name:'è©¦åˆãƒ»å¤§ä¼š', permalink:'https://kakidamishi.doorblog.jp/archives/cat_1068697.html' }, { id:'', name:'', permalink:'' } ],
-       date : '2020-11-25 23:35:00'
-     });
-  }
-//-->
-</script>
-
-
-            <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://kakidamishi.doorblog.jp/archives/57429874.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/makidojookinawa/57429874"
-    dc:title="ã€é‡è¦ã€‘ã‚¢ãƒžå¤§ä¼šé›†åˆæ™‚é–“å¤‰æ›´ã®ãŠçŸ¥ã‚‰ã›"
-    dc:identifier="https://kakidamishi.doorblog.jp/archives/57429874.html"
-    dc:subject="è©¦åˆãƒ»å¤§ä¼š"
-    dc:description="ã“ã“ã§å¤§ä¼šå‡ºå ´ã•ã‚Œã‚‹çš†æ§˜ã«ãŠé¡˜ã„ãŒã‚ã‚Šã¾ã™ã€‚æ€ã„ã®å¤–ã€ãŸãã•ã‚“ã®é¸æ‰‹ãŒé›†ã¾ã£ã¦ã„ãŸã ãã€ãŸãã•ã‚“ã®è©¦åˆãŒçµ„ã¾ã‚Œã¦ã„ã¾ã™ã€‚å‚åŠ ã•ã‚ŒãŸé¸æ‰‹ã¯ã§ãã‚‹ã ã‘çµ„ã‚“ã§ã‚ã’ãŸã„ã¨RKAã®å„ä¼šé•·ãŸã¡ã¨å‹•ãã¾ã—ãŸã€‚ãã®çµæžœ68è©¦åˆã¨ãªã‚Šã¾ã—ãŸðŸ˜…"
-    dc:creator="makidojookinawa"
-    dc:date="2020-11-25T23:35:00+09:00" />
-</rdf:RDF>
--->
-
-            <!-- è¨˜äº‹å…¨ä½“ -->
-            <div class="photoEntry article" itemscope itemtype="http://schema.org/BlogPosting">
-                <div class="photoEntryBox">
-                    <!-- ç”»åƒ -->                    
-                    <div class="listImage">
-                        <a href="https://kakidamishi.doorblog.jp/archives/57429874.html" itemprop="url"><img src="https://resize.blogsys.jp/403dd506bd0a5134749742159af6b846ccab0d77/crop1/240x240/https://livedoor.blogimg.jp/makidojookinawa/imgs/8/f/8fb1656e-s.jpg" /></a>
-                    </div>
-                    
-                    <!-- /ç”»åƒ -->
-                    <a href="https://kakidamishi.doorblog.jp/archives/57429874.html" itemprop="url">
-                    <div class="entryTtlBox">
-                        <!-- ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <h1 itemprop="name">ã€é‡è¦ã€‘ã‚¢ãƒžå¤§ä¼šé›†åˆæ™‚é–“å¤‰æ›´ã®ãŠçŸ¥ã‚‰ã›</h1>
-                        <!-- /ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <!-- æ›´æ–°æ—¥ -->
-                        <p class="photo-date"><time datetime="2020-11-25T23:35:00+09:00" pubdate="pubdate">November 25, 2020</time></p>
-                        <!-- /æ›´æ–°æ—¥ -->
-                    </div><!-- /entryTtlBox -->
-                    </a>
-                </div><!-- /photoEntryBox -->
-            </div><!-- /photoEntry -->
-            <!-- /è¨˜äº‹å…¨ä½“ -->
-            
-<script type="text/javascript"><!--
-  if (ld_blog_vars) {
-     ld_blog_vars.articles.push({
-       id : '57427250',
-       permalink : 'https://kakidamishi.doorblog.jp/archives/57427250.html',
-       title : 'ã‚¢ãƒžå¤§ä¼šã¯YouTubeã«ã¦ç„¡æ–™é…ä¿¡ã—ã¾ã™ã€‚',
-       categories : [ { id:'1068697', name:'è©¦åˆãƒ»å¤§ä¼š', permalink:'https://kakidamishi.doorblog.jp/archives/cat_1068697.html' }, { id:'', name:'', permalink:'' } ],
-       date : '2020-11-25 10:08:00'
-     });
-  }
-//-->
-</script>
-
-
-            <!--
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
-         xmlns:dc="http://purl.org/dc/elements/1.1/">
-<rdf:Description
-    rdf:about="https://kakidamishi.doorblog.jp/archives/57427250.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/makidojookinawa/57427250"
-    dc:title="ã‚¢ãƒžå¤§ä¼šã¯YouTubeã«ã¦ç„¡æ–™é…ä¿¡ã—ã¾ã™ã€‚"
-    dc:identifier="https://kakidamishi.doorblog.jp/archives/57427250.html"
-    dc:subject="è©¦åˆãƒ»å¤§ä¼š"
-    dc:description="ã”è‡ªå®…ã§ã‚‚è¦³ã‚Œã‚‹ã‚ˆã†ã«YouTubeã«ã¦ãƒ©ã‚¤ãƒ–é…ä¿¡ã—ã¾ã™ï¼ï¼ã‚³ãƒ­ãƒŠæ„ŸæŸ“é˜²æ­¢å¯¾ç­–ã«ã‚ˆã‚Šã€è©¦åˆä¼šå ´ã¯å…¥å ´è¦åˆ¶ãŒã‚ã‚Šã¾ã™ã€‚é¸æ‰‹ã€ã‚»ã‚³ãƒ³ãƒ‰ã€ã”å®¶æ—ã€å¤§ä¼šã‚¹ã‚¿ãƒƒãƒ•ä»¥å¤–ã¯ä¼šå ´ã«æ¥ã‚‹ã“ã¨ãªãè©¦åˆã‚’ã”è¦§ã„ãŸã ã‘ã¾ã™ã€‚ã©ã†ãžã€ã“ã¡ã‚‰ã§ãŠæ¥½ã—ã¿ä¸‹ã•ã„ï¼å¤§ä¼šå½“æ—¥ã€11æ™‚15åˆ†é ƒã‹ã‚‰ä¼šå ´ã®"
-    dc:creator="makidojookinawa"
-    dc:date="2020-11-25T10:08:00+09:00" />
-</rdf:RDF>
--->
-
-            <!-- è¨˜äº‹å…¨ä½“ -->
-            <div class="photoEntry article last-article" itemscope itemtype="http://schema.org/BlogPosting">
-                <div class="photoEntryBox">
-                    <!-- ç”»åƒ -->                    
-                    <div class="listImage">
-                        <a href="https://kakidamishi.doorblog.jp/archives/57427250.html" itemprop="url"><img src="https://resize.blogsys.jp/f7cfba9832f95d0a8a406d9c040f6fa8473437ad/crop1/240x240/https://livedoor.blogimg.jp/makidojookinawa/imgs/f/d/fd4eb784.png" /></a>
-                    </div>
-                    
-                    <!-- /ç”»åƒ -->
-                    <a href="https://kakidamishi.doorblog.jp/archives/57427250.html" itemprop="url">
-                    <div class="entryTtlBox">
-                        <!-- ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <h1 itemprop="name">ã‚¢ãƒžå¤§ä¼šã¯YouTubeã«ã¦ç„¡æ–™é…ä¿¡ã—ã¾ã™ã€‚</h1>
-                        <!-- /ã‚¿ã‚¤ãƒˆãƒ« -->
-                        <!-- æ›´æ–°æ—¥ -->
-                        <p class="photo-date"><time datetime="2020-11-25T10:08:00+09:00" pubdate="pubdate">November 25, 2020</time></p>
-                        <!-- /æ›´æ–°æ—¥ -->
-                    </div><!-- /entryTtlBox -->
-                    </a>
-                </div><!-- /photoEntryBox -->
-            </div><!-- /photoEntry -->
-            <!-- /è¨˜äº‹å…¨ä½“ -->
-            </div><div class="autopagerize_insert_before"></div>
-
-            <!-- google_ad_section_end -->
-        </div><!-- /entryList -->
-
-
-        <div class="container01">
-            <!-- ãƒšãƒ¼ã‚¸é€ã‚Š -->
-<div class="pager">
-      <div class="pager-inner"><div class="index-navigator-outer nextpage"><ul class="index-navigator"><li class="paging-number"><ol class="paging-number"><li class="current" title="ç¾åœ¨ã®è¡¨ç¤ºãƒšãƒ¼ã‚¸"><span>1</span></li><li><a href="https://kakidamishi.doorblog.jp/archives/2020-11.html?p=2" title="2ãƒšãƒ¼ã‚¸ç›®ã¸">2</a></li><li><a href="https://kakidamishi.doorblog.jp/archives/2020-11.html?p=3" title="3ãƒšãƒ¼ã‚¸ç›®ã¸">3</a></li><li><a href="https://kakidamishi.doorblog.jp/archives/2020-11.html?p=4" title="4ãƒšãƒ¼ã‚¸ç›®ã¸">4</a></li><li><a href="https://kakidamishi.doorblog.jp/archives/2020-11.html?p=5" title="5ãƒšãƒ¼ã‚¸ç›®ã¸">5</a>...</li></ol></li><li class="paging-last"><a href="https://kakidamishi.doorblog.jp/archives/2020-11.html?p=6" title="æœ€å¾Œã®ãƒšãƒ¼ã‚¸ã¸">6</a></li><li class="paging-next"><a rel="next" href="https://kakidamishi.doorblog.jp/archives/2020-11.html?p=2" title="æ¬¡ã®ãƒšãƒ¼ã‚¸ã¸">&raquo;</a></li></ul></div></div>
-</div>
-
-            <!-- /ãƒšãƒ¼ã‚¸é€ã‚Š -->
-
-            <!-- åºƒå‘Š --><div id="ad2"></div>
-            <!-- /åºƒå‘Š -->
-            <span class="bdr"></span>
-
-        </div><!-- /contener -->
-
-
-        <div class="container02">
-
-            <!-- ã‚µã‚¤ãƒ‰ãƒãƒ¼ -->
-            <aside id="sidebar" class="column">
-            <div id="sidebar-inner">
-            
-
-
-
-<div class="plugin-recent_articles sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">æœ€æ–°è¨˜äº‹</div>
-</div>
-<div class="sidetop"></div>
-<div class="side">
-<div class="sidebody"><a href="https://kakidamishi.doorblog.jp/archives/63665618.html">ã”å ±å‘Š</a></div>
-
-<div class="sidebody"><a href="https://kakidamishi.doorblog.jp/archives/63661542.html">åœŸæ›œæ—¥ã¯ãƒŸãƒƒãƒˆå¤šã‚ã«æŒã¡ã¾ã™</a></div>
-
-<div class="sidebody"><a href="https://kakidamishi.doorblog.jp/archives/63659339.html">é‡‘æ›œæ—¥ã¯</a></div>
-
-<div class="sidebody"><a href="https://kakidamishi.doorblog.jp/archives/63657726.html">é¢¨é‚ªã²ããªã‚ˆãƒ¼ã€‚</a></div>
-
-<div class="sidebody"><a href="https://kakidamishi.doorblog.jp/archives/63655950.html">ç´ æ•µãªè©±</a></div>
-
-<div class="sidebody"><a href="https://kakidamishi.doorblog.jp/archives/63653950.html">ç©ºæ‰‹ã®æ—¥ã€ãã—ã¦ä½“é¨“ã‚ã‚ŠãŒã¨ã†ðŸ˜Š</a></div>
-
-<div class="sidebody"><a href="https://kakidamishi.doorblog.jp/archives/63652230.html">å…¥ä¼šã‚ã‚ŠãŒã¨ã†</a></div>
-
-<div class="sidebody"><a href="https://kakidamishi.doorblog.jp/archives/63650691.html">ç„¦ã‚Š</a></div>
-
-<div class="sidebody"><a href="https://kakidamishi.doorblog.jp/archives/63647398.html">å¥½èª¿ã§ã™</a></div>
-
-<div class="sidebody"><a href="https://kakidamishi.doorblog.jp/archives/63644890.html">ä»Šé€±æœ«ã€å‡ºç™ºã—ã¾ã™</a></div>
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-recent_articles -->
-
-<div class="plugin-categorize sidewrapper" id="plugin-categorize-5195141">
-    <div class="sidetitlebody">
-        <div class="sidetitle">ã‚«ãƒ†ã‚´ãƒªãƒ¼</div>
-    </div>
-    <div class="sidetop"></div>
-    <div class="side">
-
-
-      
-
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1068695.html">çœŸæ¨¹é“å ´ã‚¸ãƒ ã«ã¤ã„ã¦ (1811)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-child"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1075028.html">ã‚¸ãƒ¥ãƒ‹ã‚¢ã‚¯ãƒ©ã‚¹ (363)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-child"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1075081.html">å¥³å­éƒ¨ãƒ»ãƒ¬ãƒ‡ã‚£ãƒ¼ã‚¹é¸æ‰‹ (83)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-child"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1075082.html">ä¸€èˆ¬ã‚¯ãƒ©ã‚¹ (164)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-child"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1299650.html">ã‚»ãƒŸãƒŠãƒ¼ (9)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1068697.html">è©¦åˆãƒ»å¤§ä¼š (1267)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-child"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1093180.html">K-SPIRIT (433)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-child"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1356249.html">ã‹ãã ã¿ã— (15)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1068698.html">å–æãƒ»è¨˜äº‹ã«ã¤ã„ã¦ (58)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1076395.html">æ—¥ã€…é›‘æ„Ÿ (1464)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1091587.html">ä¼šå“¡ã®ç´¹ä»‹ (101)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1098471.html">ç©ºæ‰‹ (77)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1192648.html">æŒ‡å°Žå“¡ã®ç´¹ä»‹ (31)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1262396.html">çœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯ã®ã”æ¡ˆå†… (5)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1273568.html">ã‚¿ã‚¤ãƒ ãƒ†ãƒ¼ãƒ–ãƒ« (3)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1281851.html">KICKBOXING ZONE æ²–ç¸„å¤§ä¼š (78)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1311853.html">é«˜å’è³‡æ ¼å–å¾— (2)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1320656.html">æ²–ç¸„çœŒã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°é€£ç›Ÿ (17)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1332310.html">ãƒˆãƒ¬ãƒ¼ãƒŠãƒ¼æ—¥èªŒ (44)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1333715.html">æœã‚­ãƒƒã‚¯ (206)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1353933.html">å„ã‚¸ãƒ ç´¹ä»‹ (5)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1353943.html">äººç‰©ç´¹ä»‹ (13)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1354068.html">è¨­å‚™ (2)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1354177.html">ãƒ–ãƒ­ã‚°ã§ã‚¢ãƒ‰ãƒã‚¤ã‚¹ (4)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1354917.html">ã‚¸ãƒ¥ãƒ‹ã‚¢é¸æ‰‹ã‚³ãƒ¼ã‚¹ (5)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="https://kakidamishi.doorblog.jp/archives/cat_1362764.html">çœŸæ¨¹ã‚¸ãƒ ç³¸æº€ (288)</a>
-          
-        </div>
-        
-    
-    
-
-    </div>    
-    <div class="sidebottom"></div>
-</div><!-- // plugin-categorize -->
-
-<div class="plugin-popular_articles sidewrapper">
-  <div class="sidetitlebody">
-    <div class="sidetitle">äººæ°—è¨˜äº‹</div>
-  </div>
-  <div class="sidetop"></div>
-  <div class="side">
-
-
-    <div class="popular-articles">
-      <table id="populararticles-5204115"></table>
-      <div class="popular-articles-freearea"></div>
+<div style="margin-top: 20px;">
+  <!-- /66065524/jugem_pc_active/jugem_pc_active_footer_1_left -->
+  <div style="display: inline-block;">
+    <div id='div-gpt-ad-1621995771513-0' style='min-width: 300px; min-height: 250px;'>
+      <script>
+        googletag.cmd.push(function() { googletag.display('div-gpt-ad-1621995771513-0'); });
+      </script>
     </div>
   </div>
-
-  <div class="sidebottom"></div>
-</div>
-
-<script type="text/javascript" language="javascript"><!--
-(function(){
-  var url = 'https://kakidamishi.doorblog.jp/archives/popular_articles.json'
-         + '?rangetype=week0'
-         + '&from='
-         + '&range=1'
-         + '&limit=10'
-         + '&offset='
-         ;
-
-  var callback = function(data) {
-    var table = document.getElementById('populararticles-5204115');
-    for (i = 0; i < data.articles.length; i++) {
-      var rank = i + 1;
-      var prefix = 'populararticles-5204115-'+ rank;
-
-      var row = table.insertRow(-1);
-      var elm2 = row.insertCell(-1);
-      elm2.className = 'populararticles-title';
-      elm2.innerHTML = '<a href="' + data.articles[i].url + '">' + data.articles[i].title + '</a>'
-                    + '<span>(' + data.articles[i].count + ')</span>'
-      ;
-
-    }
-  };
-
-  var xhr = (function () {
-      if (window.XMLHttpRequest)
-        return new XMLHttpRequest();
-      else {
-        var msxml = [
-          "Msxml2.ServerXMLHTTP.6.0", "Msxml2.ServerXMLHTTP.5.0", "Msxml2.ServerXMLHTTP.4.0", "Msxml2.ServerXMLHTTP.3.0",
-          "Msxml2.ServerXMLHTTP", "Microsoft.ServerXMLHTTP", "Msxml2.XMLHTTP.6.0", "Msxml2.XMLHTTP.5.0",
-          "Msxml2.XMLHTTP.4.0", "Msxml2.XMLHTTP.3.0", "Msxml2.XMLHTTP", "Microsoft.XMLHTTP"
-        ];
-        for (var i = 0; i<msxml.length; i++ ){
-          try {
-            return new ActiveXObject(msxml[i]);
-          }
-          catch(e) { }
-        }
-        return null;
-      }
-  })();
-    
-  if (!xhr) return;
-  xhr.open('GET', url, true);
-  xhr.onreadystatechange = function () {
-    if (xhr.readyState == 4 && xhr.status == 200) {
-      eval('var ld_popular_articles_json = ' + xhr.responseText);
-      callback(ld_popular_articles_json);
-    }
-  };
-  xhr.send();
-
-})();
-//-->
-</script>
-
-<div class="plugin-link sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">ãƒªãƒ³ã‚¯é›†</div>
-</div>
-<div class="sidetop"></div>
-<div class="side">
-<div class="sidebody"><a href="http://www.makigym.com/" target="_blank">çœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯</a></div>
-
-<div class="sidebody"><a href="http://fastkenkoyururu.ti-da.net/" target="_blank">çœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯å¥³å­éƒ¨</a></div>
-
-<div class="sidebody"><a href="https://makigymasato.ti-da.net/">ãƒˆãƒ©ã®çœŸæ¨¹ã‚¸ãƒ æ—¥èªŒ</a></div>
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-link -->
-<div class="plugin-recent_comments sidewrapper" id="recent_comments_5196033">
-<div class="sidetitlebody">
-<div class="sidetitle">æœ€æ–°ã‚³ãƒ¡ãƒ³ãƒˆ</div>
-</div>
-<div class="sidetop"></div>
-<div class="side" id="recent_comments_5196033_list" data-rows="" data-order="">
-<script type="text/html" id="recent_comments_5196033_tmpl">
-  <style>div.recent-comment-oneline div { display: inline-block }</style>
-<% for(var i=0,l=comments.length;i<l;i++) {%><% var n=(order==='ASC')?(l-1-i):i; %>
-<div class="sidebody">
-  <div class="recent-comment">
-    <div class="recent-comment-title"><a href="<%=comments[i].permalink%>#comments"><%==comments[n].title%></a></div>    <div class="recent-comment-author"><%==comments[n].author%></div>  </div>
-</div>
-<% } %>
-</script>
-</div>
-<div class="sidebottom"></div>
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/recent_comments.js"></script>
-<script type="text/javascript">
- var rc = new RecentComments('recent_comments_5196033');
- rc.render();
-</script>
-</div><!-- // plugin-recent_comments -->
-
-<div class="plugin-profile2 sidewrapper">
-  <div class="sidetitlebody">
-    <div class="sidetitle">ãƒ—ãƒ­ãƒ•ã‚£ãƒ¼ãƒ«</div>
-  </div>
-  <div class="sidetop"></div>
-
-  <div class="side">
-    
-    <link rel="stylesheet" type="text/css" href="https://parts.blog.livedoor.jp/css/plugin/profile2/normal.css" />
-    <div id="contents" class="contents-normal" style="width: 168px; height: 268px; border-color: #969999; background: #ffffff;">
-      
-      <h1 class="normal" style="background: #ffffff;">
-      <img class="normal" src="https://member.livedoor.com/icon_img/makidojookinawa_160.jpg" alt="" />
-            
-      <p id="nickname-normal" style="color: #0000ff;">çœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯<p>
-      
-      </h1>
-      
-      <p id="introduction-normal" style="color: #333333;">çœŒå†…å¤–ã®æ ¼é—˜æŠ€ãƒ•ã‚¡ãƒ³ã«æ²–ç¸„ã‚­ãƒƒã‚¯ç•Œã®ãªã†ã‚’â€¦ã€‚<br>
-çœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯ã§èµ·ããŸã“ã¨ã‚’å‚™å¿˜éŒ²ã¨ã—ã¦æ›¸ãã¾ã™ã€‚</p>
-      
+  <!-- /66065524/jugem_pc_active/jugem_pc_active_footer_1_right -->
+  <div style="display: inline-block;">
+    <div id='div-gpt-ad-1621995717528-0' style='min-width: 300px; min-height: 250px;'>
+      <script>
+        googletag.cmd.push(function() { googletag.display('div-gpt-ad-1621995717528-0'); });
+      </script>
     </div>
-    
   </div>
-  <div class="sidebottom"></div>
+</div>
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<script src="https://platform.twitter.com/widgets.js" type="text/javascript" charset="UTF-8"></script>
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=223"
+	data-text="G-rule¥é¥ó¥­¥ó¥°¹¹¿·"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=223" data-layout="button_count" data-width="110"></div>
+
+</div><!-- google_ad_section_end(name=description) --></div></div>
+<a name="sequel"></a><div class="entry_more"><!-- google_ad_section_start(name=sequel) --><!-- google_ad_section_end(name=sequel) --></div>
+<div class="entry_state"><a href="./?cid=15">¥é¥ó¥­¥ó¥°</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=223#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=223#trackback" title="trackback">0</a></div>
 
 </div>
-<!-- // plugin-profile2 -->
 
-<div class="plugin-tag_cloud sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">ã‚¿ã‚°ã‚¯ãƒ©ã‚¦ãƒ‰</div>
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=227">BRAVE-30-»î¹ç·ë²Ì</a></div>
+<div class="entry_date">2016.08.08 Monday <a href="./?eid=227">15:59</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark">BRAVE-30- 2016Ç¯8·î7Æü(Æü)<br />
+»î¹ç³«»Ï11:00/Á´»î¹ç½ªÎ»14:30<br />
+<br />
+1.½é¤á¤Æ¤Î¥¬¥Á¥Õ¥¡¥¤¥È/S¥é¥¤¥Èµé<br />
+¡ßÀõÌî ¾Í(Âë¸×¥¸¥à)<br />
+0-3<br />
+¡ûÆâ³¤ Íµ(ºûÍå¥¸¥à)<br />
+<br />
+2.½é¤á¤Æ¤Î¥¬¥Á¥Õ¥¡¥¤¥È/¥¦¥§¥ë¥¿¡¼µé<br />
+¡ßÃæÂ¼ ·¼²ð(HOSOKAWA¥¸¥à)<br />
+0-3<br />
+¡ûÊ÷ ±ÉÆó(ºûÍå¥¸¥à)<br />
+<br />
+3.½é¤á¤Æ¤Î¥¬¥Á¥Õ¥¡¥¤¥È/¥¦¥§¥ë¥¿¡¼µé<br />
+¡ûº´¡¹ÌÚ ÍººÈ(Âë¸×¥¸¥à)<br />
+3-0<br />
+¡ßÀ®ÅÄ ÂìÍº(ºûÍå¥¸¥à)<br />
+<br />
+4.½é¤á¤Æ¤Î¥¬¥Á¥Õ¥¡¥¤¥È/¥Ð¥ó¥¿¥àµé<br />
+¡û²ÃÆ£ Î´¿¿(Âë¸×¥¸¥à)<br />
+1R 0&#039;28&quot; KO<br />
+¡ß³ëÀî ¤á¤°¤ß(GRAACA MMA)<br />
+<br />
+5.½é¤á¤Æ¤Î¥¬¥Á¥Õ¥¡¥¤¥È/¥Ø¥Ó¡¼µé<br />
+¡ß¸þ°æ Í´(HOSOKAWA¥¸¥à)<br />
+0-3<br />
+¡û¿û ½ÅÅµ(ÀçÂæÀÄÍÕ¥¸¥à´ä¼ê)<br />
+<br />
+6.K¥¯¥é¥¹<br />
+¡ßº´¡¹ÌÚ ¶õµ±(ºûÍå¥¸¥à)<br />
+0-3<br />
+¡ûÅÏÊÕ ÁóÂÀ(VOD)<br />
+<br />
+7.K¥¯¥é¥¹<br />
+¡ß±Êß· ÂóÉð(ºûÍå¥¸¥à)<br />
+0-3<br />
+¡ûÅÏÊÕ Å´À¸(VOD)<br />
+<br />
+8.G¥ë¡¼¥ë -70kg<br />
+¡ßÊ¿ ÏÂÌé(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+2R 2&#039;37&quot; V1¥¢¡¼¥à¥í¥Ã¥¯<br />
+¡û»ÔÀî °¦³¤(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+<br />
+9.G¥ë¡¼¥ë -80kg<br />
+¡ßÈ¢ÀÐ Ê¸É§(¥Þ¥¹¥é¥ªµÜ¸Å)<br />
+0-3<br />
+¡û¹â¶¶ Àµ¼÷(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+<br />
+10.G¥ë¡¼¥ë -70kg<br />
+¡ß¸åÆ£ ±Ñ¼ù(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+0-3<br />
+¡û¾åÌî Æ×Ê¿(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+<br />
+11.MMA¥ë¡¼¥ë -80kg<br />
+¡ûÄ¹Æî ¿ò»Ö(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+1R 2&#039;50&quot; ¸ª¸Ç¤á<br />
+¡ßÃö¸Ô ÎÏ(¥¹¥«¡¼¥Õ¥£¥¹¥È)<br />
+<br />
+12.¥¦¥§¥ë¥¿¡¼µé<br />
+¡ßÏ²²¬ ¹ÀÇ·(¥Õ¥ê¡¼)<br />
+0-3<br />
+¡û²ÃÆ£ ¹¬¼ù(PCKÁíËÜÉô)<br />
+<br />
+13.¥ß¥É¥ëµé<br />
+¡ßÁáÄÅ ±Ñµ®(¥Õ¥ê¡¼)<br />
+0-2<br />
+¡ûÃ« ·òÂÀ(Âë¸×¥¸¥à)<br />
+<br />
+14.¥ß¥É¥ëµé<br />
+¢¥Ñ£ À¯½Õ(¥µ¥¤¥È¡¼Ðò´Û)<br />
+1-1 DREW<br />
+¢¥»³¸ý ÀéÇî(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+<br />
+15.¥é¥¤¥Èµé<br />
+¡ßÌîÂ¼ ½Ù(¥Þ¥¹¥é¥ªµÜ¸Å)<br />
+0-3<br />
+¡ûËÙ¹¾ Íµµ±(PCKÂçºê)<br />
+<br />
+16.¥é¥¤¥Èµé<br />
+¡ß²ÃÆ£ ¿µ°ì(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+1R 1&#039;08&quot; KO<br />
+¡ûº´Æ£ Íã(ºûÍå¥¸¥à)<br />
+<br />
+17.K¥¯¥é¥¹<br />
+¡ß¿ùÅÄ ¶õ(HOSOKAWA¥¸¥à)<br />
+0-3<br />
+¡û»³ËÜ¥¢¥ê¡¼¥ä¡¦¥«¥ì(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+<br />
+18.K¥¯¥é¥¹<br />
+¡ß°¤Éô Î¦ÅÍ(Âë¸×¥¸¥à)<br />
+0-3<br />
+¡ûÂçÀÐ Ï¡»×(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+<br />
+19.K¥¯¥é¥¹<br />
+¢¥ÊÒ²¬ ¿¿½¨(Âë¸×¥¸¥à)<br />
+0-1 DREW<br />
+¢¥»³Æâ Íª²í(ºûÍå¥¸¥à)<br />
+<br />
+20.J¥¯¥é¥¹-K¥¯¥é¥¹ÂÐ¹³<br />
+¡ßÀ¾¾ë Èþ³¤(Âë¸×¥¸¥à)<br />
+0-3<br />
+¡ûº´¡¹ÌÚ É÷µ±(ºûÍå¥¸¥à)<br />
+<br />
+21.J¥¯¥é¥¹<br />
+¡ßº´Æ£ Í¥µ±(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+0-3<br />
+¡ûÂçÄÍ ÍÚµ±(HOSOKAWA¥¸¥à)<br />
+<br />
+22.J¥¯¥é¥¹<br />
+¢¥À¾¾ë ¼·³¤(Âë¸×¥¸¥à)<br />
+0-0 DREW<br />
+¢¥¾¾Â¼ ÏÂ¼ù(HOSOKAWA¥¸¥à)<br />
+<br />
+23.L¥Ø¥Ó¡¼µé-¥Ø¥Ó¡¼µé ÂÐ¹³<br />
+¡ßÃö¸Ô ÎÏ(¥¹¥«¡¼¥Õ¥£¥¹¥È)<br />
+0-3<br />
+¡û¿û ½ÅÅµ(ÀçÂæÀÄÍÕ¥¸¥à´ä¼ê)<br />
+<br />
+24.S¥é¥¤¥Èµé<br />
+¡ßÍ°ÅÄ Îµ¼ù(¥Þ¥¹¥é¥ªµÜ¸Å)<br />
+0-3<br />
+¡ûÆ£¹¥ ¹ÀÇ·(HOSOKAWA¥¸¥à)<br />
+<br />
+25.J¥¯¥é¥¹<br />
+¢¥ÅÏÊÕ ·Ì¿´(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+1-0 DREW<br />
+¢¥¾¾ß· ½Ù´õ(HOSOKAWA¥¸¥à)<br />
+<br />
+26.½é¤á¤Æ¤Î¥¬¥Á¥Õ¥¡¥¤¥È/¥ß¥É¥ëµé<br />
+¡ûµÆÃÓ ·°(¥ª¡¼¥¬¥Õ¥£¥¹¥È)<br />
+2R 1&#039;13&quot; KO<br />
+¡ßÆ£Â¼ ·òÆó(HOSOKAWA¥¸¥à)<br />
+<br />
+27.½÷»Ò¥Ð¥ó¥¿¥àµé ÂÐ¹³Àï<br />
+¡ß²£»³ Íµ»Ò(VOD)<br />
+0-3<br />
+¡û»³²¼ Å·¿¥É±(HOSOKAWA¥¸¥à)<br />
+<br />
+28.¥ª¡¼¥×¥ó¥¦¥§¥¤¥È ÂÐ¹³Àï<br />
+¡ß²¬ºê Âç»Ö(¥Õ¥ê¡¼)<br />
+1R 1&#039;18&quot; KO<br />
+¡ûÂ¼¾å ¥ê¥ç¥¦(HOSOKAWA¥¸¥à)<br />
+<br />
+29.K¥¯¥é¥¹<br />
+¡ßº´¡¹ÌÚ ¶õµ±(ºûÍå¥¸¥à)<br />
+0-3<br />
+¡û¾¾ÅÄ Íµ¿´(VOD)<br />
+<br />
+30.K¥¯¥é¥¹<br />
+¡ßÁ°ÅÄ Îí±û(HOSOKAWA¥¸¥à)<br />
+0-3<br />
+¡ûÅÏÊÕ Å´À¸(VOD)<br />
+<br />
+31.G¥ë¡¼¥ë -65kg<br />
+¡û¸åÆ£ ±Ñ¼ù(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+2-0<br />
+¡ßÌ¾µ×°æ ÍªÀ®(¥ª¡¼¥¬¥Õ¥£¥¹¥È)<br />
+<br />
+32.G¥ë¡¼¥ë -70kg<br />
+¡û»Íºî ¹Ò(¥ï¥ó¥Õ¥©¥ë¥Æ¥£¡¼)<br />
+2R 2&#039;38&quot; ÏÓ½½»ú<br />
+¡ß¾åÌî Æ×Ê¿(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+<br />
+33.G¥ë¡¼¥ë -80kg<br />
+¡ßÝ¯Äí ÂÙÍµ(¥ï¥ó¥Õ¥©¥ë¥Æ¥£¡¼)<br />
+0-3<br />
+¡û¹â¶¶ Àµ¼÷(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+<br />
+34.MMA¥ë¡¼¥ë -80kg<br />
+¡ûº´Æ£ ÃÎ¾¼(¥Õ¥é¥Ã¥·¥å¥¸¥à)<br />
+1R 2&#039;07&quot; V1¥¢¡¼¥à¥í¥Ã¥¯<br />
+¡ßÃö¸Ô ÎÏ(¥¹¥«¡¼¥Õ¥£¥¹¥È)<br />
+<br />
+ <br />
+¡ÚºÇÍ¥½¨Áª¼ê¾Þ¡Û<br />
+-¥¢¥Þ¥­¥Ã¥¯ÉôÌç-<br />
+¿û ½ÅÅµ (ÀçÂæÀÄÍÕ¥¸¥à´ä¼ê/´ä¼ê)<br />
+<br />
+-¥°¥é¥Ã¥×¥ê¥ó¥°¡¦MMAÉôÌç-<br />
+¹â¶¶ Àµ¼÷ (¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í/ÀÄ¿¹)<br />
+<br />
+¡Ú¥Ù¥¹¥È¥Õ¥¡¥¤¥È¾Þ¡Û<br />
+Âè29»î¹ç ¥¢¥Þ¥­¥Ã¥¯¸ø¼°Àï K¥¯¥é¥¹<br />
+º´¡¹ÌÚ ¶õµ± (ºûÍå¥¸¥à/µÜ¾ë)<br />
+vs<br />
+¾¾ÅÄ Íµ¿´ (VOD/ÀÄ¿¹)<br />
+<br />
+<br />
+¡Ú¶¨»¿¡Û<br />
+BADBOY<br />
+¥Õ¥£¥Ã¥È¥Í¥¹¥·¥ç¥Ã¥×<br />
+¥à¥¨¥¿¥¤ ¥¤¥ó¥Õ¥©<br />
+MOBSTYLES<br />
+<br />
+Â¾¡¢Â¿¿ô¤Î¤´¶¨ÎÏ¡¦¤´¶¨»¿¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Þ¤·¤¿¡£<br />
+Âç²ñ½àÈ÷¡¢±¿±Ä¤Ë·È¤ï¤Ã¤Æ¤¤¤¿¤À¤¤¤¿¥¹¥¿¥Ã¥Õ¤Î³§¤µ¤ó¡¢³Æ¥¸¥à¤ÎÂåÉ½µÚ¤Ó´Ø·¸¼Ô¤Î³§¤µ¤ó¡¢¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Þ¤·¤¿¡£<br />
+¼¡²óBRAVE-31-¤Ï12·î½é¤á¤Ë³«ºÅÍ½Äê¤Ç¤¹¡£<br />
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=227"
+	data-text="BRAVE-30-»î¹ç·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=227" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=10">ÂÐÀïÉ½¡¦·ë²Ì</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=227#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=227#trackback" title="trackback">0</a></div>
+
 </div>
-<div class="sidetop"></div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=222">BRAVE-29-·ë²Ì</a></div>
+<div class="entry_date">2016.04.10 Sunday <a href="./?eid=222">23:26</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img alt="2016041023245100.jpg" class="pict" height="480" src="http://img-cdn.jg.jugem.jp/12c/421788/20160410_1313447.jpg" width="640" /><br />
+BRAVE-29-<br />
+<br />
+ ¡Ú»î¹ç·ë²Ì¡Û<br />
+1. Jr¥¯¥é¥¹<br />
+¡û¸Í´Û Íª¿Í(¸²¿­²ñ)<br />
+3-0<br />
+¡ß°¤Éô ¥Þ¥ê¥¢(PCKÂçºê)<br />
+<br />
+2. Jr¥¯¥é¥¹<br />
+¡ûÊ¿°æ ½ã¿è(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+1R KO<br />
+¡ßÉðÅÄ ÇÈÎ¦¿Í(¾®ÈæÎà´¬Æ»¾ì)<br />
+<br />
+3. ¥é¥¤¥Èµé<br />
+¡ûº´Æ£ Íª(¥Ò¥í¥¸¥à)<br />
+2-0<br />
+¡ß²ÃÈþ»³ Í¦ÅÍ(PCKÀô)<br />
+<br />
+4. S¥é¥¤¥Èµé<br />
+¡û×¢ÌÚ ÈþÎ´(¸²¿­²ñ)<br />
+1R KO<br />
+¡ß¶¶ËÜ ¹À²ð(PCKÂçºê)<br />
+<br />
+5. Jr¥¯¥é¥¹<br />
+¢¥²ÃÆ£ ½¨(PCKÏ»¶¿)<br />
+DREW 0-1<br />
+¢¥¿ùÅÄ ¶õ(HOSOKAWA¥¸¥à)<br />
+<br />
+6. ¥Õ¥é¥¤µé<br />
+¢¥°ËÆ£ °êÌï(¥Þ¥¹¥é¥ªµÜ¸Å)<br />
+DREW 0-0<br />
+¢¥¿ùÅÄ ¹¥(HOSOKAWA¥¸¥à)<br />
+<br />
+7. Jr¥¯¥é¥¹<br />
+¢¥º´Æ£ Í¥µ±(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+DREW 0-0<br />
+¢¥Â¼¾¾ ÏÂ¼ù(HOSOKAWA¥¸¥à)<br />
+<br />
+8. BRAVE¶õ¼ê¥ë¡¼¥ë<br />
+¡ûÀÐ³À ³¤(MKC)<br />
+2-0<br />
+¡ß»³ËÜ¥¢¥ê¡¼¥ä¡¦¥«¥ì(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+<br />
+9. BRAVE¶õ¼ê¥ë¡¼¥ë<br />
+¡ûÌÜ¹õ ÎË(MKC)<br />
+2-0<br />
+¡ß°ëÊÕ Å·É¢(±Ñ»Ö´Û)<br />
+<br />
+10. BRAVE¶õ¼ê¥ë¡¼¥ë<br />
+¡ûÎëÌÚ Ï¢(MKC)<br />
+3-0<br />
+¡ßµÜÅÄ À¥Æá(±Ñ»Ö´Û)<br />
+<br />
+11. ¥¦¥§¥ë¥¿¡¼µé<br />
+¡ß¿ÀÅÄ ÂçÊå(¥Ò¥í¥¸¥à)<br />
+2R KO<br />
+¡ûÂ¼°æ ÂçÊå(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+<br />
+12. G¥ë¡¼¥ë -65kgµé<br />
+¡ûÌ¾µ×°æ ÍªÀ®(¥ª¡¼¥¬¥Õ¥£¥¹¥È)<br />
+3-0<br />
+¡ßÆ£´Ý ¿¸°ì(GRAACA MMA)<br />
+<br />
+13. G¥ë¡¼¥ë -80kgµé<br />
+¡ßÝ¯Äí ÂÙÍµ(Academia LaZoona)<br />
+0-3<br />
+¡û¹â¶¶ Àµ¼÷(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+<br />
+14. Jr¥¯¥é¥¹<br />
+¡ßÀõÍø Íõ(¸²¿­²ñ)<br />
+1R KO<br />
+¡ûÊ¿°æ Í£¿´(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+<br />
+15. Jr¥¯¥é¥¹<br />
+¡ûÅÏÊÕ Å´À¸(VOD)<br />
+3-0<br />
+¡ßÁ°ÅÄ Îí±û(HOSOKAWA¥¸¥à)<br />
+<br />
+16. Jr¥¯¥é¥¹<br />
+¡û¸Í´Û Íª¿Í(¸²¿­²ñ)<br />
+3-0<br />
+¡ßµèÀî Å¯Ï¯(HOSOKAWA¥¸¥à)<br />
+<br />
+17. Jr¥¯¥é¥¹<br />
+¡ß¿¹ Âç´î(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+0-3<br />
+¡ûÂçÄÍ ÍÚµ±(HOSOKAWA¥¸¥à)<br />
+<br />
+18. Jr¥¯¥é¥¹<br />
+¡ûÅÏÊÕ Þä¿´(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+2-0<br />
+¡ß¾¾ß· ½Ù´õ(HOSOKAWA¥¸¥à)<br />
+<br />
+19. ¥¦¥§¥ë¥¿¡¼µé<br />
+¢¥ÃæÂ¼ ·¼²ð(HOSOKAWA¥¸¥à)<br />
+DREW 1-0<br />
+¢¥¥¤¡¼¥°¥ëÆ£¹¥(HOSOKAWA¥¸¥à)<br />
+<br />
+20. ¥é¥¤¥Èµé<br />
+¢¥Åì¾ë ¿òÊ¸(PCKÂç²Ï¸¶)<br />
+DREW 1-1<br />
+¢¥Èø·Á ÂóºÈ(ºûÍå¥¸¥à)<br />
+<br />
+21. L¥¯¥é¥¹<br />
+¡ßÔ¢°Â ÈþÂå»Ò(¥ª¡¼¥¬¥Õ¥£¥¹¥È)<br />
+0-2<br />
+¡û»³²¼ Å·É±¿¥(HOSOKAWA¥¸¥à)<br />
+<br />
+22. Jr¥¯¥é¥¹<br />
+¢¥Ê¿°æ ½ã¿è(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+DREW 1-0<br />
+¢¥»³Ã« ÍÛÂÀ(VOD)<br />
+<br />
+23. Jr¥¯¥é¥¹<br />
+¡û°ËÆ£ ²»¿¿(ºûÍå¥¸¥à)<br />
+3-0<br />
+¡ßßÀÅÄ ½¨Ê¿(¸²¿­²ñ)<br />
+<br />
+24. Jr¥¯¥é¥¹<br />
+¢¥º´Æ£ ÆÆÌï(PCKËÜÉô)<br />
+DREW 1-1<br />
+¢¥ÂÀÅÄ ·½(¸²¿­²ñ)<br />
+<br />
+25. G¥ë¡¼¥ë -73kg<br />
+¡û»Íºî ¹Ò(Academia LaZoona)<br />
+3-0<br />
+¡ßÀõ°æ ÂçÍ´(¥ª¡¼¥¬¥Õ¥£¥¹¥È)<br />
+<br />
+26. G¥ë¡¼¥ë -65kg<br />
+¡ûÃÓÅç Íµ²ð(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í)<br />
+2-0<br />
+¡ßº´¡¹ÌÚ ¾Ä(¥ª¡¼¥¬¥Õ¥£¥¹¥È)<br />
+<br />
+27. ¸òÎ®Àï<br />
+¡ß¹â¶¶ ÂçÃÏ(VOD)<br />
+2R KO<br />
+¡û¥ß¥¹¥¿¡¼X(=Ñà²ç)<br />
+<br />
+28. BRAVE¶õ¼ê¥ë¡¼¥ë<br />
+¡ûÎëÌÚ Èþ³¤(MKC)<br />
+3-0<br />
+¡ß¿ùÅÄ ¹¥(±Ñ»Ö´Û)<br />
+<br />
+29. BRAVE¶õ¼ê¥ë¡¼¥ë<br />
+¡ûÆüÌî Îµ(MKC)<br />
+3-0<br />
+¡ßÂ¼¾¾ ÏÂ¼ù(±Ñ»Ö´Û)<br />
+<br />
+30. BRAVE¶õ¼ê¥ë¡¼¥ë<br />
+¡ûÀéÍÕ °á½ïÎ¤(MKC)<br />
+3-0<br />
+¡ßº´Æ£ Í¥µ±(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+<br />
+31. ¥Õ¥§¥¶¡¼µé<br />
+¡ßÂçÃÝ ÂÀ³¤(¥Þ¥¹¥é¥ªµÜ¸Å)<br />
+0-3<br />
+¡ûÈø·Á ÂóºÈ(ºûÍå¥¸¥à)<br />
+<br />
+32. Jr¥¯¥é¥¹<br />
+¡û»³ËÜ¥¢¥ê¡¼¥ä¡¦¥«¥ì(Áí¹çÉð½Ñ¶¶¸«½Î)<br />
+3-0<br />
+¡ß¿ùÅÄ ¶õ(HOSOKAWA¥¸¥à)<br />
+<br />
+<br />
+¡ÚºÇÍ¥½¨Áª¼ê¾Þ¡Û<br />
+¥­¥Ã¥¯ÉôÌç<br />
+×¢ÌÚ ÈþÎ´(¸²¿­²ñ/ÀÄ¿¹)<br />
+<br />
+¥°¥é¥Ã¥×¥ê¥ó¥°ÉôÌç<br />
+ÃÓÅç Íµ²ð(¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í/ÀÄ¿¹)<br />
+<br />
+¡Ú¥Ù¥¹¥È¥Õ¥¡¥¤¥È¾Þ¡Û<br />
+Âè18»î¹ç ¥­¥Ã¥¯¸ø¼°Àï <br />
+ÅÏÊÕ ·Ì¿´(Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë)<br />
+vs<br />
+¾¾ß· ½Ù´õ(HOSOKAWA¥¸¥à/´ä¼ê)<br />
+<br />
+¡Ú´ºÆ®¾Þ¡Û<br />
+Ê¿°æ ½ã¿è(Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë)<br />
+º´Æ£ Í¥µ±(Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë)<br />
+ÌÜ¹õ ÎË(MKC/µÜ¾ë)<br />
+ÎëÌÚ Ï¢(MKC/µÜ¾ë)<br />
+µÜÅÄ À¥Æá(HOSOKAWA¥¸¥à/´ä¼ê)<br />
+»³²¼ Å·É±¿¥(HOSOKAWA¥¸¥à/´ä¼ê)<br />
+<br />
+BADBOYÍÍÂ¾¡¢¤¿¤¯¤µ¤ó¤Î¤´¶¨»¿¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Þ¤·¤¿¡£<br />
+¼¡²ó¤Ï8·î¡¢BRAVE-30-¤ò¤ª³Ú¤·¤ß¤Ë¡ª<br />
+<br />
+Áª¼ê¡¢³Æ¥¸¥à´Ø·¸¼Ô¤Î³§¤µ¤ó¡¢Âç²ñ¥¹¥¿¥Ã¥Õ¤Î³§¤µ¤ó¡¢¤ªÈè¤ìÍÍ¤Ç¤·¤¿¡£<br />
+¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Þ¤·¤¿¡£<br />
+ <br />
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=222"
+	data-text="BRAVE-29-·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=222" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=10">ÂÐÀïÉ½¡¦·ë²Ì</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=222#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=222#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=221">BADBOYÍÍ</a></div>
+<div class="entry_date">2016.04.09 Saturday <a href="./?eid=221">09:59</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20160409_1312412.png" width="320 alt="BADBOY" class="pict" /><br />
+<a href="http://www.badboy.jp/" target="_blank" rel="nofollow">http://www.badboy.jp/</a><br />
+<br />
+º£Âç²ñ¤Ï<span style="color:#0000FF">BADBOY</span>ÍÍ¤Ë¤´¶¨»¿¤¤¤¿¤À¤­¤Þ¤·¤¿¡£<br />
+ºÇÍ¥½¨Áª¼ê¤Ë¤Ï·ÊÉÊ¤¬¼øÍ¿¤µ¤ì¤Þ¤¹¡£<br />
+<br />
+<br />
+<span style="color:#FF0000">BRAVE-29-</span> 4/10À¹²¬ÂÎ°é´Û<br />
+<a href="http://nmf.jugem.jp/?eid=220" target="_blank">ÂÐÀï¥«¡¼¥É</a><div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=221"
+	data-text="BADBOYÍÍ"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=221" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=13">Ï¢¹ç²ñ¤è¤ê</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=221#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=221#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=218">BRAVE-28-·ë²Ì</a></div>
+<div class="entry_date">2015.12.08 Tuesday <a href="./?eid=218">00:23</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><p><img width="320" height="155" class="pict" alt="20140402_761041.jpg" src="http://img-cdn.jg.jugem.jp/12c/421788/20141203_969853.jpg"><br> BR<font color="#ff0000">A</font>VE-28-<br>
+ 2015Ç¯12·î6Æü(Æü)<br>
+
+<br>
+ ¡Ú»î¹ç·ë²Ì¡Û<br>
+1. K¥¯¥é¥¹<br>
+ ¡ß¿À ¸×Ç·²ð(¸²) 1RKO  °¤Éô °ìÅ°(¶¶)¡û<br>
+¡¡<br>
+2. K¥¯¥é¥¹<br>
+ ¡ûÂÀÅÄ ·½(¸²)£²¡Ý£°º´Æ£ Í¥µ±(¶¶)¡ß<br>
+<br>
+3. K&amp;J¥¯¥é¥¹<br>
+ ¡ß¿¹ ÂçÁ±(PH)£±RKOº£Ìî Í«Ëã(ºû)¡û<br>
+<br>
+4. K¥¯¥é¥¹<br>
+ ¡ß¾¾ÅÄ Í´¿´(V)£±¡Ý£²º´¡¹ÌÚ ¶õµ±(ºû)¡û<br>
+<br>
+5. ¥ß¥É¥ëµé<br>
+ ¡ß¼Ä¸¶ µ®µ×(PH)£°¡Ý£³³ëÀ¾ ÏÂ´õ(ºû)¡û</p><p>
+
+<img width="320" height="240" class="pict" alt="" src="http://img-cdn.jg.jugem.jp/12c/421788/20151208_1232649.jpg"></p><p>
+
+6. ¥Õ¥§¥¶¡¼µé<br>
+ ¡ßÆàÎÉ³Ù ·°(¥Ò)£²RKO ´ßËÜ Î¶ÂÀ(V)¡û<br>
+<br>
+7. ¥Õ¥é¥¤µé<br>
+ ¢¥°ËÆ£ °êÌï(±×)¥É¥í¡¼ ¿ùÅÄ ¹¥(H)¢¥<br>
+<br>
+8. ¥¦¥§¥ë¥¿¡¼µé<br>
+ ¡ß¿ÀÅÄ ÂçÊå(¥Ò)£°¡Ý£³ À²»³ ¿®¹¯(O)¡û<br>
+<br>
+9. G¥ë¡¼¥ë Ìµº¹ÊÌµé<br>
+ ¡ß°ËÆ£ ²íÊ¸(¥µ)£²RÏÓ½½»ú Ý¯Äí ÂÙÍµ(L)¡û</p><p>
+
+10. K¥¯¥é¥¹<br>
+ ¢¥ÂçÀÐ Ï¡²¸(¶¶)¥É¥í¡¼ Á°ÅÄ Îí±û(H)¢¥<br>
+<br>
+11. K¥¯¥é¥¹<br>
+ ¡ûÅÏÊÕ Å´À¸(V)£³¡Ý£° µèÀîÅ¯Ïº(H)¡ß<br>
+<br>
+12. K¥¯¥é¥¹<br>
+ ¡ß¸åÆ£ »Ö°Ô°¦(¸²)£°¡Ý£³ ÅÏÊÕ ·Ì¿´(¶¶)¡û<br>
+<img width="320" height="240" class="pict" alt="" src="http://img-cdn.jg.jugem.jp/12c/421788/20151208_1232650.jpg">
+<br>
+13. K¡õJ¥¯¥é¥¹<br>
+ ¡ûº´¡¹ÌÚ É÷µ±(ºû)£³¡Ý£° ¾¾ß· ½Ù´õ(H)¡ß<br>
+<br>
+14. L¡õJ¥¯¥é¥¹<br>
+ ¢¥ÀÖ¾Â ÍÚ(V)¥É¥í¡¼ Â¼¾¾ ÏÂ¼ù(H)¢¥<br>
+<br>
+15. ¥é¥¤¥Èµé<br>
+ ¡ßÌÚº¬ °ì¼ù(±×)£±¡Ý£² ¿ùÅÄ Í´(H)¡û<br>
+<br>
+16. ¶õ¼ê¥ë¡¼¥ë<br>
+ ¡ßº´Æ£ Î¶¼ù(PH)£°¡Ý£³ ÌøÈª ÎÑÂÀÏº(H)¡û<br>
+<br>
+17. ¶õ¼ê¥ë¡¼¥ë<br>
+ ¡û°ë¾Â Î¦(PH)£²¡Ý£° º´Æ£ ¸¬¿¿(±Ñ)¡ß<br>
+<br>
+18. K&amp;J¥¯¥é¥¹<br>
+ ¡ß¿ùÅÄ ¶õ(H)£°¡Ý£³»³Ã« ÍÛÂÀ(V)¡û<br>
+<br>
+19. K¥¯¥é¥¹<br>
+ ¡ßº´¡¹ÌÚ ¶õµ±(ºû)£°¡Ý£² ÅÏÊÕ ÁóÂÀ(V)¡û<br>
+<img width="320" height="240" class="pict" alt="" src="http://img-cdn.jg.jugem.jp/12c/421788/20151208_1232651.jpg">
+<br>
+20. K¥¯¥é¥¹<br>
+ ¡ûßÀÅÄ ½¨Ê¿(¸²)£²¡Ý£° »³ËÜ¡¦¥¢¥ê¡¼¥ä¡¦¥«¥ì(¶¶)¡ß<br>
+<br>
+21. J&amp;K¥¯¥é¥¹<br>
+ ¡ûÂÀÅÄ ·½(¸²)£³¡Ý£° °ËÆ£ ²»¿¿(ºû)¡ß<br>
+<br>
+22. L¥Ø¥Ó¡¼µé<br>
+ ¡ß¹â¶¶ ÂçÃÏ(V)£°¡Ý£³ ³ëÀ¾ ÏÂ´õ(ºû)¡û<br>
+<br>
+23. G¥ë¡¼¥ë Ìµº¹ÊÌµé<br>
+ ¡ûÑ£ À¯½Õ(¥µ)£²¡Ý£° Ý¯Äí ÂÙÍµ(L)¡ß<br>
+<br>
+24. G¥ë¡¼¥ë -65kg<br>
+ ¡ûÀ¾ÄÍ ¾æ¿Í(PH)£±RÉ¨¸Ç¤á º´¡¹ÌÚ ¾Ä(O)¡ß<br>
+<br>
+<br>
+ºÇÍ¥½¨Áª¼ê¾Þ<br>
+<img width="320" height="240" class="pict" alt="" src="http://img-cdn.jg.jugem.jp/12c/421788/20151208_1232652.jpg">
+</p><p>¢£¥°¥é¥Ã¥×¥ê¥ó¥°ÉôÌç¢£<br>
+Ý¯Äí ÂÙÍµ¡Ê¥¢¥«¥Ç¥ß¥¢ ¥é¥Ã¥½¡¼¥Ê/´ä¼ê¡Ë</p><p><br>
+¢£¥­¥Ã¥¯ÉôÌç¢£<br>
+ÂÀÅÄ ·½¡Ê¸²¿­²ñ/ÀÄ¿¹¡Ë</p><p><br>
+<img width="320" height="240" class="pict" alt="" src="http://img-cdn.jg.jugem.jp/12c/421788/20151208_1232653.jpg">
+<br>
+<br>
+¡Ú¥¸¥àÌ¾Î¬¾Î¡Û<br>
+ (H)HOSOKAWA¥¸¥à/´ä¼ê<br>
+ (±Ñ)±Ñ»Ö´Û/´ä¼ê<br>
+ (PH)¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í/ÀÄ¿¹<br>
+ (ÀÄ)ÀçÂæÀÄÍÕ¥¸¥à´ä¼ê/´ä¼ê<br>
+ (RD)¥È¥ì¡¼¥Ë¥ó¥°¥¸¥àRD/ÀÄ¿¹<br>
+ (V)Valentia²¸ÅÄÆ»¾ì/ÀÄ¿¹<br>
+ (O)¥ª¡¼¥¬¥Õ¥£¥¹¥È/´ä¼ê<br>
+ (P)P.C.KÁíËÜÉô/µÜ¾ë<br>
+ (PÏ»)P.C.KÏ»¶¿/µÜ¾ë<br>
+ (PÂç)P.C.KÂçºê/µÜ¾ë<br>
+ (P³Ñ)P.C.K³ÑÅÄ/µÜ¾ë<br>
+ (°¤)°¤½¤ÍåCLAN/Ê¡Åç<br>
+ (ºû)ºûÍå¥¸¥à/µÜ¾ë<br>
+ (¶¶)Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë<br>
+ (¸²)¸²¿­²ñ/ÀÄ¿¹<br>
+ (¥Ò)¥Ò¥í¥¸¥à/ÀÄ¿¹<br>
+ (L)Academia LaZoona<br>
+ (G)GRAACA MMA/´ä¼ê<br>
+ (S)SCAR FIST/ÀÄ¿¹<br>
+ (¥µ)¥µ¥¤¥È¡¼Ðò´Û/½©ÅÄ<br>
+ (º²)TEAMº²ÅÍÏ²Î®/½©ÅÄ<br>
+ (·Å)ÏÂ½Ñ·Å½®Ðò´ä¼ê»ÙÉô/´ä¼ê<br>
+ (M)MKC/µÜ¾ë<br>
+ (±×)¥Þ¥¹¥é¥ªµÜ¸Å/´ä¼ê<br>
+ (F)¥Õ¥é¥Ã¥·¥å¥¸¥à/»³·Á<br>
+ (B)¥Ð¥ó¥²¥ê¥ó¥°¥Ù¥¤/Åìµþ<br>
+ (FREE)Ìµ½êÂ°or¥Õ¥ê¡¼<br></p>
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=218"
+	data-text="BRAVE-28-·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=218" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state">- <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=218#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=218#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=215">BRAVE-27-·ë²Ì</a></div>
+<div class="entry_date">2015.08.10 Monday <a href="./?eid=215">00:37</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><p><img alt="20150402_1053589.jpg" class="pict" height="155" src="http://img-cdn.jg.jugem.jp/12c/421788/20150807_1149452.jpg" width="320" /><br />
+2015Ç¯8·î9Æü(Æü)<br />
+BR<span style="color: rgb(255, 0, 0);">A</span>VE-27- »î¹ç·ë²Ì<br />
+³«»Ï11:10(½ªÎ»15:45)<br />
+<img alt="" class="pict" height="240" src="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151441.jpg" width="320" /><br />
+1. J¥¯¥é¥¹<br />
+¡ûÊ¿Ìî °¦Ìï(TH)<br />
+È½Äê2-0<br />
+&times;¸Í´Ü Íª¿Í(¸²)<br />
+<br />
+2. K¥¯¥é¥¹<br />
+&times;±Êß· ÂóÉð(ºû)<br />
+2R KO<br />
+¡ûµèÀî Å¯Ï¯(H)<br />
+<br />
+3. S¥é¥¤¥Èµé<br />
+¡ûÁÒ»ý ¿´°ìÌ´(TH)<br />
+±äÄ¹ È½Äê2-1<br />
+&times;×¢ÌÚ ÈþÎ´(¸²)<br />
+<br />
+4. ¥¦¥§¥ë¥¿¡¼µé<br />
+¡û»³ºê ¿Ø(S)<br />
+È½Äê3-0<br />
+&times;Ê¿ ÏÂÌé(F)<br />
+<br />
+5. ¥é¥¤¥Èµé<br />
+&times;ÎëÌÚ ¸­¾ë(ºû)<br />
+È½Äê0-3<br />
+¡ûÆþÌîÅÄ ÂçÀ®(PÂç)<br />
+<br />
+6. ¥¦¥§¥ë¥¿¡¼µé<br />
+&times;ÄÔÂ¼ ½¨¹Ë(S)<br />
+2R KO<br />
+¡ûº´¡¹ÌÚ µ®±Ñ(O)<br />
+<br />
+7. ¥é¥¤¥Èµé<br />
+¡û¾®ÄÍ ¹¸Ê¼(S)<br />
+È½Äê3-0<br />
+&times;±ÝÅÄ ±§Ãè(ºû)<br />
+<img alt="" class="pict" height="240" src="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151449.jpg" width="320" /><br />
+8. J¥¯¥é¥¹<br />
+¡ûÁÒ»ý Å·°ìÌ´(TH)<br />
+È½Äê2-0<br />
+&times;¿ùÅÄ ¹¥(H)<br />
+<br />
+9. K¥¯¥é¥¹<br />
+¡û½ÂÃ« ÊË´õ(ºû)<br />
+2R KO<br />
+&times;¾¾ß· ½Ù´õ(H)<br />
+<br />
+10. K¥¯¥é¥¹<br />
+&times;¿À À»ºÈ(V)<br />
+È½Äê0-3<br />
+¡ûÁ°ÅÄ Îí±û(H)<br />
+<br />
+11. K¥¯¥é¥¹<br />
+¡ûÅÏÊÕ ÁÒÂÀ(V)<br />
+È½Äê3-0<br />
+&times;º´¡¹ÌÚ ³¤æÆ(ºû)<br />
+<br />
+12. K¥¯¥é¥¹<br />
+¡û»³Ã« ÍÛÂÀ(V)<br />
+È½Äê3-0<br />
+&times;¿ùÅÄ ¶õ(H)<br />
+<br />
+13. K¥¯¥é¥¹<br />
+¡ûÂÀÅÄ ·½(¸²)<br />
+È½Äê2-0<br />
+&times;ÅÏÊÕ ·Ì¿´(¶¶)<br />
+<br />
+14. ¥¨¥­¥·¥Ó¥¸¥ç¥ó<br />
+°ÂËÜ À²æÆ(¶¶ËÜ)<br />
+-¾¡ÇÔ¥Ê¥·-<br />
+ÁÒ»ý Å·°ìÌ´(TH)<br />
+<br />
+15. K¥¯¥é¥¹<br />
+¡ûÊ¿°æ ½ã¿è(¶¶)<br />
+È½Äê3-0<br />
+&times;ÅÏÊÕ ¼®²»(P³Ñ)<br />
+<br />
+16. K¥¯¥é¥¹<br />
+¢¥°ÂÆ£ É¢ÅÍ(TH)<br />
+DREW<br />
+¢¥¿À ¸×Ç·½õ(¸²)<br />
+<br />
+17. J¥¯¥é¥¹<br />
+¡û²¬ºê Âç»Ö(FREE)<br />
+È½Äê3-0<br />
+&times;¾¾Â¼ ÏÂ¼ù(H)<br />
+<br />
+18. J¥¯¥é¥¹<br />
+¢¥ÎëÌÚ ÅýËû(TH)<br />
+DREW<br />
+¢¥º´Æ£ ³¦À»(P)<br />
+<br />
+19. J¥¯¥é¥¹<br />
+¡û°¤Éô ³¡»Î(TH)<br />
+È½Äê3-0<br />
+&times;µ×ÊÆÅÄ ½Ù(¸²)<br />
+<br />
+20. J¥¯¥é¥¹<br />
+¢¥¿¹ Âç´î(PH)<br />
+DREW<br />
+¢¥ËÜÅÄ ÂçæÆ(ºû)<br />
+<br />
+21. G-rule 64kg<br />
+¡û¹õÀÐ Âç»ñ(S)<br />
+1R ¸ª¸Ç¤á<br />
+&times;ºäËÜ Íã(G)<br />
+<br />
+22. G-rule 65kg<br />
+¡ûº´¡¹ÌÚ ¾Ä(O)<br />
+È½Äê3-0<br />
+&times;²ÃÆ£ Í§(F)<br />
+<br />
+23. MMA 65kg<br />
+¡ûÄÔÂ¼ ½¨¹Ë(S)<br />
+1R ÏÓ½½»ú<br />
+&times;²ÃÆ£ ¿µ°ì(F)<br />
+<img alt="" class="pict" height="240" src="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151442.jpg" width="320" /><br />
+24. ¥¨¥­¥·¥Ó¥¸¥ç¥ó<br />
+°ÂËÜ À²æÆ(¶¶ËÜ)<br />
+-¾¡ÇÔ¥Ê¥·-<br />
+¿ùÅÄ ¹¥(H)<br />
+<br />
+25. K¥¯¥é¥¹<br />
+¢¥°¤Éô ÂÀ°ì(V)<br />
+DREW<br />
+¢¥ÌøÈª ÎÑÂÀÏ¯(H)<br />
+<br />
+26. K¥¯¥é¥¹<br />
+¡û²Ö²¬ Îµ(¶¶ËÜ)<br />
+È½Äê2-0<br />
+&times;º´Æ£ ÆÆÌï(P³Ñ)<br />
+<br />
+27. K¥¯¥é¥¹<br />
+&times;¸åÆ£ »Ö°Ô°¦(¸²)<br />
+È½Äê0-3<br />
+¡ûÎ©Ã« Î°°Î(°¤)<br />
+<br />
+28. L¥Ø¥Ó¡¼µé<br />
+¡û¹â¶¶ ÂçÃÏ(V)<br />
+È½Äê3-0<br />
+&times;Ãö¸Ô ÎÏ(S)<br />
+<br />
+29. ¥é¥¤¥Èµé<br />
+¡û´ßËÜ Î¶ÂÀ(V)<br />
+1R TKO<br />
+&times;°¤Éô ÏÂ¹¥(°¤)<br />
+<br />
+30. ¥Õ¥é¥¤/¥Ð¥ó¥¿¥àµé<br />
+¡ûºäËÜ Î¶À¿(ÀÄ)<br />
+È½Äê3-0<br />
+&times;Ý¯ÅÄ ÎµÂÀ(S)<br />
+<br />
+31. L¥¯¥é¥¹<br />
+&times;ºÙÌî µª»Ò(FREE)<br />
+È½Äê0-3<br />
+¡û³ëÀî ¤á¤°¤ß(G)<br />
+<img alt="" class="pict" height="240" src="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151448.jpg" width="320" /><br />
+32. ¥¦¥§¥ë¥¿¡¼/¥ß¥É¥ëµé<br />
+&times;º´¡¹ÌÚ µ®±Ñ(O)<br />
+È½Äê0-3<br />
+¡ûÁáÄÅ ±Ñµ®(FREE)<br />
+<br />
+33. S¥é¥¤¥È<br />
+¡ûÁÒ»ý ¿´°ìÌ´(TH)<br />
+1R KO<br />
+&times;¹â¶¶ ÂîÌé(O)<br />
+<br />
+34. K¥¯¥é¥¹<br />
+&times;Á°ÅÄ Îí±û(H)<br />
+È½Äê0-3<br />
+¡ûÊ¿°æ Í£¿´(¶¶)<br />
+<br />
+35. J¥¯¥é¥¹<br />
+&times;ßÀÅÄ ½¨Ê¿(¸²)<br />
+È½Äê0-2<br />
+¡ûÃÝ²¼ ÂçæÆ(P)<br />
+<br />
+36. K¥¯¥é¥¹<br />
+¡ûÅÏÊÕ Å´À¸(V)<br />
+È½Äê3-0<br />
+&times;µèÀî Å¯Ï¯(H)<br />
+<br />
+37. J¥¯¥é¥¹<br />
+¢¥ËÒÌî °¦ÅÍ(P)<br />
+DREW<br />
+¢¥¿ùÅÄ ¶õ(H)<br />
+<br />
+38. J¥¯¥é¥¹<br />
+¡ûº´¡¹ÌÚ É÷µ±(ºû)<br />
+2R KO<br />
+&times;¾¾ß· ½Ù´õ(H)<br />
+<br />
+39. J¥¯¥é¥¹<br />
+¢¥°ËÆ£ ²»¿¿(ºû)<br />
+DREW<br />
+¢¥¹õÂì µ±(¸²)<br />
+<br />
+40. G-rule 75kg<br />
+¡ûÄ¹Æî ¿ò»Ö(F)<br />
+2R ÊÑ·ÁÆ¹Äù¤á<br />
+&times;º´Æ£ ½¼(PH)<br />
+<br />
+41. G-rule 80kg<br />
+¡ûº´Æ£ ÃÎ¾¼(F)<br />
+2R ÏÓ½½»ú<br />
+&times;Ý¯Äí ÂÙÍµ(A)<br />
+<br />
+42. MMA 66kg<br />
+&times;Â¿ÅÄ ¿¿Ë¾(F)<br />
+2R ÏÓ½½»ú<br />
+¡û»³ºê ¿Ø(S)<br />
+<img alt="" class="pict" height="240" src="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151443.jpg" width="320" /><br />
+43. K¥¯¥é¥¹<br />
+¡û²Ö²¬ Îµ(¶¶ËÜ)<br />
+È½Äê3-0<br />
+&times;»³ËÜ¥¢¥ê¡¼¥ä¡¦¥«¥ì(¶¶)<br />
+<br />
+44. ¥¸¥å¥Ë¥¢¥Á¥ã¥ó¥Ô¥ª¥ó¡¦¥¹¥Ú¥·¥ã¥ë¥Þ¥Ã¥Á<br />
+¢¥°ÂËÜ À²æÆ<br />
+DREW<br />
+¢¥·§Ã« ÎµÂÀ(H)<br />
+<img alt="" class="pict" height="240" src="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151446.jpg" width="320" /><br />
+<br />
+<br />
+<strong><span style="color: rgb(255, 0, 0);"><span style="font-size: 14px;">¢£ºÇÍ¥½¨Áª¼ê¾Þ¢£</span></span></strong><br />
+-¥­¥Ã¥¯ÉôÌç-<br />
+<strong>´ßËÜ ÎµÂÀ (Valentia²¸ÅÄÆ»¾ì/ÀÄ¿¹)</strong><br />
+<br />
+-¥°¥é¥Ã¥×¥ê¥ó¥°Ž¥£Í£Í£ÁÉôÌç-<br />
+<strong>ÄÔÂ¼ ½¨¹Ë (ScarFist/ÀÄ¿¹)</strong><br />
+<img alt="" class="pict" height="240" src="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151447.jpg" width="320" /><br />
+<br />
+<span style="color: rgb(255, 0, 0);">¢£¥Ù¥¹¥È¥Õ¥¡¥¤¥È¾Þ¢£</span><br />
+Âè44»î¹ç ¥­¥Ã¥¯¥Ü¥¯¥·¥ó¥° J¥¯¥é¥¹<br />
+<strong>°ÂËÜ À²æÆ (¶¶ËÜÆ»¾ì/Åìµþ)<br />
+vs<br />
+·§Ã« ÎµÂÀ (HOSOKAWA¥¸¥à/´ä¼ê)</strong><br />
+<img alt="" class="pict" height="240" src="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151444.jpg" width="320" /><br />
+<br />
+<span style="color: rgb(0, 0, 255);">¢£´ºÆ®¾Þ¢£</span><br />
+Ä¹Æî ¿ò»Ö (¥Õ¥é¥Ã¥·¥å¥¸¥à/»³·Á)<br />
+¹õÀÐ Âç»ñ (ScarFist/ÀÄ¿¹)<br />
+Ê¿°æ ½ã¿è (Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë)<br />
+×¢ÌÚ ÈþÎ´ (¸²¿­²ñ/ÀÄ¿¹)<br />
+»³Ã« ÍÛÂÀ (Valentia²¸ÅÄÆ»¾ì/ÀÄ¿¹)<br />
+³ëÀî ¤á¤°¤ß (GRAACA MMA/´ä¼ê)<br />
+Ê¿°æ Í£¿´ (Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë)<br />
+º´¡¹ÌÚ É÷µ± (ºûÍå¥¸¥à/µÜ¾ë)<br />
+ÃÝ²¼ ÂçæÆ (P.C.KÁíËÜÉô/µÜ¾ë)<br />
+ÅÏÊÕ ÁÒÂÀ (Valentia²¸ÅÄÆ»¾ì/ÀÄ¿¹)<br />
+<br />
+<img alt="" class="pict" height="240" src="http://img-cdn.jg.jugem.jp/12c/421788/20150810_1151445.jpg" width="320" /><br />
+BRAVE-27-³«ºÅ¤Ë¤¢¤¿¤ê¡¢Â¿¿ô¤Î¤´¶¨»¿¡¦·ãÎå¤òÄºÂ×Ã×¤·¤Þ¤·¤¿¡£<br />
+À¿¤Ë¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Þ¤·¤¿¡£<br />
+<br />
+¡Ú¥¸¥àÌ¾Î¬¾Î¡Û<br />
+(H)HOSOKAWA¥¸¥à/´ä¼ê<br />
+(±Ñ)±Ñ»Ö´Û/´ä¼ê<br />
+(PH)¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í/ÀÄ¿¹<br />
+(ÀÄ)ÀçÂæÀÄÍÕ¥¸¥à´ä¼ê/´ä¼ê<br />
+(RD)¥È¥ì¡¼¥Ë¥ó¥°¥¸¥àRD/ÀÄ¿¹<br />
+(V)Valentia²¸ÅÄÆ»¾ì/ÀÄ¿¹<br />
+(O)¥ª¡¼¥¬¥Õ¥£¥¹¥È/´ä¼ê<br />
+(P)P.C.KÁíËÜÉô/µÜ¾ë<br />
+(PÏ»)P.C.KÏ»¶¿/µÜ¾ë<br />
+(PÂç)P.C.KÂçºê/µÜ¾ë<br />
+(P³Ñ)P.C.K³ÑÅÄ/µÜ¾ë<br />
+(°¤)°¤½¤ÍåCLAN/Ê¡Åç<br />
+(ºû)ºûÍå¥¸¥à/µÜ¾ë<br />
+(¶¶)Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë<br />
+(¸²)¸²¿­²ñ/ÀÄ¿¹<br />
+(A)AcademiaLazoona/´ä¼ê<br />
+(G)GRAACA MMA/´ä¼ê<br />
+(S)ScarFist/ÀÄ¿¹<br />
+(º²)TEAMº²ÅÍÏ²Î®/½©ÅÄ<br />
+(·Å)ÏÂ½Ñ·Å½®Ðò´ä¼ê»ÙÉô/´ä¼ê<br />
+(M)MKC/µÜ¾ë<br />
+(±×)¥Þ¥¹¥é¥ªµÜ¸Å/´ä¼ê<br />
+(F)¥Õ¥é¥Ã¥·¥å¥¸¥à/»³·Á<br />
+(¶¶ËÜ)¶¶ËÜÆ»¾ì/Åìµþ<br />
+(FREE)Ìµ½êÂ°or¥Õ¥ê¡¼</p><br />
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=215"
+	data-text="BRAVE-27-·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=215" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=10">ÂÐÀïÉ½¡¦·ë²Ì</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=215#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=215#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=212">BRAVE-26-»î¹ç·ë²Ì</a></div>
+<div class="entry_date">2015.04.06 Monday <a href="./?eid=212">09:55</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img width="480" class="pict" alt="2015040609545300.jpg" src="http://img-cdn.jg.jugem.jp/12c/421788/20150406_1056917.jpg"><br>
+BRAVE-26-»î¹ç·ë²Ì<br>
+2015Ç¯4·î5Æü(Æü)<br>
+»î¹ç³«»Ï 11:00~<br>
+<br>
+1. ¥Õ¥§¥¶¡¼µé<br>
+¡û¹õÀÐ Âç»ñ(S)<br>
+È½Äê3-0<br>
+¡ß±ÝËÜ ¹Û¸Ê(PH)<br>
+<br>
+2. ¥é¥¤¥Èµé<br>
+¢¥ÄÔÂ¼ ½¨¹Ý(S)<br>
+drew<br>
+¢¥¹â¾¾ ¹¨¹Ô(H)<br>
+<br>
+3. S¥é¥¤¥Èµé<br>
+¡û´äºê Í¦¿Í(O)<br>
+1R KO<br>
+¡ßÎÓËÜ ¿µ(H)<br>
+<br>
+4. ¥ß¥É¥ëµé<br>
+¢¥¼Ä¸¶ µ®µ×(PH)<br>
+drew<br>
+¢¥»³ºê ¿Ø(S)<br>
+<br>
+5. K¥¯¥é¥¹<br>
+¢¥¿À À»ºÈ(V)<br>
+drew<br>
+¢¥Á°ÅÄ Îí±û(H)<br>
+<br>
+6. K¥¯¥é¥¹<br>
+¡ûº´Æ£ ÆÆÌï(P³Ñ)<br>
+È½Äê3-0<br>
+¡ß¹õÂì µ±(¸²)<br>
+*¾¡¼Ô¤ÏÂè25»î¹ç¤Ø<br>
+<br>
+7. K¥¯¥é¥¹<br>
+¡ûÆàÎÉ²¬ Å°ºé(V)<br>
+È½Äê3-0<br>
+¡ß¿ùÅÄ ¶õ(H)<br>
+*¾¡¼Ô¤ÏÂè26»î¹ç¤Ø<br>
+<br>
+8. K¥¯¥é¥¹<br>
+¡ûÅÏÊÕ ·Ì¿´(¶¶)<br>
+È½Äê2-0<br>
+¡ß¸Í´Ü Íª¿Í(¸²)<br>
+<br>
+9. K¥¯¥é¥¹<br>
+¡ûÅÏÊÕ Å´À¸(V)<br>
+È½Äê3-0<br>
+¡ßËÒÌî °¦ÅÍ(P)<br>
+<br>
+10. J¥¯¥é¥¹<br>
+¡û¿ùÅÄ ¹¥(H)<br>
+È½Äê3-0<br>
+¡ßµ×ÊÆÅÄ ½Ù(¸²)<br>
+<br>
+11. S¥é¥¤¥Èµé<br>
+¡ßÎëÌÚ ÃÒÌé(FREE)<br>
+È½Äê2-0<br>
+¡û¹â¶¶ ÂîÌé(O)<br>
+<br>
+12. ¥ß¥É¥ëµé<br>
+¡ûÊ¡»Î ÃÒ¹¬(O)<br>
+È½Äê2-0<br>
+¡ßÀéÍÕ ¿­(S)<br>
+<br>
+13. K¥¯¥é¥¹<br>
+¡û»³Ã« ÍÛÂÀ(V)<br>
+È½Äê3-0<br>
+¡ßÂ¼¾å ³ðÂ¿(H)<br>
+<br>
+14. K¥¯¥é¥¹<br>
+¡ûÃÝ²¼ ÂçæÆ(P)<br>
+2R TKO<br>
+¡ßÌÄ³¤ °Ë¿á(¸²)<br>
+<br>
+15. K¥¯¥é¥¹<br>
+¢¥»³ËÜ¥¢¥ê¡¼¥ä¡¦¥«¥ì(¶¶)<br>
+drew<br>
+¢¥ßÀÅÄ ½¨Ê¿(¸²)<br>
+<br>
+16. K¥¯¥é¥¹<br>
+¡ß°ËÆ£ ²»¿¿(ºû)<br>
+È½Äê1-2<br>
+¡ûÂÀÅÄ ·½(¸²)<br>
+<br>
+17. G-rule 68kg<br>
+¡ßÊ¿ ÏÂÌé(F)<br>
+1R É¨½½»ú<br>
+¡û¿å¾å Î´»°(G)<br>
+<br>
+18. G-rule 60kg<br>
+¡ßÀ¾¿¹ ÁÔÊ¿(F)<br>
+È½Äê0-3<br>
+¡ûÀÐÅÄ ÂóÌé(PH)<br>
+<br>
+19. L¥¯¥é¥¹<br>
+¡ûÔ¢°Â ÈþÃÒ»Ò(O)<br>
+È½Äê3-0<br>
+¡ß³ùÁÒ ²ÃÆà(°¤)<br>
+<br>
+20. L¥¯¥é¥¹<br>
+¡ß°¤Éô ¤ß¤­(°¤)<br>
+È½Äê0-3<br>
+¡û³ëÀî ¤á¤°¤ß(G)<br>
+<br>
+21. ¥¦¥§¥ë¥¿¡¼µé<br>
+¡ßÀÐÁÒ°ì¼ù(PH)<br>
+È½Äê0-3<br>
+¡ûÂ¼¾å ¥ê¥ç¥¦(H)<br>
+<br>
+22. ¥Õ¥§¥¶¡¼µé<br>
+¡ûº´Æ£ ¹î(P)<br>
+È½Äê3-0<br>
+¡ß¿ùÅÄ Í´(H)<br>
+<br>
+23. K¥¯¥é¥¹<br>
+¡ßµèÀî Å¯Ï¯(H) <br>
+È½Äê0-2<br>
+¡û³Þ¸¶ °ª½¥(P)<br>
+<br>
+24. ¥é¥¤¥Èµé<br>
+¡ßÀÐÄÍ ÂçÚö(ºû)<br>
+1R KO<br>
+¡û¹â¶¶ ¹¨¹Ô(H)<br>
+<br>
+25. K¥¯¥é¥¹<br>
+¢¥¾¾Ã« ¾æ(P) <br>
+drew<br>
+¢¥º´Æ£ ÆÆÌï(P³Ñ)<br>
+<br>
+26. K¥¯¥é¥¹<br>
+¡ßÌøÈª ÎÑÂÀÏº(H)<br>
+È½Äê0-3<br>
+¡ûÆàÎÉ²¬ Å°ºé(V)<br>
+<br>
+25. K¥¯¥é¥¹<br>
+¢¥ÆàÎÉ²¬ ½ÙÂÁ(V)<br>
+drew<br>
+¢¥¿À ¸×Ç·½õ(¸²)<br>
+<br>
+26. G-rule 60kg<br>
+¡ßÀ¯ÌÚ ÂÀÏº(G)<br>
+1R ÏÓ½½»ú<br>
+¡û¹õÀÐ Âç»ñ(S)<br>
+<br>
+27. G-rule 68kg<br>
+¡ßÀ¾¿¹ ÁÔÊ¿(F)<br>
+1R ÏÓ½½»ú<br>
+¡û¿å¾å Î´»°(G)<br>
+<br>
+28. ¥Õ¥é¥¤µé ¥¨¥­¥¸¥Ó¥·¥ç¥ó<br>
+¥¬¥ó¥¸¡¼¾æ(ºû)<br>
+-¾¡ÇÔ¥Ê¥·-<br>
+ÎµÂÀ(H)<br>
+<br>
+<br>
+¢£¥­¥Ã¥¯ÉôÌç ºÇÍ¥½¨Áª¼ê¾Þ¢£<br>
+¿ùÅÄ ¹¥(HOSOKAWA¥¸¥à/´ä¼ê)<br>
+<br>
+¢£¥°¥é¥Ã¥×¥ê¥ó¥°ÉôÌç ºÇÍ¥½¨Áª¼ê¾Þ¢£<br>
+¿å¾å Î´»°(GRAACA MMA/´ä¼ê)<br>
+<br>
+¢¢¥Ù¥¹¥È¥Õ¥¡¥¤¥È¾Þ¢¢<br>
+Âè11»î¹ç<br>
+¥¢¥Þ¥­¥Ã¥¯ ¥¹¡¼¥Ñ¡¼¥é¥¤¥Èµé<br>
+ÎëÌÚ ÃÒÌé(FREE) vs ¹â¶¶ ÂîÌé(¥ª¡¼¥¬¥Õ¥£¥¹¥È)<br>
+<br>
+<br>
+¡Ú¥¸¥àÌ¾Î¬¾Î¡Û<br>
+(H)HOSOKAWA¥¸¥à/´ä¼ê<br>
+(±Ñ)±Ñ»Ö´Û/´ä¼ê<br>
+(PH)¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í/ÀÄ¿¹<br>
+(ÀÄ)ÀçÂæÀÄÍÕ¥¸¥à´ä¼ê/´ä¼ê<br>
+(RD)¥È¥ì¡¼¥Ë¥ó¥°¥¸¥àRD/ÀÄ¿¹<br>
+(V)Valentia²¸ÅÄÆ»¾ì/ÀÄ¿¹<br>
+(O)¥ª¡¼¥¬¥Õ¥£¥¹¥È/´ä¼ê<br>
+(P)P.C.KÁíËÜÉô/µÜ¾ë<br>
+(PÏ»)P.C.KÏ»¶¿/µÜ¾ë<br>
+(PÂç)P.C.KÂçºê/µÜ¾ë<br>
+(P³Ñ)P.C.K³ÑÅÄ/µÜ¾ë<br>
+(°¤)°¤½¤ÍåCLAN/Ê¡Åç<br>
+(ºû)ºûÍå¥¸¥à/µÜ¾ë<br>
+(¶¶)Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë<br>
+(¸²)¸²¿­²ñ/ÀÄ¿¹<br>
+(G)GRAACA MMA/´ä¼ê<br>
+(S)SCAR FIST/ÀÄ¿¹<br>
+(º²)TEAMº²ÅÍÏ²Î®/½©ÅÄ<br>
+(·Å)ÏÂ½Ñ·Å½®Ðò´ä¼ê»ÙÉô/´ä¼ê<br>
+(M)MKC/µÜ¾ë<br>
+(±×)¥Þ¥¹¥é¥ªµÜ¸Å/´ä¼ê<br>
+(F)¥Õ¥é¥Ã¥·¥å¥¸¥à/»³·Á<br>
+(B)¥Ð¥ó¥²¥ê¥ó¥°¥Ù¥¤/Åìµþ<br>
+(FREE)Ìµ½êÂ°or¥Õ¥ê¡¼<br>
+<br>
+<br>
+¤´¶¨ÎÏ¡¦¤´¶¨»¿¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Þ¤·¤¿¡£<br>
+¼¡²óBRAVE-27-¤Ï8·î9Æü³«ºÅ¤Ç¤¹¡£<br>
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=212"
+	data-text="BRAVE-26-»î¹ç·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=212" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state">- <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=212#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=212#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=207">BRAVE-25-·ë²Ì</a></div>
+<div class="entry_date">2014.12.10 Wednesday <a href="./?eid=207">13:27</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><img alt="2014121013262600.jpg" class="pict" height="480" src="http://img-cdn.jg.jugem.jp/12c/421788/20141210_975454.jpg" width="640" /><br />
+BRAVE-25-<br />
+2014Ç¯12·î7Æü(Æü)<br />
+»î¹ç³«»Ï11:00<br />
+<br />
+¡Ú»î¹ç·ë²Ì¡Û<br />
+<br />
+*1. S¥é¥¤¥Èµé<br />
+¡ûÌîºÝ ¹¸°ì(O)<br />
+3-0<br />
+¡ß°ËÆ£ ¸ùÌé(·Å)<br />
+¡ö¾¡¼Ô¤ÏÂè25»î¹ç¤Ø<br />
+<br />
+*2. ¥ß¥É¥ëµé<br />
+¡ßÊ¡»Î ÃÒ¹¬(O)<br />
+0-3<br />
+¡ûÀÐÀî ¶¬ÂÀ(±×)<br />
+¡ö¾¡¼Ô¤ÏÂè24»î¹ç¤Ø<br />
+<br />
+*3. K¥¯¥é¥¹<br />
+¡ß²ÃÆ£ ½¨(PÏ»)<br />
+0-3<br />
+¡û»³Ã« ÍÛÂÀ(V)K¥¯¥é¥¹<br />
+¡ö¾¡¼Ô¤ÏÂè29»î¹ç¤Ø<br />
+<br />
+*4. K¥¯¥é¥¹<br />
+¡û¼Æºê Í¥(ºû)<br />
+1R TKO<br />
+¡ß°ËÆ£ Àé¿Ò(PÏ»)<br />
+¡ö¾¡¼Ô¤ÏÂè28»î¹ç¤Ø<br />
+<br />
+5. K¥¯¥é¥¹<br />
+¡ßÆàÎÉ²¬ ½ÙÂÁ(V)<br />
+2R TKO<br />
+¡ûÊ¿°æ Í£¿´(¶¶)<br />
+<br />
+6. K¥¯¥é¥¹ ¶õ¼ê¥ë¡¼¥ë<br />
+¡ûÀÐ³À ³¤(M)<br />
+3-0<br />
+¡ßÎëÌÚ À¿»Î(PH)<br />
+<br />
+7. K¥¯¥é¥¹ ¶õ¼ê¥ë¡¼¥ë<br />
+¡ûÇÅËá Í¤ºÈ(M)<br />
+1R TKO<br />
+¡ßÎëÌÚ »ËÆà(PH)<br />
+<br />
+8. L¥¯¥é¥¹ ¶õ¼ê¥ë¡¼¥ë<br />
+¡ûÀéÍÕ ÄÇÆà(M)<br />
+3-0<br />
+¡ßÇòÄ» ²Â»Ò(V)<br />
+<br />
+9. K¥¯¥é¥¹<br />
+¡ßÀÄ¾Â Îç(ºû)<br />
+0-3<br />
+¡û¿ùÅÄ ¶õ(H)<br />
+<br />
+10. K¥¯¥é¥¹<br />
+¡û°¤Éô °ìÅ°(¶¶)<br />
+3-0<br />
+¡ßµèÀî Å¯Ïº(H)<br />
+<br />
+11. K¥¯¥é¥¹<br />
+¡ûÊ¿°æ ½ã¿è(¶¶)<br />
+3-0<br />
+¡ßÅÏÊÕ Å´À¸(V)<br />
+<br />
+12. ¥Õ¥§¥¶¡¼µé<br />
+¢¥ÀéÍÕ Ë­Ëþ(PH)<br />
+DREW<br />
+¢¥±ÝÅÄ Ìµ¸Â(ºû)<br />
+<br />
+13. ¥é¥¤¥Èµé<br />
+¡ßµ×ÊÆÅÄ ¾ù(¸²)<br />
+1R TKO<br />
+¡ûÊ¿Ìî ÍÎ»Î(P)<br />
+<br />
+14. ¥¦¥§¥ë¥¿¡¼µé<br />
+¡û¹â¶¶ ÂîÌé(O)<br />
+3-0<br />
+¡ßÅÄÃæ ½¤ÅÓ(V)<br />
+<br />
+15. ¥ß¥É¥ëµé<br />
+¡û¾®Èª ½¼±û(ºû)<br />
+3-0<br />
+¡ßóîÆ£ ½Ó²ð(V)<br />
+<br />
+16. K¥¯¥é¥¹<br />
+¡ß°ËÆ£ ²»¿¿(ºû)<br />
+0-2<br />
+¡ûÂÀÅÄ ·½(¸²)<br />
+<br />
+17. K¥¯¥é¥¹<br />
+¡û»³ËÜ¥¢¥ê¡¼¥ä¡¦¥«¥ì(¶¶)<br />
+1R TKO <br />
+¡ß¸Í´Û Íª¿Í(¸²)<br />
+<br />
+18. K¥¯¥é¥¹<br />
+¡ûÆàÎÉ²¬ Å°ºé(V)<br />
+3-0<br />
+¡ßÂ¼¾å ³ðÂ¿(H)<br />
+<br />
+19. L¥¯¥é¥¹<br />
+¡ßÔ¢°Â ÈþÂå»Ò(O)<br />
+0-3<br />
+¡ûº´Æ£ Í®·î(°¤)<br />
+<br />
+20. ¥Õ¥§¥¶¡¼µé<br />
+¡ßÀ¹ÅÄ ¿¿Ì­(O)<br />
+3-0<br />
+¡û¿ùÅÄ Í´(H)<br />
+<br />
+21. ¥é¥¤¥Èµé<br />
+¡ßÌîÏ¤ ÍºÂÀ(O)<br />
+0-3<br />
+¡ûº´Æ£ ÍµºÈ(P³Ñ)<br />
+<br />
+22. J¥¯¥é¥¹<br />
+¡ßµ×ÊÆÅÄ ½Ù(¸²)<br />
+0-3<br />
+¡û¿ùÅÄ ¹¥(H)<br />
+<br />
+23. J¥¯¥é¥¹<br />
+¡ß¿¹ Âç´î(PH)<br />
+0-3<br />
+¡ûÅÏÉô ÎéÌé(P)<br />
+<br />
+*24. ¥ß¥É¥ëµé<br />
+¡û³ëÀ¾ ÏÂ´õ(ºû)<br />
+3-0<br />
+¡ßÀÐÀî ¶¬ÂÀ(±×)<br />
+<br />
+*25. S¥é¥¤¥Èµé<br />
+¡ûºùÄí ¾¢(B)<br />
+3-0<br />
+¡ßÌîºÝ ¹¸°ì(O)<br />
+<br />
+26. K¥¯¥é¥¹ ¶õ¼ê¥ë¡¼¥ë<br />
+¡ûÇÅËá ÎÊ¾ç(M)<br />
+3-0<br />
+¡ßÌøÈª ÎÑÂÀÏ¯(±Ñ)<br />
+<br />
+27. K¥¯¥é¥¹<br />
+¡ßßÀÅÄ ½¨Ê¿(¸²)<br />
+0-3<br />
+¡û°ËÆ£ ²»¿¿(ºû)<br />
+<br />
+*28. K¥¯¥é¥¹<br />
+¡ß¹õÂì µ±(¸²)<br />
+0-3<br />
+¡û¼Æºê Í¥(ºû)<br />
+<br />
+*29. K¥¯¥é¥¹<br />
+¢¥ÅÏîµ ¼®²»(P³Ñ)<br />
+DREW<br />
+¢¥»³Ã« ÍÛÂÀ(V)<br />
+<br />
+30. ¥ª¡¼¥×¥ó¥¦¥§¥¤¥È<br />
+¡ßÂçÃÝ ÂÀ³¤(±×)*¥Ð¥ó¥¿¥àµé<br />
+0-3<br />
+¡û·§Ã« ÎµÂÀ(H)*Jr50kgµé<br />
+<br />
+<br />
+¥×¥í¥­¥Ã¥¯¥¹¥Ú¥·¥ã¥ë¥Þ¥Ã¥Á<br />
+Íð´Ý(P.C.KÏ¢Æ®²ñ)<br />
+¡õ °¤½¤Íå(¸µUKFÆüËÜ¥Õ¥§¥¶¡¼µé²¦¼Ô/P.C.KÏ¢Æ®²ñ)<br />
+-¾¡ÇÔ¥Ê¥·-<br />
+Í¦ »ù(UKF¥¤¥ó¥¿¡¼¥Ê¥·¥ç¥Ê¥ë¥Õ¥é¥¤µé²¦¼Ô/HOSOKAWA¥¸¥à)<br />
+<br />
+¥×¥í¥­¥Ã¥¯¥¹¥Ú¥·¥ã¥ë¥Þ¥Ã¥Á<br />
+ºûÍå Êâ(WBCÆüËÜÅý°ì¥Õ¥§¥¶¡¼µé²¦¼Ô/ºûÍå¥¸¥à)<br />
+-¾¡ÇÔ¥Ê¥·-<br />
+¥¿¥¤¥¬(2014¡ÇINNOVATIONÅìÆüËÜ¿·¿Í²¦/HOSOKAWA¥¸¥à)<br />
+<br />
+Á´»î¹ç½ªÎ»15:00<br />
+<br />
+¢£ºÇÍ¥½¨Áª¼ê¾Þ¢£<br />
+ÇÅËá ÎÊ¾ç(½é/MKC/µÜ¾ë)<br />
+<br />
+¢¢¥Ù¥¹¥È¥Õ¥¡¥¤¥È¾Þ¢¢<br />
+Âè21»î¹ç ¥¢¥Þ¥­¥Ã¥¯¸ø¼°Àï ¥é¥¤¥Èµé<br />
+ÌîÏ¤ ÍºÂÀ(¥ª¡¼¥¬¥Õ¥£¥¹¥È/´ä¼ê)<br />
+vs<br />
+º´Æ£ ÍµºÈ(P.C.K³ÑÅÄ/µÜ¾ë)<br />
+<br />
+¢¢´ºÆ®¾Þ¢¢<br />
+¼Æºê Í¥(ºûÍå¥¸¥à/µÜ¾ë)<br />
+»³Ã« ÍÛÂÀ(Valentia²¸ÅÄÆ»¾ì/ÀÄ¿¹)<br />
+ÀéÍÕ ÄÇÆà(MKC/µÜ¾ë)<br />
+<br />
+ºùÄí ¾¢(¥Ð¥ó¥²¥ê¥ó¥°¥Ù¥¤/Åìµþ)<br />
+<br />
+<br />
+¡Ú¥¸¥àÌ¾Î¬¾Î¡Û<br />
+(H)HOSOKAWA¥¸¥à/´ä¼ê<br />
+(±Ñ)±Ñ»Ö´Û/´ä¼ê<br />
+(PH)¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í/ÀÄ¿¹<br />
+(ÀÄ)ÀçÂæÀÄÍÕ¥¸¥à´ä¼ê/´ä¼ê<br />
+(RD)¥È¥ì¡¼¥Ë¥ó¥°¥¸¥àRD/ÀÄ¿¹<br />
+(V)Valentia²¸ÅÄÆ»¾ì/ÀÄ¿¹<br />
+(O)¥ª¡¼¥¬¥Õ¥£¥¹¥È/´ä¼ê<br />
+(P)P.C.KÁíËÜÉô/µÜ¾ë<br />
+(PÏ»)P.C.KÏ»¶¿/µÜ¾ë<br />
+(PÂç)P.C.KÂçºê/µÜ¾ë<br />
+(P³Ñ)P.C.K³ÑÅÄ/µÜ¾ë<br />
+(°¤)°¤½¤ÍåCLAN/Ê¡Åç<br />
+(ºû)ºûÍå¥¸¥à/µÜ¾ë<br />
+(¶¶)Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë<br />
+(¸²)¸²¿­²ñ/ÀÄ¿¹<br />
+(G)GRAACA MMA/´ä¼ê<br />
+(º²)TEAMº²ÅÍÏ²Î®/½©ÅÄ<br />
+(·Å)ÏÂ½Ñ·Å½®Ðò´ä¼ê»ÙÉô/´ä¼ê<br />
+(M)MKC/µÜ¾ë<br />
+(±×)¥Þ¥¹¥é¥ªµÜ¸Å/´ä¼ê<br />
+(B)¥Ð¥ó¥²¥ê¥ó¥°¥Ù¥¤/Åìµþ<br />
+(FREE)Ìµ½êÂ°or¥Õ¥ê¡¼<br />
+<br />
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=207"
+	data-text="BRAVE-25-·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=207" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=10">ÂÐÀïÉ½¡¦·ë²Ì</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=207#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=207#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=199">BRAVE-24-·ë²Ì</a></div>
+<div class="entry_date">2014.08.10 Sunday <a href="./?eid=199">20:03</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><p><img width="320" height="155" class="pict" alt="13963633261120.jpg" src="http://img-cdn.jg.jugem.jp/12c/421788/20140402_761041.jpg"></p><p><span style="font-size: large;">BR<span style="color: rgb(255, 0, 0);">A</span>VE-24-</span><br><span style="color: rgb(255, 0, 0);">2014Ç¯8·î10Æü(Æü)</span><br></p><p>¡Ú»î¹ç·ë²Ì¡Û<br><br>1. L¥¯¥é¥¹<br>¡û¸Å»³ ºÌ²Î(¶¶)<br>È½Äê<br>¡ßº´Æ£  Í®·î(°¤)<br><br> *2. ¥¦¥§¥ë¥¿¡¼µé<br> ¡ûÃæÂ¼ ½¨¿¿(PH)<br>&nbsp;È½Äê<br>¡ßÎëÌÚ ÃÒÌé(FREE)<br><font color="#ff0000">¡ö¾¡¼ÔÃæÂ¼Áª¼ê¤ÏÂè24»î¹ç¤Ø</font><br><br>3. ¥ª¡¼¥×¥ó¥¯¥é¥¹<br>¡ûÄ¹º¬ ÃÒÍª(PÂç)J¥¯¥é¥¹<br>È½Äê<br><strong></strong>¡ß²¬ºê Âç»Ö(FREE)K¥¯¥é¥¹<br><br>4. K¥¯¥é¥¹<br>¡ßÅÏÊÕ ÁóÂÀ(V)<br>È½Äê<br>¡û°ËÆ£ ¼ëÍ¥(¶¶)<br><br>5. K¥¯¥é¥¹<br>¡ßÆàÎÉ²¬ ½ÙÂÁ(V)<br>È½Äê<br>¡û°¤Éô ÍÎÂÁ(¶¶)<br><br> *6. J¥¯¥é¥¹<br>¡ûÌÄ³¤ °Ë¿á(¸²)<br>2R TKO<br>¡ßº´Æ£ ñ¥¿¿(P)<br><font color="#ff0000">¡ö¾¡¼ÔÌÄ³¤Áª¼ê¤ÏÂè25»î¹ç¤Ø</font><br><br>7. K¥¯¥é¥¹<br>¡ß¸Í´Ü Íª¿Í(¸²)<br>È½Äê<br>¡ûÆàÎÉ²¬ Å°ºé(V)<br><br> 8. K¥¯¥é¥¹<br>¡ûÂÀÅÄ ·½(¸²)<br>È½Äê<br>¡ßÌøÃ« ÍÕÎ®(RD)<br><br> 9. K¥¯¥é¥¹<br>¡ß¿ùÅÄ ¶õ(H)<br>È½Äê<br>¡ûÅÏÊÕ Å´À¸(V)<br><br> 10. K¥¯¥é¥¹<br>¢¤»³ËÜ¥¢¥ê¡¼¥ä¡¦¥«¥ì(¶¶)<br>DREW<br>¢¤¾¾Ã« ¾æ(P)<br><br> 11. K¥¯¥é¥¹<br>¡ßµèÀî Å¯Ïº(H)<br>È½Äê<br>¡û²ÃÆ£ ½¨(PÏ»)<br><br>12. K¥¯¥é¥¹<br>¡ßËÒÌî °¦ÅÍ(P)<br>È½Äê<br>¡ûÊ¿°æ Í£¿´(¶¶)<br><br>13. K¥¯¥é¥¹<br>¡û¼é²° Ï¡æÆ(¶¶)<br>È½Äê<br>¡ßº´Æ£ ÁÕÂÀ(V)<br><br> 14. K¥¯¥é¥¹<br>¡ûÊ¿°æ ½ã¿è(¶¶)<br>È½Äê<br>¡ß¿À Î¶²æ(V)<br><br> 15. K¥¯¥é¥¹<br>¢¤ßÀÅÄ ½¨Ê¿(¸²)<br>DREW<br>¢¤º´Æ£ ÆÆÌï(P³Ñ)<br><br>16. K¥¯¥é¥¹<br>¡ûÅÏÊÕ ·Ì¿´(¶¶)<br>È½Äê<br>¡ß°ËÆ£ Àé¿Ò(PÏ»)<br><br>17. K¥¯¥é¥¹<br>¡ûÅÏî´ ¼®²»(P³Ñ)<br>È½Äê<br>¡ßÌøÈª ÎÑÂÀÏ¯(H)<br><br> 18. G-rule -70kg<br>¡û¿å¾å Î´»°(G)<br>1R&nbsp;ÏÓ½½»ú&nbsp;<br>¡ßÃ°ÇÈ Íý±Ò(º²)<br><br>19. G-rule -63kg<br>¡ßÅìÇß ÏÂµ®(G)<br>1R ¥Õ¥í¥ó¥È¥Á¥ç¡¼¥¯<br>¡ûÀ¹ÅÄ ¿¿Ì­(O)<br><br> 20. J¥¯¥é¥¹<br>¡ßºäËÜ ½ÓÊå(¸²)<br>È½Äê<br>¡û¿ùÅÄ ¹¥(H)<br><br> 21. J¥¯¥é¥¹<br>¡û»³Ã« ÍÛÂÀ(V)<br>È½Äê<br>¡ßÂ¼¾å ³ðÂ¿(H)<br><br>22. ¥Õ¥§¥¶¡¼µé<br> ¡ß²¬ºê µ®É§(P³Ñ)<br>È½Äê<br>¡û¿ùÅÄ Í´(H)<br><br> 23. ¥ª¡¼¥×¥ó¥¯¥é¥¹<br>¡ßÁáÄÅ ±Ñµ®(FREE)¥ß¥É¥ëµé<br>È½Äê<br>¡ûº´¡¹ÌÚ ÏÂËá(FREE)¥Ø¥Ó¡¼µé<br><br>*24. ¥¦¥§¥ë¥¿¡¼µé<br> ¡ßÅÄº¿ ·ò(ÀÄ)<br>È½Äê<br>¡ûÃæÂ¼ ½¨¿¿(PH)<br><br>*25. J¥¯¥é¥¹<br>¡ûºç ÂÀ°ì(RD)<br>1R KO<br>¡ßÌÄ³¤ °Ë¿á(¸²)<br><br>¢¨¸í»úÃ¦»ú¤Ï¤´ÍÆ¼Ï¤¯¤À¤µ¤¤</p><p><br><img src="http://img-cdn.jg.jugem.jp/12c/421788/20140810_874616.jpg" width="319" height="240" alt="14076704978194.jpg" class="pict" /><br><img src="http://img-cdn.jg.jugem.jp/12c/421788/20140810_874614.jpg" width="319" height="240" alt="14076704968840.jpg" class="pict" /></p><p><br><img src="http://img-cdn.jg.jugem.jp/12c/421788/20140810_874613.jpg" width="319" height="240" alt="14076704968932.jpg" class="pict" /><br><br><br><font color="#ff0000" size="4">ºÇÍ¥½¨Áª¼ê¾Þ </font>¥¢¥Þ¥­¥Ã¥¯ÉôÌç<br><font size="5">ÃæÂ¼ ½¨¿¿</font>(½éŽ¥¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í/ÀÄ¿¹)</p><p><br><font color="#ff0000" size="4">¥Ù¥¹¥È¥Õ¥¡¥¤¥È¾Þ</font><br>Âè15»î¹ç ¥¢¥Þ¥­¥Ã¥¯¸ø¼°Àï K¥¯¥é¥¹<br>ßÀÅÄ&nbsp;½¨Ê¿(¸²¿­²ñ/ÀÄ¿¹)<br>vs<br>º´Æ£ ÆÆÌï(P.C.K³ÑÅÄ/µÜ¾ë)</p><p><font color="#ff0000">´ºÆ®¾Þ</font><br>ÆàÎÉ²¬ Å°ºé(Valentia²¸ÅÄÆ»¾ì/ÀÄ¿¹)<br>°¤Éô ¾ÍÂÁ(Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë)<br>ÅÏÊÕ ¼®²»(P.C.K³ÑÅÄ/µÜ¾ë)<br>¿ùÅÄ ¹¥(HOSOKAWA¥¸¥à/´ä¼ê)<br>¾¾Ã« ¾æ(P.C.KÁíËÜÉô/µÜ¾ë)<br>¿å¾å Î´»°(GRAACA MMA/´ä¼ê)<br><br><br>¡Ú¥¸¥àÌ¾Î¬¾Î¡Û<br>(H)HOSOKAWA¥¸¥à/´ä¼ê<br>(PH)¥Ñ¥é¥¨¥¹¥È¥éÈ¬¸Í/ÀÄ¿¹<br>(ÀÄ)ÀçÂæÀÄÍÕ¥¸¥à´ä¼ê/´ä¼ê<br>(RD)¥È¥ì¡¼¥Ë¥ó¥°¥¸¥àRD/ÀÄ¿¹<br>(V)Valentia²¸ÅÄÆ»¾ì/ÀÄ¿¹<br>(O)¥ª¡¼¥¬¥Õ¥£¥¹¥È/´ä¼ê<br>(P)P.C.KÁíËÜÉô/µÜ¾ë<br>(PÏ»)P.C.KÏ»¶¿/µÜ¾ë<br>(PÂç)P.C.KÂçºê/µÜ¾ë<br>(P³Ñ)P.C.K³ÑÅÄ/µÜ¾ë<br>(°¤)°¤½¤ÍåCLAN/Ê¡Åç<br>(ºû)ºûÍå¥¸¥à/µÜ¾ë<br>(¶¶)Áí¹çÉð½Ñ¶¶¸«½Î/µÜ¾ë<br>(¸²)¸²¿­²ñ/ÀÄ¿¹<br>(G)GRAACA MMA/´ä¼ê<br>(º²)TEAMº²ÅÍÏ²Î®/½©ÅÄ<br>(FREE)Ìµ½êÂ°or¥Õ¥ê¡¼</p><p><font color="#0000ff">¡Ú¶¨»¿¡¦¥µ¥Ý¡¼¥È¡Û</font><br>¥à¥¨¥¿¥¤¡¦¥¤¥ó¥Õ¥©ÍÍ<br>¥Õ¥£¥Ã¥È¥Í¥¹¥·¥ç¥Ã¥×ÍÍ<br> MOBSTYLESÍÍ<br> ÂÀÅÄ²°ÆùÅ¹ÍÍ<br>JUSTICEÍÍ<br> ½½ÆóÎÓ¿áÉÕÅÉÁõÍÍ<br>&nbsp;°ËÆ£ÆâÁõÍÍ<br>(³ô)¥¤¥ó¥¿¡¼¥ï¡¼¥¯¥¹ÍÍ<br>¤«¤â¤·½è ÍÛ-SUN-ÍÍ<br>¤²¤ó¤­Æ²À°¹ü±¡ÍÍ<br>(Í­)¿ùÅÄ»Ü¹©ÍÍ<br> ÀÖ¤Á¤ã¤ó»Ò¤É¤â»õ²ÊÍÍ<br> µï¼ò²°¤ñ¤Ó¤¹ÍÍ<br> Â¾¡¢½Ð¾ì³ÆÃÄÂÎÍÍ<br><br> Âç²ñÅöÆü¤âÂ¿¿ô¤Î¤´¶¨»¿¤òÄºÂ×¤·¤Þ¤·¤¿¡£<br> ËÜÅö¤Ë¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Þ¤·¤¿¡£<br><br><img width="380" height="70" class="pict" alt="" src="http://img-cdn.jg.jugem.jp/12c/421788/20140806_871141.jpg"><br><a href="http://www.livehouse-daisakusen.com/" target="_blank" rel="nofollow">ÅìËÌ¥é¥¤¥Ö¥Ï¥¦¥¹ÂçºîÀï</a>¤Ø¤Î¤´¶¨ÎÏ¤â¤¢¤ê¤¬¤È¤¦¤´¤¶¤¤¤Þ¤·¤¿¡£<br><a href="http://www.livehouse-daisakusen.com/" target="_blank" rel="nofollow">http://www.livehouse-daisakusen.com/</a></p><p>MOBSTYLES¤Î¡ØNO KICK NO LIFE¡ÙT¥·¥ã¥ÄŽ¥BRAVE¸ÂÄê¥«¥é¡¼¤â¤ª°þÍÍ¤Ç´°ÇäÃ×¤·¤Þ¤·¤¿!!&nbsp;</p><br><br><img src="http://img-cdn.jg.jugem.jp/12c/421788/20140810_874615.jpg" width="320" height="240" alt="14076704969393.jpg" class="pict" /><br><br><img src="http://img-cdn.jg.jugem.jp/12c/421788/20140810_874612.jpg" width="319" height="240" alt="14076704968761.jpg" class="pict" /><br><br><div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=199"
+	data-text="BRAVE-24-·ë²Ì"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=199" data-layout="button_count" data-width="110"></div>
+
+</div></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=12">¥¤¥Ù¥ó¥È¾ðÊó</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=199#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=199#trackback" title="trackback">0</a></div>
+
+</div>
+
+<div class="entry">
+<div class="entry_title"><a href="https://nmf.jugem.jp/?eid=193">BRAVE-23-¹ðÃÎ</a></div>
+<div class="entry_date">2014.02.26 Wednesday <a href="./?eid=193">05:22</a></div>
+<div class="entry_body"><div class="jgm_entry_desc_mark"><p><img width="200" height="67" alt="¥Ö¥ì¥¤¥ô" src="https://img-cdn.jg.jugem.jp/12c/421788/20070226_8794.jpg"> <br><span style="font-size: large;">BR<span style="color: rgb(255, 0, 0);">A</span>VE-23-</span><br><br><span style="color: rgb(255, 0, 0);">2014Ç¯4·î6Æü(Æü)</span><br>¼õÉÕŽ¥·×ÎÌ9:30~10:00<br>³«²ñ¼°10:20~<br><a href="http://www.echna.ne.jp/~kenei1/" target="_blank" rel="nofollow">´ä¼ê¸©±ÄÉðÆ»´ÛÂçÆ»¾ì(À¹²¬»Ô¤ß¤¿¤±3-24-1)</a> </p><p>¢¨¤¤¤Ä¤â¤Î·õÆ»¾ì¤Ç¤Ï¤Ê¤¯ÀµÌÌ¤ÎÂçÆ»¾ì¤È¤Ê¤ê¤Þ¤¹<br><span style="color: rgb(0, 0, 255);"><span style="color: rgb(0, 0, 255);"><br>¢£¿½¤·¹þ¤ß´ü´Ö¢£<br><span style="color: rgb(255, 0, 0);"><strike>3·î3Æü(·î)¡Á3·î21Æü(¶â)É¬Ãå</strike> </span><span style="font-size: medium;"><span style="color: rgb(255, 0, 0);"><font size="1">Äù¤áÀÚ¤ê¤Þ¤·¤¿<br><br></font>¢£BRAVE-G-¢£<br></span></span><font color="#ff0000" size="2">¥°¥é¥Ã¥×¥ê¥ó¥°¥ë¡¼¥ë</font><br>»²²ÃÈñ:<span style="color: rgb(255, 0, 0);">3,000±ß</span>(ÅöÆüÄ§¼ý) <br>¡ü<a title="G-rule¤Î¥Ú¡¼¥¸¤Ø" href="http://nmf.jugem.jp/?cid=6"><span style="color: rgb(0, 51, 255);">¥ë¡¼¥ë</span></a><br>¡ü<a title="G-rule¤Î¥À¥¦¥ó¥í¡¼¥É" href="http://www.milmil.cc/user/nmf/data_upload/11951841071.pdf" target="_blank" rel="nofollow"><span style="color: rgb(0, 0, 255);">¥ë¡¼¥ë</span></a>(pdf)<br>¡ü<span style="color: rgb(0, 0, 255);"><a title="G-rule½Ð¾ì¿½¹þ½ñ¤Î¥À¥¦¥ó¥í¡¼¥É" href="http://nmfight.web.fc2.com/nmf/brave_gform.pdf" target="_blank" rel="nofollow"><span style="color: rgb(0, 0, 255);">¿½¹þ½ñ</span>(pdf)</a> <br><br>¥°¥é¥Ã¥×¥ê¥ó¥°¥ë¡¼¥ë½Ð¾ì´õË¾¼Ô¤Ï¡¢<a href="http://nmfight.web.fc2.com/nmf/brave_gform.pdf" target="_blank" rel="nofollow">¿½¹þ½ñ(pdf)</a>¤òµ­Æþ¤·¤ÆÄùÀÚÆü¤Þ¤Ç¤ËÍ¹Á÷¤Ç¿½¤·¹þ¤ó¤Ç²¼¤µ¤¤¡£<br>¤Þ¤¿¡¢¥°¥é¥Ã¥×¥ê¥ó¥°¥ë¡¼¥ë¤Ï½Ð¾ì´õË¾¼Ô¤¬¾¯¤Ê¤¤¾ì¹ç¡¢»î¹ç¤ò¸«Á÷¤Ã¤¿¤ê¡¢ÆÃÊÌ¥ë¡¼¥ë¤äÈó¸ø¼°Àï¤Ç¤Î¥Þ¥Ã¥Á¥á¥¤¥¯¤Ë¤Ê¤ë¾ì¹ç¤¬¤¢¤ê¤Þ¤¹¡£¤´Î»¾µ²¼¤µ¤¤¡£<br>¢¨¥Í¥Ã¥È´Ä¶­¤¬Ìµ¤¤¾ì¹ç¤ä¤¦¤Þ¤¯¥À¥¦¥ó¥í¡¼¥É¤Ç¤­¤Ê¤¤¾ì¹ç¡¢¤³¤Á¤é¤«¤éÍ¹Á÷¤·¤Þ¤¹¤Î¤ÇÅÅÏÃ¤Ë¤Æ¤´Ï¢Íí¤¯¤À¤µ¤¤¡£ <br><br><br><br><span style="font-size: medium;"><span style="color: rgb(255, 0, 0);">¢£¥¢¥Þ¥Á¥å¥¢¥­¥Ã¥¯¥Ü¥¯¥·¥ó¥°¢£<br><font size="2"><br>¢¨¥­¥Ã¥¯¤Î¿½¤·¹þ¤ß¤ÎºÝ¡¢¼ÂÀÓ¤È°Û¤Ê¤ëÆâÍÆ¤Çµ­Æþ¤µ¤ì¤ëÊý¤¬¸«¼õ¤±¤é¤ì¤Þ¤¹¡£<br><font color="#000000">[Îã]¶õ¼ê¡¦Áí¹ç³ÊÆ®µ»Åù¤Î»î¹ç¤ËÂ¿¿ô½Ð¾ì¤·¤Æ¤¤¤ë¾ì¹ç¤ä¡¢¹â¹»¶õ¼êÉô¤ä¥Ü¥¯¥·¥ó¥°Éô½Ð¿È¤Ç¤¢¤Ã¤Æ¤âA-3¤Èµ­ºÜ¤¹¤ë¤Ê¤É¡Ä<br></font>¤¢¤Þ¤ê¤Ë¼ÂÀÓ¤È¤«¤±Î¥¤ì¤¿µ­ºÜ¤Ï¥Þ¥Ã¥Á¥á¥¤¥¯¤Ë»Ù¾ã¤ò¤­¤¿¤¹¤À¤±¤Ç¤Ê¤¯¡¢Áª¼êËÜ¿Í¤äÁê¼êÁª¼ê¤Ë¤â´í¸±¤¬µÚ¤Ó¡¢Áª¼ê¤Î¥ì¥Ù¥ë¥¢¥Ã¥×¤Ë¤â¤Ä¤Ê¤¬¤ê¤Þ¤»¤ó¡£<br>A-3¥¯¥é¥¹¤Ï¤¢¤¯¤Þ¤Ç¤â³ÊÆ®µ»Ì¤·Ð¸³¤«¤é»Ï¤á¤¿½éµéÁª¼ê¤È¤µ¤»¤Æ¤¤¤¿¤À¤Þ¤¹¤Î¤Ç¡¢¿½¤·¹þ¤ß¤Î¤ÎºÝ¤Ï¤´Ãí°Õ¤¯¤À¤µ¤¤¡£<br></font></span></span><br>»²²ÃÈñ¡ÊÅöÆüÄ§¼ý¡Ë<br>¢§¥¸¥ã¥Ñ¥ó¥­¥Ã¥¯¥¤¥Î¥Ù¡¼¥·¥ç¥ó²ÃÌÁ¥¸¥àÁª¼ê <br>ÅÐÏ¿ÎÁ¡¡<span style="color: rgb(255, 0, 0);">2,000±ß</span>(½é½Ð¾ì»þ¤Î¤ß)<br>»²²ÃÎÁ¡¡<span style="color: rgb(255, 0, 0);">4,000±ß</span>*ÊÝ¸±ÎÁ´Þ¤à<br><br>¢§¥Õ¥ê¡¼Áª¼ê(Ï¢ÌÁÌ¤²ÃÌÁ¥¸¥àÁª¼ê) <br>ÅÐÏ¿ÎÁ¡¡<span style="color: rgb(255, 0, 0);">2,000±ß</span>(½é½Ð¾ì»þ¤Î¤ß) <br>»²²ÃÎÁ¡¡<span style="color: rgb(255, 0, 0);">6,000±ß</span>*ÊÝ¸±ÎÁ´Þ¤à <br><br>¡ü<a title="¥¢¥Þ¥Á¥å¥¢¥­¥Ã¥¯¥ë¡¼¥ë¤Î¥Ú¡¼¥¸¤Ø" href="http://nmf.jugem.jp/?eid=8"><span style="color: rgb(0, 0, 255);">¥ë¡¼¥ë</span></a>¡¡<br>¡ü<a href="http://nmfight.web.fc2.com/nmf/brave_krule.pdf" target="_blank" rel="nofollow">¥ë¡¼¥ë(pdf)</a><br>*<a href="http://kick-innovation.com/" target="_blank" rel="nofollow"><a href="http://kick-innovation.com/sb/log/eid19.html" target="_blank" rel="nofollow">¥¸¥ã¥Ñ¥ó¥­¥Ã¥¯¥¤¥Î¥Ù¡¼¥·¥ç¥ó¡¦¥¢¥Þ¥Á¥å¥¢¥ë¡¼¥ëµ¬Äê</a><a href="http://nmf.jugem.jp/?cid=7"></a>¤ËÂ§¤Ã¤Æ¹Ô¤¤¤Þ¤¹¡£ <br>¡ü<a href="http://nmfight.web.fc2.com/nmf/brave_kform.pdf" target="_blank" rel="nofollow"><span style="color: rgb(0, 0, 255);">Áª¼êÅÐÏ¿½ñ</span>(pdf)</a> *½é½Ð¾ì¤ÎÁª¼ê¤Î¤ß<br>¡ü<a href="http://nmfight.web.fc2.com/nmf/brave_klist.pdf" target="_blank" rel="nofollow"><span style="color: rgb(0, 0, 255);">½Ð¾ìÁª¼êÌ¾Êí</span>(pdf)</a>¡¡*½Ð¾ìÁ´Áª¼êÊ¬(½êÂ°ÃÄÂÎÄ¹¤¬µ­Æþ)<br><br>¢¨½Ð¾ì´õË¾¤ÎÃÄÂÎÄ¹¤Ï¥ë¡¼¥ë¡¦µ¬Â§¤ò³ÎÇ§¤·Íý²ò¤·¤¿¾å¤Ç<a href="http://nmfight.web.fc2.com/nmf/brave_kform.pdf" target="_blank" rel="nofollow">Áª¼êÅÐÏ¿½ñ(pdf)</a>µÚ¤Ó<a href="http://nmfight.web.fc2.com/nmf/brave_klist.pdf" target="_blank" rel="nofollow">½Ð¾ìÁª¼êÌ¾Êí(pdf)</a>¤Ëµ­Æþ¤·¤ÆÄùÀÚÆü¤Þ¤Ç¤Ë<span style="color: rgb(255, 0, 0);">HOSOKAWA¥¸¥à°¸</span>¤ËÍ¹Á÷¤Ç¿½¤·¹þ¤ó¤Ç²¼¤µ¤¤¡£<br>¢¨¥Í¥Ã¥È´Ä¶­¤¬Ìµ¤¤¾ì¹ç¤ä¤¦¤Þ¤¯¥À¥¦¥ó¥í¡¼¥É¤Ç¤­¤Ê¤¤¾ì¹ç¤Ï¤³¤Á¤é¤¢¤éÍ¹Á÷¤·¤Þ¤¹¤Î¤ÇHOSOKAWA¥¸¥à¤Þ¤Ç¤´Ï¢Íí¤¯¤À¤µ¤¤¡£<br><br><br><span style="font-size: medium;"><span style="color: rgb(255, 0, 0);">¢£BRAVE-K(¥¢¥Þ¥­¥Ã¥¯)¥Á¥ã¥ì¥ó¥¸¥Þ¥Ã¥Á(Èó¸ø¼°Àï)¢£ </span></span><br>¥Á¥ã¥ì¥ó¥¸¥Þ¥Ã¥Á½Ð¾ì´õË¾¼Ô¤Ï<a title="ÂÎ¸³¥Þ¥Ã¥Á¤Ë¤Ä¤¤¤Æ" href="http://nmf.jugem.jp/?eid=35"><span style="color: rgb(0, 0, 255);">¥Á¥ã¥ì¥ó¥¸¥Þ¥Ã¥Á¤Ë¤Ä¤¤¤Æ</span></a>¤Î¹à¤òÉ¬¤º¤´³ÎÇ§¤¯¤À¤µ¤¤¡£ <br><br><br><span style="color: rgb(0, 128, 0);"><font size="4">¢£Ìä¤¤¹ç¤ï¤»¡õ¿½¹þ½ñÁ÷ÉÕÀè¢£</font> </span><br>¢©020-0122<br>´ä¼ê¸©À¹²¬»Ô¤ß¤¿¤±5ÃúÌÜ17-10<br>HOSOKAWA¥¸¥àÆâ ¡ØBRAVE»öÌ³¶É¡Ù°¸ <br>TEL/FAX 019-601-1977<br><span style="color: rgb(255, 0, 0);">¿½¤·¹þ¤ß¤ÏÍ¹Á÷¤Î¤ß¤Ç¤Î¼õ¤±ÉÕ¤±¤È¤Ê¤ê¤Þ¤¹¡£</span><br><br><br><font color="#ff0000">¢£½Ð¾ìÁª¼êŽ¥¥»¥³¥ó¥ÉÃí°Õ»ö¹à¢£</font><br><a href="http://nmf.jugem.jp/?eid=30"><span style="color: rgb(0, 0, 255);">Âç²ñÃí°Õ»ö¹à¤Î¥Ú¡¼¥¸¤Ø</span></a><br><br><br><a href="http://nmf.jugem.jp/?eid=36"><span style="color: rgb(255, 0, 0);"><font size="3">¡úBRAVEÎòÂåMVP¼õ¾Þ¼Ô¡ú</font></span></a><br><br><span style="color: rgb(255, 0, 0);"><span style="font-size: x-large;">BRAVE¤Ï´ÑÀïÌµÎÁ¤Ç¤¹¡ª</span></span><br><br><span style="color: rgb(255, 153, 51);"><font color="#0000ff">¶¨»¿¥¹¥Ý¥ó¥µ¡¼¡¦¥Ü¥é¥ó¥Æ¥£¥¢¥¹¥¿¥Ã¥Õ¿ï»þÊç½¸¤·¤Æ¤¤¤Þ¤¹¡£<br></font></span><font size="1"><font size="2">¾Ü¤·¤¯¤Ï¤ªÌä¤¤¹ç¤ï¤»¤¯¤À¤µ¤¤¡£<br><br><a href="http://www.adobe.com/jp/products/acrobat/readstep2.html" target="_blank" rel="nofollow"><img alt="Adobe Reader¤Î¥À¥¦¥ó¥í¡¼¥É" src="http://wwwimages.adobe.com/images/get_adobe_reader.gif" border="0"></a></font></font></span></span></span></p><div style="margin-top: 20px;">
+  <!-- /66065524/jugem_pc_active/jugem_pc_active_footer_2_left -->
+  <div style="display: inline-block;">
+    <div id='div-gpt-ad-1621996027683-0' style='min-width: 300px; min-height: 250px;'>
+      <script>
+        googletag.cmd.push(function() { googletag.display('div-gpt-ad-1621996027683-0'); });
+      </script>
+    </div>
+  </div>
+  <!-- /66065524/jugem_pc_active/jugem_pc_active_footer_2_right -->
+  <div style="display: inline-block;">
+    <div id='div-gpt-ad-1621995812598-0' style='min-width: 300px; min-height: 250px;'>
+      <script>
+        googletag.cmd.push(function() { googletag.display('div-gpt-ad-1621995812598-0'); });
+      </script>
+    </div>
+  </div>
+</div>
+<div class="service_button" style="margin:25px 0; padding:0px;">
+
+<a href="https://twitter.com/share" class="twitter-share-button"
+	data-url="https://nmf.jugem.jp/?eid=193"
+	data-text="BRAVE-23-¹ðÃÎ"
+	data-count="none" data-lang="ja">Tweet</a> <div class="smp-share-button fb-share-button" data-href="https://nmf.jugem.jp/?eid=193" data-layout="button_count" data-width="110"></div>
+
+</div>                    <div id="fb-root"></div>
+                    <script>(function(d, s, id) {
+                      var js, fjs = d.getElementsByTagName(s)[0];
+                      if (d.getElementById(id)) return;
+                      js = d.createElement(s); js.id = id;
+                      js.src = "//connect.facebook.net/ja_JP/sdk.js#xfbml=1&version=v2.5&appId=264046217008105";
+                      fjs.parentNode.insertBefore(js, fjs);
+                    }(document, 'script', 'facebook-jssdk'));</script>
+                    <style type="text/css">
+                      .fb_iframe_widget > span {
+                        vertical-align: baseline !important;
+                      }
+                      .fb-like iframe {
+                        max-width: none!important;
+                      }
+                    </style></div></div>
+<a name="sequel"></a><div class="entry_more"></div>
+<div class="entry_state"><a href="./?cid=12">¥¤¥Ù¥ó¥È¾ðÊó</a> <span style="color:#deabac;font-size:8px;">¡ü</span> cm:<a href="https://nmf.jugem.jp/?eid=193#comments" title="comment">0</a> <span style="color:#abd4de;font-size:8px;">¡ü</span> tb:<a href="https://nmf.jugem.jp/?eid=193#trackback" title="trackback">0</a></div>
+
+</div>
+
+
+
+
+
+
+
+
+  </div>
+
+
+<div id="sideleft">
+
+
 <div class="side">
-<ul class="tagcloud">
-  <li class="tag-weight-0 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/K-SPIRIT" title="K-SPIRIT ã‚¿ã‚°ã®ä¸€è¦§ã¸">K-SPIRIT</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/kickboxing" title="kickboxing ã‚¿ã‚°ã®ä¸€è¦§ã¸">kickboxing</a></li>
-   <li class="tag-weight-3 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E3%82%AD%E3%83%83%E3%82%AF%E3%83%9C%E3%82%AF%E3%82%B7%E3%83%B3%E3%82%B0" title="ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚° ã‚¿ã‚°ã®ä¸€è¦§ã¸">ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E3%82%AD%E3%83%83%E3%82%AF%E3%83%9C%E3%82%AF%E3%82%B7%E3%83%B3%E3%82%B0%E3%82%B8%E3%83%A0" title="ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ã‚¸ãƒ  ã‚¿ã‚°ã®ä¸€è¦§ã¸">ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ã‚¸ãƒ </a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E3%82%B8%E3%83%A5%E3%83%8B%E3%82%A2" title="ã‚¸ãƒ¥ãƒ‹ã‚¢ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ã‚¸ãƒ¥ãƒ‹ã‚¢</a></li>
-   <li class="tag-weight-4 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E3%83%A0%E3%82%A8%E3%82%BF%E3%82%A4" title="ãƒ ã‚¨ã‚¿ã‚¤ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ãƒ ã‚¨ã‚¿ã‚¤</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E4%B8%AD%E5%AD%A6%E7%94%9F" title="ä¸­å­¦ç”Ÿ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ä¸­å­¦ç”Ÿ</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E4%BC%9A%E5%93%A1%E5%8B%9F%E9%9B%86" title="ä¼šå“¡å‹Ÿé›† ã‚¿ã‚°ã®ä¸€è¦§ã¸">ä¼šå“¡å‹Ÿé›†</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E5%B0%8F%E5%AD%A6%E7%94%9F" title="å°å­¦ç”Ÿ ã‚¿ã‚°ã®ä¸€è¦§ã¸">å°å­¦ç”Ÿ</a></li>
-   <li class="tag-weight-3 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E6%B2%96%E7%B8%84" title="æ²–ç¸„ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ²–ç¸„</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E6%B2%96%E7%B8%84%E7%9C%8C" title="æ²–ç¸„çœŒ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ²–ç¸„çœŒ</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B5%A6%E6%B7%BB%E5%B8%82" title="æ²–ç¸„çœŒæµ¦æ·»å¸‚ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ²–ç¸„çœŒæµ¦æ·»å¸‚</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E6%B5%A6%E6%B7%BB" title="æµ¦æ·» ã‚¿ã‚°ã®ä¸€è¦§ã¸">æµ¦æ·»</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E6%B5%A6%E6%B7%BB%E5%B8%82" title="æµ¦æ·»å¸‚ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æµ¦æ·»å¸‚</a></li>
-   <li class="tag-weight-3 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E7%9C%9F%E6%A8%B9%E3%82%B8%E3%83%A0%E3%82%AA%E3%82%AD%E3%83%8A%E3%83%AF" title="çœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯ ã‚¿ã‚°ã®ä¸€è¦§ã¸">çœŸæ¨¹ã‚¸ãƒ ã‚ªã‚­ãƒŠãƒ¯</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E7%9C%9F%E6%A8%B9%E3%82%B8%E3%83%A0%E7%B3%B8%E6%BA%80" title="çœŸæ¨¹ã‚¸ãƒ ç³¸æº€ ã‚¿ã‚°ã®ä¸€è¦§ã¸">çœŸæ¨¹ã‚¸ãƒ ç³¸æº€</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E7%A9%BA%E6%89%8B" title="ç©ºæ‰‹ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ç©ºæ‰‹</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E7%B3%B8%E6%BA%80" title="ç³¸æº€ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ç³¸æº€</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E7%B3%B8%E6%BA%80%E5%B8%82" title="ç³¸æº€å¸‚ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ç³¸æº€å¸‚</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="https://kakidamishi.doorblog.jp/tag/%E8%A9%A6%E5%90%88" title="è©¦åˆ ã‚¿ã‚°ã®ä¸€è¦§ã¸">è©¦åˆ</a></li>
- </ul>
+<div class="linktitle">UPDATE</div>
+<div class="linktext"><br><a href="http://nmf.jugem.jp/?eid=36"target="top">ÎòÂåºÇÍ¥½¨Áª¼ê¾Þ¼õ¾Þ¼Ô</a>
+<br><br>BRAVE ³«ºÅÍ½ÄêÆü<br>
+2026Ç¯ ÎáÏÂ8Ç¯<br>
+BRAVE-56- 3/29 ´ä¼ê¸©±ÄÉðÆ»´Û<br>
+BRAVE-57- 8/23 ´ä¼ê¸©±ÄÉðÆ»´Û<br>
+BRAVE-58- 12/20 ´ä¼ê¸©±ÄÉðÆ»´Û<br>
+(BRAVE-59- 2027/3/28)<br>
+<br>
+<br>
+2026Ç¯ ÎáÏÂ8Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=353"target="top">BRAVE-56-»î¹ç·ë²Ì</a><br><br>
+<br>
+2025Ç¯ ÎáÏÂ7Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=349"target="top">BRAVE-55-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=345"target="top">BRAVE-54-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=340"target="top">BRAVE-53-»î¹ç·ë²Ì</a><br>
+<br>
+2024Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=335"target="top">BRAVE-52-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=330"target="top">BRAVE-51-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=325"target="top">BRAVE-50-»î¹ç·ë²Ì</a><br>
+<br>
+2023Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=320"target="top">BRAVE-49-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=315"target="top">BRAVE-48-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=309"target="top">BRAVE-47-»î¹ç·ë²Ì</a><br><br>
+2022Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=303"target="top">BRAVE-46-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=298"target="top">BRAVE-45-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=293"target="top">BRAVE-44-»î¹ç·ë²Ì</a><br>
+<br>2021Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=287"target="top">BRAVE-43-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=279"target="top">BRAVE-42-»î¹ç·ë²Ì</a><br>
+<br>
+2020Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=271"target="top">BRAVE-41-»î¹ç·ë²Ì</a><br><br>
+2019Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=263"target="top">BRAVE-40-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=260"target="top">BRAVE-39-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=253"target="top">BRAVE-38-»î¹ç·ë²Ì</a><br><br>
+
+2018Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=250"target="top">BRAVE-37-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=247"target="top">BRAVE-36-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=244"target="top">BRAVE-35-»î¹ç·ë²Ì</a><br><br>
+
+2017Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=241"target="top">BRAVE-34-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=237"target="top">BRAVE-33-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=230"target="top">BRAVE-32-»î¹ç·ë²Ì</a><br><br>
+
+2016Ç¯<br>
+<a href="http://nmf.jugem.jp/?eid=229"target="top">BRAVE-31-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=227"target="top">BRAVE-30-»î¹ç·ë²Ì</a><br>
+<a href="http://nmf.jugem.jp/?eid=222"target="top">BRAVE-29-»î¹ç·ë²Ì</a>
+<br>
+<br>
+<font color="red">BRAVE¤Ï4·î8·î12·î¤Î<br>Ç¯3²ó¤Î³«ºÅ¤òÍ½Äê¤·¤Æ¤¤¤Þ¤¹</font></div>
 </div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-tag_cloud -->
 
 
 
 
-
-            
-
-
-
- 
-
-
-
-
-            </div>
-            </aside>
-            <!-- /ã‚µã‚¤ãƒ‰ãƒãƒ¼ -->
-
-        </div><!-- /contener -->
-
-        <div class="container01">
-            
-
-<ul id="ld-services">
-<li id="blog-powered"><a href="https://blog.livedoor.com/"><img src="https://parts.blog.livedoor.jp/img/usr/cmn/logo_blog_premium.png?v=20230905" width="81" height="17" alt="ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°" /></a></li>
+<div class="side">
+<div class="linktitle">category</div>
+<div class="linktext">
+<ul><li><a href="./?cid=2" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">Âç²ñ¾ðÊó</a> (6)</li>
+<li><a href="./?cid=12" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">¥¤¥Ù¥ó¥È¾ðÊó</a> (4)</li>
+<li><a href="./?cid=10" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">ÂÐÀïÉ½¡¦·ë²Ì</a> (49)</li>
+<li><a href="./?cid=7" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">KICKBOXINGµ¬Â§</a> (1)</li>
+<li><a href="./?cid=6" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">GRAPPLINGµ¬Â§</a> (1)</li>
+<li><a href="./?cid=14" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">MMAµ¬Â§</a> (2)</li>
+<li><a href="./?cid=15" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">¥é¥ó¥­¥ó¥°</a> (4)</li>
+<li><a href="./?cid=17" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">½À½Ñ¸òÎ®Àï</a> (2)</li>
+<li><a href="./?cid=13" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_category');">Ï¢¹ç²ñ¤è¤ê</a> (26)</li>
 </ul>
-
-        </div>
-
-        <div class="container01">
-
-            <span class="bdr"></span>
-            <!-- ãƒ–ãƒ­ã‚°ã®ãƒ•ãƒƒã‚¿ãƒ¼ -->
-            <footer id="blog-footer">
-            <!-- Blog Common Footer // --><div id="footer"><p>Powered by <a href="http://blog.livedoor.com/" title="ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°">ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°</a></p></div><!-- // Blog Common Footer -->
-            </footer>
-            <!-- /ãƒ–ãƒ­ã‚°ã®ãƒ•ãƒƒã‚¿ãƒ¼ -->
-
-           <p class="to-pagetop"><a href="#"><img src="https://parts.blog.livedoor.jp/img/usr/default_2012/common/to_pagetop.png" width="70" height="70" alt="ã“ã®ãƒšãƒ¼ã‚¸ã®ãƒˆãƒƒãƒ—ãƒ˜" /></a></p>
-        </div><!-- /contener -->
-    </section><!-- /#content -->
-</div><!-- /#wrapper -->
-
-<!-- Add Body Tag // --><script type="text/javascript">
-(function(){
-  var traq = document.createElement('script'); traq.type = 'text/javascript'; traq.async = true;
-  traq.src = 'https://t.blog.livedoor.jp/u.js';
-  var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(traq, s);
-})();
-</script>
-<noscript>
-<img src="https://t.blog.livedoor.jp/u.gif" alt="traq">
-</noscript>
-<!-- // Add Body Tag -->
-
-
-
-
-<style>
-#pc-footer-ad {
-  clear: both !important;
-  display: block;
-  background: #f2f2f2;
-  padding: 35px 0 25px;
-  text-align: center;
-  line-height: 0;
-}
-#pc-footer-ad .pc-footer-ad-inner {
-  width: 728px;
-  min-height: 90px;
-  margin: 0 auto;
-}
-</style>
-<div id="pc-footer-ad" style="clear: both;">
-  <div class="pc-footer-ad-inner">
-    <script async src="https://js.ad-stir.com/js/hb/v2/adstirhbd.js"></script>
-    <script>
-        window.adstirhbd = window.adstirhbd || {};
-        adstirhbd.q = adstirhbd.q || [];
-        adstirhbd.q.push(function(){
-            adstirhbd.init("MEDIA-7f55458d");
-            adstirhbd.addSlot(
-                "adstirhbd_MEDIA-7f55458d_3",
-                {
-                    ver: "4.0",
-                    app_id: "MEDIA-7f55458d",
-                    ad_spot: 3,
-                    center: false
-                },
-                "adstir_719_105198_307372"
-            );
-            adstirhbd.run();
-        });
-    </script>
-    <div id="adstir_719_105198_307372">
-        <script>
-            adstirhbd.q.push(function(){
-                adstirhbd.requestDisplay("adstir_719_105198_307372");
-            });
-        </script>
-    </div>
-  </div>
+</div>
 </div>
 
 
 
-<script>
-(function($) {
-  var cookieName = 'livedoor-blog-gdpr-agreed';
-  $(document).ready(function() {
-    if (navigator.userAgent.match(/https?:\/\//)) {
-      // UA ã« http:// or https:// ãŒã‚ã‚Œã°ã‚¹ãƒ«ãƒ¼
-      return;
-    }
+<div class="side">
+<div class="linktitle">³Æ¼ï¥À¥¦¥ó¥í¡¼¥É[pdf]</div>
+<div class="linktext"><br>
+¥°¥é¥Ã¥×¥ê¥ó¥°½Ð¾ì¼Ô<BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/brave_g_app.pdf" target="_blank">¥°¥é¥Ã¥×¥ê¥ó¥°¿½¹þ½ñ</a><br><BR>
+MMA½Ð¾ì¼Ô<BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/brave_mma_app.pdf" target="_blank">MMA¿½¹þ½ñ</a><BR><BR>
+¥¢¥Þ¥­¥Ã¥¯½Ð¾ì¼Ô<BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/kick_touroku.pdf" target="_blank">Áª¼êÅÐÏ¿½ñ</a> <small>(Á´Áª¼êÄó½Ð)</small><BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/kick_meibo.pdf" target="_blank">Áª¼êÌ¾Êí</a> <small>(¥¸¥à¤´¤È¤ËÄó½Ð)</small><BR><BR><BR>
 
-    var agreed = document.cookie.indexOf(cookieName) >= 0;
-    if (agreed) {
-      // åŒæ„æ¸ˆã¿ Cookie ãŒã‚ã‚Œã°ã‚¹ãƒ«ãƒ¼
-      return;
-    }
+¥ë¡¼¥ë¡¦µ¬Â§<BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/kickboxing_rule21.pdf" target="_blank">¥¢¥Þ¥­¥Ã¥¯¥ë¡¼¥ë</a><BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/grappling_rule21.pdf" target="_blank">¥°¥é¥Ã¥×¥ê¥ó¥°¥ë¡¼¥ë</a><BR>
+­ø<a href="http://nmfight.web.fc2.com/nmf/mma_rule21.pdf" target="_blank">£Í£Í£Á¥ë¡¼¥ë</a></div>
+</div>
 
-    var banner = $('<div>');
-    banner.attr('id', 'gdpr-banner');
-    var label = $('<p>');
-    label.html('\
-      ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°ã§ã¯åºƒå‘Šã®ãƒ‘ãƒ¼ã‚½ãƒŠãƒ©ã‚¤ã‚ºã‚„åŠ¹æžœæ¸¬å®šã®ãŸã‚ã‚¯ãƒƒã‚­ãƒ¼(cookie)ã‚’ä½¿ç”¨ã—ã¦ã„ã¾ã™ã€‚<br>\
-      ã“ã®ãƒãƒŠãƒ¼ã‚’é–‰ã˜ã‚‹ã‹é–²è¦§ã‚’ç¶™ç¶šã™ã‚‹ã“ã¨ã§ã‚¯ãƒƒã‚­ãƒ¼ã®ä½¿ç”¨ã‚’æ‰¿èªã„ãŸã ã„ãŸã‚‚ã®ã¨ã•ã›ã¦ã„ãŸã ãã¾ã™ã€‚<br>\
-      ã¾ãŸã€ãŠå®¢æ§˜ã¯å½“ç¤¾ãƒ‘ãƒ¼ãƒˆãƒŠãƒ¼ä¼æ¥­ã«ãŠã‘ã‚‹æ‰€å®šã®æ‰‹ç¶šãã«ã‚ˆã‚Šã€ã‚¯ãƒƒã‚­ãƒ¼ã®ä½¿ç”¨ã‚’ç®¡ç†ã™ã‚‹ã“ã¨ã‚‚ã§ãã¾ã™ã€‚<br>\
-      è©³ç´°ã¯<a href="https://www.livedoor.com/rules/" target="_blank" style="color:#023780;text-decoration:underline;">ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢åˆ©ç”¨è¦ç´„</a>ã‚’ã”ç¢ºèªãã ã•ã„ã€‚\
-    ');
-    banner.append(label);
 
-    var closeButton = $('<button>');
-    closeButton.attr('type', 'button');
-    closeButton.html('é–‰ã˜ã‚‹');
-    closeButton.on('click', function() {
-      $('#gdpr-banner').hide();
-      document.cookie = cookieName + '="1";expires=Tue, 31-Dec-2037 00:00:00 GMT;path=/;';
-    });
-    banner.append(closeButton);
 
-    banner.css({
-      'position': 'sticky',
-      'left': '0',
-      'right': '0',
-      'bottom': '0',
-      'background': '#dcdcdc',
-      'color': '#000',
-      'padding': '20px',
-      'text-align': 'center',
-      'box-shadow': '0 -2px 2px rgba(102, 102, 102, 0.86)',
-      'z-index': '2147483647',
-    });
-    label.css({
-      'display': 'inline-block',
-      'text-align': 'left',
-      'font-size': '14px',
-      'color': '#000',
-      'vertical-align': 'middle',
-      'line-height': '1.5',
-    });
-    closeButton.css({
-      'display': 'inline-block',
-      'color': '#fff',
-      'border': 'none',
-      'font-size': '14px',
-      'padding': '4px 40px',
-      'margin-left': '40px',
-      'background': '#535353',
-      'vertical-align': 'middle',
-    });
 
-    var script = document.createElement('script');
-    script.type = "text/javascript";
-    script.src = "https://ipcheck.blogsys.jp/check.js?t=" + Date.now();
-    script.onerror = function() {
-      $('body').append(banner);
-    };
-    document.body.appendChild(script);
-  });
-})(jQuery);
-</script>
-<link rel="preload" as="script" href="https://pdn.adingo.jp/p.js">
-<link rel="preconnect" href="https://sh.adingo.jp" crossorigin="use-credentials">
-<div class="fluct-unit-1000237803"></div>
-<script type="text/javascript" src="https://pdn.adingo.jp/p.js" async></script>
+
+
+
+
+
+
+<div class="side">
+<div class="linktitle">LINK</div>
+<div class="linktext">
+<div id="linklist"><ul><li><a href="http://kick-innovation.com/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">¥¤¥Î¥Ù¡¼¥·¥ç¥ó</a></li>
+<li><a href="http://www.muay-thai-pck.com/sanctuary/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">À»°è</a></li>
+<li><a href="http://www.echna.ne.jp/~kenei1/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">´ä¼ê¸©±ÄÉðÆ»´Û</a></li>
+<li><a href="http://www.city.morioka.iwate.jp/14kyoiku/sports/moritai/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">WEB¤â¤ê¤ª¤« À¹²¬ÂÎ°é´Û</a></li>
+<li><a href="http://www.fnlweb.com/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">Fight&Life</a></li>
+<li><a href="http://www.iwate-genki.tv/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">¤¤¤ï¤Æ¸µµ¤TV</a></li>
+<li><a href="http://www.sportsanzen.org/index.html" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">ºâÃÄË¡¿Í¥¹¥Ý¡¼¥Ä°ÂÁ´¶¨²ñ</a></li>
+<li><a href="http://www.badboy.jp/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">BADBOY</a></li>
+<li><a href="http://www.canal-area.com" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">¥à¥¨¥¿¥¤ ¥¤¥ó¥Õ¥©</a></li>
+<li><a href="http://www.fs-kakuto.com" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">¥Õ¥£¥Ã¥È¥Í¥¹¥·¥ç¥Ã¥×</a></li>
+<li><a href="http://pleinsgaz.info/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">PleinsGaz</a></li>
+<li><a href="http://www.mobstyles.tokyo/" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">Mobstyles</a></li>
+<li><a href="http://www.livehouse-daisakusen.com" target="_blank" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_link');">ÅìËÌ¥é¥¤¥Ö¥Ï¥¦¥¹ÂçºîÀï</a></li>
+</ul></div>
+</div>
+</div>
+
+
+
+
+
+
+
+<div class="side">
+<div class="linktitle">special thanks</div>
+<div class="linktext"><!---¶¨»¿--->
+<div align="center">
+<br>
+<a href="http://www.mobstyles.tokyo/" target="_blank"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20191207_2302051.jpg" alt="MOBSTYLES" width="195" /></a>
+<BR><BR>
+<a href="http://www.livehouse-daisakusen.com/" target="_blank"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20140806_871158.jpg" alt="ÅìËÌ¥é¥¤¥Ö¥Ï¥¦¥¹ÂçºîÀï" width="195"></a>
+<BR><BR>
+<a href="http://www.muay-thai-pck.com/sanctuary/" target="_blank"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20150808_1150152.jpg" alt="À»°èSanctuary" width="195" /></a>
+<BR><BR>
+<a href="http://justice45.com/" target="_blank"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20220419_2791624.jpg" alt="JUSTICE" width="195"></a>
+<br>
+<br>
+</div>
+<!---¶¨»¿---></div>
+</div>
+
+
+
+
+
+<!-- BEGIN profile -->
+<div class="side">
+<div class="linktitle">profile</div>
+<div class="linktext">
+<ul><li><a href="./?pid=1" onclick="ga('jugemTracker.send', 'event', 'userblog_smp', 'click', 'link_to_menu_user');">ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ</a></li>
+</ul>
+</div>
+<!-- end profile -->
+<br>
+<!-- powered -->
+<div class="linktext">
+<ul>
+<li><a href="./admin/">admin</a></li>
+<li><a href="./?mode=rss">RSS1.0</a></li>
+<li><a href="./?mode=atom">Atom0.3</a></li>
+</ul>
+</div>
+<br><br>
+
+<table align="left"><div class="links"><div class="linktext"><div id="jgSideAdContainer"><!-- ¥æ¡¼¥¶¡¼¥Ö¥í¥° 120*240¥Ð¥Ê¡¼ -->
+<a href="https://jugem.jp" target="_blank" alt="JUGEM¥Ö¥í¥°|¼«Ê¬¤À¤±¤Î¤³¤À¤ï¤ê¥Ö¥í¥°¤ò¤Ï¤¸¤á¤è¤¦" onclick="ga('jugemTracker.send', 'event', 'userblog_all', 'click', 'side_menu_pr');"><img src="https://imaging.jugem.jp/user_blog/ad/userblog_jugem_bnr.png" width="120" height="240"></a>
+</div></div></div></table>
+
+<!-- /powered/ -->
+
+</div>
+  </div>
+</div>
+
+<div id="footer">
+
+<div align="center"><a href="https://nmf.jugem.jp/?page=4">&lt;&lt;</a>  : 6/13 :  <a href="https://nmf.jugem.jp/?page=6">&gt;&gt;</a></div>
+
+<div align="center"><img src="http://img-cdn.jg.jugem.jp/12c/421788/20100717_642904.jpg" alt="DVC00065.jpg" border="0" width="240"></div>
+<br><br>N.M.F ÅìËÌ³ÊÆ®µ»Ï¢¹ç²ñ &copy; All Rights Reserved.<br><br>(C) 2026 <a href="https://jugem.jp/" target="_blank" title="JUGEM¥Ö¥í¥°¤Î¥µ¥¤¥È¤Ï¤³¤Á¤é" onclick="ga('jugemTracker.send', 'event', 'userblog_all', 'click', 'footer_copyright');">¥Ö¥í¥° JUGEM</a> Some Rights Reserved.
+<br><br><br><br>
+</div>
 <script type="text/javascript">
-  var fluctAdScript = fluctAdScript || {};
-  fluctAdScript.cmd = fluctAdScript.cmd || [];
-  fluctAdScript.cmd.push(function (cmd) {
-    cmd.loadByGroup("1000142573");
-    cmd.display(".fluct-unit-1000237803", "1000237803");
-  });
+<!--
+function GetElements(tagName, className) {
+var ret = [];
+var obj = this.document.getElementsByTagName(tagName);
+for (var i = 0; i < obj.length; i++)
+if (obj[i].className == className) ret[ret.length] = obj[i];
+return ret;
+}
+// reference from NYAN-NYAN-HANTEN (C) ALIMIKA SATOMI http://www.remus.dti.ne.jp/~a-satomi/
+// -->
+</script>
+<script type="text/javascript">
+<!--
+ChangeMore();
+function ChangeMore() {
+var outText = 'Next>>'; /* ¡ÖÂ³¤­¤òÆÉ¤à¡ä¡ä¡×¤«¤éÃÖ¤­´¹¤¨¤ëÊ¸¶ç */
+var viewMode = window.location.search;
+if ( viewMode.indexOf("?eid=") > -1 || viewMode.indexOf("?mode=comment") > -1 ) return;
+var objMore = GetElements('div','entry_more');
+for (i=0;i<objMore.length;i++) {
+var linkMore = objMore[i].getElementsByTagName('a');
+for (j=0;j<linkMore.length;j++) {
+if ( linkMore[j].getAttribute('href').indexOf('#sequel') > -1 ) linkMore[j].firstChild.nodeValue = outText;
+}
+}
+}
+// -->
+</script>
+<script type="text/javascript">
+<!--
+function makeTreeElements (idName,objList) {
+  if (!objList.innerHTML) return;
+  var objLink = objList.getElementsByTagName('a')[0];
+  var linkUrl = objLink.getAttribute('href');
+  if (idName.indexOf('comment') > -1 || idName.indexOf('tb') > -1) {
+    var tmpText = objList.innerHTML.split("¢Í");
+    tmpText[0] = tmpText[0].slice(0,tmpText[0].search(/<BR/i));
+    this.base = Array('<a href="',linkUrl,'">',tmpText[0],'</a>').join('');
+    this.elem = objLink.innerHTML;
+  } else if (idName.indexOf('entry') > -1) {
+    var tmpText = objList.innerHTML;
+    tmpText.match(/\((\d\d\/\d\d)\)/);
+    this.base = Array('<strong>[',RegExp.$1,']</strong>').join('');
+    this.elem = Array('<a href="',linkUrl,'">',objLink.innerHTML,'</a>').join('');
+  } else if (idName.indexOf('link') > -1) {
+    var tmpText = objList.innerHTML;
+    if ( tmpText.match(/\[(.+)\](.+)/) ) {
+      this.base = Array('<strong>[',RegExp.$1,']</strong>').join('');
+      this.elem = Array('<a href="',linkUrl,'" target="_blank">',RegExp.$2,'</a>').join('');
+    }
+  }
+  return this;
+}
+function createTreeList(idName,option) { // version 2.2
+  var objFocus = this.document.getElementById(idName);
+  if (!objFocus) return;
+  if (!objFocus.innerHTML) return;
+  var objLists = objFocus.getElementsByTagName('li');
+  var linkList = new Array();
+  var outText = new Array();
+  if (objLists.length > 0) {
+    for (i=0;i<objLists.length;i++) {
+      var chckFlag = true;
+      var elemText = new makeTreeElements(idName,objLists[i]);
+      if (!elemText.base || !elemText.elem) return;
+      for (j=0;j<linkList.length;j++) {
+        if ( linkList[j].base.indexOf(elemText.base) > -1 ) {
+          chckFlag = false;
+          linkList[j][linkList[j].length] = elemText.elem;
+        }
+      }
+      if (chckFlag) {
+        var tmpNum = linkList.length;
+        linkList[tmpNum] = new Array();
+        linkList[tmpNum][0] = elemText.elem;
+        linkList[tmpNum].base = elemText.base;
+      }
+    }
+    if (linkList.length > 0) {
+      outText[outText.length] = '<ul>\n';
+      for (i=0;i<linkList.length;i++) {
+        outText[outText.length] = Array('<li>',linkList[i].base,option.top).join('');
+        if (linkList[i].length > 0 && option.sort) linkList[i].reverse();
+        for (j=0;j<linkList[i].length;j++) {
+          outText[outText.length] = (j == linkList[i].length - 1) ? option.end : option.list;
+          outText[outText.length] = Array(linkList[i][j],option.leef).join('');
+        }
+        outText[outText.length] = Array(option.btm,'</li>').join('');
+      }
+      outText[outText.length] = '</ul>\n';
+      objFocus.innerHTML = outText.join('');
+    }
+  }
+}
+var gTreeOption = new Array;
+gTreeOption['sort'] = true;      /* ¥Ä¥ê¡¼Æâ¤ÎÉ½¼¨½ç true:ÊÂ¤ÓÂØ¤¨¤ë false:¤½¤Î¤Þ¤Þ */
+gTreeOption['list'] = '<span style="color:#d4d4d4;">¨§</span> ';      /* ¥Ä¥ê¡¼ÍÑ¥Þ¡¼¥¯(ÄÌ¾ï) */
+gTreeOption['end']  = '<span style="color:#d4d4d4;">¨¦</span> ';      /* ¥Ä¥ê¡¼ÍÑ¥Þ¡¼¥¯(ËöÃ¼) */
+gTreeOption['leef'] = '<br />\n'; /* ³Æ»Þ¤ÎËöÈø */
+gTreeOption['top']  = '<br />\n'; /* ¥Ä¥ê¡¼ËÜÂÎ¤ÎºÇ½é */
+gTreeOption['btm']  = '';         /* ¥Ä¥ê¡¼ËÜÂÎ¤ÎºÇ¸å */
+createTreeList('commentlist',gTreeOption);  // ºÇ¿·¥³¥á¥ó¥È¥ê¥¹¥È¤Î¥Ä¥ê¡¼²½
+createTreeList('tblist',gTreeOption);       // ºÇ¿·¥È¥é¥Ã¥¯¥Ð¥Ã¥¯¥ê¥¹¥È¤Î¥Ä¥ê¡¼²½
+createTreeList('linklist',gTreeOption);     // ¥ê¥ó¥¯¥ê¥¹¥È¤Î¥Ä¥ê¡¼²½
+// -->
 </script>
 </body>
 </html>
