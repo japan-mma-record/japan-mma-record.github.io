@@ -40,11 +40,12 @@ def arts(u):
 
 def main(urls):
     six, done = 'six' in urls, set()   # 引数に six と書くと、逆に6団体の記事だけを出す（作業G 2026-12-16）
-    urls = [u for u in urls if u != 'six']
+    every = 'all' in urls   # all と書くと題名で分けずに全部出す
+    urls = [u for u in urls if u not in ('six', 'all')]
     for u in urls:
         a = [x for x in arts(u) if x[0] not in done]
         done |= {x[0] for x in a}
-        use = [x for x in a if bool(SIX.search(x[2])) == six]
+        use = [x for x in a if every or bool(SIX.search(x[2])) == six]
         print('==', u, len(a), '読む', len(use), flush=True)
         base = u.rsplit('/', 1)[0]
         with ThreadPoolExecutor(5) as ex:
