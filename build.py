@@ -1659,6 +1659,8 @@ def load():
     mt = read_tsv(os.path.join(DATA, 'matchlog', 'tournaments.tsv'))
     mp = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'matchlog', 'podium.tsv')):
+        if r.get('tid') == '353':   # 第1回西日本チーム対抗（団体戦）は、チーム名の後ろ半分（「GYM」「CORE」）が選手名になっているので、data/podium.tsv に書いたものを使う（作業H 2026-12-15 3回目）
+            continue
         # 名前の読み違いを直す（作業H 2026-12-15）：①頭の「#」「##」（ASJJF の2026年の大会。印が名前に付いて別の選手ページになっていた）
         # ②「伊原京輔 Ihara Kyousuke」のように日本語の名前の後ろにローマ字が付いたもの（JBJJF の2008〜2016年の結果ページ。
         #   この形の行は区分も読み違えていることが多い〔キッズの入賞が「女子アダルト青帯アブソルート級」になっている〕ので、印を付けておき、
