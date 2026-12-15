@@ -59,6 +59,8 @@ def dec_full_time(title, method, winner):
     t = re.sub(r'(?<![\d.])(\d)\.5分', r'\1分30秒', t)   # 「1.5分2R」は1分30秒2R（「5分2R」と読まない。作業B 10回目）
     t = re.sub(r'(\d{1,2})min[×xX*](\d{1,2})R', r'\1分\2R', t)   # 「3min×3R」（GBR の RISE の見出し。103回目）
     t = re.sub(r'(\d{1,2})回戦\(1R(\d{1,2})分(?:(\d{1,2})秒)?\)', lambda k: f'{k[2]}分{k[3] + "秒" if k[3] else ""}{k[1]}R', t)   # 「3回戦(1R2分)」（古い BOUTREVIEW の MA日本キックなど。110回目）
+    # 「3分3回戦」「3分×3R」「3分2ラウンド」（1ラウンドの分数とラウンド数が続けて書かれているもの。トーナメントの「1回戦」は分数のすぐ後ろに来ない）（作業B 12回目）
+    t = re.sub(r'(\d{1,2}分(?:\d{1,2}秒)?)[×xX*]?([2-9])(?:回戦|ラウンド|R)(?!\d)', r'\1\2R', t)
     m = re.sub(r'\s', '', unicodedata.normalize('NFKC', method or ''))
     # 「延長判定3-0」で、見出しが「3分3R・延長1R」（延長は1回だけ、長さは本戦と同じ）の試合は、延長の1ラウンドまで（R4・3:00）（作業B 10回目）
     ext = bool(re.match(r'延長R?(終了)?(判定|$)', m)) and not re.search(r'\dR.*判定|\d回|\d分|引き分け.*引き分け', re.sub(r'[(（].*', '', m)) and len(re.findall('延長', t)) == 1 \
@@ -2554,16 +2556,17 @@ def main():
     SPLITID = set()   # 分けた人の選手ページ。所属の合わない入賞を、同じ名前だからとこのページにつながないため（作業H 2026-12-15）
     for r in read_tsv(os.path.join(DATA, 'split_person.tsv')):
         if r.get('name') and r.get('gym'):
-            SPLIT[norm(r['name']).lower()].append(gkey(r['gym']))
+            # 「WSR荒川|フェアテックス」のように | で区切った所属は、同じ1人の所属の書き方違い・移籍先としてまとめる（作業B 12回目）
+            SPLIT[norm(r['name']).lower()].append((norm(r['name']), [x for x in map(gkey, r['gym'].split('|')) if x]))
     def split_id(name, gym):
         gs = SPLIT.get(norm(name).lower())
         if not gs or not gym:
             return ''
         g, g0 = gkey(GNAME(gym)), gkey(gym)   # 所属の書き方をそろえる前の名前でも見る（作業H 2026-12-15）
-        hit = next((x for x in gs if x and (x in g or x in g0)), None)
+        hit = next(((nm, xs[0]) for nm, xs in gs if any(x in g or x in g0 for x in xs)), None)
         if not hit:
             return ''
-        fid = 'n' + hashlib.md5((norm(name) + '|' + hit).encode()).hexdigest()[:9]
+        fid = 'n' + hashlib.md5('|'.join(hit).encode()).hexdigest()[:9]   # 番号は表に書いた名前で作る（「HAYATO」と「hayato」を同じページにする。作業B 12回目）
         SPLITID.add(fid)
         fighters[fid] = re.sub(r'[\s　]+', '', name)
         return fid
@@ -2645,7 +2648,7 @@ def main():
     print(f'所属が入った選手（試合ごと）: {ngym}')
     # 同じ名前・同じ所属で選手ページが分かれている選手を自動でつなぐ（gymperson.py。117回目）
     _pin = {r['fighter_id'] for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')) if (r.get('fighter_id') or '').startswith('n') and re.search('別|海外の記録サイトで同じ選手', r.get('source') or '')} | SPLITID   # 「別の人」と決めた行のページだけ
-    _gp, _gplog = gymperson.link(ev, bout_out, vkey, gkey, {r['name'] for r in read_tsv(os.path.join(DATA, 'split_person.tsv')) if r.get('name')}, _pin,
+    _gp, _gplog = gymperson.link(ev, bout_out, vkey, gkey, {r['name'] for r in read_tsv(os.path.join(DATA, 'split_person.tsv')) if r.get('name') and 'リングネームの別の人' not in (r.get('note') or '')}, _pin,
                                  {r['fighter_id']: r['url'] for r in read_tsv(os.path.join(DATA, 'sherdog', 'fighter_map.tsv'))}, bjj_set)
     for (eid0, i0, k0), fid in _gp.items():
         bout_out[eid0][i0][2 * k0 - 1] = fid
