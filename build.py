@@ -1748,6 +1748,9 @@ def load():
                 # 同じ週末に別の所で開かれた別の大会）は、日付が近くてもまとめない（優勝が3人いる区分ができ、東京の大会が関西の大会の中に出ていた。作業H 2026-12-15）
                 if _ask(off) and ca and _ask(off) not in ca and _core(events[c]['name']) and _core(nmc) and _core(events[c]['name']) != _core(nmc):
                     continue
+                if _ask(off) and ca and _ask(off) not in ca and d != events[c].get('date') and \
+                        bool(re.search(r'international', events[c]['name'], re.I)) != bool(re.search(r'international', nmc, re.I)):
+                    continue   # 「Tokyo Open 2025」（6月27日）と「Tokyo International 2025」（6月28日）は別の大会（1つにまとまり、優勝が2人の区分ができていた。作業D 2026-12-15）
                 if _ask(off) and ca and _ask(off) not in ca and abs((datetime.date.fromisoformat(events[c]['date'][:10]) - dd).days if re.match(r'\d{4}-\d\d-\d\d', events[c].get('date') or '') else 99) > 3:
                     continue   # ASJJF の大会番号が違い、日付も4日以上離れている（別の大会。Asian Open 2026〔11月7日〕が Central Japan Open 2026〔12月12日〕にまとまっていた。
                                # 同じ日のキッズ・マスターの部〔番号が別〕は今までどおり1つの大会にまとめる。作業G 2026-12-15）
