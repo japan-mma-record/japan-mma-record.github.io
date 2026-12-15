@@ -1803,6 +1803,14 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **MMA・キックの大会の中のグラップリング・柔術の試合**は、元の出典（海外の記録サイトなど）に入っていないことが多い。eFight の本文を「グラップリングマッチ・グラップリングルール・柔術マッチ」などで検索して、サイトの試合と突き合わせると見つかる（同じ日〜8日前の大会の2人の名前で比べる。タッグ戦は「＆」でつなぐ）。6回目に、eFight（約1,300記事）・GBR（2004〜2012年、総合と組技の1,274ページ。月ごとの一覧 all_topics_YYYYMM.htm から）・BOUTREVIEW（2018年〜、タグ236・108・158）を見終わり、抜けていた試合を足した。2002〜2004年の古い BOUTREVIEW（/data/reports/index.html）も見終わった。残りは2000〜2001年（/report/2000.html・2001.html。リンクの書き方が違うので一覧から読めなかった）と2005〜2008年の /data/reports05/。
   - ほかの担当へ：東北の BRAVE-9（2009-04-05）・BRAVE-10（2009-08-02）・BRAVE-15・16 はアマチュアキックの試合がまだ入っていない（GBR の 0405_brave.htm・0802_brave.htm、eFight の 20110828_15048・20111218_13837 に全試合がある。組技の試合だけ入れた）。禅道会のカルチュラルエクスチェンジトーナメント（GBR の *_zendokai.htm・*_zendo.htm）は総合の大会なので入れていない。
 - 6回目に足した団体キー：edge_bjj・gladiator_cup・sit_grappling・okinawa_invitational・strapple・barikata・mild_cup・triforce_challenge・nagasaki_bjj・hideskick_wolf・grapplers_game・hope_aichi（どれも bjj_promotions）。大会番号 e19980〜e20022。
+- 2026-12-15（7回目）に分かった出典：
+  - **IF-PROJECT の公式サイト（if-pro.com）に 2005〜2015年の公式結果がほとんど残っている**。入り口は www.if-pro.com/taikai/kekka/index.htm（cp932）のリンク（前の回は「見つからない」と書いたが、リンクの先にある）。peek.yml の enc=b64 で取り、ページの meta の文字コードで読むと化けない。デラヒーバカップ 2006〜2009・2012・2015、Giアマチュア 2005〜2010・2015、adidas CUP 2011・2012、COPA ALMA 3、コパJFT 2007 など56大会 約3,200件を入れた（58ページ）。2007〜2009年は対戦表（copa-delariva/de2007/to/*.htm・de2008/0622-2.htm・lutador/dogi.html・gi/gi2005/*/to.htm など）もあり、まだ使っていない（作業G 向き）。
+  - **ADCC JAPAN の公式サイト**の大会レポート www.adccj.com/repo/kako.html（cp932）に 2007〜2009年の地方大会の公式結果。
+  - **東北格闘技連合会（BRAVE）の公式ブログ** nmf.jugem.jp（EUC-JP。?cid=10&page=1〜4 に BRAVE-8〜49 の結果の記事、BRAVE-42 からは nmfight.web.fc2.com/nmf/NNresult.pdf・NNbjjresult.pdf）。PDF は2段組みで、左右に分けて pdftotext -layout で読む。開催日は ?eid=36（歴代最優秀選手）にある（BRAVE-9 は「2008/04/05」と書き間違い、BRAVE-13 は「2010/9/1」だが、当日の記事が 2010-09-05（日）なのでそちらにした）。BRAVE-58 は2026-12-20。
+  - トライフォース五反田のブログ（blog.tf-gotanda.com、はてなブログ。?q= で検索できる）にノーギTFC の公式結果。Vol.3 があれば同じ形。多摩柔術交流大会（tamabjj.jimdofree.com）、AGOT（gokitagym.jimdofree.com）。
+  - WebSearch の allowed_domains（サイトを絞った検索）で、主催のサイトの中の古い結果ページがよく見つかる。
+  - **FINISH の全試合結果は主催の公式ブログ** ameblo.jp/sunrisepromotion（01〜04・06〜10。05 と 11 は結果の記事が無い）。**琉球フリーファイト（沖縄）の柔術・グラップリング**は主催のブログ ameblo.jp/ryukyuff（vol.2〜27。日本修斗協会の記事には第一部のアマ修斗だけのことが多い）。POD グラップリング大会（札幌）は ameblo.jp/pod-gym と p4pfc.com/results/。アメブロは entrylist-N.html（記事一覧）を peek.yml の enc=b64 で読むと題名と番号が分かる。
+- 7回目に足した団体キー：agot・tama_bjj・copa_jft・pod_grappling（bjj_promotions）。大会番号は e20101〜e20136。
 - marianas_pro（MARIANAS PRO）は消した：ASJJF の公式の大会と同じものの二重だった。また足さない。rebase で TSV を「両方残す」にすると消した行が戻ることがあるので、プッシュのあとに確かめる。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
