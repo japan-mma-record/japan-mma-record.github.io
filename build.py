@@ -16,7 +16,7 @@ import csv, json, glob, os, re, sys, shutil, html, datetime, collections, urllib
 import methods
 import bjjsame
 import tzlocal
-import sdperson
+import sdperson, gymperson
 from divja import div_ja
 import profiles
 
@@ -408,9 +408,14 @@ def load():
     global SAMEID
     SAMEID = {}
     grp = collections.defaultdict(set)
-    for r in read_tsv(os.path.join(DATA, 'same_person.tsv')):
-        if r.get('name') and r.get('to'):
-            grp[r['to'].strip()].update({norm(r['name']).lower(), norm(r['to']).lower()})
+    _sp = [(r['name'].strip(), r['to'].strip()) for r in read_tsv(os.path.join(DATA, 'same_person.tsv')) if r.get('name') and r.get('to')]
+    _spm = {norm(a).lower(): b for a, b in _sp if norm(a).lower() != norm(b).lower()}
+    for a, b in _sp:   # 「A→B」「B→C」と続く行は、A も C の選手ページにする（117回目）
+        seen = {norm(a).lower(), norm(b).lower()}
+        while norm(a).lower() != norm(b).lower() and norm(b).lower() in _spm and norm(_spm[norm(b).lower()]).lower() not in seen:
+            b = _spm[norm(b).lower()]
+            seen.add(norm(b).lower())
+        grp[b].update(seen)
     # 試合の選手名から試合を引く表を先に1回だけ作る（名前ごとに全試合を見直すと、何分もかかっていた）
     BYNM = collections.defaultdict(list)
     for bl in bouts.values():
@@ -2520,6 +2525,17 @@ def main():
             used.update(x for x in (b.get('fighter1_id'), b.get('fighter2_id')) if x)
         bout_out[e['event_id']] = rows
     print(f'所属が入った選手（試合ごと）: {ngym}')
+    # 同じ名前・同じ所属で選手ページが分かれている選手を自動でつなぐ（gymperson.py。117回目）
+    _pin = {r['fighter_id'] for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')) if (r.get('fighter_id') or '').startswith('n') and re.search('別|海外の記録サイトで同じ選手', r.get('source') or '')} | SPLITID   # 「別の人」と決めた行のページだけ
+    _gp, _gplog = gymperson.link(ev, bout_out, vkey, gkey, {vkey(n) for n in SPLIT}, _pin,
+                                 {r['fighter_id']: r['url'] for r in read_tsv(os.path.join(DATA, 'sherdog', 'fighter_map.tsv'))}, bjj_set)
+    for (eid0, i0, k0), fid in _gp.items():
+        bout_out[eid0][i0][2 * k0 - 1] = fid
+        bouts[eid0][i0][f'fighter{k0}_id'] = fid
+    used = {x for rows0 in bout_out.values() for r in rows0 for x in (r[1], r[3], *(r[18] if len(r) > 18 else []), *(r[19] if len(r) > 19 else [])) if x}
+    print(f'同じ名前・同じ所属でつないだ選手: {len(_gplog)}組（{len(_gp)}試合）')
+    with open('/tmp/gymperson.log', 'w') as fp:
+        fp.writelines('\t'.join(x) + '\n' for x in _gplog)
     print(f'タッグの試合（組んだ選手それぞれの戦績にも入れた）: {nteam}')
     fout = {i: [fighters.get(i, ''), '', 1] for i in used if fighters.get(i)}
     # 柔術などの表彰台の選手を選手ページにつなぐ

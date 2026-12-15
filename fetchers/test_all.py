@@ -1219,3 +1219,14 @@ print('sdperson ok')
 assert _m.tidy('一本（フロントチョーク ケビンが第2代王者に）') == '一本（フロントチョーク）' and _m.tidy('TKO（佐々木信治がライト級暫定王者に）') == 'TKO' and _m.tidy('TKO（右ストレート（1R））') == 'TKO（右ストレート）'
 assert _m.tidy('KO（パンチ連打(星 龍之介が第5代Bigbangヘビー級王者に)）') == 'KO（パンチ連打）'
 print('methods 王者に・（1R） ok')
+# 同じ名前・同じ所属で分かれている選手ページを1つにつなぐ（gymperson.py。117回目）
+import gymperson
+_row = lambda i, n, g: [1, i, n, 'x' + i, '相手' + i, '1', '', '', '', '', 0, '', '', '', '', '', g, '']
+_ev = [{'event_id': f'e{i}', 'date': f'20{i}-01-01', 'promotion': 'bjj' if i == 13 else 'deep'} for i in (10, 11, 12, 13)]
+_rows = {'e10': [_row('f1', '山田太郎', 'AACC')], 'e11': [_row('n1', '山田 太郎', 'ＡＡＣＣ')], 'e12': [_row('n1', '山田太郎', '')], 'e13': [_row('n2', '山田太郎', '別の道場')]}
+_k = lambda s: __import__('unicodedata').normalize('NFKC', s).replace(' ', '')
+_o, _l = gymperson.link(_ev, _rows, _k, _k, bjj={'bjj'})
+assert _o == {('e11', 0, 1): 'f1', ('e12', 0, 1): 'f1'}, _o
+assert not gymperson.link(_ev, _rows, _k, _k, {'山田太郎'})[0]   # split_person.tsv で分けた名前は動かさない
+assert gymperson.longname('山田太郎') and not gymperson.longname('大貴') and not gymperson.longname('MARI')
+print('gymperson ok')
