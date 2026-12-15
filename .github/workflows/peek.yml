@@ -24,4 +24,4 @@ jobs:
         run: |
           git config user.name Claude; git config user.email noreply@anthropic.com
           tar czf out.tgz out; git checkout -q -b r; git add -f out.tgz; git commit -qm "probe results"
-          git push -q -f origin HEAD:refs/heads/probe-web-f-out
+          git push -q -f origin HEAD:refs/heads/probe-web-f-out${{ github.event.inputs.urls == 'crawl' && '-crawl' || '' }}
