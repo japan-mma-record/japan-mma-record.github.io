@@ -1244,6 +1244,21 @@ assert _n == 8 and (_b['青木大地']['winner'], _b['青木大地']['method']) 
 _e, _b, _bad, _n = _p['atoys_challenge_fight']
 assert _n == 15 and (_b['アンドレイ・サジキ']['winner'], _b['アンドレイ・サジキ']['time']) == ('2', '0:47'), (_n, _b)
 print('boutreview_mma ok')
+# 作業E 12回目：週刊ファイトの記事から小さな大会（fetchers/miruhon.py）。スックワンキントーン（●が上で「判定1-2」）・IMPACT（「○A（判定）B●」の1行）・ACF120（○と点が逆）
+import miruhon
+_p = {}
+for _x in _json.loads(read('miruhon_posts.json')):
+    _k, _e, _b, _bad = miruhon.parse(_x)
+    _p[_k] = (_e, {x['fighter1']: x for x in _b}, _bad, len(_b))
+_e, _b, _bad, _n = _p['suk_wankingthong']
+assert (_e['date'], _e['venue'], _n) == ('2026-11-23', 'GENスポーツパレス', 8), (_e, _n)
+assert [_b['神谷斗夢'][k] for k in ('winner', 'method', 'rule', 'gym2')] == ['2', '判定2-1', 'キック', 'OZジム'] and [_b['須藤雅人'][k] for k in ('winner', 'method', 'round', 'time')] == ['2', 'TKO（ヒザ蹴り）', '1', '0:42'], _b
+assert _b['入江紗和子']['rule'] == 'アマチュア（立ち技）'   # サマックレン＝アマチュア
+_e, _b, _bad, _n = _p['impact_japan']
+assert _n == 6 and (_b['けんたろー']['rule'], _b['けんたろー']['method'], _b['ハルキ']['fighter2']) == ('MMA', '延長判定', '昆虫格闘家パニ'), _b   # 地下プロレスの試合は入れない
+_e, _b, _bad, _n = _p['atoys_challenge_fight']
+assert _n == 14 and _b['陸刃']['winner'] == '' and (_b['渡部修斗']['rule'], _b['渡部修斗']['method'], _b['渡部修斗']['time']) == ('グラップリング', '一本（マジカルチョーク）', '1:39'), _b
+print('miruhon ok')
 # 外国人選手のページを海外の記録サイトの選手番号でまとめる・分ける（sdperson.py。117回目）
 sys.path.insert(0, os.path.dirname(here))
 import sdperson, tempfile

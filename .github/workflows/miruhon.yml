@@ -1,0 +1,30 @@
+name: 週刊ファイトの記事から小さな大会の結果の取り込み（IMPACT・ACF・キングダム・NEXT☆LEVEL・スックワンキントーン など）
+on:
+  schedule:
+    - cron: '52 22 * * 1'   # 毎週火曜 日本時間 7:52
+    - cron: '23 11 * * 4'   # 毎週木曜 日本時間 20:23（予備。同じ結果になるので2回動いてもよい）
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: miruhon
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/miruhon.py
+      - name: 保存
+        run: |
+          shopt -s nullglob
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for d in data/mh_*; do git add "$d"; done
+          git diff --cached --quiet && exit 0
+          git commit -m "週刊ファイトの記事から試合結果を取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

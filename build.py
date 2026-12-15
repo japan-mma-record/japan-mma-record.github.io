@@ -834,7 +834,8 @@ def load():
                                              # 2回目に足した団体（大会番号が変わらないように、上の文字は変えない）
                                              ('mh_apkf', 'apkf', 'mhw', 'キック', True), ('mh_atoys_challenge_fight', 'atoys_challenge_fight', 'mhx', 'キック', True), ('mh_chiba_kick_ama', 'chiba_kick_ama', 'mhy', 'キック', True), ('mh_cross_hokuriku', 'cross_hokuriku', 'mhz', 'キック', True), ('mh_deep_jewels_ama', 'deep_jewels_ama', 'mh2a', 'キック', True), ('mh_ganryujima', 'ganryujima', 'mh2b', 'キック', True), ('mh_grachan_ama', 'grachan_ama', 'mh2c', 'キック', True), ('mh_hatashiai', 'hatashiai', 'mh2d', 'キック', True), ('mh_king_charity', 'king_charity', 'mh2e', 'キック', True), ('mh_lequio_battle', 'lequio_battle', 'mh2f', 'キック', True), ('mh_next_level_kick', 'next_level_kick', 'mh2g', 'キック', True), ('mh_nexus_ama', 'nexus_ama', 'mh2h', 'キック', True), ('mh_njkf', 'njkf', 'mh2i', 'キック', True), ('mh_no_name_heroes', 'no_name_heroes', 'mh2j', 'キック', True), ('mh_rise_ama', 'rise_ama', 'mh2k', 'キック', True), ('mh_seikendo', 'seikendo', 'mh2l', 'キック', True), ('mh_the_ring_nagasaki', 'the_ring_nagasaki', 'mh2m', 'キック', True), ('mh_tribelate', 'tribelate', 'mh2n', 'キック', True), ('mh_twofc', 'twofc', 'mh2o', 'キック', True),
                                              # 3回目（前からある大会に、オープニングファイトなどの抜けた試合を足す）
-                                             ('mh_beast', 'beast', 'mh2p', 'キック', True), ('mh_deep', 'deep', 'mh2q', 'キック', True), ('mh_grachan', 'grachan', 'mh2r', 'キック', True), ('mh_heat', 'heat', 'mh2s', 'キック', True), ('mh_hkf', 'hkf', 'mh2t', 'キック', True), ('mh_japan_kickboxing_association', 'japan_kickboxing_association', 'mh2u', 'キック', True), ('mh_krossxover', 'krossxover', 'mh2v', 'キック', True), ('mh_legion_japan', 'legion_japan', 'mh2w', 'キック', True), ('mh_m1_muaythai', 'm1_muaythai', 'mh2x', 'キック', True), ('mh_martial_type_jet', 'martial_type_jet', 'mh2y', 'キック', True), ('mh_muaythai_super_fight', 'muaythai_super_fight', 'mh2z', 'キック', True), ('mh_new_gate_kick', 'new_gate_kick', 'mh3a', 'キック', True), ('mh_nexus', 'nexus', 'mh3b', 'キック', True), ('mh_shuken', 'shuken', 'mh3c', 'キック', True), ('mh_tnt_kick', 'tnt_kick', 'mh3d', 'キック', True), ('mh_new_japan_kickboxing', 'new_japan_kickboxing', 'mh3e', 'キック', True)):
+                                             ('mh_beast', 'beast', 'mh2p', 'キック', True), ('mh_deep', 'deep', 'mh2q', 'キック', True), ('mh_grachan', 'grachan', 'mh2r', 'キック', True), ('mh_heat', 'heat', 'mh2s', 'キック', True), ('mh_hkf', 'hkf', 'mh2t', 'キック', True), ('mh_japan_kickboxing_association', 'japan_kickboxing_association', 'mh2u', 'キック', True), ('mh_krossxover', 'krossxover', 'mh2v', 'キック', True), ('mh_legion_japan', 'legion_japan', 'mh2w', 'キック', True), ('mh_m1_muaythai', 'm1_muaythai', 'mh2x', 'キック', True), ('mh_martial_type_jet', 'martial_type_jet', 'mh2y', 'キック', True), ('mh_muaythai_super_fight', 'muaythai_super_fight', 'mh2z', 'キック', True), ('mh_new_gate_kick', 'new_gate_kick', 'mh3a', 'キック', True), ('mh_nexus', 'nexus', 'mh3b', 'キック', True), ('mh_shuken', 'shuken', 'mh3c', 'キック', True), ('mh_tnt_kick', 'tnt_kick', 'mh3d', 'キック', True), ('mh_new_japan_kickboxing', 'new_japan_kickboxing', 'mh3e', 'キック', True),
+                                             ('mh_kingdom', 'kingdom', 'mh3f', 'キック', True)):   # 12回目からは fetchers/miruhon.py が毎週足す（作業E）
         if not URLDATES:
             for p in sorted(glob.glob(os.path.join(DATA, '*', 'events.tsv'))):
                 if os.sep + 'core' + os.sep in p:
@@ -946,7 +947,10 @@ def load():
                     for b in cur:
                         c1, c2 = sbn(b.get('fighter1')), sbn(b.get('fighter2'))
                         for p1, p2, q1, q2, fl in ((c1, c2, a1, a2, False), (c2, c1, a1, a2, True), (c1, c2, a2, a1, True), (c2, c1, a2, a1, False)):
-                            if p1 == q1 and p2 and q2 and difflib.SequenceMatcher(None, p2, q2).ratio() >= 0.7:
+                            # 名前が短くて似ていると言えなくても（「吏佐」と「史佐」）、KO・一本で、相手と R が同じで時間の違いが2秒までなら同じ試合（判定の時間は決まっているので見ない。前からの取り込みには data/exclude.tsv で直した分があるので mh_ だけ）（作業E 12回目）
+                            if p1 == q1 and p2 and q2 and (difflib.SequenceMatcher(None, p2, q2).ratio() >= 0.7 or (
+                                    SRCDIR.startswith('mh_') and x.get('time') and not re.search('判定|分け|ドロー|無効', (x.get('method') or '') + (b.get('method') or '')) and str(b.get('round') or '') == str(x.get('round') or '-') and re.fullmatch(r'\d+:\d\d', b.get('time') or '') and re.fullmatch(r'\d+:\d\d', x['time'])
+                                    and abs(int(x['time'].split(':')[0]) * 60 + int(x['time'].split(':')[1]) - int(b['time'].split(':')[0]) * 60 - int(b['time'].split(':')[1])) <= 2)):
                                 ob, fzflip = b, fl
                                 break
                         if ob:
@@ -2616,7 +2620,7 @@ def main():
     bout_out = {}
     used = set()
     AMA_PROMOS = set(site.get('amateur_promotions') or [])
-    AMA_BOUT = re.compile(r'アマチュア|アマキック|セミプロ|クラス[BC](?![a-zA-Z])|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
+    AMA_BOUT = re.compile(r'アマチュア|アマキック|サマックレン|セミプロ|クラス[BC](?![a-zA-Z])|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
     # タッグマッチ（名前が「A＆B」）の試合は、組んだ選手それぞれの戦績にも入れる（管理者の指示 2026-12-11）
     NAMEID = collections.defaultdict(set)
     for fid0, nm0 in fighters.items():
