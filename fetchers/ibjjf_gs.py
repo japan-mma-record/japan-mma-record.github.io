@@ -270,12 +270,21 @@ def in_japan(name_en, teams):
     return len(a) >= 2 and any(len(k & a) >= 2 and (k <= a or a <= k) for x in a for k in _LOOSE.get(x, ()))
 
 
+def event_info(path=os.path.join(DATA, 'ibjjf_gs', 'events.tsv')):
+    """公式の一覧には年しか無いので、記事で確かめた日付・大会名・会場（data/ibjjf_gs/events.tsv：event〔公式の番号〕, date, name, venue, source）。
+    data/bjj_reports/events.tsv など別の取り込みに同じ大会があるときは、日付と大会名をそれと同じに書くと1つの大会になる。"""
+    return {r['event']: r for r in read_tsv(path)}
+
+
 def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None):
     url = f'https://ibjjf.com/events/{n}/results'
     if n in ev:
         date, ename = ev[n]
     else:
         date, ename = (mdate.get(n) if (mdate.get(n) or '')[:4] == year else '') or year, f'{name} {year}'
+    info = event_info().get(n)
+    if info:
+        date, ename = info['date'], info['name']
     out = []
     for div, pl, nm, tm in parse(page):
         tier = team_tier(tm, teams)
@@ -286,7 +295,7 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None):
         if (n, div.lower(), pl, name_key(nm)) in have:
             continue
         out.append({'promotion': 'ibjjf', 'date': date, 'event_name_ja': ename, 'division': div, 'place': pl, 'name_ja': kanji_for(nm, tm, km or {}),
-                    'name_en': nm, 'team': tm, 'source_url': url, 'venue': '', 'entrants': ''})
+                    'name_en': nm, 'team': tm, 'source_url': url, 'venue': (info or {}).get('venue', ''), 'entrants': ''})
     return out
 
 
