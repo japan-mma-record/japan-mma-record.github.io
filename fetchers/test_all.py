@@ -1360,3 +1360,7 @@ for _dp, _dn, _fn2 in os.walk(os.path.join(_root, 'data')):
         if _sz > 85_000_000:
             print(f'::warning::注意: {os.path.relpath(os.path.join(_dp, _f2), _root)} が {_sz / 1e6:.0f}MB。100MB を超えると GitHub に保存できなくなる（HANDOVER.md の「ファイルの大きさの上限」）')
 print('ファイルの大きさ ok')
+import methods as _m119
+assert _m119.event_name('X X I I Copa Dumau De Jiu Jitsu 2025') == 'XXII Copa Dumau De Jiu Jitsu 2025' and _m119.event_name('Xxi Dumau International No-gi Championship 2025. (no-gi Event)') == 'XXI Dumau International No-gi Championship 2025'
+assert _m119.event_name('Asjjf Asian Open No-gi Championship 2024') == 'ASJJF Asian Open No-gi Championship 2024' and _m119.event_name('2024 Copa De Marianas (no-gi Tournament)') == '2024 Copa De Marianas (no-gi Tournament)'
+print('柔術の大会名の書き方 ok')

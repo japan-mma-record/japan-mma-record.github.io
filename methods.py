@@ -385,7 +385,8 @@ _UPPER = {'zst': 'ZST', 'heat': 'HEAT', 'gladiator': 'GLADIATOR', 'dream': 'DREA
           'pride': 'PRIDE', 'grachan': 'GRACHAN', 'nexus': 'NEXUS', 'isshin': 'ISSHIN', 'ikusa': 'IKUSA', 'sengoku': 'SENGOKU'}
 
 
-def event_name(n):
+def event_name(n, fix=True):
+    """大会名の書き方をそろえる。fix=False は、大会番号（j＋名前のハッシュ）を作るときだけ使う（番号＝ページの住所を変えないため。119回目）"""
     n = (n or '').strip()
     m = re.match(r'^(.+?) - (.+)$', n)
     if m and m.group(2).lower().replace(' ', '').startswith(m.group(1).lower().replace(' ', '')):
@@ -396,6 +397,16 @@ def event_name(n):
     m = re.fullmatch(r'(DREAM|PRIDE|RIZIN) (\d+)', n)      # 正式な表記は「DREAM.17」のように点でつなぐ
     if m:
         n = f'{m.group(1)}.{m.group(2)}'
+    if not fix:
+        return n
+    # 柔術の大会名の崩れた書き方（119回目）：「X X I I Copa」「Xxi Dumau」→ XXII・XXI、「Sjjjf」→ SJJJF、「No-gi … 2025. (no-gi Event)」の後ろの重なり
+    n = re.sub(r'^X(?: [XVI])+(?= )', lambda k: k.group(0).replace(' ', ''), n)
+    n = re.sub(r'^X[xvi]+(?= )', lambda k: k.group(0).upper(), n)
+    n = re.sub(r'\b(?:Asjjf|Sjjjf|Sjjif|Sjjcf|Ibjjf|Jbjjf)\b', lambda k: k.group(0).upper(), n)
+    if re.search(r'(?i)no-?gi .*\(no-?gi', n):
+        n = re.sub(r'(?i)\.?\s*\(no-?gi(?: event| tournament)?\)?\s*$', '', n)
+    elif re.search(r'(?i)jiu[ -]?jitsu .*\(gi', n):
+        n = re.sub(r'(?i)\.?\s*\(gi(?: event| tournament)?\)?\s*$', '', n)
     return n
 
 

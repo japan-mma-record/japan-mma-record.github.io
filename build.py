@@ -1725,7 +1725,7 @@ def load():
             pr = 'jbjjf'   # グランドインパクト・デラヒーバ杯の主催は JBJJF
         k = key2id.get((pr, d, nm))
         if not k:
-            k = 'j' + hashlib.md5(f'{pr}|{d}|{nm}'.encode()).hexdigest()[:8]
+            k = 'j' + hashlib.md5(f"{pr}|{d}|{methods.event_name(r.get('event_name_ja'), fix=False)}".encode()).hexdigest()[:8]
             if k not in events:   # data/bjj_reports の大会（日付を直した大会など）が先にあれば、それをそのまま使う（作業G 2026-12-15）
                 events[k] = {'event_id': k, 'promotion': pr, 'date': d, 'name': nm, 'venue': r.get('venue', ''), 'sources': ''}
             key2id[(pr, d, nm)] = k
