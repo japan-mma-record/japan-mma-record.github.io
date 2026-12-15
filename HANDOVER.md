@@ -2084,6 +2084,13 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 試合の区分の書き方は bjjsame.py の divisions が、決勝の2人と優勝・準優勝が同じ区分の書き方にそろえる（帯・年代・階級が食い違うものはそろえない）。
   - **ローマ字だけの小さいページ**（5件以下）は bjjsame.py の by_reading が、同じ読み（姓と名の順番・長音・つづり方の違いは見ない）で同じジムの選手のページにつなぐ（帯・年齢・時期が合い、つなぎ先が1人で、同じ大会に別々に出ていないときだけ）。1字の打ち間違いは自動ではつながず、data/bjj_same_page.tsv に手で書く。
   - 選手名「Test Test」（2021-04-04 ASJJF アダルト茶帯ライトフェザー級の優勝）は公式の試し書きの名前らしい（試合の表の勝者は神田隆憲）。未確認。
+- 11回目（2026-12-16 朝）に分かったこと：
+  - 団体キーを足した：echigo_ama（越後風神祭り・越後荒波のアマチュア大会、主催 ピロクテテス新潟）・over_limit_cup（オーバーリミット杯）。グラップリング・柔術だけの大会の日があるアマチュアの団体は site.json の keep_promotions にも入れる（入れないと dropped_events.tsv に落ちて大会が消える）。作業F の次の大会番号は e24150〜。
+  - **MMAPLANET は mmaplanet.net/番号 なら Actions（peek.yml）から全部読める**（出典の住所は mmaplanet.jp/番号 で書く）。柔術・グラップリングの記事の一覧は /jj-globo の約165ページと /j-cage、タグのページ。2013〜2026年の題名を全部見た。
+  - **主催のジムのブログが一番の鉱脈**：越後（blog.livedoor.jp/philok_n、ピロクテテス新潟）は2012〜2026年の結果の記事を全部読んだ。ZFC通信（zst-fc.doorblog.jp）は ZST・GT-F・SWAT! の試合。
+  - **アメブロの読み方**：`https://ameblo.jp/ID/entrylist-N.html` は Actions から読める。ページの中の "max_page" が最後のページ、"entry_id"・"entry_title" が題名。1回に約1,000ページ取れる。ジムのブログの ID は search.ameba.jp/search/entry/語.html（最近の記事だけ）と、にほんブログ村（fight.blogmura.com/brazilianjujitsu/ranking/in?p=N の link.blogmura.com/out の url=）・人気ブログランキング（blog.with2.net/search/blog?q=柔術&p=N）で見つかる。
+  - 題名を全部見て、大会の記事の本文を読んだアメブロ（もう見なくてよい）：purebred・theparaoki・riocross・axisfukuoka・axis-chiba・04022003・ambitiousjj・ablazehachioji・novauniao・para-h・paraestra-sapporo・03580424・realis-bjj・grcrdaihyo・jujutsu・brazilian-jiujitsu・okayamabjjclub-1・oka-jj-neyagawa・abias・gondama-bjj・bawnz・toyooka-1212・para-izu・sindai-judo・yowado11。多くは名字やあだ名だけ（「イケヤさん」など）なので入れられない。
+  - data/gap_bouts に試合を書くときは、その大会の id を data/gap_bouts/events.tsv にも1行書く（無いと何も言われずに試合が入らない。前からある e09298 のように海外の記録サイトの大会は無くても入る）。
 
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
 - BreakingDown（団体 breakingdown、大会の番号は bdn＋日付）は fetchers/breakingdown.py が eFight の「全試合結果」の記事（タグ 809）から data/breakingdown/ に書き、毎週火曜に breakingdown.yml が新しい大会を足す。2026年12月14日で37大会（BreakingDown1〜22・.5 の大会・LEGEND FIGHT）724試合。
