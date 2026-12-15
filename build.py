@@ -2557,9 +2557,9 @@ def main():
     for r in read_tsv(os.path.join(DATA, 'split_person.tsv')):
         if r.get('name') and r.get('gym'):
             # 「WSR荒川|フェアテックス」のように | で区切った所属は、同じ1人の所属の書き方違い・移籍先としてまとめる（作業B 12回目）
-            SPLIT[norm(r['name']).lower()].append((norm(r['name']), [x for x in map(gkey, r['gym'].split('|')) if x]))
+            SPLIT[norm(unicodedata.normalize('NFKC', r['name'])).lower()].append((norm(r['name']), [x for x in map(gkey, r['gym'].split('|')) if x]))
     def split_id(name, gym):
-        gs = SPLIT.get(norm(name).lower())
+        gs = SPLIT.get(norm(unicodedata.normalize('NFKC', name or '')).lower())
         if not gs or not gym:
             return ''
         g, g0 = gkey(GNAME(gym)), gkey(gym)   # 所属の書き方をそろえる前の名前でも見る（作業H 2026-12-15）
