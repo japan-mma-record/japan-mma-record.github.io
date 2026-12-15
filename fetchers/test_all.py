@@ -1491,3 +1491,22 @@ _x = _x if isinstance(_x, list) else _x[1]
 assert [(b['fighter1'], b['winner'], b['method'], b['round'], b['time']) for b in _x] == [('聡一郎', 'nc', '無効試合', '1', '1:54'), ('甲', '1', '判定3-0', '', '')], _x
 assert _bk120.METH.match('延長R 判定3-0') and _bk120.METH.match('延長1R 判定2-1') and _bk120.METH.match('再延長 判定3-0') and not _bk120.METH.match('1Rから攻めた')
 print('無効試合・延長の読み取り ok')
+
+# 延長で決まった試合（作業B 14回目）：本戦の「判定1-0」「判定1-1」を勝ちの決まり手にしない。延長の結果と、延長の最終ラウンドを読む
+import rise as _r14, knockout as _k14, deepkick as _d14
+for _s, _t, _w in (('判定1-0（30-29、29-29、29-29）延長3-0（三者とも10-9）', '3分3R延長1R', ('延長判定3-0', '', '')),
+                   ('判定1-0 (30-29 、29-29、29-29) 延長 TKO 1分40秒', '3分3R 延長1R', ('TKO', '4', '1:40')),
+                   ('判定1-1 (28-29、29-29、29-28) EX判定2-1', '3分3R(EX1)', ('延長判定2-1', '', '')),
+                   ('判定 本戦1-0 延長0-3', '', ('延長判定3-0', '', '')), ('判定 延長3-0', '', ('延長判定3-0', '', '')),
+                   ('4R 判定3-0 (10-9/10-9/10-9)', '63.5kg契約 3分3R(延長1R)', ('延長判定3-0', '4', '')),
+                   ('3R 判定2-1 (30-29/29-30/30-29)', '3分3R(延長1R)', ('判定2-1', '3', '')), ('5R 判定3-0', '3分5R', ('判定3-0', '5', ''))):
+    assert _r14.parse_method(_s, _t) == _w, (_s, _r14.parse_method(_s, _t))
+_b14 = _d14.parse('<h1>1.2 DEEP☆KICK</h1><article>2024年 1月2日（火）\n<p>▼第1試合 55kg契約 3分3R 延長1R</p><p>○甲野一郎（Aジム）</p><p>×乙山二郎（Bジム）</p><p>判定1-1（30-29、28-30、30-30）</p><p>延長2-1（10-9、10-9、9-10）</p><p>▼第2試合 60kg契約 3分3R</p><p>○丙田三郎（Cジム）</p><p>×丁川四郎（Dジム）</p><p>判定3-0（30-29、30-29、30-29）</p></article>', 'x', '20240102')[1]
+assert [b['method'] for b in _b14] == ['延長判定2-1', '判定3-0'], _b14
+import importlib.util as _iu
+_src14 = open(os.path.join(ROOT if 'ROOT' in globals() else os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build.py'), encoding='utf-8').read()
+_ns14 = {}
+exec('import re, unicodedata\n' + _src14[_src14.index('def dec_full_time'):_src14.index('def dec_kind')], _ns14)
+for _t, _m, _w in (('3分3R (EX1)', '延長判定2-1', ('4', '3:00')), ('2分3R 延長1分', '延長判定3-0', ('4', '1:00')), ('3分3R(EX1)', '判定1-0', ('', '')), ('3分3R', '判定3-0', ('3', '3:00'))):
+    assert _ns14['dec_full_time'](_t, _m, '1') == _w, (_t, _m, _ns14['dec_full_time'](_t, _m, '1'))
+print('延長の判定 ok')
