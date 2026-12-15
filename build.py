@@ -1343,6 +1343,7 @@ def load():
     gp = set(site.get('grappling_promotions') or []) | set(site.get('bjj_promotions') or []) | set(site.get('standup_promotions') or []) | set(site.get('keep_promotions') or [])   # QUINTET などグラップリングの団体は、そのまま載せる
     for k in list(bouts):
         if bouts[k] and all(b.get('rule') for b in bouts[k]) and (events.get(k) or {}).get('promotion') not in gp:
+            DROPPED.append((k, events.get(k) or {}, len(bouts[k]), bouts[k][0]))
             del bouts[k]
     # 立ち技の団体（K-1・SHOOT BOXINGなど）の大会で、MMAルールの試合があったものは名前に（MMAルールあり）と付ける
     su = set(site.get('standup_promotions') or [])
@@ -1895,6 +1896,7 @@ SDCHG = []
 GYM_USED = set()   # 所属を当てた（大会, 名前）。使われなかった data/gyms.tsv の行は _site/data/gyms_unmatched.tsv
 GYM_ROWS = []
 URLDATES = collections.defaultdict(set)   # 取り込みの出典のページの住所 → 載っている大会の日付（1ページに何大会も載る出典を見分ける。作業B 10回目）
+DROPPED = []   # キック・グラップリングだけなので載せなかった、キックの団体などでない大会（_site/data/dropped_events.tsv。作業B 10回目）
 FIXMULTI = []  # data/fixes.tsv で、2つ以上の試合に当たった行（_site/data/fixes_multi.tsv）
 EVFIXMISS = []   # data/event_fixes.tsv で、大会番号が見つからなかった行（_site/data/fixes_unmatched.tsv の後ろに event_fixes として書く）
 FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
@@ -3103,6 +3105,10 @@ def main():
         fp.write('kind\tevent_id\tdate\tmatch_no\tfighter\topponent\tours\twiki\tpage\n')
         for c in chk:
             fp.write('\t'.join(str(x or '') for x in c) + '\n')
+    with open(os.path.join(OUT, 'data', 'dropped_events.tsv'), 'w', encoding='utf-8') as fp:
+        fp.write('event_id\tdate\tpromotion\tname\tbouts\tfirst\trule\tsources\n')
+        for k, e, n, b in DROPPED:
+            fp.write('\t'.join(re.sub(r'[\t\n]', ' ', str(x or '')) for x in (k, e.get('date'), e.get('promotion'), e.get('name'), n, f"{b.get('fighter1')} vs {b.get('fighter2')}", b.get('rule'), e.get('sources'))) + '\n')
     with open(os.path.join(OUT, 'data', 'fixes_multi.tsv'), 'w', encoding='utf-8') as fp:
         fp.write('event_id\tmatch_no\tfield\tvalue\tsource\thits\n')
         for r in FIXMULTI:
