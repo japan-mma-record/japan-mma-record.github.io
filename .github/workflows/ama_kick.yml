@@ -1,4 +1,4 @@
-name: アマチュアのキックの公式の試合結果の取り込み2（SMASHERS・KNOCK OUT アマチュア・FIRSTMATCH／THEFIGHTDAY・GKL・KPKB アマチュアキックボクシング九州大会）
+name: アマチュアのキックの公式の試合結果の取り込み2（SMASHERS・KNOCK OUT アマチュア・FIRSTMATCH／THEFIGHTDAY・GKL・KPKB アマチュアキックボクシング九州大会・学生キック・スック・ワンキントーン アマチュア）
 on:
   schedule:
     - cron: '41 21 * * 2'   # 毎週水曜 日本時間 6:41
@@ -23,6 +23,12 @@ jobs:
         if: always()
       - run: python3 fetchers/firstmatch.py
         if: always()
+      - run: python3 fetchers/gakusei_kick.py
+        if: always()
+      - run: python3 fetchers/suk_ama.py
+        if: always()
+      - run: python3 fetchers/saenchai_ama.py
+        if: always()
       - run: pip install -q pymupdf && python3 fetchers/kpkb_ama.py
         if: always()
       - name: 保存
@@ -30,7 +36,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/mh_smashers data/mh_knockout_ama data/mh_firstmatch data/mh_gkl data/mh_kpkb_ama
+          git add data/mh_smashers data/mh_knockout_ama data/mh_firstmatch data/mh_gkl data/mh_kpkb_ama data/mh_gakusei_kick data/mh_suk_ama data/mh_saenchai_ama
           git diff --cached --quiet && exit 0
-          git commit -m "SMASHERS・KNOCK OUT・FIRSTMATCH・GKL・KPKB のアマチュアの試合結果を取り込んだ（自動）"
+          git commit -m "SMASHERS・KNOCK OUT・FIRSTMATCH・GKL・KPKB・学生キック・スック・ワンキントーン・MuayThaiOpen のアマチュアの試合結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
