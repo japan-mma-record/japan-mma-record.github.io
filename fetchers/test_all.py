@@ -1076,6 +1076,16 @@ _x = _brp.blocks({'full': 'アダルト黒帯プルーマ１回戦\n○武林祐
 assert [(b['a']['m'], b['a']['n'], b['b']['n'], b['b']['t'], b['lab']) for b in _x] == [('W', '武林祐', '高橋廣輝', 'MIBURO', ['アダルト黒帯プルーマ１回戦']), ('', '中村大輔', '塚田市太郎', 'DAMM FIGHT JAPAN', ['アダルト黒帯ペナ決勝戦'])], _x
 assert _brp.strict('中村大輔', '塚田市太郎', _x[1]['txt']) == 1 and _brp.strict('中村大輔', '塚田市太郎', ['好勝負になった。']) == 0
 print('柔術の試合レポートの記事（bjj_reports.py）の読み取り ok（作業G）')
+import bt_bracket as _btb
+_d8 = {'n': 5, 'ent': [(10, 'A', 'x'), (20, 'B', 'x'), (30, 'C', 'y'), (40, 'D', 'y'), (50, 'E', 'z')], 'nodes': [(100, 15), (120, 45), (120, 22.5), (140, 33.75)], 'title': 'アダルト 白帯 Adulto フェザー級 Pena 70.0kg'}
+assert _btb.tree(_d8)[1] == (((0, 1), 2), (3, 4)), _btb.tree(_d8)
+_rr = _btb.res_rows(['■男子の部 / Masculino', '白帯 アダルト / Branca Adulto フェザー級 / Feather / Pena', '優　勝　山田 太郎  [Yamada Taro] Aジム', '準優勝　Joao Silva Bジム', '３　位　鈴木一郎（Cジム）佐藤次郎（Dジム）'])
+assert [r[1:] for r in _rr] == [(1, '山田 太郎 [Yamada Taro] Aジム'), (2, 'Joao Silva Bジム'), (3, '鈴木一郎(Cジム)'), (3, '佐藤次郎(Dジム)')], _rr
+_old, _btb.divs = _btb.divs, lambda p: [{'n': 4, 'title': 'アダルト 白帯 Adulto フェザー級 Pena 70.0kg', 'ent': [(10, '山田 太郎 [Yamada Taro]', 'Aジム'), (20, '鈴木 一郎 [Suzuki Ichiro]', 'Cジム'), (30, 'Joao Silva', 'Bジム'), (40, '佐藤 次郎 [Sato Jiro]', 'Bジム')], 'nodes': [(100, 15), (100, 35), (140, 25)]}]
+_st, _bs, _bad = _btb.match('', _rr, [])
+_btb.divs = _old
+assert [(b['a'], b['b'], b['lab']) for b in _bs] == [('山田太郎', 'Joao Silva', '決勝'), ('山田太郎', '鈴木一郎', '準決勝')], (_bs, _bad)   # 同じ所属どうし（Joao Silva と 佐藤次郎）は入れない
+print('ブルテリアのトーナメント表と公式結果から試合を入れる（bt_bracket.py）の決まり ok（作業G）')
 import asjjf_bracket as _asb
 _dv, _fs, _ch = _asb.parse_view(read('asjjf_bracket_view.html'))
 assert _dv == 'Male White Adult 18 Light' and _ch == 'Eiku Kurihara', (_dv, _ch)

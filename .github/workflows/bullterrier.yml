@@ -35,12 +35,20 @@ jobs:
           DRY: ${{ github.event.inputs.dry }}
         run: |
           if [ "$DRY" = "true" ]; then python3 fetchers/bullterrier.py --dry $URLS; else python3 fetchers/bullterrier.py $URLS; fi
+      - name: トーナメント表（PDF）と公式結果から試合を入れる（fetchers/bt_bracket.py。失敗しても入賞者は保存する）
+        if: steps.day.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          DRY: ${{ github.event.inputs.dry }}
+        run: |
+          pip install -q pdfplumber
+          if [ "$DRY" = "true" ]; then python3 fetchers/bt_bracket.py --dry; else python3 fetchers/bt_bracket.py; fi
       - name: 保存
         if: steps.day.outputs.run == 'true' && github.event.inputs.dry != 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/auto/bullterrier
+          git add data/auto/bullterrier data/auto/bullterrier_bracket
           git diff --cached --quiet && exit 0
           git commit -m "ブルテリアの大会の公式結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
