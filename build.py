@@ -2611,6 +2611,7 @@ def main():
                 continue
             if key in SAMEID or norm(raw).lower() in SAMEID:
                 fid = SAMEID.get(key) or SAMEID[norm(raw).lower()]
+                fid = split_id(fighters.get(fid) or nm, p[3] or '') or fid   # data/split_person.tsv に所属まで書いた同じ名前の別の人は、分けるほうを先にする（山田将大・鈴木洋平 など。作業H 2026-12-15 3回目）
                 if fid not in fout:
                     fout[fid] = [fighters.get(fid, nm), '', 1]
                 while len(p) < 5:
