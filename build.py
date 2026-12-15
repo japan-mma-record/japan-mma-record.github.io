@@ -44,6 +44,10 @@ def drawm(bouts):
                 b['method'] = DRAWM.get(m, m)
             elif m == '判定 -':
                 b['method'] = '判定'
+            else:   # 海外の記録サイトだけの試合の「判定（全員一致）」なども、いちばん多い「判定3-0」の形にする（管理者の指示。前は約350試合だけ残っていた）
+                x = re.match(r'^(.*?)判定（(全員一致|スプリット|マジョリティ)）(?:\s*\[[^\]]*\])?$', m)
+                if x:
+                    b['method'] = x.group(1) + '判定' + {'全員一致': '3-0', 'スプリット': '2-1', 'マジョリティ': '2-0'}[x.group(2)]
 
 
 def dec_full_time(title, method, winner):
