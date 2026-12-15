@@ -157,6 +157,9 @@ ITAIJI = str.maketrans({'邊': '辺', '邉': '辺', '齋': '斎', '齊': '斎', 
 # 同じ人の名前の書き方をそろえる（data/aliases.tsv：name, to, note）
 ALIAS = {}
 _COMPAT = re.compile('[\uF900-\uFAFF]')
+NOT_NAME = re.compile(r'^(調整中|未定|対戦相手(未定|調整中))$|第\s*\d+\s*試合(の)?勝者$')   # 選手名ではない言葉（取り込みの元の記事のまま）
+
+
 def alias(n):
     if not ALIAS:
         ALIAS[None] = None
@@ -168,6 +171,8 @@ def alias(n):
         n = _COMPAT.sub(lambda m: unicodedata.normalize('NFKC', m.group()), n)
     if n and n[0] == '#':   # ASJJF の対戦表で名前の前に付く印（「# Sahashi Aiko」「## Yamada Eiji」）を外す（117回目）
         n = n.lstrip('# ') or n
+    if n and '  ' in n:   # 「新井  拓巳」「榎本   明」のように空白が2つ以上続く出典の書き方（118回目）
+        n = re.sub(r' {2,}', ' ', n).strip()
     return ALIAS.get(norm(n).lower(), n) if n else n
 
 
@@ -818,6 +823,8 @@ def load():
                      'efight_tribelate', 'efight_oraora', 'efight_apkf', 'efight_blade', 'efight_arousal', 'efight_legend'}
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
+            if NOT_NAME.search(r.get('fighter1') or '') or NOT_NAME.search(r.get('fighter2') or ''):   # 記事に「調整中」「第5試合勝者」と書かれたままの試合は入れない（118回目）
+                continue
             if r.get('winner') == 'd':   # 引き分けを「d」と書いた取り込み（BOUTREVIEW の旧 DAGEKI・104回目）も「draw」として読む（作業B）
                 r['winner'] = 'draw'
             sbb[r['sb_id']].append(r)

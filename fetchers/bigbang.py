@@ -80,7 +80,7 @@ def parse(page, sb_id):
     for x in lines:
         m = re.match(r'^(第\s*\d+\s*試合|オープニング\s*\d*|OP\s*\d*|プレリム\S*|メイン\S*|セミ\S*)\s*(.+?)\s+vs\s+(.+)$', x)
         if m:
-            cur = {'label': m[1], 'f1': m[2].strip(), 'f2': m[3].strip(), 'title': ''}
+            cur = {'label': m[1], 'f1': re.sub(r'^第\s*\d*\s*試合\s*', '', m[2].strip()), 'f2': m[3].strip(), 'title': ''}   # 「オープニング 第1試合 曽我好健 vs 大久保祐」の「第1試合」を名前に入れない（118回目）
             continue
         if cur is None:
             continue

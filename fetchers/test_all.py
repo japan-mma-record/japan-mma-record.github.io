@@ -573,6 +573,8 @@ assert (_x['winner'], _x['method'], _x['round'], _x['time']) == ('1', 'TKO', '2'
 assert [x for x in _b if x['fighter1'] == '宮崎勇樹'][0]['winner'] == 'draw'
 _e, _b = bigbang.parse(read('bigbang_58.html'), 'x')
 assert len(_b) == 12 and not any(x['fighter1'].startswith('ボーンチャンナロン') for x in _b) and [x for x in _b if x['fighter2'] == '小林海優'][0]['winner'] == '2'
+_e, _b = bigbang.parse('<div class="entry"><p>Bigbang 44 / 2023年1月22日 / 後楽園ホール</p><p>オープニング 第1試合曽我好健 vs 大久保祐</p><p>52kg契約 / 2分2R</p><p>勝者 曽我好健 / 判定2-1</p></div>', 'x')
+assert [(x['fighter1'], x['fighter2'], x['winner']) for x in _b] == [('曽我好健', '大久保祐', '1')], _b   # 「第1試合」を名前に入れない（118回目）
 print('Bigbang 公式: 正常')
 
 # HOOST CUP 公式（hoostcup.py、90回目に足した）：Shift_JIS・「【勝者：大岩】」（名字だけ）・昼の部と夜の部・「2R KO 1’43”」
