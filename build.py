@@ -530,6 +530,7 @@ def load():
     SAMEDAY = {'k1': ('k1', 'k1_max'), 'krush': ('krush',), 'khaos': ('khaos', 'krush'),
                'ajkf': ('ajkf', 'krush')}   # 2008〜2009年の Krush は全日本キックの主催で、GBR の速報は ajkf として載せている（K-1 公式の Krush の大会にまとめる。93回目）
     # KHAOS は K-1 公式では Krush-EX の一覧にある（eFight・BOUTREVIEW の記事の KHAOS は同じ日の公式の大会にまとめる。92回目）
+    BMX = ('deep', 'nexus', 'grachan', 'shooto')
     for SRCDIR, PKEY, EPRE, RULE, GYMOK in (('shootboxing', 'shoot_boxing', 'sb', 'キック', True), ('ganryujima', 'ganryujima', 'gr', '', False),
                                              ('k1wgp', 'k1', 'k1g', 'キック', False), ('krush', 'krush', 'kr', 'キック', False), ('krush_ex', 'krush', 'kx', 'キック', False),
                                              # UWF系（fetchers/uwf.py。プロレス試合結果データベースの各大会の記事）。UWFルールの試合は MMA の戦績に数えない（管理者の指示 2026-12-12「これも入れて」）
@@ -575,6 +576,9 @@ def load():
                                              # 作業E 10回目：公式の結果を自動で読んでいない MMA の団体：BOUTREVIEW の試合結果の記事（fetchers/boutreview_mma.py、毎週2回）。2026年12月からの新しい大会
                                              *(('bm_' + k, k, 'bm', '', True) for k in ('krossxover', 'pound_4_pound_fighting_championship', 'roots_of_martial_arts_network', 'bloom_fighting_championship', 'heat',
                                                                                          'atoys_challenge_fight', 'poundout', 'breakthrough_combat', 'tribe_tokyo_fight', 'top_tier_fighting_championship', 'defeat', 'beast', 'style_fight_challenge')),
+                                             # 同じ記事から、公式から毎日入る団体（DEEP・NEXUS・GRACHAN・修斗）の大会の中のキック・グラップリングの試合（公式の取り込みは MMA の試合だけ読むので）。
+                                             # 既にある大会にだけ足す。MMA の試合は空いている欄を埋めるだけで、足さない（リングネームの違いで二重にならないように）
+                                             *(('bm_' + k, k, 'bm', '', True) for k in BMX),
                                              # 公式に結果の一覧が無い団体・大会：BOUTREVIEW の試合結果の記事（fetchers/boutreview_kick.py。2018年から。毎週）
                                              ('br_knockout', 'knockout', 'bko', 'キック', True), ('br_rebels', 'rebels', 'bre', 'キック', True),
                                              ('br_hoostcup', 'hoost_cup', 'bhc', 'キック', True), ('br_shinnihon', 'new_japan_kickboxing', 'bsn', 'キック', True),
@@ -806,6 +810,12 @@ def load():
             # （ggs113_* の約85大会の試合が、同じ年の1つの大会に全部入っていた。作業B 10回目）
             if eid and len(URLDATES[r['url']]) > 2 and (events[eid].get('date') != r['date'] or events[eid].get('promotion') not in SAMEDAY.get(PKEY, (PKEY,))):
                 eid = max(sb_day[r['date']], key=lambda c: len(bouts[c])) if sb_day.get(r['date']) and r['url'] not in EVFIX_SEP else ''
+            if SRCDIR.startswith('bm_') and PKEY in BMX and not by_src.get(r['url']):
+                mine = {sbn(alias(x[k])) for x in sbb.get(r['sb_id'], []) for k in ('fighter1', 'fighter2')}
+                sc = sorted(((len(mine & {sbn(b.get(k)) for b in bouts[c] for k in ('fighter1', 'fighter2')}), c) for c in sb_day.get(r['date'], [])), reverse=True)
+                if not sc or sc[0][0] < 2:
+                    continue
+                eid = sc[0][1]
             if SRCDIR.startswith('ama_') or SRCDIR == 'one':
                 eid = by_src.get(r['url']) or ''   # アマ修斗は同じ日に別の会場で2つの大会があることが多い（東日本EXトーナメントと沖縄大会など）。記事の住所が同じときだけまとめる
             if SRCDIR.startswith('roku_') and eid and not by_src.get(r['url']):
@@ -907,6 +917,8 @@ def load():
                     if GYMOK:
                         SBGYM.append((eid, str(mno or ''), ob.get('fighter1'), g1))
                         SBGYM.append((eid, str(mno or ''), ob.get('fighter2'), g2))
+                    continue
+                if SRCDIR.startswith('bm_') and PKEY in BMX and not re.search(r'キック|グラップリング|柔術', x['title'] or ''):
                     continue
                 if SRCDIR.startswith('roku_') and not newev:
                     # 鹿砦社通信の観戦記（104回目）：既にある大会には、両方の選手とも、その大会のどの選手とも名前が似ていない、勝敗のある試合だけ足す
