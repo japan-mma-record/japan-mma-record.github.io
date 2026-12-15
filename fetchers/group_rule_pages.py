@@ -21,7 +21,7 @@ from rt_fill_pages import probemap, page_text, nz
 import subprocess
 
 CHECK = '--check' in sys.argv
-RULE = re.compile(r'(?<![\d.．])(?:(\d{1,2}(?:\.5)?)\s*分\s*(?:(30)\s*秒\s*)?|(60|90|120)\s*秒\s*)[×xX●・]?\s*(\d)\s*(?:R|ラウンド|回戦)(?!\s*\d+\s*分)')
+RULE = re.compile(r'(?<![\d.．])(?:(\d{1,2}(?:\.5)?)\s*(?:分|m(?=\s*[×xX]))\s*(?:(30)\s*秒\s*|(半)\s*)?|(60|90|120)\s*秒\s*)[×xX●・]?\s*(\d)\s*(?:R|ラウンド|回戦)(?!\s*\d+\s*分)')
 NO = re.compile(r'第\s*\d{1,3}\s*(?:試合|戦)|(?:メイン|セミ)[^|]{0,12}(?:試合|イベント|ファイナル)')
 GROUP = re.compile(r'^\s*(?:[【◎▼■≪〈]|.{0,24}(?:クラス|ルール|マッチ|トーナメント|の部)\s*[】〉≫]?\s*$)')
 NOTG = re.compile(r'賞|獲得|王者|選手$|VS|vs|[○〇●×△◯]|道場\)|ジム\)')
@@ -29,7 +29,7 @@ BAD = re.compile(r'延長|(?<![A-Za-z])[eE][xX](?![A-Za-z])|負傷|中止|エキ
 
 
 def rule(s):
-    r = {(int(x.group(4)), '%d:%s' % (int(float(x.group(1))), '30' if '.5' in x.group(1) else x.group(2) or '00') if x.group(1) else {'60': '1:00', '90': '1:30', '120': '2:00'}[x.group(3)]) for x in RULE.finditer(s)}
+    r = {(int(x.group(5)), '%d:%s' % (int(float(x.group(1))), '30' if '.5' in x.group(1) or x.group(3) else x.group(2) or '00') if x.group(1) else {'60': '1:00', '90': '1:30', '120': '2:00'}[x.group(4)]) for x in RULE.finditer(s)}
     return (r.pop(), bool(re.search(r'延長|(?<![A-Za-z])EX', s))) if len(r) == 1 else None
 
 
@@ -42,13 +42,13 @@ def cut(s):
 
 def segments(t):
     """[(ルール か None, 区切りの文)]"""
-    out, grp, cur, head = [], None, None, None
+    out, grp, cur, head, pos = [], None, None, None, 0
     for ln in t.split('|'):
         ln = ln.strip()
         if NO.search(ln) and len(ln) < 160 and not re.search(r'獲得|優秀|AWARD|BEST', ln):
             if cur is not None:
                 out.append((rule(head) or grp, cur))
-            cur, head = ln, ln
+            cur, head, pos = ln, ln, 0
             continue
         if GROUP.search(ln) and not NOTG.search(ln) and len(ln) < 60:
             if cur is not None:
@@ -56,6 +56,10 @@ def segments(t):
             grp = rule(ln)
             continue
         if cur is not None:
+            pos += 1   # 「第11試合」の次の行に「スーパーフライ級(-53kg)3分3R延長1R」とあるページ（RISE 公式など）
+            if pos <= 2 and not RULE.search(head) and RULE.search(ln) and len(ln) < 80 and not re.search(r'[○〇●×△◯◎]|判定|KO', ln):
+                head += ' ' + ln; cur = head
+                continue
             cur += ' | ' + ln
     if cur is not None:
         out.append((rule(head) or grp, cur))
