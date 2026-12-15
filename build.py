@@ -328,6 +328,23 @@ def load():
                 have_ib[n] = e['event_id']
             bouts[e['event_id']].extend(ib_b.get(e['event_id'], []))   # 選手番号は空（ほかの柔術の試合と同じ）
 
+    # 柔術の大会の試合レポートの記事から入れた試合（data/bjj_reports/、作り方は HANDOVER.md の「柔術の試合レポート」。作業G 2026-12-15）。
+    # event_id はサイトの大会番号そのもの（入賞者から作る j…・m… の大会も、同じ団体・日付・名前で先に作っておくので、入賞者は下で同じ大会にまとまる）
+    _rp = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'bjj_reports', 'bouts.tsv')):
+        r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
+        _rp[r['event_id']].append(r)
+    for e in read_tsv(os.path.join(DATA, 'bjj_reports', 'events.tsv')):
+        k = e['event_id']
+        if k in events:
+            events[k]['sources'] = ' '.join(dict.fromkeys(((events[k].get('sources') or '') + ' ' + (e.get('sources') or '')).split()))
+        else:
+            e['name'] = methods.event_name(e.get('name'))
+            events[k] = e
+            if not re.search(r'jbjjf\.com|asjjf\.org|ibjjf(db)?\.com|sjjif\.com|adcombat\.com', e.get('sources') or ''):
+                e['_noml'] = True   # 入賞者も記事から作った大会（BJJ MATCH LOG の同じ日の別の大会とまとめない）
+        bouts[k].extend(_rp.get(k, []))
+
     # JBJJF のトーナメント表の参加2人の区分の試合（data/auto/jbjjf_small/、fetchers/jbjjf_small.py。作業G 2026-12-15）。
     # 出典に同じ【公式結果】の記事の住所がある大会に足す（同じ区分・同じ2人の試合がすでにあれば足さない）
     _bysrc = {}
@@ -395,7 +412,7 @@ def load():
             SAMEID[n] = tid
     # 柔術の試合番号（マット番号つき、data/bjj_mats.tsv：date, fighter1, fighter2, label 例「MAT2-33・準々決勝」）
     mats = {}
-    for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'mats.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'mats.tsv')):
         k0 = (r['date'], frozenset((norm(alias(r['fighter1'])), norm(alias(r['fighter2'])))), norm((r.get('division') or '').split('・')[0]))
         no = re.match(r'MAT\d+-(\d+)', r['label'])
         mats[k0 + (no.group(1) if no else '',)] = r['label']
@@ -1557,7 +1574,8 @@ def load():
         k = key2id.get((pr, d, nm))
         if not k:
             k = 'j' + hashlib.md5(f'{pr}|{d}|{nm}'.encode()).hexdigest()[:8]
-            events[k] = {'event_id': k, 'promotion': pr, 'date': d, 'name': nm, 'venue': r.get('venue', ''), 'sources': ''}
+            if k not in events:   # data/bjj_reports の大会（日付を直した大会など）が先にあれば、それをそのまま使う（作業G 2026-12-15）
+                events[k] = {'event_id': k, 'promotion': pr, 'date': d, 'name': nm, 'venue': r.get('venue', ''), 'sources': ''}
             key2id[(pr, d, nm)] = k
             if not re.search(r'jbjjf\.com|asjjf\.org|ibjjf(db)?\.com|sjjif\.com|adcombat\.com', r.get('source_url') or ''):
                 events[k]['_noml'] = True   # 公式の結果ページではない記事から作った大会（BJJ MATCH LOG の同じ日の別の大会を名前の似ていないまままとめない。作業D 2026-12-14）
@@ -2247,7 +2265,7 @@ def main():
     GYMV = {}
     def vkey(n):
         return unicodedata.normalize('NFKC', re.sub(r'[\s・･　]', '', n or '')).translate(ITAIJI).lower()
-    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'gyms.tsv')):   # 後ろは JBJJF・IBJJF・ASJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
+    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'gyms.tsv')):   # 後ろは JBJJF・IBJJF・ASJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
         g = GNAME((r.get('gym') or '').strip())
         if not g or not r.get('event_id') or not r.get('name'):
             continue
