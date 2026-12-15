@@ -2762,7 +2762,7 @@ def main():
         if r.get('name') and r.get('gym'):
             # 「WSR荒川|フェアテックス」のように | で区切った所属は、同じ1人の所属の書き方違い・移籍先としてまとめる（作業B 12回目）
             # 「所属@区分の正規表現」：同じジムの親子など、所属では分けられない人を区分（キッズ・マスターなど）で分ける（作業H 2026-12-15 4回目）
-            _g, _, _d = r['gym'].partition('@')
+            _g, _, _d = r['gym'].replace('FREEDOM@OZ', 'FREEDOM＠OZ').partition('@')   # 「FREEDOM@OZ」はジムの名前（122回目）
             SPLIT[norm(unicodedata.normalize('NFKC', r['name'])).lower()].append((norm(r['name']), [x for x in map(gkey, _g.split('|')) if x], _d))
     for _v in SPLIT.values():
         _v.sort(key=lambda x: not x[2])   # 区分まで書いた行を先に見る
