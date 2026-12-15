@@ -1861,7 +1861,9 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **IPPONジャンボリー**（rjjbjj.com）の結果ページは、写真のほかに文字でもチームの順位が書いてある。登録メンバーは ipponjamboree6/entry/ と ippon7entrylist/。
   - **スプラッシュ**の結果の記事は `ns-splash.com/wp/wp-json/wp/v2/posts?search=（「スプラッシュ結果」を URL エンコード）` で2021〜2025年の約150件の題名が出る（検索の語を URL エンコードしないと0件になる）。
   - masterjapan.jp（福岡、柔術Dynamite!・ピースカップの結果の記事がある）は Actions からも web-fetch からも読めない。
-- 8回目に足した団体キー：ippon_jamboree・doctor_cup・pogona_cup・tokkumi・carpediem_hope・jtt_dynamite（bjj_promotions）。大会番号 e20901〜e20914。
+  - **女子格闘技ニュース gravity**（joshikaku.jugem.cc、EUC-JP、2005〜2008年）：`?cid=21&page=1〜9` がグラップリング/サンボ/柔術の記事で、ほとんど全試合の結果と所属がある。全部見終わった（NO-GI撫子-05・ADCC JAPAN 女子オープン 2008-02-11を足した）。ほかのカテゴリーは女子の総合格闘技・キックなので、総合・キックの担当は見る価値がある。
+  - Giグラップリングアマの2006年の九州大会（4/30）と全国大会（11/19）の公式結果は homepage2.nifty.com/ifpro/ にあって、今は無い。
+- 8回目に足した団体キー：ippon_jamboree・doctor_cup・pogona_cup・tokkumi・carpediem_hope・jtt_dynamite（bjj_promotions）。大会番号 e20901〜e20918。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
 - 新しい大会・入賞者は足さず（作業D・F の担当）、今ある柔術の入賞記録の名前・所属・区分・選手ページのまざりを直す。黒帯の入賞がある選手の一覧は data/bjj_blackbelts.tsv（fighter_id, name, team〔いちばん新しい入賞の所属〕, first_black_event, first_black_date, first_black_promotion, black_podiums, source_url。_site を作ったあとに作り直す）。
