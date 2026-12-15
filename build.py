@@ -12,7 +12,7 @@ Pythonの標準機能だけで動きます（追加のインストールは不�
   data/promotions.tsv … 団体の表示名。
   data/site.json … サイトの住所など。
 """
-import csv, json, os, re, sys, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
+import csv, json, glob, os, re, sys, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
 import methods
 import bjjsame
 import tzlocal
@@ -716,6 +716,13 @@ def load():
                                              ('efight_blade', 'bigbang', 'ebl', 'キック', True),
                                              # AROUSAL（茨城・しもつま。INNOVATION の大会。AROUSAL-11 は ジャパンキック公式にあるので data/exclude.tsv で外す）
                                              ('efight_arousal', 'japan_kickboxing_innovation', 'ear', 'キック', True), ('efight_legend', 'legend_japan', 'elg', 'キック', True)):
+        if not URLDATES:
+            for p in sorted(glob.glob(os.path.join(DATA, '*', 'events.tsv'))):
+                if os.sep + 'core' + os.sep in p:
+                    continue
+                for r in read_tsv(p):
+                    if r.get('url') and r.get('date'):
+                        URLDATES[r['url']].add(r['date'])
         EFIGHT108 = {'efight_mtsf', 'efight_jambull', 'efight_goat', 'efight_burst', 'efight_tenkaichi', 'efight_bout1', 'efight_bout2', 'efight_zone',
                      'efight_nknl', 'efight_sbattle', 'efight_mone', 'efight_standup', 'efight_suk', 'efight_chakuriki', 'efight_norainu', 'efight_bungeling',
                      'efight_tribelate', 'efight_oraora', 'efight_apkf', 'efight_blade', 'efight_arousal', 'efight_legend'}
@@ -741,6 +748,10 @@ def load():
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'events.tsv')):
             # data/event_fixes.tsv の field=separate の行の出典（同じ日の同じ団体の別の大会。2025年3月16日の NJKF 堺と東京のミネルヴァ など。97回目）は、その日の大会にまとめない
             eid = by_src.get(r['url']) or (sb_day[r['date']][0] if len(sb_day.get(r['date'], [])) == 1 and r['url'] not in EVFIX_SEP else '')
+            # 1つのページに何大会もの結果が載っている出典（女子キックの年ごとの結果 14143h/10_res.htm など）は、住所が同じでも日付の違う大会にはまとめない
+            # （ggs113_* の約85大会の試合が、同じ年の1つの大会に全部入っていた。作業B 10回目）
+            if eid and len(URLDATES[r['url']]) > 2 and (events[eid].get('date') != r['date'] or events[eid].get('promotion') not in SAMEDAY.get(PKEY, (PKEY,))):
+                eid = max(sb_day[r['date']], key=lambda c: len(bouts[c])) if sb_day.get(r['date']) and r['url'] not in EVFIX_SEP else ''
             if SRCDIR.startswith('ama_'):
                 eid = by_src.get(r['url']) or ''   # アマ修斗は同じ日に別の会場で2つの大会があることが多い（東日本EXトーナメントと沖縄大会など）。記事の住所が同じときだけまとめる
             if SRCDIR.startswith('roku_') and eid and not by_src.get(r['url']):
@@ -1865,6 +1876,7 @@ PRO = {}
 SDCHG = []
 GYM_USED = set()   # 所属を当てた（大会, 名前）。使われなかった data/gyms.tsv の行は _site/data/gyms_unmatched.tsv
 GYM_ROWS = []
+URLDATES = collections.defaultdict(set)   # 取り込みの出典のページの住所 → 載っている大会の日付（1ページに何大会も載る出典を見分ける。作業B 10回目）
 FIXMULTI = []  # data/fixes.tsv で、2つ以上の試合に当たった行（_site/data/fixes_multi.tsv）
 EVFIXMISS = []   # data/event_fixes.tsv で、大会番号が見つからなかった行（_site/data/fixes_unmatched.tsv の後ろに event_fixes として書く）
 FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
