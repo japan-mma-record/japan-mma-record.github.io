@@ -9,7 +9,7 @@ on:
         description: '表示する文字数'
         default: '6000'
       enc:
-        description: '文字コード（cp932 などを指定すると UTF-8 に直して表示。空ならそのまま）'
+        description: '文字コード（cp932 などを指定すると UTF-8 に直して表示。空ならそのまま。b64 なら画像などを base64 で表示）'
         default: ''
 jobs:
   peek:
@@ -23,6 +23,7 @@ jobs:
         run: |
           for u in $URLS; do
             echo "== $u"
-            if [ -n "$ENC" ]; then curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | iconv -c -f "$ENC" -t UTF-8 | head -c "$CHARS"; echo
+            if [ "$ENC" = "b64" ]; then curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | base64 -w 2000   # 結果が画像だけの記事（作業F 2026-12-15）
+            elif [ -n "$ENC" ]; then curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | iconv -c -f "$ENC" -t UTF-8 | head -c "$CHARS"; echo
             else curl -sL --max-time 90 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0' "$u" | head -c "$CHARS"; echo; fi
           done
