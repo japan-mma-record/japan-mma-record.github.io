@@ -224,6 +224,23 @@ def load_matchlog():
     return ev, champs, byev, allk
 
 
+def resolve_trunc(n, cands):
+    """表の絵で長い名前が「Sayyid Wan Nirwanudd..」のように切れているとき、入賞者の名前（cands）から、見えている語をすべて含み、
+    最後の切れた語で始まる語のある名前が1つだけならその名前。決まらなければ ''。切れていない名前はそのまま。"""
+    if not norm(n).endswith('..'):
+        return n
+    ws = re.findall(r'[a-z]+', norm(n)[:-2].lower())
+    if not ws:
+        return ''
+    full, part = ws[:-1], ws[-1]
+    hit = set()
+    for c in cands:
+        cw = re.findall(r'[a-z]+', c.lower())
+        if all(w in cw for w in full) and any(w.startswith(part) for w in cw if w not in full):
+            hit.add(c)
+    return next(iter(hit)) if len(hit) == 1 else ''
+
+
 def dkey(d):
     return re.sub(r'[^a-z0-9]', '', norm(d).lower())
 
@@ -303,6 +320,9 @@ def main():
                 continue
 
             def fix(n):
+                if norm(n).endswith('..'):   # 切れた名前：同じ大会の入賞者、なければ ASJJF の全大会の入賞者から1つに決まるときだけ
+                    r = resolve_trunc(n, byev.get(tid, {}).values()) if tid else ''
+                    return r or resolve_trunc(n, {x for v in allk.values() for x in v})
                 k = tkey(n)
                 if tid and k in byev.get(tid, {}):
                     return byev[tid][k]
@@ -310,13 +330,15 @@ def main():
                     return next(iter(allk[k]))
                 return n
             pc = champs.get(tid, {}).get(dkey(div)) if tid else None
-            if pc and tkey(pc) != tkey(champ):
+            if pc and tkey(pc) != tkey(fix(champ) or champ):
                 print(aid, vid, div, '優勝が入賞者の1位と違うので入れない', champ, '/', pc)
                 nbad += 1
                 continue
             for f in fs:
-                no += 1
                 a, b = fix(f['a']), fix(f['b'])
+                if not (a and b):
+                    continue   # 名前が切れていて決まらない選手の試合は入れない（区分のほかの試合は入れる）
+                no += 1
                 rows.append(dict(event_id=eid, match_no=str(no), fighter1=a, fighter2=b, winner=f['winner'], weight=div, rule='柔術'))
                 if f['ateam']:
                     gy.append(dict(event_id=eid, match_no=str(no), name=a, gym=f['ateam'], source=url))
