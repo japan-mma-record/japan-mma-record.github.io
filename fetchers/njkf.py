@@ -36,6 +36,9 @@ FIGHTER = re.compile(r'^([○◯〇◎×✕●△－ー\-―])\s*(.+?)\s*[（(](
 FIGHTER_NOGYM = re.compile(r'^([○◯〇◎×✕●△])\s*(\S+)\s*$')
 
 
+METHOD_LINE = re.compile(r'^(?:(?:EX|ex|延長|負傷|本戦)\d?R?\s*)?(?:判定|ドロー|引き?分)|^T?KO|^反則|^失格|^無効|^ノーコンテスト|^\d+R|^ISKA判定')
+
+
 def get(url):
     for i in range(3):
         try:
@@ -100,6 +103,10 @@ def find_date(lines, title, year_hint):
             f = re.match(r'^(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日', x)
             if f and int(f[2]) == int(m[1]) and int(f[3]) == int(m[2]) and _ok(*f.groups()):
                 return _ok(*f.groups())
+    for x in lines[:3]:   # 「【2025 年 3 月 16 日『NJKF 2025 west 1st』試合結果】」（119回目）
+        f = re.match(r'^【?(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日『', unicodedata.normalize('NFKC', x))
+        if f and _ok(*f.groups()):
+            return _ok(*f.groups())
     if m and year_hint and _ok(year_hint, m[1], m[2]):
         return _ok(year_hint, m[1], m[2])
     for x in lines[:40]:
@@ -147,26 +154,44 @@ def parse_post(content, sb_id):
         sm = re.match(r'^((?:VS|vs|Vs|V\.S\.)\s*\S.*?)\s+([○◯〇◎×✕●△－ー\-―])\s*(\S.*\(.*)$', unicodedata.normalize('NFKC', raw).strip())
         lines += [sm[1], sm[2] + ' ' + sm[3]] if sm else [raw]
     bouts = []
-    head, f1, meth, vs = '', None, '', False
+    head, f1, f2, meth, vs = '', None, None, '', False
     for raw in lines:
         x = unicodedata.normalize('NFKC', raw).strip()
         x = re.sub(r'^(\d)\s*-\s*(\d)\s*判定', r'判定\1-\2', x)   # 「0-3判定（29-30、…）」
         x = re.sub(r'(\d+)\s*R\s*(\d+)\s*秒', r'\1R0分\2秒', x)    # 「KO 1R 25秒」
+        if f1 is not None and re.match(r'^▼|^第\s*\d+\s*試合', x):
+            f1, f2, meth, vs = None, None, '', False   # 2人目の印が抜けているなど、読めなかった試合のまま次の見出しに来た（NJKF2022 west 3rd。前は次の試合の選手と組にしていた。119回目）
         fm = FIGHTER.match(x) or FIGHTER_NOGYM.match(x)
         if fm:
             mark = MARKS.get(fm[1], '')
             name = rise.norm_name(fm[2])
             gym = rise.gym_of(fm[3]) if fm.re is FIGHTER else ''
-            if f1 is None or not (vs or meth):
+            if f2 is not None:   # 2人そろったのに決まり手の行が来なかった試合は捨てる
+                f1, f2 = None, None
+            if f1 is None or (not (vs or meth) and {f1[0], mark} not in ({'w', 'l'}, {'d'}, {'-'})):
                 f1, meth, vs = (mark, name, gym), '', False
                 continue
+            f2 = (mark, name, gym)
+            if vs and not meth or '-' in (f1[0], mark):   # エキシビション（「－」「VS」だけ）など、決まり手の無い試合は入れない
+                f1, f2, vs = None, None, False
+                continue
+            if not meth:
+                continue   # 「○A」「×B」「判定3-0」のように、決まり手が2人のあとにある記事（2022年からの拳之会 west など。119回目。前は B と次の試合の選手を組にしていた）
+        elif f1 is not None and f2 is not None and not meth and METHOD_LINE.match(x):
+            meth = x
+        if f1 is not None and f2 is not None and meth:
             m1, n1, g1 = f1
-            m2, n2, g2 = mark, name, gym
-            f1, vs = None, False
+            m2, n2, g2 = f2
+            f1, f2, vs = None, None, False
             if '-' in (m1, m2) or not meth or re.search(r'エキシ|勝敗なし|中止|不戦', meth + head):
                 continue
             meth = re.sub(r'^(\d+R\s*\d+分\d+秒)\s*(T?KO)', r'\2 \1', meth)   # 「1R0分45秒 TKO」
+            meth = re.sub(r'^(?:ex|EX)\s*(?=判定|ドロー|引)', '延長', meth)   # 「ex判定3-0」
             meth = re.sub(r'^延長\s*(\d\s*-\s*\d)', r'延長判定\1', meth)
+            sc = re.findall(r'(\d{2})\s*-\s*(\d{2})', meth) if re.fullmatch(r'\d{2}\s*-\s*\d{2}(?:\s*[、,]\s*\d{2}\s*-\s*\d{2}){1,2}', meth) else []
+            if sc:   # 「VS 29-29、30-29、29-28」のように採点だけの行
+                a, b = sum(int(p) > int(q) for p, q in sc), sum(int(p) < int(q) for p, q in sc)
+                meth = f'判定{max(a, b)}-{min(a, b)}'
             method, rd, tm = rise.parse_method(meth, head)
             winner = ''
             if m1 == 'w' and m2 == 'l':
@@ -194,7 +219,7 @@ def parse_post(content, sb_id):
         if f1 is not None and vs and not meth:
             meth = x   # 「VS」だけの行の次の行が決まり手
             continue
-        if f1 is not None and not meth and re.match(r'^(延長|負傷)?判定|^T?KO|^反則|^失格|^ドロー|^引き?分|^無効|^ノーコンテスト|^\d+R', x):
+        if f1 is not None and not meth and METHOD_LINE.match(x):
             meth = x   # 「VS」の行が無く、決まり手の行だけのもの（2021年の west）
             continue
         if f1 is None:

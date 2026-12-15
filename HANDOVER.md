@@ -26,7 +26,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 |---|---|---|---|---|
 | 毎日の更新と公開（update.yml） | 毎日 5:15・7:47・12:23（同じ結果になるので何回動いてもよい） | fetch.py（fetchers/ の pancrase・deep・shooto・rizin・grachan・wardog・nexus・gladiator）、fetchers/upcoming.py、毎月1日だけ wiki_fetch.py、build.py | data/auto/、data/upcoming.json、data/wiki/、公開用の _site | あり（各団体の見本ページ・eFight の日程・Wikipedia の通算戦績）。テストは保存した見本ページで確かめるので、プログラムを直し間違えたときだけ通らず、その日の更新が止まる |
 | 海外の記録サイトの戦績の取り込み（sherdog.yml） | 6時間ごと | fetchers/sherdog.py → build.py → fetchers/sherdog_match.py | data/sherdog/（fights.tsv・events.tsv・bout_map.tsv など） | あり（大会ページ・選手ページ・突き合わせの部品） |
-| （上の続き）あちらにしか無い日本の大会 | 毎回の build.py | build.py の add_sherdog_only | （作るだけ。大会番号 sd＋あちらの番号） | あり（同じ団体の前後1日の大会と重なっていないこと） |
+| （上の続き）あちらにしか無い日本の大会と、KSW・Cage Warriors・LFA・OKTAGON・ACA の新しい大会（119回目） | 毎回の build.py | build.py の add_sherdog_only（団体の表は data/site.json の sherdog_org_promotions） | （作るだけ。大会番号 sd＋あちらの番号） | あり（同じ団体の前後1日の大会と重なっていないこと） |
 | JBJJF のトーナメント表と入賞者の取り込み（jbjjf.yml） | 毎日 4:33（土・日・祝日は 22:03 も） | fetchers/jbjjf_auto.py（入賞者は jbjjf_podium.py で読む） | data/auto/jbjjf/（events・bouts・gyms・mats・done・podium・podium_done） | あり（結果一覧・記事の読み取り） |
 | IBJJF の日本の大会のトーナメント表の取り込み（ibjjf_bracket.yml） | 毎週火曜 6:23（土・日・祝日は 22:03 も） | fetchers/ibjjf_bracket.py（IBJJF の対戦表のサイト bjjcompsystem.com。アジア選手権・全日本・マスター国際アジア・東京国際などの全試合。対戦表は大会のあと数週間〜数か月で消えるので、消える前に読む。手で試すときは workflow_dispatch の ids に大会番号） | data/auto/ibjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分のページ） |
 | ASJJF・SJJJF の日本の大会のトーナメント表の取り込み（asjjf_bracket.yml） | 毎週火曜 6:43（土・日・祝日は 22:03 も。1回は最大95分、残りは次の回） | fetchers/asjjf_bracket.py（asjjf.org の公開のトーナメント表 /public/brackets/<大会番号>。2026年の大会から見られる。2021〜2025年の大会は sjjif.com の同じ番号の表〔作業G 4回目〕。読んでいない大会があるうちは続けて動く。大会は BJJ MATCH LOG の一覧の ASJJF/SJJJF と data/bjj_official/asjjf.tsv。手で試すときは workflow_dispatch の ids・max_min） | data/auto/asjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分の表の SVG） |
@@ -235,6 +235,8 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - build.py：公式の表が入った大会では、data/bjj_reports・data/auto/asjjf_pdf の同じ区分の試合は足さない（二重になるため）。決まり手が分かっている試合は、同じ2人の表の試合に決まり手だけ写す。
   - **自動の取り込みの保存で、ほかの回の行が消えることがある**：Actions の checkout は、起動した時の形で始まるので、待たされている間に前の回が保存すると、そのあとの保存で前の回の行が消える（この日、asjjf_pdf の8,210試合が消えたのを戻した）。同じファイルに書く取り込みは checkout に `ref: main` を付ける。
 - **サイト全体の大きさに注意（GitHub Pages は1つのサイト1GB〔1,073,741,824バイト〕まで）**：2026年12月15日に約1,000MBになったので、大会ページの所属の見た目の指定を style.css にまとめ、選手ページの使わない見出しを減らした（作業G 4回目。約45MB減）。ASJJF の2021〜2025年の全試合が入ると50〜60MB増える見込み。足りなくなったら、まず「名前だけの選手」（番号 n…）の静的ページ（_site/f、約320MB）を、試合の少ない選手から作らないようにする（サイト内の画面では今までどおり見られる）。大きさは `du -sm --apparent-size _site` で見る。
+  - **2026年12月15日（119回目）**：静的ページ（_site/e・f・p）を、見え方も中身もまったく同じまま小さくした（`htmlslim.py`。HTML の決まりで書かなくてよい `</td>` などと、要らない引用符を省く。ブラウザーで 2,864ページの中身が同じことを確かめた。約60MB減って 936MB）。公開の直前に `trim_site.py` が全体の大きさを確かめ、1,045MB を超えそうなときだけ、①data/bouts.json（data/b/ と同じ中身）②名前だけの選手の小さい静的ページ（リンクは 404.html がサイト内の選手の画面に移すので見られる）の順に公開分から外す。だれもいなくても公開が止まらないようにするため。外したときは Actions に「サイトの大きさ…」の注意が出る。
+  - 公開の部品（actions/deploy-pages）が確かめているのは圧縮したあとの大きさ（2026年12月15日は約160MB）なので、1GB を少し超えただけですぐ止まるとは限らない。
 - **試合動画の題名から入れた試合（data/bjj_reports/ の出典が youtube の行。作業G 4回目）**：ASJJF・JBJJF・Jiu Jitsu NERD・クエスト などのチャンネルの動画の題名（「A vs B／大会名」）で対戦した2人と大会が分かり、公式の入賞者で2人とも同じ1つの区分に入っている試合だけ、順位の上の選手を勝者として入れた（決勝＝1位と2位。3位が1人だけの区分の1位対2位は、題名に決勝とあるものだけ）。公式の全対戦表がある2026年の大会の123試合と照らして、勝者は全部同じだった。団体の公式チャンネル（ASJJF・JBJJF）とクエストの動画は data/videos.tsv にも入れた（サイトでは「公式動画」と出るので、ほかの媒体の動画は入れない）。動画の説明文をまとめて読むこと（1本ずつページを開く）は、取りすぎ（429）になったのでしていない。
 - **パラエストラのサイトの昔の試合結果**（paraestra.com/result2003.html・result2004.html）は、Actions からつながるようになっていた（つながらない日もある）。2003年7月〜2004年2月の柔術・修斗グラップリングの7大会68試合（パラエストラ東京の選手の試合。決まり手つき）を入れた。
 - SJJIF 世界選手権の公式の全入賞者は www.sjjif.com/public/results/<番号>（2018年＝351、2019年＝535、2021年＝956、2022年＝1171、2023年＝1446、2024年＝1477、2025年＝1697、2026年＝1843）。2013〜2017年は strongvon.com の一覧（sjjif.com/results からリンク）。
@@ -1616,6 +1618,15 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **eFight の記事の2ページ目から後ろ**：1ページ目だけを読んで入れた大会があった。748本の記事の続き785ページを読み、アクセルの4大会・88試合（data/eft113_accel）、K-1 WORLD MAX 2012 決勝大会（アテネ、優勝のグロンハートの試合も抜けていた。data/eft113_k1_max）、DREAM.18＆GLORY 4 のヘビー級トーナメント（data/eft113_dream）、戦場（仙台、data/efs_senjo）の57試合、2024年10月19日 JAPAN MARTIAL ARTS EXPO の MMA・巌流島ルール・ボクシングの7試合（data/eft113_expo_mma）、M-FIGHT 2014年9月21日の8試合などを足した。
     足さなかったもの：戦場の「一般ワンマッチ」「○kg以下トーナメント」と A-LEAGUE（アマチュア）、大和（福岡）の「90秒3R」の試合、KROSS×OVER の JUNIOR、レジェンド宝塚第6章（空手）、IGF（プロレスのルール）。決めずに残したもの：HEAT53・57 のオープニングファイト（HEAT NEW AGE KICK）、GO-1 2014年7月20日のオープニングファイト、KING7（2018年4月29日）の第11・12試合。
   - 次の回に残したもの（118回目）：①上の公開できる大きさ。②英語のままの大会名の残り約260（Battle Code・CRAZY CIRCUS・ACF・UBJ など。日本語の出典が無い）。③上の欠番の大会。
+- 119回目（2026年12月15日 19:25〜。作業A。公開の大きさ・年明けの自動の取り込みの穴・NJKF の組み合わせの読み違い・選手ページに混ざった別の人）
+  - **公開の大きさ**：上の「サイト全体の大きさに注意」に書いた（htmlslim.py・trim_site.py）。
+  - **海外の団体が11月中旬で止まっていた**：KSW・Cage Warriors・LFA・OKTAGON・ACA は、それまで英語版 Wikipedia から手で入れていて、自動では増えなかった。fetchers/sherdog.py の `FOLLOW_ORGS`（団体のページの1ページ目から、終わったばかりの大会だけを読む。アカデミー・若手の大会は載せない）と、data/site.json の `sherdog_org_promotions`（あちらの団体 → このサイトの団体）を作り、build.py の add_sherdog_only が大会の3日後から自動で足す。団体を増やすときは両方に1行ずつ。海外の大会の日付は、あちらの「会場, 市, 国」の市と国から時差を決める（`_loc`）。
+  - **今後の予定**に Fighting NEXUS 公式の年間スケジュールと対戦カード（from_nexus）、ゴング格闘技の大会日程（from_gonkaku。「MMA」の印の大会だけ。Lemino修斗 のように公式・eFight にまだ無い大会を補う）、団体名 GLADIATOR を足した。キックの大会は、前からの決まり（MMA と柔術だけ）のまま載せていない。
+  - **NJKF 公式の組み合わせの読み違い**：「○A（所属）」「×B（所属）」「判定3-0」のように決まり手が2人のあとにある記事（2021年からの拳之会 west など）で、B と次の試合の選手を組にしていた（2023年4月30日の「国崇 vs ジェイソン・トラン」が「ジェイソン・トラン vs MARI」になっていた など）。印の抜けた試合・エキシビションのあとの試合も1つずれていた。fetchers/njkf.py を直し、大阪ミネルヴァ2021・west 2021〜2025 の6大会で約60試合が正しくなった。NKB・ジャパンキック・DEEP☆KICK・Bigbang・HOOST CUP の公式の349ページ・4,167試合も、組んだ2人の名前がページの中で隣り合っているかを機械で確かめ、ずれは無かった。
+  - **選手ページに混ざっていた別の人を約70人分けた**（data/split_person.tsv・data/bout_ids.tsv、「119回目」）：K-1 王者の林健太と DEEP の KENTA（猿寿健太）、京太郎と NJKF の45kg の京太郎、パンクラスの渡辺大介と MA日本キックの渡辺大介、ISAO・青木真也・門脇英基・藤田大和・石井一成・ののか・KOICHI・KENJI・齊藤龍之介 など。見つけ方：所属が A → B → A とはさまれ（同じ所属の書き方違いは、ほかにも両方の所属を持つ選手がいるかで見分ける）、体重が14%以上違うもの。`python3 fetchers/consistency_check.py mixed` で出る（残りは同じ人と思われるもの・決められないもの）。
+  - `python3 fetchers/consistency_check.py pairs`：同じ日の出典どうしで組み合わせが違うもの（取り込みの読み違いが分かる。残りの約20はトーナメントの決勝などで正しい）。
+  - 階級：K-1 2014年11月3日の杉本仁 vs 藤井章太は K-1 公式ではヘビー級（60kg になっていた）。「キッズ440.0kg」は「キッズ4・40.0kg」に。
+  - 次の回に残したもの（119回目）：①英語のままの大会名の残り（118回目の②）。②欠番の大会（118回目の③）。③`consistency_check.py mixed` の残り約30。④今後の予定にキックの大会も載せるかどうか（ユーザーの判断待ち）。
 
 ### 作業B（2人目の担当。2026年12月14日から、作業A と並んで3時間ごと）
 - 担当：シュートボクシングの1985〜2009年 → 残りを減らす（勝敗不明・決まり手・R・時間・会場）→ Wikipedia との食い違い → JBJJF → 所属。コミットの頭に「（作業B）」。

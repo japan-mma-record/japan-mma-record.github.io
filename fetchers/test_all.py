@@ -1320,3 +1320,22 @@ assert _nc[0] == ['荒田敬未', '世界の山ちゃん', 'NEXUS MMA 5分2R（�
 _gk = upcoming.parse_gonkaku(['MMA', 'Lemino修斗.11', '2027年1月22日(金)', '東京', 'キックボクシング', 'RISE 204', '2027年1月24日(日)', '東京・後楽園ホール', 'MMA', 'MMA甲子園2027 全国大会', '2027年2月14日(日)', 'MMA'])
 assert _gk == [('2027-01-22', 'Lemino修斗.11', '東京'), ('2027-02-14', 'MMA甲子園2027 全国大会', '')] and upcoming.promo_of('Lemino修斗.11') == '修斗' and upcoming.promo_of('STRIKE NEXUS 11') == '', _gk
 print('upcoming NEXUS・ゴング格闘技 ok')
+# NJKF 公式：決まり手が2人のあとの行にある記事・印の抜けた試合のある記事で、次の試合の選手と組にしないこと（119回目）
+import njkf as _nj
+_na = _json.loads(read('njkf_after_method.json'))
+_f = lambda k: [(b['fighter1'], b['fighter2'], b['winner'], b['method'], b['time']) for b in _nj.parse_post('<br>'.join(_na[k]), k)]
+_x = _f('13515')
+assert _x[0] == ('国崇', 'ジェイソン・トラン', '1', 'TKO', '0:46') and _x[1] == ('MARI', 'ほのか', '1', '判定3-0', '') and ('佐野克海', 'ギャオス', '1', 'TKO', '0:59') in _x and len(_x) == 12, _x
+_x = _f('12576')
+assert ('雄一', '笹木一磨', '2') not in [y[:3] for y in _x] and ('笹木一磨', '郁弥', '1', 'TKO', '1:42') in _x and ('寺西大輝', '小寺雄太', '1', '判定2-0', '') in _x, _x
+_x = _f('2691')
+assert ('健太', 'セイサック・エスジム', '1', 'TKO', '0:27') in _x and not any('小宮山' in y[0] + y[1] for y in _x), _x   # エキシビションのあとの試合
+assert _nj.find_date(_na['19602'], 'NJKF 2025 west 1st 試合結果', '') == '2025-03-16'
+print('njkf 決まり手があとの行 ok')
+# 所属の欄の「タイ」だけ・後ろの体重と年齢（build.py の gym_cut。119回目）
+_bs = open(os.path.join(_root, 'build.py'), encoding='utf-8').read()
+_gi = _bs.index('def gym_cut')
+_gn = {'re': re}
+exec(_bs[_gi:_bs.index('MERGED = {}', _gi)], _gn)
+assert [_gn['gym_cut'](x) for x in ('タイ', '韓国国', 'y-park/22歳', '藤原/50・2kg', 'タイガームエタイ', 'GSB多治見）69.0kg', '正道会館')] == ['', '', 'y-park', '藤原', 'タイガームエタイ', 'GSB多治見', '正道会館']
+print('gym_cut ok')
