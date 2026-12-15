@@ -395,6 +395,8 @@ def main():
     todo = [i for i in sorted(ids, key=int, reverse=True)
             if i in want or done.get(i, {}).get('status') not in ('done', 'none', 'none2')
             or (done.get(i, {}).get('status') == 'none' and int(i) >= 830)]
+    if want:
+        todo = [i for i in todo if i in want]   # 番号を指定したときは、その大会だけ
     todo = [i for i in todo if i in want or int(i) >= 830]   # none＝asjjf.org に無い（番号 830 ごろ〔2020年〕からは sjjif.com を見る）、none2＝どちらにも無い
     # 2026年より前の大会（番号 1700 より前）は公開の表が無いので、一度「none」と書いたら読み直さない。まだ書いていない古い番号は後回し
     todo.sort(key=lambda i: (i not in want, done.get(i, {}).get('status') == 'redo', -int(i)))   # redo＝3人の区分を足すために読み直す2026年の大会（まだ読んでいない大会のあと）
