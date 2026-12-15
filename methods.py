@@ -412,12 +412,14 @@ def clean_sources(src):
 
 
 # 階級：「フェザー級」「女子アトム級」「65kg契約」の形にそろえる。特別なルール名は「・」のあとに残す
-_CLASSES = ('スーパーヘビー', 'ライトヘビー', 'クルーザー', 'ヘビー', 'ミドル', 'スーパーウェルター', 'ウェルター', 'スーパーライト', 'ライト',
+_CLASSES = ('スーパーヘビー', 'ウルトラヘビー', 'スーパークルーザー', 'スーパーミドル', 'スーパーストロー', 'スーパーピン', 'ジュニアミドル', 'ジュニアウェルター', 'ジュニアライト', 'ジュニアフェザー', 'ジュニアバンタム', 'ジュニアフライ', 'ライトミドル', 'ライトウェルター', 'ミニフライ', 'ライトヘビー', 'クルーザー', 'ヘビー', 'ミドル', 'スーパーウェルター', 'ウェルター', 'スーパーライト', 'ライト',
             'スーパーフェザー', 'フェザー', 'スーパーバンタム', 'バンタム', 'スーパーフライ', 'ライトフライ', 'フライ', 'ストロー',
             'スーパーアトム', 'アトム', 'ミニマム', 'ミクロ', 'メガトン', '無差別', 'ピン')
 _PROMO = r'DEEP ?JEWELS|DEEP|JEWELS|修斗|パンクラス|ZST|MMA|RIZIN|GRACHAN|HEAT|DREAM|SRC|SENGOKU|戦極|HERO\'S|PRIDE|GLADIATOR|NEXUS'
 _ROUTINE = re.compile(r'^(?:' + _PROMO + r'|MMAルール|総合格闘技ルール|総合ルール|総合格闘技|総合|RIZIN ?MMAルール|ZSTルール|DEEPルール|修斗ルール|パンクラスルール|プロ|プロ修斗公式戦|'
-                      r'シングルマッチ|ワンマッチ|\d+分\s*\d+\s*(?:R|ラウンド)(?:\s*[(（]延長\s*\d+\s*R[)）])?|\d+分×?\d+R|,)$', re.I)
+                      r'シングルマッチ|ワンマッチ|\d+分\s*\d+\s*(?:R|ラウンド)(?:\s*[(（]延長\s*\d+\s*R[)）])?|\d+分×?\d+R|,|'
+                      # 階級ではない試合の形（延長の有無・ラウンドの秒数・インターバル・試合の番号・かっこの切れ残り）は出さない（118回目）
+                      r'[+※]?(?:無制限|\()?延長\s*\d*\s*R?\)?|[(（]?延長(?:あり|なし|有り|無し)[)）]?|\d+R|\d+分\d+秒\s*[×x]?\s*\d+R|\d+秒\s*[×x]?\s*\d+R|\d+R\s*[(（]?\d+分[)）]?|※?インターバル\s*\d+\s*秒|第\s*\d+\s*試合|試合|[()（）:：+])$', re.I)
 
 
 _EN_W = [('Super Heavyweight', 'スーパーヘビー級'), ('Light Heavyweight', 'ライトヘビー級'), ('Heavyweight', 'ヘビー級'), ('Middleweight', 'ミドル級'),
@@ -430,6 +432,14 @@ def weight(w):
     if not t or '記載なし' in t:
         return ''
     t = re.sub(r"(?i)women'?s\s+", '女子', t)
+    # 「スーパー・フェザー級」「Krushスーパー・フェザー級」「Sフェザー級」「ライト・ヘビー級」は1つの階級の名前（118回目。「フェザー級・スーパー」と
+    # 1つ軽い階級のように出ていた。K-1・Krush など約1,000試合）
+    t = t.replace('ウエルター', 'ウェルター')
+    t = re.sub(r'(?<![A-Za-zァ-ヶー一-龥])S\.?[・･]?(?=(?:ヘビー|クルーザー|ミドル|ウェルター|ライト|フェザー|バンタム|フライ|ストロー)級)', 'スーパー', t)
+    t = re.sub(r'(スーパー|ウルトラ)\s*[・･]\s*(?=(?:ヘビー|クルーザー|ミドル|ウェルター|ライト|フェザー|バンタム|フライ|ストロー|ピン|アトム)級)', r'\1', t)
+    t = re.sub(r'(スーパー)\s+(?=(?:ヘビー|クルーザー|ミドル|ウェルター|ライト|フェザー|バンタム|フライ|ストロー|ピン|アトム)級)', r'\1', t)
+    t = re.sub(r'(?<![ァ-ヶー])(ライト)\s*[・･]\s*(?=(?:ヘビー|ミドル|ウェルター|フライ)級)', r'\1', t)
+    t = re.sub(r'(?:Jr\.?|ジュニア)\s*[・･]?\s*(?=(?:ミドル|ウェルター|ライト|フェザー|バンタム|フライ)級)', 'ジュニア', t)
     for en, ja in _EN_W:
         t = re.sub(r'(?i)(?<![A-Za-z])' + en + r'(?![A-Za-z])', ja, t)
     t = re.sub(r'無差別級\s*[(（]無差別級[)）]', '無差別級', t)
@@ -443,10 +453,16 @@ def weight(w):
     t = re.sub(r'[(（][^()（）]*[)）]', lambda m: m.group(0).replace(' ', '\x01').replace('・', '\x02'), t)   # かっこの中は区切らない
     t = re.sub(r'(\d+\s*分\s*\d+\s*R)', r' \1 ', t)
     t = re.sub(r'(?i)RIZIN ?MMAルール\s*[:：]?\s*\d+\s*分\s*\d+\s*R', ' ', t)
+    t = re.sub(r'(?<!\S)第?\s*\d+\s*試合(?!\S)', ' ', t)
+    t = re.sub(r'(\d+)\s*分\s*(\d+)\s*秒\s*[×x]?\s*(\d+)\s*R', r' \1分\2秒\3R ', t)
+    t = re.sub(r'(?<![A-Za-z])K-1 +(?=[A-Z])', 'K-1\x01', t)
+    t = re.sub(r'([A-Za-z!][A-Za-z!.&]*)[ ]+(?=[A-Za-z])', lambda m: m.group(0) if re.search(r'(?i)(?:kg|lbs?)$', m.group(1)) or m.group(1) == 'R' else m.group(1) + '\x01', t)   # 「RISING ROOKIES CUP」は1つのことば
     parts = [x.strip() for x in re.split(r'[・/／;；、,]|\s{1,}(?=\S)', t) if x.strip()]
     wt, rule = '', []
     for x in parts:
         x = re.sub(r'\(延長\d+R\)', '', x).strip()
+        if not re.search('[(（]', x):
+            x = x.replace('\x01', ' ')
         if _ROUTINE.match(x) or not x:
             continue
         m = re.search(r'(女子)?(?:' + _PROMO + r')?\s*(女子)?(' + '|'.join(_CLASSES) + r')級(?:戦|契約)?', x)
@@ -474,6 +490,8 @@ def weight(w):
             continue
         rule.append(x)
     rule = [x.replace('\x01', ' ').replace('\x02', '・') for x in rule]
+    rule = [re.sub(r'[(（]\s*$', '', x) if x.count('(') + x.count('（') > x.count(')') + x.count('）') else x for x in rule]   # 「異種格闘技戦(3分10R)」の分・R を外した残り
+    rule = [x.strip() for x in rule if x.strip() and not _ROUTINE.match(x.strip())]
     out = wt
     if rule:
         out = (out + '・' if out else '') + '・'.join(dict.fromkeys(rule))
