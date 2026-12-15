@@ -40,7 +40,7 @@ def ja_canon(s):
     kg = (re.search(r'[（(]([^）)]*(?:kg|lb|ｋｇ)[^）)]*)[）)]', s, re.I) or [None, ''])[1]
     t = re.sub(r'[（(][^）)]*[）)]', '', s)
     t = re.sub(r'[■□●◆※\s　・/／]', '', t) if False else re.sub(r'[■□●◆\s　・]', '', t)
-    fem = re.search(r'女子|女性|ウィメン|レディース|^女', t)
+    fem = re.search(r'女子|女性|ウィメン|レディース|^女|ジュエルス', t) or re.search(r'[（(]女子[）)]', s)   # 「白帯 ライトフェザー級（女子）」、DEEP X の「グラップリング ジュエルス」（女子の部）。前は女子が落ちて男子の区分に見えていた（作業H 2026-12-15 5回目）
     t2 = re.sub(r'女子|女性|ウィメン|レディース|男子|男性', '', t)
     age = ''
     if 'アダルトマスター' in t2:
@@ -58,6 +58,7 @@ def ja_canon(s):
                 age += ('-' + m2.group(1)) if m2.group(1) else ('・' + m2.group(2) + m2.group(3))
             break
     belts = []
+    t2 = re.sub(r'(?<=[白灰黄橙緑青紫茶黒])&(?=[白灰黄橙緑青紫茶黒])', '/', t2)   # 「女子/黒＆茶＆紫帯」は「黒/茶/紫帯」（前は最後の「紫帯」だけになっていた。作業H 2026-12-15 5回目）
     for m in re.finditer(r'((?:白|灰|黄|オレンジ|橙|緑|青|紫|茶|黒)(?:[/／・]?(?:白|灰|黄|オレンジ|橙|緑|青|紫|茶|黒))*)帯', t2):
         # 「茶黒帯」（区切りの無い合同の区分）は「茶/黒帯」にする（前は「黒帯」だけになっていた。作業H 2026-12-15）
         belts = '/'.join(re.findall(r'白|灰|黄|オレンジ|橙|緑|青|紫|茶|黒', m.group(1))).replace('橙', 'オレンジ'); break
@@ -80,8 +81,15 @@ def ja_canon(s):
         age = m.group(0).replace('~', '〜')
     # 同じ階級に部門がいくつもある大会（コンバットレスリングの「スタンドの部・グランドの部・3年未満の部」、「クラスA・B・C」、DEEP X の「リアルキング・フューチャーキング」など）は、
     # 部門の名前を残す（前は落ちて、1つの区分に優勝が何人もいるように見えていた。作業H 2026-12-15 3回目）
-    ex = []
-    for r_, f_ in ((r'(スタンド|グランド|寝技)の部', lambda m: m.group(0)), (r'(?:競技歴)?([一二三四五1-5])年未満(?:の部)?', lambda m: str('一二三四五'.find(m.group(1)) + 1 or m.group(1)) + '年未満の部'),
+    ex, kgn = [], ''
+    # 「小学5・6年の部」「小学生4-6」「中学生」「中学3年、高校1年の部」：前は落ちて、体重だけの区分になっていた（作業H 2026-12-15 5回目）
+    if (not age or age == 'キッズ') and (m := re.search(r'(?:小学|中学|高校)[^\s-]*?年(?:[、,・/]?(?:小学|中学|高校)\d年)?(?=の部|\D|$)|小学生\d[-~〜]\d|小学校[高低中]学年|(?:小学|中学|高校)生', re.sub(r'[（(][^）)]*[）)]|\s', '', s))):
+        age = m.group(0).replace('~', '〜')
+    if not kg and (m := re.search(r'[（(]([0-9]{1,2})[）)]\s*$', s)):   # 2000年の第2回全日本の「青 アダルト ペナ（１３）」は、数字をそのまま後ろに残す。前は落ちて、1つの区分に優勝が何人もいるように見えていた（作業H 2026-12-15 5回目）
+        kgn = m.group(1)
+    if m := re.search(r'[（(](その\d|第\d部|ネイキッド|ジャケット)[）)]', s):
+        ex.append(m.group(1))
+    for r_, f_ in ((r'デスマッチトーナメント', lambda m: m.group(0)), (r'(スタンド|グランド|寝技)の部', lambda m: m.group(0)), (r'(?:競技歴)?([一二三四五1-5])年未満(?:の部)?', lambda m: str('一二三四五'.find(m.group(1)) + 1 or m.group(1)) + '年未満の部'),
                    (r'クラス([A-Ca-c])(?![a-z])', lambda m: 'クラス' + m.group(1).upper()), (r'チャレンジトーナメント|チャンピオンシップ|リアルキング|フューチャーキング|おやじクラス|エリート|プログレス', lambda m: m.group(0)), (r'ジャケット|ネイキッド', lambda m: m.group(0)),   # 修斗グラップリングの道着あり・なし
                    
                    (r'U-?(\d{2})(?!\d)', lambda m: 'U' + m.group(1)), (r'団体戦', lambda m: m.group(0))):
@@ -114,8 +122,13 @@ def ja_canon(s):
     if not (age or belt or wt):
         return s0
     nogi = ('修斗グラップリング' if '修斗グラップリング' in t2 else 'Giグラップリング' if 'Giグラップリング' in t2 else 'グラップリング') if 'グラップリング' in t2 else 'ノーギ' if re.search(r'ノーギ|no-?gi', t2, re.I) else ''   # 道着とグラップリングを同じ大会で行うローカル大会（作業F 2026-12-14）
+    if not nogi and re.search(r'[（(]ノーギ[）)]', s):   # 「ADCC部門（ノーギ） アダルトアドバンス」
+        nogi = 'ノーギ'
+    if 'パラ柔術' in t2:
+        nogi = 'パラ柔術 ' + nogi
     head = nogi + ('女子' if fem else '') + age + (belt + '帯' if belt else '') + lvl + ''.join('・' + x for x in ex)
-    return (head + (' ' + wt if wt else '') + (f'（{kg}）' if kg else '')).strip()
+    kg = kg or kgn
+    return (head.lstrip('・') + (' ' + wt if wt else '') + (f'（{kg}）' if kg else '')).strip()
 
 
 def div_ja(raw):
@@ -130,7 +143,7 @@ def div_ja(raw):
         return ja_canon(s)
     kg = (re.search(r'\(([^)]*(?:kg|lb)[^)]*)\)', s, re.I) or [None, ''])[1]
     t = re.sub(r'\([^)]*\)', ' ', s)
-    fem = re.search(r'\b(female|feminino|women)\b', t, re.I)
+    fem = re.search(r'\b(female|feminino|wom[ae]n)\b', t, re.I)
     # 「White Blue Purple」のように帯が並ぶもの（ASJJF の柔術甲子園などの合同の区分）は「白/青/紫帯」（作業D 2026-12-14。前は最初の帯だけ）
     _bs = sorted((m.start(), j) for j, r in EBELT for m in re.finditer(r, t, re.I))
     belt = '/'.join(dict.fromkeys(j for _, j in _bs))

@@ -3,6 +3,7 @@
 決まり（同じ人とみなすのは、フルネームと所属がどちらも合うときだけ）:
 1. フルネームが同じ
    ・JBJJF の公式結果に「日本語名＋ローマ字」で載った選手は、そのローマ字と比べる。
+   ・ほかの大会の公式ページに名前と読み（かな・ローマ字）が並んで載った選手（data/bjj_readings.tsv）も、同じように比べる。
    ・ローマ字が載っていない日本語名の選手は、名前の読み（JBJJF の公式結果で使われた読みと、漢字の読み）を
      ローマ字にして比べる（「石井晴」→ Ishii Haru）。
    ・姓と名の順番、大文字小文字、長音の書き方（Gotou/Goto、Yuuzirou/Yujiro、Ishii/Ishi など）の違いは同じとみなす。
@@ -198,6 +199,14 @@ def main():
                 nb += k not in jp
                 jp[k]['teams'].add(g)
     print('トーナメント表だけに出た日本語名の選手', nb)
+    # 大会の公式ページに名前と読み（かな・ローマ字）が並んで載っている選手（King of Kids・ブルテリアのキッズ大会・デラヒーバカップなど。
+    # data/bjj_readings.tsv：name_ja, reading〔姓 名〕, source_url。作業H 2026-12-15 5回目）。JBJJF の公式結果のローマ字と同じに使う
+    nr = 0
+    for r in tsv('bjj_readings.tsv'):
+        k = re.sub(r'[\s　・･]', '', r.get('name_ja') or '')
+        if k in jp and r.get('reading'):
+            jp[k]['en'].add(name_key(r['reading'])); nr += 1
+    print('公式ページの読みを足した日本語名の選手', nr)
     # 読みを覚える（日本語名とローマ字の両方が載った選手から、姓・名の漢字の読み）
     SUR, GIV = collections.defaultdict(set), collections.defaultdict(set)
     for k, v in jp.items():
