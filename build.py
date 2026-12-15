@@ -189,6 +189,8 @@ def alias(n):
         n = _COMPAT.sub(lambda m: unicodedata.normalize('NFKC', m.group()), n)
     if n and n[0] == '#':   # ASJJF の対戦表で名前の前に付く印（「# Sahashi Aiko」「## Yamada Eiji」）を外す（117回目）
         n = n.lstrip('# ') or n
+    if n and n[0] in '王※○':   # 「王者・谷内雅紀」「※井上瑠良」「○諸澤和人」のように名前の前に残った肩書き・印を外す（作業A 122回目）
+        n = re.sub(r'^(?:王者[・･]\s*|[※○]\s*(?=\S))', '', n) or n
     if n and '  ' in n:   # 「新井  拓巳」「榎本   明」のように空白が2つ以上続く出典の書き方（118回目）
         n = re.sub(r' {2,}', ' ', n).strip()
     m = _TWICE.match(n) if n and '・' in n else None   # 「Charles・Hamilton Charles Hamilton」（JBJJF の2016年の入賞者。同じ名前が2回）→「Charles Hamilton」（118回目）
@@ -456,7 +458,11 @@ def load():
         if not k:
             continue
         _dv = lambda w: re.sub(r'[（(][^）)]*[）)]|\s', '', unicodedata.normalize('NFKC', (w or '').split('・')[0]))
-        _have = {(_dv(b.get('weight')), frozenset((norm(b.get('fighter1')), norm(b.get('fighter2'))))) for b in bouts[k]}
+        # 1つの記事に2日分（別の日・別の会場）の結果がある大会は、もう1つの日の大会にある試合も「すでにある」とみなす
+        # （記事は後の日の大会の出典なので、前の日の2人・3人の区分の265試合が両方の日に入っていた。作業A 122回目）
+        _sib = [k2 for k2, e2 in events.items() if e2.get('promotion') == 'jbjjf' and norm(e2.get('name')) == norm(events[k].get('name'))
+                and (e2.get('date') or '')[:4] == (events[k].get('date') or '')[:4]]
+        _have = {(_dv(b.get('weight')), frozenset((norm(b.get('fighter1')), norm(b.get('fighter2'))))) for k2 in {k, *_sib} for b in bouts.get(k2, ())}
         for b in _sm.get(e['event_id'], []):
             if (_dv(b.get('weight')), frozenset((norm(b['fighter1']), norm(b['fighter2'])))) in _have:
                 continue
@@ -1049,6 +1055,13 @@ def load():
                     b['rule'] = '柔術' if re.search('柔術|BJJ', x['title']) else 'キック' if re.search('キック|KICK|ストライキング', x['title']) else 'グラップリング'
                 if SRCDIR.startswith('mh_') or SRCDIR == 'gap_bouts' and x.get('rule'):
                     b['rule'] = {'MMA': ''}.get(x.get('rule'), x.get('rule') or '')
+                if not x['winner'] and re.search(r'エキ[シジ]ビ[シジ]ョン|特別試合', (x.get('label') or '') + (x['title'] or '') + (x['method'] or '')):
+                    # 公式の表の見出しが「エキシビションマッチ」の試合（Krush.22 佐藤嘉洋 vs 大和哲也 など）がキックのまま、勝者の分からない試合になっていた（122回目）
+                    b['rule'], b['method'] = 'エキシビション', 'エキシビション（勝敗なし）'
+                elif not x['winner'] and SRCDIR in ('krush', 'krush_ex', 'k1wgp') and re.match(r'勝敗無し', x['method'] or ''):
+                    # K-1・Krush 公式の一覧の「勝敗無し」は、1試合ごとのページの本文では「ノーコンテスト」（Krush.84 小只 vs 晃貴・Krush.169・183 で確認。122回目）
+                    nt = re.sub(r'^勝敗無し\s*[（(]?※?|[)）]$|^（?勝敗なし）?$', '', x['method'])
+                    b['winner'], b['method'] = 'nc', 'ノーコンテスト' + (f'（{nt}）' if nt and nt != '勝敗なし' else '')
                 if SRCDIR.startswith(('ama_', 'bm_', 'one', 'mh_')):
                     b['weight'] = x['title'] or ''   # 手で入れた大会と同じく、見出し（「ビギナー修斗 フライ級」）をそのまま
                 for k in ('1', '2'):
@@ -1550,6 +1563,10 @@ def load():
         if not bouts[k]:
             bouts.pop(k, None)
             events.pop(k, None)
+    # 相手の名前が「-」の試合（ASJJF の対戦表の空いた枠）は試合ではないので入れない（作業A 122回目）
+    for k in bouts:
+        if any((b.get('fighter1') or '').strip() == '-' or (b.get('fighter2') or '').strip() == '-' for b in bouts[k]):
+            bouts[k] = [b for b in bouts[k] if '-' not in ((b.get('fighter1') or '').strip(), (b.get('fighter2') or '').strip())]
     # 載せない大会・試合（data/exclude.tsv：event_id, fighter1, fighter2, reason。選手名が空なら大会ごと）…MMA以外の試合など
     for x in read_tsv(os.path.join(DATA, 'exclude.tsv')):
         k = x['event_id']
@@ -2150,13 +2167,15 @@ def load():
         v = (r.get('value') or '').strip()
         if r.get('field') in ('name', 'date', 'venue', 'promotion') and v:   # promotion も（102回目。ジャパンキック公式の ja… の大会）
             e[r['field']] = v
-            u = (r.get('source') or '').strip()
+            u = re.match(r'https?://[^\s（「、]+|', (r.get('source') or '').strip()).group(0)   # 住所のあとの「（会場の書き方。118回目）」などのメモは付けない（122回目。約110大会で切れたリンクになっていた）
             if u.startswith('http') and u not in (e.get('sources') or '').split():
                 e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
         elif r.get('field') == 'source':
             for u in v.split():
                 if u not in (e.get('sources') or '').split():
                     e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
+    for e in events.values():   # 同じ住所が何回も並ぶ出典（まとめた大会で50回など）を1つにする（122回目）
+        e['sources'] = ' '.join(dict.fromkeys((e.get('sources') or '').split()))
     # SJJJF（スポーツ柔術日本連盟。ASJJF の日本の連盟）の名前の付いた大会は、SJJJF の大会として出す（作業D 2026-12-14。
     # 管理者の指示「JBJJF ASJJF SJJJF IBJJF SJJIF JJFJ の過去全ての大会の入賞者」で団体を分けて数えるため）
     for e in events.values():
@@ -3043,6 +3062,8 @@ def main():
                 if not c or len(c) != 1:
                     continue
                 f = next(iter(c))
+                if r[n] in SPLITID and f not in SPLITID:   # data/split_person.tsv で分けた別の人を、同じ大会の同じ名前の入賞者に戻さない（「Suzuki Ichiro」のキッズとマスター7。作業A 122回目）
+                    continue
                 # ローマ字のままのページどうしは、帯・年齢に無理がないときだけ（姓と名の順番だけ違う「Walker James」と「James Walker」など。作業H 2026-12-16 7回目）
                 if f != r[n] and f != r[o] and f in fout and (_jpn(fout[f][0]) or (w and k in _dt and f not in SPLITID and bjjsame.ok([v for v in PF.get(f, ()) if not (v[1] == k and v[2] == r[9])] + [[_dt[k], k, r[9] or '', '']]))):
                     _moved.add(r[n])

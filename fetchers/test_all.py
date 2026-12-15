@@ -1703,3 +1703,38 @@ _b = _kp.bout(5, '小学生 -25kg Bクラス 90秒x1R 12oz', ('L', '甲山太郎
 assert (_b['winner'], _b['method'], _b['title']) == ('2', '判定3-0', 'アマチュア 小学生 -25kg Bクラス'), _b
 assert _kp.bout(5, '', ('W', '甲山太郎'), '', ('L', '乙川次郎'), '', '判定:0-3', 'x')['winner'] == ''   # 印と点が逆なら勝者を空にする
 print('アマチュアのキックの公式の結果2 ok')
+
+# 決まり手の欄に残ったラウンド・時間・かっこ書き（作業A 122回目）
+for _m, _w in (('3R3分00秒 判定3-0 Ref:梅木 J:小池29-26, 金子30-29', '判定3-0'), ('3Ｒ判定3-0', '判定3-0'), ('1R 2分12秒', ''), ('（不戦勝）', '不戦勝'),
+               ('（ドクターストップによる不戦勝）', '不戦勝（ドクターストップ）'), ('ローブローによる反則', '反則（ローブロー）'), ('47秒 KO', 'KO'), ('3R終了（勝敗無し）', '勝敗なし'),
+               ('判定3-0', '判定3-0'), ('一本（腕ひしぎ十字固め）', '一本（腕ひしぎ十字固め）')):
+    assert _methods.tidy(_m) == _w, (_m, _methods.tidy(_m), _w)
+# 大会の出典の住所のあとに、調べたときのメモ（「（会場の書き方。118回目）」など）が付いたままだと、サイトのリンクが切れる（約110大会。122回目）。_site が無いときは見ない
+_ev122 = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '_site', 'data', 'events.json')
+if os.path.exists(_ev122):
+    _E122 = _json.load(open(_ev122, encoding='utf-8'))
+    _bad = [(e[0], u) for e in _E122 for u in e[5] if '（' in u and not u.endswith('.pdf')] + [(e[0], '同じ住所が2回') for e in _E122 if len(set(e[5])) < len(e[5])]
+    assert len(_bad) < 5, ('出典の住所にメモが付いている・同じ住所が何回もある', _bad[:10])
+assert '73.5kg' in _methods.weight('ST373.5kg契約 3分×2R') and '373.5' not in _methods.weight('ST373.5kg契約 3分×2R')
+print('決まり手の書き方・出典の住所 ok')
+
+# 手で動かす見つける道具：時間の照らし合わせ・二重の試合・年齢の合わない選手ページ（作業A 122回目）
+import age_check as _age   # noqa: E402
+import cross_event_dup as _ced   # noqa: E402
+import same_event_dup as _sed   # noqa: E402,F401
+import page_time_check as _ptc   # noqa: E402,F401
+assert _age.age('女子マスター3白帯 フェザー級') == (39, 99) and _age.age('ジュニア2白帯') == (9, 14) and _age.age('小学3・4年') == (8, 10) and _age.age('一般-70kg') is None
+_ae = {'e1': ['e1', '2007-02-05', '', 'K-1 MAX'], 'e2': ['e2', '2025-01-13', '', 'KOK'], 'e3': ['e3', '2025-01-20', '', 'KOK 2']}
+_ab = [1, 'n1', 'A', 'n2', 'B', 1, '', '', '', 'ジュニア2白帯', 0, '柔術', '', '', '', '', 'X', 'Y']
+_ao = {'e1': [_ab[:9] + ['', 0, 'キック'] + _ab[12:]], 'e2': [_ab], 'e3': [_ab[:1] + ['n2', 'B', 'n1', 'A', 2] + _ab[6:]]}
+assert [x[:2] for x in _age.find(_ae, _ao)] == [(18, 'n1'), (18, 'n2')], _age.find(_ae, _ao)
+_aw = lambda w, g: [1, 'n1', 'A', 'n2', 'B', 1, '', '', '', w, 0, 'キック', '', '', '', '', g, '']
+assert [x[0] for x in _age.weights(_ae, {'e2': [_aw('25kg・アマチュア', 'X')], 'e3': [_aw('65kg契約', 'Y')]})] == ['n1'] and _age.weights(_ae, {'e1': [_aw('25kg', 'X')], 'e3': [_aw('65kg契約', 'Y')]}) == []
+assert _ced.pairs(_ae, {k: _ao[k] * 3 for k in ('e2', 'e3')}) == [] and _ced.pairs({**_ae, 'e3': ['e3', '2025-01-13', '', 'KOK']}, {k: _ao[k] for k in ('e2', 'e3')}) == [(1, 1.0, 0, 'e2', 'e3')]
+# 1つの記事に2日分の結果がある JBJJF の大会で、同じ試合が両方の日に入らないこと（8大会・265試合が二重だった。122回目）
+_bo122 = os.path.join(os.path.dirname(_ev122), 'bouts.json')
+if os.path.exists(_bo122):
+    _EV = {e[0]: e for e in _E122 if e[2] == 'jbjjf'}
+    _dup = [(c, x, y) for c, r, dd, x, y in _ced.pairs(_EV, {k: v for k, v in _json.load(open(_bo122, encoding='utf-8')).items() if k in _EV}, 70) if _EV[x][3] == _EV[y][3] and c >= 5]
+    assert not _dup, ('同じ名前の2日の大会に同じ試合がある', _dup)
+print('二重の大会・年齢の合わない選手ページを見つける道具 ok')
