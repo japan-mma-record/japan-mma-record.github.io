@@ -249,6 +249,11 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - **ASJJF の2013年9月〜2020年2月の試合（data/auto/asjjf_pdf/、fetchers/asjjf_pdf.py。作業G 3回目 2026年12月15日）**：dumau.asjjf.org の対戦表一覧（main/bracketsList/<大会番号>）には区分ごとの PDF（files.asjjf.org/brackets//…）が今も残っている。勝ち上がりは書かれていないが、公式の入賞者（1〜3位）と合わせると決勝・準決勝などの勝ち負けが決まるので、それだけを入れる（決まりは bt_bracket.py と同じ）。対象の241大会は targets.tsv、読んだ大会は done.tsv。asjjf_pdf.yml が3時間ごとに残りを読み、全部読み終わったら何もしない。
   - 名乗りは common.UA を使う（ほかの名乗りだと 403 になる）。3大会続けて一覧が取れないときはそこで止まる。
   - 次にやるとよいこと：全部読み終わったら build のあと bjj_bracket_check.py で食い違いを確かめる。「読めない形」の多い大会（LAS CONCHAS など、2人の区分でも番号が2つある表）の読み方を足す。
+- **作業G 8回目（2026年12月16日）で見つけた試合の出典**（入れた大会と試合数は data/bjj_bracket_progress.tsv）：
+  - KOK（キング・オブ・ザ・キッズ）は2026年9月の大会から、表が PDF ではなく大会のページの中（「ENTRY」の札）に載る。fetchers/kok_bracket.py の webcharts() が読むので、年明けからの大会も自動で入る（ページの PDF のリンクは前の大会のままのことがある）。
+  - ブルテリアの2014〜2016年のキッズ・ジュニアの表は Excel から作ったページ（…chave.htm）。画面に出して枠の位置を読み、bt_bracket.py の match() に渡した。b-j-j.com にあった2012〜2015年の表は 404。
+  - D-NET（dnetjapan.com/wp-content/uploads/…result.pdf）、グラップリングツアー（grapplingtour.uijin.com/pdf/）は結果入りの表の PDF。ADCC JAPAN（adccj.com/to/YYYYMMDD.htm が表、/repo/YYYYMMDD/ がレポート）。アブダビ・グランドスラム東京は BJJ Heroes の大会結果の記事。
+  - data/event_fixes.tsv の merge は、入賞者だけの大会（番号が j…）を、試合のある同じ大会にまとめるのにも使える（build.py の _PMERGE。まとめる側の番号を data/bjj_reports/events.tsv に書いてはいけない）。data/bjj_reports/bouts.tsv の winner には draw（引き分け）も書ける。
 - **試合番号の重なりに注意（作業G 3回目）**：JBJJF の大会は試合番号がマットごと・日ごとに重なる。data/fixes.tsv に番号で書くと同じ番号の別の試合にも当たるので、重なる大会では「name:選手A 選手B」で書く（番号で書いていた86行を直した。重なりは _site/data/fixes_multi.tsv に出る）。
 - **2021年以降の ASJJF・SJJJF・SJJIF の全対戦表は sjjif.com にある（作業G 4回目 2026年12月15日）**：SJJIF の公式サイトは asjjf.org と同じ仕組み・同じ大会番号で、`sjjif.com/public/bracketsList/<番号>?gender=MALE|FEMALE&age=ADULT|KIDS` と `sjjif.com/public/bracketsView/<表の番号>` が、2021年8月ごろ（番号 980）から2025年12月までの大会でもログインなしで見られる（2020年以前は無い）。約390大会・約3万枚。asjjf_bracket.py が、asjjf.org で見られない大会をこちらで読む。
   - asjjf_bracket.yml は、まだ読んでいない大会（done.tsv の status が none のもの）があるうちは、保存のあとに自分で次の回を始める（1回95分。全部で10数時間）。全部読み終わると、もとの毎週火曜・土日祝だけに戻る。止めたいときは Actions で動いている回を取り消す。none2 は asjjf.org にも sjjif.com にも無い大会。

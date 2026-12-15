@@ -8,6 +8,8 @@
 - 表と順位の名前・つながりが合わない区分は、区分ごと入れない。決まり手は出典に無いので空。
 出す所：data/auto/kok_bracket/（events・bouts・gyms・mats・done.tsv）。build.py が読む。
 自動：GitHub Actions の kok.yml（毎週火曜と、土・日・祝日の夜。入賞者の取り込み fetchers/kok.py のすぐ後）。pdfplumber が要る。
+2026年9月の大会（DEGI KIDS 2026）からは、PDF ではなく大会のページそのものに表（選手の札「ENTRY」を左右の山に並べたもの）が載るので、webcharts() で読む。
+  この形では、決勝は左の山と右の山の勝者どうし。3位決定戦は準決勝の敗者どうしなので、3位の選手は準決勝で自分の山から決勝に出た選手に負けている。
 入賞者（data/podium.tsv か data/auto/kok/podium.tsv）がまだ無い大会は、次の回にまた読む。
 使い方：python3 fetchers/kok_bracket.py [--dry]        一覧の、まだ読んでいない大会だけ
         python3 fetchers/kok_bracket.py --files ページ.txt 表.pdf 住所   手元のファイルで試す（書かない）
@@ -183,6 +185,44 @@ def charts(pdf):
     return out
 
 
+def webcharts(h):
+    """大会のページの中の表（「ENTRY」の札）→ charts() と同じ形。木は ('H', 左の山, 右の山)"""
+    out = []
+    h = re.sub(r'(?s)<!--.*?-->|<script.*?</script>|<style.*?</style>', '', h)
+    tx = lambda x: nk(html.unescape(re.sub(r'<[^>]+>', '', x)))
+    for b in re.split(r'<div class="fjtitks">', h)[1:]:
+        hd, _, rest = b.partition('</div>')
+        if 'ENTRY' not in rest:
+            continue
+        rest = re.split(r'3位決定戦', rest)[0]
+        ent, side, slot, sex = [], [], None, []
+        for c in re.split(r'(?=<div class="col[17]">)', rest)[1:]:
+            lr = 0 if c.startswith('<div class="col1"') else 1
+            for q in re.split(r'<div class="t_cell(?:_r)?">', c)[1:]:
+                n = re.search(r'(?s)<h1>(.*?)</h1>', q)
+                if not n:
+                    continue
+                if '敗者' in n[1]:
+                    slot = len(ent) if slot is None and lr == 1 else 99
+                    continue
+                k = re.search(r'(?s)<h2>(.*?)</h2>', q)
+                g = re.search(r'(?s)<span class="dsdfdsdfd">(.*?)</span>', q)
+                ent.append((0, (tx(n[1]) + ' ' + tx(k[1] if k else '')).strip(), tx(g[1]) if g else ''))
+                side.append(lr)
+                sex.append('女' in tx((re.search(r'(?s)class="jjsijf_\w">(.*?)<', q) or ['', ''])[1]))
+        L, R = [i for i, x in enumerate(side) if not x], [i for i, x in enumerate(side) if x]
+        num = re.search(r'(\d+)名', tx(rest[:400]))
+        if num and int(num[1]) != len(ent):   # 札の数が「○名」と合わない（書き方が変わった）
+            slot, L = 99, []
+        if len(ent) == 3 and slot is not None:
+            slot = 2 if len(L) == 2 and slot in (2, 3) else 99   # 左の2人が1試合目、その敗者が右の1人と戦う
+        if not ent:
+            continue
+        t = tx(re.sub(r'<span.*?</span>', '', hd))
+        out.append((1 if 'ノーギ' in t else 0, divname(t, '女子' if sex and all(sex) else ''), ent, slot, ('H', L, R) if L and R and slot is None else None))
+    return out
+
+
 def nkey(s):
     s = nk(s).replace('(cid:8443)', '﨑').translate(str.maketrans('髙﨑齋齊邊邉濵', '高崎斎斉辺辺浜'))
     return re.sub(r'[\s・･=＝.\-ー]', '', s).lower()
@@ -268,6 +308,11 @@ def solve(ent, slot, tr, pod):
     t = tr
     if not t:
         return [], '読めない'
+    if t[0] == 'H':   # ページの中の表（webcharts）
+        a, b = t[1:]
+        if (at[1] in a) == (at[2] in a) or len(third) > 1:
+            return [], '表と順位が合わない'
+        return [((at[1] if (at[1] in a) == (th in a) else at[2]), th, '準決勝') for th in third] + [(at[1], at[2], '決勝')], ''
     a, b = leaves(t[1][0]), leaves(t[1][1])
     if (at[1] in a) == (at[2] in a):
         return [], '表と順位が合わない'
@@ -314,7 +359,7 @@ def event(h, pdf, url):
         Q = collections.Counter(ds(d) for d in P)
         P = {(ds(d) if Q[ds(d)] == 1 else d): (d, v) for d, v in P.items()}
         bouts = []
-        for g, d, ent, slot, tr in charts(pdf) if pdf else []:
+        for g, d, ent, slot, tr in webcharts(h) or (charts(pdf) if pdf else []):
             if g != ng:
                 continue
             if d not in P and ds(d) not in P:
@@ -426,7 +471,10 @@ def main():
         date = next(iter(res.values()))[1]
         print(u, {k: (v[0], v[1], v[2], '試合', len(v[3])) for k, v in res.items()}, dict(st))
         # 表の無い大会は、あとから表が出るかもしれないので14日は待つ
-        if not pu and datetime.date.today() - datetime.date.fromisoformat(date) < datetime.timedelta(14):
+        web = bool(webcharts(t))
+        if web:   # ページの PDF は前の大会の表のことがある（DEGI KIDS 2026）
+            pu = ''
+        if not pu and not web and datetime.date.today() - datetime.date.fromisoformat(date) < datetime.timedelta(14):
             continue
         if not dry:
             save(u, pu, res)
