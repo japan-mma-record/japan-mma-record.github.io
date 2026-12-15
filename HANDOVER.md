@@ -1871,8 +1871,8 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - masterjapan.jp（福岡、柔術Dynamite!・ピースカップの結果の記事がある）は Actions からも web-fetch からも読めない。
   - **女子格闘技ニュース gravity**（joshikaku.jugem.cc、EUC-JP、2005〜2008年）：`?cid=21&page=1〜9` がグラップリング/サンボ/柔術の記事で、ほとんど全試合の結果と所属がある。全部見終わった（NO-GI撫子-05・ADCC JAPAN 女子オープン 2008-02-11を足した）。ほかのカテゴリーは女子の総合格闘技・キックなので、総合・キックの担当は見る価値がある。
   - Giグラップリングアマの2006年の九州大会（4/30）と全国大会（11/19）の公式結果は homepage2.nifty.com/ifpro/ にあって、今は無い。
-  - **パラエストラ・ネットワークの公式ブログ**（blog.livedoor.jp/paraestra_news、EUC-JP、2004年〜）：`archives/cat_50026490.html`（試合結果/BJJ 1,461件）・`cat_50026496`（試合結果/組技系 305件）・`cat_1121151`（主催大会/結果 46件）・`cat_1324847`（団体戦 34件）を全部読んで取り込んだ（fetchers/paraestra_news.py。ログは peek.yml の enc=ldcat に上の一覧の URL を渡すと、記事の本文が全部出る）。パラエストラの選手だけの記事が多いので、ほとんどの大会は「一部だけ」。
-    - まだ使っていないもの：①2005〜2010年の主催大会のトーナメント表（┏┗ の罫線の表。作業G 向き）。②題名に JBJJF・DUMAU などの名前がある記事（6団体の大会の試合ごとの相手と決まり手。作業D・G 向き）。③`cat_50026489`（試合結果/MMA 1,749件）・`cat_50026494`（試合結果/打撃系 607件）は全試合・所属つきで、**総合・キックの担当は見る価値が高い**。④全日本チーム柔術ジャンボリー（第8・9回）の団体の順位（data/teams.tsv 向き）。
+  - **パラエストラ・ネットワークの公式ブログ**（blog.livedoor.jp/paraestra_news、EUC-JP、2004年〜）：`archives/cat_50026490.html`（試合結果/BJJ 1,461件）・`cat_50026496`（試合結果/組技系 305件）・`cat_1121151`（主催大会/結果 46件）・`cat_1324847`（団体戦 34件）を全部読んで取り込んだ（fetchers/paraestra_news.py。ログは peek.yml の enc=ldcat に上の一覧の URL を渡すと、記事の本文が全部出る）。パラエストラの選手だけの記事が多いので、ほとんどの大会は「一部だけ」。2005〜2010年の主催大会の罫線（┏┗）のトーナメント表も tree() で試合にした。
+    - まだ使っていないもの：①題名に JBJJF・DUMAU などの名前がある記事（6団体の大会の試合ごとの相手と決まり手。作業D・G 向き）。②`cat_50026489`（試合結果/MMA 1,749件）・`cat_50026494`（試合結果/打撃系 607件）は全試合・所属つきで、**総合・キックの担当は見る価値が高い**。③全日本チーム柔術ジャンボリー（第8・9回）の団体の順位（data/teams.tsv 向き）。
     - 取り込みを作り直すとき（PROMO を変えたときなど）は、ldcat の出力を --dump で渡すと全部作り直す。
 - 8回目に足した団体キー：ippon_jamboree・doctor_cup・pogona_cup・tokkumi・carpediem_hope・jtt_dynamite・bjj_local・cxbjj・s_one・nikunofujita・copa_amizade・osaka_open_bjj・sakai_bjj・bjj_koshien・sobjj_fes・nagahama_bjj・cave_kids（bjj_promotions）。大会番号 e20901〜e20918。
 

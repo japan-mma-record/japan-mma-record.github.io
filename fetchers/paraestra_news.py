@@ -71,6 +71,8 @@ def person(s):
     """「名前（所属）」→ (名前, 所属)。名前として読めなければ None"""
     s = re.sub(r'^[\s　\x00-\x1f]+|[\s　]+$', '', s)
     s = re.sub(r'\s*[※＊*].*$', '', s)
+    if re.search(r'欠場|棄権|不戦', s):
+        return None
     m = re.match(r'^([^（(）)]+?)[\s　]*[（(](.+?)[)）]?$', s)
     if not m:
         return None
@@ -172,6 +174,7 @@ def meta(lines, posted, title=''):
 def parse(lines, name):
     """(試合 [(番号, 区分, 名前1, 所属1, 名前2, 所属2, 勝者, 決まり手, 時間, R, ルール)], 入賞 [(区分, 順位, 名前, 所属)])"""
     bouts, pod = [], []
+    trees = {}   # 区分 → 罫線の行
     sec = div = ''
     no, place = None, ''
     ev_rule = 'グラップリング' if GR.search(name) and not BJ.search(name) else '柔術' if BJ.search(name) and not GR.search(name) else ''
@@ -202,6 +205,8 @@ def parse(lines, name):
             i += 1; continue
         if TREE.search(l):
             place = ''
+            if rule(div):
+                trees.setdefault((div, rule(div)), []).append(l)
             i += 1; continue
         m = re.match(r'^(?:[A-ZＡ-Ｚ](?:コート|マット)\s*)?[【\[［]\s*第?\s*([0-9０-９]+)\s*試合[^】\]］]*[】\]］]\s*(.*)$', l) or re.match(r'^第\s*([0-9０-９]+)\s*試合\s*(.*)$', l)
         if m:
@@ -244,9 +249,60 @@ def parse(lines, name):
         elif not p:
             place = ''
         i += 1
+    have = {frozenset((key(b[2]), key(b[4]))) for b in bouts}
+    used = max((b[0] or 0 for b in bouts), default=0)
+    for (d, r), L in trees.items():
+        T = tree(L)
+        top = {key(x[2]) for x in pod if x[0] == d and x[1] == '1'}
+        if top and T and T[-1][6] and key(T[-1][0] if T[-1][4] == '1' else T[-1][2]) not in top:   # 表の勝者と優勝者の名前が違う記事
+            continue
+        for n1, g1, n2, g2, w, me, fin in T:
+            if frozenset((key(n1), key(n2))) in have or TEAM.search(name) and '対抗戦' not in name:
+                continue
+            mt, tm, rnd = method(me)
+            if mt == '不戦勝' or re.search(r'T?KO', mt):
+                continue
+            used += 1
+            bouts.append([used, d + (' 決勝' if fin else ''), n1, g1, n2, g2, w, mt, tm, rnd, r])
     if TEAM.search(name):   # 団体戦の順位の下に並ぶのはチームの選手
         pod = [x for x in pod if '団体' not in x[0] and 'リーグ' not in x[0]] if '対抗戦' in name else []
     return bouts, pod
+
+
+def tree(lines):
+    """罫線のトーナメント表 → [(名前1, 所属1, 名前2, 所属2, 勝者, 決まり手の文字, 決勝からの深さ)]。
+    表の行は、上の枝・試合・下の枝 の順に並んでいる（中順）。名前や試合の前の ┏┌（上の枝）・┗└（下の枝）で、どの試合につながるかが1つに決まる。
+    太い線（┏┗）がその試合の勝者。読めない名前・欠場の枝の試合は出さない"""
+    items = []   # ['leaf', 上下, 勝ち, 人] か ['node', 上下, 勝ち, 決まり手]
+    for j, l in enumerate(lines):
+        m = re.match(r'^(.*?)([┌┏└┗])?[─━]*[┫┤┨┥┓┛┐┘](.*)$', l)
+        if m and not re.match(r'^\s*[3３]位', l):
+            ud = {'┌': 'u', '┏': 'u', '└': 'd', '┗': 'd'}.get(m[2], '')
+            win = None
+            if ud:   # 試合の枝は角がいつも太いことがあるので、角の下（上の枝）・上（下の枝）の縦の線の太さを見る
+                q = lines[j + 1] if ud == 'u' and j + 1 < len(lines) else lines[j - 1] if ud == 'd' and j else ''
+                g = q[len(m[1])] if len(m[1]) < len(q) else ''
+                win = m[2] in '┏┗' and (g != '│' if g in ('│', '┃') else True)
+            items.append(['node', ud, win, m[3].strip(' 　')])
+            continue
+        m = re.match(r'^.*?([┌┏└┗])[─━\s　]*([^┌┏└┗─━│┃┫]+)$', l)
+        if m and not re.match(r'^\s*[3３]位', l):
+            items.append(['leaf', 'u' if m[1] in '┌┏' else 'd', m[1] in '┏┗', person(m[2])])
+    out = []
+    done = True
+    while done:
+        done = False
+        for i in range(1, len(items) - 1):
+            a, n, b = items[i - 1], items[i], items[i + 1]
+            if n[0] == 'node' and a[0] == 'leaf' and b[0] == 'leaf' and a[1] == 'u' and b[1] == 'd':
+                win = a if a[2] and not b[2] else b if b[2] and not a[2] else None
+                if win and a[3] and b[3]:
+                    out.append([a[3][0], a[3][1], b[3][0], b[3][1], '1' if win is a else '2', n[3], n[1] == ''])
+                items[i - 1:i + 2] = [['leaf', n[1], n[2], win[3] if win else None]]
+                done = True
+                break
+    # 1つにまとまらなかった表（読み落としがある）は使わない
+    return out if len(items) == 1 else []
 
 
 def articles(text):

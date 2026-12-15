@@ -1010,6 +1010,24 @@ assert _p == [('アダルト青帯プルーマ級', '1', '後小路英宜', 'PUR
 assert not _pn.wanted('4/5 JBJJF 第８回関西柔術選手権に５支部11名が入賞！', '', '大阪', []) and not _pn.wanted('11/6 レスリング大会', '', '', []) and _pn.wanted('レグナムJAM 31、試合結果。', 'レグナムJAM 31', '大阪府吹田市', [])
 assert [_pn.method(x)[0] for x in ('ポイント　8-6', 'P 0-0/ A 1-2', '引き分け', '0-0　レフリー判定', '内容不明')] == ['ポイント 8-6', 'ポイント 0-0 アドバンテージ 1-2', '引き分け', 'ポイント 0-0・レフェリー判定', '']
 assert _pn.promo_of('COPA DE SAITAMA JIU JITSU 2012', '2012-11-18') == 'copa_de_saitama' and _pn.promo_of('S-one 08') == 's_one' and _pn.promo_of('一宮柔術大会') == 'bjj_local'
+_T = """┌浜田 幹也（鳥取/PUREBRED柔術チーム鳥取）
+┏┫1'11" 三角絞め
+│┗青山 直樹（広島/パラエストラ広島）
+┏┫P 2-4
+┃┃┏下田 一男（広島/総合格闘技道場BURST）
+┃┗┫P 8-0
+┃　└天野 信彦（島根/VAN-WOLF）
+優勝━┫P 4-3
+│　┏松井 幸司（鳥取/PUREBRED柔術チーム鳥取）
+│┏┫5'50" 腕固め
+││└兼重 洋平（広島/パラエストラ広島）
+┗┫1'17" 腕がらみ
+┃┌大野 智史（岡山/GTPC）欠場
+┗┫不戦
+┗冨田 昌信（広島/総合格闘技道場BURST）""".split('\n')   # 罫線のトーナメント表
+assert sorted((x[0], x[2], x[4], x[6]) for x in _pn.tree(_T)) == sorted([('浜田幹也', '青山直樹', '2', False), ('下田一男', '天野信彦', '1', False), ('青山直樹', '下田一男', '2', False),
+    ('松井幸司', '兼重洋平', '1', False), ('松井幸司', '冨田昌信', '2', False), ('下田一男', '冨田昌信', '1', True)]), _pn.tree(_T)
+assert _pn.tree(_T[:4]) == []   # 途中で切れた表は使わない
 print('パラエストラのブログの試合結果の読み取り ok')
 # BOUTREVIEW の INNOVATION（山梨）の記事の形（boutreview_kick.py、110回目）：「[MAIN EVENT] 第7試合/…」「1ラウンドTKO 1’17″・…」「判定=0-3(…)」「(所属/県) / 肩書き」
 _L = boutreview_kick.body_lines('JAPAN KICKBOXING INNOVATION「戦闘甲斐士29」<br>2025年5月25日(日)　山梨県流通センター<br>'
