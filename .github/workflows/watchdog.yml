@@ -1,0 +1,31 @@
+# 決まった時刻に動かなかった自動の取り込みを、代わりに動かす見張り番（中身の説明は fetchers/watchdog.py のはじめ）。
+# この見張り番じしんの起動が抜けることもあるので、「毎日の更新と公開」「海外の記録サイト」「SNS投稿」が終わるたびにも動く。
+name: 動かなかった取り込みを代わりに動かす（見張り番）
+
+on:
+  schedule:
+    - cron: '19 1,7,13,19 * * *'
+  workflow_run:
+    workflows: ['毎日の更新と公開', '海外の記録サイトの戦績の取り込み', '毎日のSNS投稿（本日の大会・過去のこの日の大会）']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    # 記録を直して送ったとき（push）の更新のあとは動かさない
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 fetchers/watchdog.py

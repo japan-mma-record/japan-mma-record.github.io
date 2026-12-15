@@ -68,6 +68,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | あり（投稿文の作り方だけ。87回目。Buffer への送信は確かめない） |
 | 選手の SNS（Wikidata）（sns.yml） | 毎月4日 4:20 | fetchers/sns_wikidata.py | data/sns/wikidata.tsv | あり（結果の集め方。82回目） |
 | 選手の SNS（団体公式の選手ページ）（sns_official.yml） | 毎週金曜 3:40 | fetchers/sns_official.py rizin / k1 / one（団体ごとに35分まで） | data/sns/official_rizin.tsv・official_k1.tsv・official_one.tsv | あり（RIZIN・ONE・K-1 の選手ページ。79回目） |
+| **動かなかった取り込みを代わりに動かす見張り番（watchdog.yml。123回目）** | 毎日 4:19・10:19・16:19・22:19 と、毎日の更新・海外の記録サイト・SNS投稿が終わるたび | fetchers/watchdog.py（GitHub の定時起動は、混んでいるとその回ごと無くなることがある。cron の時刻から9時間〔毎日のものは最後の回から28時間〕たっても動いていない取り込みを、手動の起動と同じやり方で動かす。失敗していたら1回だけやり直す。1回に8本まで。SNS投稿は動かさない。`--dry` で一覧だけ） | （データは変えない） | あり（時刻の計算・動かすかどうかの決め方・全部の yml の cron が読めること） |
 | **取り込みが止まっていないかの確認（health.yml。120回目）** | 毎週金曜 20:27 | fetchers/health_check.py（①決まった時刻の Actions が、毎日のもの4日・毎週のもの16日・毎月のもの40日のあいだ一度も成功していない、または GitHub に止められている ②団体ごとに、新しい大会がふだんの間より長く入っていない。どちらかがあると赤い×になり、GitHub から持ち主にメールが届く。何を確かめるかは日本語でログに出る。データは変えない） | なし | あり（日数の決め方） |
 | 年に1回のデータ保存（yearly-archive.yml） | 毎年1月1日 12:00 | （リリースを作るだけ） | なし | なし |
 | ページの中身をのぞく（peek.yml）・動画の題名を調べる（ytinfo.yml）・ページのリンクを調べる（linkprobe.yml）・YouTube の動画を探す（ytsearch.yml） | 手で動かすときだけ | 調べもの用（ytsearch.yml は「動画ID・チャンネル・題名・説明文の頭（約150字）」を出す。動画のページそのもの・説明文の全文は、probe-web からも Actions の yt-dlp からも「bot ではないことを確認」で読めない。2026年12月11日・83回目） | なし | なし |
