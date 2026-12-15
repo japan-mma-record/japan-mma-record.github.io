@@ -2209,7 +2209,10 @@ def main():
         GCANON[gkey(_n)] = GBEST[gkey(_t)][0]
         GCANON[gkey(_t)] = GBEST[gkey(_t)][0]
     global GNAME
-    GNAME = lambda x: GCANON.get(gkey(x), x) if x else x
+    # そろえ先が「（所属なし）」の書き方（戦績・体重・職業だけのもの）は所属を空にする。目に見えない字（ゼロ幅の空白など）は外す（作業B 10回目）
+    GEMPTY = {gkey(_n) for _n, _t, _u in GAL if _t == '（所属なし）'}
+    _GZW = re.compile('[\u200b-\u200f\u2060\ufeff\ufe0e\ufe0f]')
+    GNAME = lambda x: (lambda y: '' if gkey(y) in GEMPTY else GCANON.get(gkey(y), y))(_GZW.sub('', x).strip()) if x else x
     GYM_ROWS[:] = []
     # 同じ大会・同じ試合番号の行で、名前が異体字（渡邊＝渡辺、齋藤＝斎藤、嶋＝島 など）だけ違うときにも当てるための索引（2026-12-11・85回目）
     GYMV = {}
