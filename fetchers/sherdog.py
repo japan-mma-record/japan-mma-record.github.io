@@ -37,7 +37,7 @@ FOLLOW_ORGS = {
     '/organizations/Cage-Warriors-186': r'/events/CW-\d',
     '/organizations/Konfrontacja-Sztuk-Walki-668': r'/events/KSW-\d',
     '/organizations/Absolute-Championship-Akhmat-8185': r'/events/ACA-\d',
-    '/organizations/Oktagon-MMA-5383': r'/events/Oktagon-(?!.*(?:Challenge|Qualification|Kickboxing)).*\d',
+    '/organizations/Oktagon-MMA-5383': r'/events/Oktagon-(?:MMA-Oktagon-)?\d+-(?!Challenge)',   # 「Cage Game」「Challenge」は載せない
 }
 FOLLOW_FROM = '2026-11-01'   # これより前の大会は手で入れてある
 

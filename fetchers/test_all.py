@@ -1339,3 +1339,10 @@ _gn = {'re': re}
 exec(_bs[_gi:_bs.index('MERGED = {}', _gi)], _gn)
 assert [_gn['gym_cut'](x) for x in ('タイ', '韓国国', 'y-park/22歳', '藤原/50・2kg', 'タイガームエタイ', 'GSB多治見）69.0kg', '正道会館')] == ['', '', 'y-park', '藤原', 'タイガームエタイ', 'GSB多治見', '正道会館']
 print('gym_cut ok')
+# GitHub は100MB を超えるファイルの保存を断る（自動の取り込みが全部止まる）。近づいたら知らせる（119回目）
+for _dp, _dn, _fn2 in os.walk(os.path.join(_root, 'data')):
+    for _f2 in _fn2:
+        _sz = os.path.getsize(os.path.join(_dp, _f2))
+        if _sz > 85_000_000:
+            print(f'::warning::注意: {os.path.relpath(os.path.join(_dp, _f2), _root)} が {_sz / 1e6:.0f}MB。100MB を超えると GitHub に保存できなくなる（HANDOVER.md の「ファイルの大きさの上限」）')
+print('ファイルの大きさ ok')

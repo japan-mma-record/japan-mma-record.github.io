@@ -253,7 +253,8 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
         eid = 'sd' + (re.search(r'-(\d+)$', u) or [None, re.sub(r'\W', '', u)[-12:]])[1]
         if eid in events:
             continue
-        events[eid] = {'event_id': eid, 'promotion': promo, 'date': d, 'name': methods.event_name(e.get('name')),
+        nm_ = re.search(r'\b(LFA|KSW|ACA|Oktagon|Cage Warriors) (\d+)', e.get('name') or '') if follow else None   # 「CW 214 - Cage Warriors 214: Unplugged」→「Cage Warriors 214」（これまでの書き方）
+        events[eid] = {'event_id': eid, 'promotion': promo, 'date': d, 'name': f"{nm_[1].replace('Oktagon', 'OKTAGON')} {nm_[2]}" if nm_ else methods.event_name(e.get('name')),
                        'venue': (e.get('location') or '').split(',')[0].strip(), 'sources': '海外の記録サイト', '_loc': e.get('location') or ''}
         for i, f in enumerate(sorted(fs, key=lambda f: int(f['match_no']) if str(f.get('match_no') or '').isdigit() else 0)):
             b = {'event_id': eid, 'match_no': f.get('match_no') or '', 'winner': f.get('winner') or '', 'method': f.get('method') or '',
