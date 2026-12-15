@@ -320,6 +320,8 @@ if os.path.exists(_bj):
         _ks = sorted(_ks)
         for _i in range(len(_ks)):
             for _j in range(_i + 1, len(_ks)):
+                if len(_ED[_ks[_i]][1]) < 10 or len(_ED[_ks[_j]][1]) < 10:   # 年だけ分かっている大会（日付の無い海外の柔術の大会など。作業D 2026-12-16）
+                    continue
                 if abs((_dt3.date.fromisoformat(_ED[_ks[_i]][1]) - _dt3.date.fromisoformat(_ED[_ks[_j]][1])).days) <= 3:
                     _cnt[(_ks[_i], _ks[_j])] += 1
     _dup = [(a, b, n) for (a, b), n in _cnt.items() if n >= 4]
