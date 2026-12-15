@@ -1,0 +1,45 @@
+name: ページの HTML を整えて出す（手動・調べもの用）
+# script・style を除き、空白を詰めた HTML を出す（peek.yml の長いスクリプトで中身が切れるページ用。作業G 2026-12-15）
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'URL（空白区切り）'
+        required: true
+      chars:
+        description: '1ページで出す文字数'
+        default: '20000'
+      grep:
+        description: 'この正規表現を含む部分の前後だけ出す（空なら頭から）'
+        default: ''
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - env:
+          URLS: ${{ github.event.inputs.urls }}
+          CHARS: ${{ github.event.inputs.chars }}
+          GREP: ${{ github.event.inputs.grep }}
+        run: |
+          python3 - <<'PY'
+          import os, re, urllib.request, http.cookiejar
+          op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))   # クッキーを返さないと同じ所へ戻され続けるサイト（asjjf.org）用
+          n = int(os.environ['CHARS'])
+          g = os.environ['GREP']
+          for u in os.environ['URLS'].split():
+              print('== ' + u)
+              try:
+                  r = op.open(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0'}), timeout=90)
+                  h = r.read().decode('utf-8', 'replace')
+                  print('HTTP', r.status, len(h), r.geturl())
+              except Exception as e:
+                  print('ERR', e); continue
+              h = re.sub(r'<script.*?</script>|<style.*?</style>|<svg.*?</svg>|<!--.*?-->', '', h, flags=re.S)
+              h = re.sub(r'\s+', ' ', h)
+              if g:
+                  m = re.search(g, h)
+                  h = h[max(0, m.start() - 500):] if m else '(no match)'
+              for i in range(0, min(len(h), n), 1000):
+                  print(h[i:i + 1000])
+          PY

@@ -1,0 +1,26 @@
+name: 英語版・タイ語版 Wikipedia の昔のキックの戦績表（手動・調べもの用）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: enwiki-kick
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/enwiki_kick.py
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/enwiki_kick
+          git diff --cached --quiet && exit 0
+          git commit -m "英語版・タイ語版 Wikipedia の昔のキックの戦績表を取り込んだ（調べもの用）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

@@ -1,0 +1,30 @@
+name: アマチュアの MMA の大会の試合結果の取り込み（公武堂ファイト・KROSS×OVER アマ・AMMAC・MMA甲子園）
+on:
+  schedule:
+    - cron: '53 21 * * 2'   # 毎週水曜 日本時間 6:53
+    - cron: '23 9 * * 5'    # 毎週金曜 日本時間 18:23（予備。読んだ記事は読み直さない）
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ama_mma
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/ama_mma.py
+      - name: 保存
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "アマチュアDEEP公武堂ファイト・KROSS×OVER アマチュア大会の試合結果を取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

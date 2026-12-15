@@ -1,0 +1,40 @@
+name: 海外の記録サイトの戦績の取り込み
+on:
+  schedule:
+    - cron: '10 */6 * * *'   # 6時間ごと（取り切ったら残り0で早く終わる）
+    - cron: '47 3,9,15,21 * * *'   # GitHub の定時起動はよく取りこぼす（12月2〜3日は1日1回しか動かなかった）ので、ずらした時刻にもう1つ。動いている回があれば終わるのを待ってから動く
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sherdog
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/sherdog.py
+        env:
+          SD_BUDGET_H: '4.5'   # 突き合わせ（下の手順、約30〜45分）の時間を残す（51回目に 4.9→4.5）
+      - name: このサイトの試合と突き合わせる
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 60   # ビルド約10分＋突き合わせ約20〜30分。12月6日の回で28分かかり30分に近かったので60分に（51回目）
+        run: |
+          pip install pykakasi
+          python3 build.py > /dev/null
+          python3 fetchers/sherdog_match.py
+      - name: 保存
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/sherdog
+          git diff --cached --quiet && exit 0
+          git commit -m "海外の記録サイトの戦績を取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

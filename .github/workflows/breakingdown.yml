@@ -1,0 +1,29 @@
+name: BreakingDown の試合結果の取り込み（eFight の全試合結果の記事）
+on:
+  schedule:
+    - cron: '20 23 * * 1'   # 毎週火曜 日本時間 8:20
+    - cron: '37 10 * * 3'   # 毎週水曜 日本時間 19:37（GitHub の定時起動はよく取りこぼすので、予備にもう1つ。同じ結果になるので2回動いてもよい）
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: breakingdown
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/breakingdown.py
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/breakingdown
+          git diff --cached --quiet && exit 0
+          git commit -m "BreakingDown の試合結果を取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

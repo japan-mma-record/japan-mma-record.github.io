@@ -1,0 +1,35 @@
+name: ASJJF の2025年の大会の対戦表（HTML）から試合を入れる（手動）
+# fetchers/asjjf_html.py（作業G 2026-12-15）
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: '大会番号（空白区切り）'
+        default: '1748 1749 1778 1779'
+permissions:
+  contents: write
+concurrency:
+  group: asjjf_pdf
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 待っているあいだに前の回が保存した分も入った、いちばん新しい形から始める（前の回の分を消さないため）
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/asjjf_html.py
+        env:
+          IDS: ${{ github.event.inputs.ids }}
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/auto/asjjf_pdf
+          git diff --cached --quiet && exit 0
+          git commit -m "（作業G）ASJJF の2025年の大会の対戦表から試合を入れた"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 10; done
