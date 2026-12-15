@@ -9,7 +9,7 @@ on:
         description: 'リンクを絞る正規表現（grep -E）'
         default: 'twitter|x\.com|instagram'
       raw:
-        description: 'ページ全体から拾う正規表現（grep -oE、空なら使わない）'
+        description: 'ページ全体から拾う正規表現（grep -aoE、空なら使わない）'
         default: ''
 jobs:
   probe:
@@ -30,8 +30,8 @@ jobs:
                   t = b.decode(c); break
               except (UnicodeDecodeError, LookupError): t = b.decode('euc_jis_2004' if re.search(rb'charset=[^a-zA-Z0-9]*euc', b, re.I) else 'cp932', 'replace')
           open('p.html','w',encoding='utf-8').write(t)"
-            grep -oE "<title>[^<]*" p.html | head -1
-            grep -oE 'href="[^"]*"' p.html | grep -E '${{ github.event.inputs.pat }}' | sort | uniq -c | sort -rn | head -60
+            grep -aoE "<title>[^<]*" p.html | head -1
+            grep -aoE 'href="[^"]*"' p.html | grep -E '${{ github.event.inputs.pat }}' | sort | uniq -c | sort -rn | head -60
             R='${{ github.event.inputs.raw }}'
             if [ "$R" = TXT ]; then   # ページの文字ぜんぶ（タグを外して。raw に TXT と入れる）
               python3 -c "
@@ -42,6 +42,6 @@ jobs:
           t = html.unescape(re.sub(r'<[^>]*>', ' ', t))
           for x in [re.sub(r'\\s+', ' ', y).strip() for y in t.split('\\n')][:6000]:
               if x: print('RAW', x[:300])"
-            elif [ "${R#CTX:}" != "$R" ]; then grep -E -B15 -A45 "${R#CTX:}" p.html | cut -c1-300 | head -150 | sed 's/^/RAW /';
-            elif [ -n "$R" ]; then grep -oE "$R" p.html | sort | uniq -c | sort -rn | head -80 | sed 's/^/RAW /'; fi
+            elif [ "${R#CTX:}" != "$R" ]; then grep -aE -B15 -A45 "${R#CTX:}" p.html | cut -c1-300 | head -150 | sed 's/^/RAW /';
+            elif [ -n "$R" ]; then grep -aoE "$R" p.html | sort | uniq -c | sort -rn | head -80 | sed 's/^/RAW /'; fi
           done
