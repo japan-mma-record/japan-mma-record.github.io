@@ -642,7 +642,7 @@ def load():
                                              ('ama_shootowiki', 'shooto_ama', 'asw', '', True), ('ama_shootowikig', 'shooto_grappling', 'asg', '', True),
                                              # 作業E：アマチュアDEEP公武堂ファイト（名古屋、ns-splash.com）と KROSS×OVER のアマチュア大会（公式ブログ）。fetchers/ama_mma.py、毎週。手で入れた大会より後の新しい大会
                                              ('ama_kobudo', 'deep_ama', 'akb', '', True), ('ama_kross', 'krossxover_ama', 'akx', '', True),
-                                             ('ama_ammac', 'ammac', 'aam', '', True), ('ama_koshien', 'mma_koshien', 'amk', '', True),   # AMMAC（アマチュアMMAコンペティション）。同じ fetchers/ama_mma.py
+                                             ('ama_ammac', 'ammac', 'aam', '', True), ('ama_koshien', 'mma_koshien', 'amk', '', True), ('ama_paraestra', 'mma_west_japan', 'pmw', '', True),   # AMMAC（アマチュアMMAコンペティション）。同じ fetchers/ama_mma.py。ama_paraestra は MMA西日本アマチュア大会（fetchers/paraestra_mma.py、121回目）
                                              # 作業E 10回目：ONE 公式の日本語の大会ページ（fetchers/one.py、毎週2回）。手で入れた大会（2026年12月11日まで）より後の新しい大会
                                              ('one', 'one', 'oc', '', False),
                                              # 作業E 10回目：公式の結果を自動で読んでいない MMA の団体：BOUTREVIEW の試合結果の記事（fetchers/boutreview_mma.py、毎週2回）。2026年12月からの新しい大会
