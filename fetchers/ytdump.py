@@ -48,10 +48,10 @@ def main():
                 d = dict(id=v, err=str(e))
             miss = 0 if d.get('title') else miss + 1
             out.append(d)
-            if miss >= 10:   # 断られているときは続けない
+            if miss >= 5:   # 断られているときは続けない
                 print('続けて読めないので止める', v)
                 break
-            time.sleep(1)
+            time.sleep(2)
         print('読めた', sum(1 for d in out if d.get('title')), '説明文あり', sum(1 for d in out if d.get('desc')), '/', len(a))
     s = base64.b64encode(gzip.compress('\n'.join(json.dumps(d, ensure_ascii=False) for d in out).encode())).decode()
     print('BEGIN')

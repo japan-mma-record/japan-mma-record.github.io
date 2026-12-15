@@ -66,6 +66,8 @@ def chart(W):
 
 def tree(d):
     """対戦表の形。選手が4人以上の表の、いちばん右の番号は3位決定戦なので除く"""
+    if 'tree' in d:   # asjjf_html.py（絵の枠のつながりから作った木）
+        return d['tree']
     E, N = d['ent'], d['nodes']
     if d['sheets'] != 1 or len(E) != d['n'] or d['n'] < 2:
         return None
@@ -80,6 +82,7 @@ def tree(d):
     return BT.tree(dict(n=d['n'], ent=E, nodes=N, title=d['title'], tol=22, gap=8))
 
 
+LIST = 'https://dumau.asjjf.org/main/bracketsList/'
 dk = lambda s: re.sub(r'\s+', ' ', s or '').strip().lower()
 
 
@@ -194,7 +197,7 @@ def main():
     T = [r for r in BT.read(os.path.join(OUT, 'targets.tsv')) if r['no'] not in done and (not ids or r['no'] in ids)]
     P = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in BT.read(os.path.join(ROOT, 'data', 'podium.tsv')):
-        m = re.search(r'dumau\.asjjf\.org/(?:main/)?eventResults/(\d+)', r['source_url'] or '')
+        m = re.search(r'(?:dumau|www)\.asjjf\.org/(?:main/)?eventResults/(\d+)', r['source_url'] or '')
         if m:
             P[m[1]][dk(r['division'])].append(r)
     PR = prior()
@@ -215,7 +218,7 @@ def main():
                 break
             continue
         fails = 0
-        src = 'https://dumau.asjjf.org/main/bracketsList/' + r['no']
+        src = LIST + r['no']
         bo, gy, mt = BT.to_rows(bs, r['event_id'], r['date'], r['name'], src, en=True)
         print(r['no'], r['date'], r['name'], '試合', len(bo), dict(st), flush=True)
         if bo:
