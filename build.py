@@ -810,7 +810,10 @@ def load():
                                              ('efight_oraora', 'oraora_colosseum', 'eoc', 'キック', True), ('efight_apkf', 'apkf', 'eap', 'キック', True),
                                              ('efight_blade', 'bigbang', 'ebl', 'キック', True),
                                              # AROUSAL（茨城・しもつま。INNOVATION の大会。AROUSAL-11 は ジャパンキック公式にあるので data/exclude.tsv で外す）
-                                             ('efight_arousal', 'japan_kickboxing_innovation', 'ear', 'キック', True), ('efight_legend', 'legend_japan', 'elg', 'キック', True)):
+                                             ('efight_arousal', 'japan_kickboxing_innovation', 'ear', 'キック', True), ('efight_legend', 'legend_japan', 'elg', 'キック', True),
+                                             # 作業E 11回目：週刊ファイト（miruhon.net）の2012〜2016年・2023〜2026年の結果の記事から、このサイトに無かった大会・試合（一度だけ。
+                                             # bouts.tsv の rule の列がルール。「MMA」は総合）。一番後に読むので、同じ日の同じ団体の大会があればそこに無い試合だけ足す
+                                             ('mh_bigbang', 'bigbang', 'mha', 'キック', True), ('mh_buyuden', 'buyuden', 'mhb', 'キック', True), ('mh_chakuriki', 'chakuriki', 'mhc', 'キック', True), ('mh_dmc_deaf', 'dmc_deaf', 'mhd', 'キック', True), ('mh_gladiator', 'gladiator', 'mhe', 'キック', True), ('mh_impact_japan', 'impact_japan', 'mhf', 'キック', True), ('mh_japan_muaythai_support', 'japan_muaythai_support', 'mhg', 'キック', True), ('mh_kjc_junior', 'kjc_junior', 'mhh', 'キック', True), ('mh_la_gym_japan', 'la_gym_japan', 'mhi', 'キック', True), ('mh_martial_arts_japan_kickboxing_federation', 'martial_arts_japan_kickboxing_federation', 'mhj', 'キック', True), ('mh_next_japan', 'next_japan', 'mhk', 'キック', True), ('mh_oobakamono', 'oobakamono', 'mhl', 'キック', True), ('mh_oraora_colosseum', 'oraora_colosseum', 'mhm', 'キック', True), ('mh_pro_karatedo_tatsujin', 'pro_karatedo_tatsujin', 'mhn', 'キック', True), ('mh_rising_on_fighting_championship', 'rising_on_fighting_championship', 'mho', 'キック', True), ('mh_rks', 'rks', 'mhp', 'キック', True), ('mh_senjo', 'senjo', 'mhq', 'キック', True), ('mh_striker_kansai', 'striker_kansai', 'mhr', 'キック', True), ('mh_suk_wankingthong', 'suk_wankingthong', 'mhs', 'キック', True), ('mh_tenkaichi_fight', 'tenkaichi_fight', 'mht', 'キック', True), ('mh_ukf_japan', 'ukf_japan', 'mhu', 'キック', True), ('mh_windy_super_fight', 'windy_super_fight', 'mhv', 'キック', True)):
         if not URLDATES:
             for p in sorted(glob.glob(os.path.join(DATA, '*', 'events.tsv'))):
                 if os.sep + 'core' + os.sep in p:
@@ -915,7 +918,7 @@ def load():
                             break
                 fzflip = None
                 # 108回目に足した eFight のタグの取り込み（efight_mtsf など）も、前からある大会に足すときは名前の似た試合を同じ試合とみなす
-                if not ob and (SRCDIR.startswith(('br_', 'bm_', 'bro_', 'gbr_', 'gbr113_', 'eft113_', 'brt113_', 'ggs113_', 'k1ama_bracket', 'efh_', 'roku_')) or SRCDIR in EFIGHT108):
+                if not ob and (SRCDIR.startswith(('br_', 'bm_', 'mh_', 'bro_', 'gbr_', 'gbr113_', 'eft113_', 'brt113_', 'ggs113_', 'k1ama_bracket', 'efh_', 'roku_')) or SRCDIR in EFIGHT108):
                     # 記事から入る試合（BOUTREVIEW・GBR）は、同じ大会の別の出典と名前の字が少し違うことがある（「富樫龍一」と「冨樫龍一」、
                     # 「栗本直基」と「栗本直樹」）。片方の名前が同じで、もう片方がよく似ていれば同じ試合（91回目）
                     a1, a2 = sbn(f1), sbn(f2)
@@ -974,11 +977,13 @@ def load():
                     b['rule'] = ''
                 if SRCDIR.startswith(('ama_', 'bm_', 'one')) and re.search(r'グラップリング|サブミッション|キック|柔術|KICK|BJJ|ネイキッド|ジャケット|ストライキング', x['title'] or ''):
                     b['rule'] = '柔術' if re.search('柔術|BJJ', x['title']) else 'キック' if re.search('キック|KICK|ストライキング', x['title']) else 'グラップリング'
-                if SRCDIR.startswith(('ama_', 'bm_', 'one')):
+                if SRCDIR.startswith('mh_'):
+                    b['rule'] = {'MMA': ''}.get(x.get('rule'), x.get('rule') or '')
+                if SRCDIR.startswith(('ama_', 'bm_', 'one', 'mh_')):
                     b['weight'] = x['title'] or ''   # 手で入れた大会と同じく、見出し（「ビギナー修斗 フライ級」）をそのまま
                 for k in ('1', '2'):
                     hit = by_name.get(norm(b[f'fighter{k}']), [])
-                    if SRCDIR == 'breakingdown' and len(norm(b[f'fighter{k}'])) < 4:
+                    if SRCDIR == 'breakingdown' and len(norm(b[f'fighter{k}'])) < 4 or SRCDIR.startswith('mh_') and len(norm(b[f'fighter{k}'])) < 4 and not re.fullmatch(r'[一-龥々]{3}', norm(b[f'fighter{k}'])):
                         hit = []   # BreakingDown はリングネームの短い選手が多い（「武尊」「誠」「エリー」は別の人）。3字以下の名前は、同じ名前の選手に結びつけない（作業E）
                     if len(hit) == 1:
                         b[f'fighter{k}_id'] = hit[0]
