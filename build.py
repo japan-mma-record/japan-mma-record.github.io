@@ -498,7 +498,7 @@ def load():
                                              ('ama_shooto', 'shooto_ama', 'ash', '', True),
                                              # 作業E：アマチュアDEEP公武堂ファイト（名古屋、ns-splash.com）と KROSS×OVER のアマチュア大会（公式ブログ）。fetchers/ama_mma.py、毎週。手で入れた大会より後の新しい大会
                                              ('ama_kobudo', 'deep_ama', 'akb', '', True), ('ama_kross', 'krossxover_ama', 'akx', '', True),
-                                             ('ama_ammac', 'ammac', 'aam', '', True),   # AMMAC（アマチュアMMAコンペティション）。同じ fetchers/ama_mma.py
+                                             ('ama_ammac', 'ammac', 'aam', '', True), ('ama_koshien', 'mma_koshien', 'amk', '', True),   # AMMAC（アマチュアMMAコンペティション）。同じ fetchers/ama_mma.py
                                              # 公式に結果の一覧が無い団体・大会：BOUTREVIEW の試合結果の記事（fetchers/boutreview_kick.py。2018年から。毎週）
                                              ('br_knockout', 'knockout', 'bko', 'キック', True), ('br_rebels', 'rebels', 'bre', 'キック', True),
                                              ('br_hoostcup', 'hoost_cup', 'bhc', 'キック', True), ('br_shinnihon', 'new_japan_kickboxing', 'bsn', 'キック', True),

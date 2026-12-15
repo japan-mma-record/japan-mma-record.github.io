@@ -1100,4 +1100,9 @@ ev, b, bad = ama_mma.parse('''<title data-react-helmet="true">11/8 KROSS×OVER C
 assert ev['date'] == '2026-11-08' and ev['name'] == 'KROSS×OVER CAGE.11 アマチュア大会' and not bad, (ev, bad)
 assert [(x['fighter1'], x['gym2'], x['winner'], x['method'], x['round'], x['time']) for x in b] == [('甲野 一', 'レンジャージム千葉', '1', 'TKO（パンチ連打）', '1', '1:09'),
     ('丙川 三', 'ALLIANCE', '2', '一本（フロントチョーク）', '', '0:39'), ('戊 五', 'B', '2', '判定3-0', '', '')], b
+assert ama_mma.method('TO 1R2分27秒 ※腕ひしぎ十字固め', False) == ('一本（腕ひしぎ十字固め）', '1', '2:27')
+assert ama_mma.method('三角絞め 1R1分53秒', False) == ('一本（三角絞め）', '1', '1:53') and ama_mma.method('TKO 2R2分12秒 ※パウンド', False) == ('TKO（パウンド）', '2', '2:12')
+assert ama_mma.method('SUB 1R 2\'29" タップアウト:肩固め', False) == ('一本（肩固め）', '1', '2:29') and ama_mma.method('TKO 2R 2\'16" レフェリーストップ:スタンドパンチ', False) == ('TKO（スタンドパンチ）', '2', '2:16')
+assert ama_mma.method('1R 1:58 RNC', False) == ('一本（RNC）', '1', '1:58')   # 「NC」を無効試合と読まない
+assert ama_mma.fighter('○木原 彩人(パンクラス大阪/14歳/中3)') == ('w', '木原 彩人', 'パンクラス大阪') and ama_mma.fighter('×小黒 剣政(愛知県立杏和高等学校2年)') == ('l', '小黒 剣政', '')
 print('ama_mma ok')

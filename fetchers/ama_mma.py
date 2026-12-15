@@ -1,5 +1,6 @@
 """アマチュアの MMA の大会の結果を主催者のページから自動で取り込む（作業E 9回目）。
  ・アマチュアDEEP公武堂ファイト（名古屋、主催スプラッシュ。ns-splash.com。MMA甲子園の中部地区大会を含む） → data/ama_kobudo/（団体 deep_ama、大会の番号は akb＋日付）
+ ・MMA甲子園（japan-mma1.com の【試合結果】の記事） → data/ama_koshien/（団体 mma_koshien、大会の番号は amk…）
  ・AMMAC のアマチュアMMAコンペティション（ammac-japan.org） → data/ama_ammac/（団体 ammac、大会の番号は aam＋日付）
  ・KROSS×OVER のアマチュア大会（ameblo.jp/krossoverfighting の「アマチュア … 試合結果」の記事） → data/ama_kross/（団体 krossxover_ama、大会の番号は akx＋記事の番号）
 まだ読んでいない新しい記事だけを読む（seen.tsv）。手で入れた大会（data/core/events.tsv の出典に住所があるもの）は読まない。
@@ -10,7 +11,7 @@
   ×春日 伊吹(禅道会 駒ヶ根道場)                          〇☆橋本 琉生☆(はしもとるい/リバーサルジム久喜)vs×蔡 宇(ちぇうひょく/レンジャージム千葉)
   ○鷲見 大翔(パラエストラ岐阜)                          1R 1′09″ TKO パンチ連打
   1R 1:43 RNC
-勝者は印だけで決める。印と採点の向きが逆の試合は入れない（ログに出す）。
+勝者は印だけで決める。印と採点の向きが逆の試合は入れない（ログに出す。MMA甲子園は勝者を先に書き採点は赤・青の順なので、印のとおり入れる）。
 
 使い方: python3 fetchers/ama_mma.py [名前(kobudo/kross) 保存したファイル]   （ファイルを渡すと表示だけ）
 """
@@ -26,12 +27,14 @@ import ama_shooto as A   # noqa: E402
 
 ROOT = A.ROOT
 HEAD = re.compile(r'^[◆・■▼]?\s*第\s*(\d+)(?:\.\d+)?\s*試合\s*(.*)$')
-RES = re.compile(r'^(?:延長|ポイント|旗)?\s*判定|^\d+\s*分|^\d+\s*秒|^\d\s*R|^(?:TKO|KO|SUB|不戦|反則|失格|無効|ノーコンテスト|ドロー|引き?分け|一本)|^\d+\s*[:′’\']\s*\d+|^※\s*ノーコンテスト|^[^()]{0,12}(?:ホールド|フック|絞め|締め|十字|チョーク|ロック|固め?|アームバー|スリーパー|RNC)$')
+RES = re.compile(r'^(?:延長|ポイント|旗)?\s*判定|^\d+\s*分|^\d+\s*秒|^\d\s*R|^(?:TKO|KO|SUB|TO|不戦|反則|失格|無効|ノーコンテスト|ドロー|引き?分け|一本)|^\d+\s*[:′’\']\s*\d+|^※\s*ノーコンテスト|^[^\s()]{2,14}\s+\d\s*R\s*\d+\s*分|^[^()]{0,12}(?:ホールド|フック|絞め|締め|十字|チョーク|ロック|固め?|アームバー|スリーパー|RNC)$')
 SITES = {
     'kobudo': {'lists': ['https://ns-splash.com/wp/'], 'dir': 'ama_kobudo',
                'link': r'(?s)<a [^>]*href="(https://ns-splash\.com/wp/(\d{6})amadeep[^"/]*/)"[^>]*>(.*?)</a>', 'title': r'結果', 'full': '{}'},
     'kross': {'lists': ['https://ameblo.jp/krossoverfighting/entrylist.html', 'https://ameblo.jp/krossoverfighting/entrylist-2.html'], 'dir': 'ama_kross',
               'link': r'(?s)<a [^>]*href="((?:https://ameblo\.jp)?/krossoverfighting/entry-(\d+)\.html)"[^>]*>(.*?)</a>', 'title': r'アマチュア.*結果', 'full': 'https://ameblo.jp{}'},
+    'koshien': {'lists': ['https://japan-mma1.com/result/', 'https://japan-mma1.com/result/page/2/'], 'dir': 'ama_koshien',
+                'link': r'(?s)<a [^>]*href="(https://japan-mma1\.com/result/([^"/]+)/)"[^>]*>(.*?)</a>', 'title': r'試合結果', 'full': '{}'},
 }
 
 
@@ -61,6 +64,7 @@ def get1(u):
 
 def lines_of(page):
     i = max(page.find('entry-content'), page.find('id="entryBody"'), page.find('data-uranus-component="entryBody"'))
+    i = i if i > 0 else page.find('<h1')
     b = page[page.find('>', i) + 1 if i > 0 else 0:]
     b = re.sub(r'(?s)<(script|style)\b.*?</\1>', '', b)
     b = re.sub(r'<br\s*/?>|</p>|</div>|</li>|</h\d>|</tr>', '\n', b)
@@ -78,7 +82,8 @@ def fighter(x):
         x = x[1:].strip()   # 「××田 英毅」
     m = re.match(r'^(.*?)\s*\((.*)\)\s*[0-9]?$', x)
     n, g = (m[1], m[2].strip()) if m else (x.split('(')[0], '')
-    p = g.split('/')
+    p = [y for y in g.split('/') if not re.fullmatch(r'\s*(?:\d+\s*歳|[小中高]\d|年[長中少]|未就学児)\s*', y)]   # MMA甲子園の「(パンクラス大阪／14歳／中3)」
+    g = '/'.join(p).strip()
     if len(p) > 1 and (re.fullmatch(r'[ぁ-んァ-ヶー・\s]+', p[0]) or re.search(r'年生|高等学校|高校', p[0])):
         g = '/'.join(p[1:]).strip()   # 「(はしもとるい/リバーサルジム久喜)」の読み、「(愛知県立緑丘高等学校1年生／ISHITSUNA MMA GYM)」の学校は所属にしない
     elif len(p) == 1 and re.search(r'年生|高等学校|高校', g):
@@ -108,20 +113,26 @@ def method(x, draw):
     d = re.sub(rf'\d+\s*{Q}\s*\d{{1,2}}\s*[″”“"\'′’秒]*', ' ', x)      # 時間
     d = re.sub(r'(?<!\d)\d\s*R(?![A-Za-z])', ' ', d)                     # ラウンド
     d = re.sub(r'\s+', ' ', d).strip()
+    d = re.sub(r'\d+分[—―ー-]秒', '', d)
     stop = bool(re.search(r'レフ[ェリ]\S*?ストップ', d))
-    d = re.sub(r'(?<=\S)\s+※.*$', '', d)                                 # 「KO 右フック ※佐々木は1R、膝蹴りにてダウンあり」の注
     d = re.sub(r'\(?レフ[ェリ]\S*?ストップ\)?\s*:?|テクニカルサブミッション\s*:?|タップアウト\s*:?|による$', ' ', d)
     d = re.sub(r'\s+', ' ', d).strip(' ※・:')
     m = re.match(r'(TKO|KO|SUB|一本|TS|S)(?![A-Za-z])\s*(.*)$', d) or re.match(r'(.*?)\s*(TKO|KO)$', d)
+    if d.startswith('TO ') or d == 'TO':
+        d, m = d[2:].strip(' ※・:') or '一本', None   # MMA甲子園・GRACHAN の「TO」（タップアウト）
+        m = re.match(r'(一本)()$', d)
+        if not m:
+            d, m = f'一本 {d}', re.match(r'(一本)\s*(.*)$', f'一本 {d}')
     k, det = '', d
     if m:
         k, det = (m[1], m[2]) if m[1] in ('TKO', 'KO', 'SUB', '一本', 'TS', 'S') else (m[2], m[1])
     det = re.sub(r'^\((.*)\)$', r'\1', det.strip(' ※・:')).strip()
+    det = re.sub(r'(?<=\S)\s+※.*$', '', det)   # 「KO 右フック ※佐々木は1R、膝蹴りにてダウンあり」の注
     det = re.sub(r'^勝ち\s*[※:]\s*|\s*による$', '', det)
     if det.count('(') != det.count(')'):
         det = det.strip('()') if det.strip('()').count('(') == det.strip('()').count(')') else ''
     if not k:
-        k = 'TKO' if stop or re.search(r'パウンド|ドクターストップ|出血|負傷|脱臼|打撃|パンチ', det) else '一本' if det else ''
+        k = 'TKO' if stop or re.search(r'パウンド|ドクターストップ|出血|負傷|脱臼|打撃|パンチ|ハンド|キック|蹴り|ストレート|アッパー|(?:右|左)フック', det) else '一本' if det else ''
     k = {'SUB': '一本', 'TS': '一本', 'S': '一本'}.get(k, k)
     if not det and stop and k == 'TKO' and not m:
         det = 'レフェリーストップ'
@@ -143,6 +154,16 @@ def parse(page, kind):
             elif m:
                 d = re.search(r'(\d{4})年(\d{1,2})月(\d{1,2})日', m[2])
                 ev['date'] = f'{d[1]}-{int(d[2]):02d}-{int(d[3]):02d}' if d else ''
+    elif kind == 'koshien':
+        L = [re.sub(r'^(?:SPONSOR|コメント:).*', '', x) for x in L]
+        ev['name'] = re.sub(r'^【試合結果】\s*(?:\d{4}年\d{1,2}月\d{1,2}日)?\s*', '', A.clean(H.unescape(re.sub(r'<[^>]+>', '', (re.search(r'(?s)<h1[^>]*>(.*?)</h1>', page) or [0, ''])[1]))))
+        for x in L[:40]:
+            d = re.search(r'(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日', x)
+            if d and not ev['date'] and not re.match(r'\d{4}\.\d', x):
+                ev['date'] = f'{d[1]}-{int(d[2]):02d}-{int(d[3]):02d}'
+            m = re.match(r'^会場\s*:\s*(.*)$', x) or re.search(r'\d{1,2}日\([^)]*\)\s*(\S+・\S+)$', x)
+            if m and not ev['venue']:
+                ev['venue'] = m[1]
     elif kind == 'kobudo':
         for x in L[:40]:
             m = re.search(r'【開催日時】\s*(\d{4})年(\d{1,2})月(\d{1,2})日', x)
@@ -172,7 +193,7 @@ def parse(page, kind):
                 cur[2].append(x)
             continue
         if cur:
-            b = bout(*cur)
+            b = bout(*cur, kind)
             if b:
                 bouts.append(b)
             elif b is None:
@@ -192,7 +213,7 @@ def parse(page, kind):
     return ev, keep, bad
 
 
-def bout(no, title, body):
+def bout(no, title, body, kind=''):
     f, me = [], ''
     for x in body[:9]:
         x = re.sub(r'[☆★🔻]', '', x).strip()
@@ -231,7 +252,7 @@ def bout(no, title, body):
         mt = method(me, win == 'draw')
     susp = False
     s = re.findall(r'(\d)\s*-\s*(\d)', me) if '判定' in me else []
-    if win in ('1', '2') and s and s[-1][0] != s[-1][1] and (s[-1][0] > s[-1][1]) != (win == '1'):
+    if kind != 'koshien' and win in ('1', '2') and s and s[-1][0] != s[-1][1] and (s[-1][0] > s[-1][1]) != (win == '1'):
         susp = True
     if not mt[1] and mt[2] and re.findall(r'\d\s*分\s*(?:\d+秒)?\s*×?\s*(\d)\s*R', title) == ['1']:
         mt = (mt[0], '1', mt[2])
@@ -270,6 +291,21 @@ def run(kind, getter=A.get):
             continue   # 結果がまだ書かれていないページは、次の週にまた読む
         if bs and (not ev['date'] or ev['date'] > datetime.date.today().isoformat()):
             note, bs = '日付が読めない', []
+        if bs and kind == 'koshien':
+            # 中部地区大会は公武堂ファイト、全国大会は GRACHANチャレンジと同じ日なので、もう入っている試合は外す
+            pr = {}
+            for d in ('core', 'ama_kobudo', 'auto'):
+                for x in A.read(os.path.join(ROOT, 'data', d, 'bouts.tsv')):
+                    pr.setdefault(frozenset((A.nn(x.get('fighter1')), A.nn(x.get('fighter2')))), set()).add(x.get('event_id') or x.get('sb_id'))
+            dt = {}
+            for d in ('core', 'ama_kobudo', 'auto'):
+                for x in A.read(os.path.join(ROOT, 'data', d, 'events.tsv')):
+                    dt[x.get('event_id') or x.get('sb_id')] = x.get('date') or ''
+            near = lambda i: dt.get(i) and abs((datetime.date.fromisoformat(dt[i]) - datetime.date.fromisoformat(ev['date'])).days) <= 4
+            n0 = len(bs)
+            bs = [x for x in bs if not any(near(i) for i in pr.get(frozenset((A.nn(x['fighter1']), A.nn(x['fighter2']))), ()))] if ev['date'] else bs
+            if len(bs) < n0:
+                note = f'{n0 - len(bs)}試合はほかの大会に入っている'
         for x in bad:
             print('読めなかった試合', u, x)
         print(t, '→', ev, len(bs), note)
