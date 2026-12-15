@@ -2094,6 +2094,13 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **次の一番の鉱脈はパラエストラ北九州のブログ（prakitakyu.blog59.fc2.com、2008年〜）**：主催のコパ・パラエストラ・サウス・ジャパン（2001〜2019年）の公式結果がある。FC2 は一度にたくさん読むと 503・403 で断るので、**1回に数ページだけ、間をあけて**読む（この回は1,400ページを一度に頼んで断られた）。読むもの：blog-entry-2490（2018年）・2712〜2716（2019年の前後）・2190〜2205（2017年）・1638〜1645（2015年）。
   - 団体キー striking_challenge（ストライキングチャレンジ、アマチュアキック。standup_promotions と amateur_promotions）も足した。
   - data/gap_bouts に試合を書くときは、その大会の id を data/gap_bouts/events.tsv にも1行書く（無いと何も言われずに試合が入らない。前からある e09298 のように海外の記録サイトの大会は無くても入る）。
+- 8回目（2026-12-16 朝）に分かったこと・作ったしくみ：
+  - **ローマ字の選手の漢字は、ジムの「帯昇格者の一覧」で見つかる**。道具は **fetchers/gym_names.py**（使い方はファイルの頭。dump＝ページを取る、scan＝同じジムで姓も名も読みの合う漢字の名前を探す、add＝data/en_links_manual.tsv に足す）。読み終えたページは data/bjj_quality_progress.tsv の「8回目」の行。
+  - いちばん良い出典：トライフォースの「帯取得者リスト」（www.triforce-bjj.com/belt-system/promotion-members-list/tri-force-<支部>/。漢字・ローマ字・帯・取得日が並ぶ。約1,700人分の読みを data/bjj_readings.tsv に入れた。大会で出たときに自動でつながる）、ASJJF の機関誌（files.asjjf.org/public/magazine/N/pdf/N.pdf、N＝1〜15。年間ランキングと試合の写真の説明に漢字とローマ字。pymupdf で読むと字が欠けない）、The パラエストラ沖縄のブログ（「久高将紀（くだかしょうき）」のように読みつき）、市役所の「市長表敬」の発表、レグナムJAM の出場選手の一覧（legnumjam.com の PDF）。
+  - 検索は WebSearch の extended で「ジム名 帯昇格 大会結果 優勝 選手」のように引き、jbjjf.com・btbrasil・jiujitsunerd を blocked_domains で外すとジムのページが出る（standard では出ない）。
+  - 読めなかったサイト（断られた・つながらない。くり返さない）：tatoru.com、masterjapan.jp、tf-tenma.com、ragnarok-bjj.com（名字だけ）、bjj.cave-gym.com（名字だけ）、sakura-jiu-jitsu.com（名字だけ）、福住柔術・UNITED GYMなどの「○○さん」だけのブログ。
+  - **data/same_person.tsv・aliases.tsv の to がローマ字の名前だと、en_links で漢字につないでも、ページの名前がローマ字に戻る**（14人がそうなっていた）。漢字が分かったら to を漢字に書きかえる。gym_names.py の add が知らせる。
+  - 読みの表（data/bjj_readings.tsv）を増やすと、en_links.py の「その漢字でその読みは使われたことがあるか」の数え方が変わり、前からのつなぎが数件外れることがある（この回は11組を manual に戻した）。作り直したら git の前の版と比べる。
 
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
 - BreakingDown（団体 breakingdown、大会の番号は bdn＋日付）は fetchers/breakingdown.py が eFight の「全試合結果」の記事（タグ 809）から data/breakingdown/ に書き、毎週火曜に breakingdown.yml が新しい大会を足す。2026年12月14日で37大会（BreakingDown1〜22・.5 の大会・LEGEND FIGHT）724試合。
