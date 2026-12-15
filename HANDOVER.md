@@ -32,6 +32,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | ASJJF・SJJJF の日本の大会のトーナメント表の取り込み（asjjf_bracket.yml） | 毎週火曜 6:43（土・日・祝日は 22:03 も。1回は最大95分、残りは次の回） | fetchers/asjjf_bracket.py（asjjf.org の公開のトーナメント表 /public/brackets/<大会番号>。2026年の大会から見られる。2021〜2025年の大会は sjjif.com の同じ番号の表〔作業G 4回目〕。読んでいない大会があるうちは続けて動く。大会は BJJ MATCH LOG の一覧の ASJJF/SJJJF と data/bjj_official/asjjf.tsv。手で試すときは workflow_dispatch の ids・max_min） | data/auto/asjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分の表の SVG） |
 | ブルテリア（浜松）の大会の入賞者の取り込み（bullterrier.yml） | 毎週火曜 5:17（土・日・祝日は 22:03 も） | fetchers/bullterrier.py（ブルテリアブログ bjj.livedoor.biz のカテゴリー「コパブルテリア」の1ページ目の「公式結果」の記事。名前と所属の切れ目が [読み] で分からない行は入れない。data/podium.tsv に同じ日のブルテリアの入賞がある大会は読まない。手で試すときは workflow_dispatch の urls と dry=true） | data/auto/bullterrier/（podium・done） | あり（記事の読み取り） |
 | Level-G（グラップリング）のオープン大会の入賞者の取り込み（levelg.yml） | 毎週火曜 5:27（土・日・祝日は 22:03 も） | fetchers/levelg.py（公式の結果一覧 levelggrappling.com/results/ の題名に「オープン」と「結果」のある記事。名前と所属の切れ目は（ ）。同じ見出しが2回ある区分は入れない。data/podium.tsv に同じ日の level_g の入賞がある大会は読まない。プロの大会・アマチュアのワンマッチは KROSS×OVER の大会に入っているので読まない） | data/auto/levelg/（podium・done） | あり（記事の読み取り） |
+| Amateur QUINTET（アマチュアの5人制グラップリング団体戦）の全チーム・優勝・準優勝のメンバーの取り込み（amaqui.yml） | 毎週水曜 5:41 | fetchers/amaqui.py（JBJJF のサイトの【公式結果】Amateur QUINTET の記事からつながる Google スプレッドシート） | data/auto/amaqui/（teams.tsv・podium.tsv・seen.tsv） | あり（大会ページ・選手ページ） |
 | KOK（キッズの柔術大会）の入賞者の取り込み（kok.yml） | 毎週火曜 5:33（土・日・祝日は 22:05 も） | fetchers/kok.py（公式結果の一覧 king-of-kids.com/result.html → 大会のページ。書き方が2通りある。手で入れた大会〔data/podium.tsv の kok〕と同じ日付は読まない） | data/auto/kok/（podium・done） | あり |
 | ブラジルブログの ART・KIT・ADCC JAPAN・PEACE CUP・COPA ALMA などの試合と入賞者の取り込み（btbrasil_local.yml） | 毎週火曜・金曜 5:53 | fetchers/btbrasil_local.py（今月と先月の記事の題名の「【結果】」と、上の PROMO の言葉で選ぶ。新しい興行は PROMO に1行足す。題名だけログに出る「団体が決まっていない結果の記事」を見る） | data/auto/btbrasil_local/（events・bouts・gyms・podium・done） | あり |
 | パラエストラの公式ブログの試合結果の記事から、6団体以外のローカルの大会の試合と入賞者（paraestra_news.yml） | 毎週水曜・土曜 5:37 | fetchers/paraestra_news.py（試合結果/BJJ・試合結果/組技系・主催大会/結果・団体戦のカテゴリーの新しい2ページ → data/auto/paraestra_news/）。前からある大会（同じ日に同じ人がいる・同じ団体・同じ大会名）には、まだ載っていない人・試合だけを足す。団体は PROMO の言葉で決め、決まらない大会は bjj_local（各地の柔術・グラップリング大会）に入る。6団体・海外・総合の試合は入れない |
@@ -1977,6 +1978,15 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - AJP の公式（ajptour.com）と smoothcomp の結果ページは読めない。2017〜2019年の International Pro・National Pro は未入手。
   - 足した大会の番号は e24001〜e24014（e21xxx・e23xxx はほかの担当が使っている。次は e24015 から）。団体 ajp_tokyo の表示名を「AJP（アブダビ柔術プロ）の日本の大会」に広げた。
   - ほかの担当の番号とぶつかって rebase できないときは、自分のコミットの足した行だけを最新の main に足し直すのが早い（前からある行は消さない）。
+
+- 2026-12-16（10回目）に分かったこと：
+  - **Amateur QUINTET の公式結果は JBJJF のサイトにある**（www.jbjjf.com/category/news/result/amateur-quintet/。2018年の .1、2019年の地方11大会と全日本、2026年の横浜）。記事に優勝チームのメンバー、PDF・スプレッドシートに全チームと勝ち上がり（赤い線が勝ち）。13大会の全チームを data/teams.tsv に、優勝・準優勝のメンバーを「団体戦 …」の区分で data/podium.tsv に入れた。2026年からは amaqui.yml が自動で読む。
+  - **団体戦の入れ方**：大会のページのチームの表は、メンバーを「先鋒X・次鋒Y…」の形で書いたときだけ名前が出る（template/app.js の teamView）。並び順が分からないときは team の列に「チーム名（A、B、C）」と書く。入賞者の team の列にはその場かぎりのチーム名を書かない（選手の「所属」に出てしまうため。ジムの名前のときだけ書く）。勝ち抜き戦の試合が入っている大会に teams.tsv を足すと試合の表示が変わるので、Amateur QUINTET Shikoku 2019 は入賞だけにした。
+  - **レスリング・スピリッツ**（wrestling-spirits.jp、`wp-json/wp/v2/posts?search=グラップリング` と `?include=番号,番号`）：世界レスリング連合の世界グラップリング選手権（2008〜2026年）の日本の選手の全試合と入賞、国内の選考会。日本レスリング協会のグラップリング委員会の旧サイト grapplingjapan.gouketu.com/taikai-kekka.html に第1回全日本（2014年）の全入賞者。団体は uww_grappling。2015〜2019年・2022〜2023年・2026年5月の国内の選考会の結果は見つからない。世界パンクラチオン選手権（2010年〜。岡倫之の3冠、久能孝徳 ほか）の記事も同じサイトにあるが、総合に近い競技なので入れていない（総合の担当へ）。
+  - **FIGHTS SPIRAL の選手のページ（約6,000）を全部取って、グラップリング・柔術の行（背景色 #666666・#400080）をこのサイトの試合と比べた**：日本の試合で無いものはほとんど無かった。大会のページからは コパ日本海2007・COPA ALIVE 2006・SAW 全日本体重別関節道選手権 2004・2005・第1回グランドレスリング選手権・LUTADOR 2006 東北 を足した。もう見なくてよい。
+  - ゴング格闘技の大会一覧（2019年〜）の「グラップリング」「柔術」の大会と、ニュースの /news?category=grappling（7ページ、144本）を全部見て、無かったのは Amateur QUINTET と NEXUS GAMES 01 の団体戦だけだった（足した）。SIT vol.1 はエキシビションだけ。
+  - 足した大会の番号は e24015〜e24027（次は e24028 から）。
+  - GBR の月ごとの試合結果一覧（gbring.com/sokuho/result/all_topics_年月.htm、2004〜2013年）の柔術・グラップリングの見出しは全部見た（抜けは DESAFIO 2 だけ、足した）。プロ柔術MATSURI 第1戦・第2戦（2010-08-01）の結果の一覧は見つからない。
 
 ### 作業H（柔術の選手ページと入賞記録の「質」の担当。2026年12月15日から3時間ごと。進み具合は data/bjj_quality_progress.tsv）
 - 新しい大会・入賞者は足さず（作業D・F の担当）、今ある柔術の入賞記録の名前・所属・区分・選手ページのまざりを直す。黒帯の入賞がある選手の一覧は data/bjj_blackbelts.tsv（fighter_id, name, team〔いちばん新しい入賞の所属〕, first_black_event, first_black_date, first_black_promotion, black_podiums, source_url。_site を作ったあとに作り直す）。

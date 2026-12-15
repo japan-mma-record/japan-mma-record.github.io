@@ -1745,7 +1745,7 @@ def load():
     _ngk = lambda d, pl, n, dv: ((d or '')[:7], str(pl or ''), norm(n).lower(), div_ja(dv))
     _ngs = {_ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) for r in read_tsv(os.path.join(DATA, 'podium.tsv'))
             if r.get('promotion') == 'jbjjf' and 'ノーギ' in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '')}
-    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')):
         if r.get('promotion') == 'jbjjf' and 'ノーギ' not in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '') and \
                 _ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) in _ngs:
             continue
@@ -2437,7 +2437,7 @@ def main():
     os.makedirs(os.path.join(OUT, 'f'))
 
     # 団体戦の結果（data/teams.tsv）だけがある大会も載せる
-    team_keys = {(r.get('date', ''), methods.event_name(r.get('event_name_ja'))) for r in read_tsv(os.path.join(DATA, 'teams.tsv'))}
+    team_keys = {(r.get('date', ''), methods.event_name(r.get('event_name_ja'))) for r in read_tsv(os.path.join(DATA, 'teams.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'teams.tsv'))}
     # 海外で開かれた大会の日付は日本時間にする（現地の日付は LD に残し、カッコで出す）。開催地の決め方と始まる時刻の目安は tzlocal.py
     global LD
     LD = {}
@@ -3240,7 +3240,7 @@ def main():
     for e in ev:
         by_dn.setdefault((e['date'], methods.event_name(e.get('name_full') or e['name'])), e['event_id'])
         by_dn.setdefault(('', methods.event_name(e.get('name_full') or e['name'])), e['event_id'])
-    for r in read_tsv(os.path.join(DATA, 'teams.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'teams.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'teams.tsv')):
         nm = methods.event_name(r.get('event_name_ja'))
         eid = by_dn.get((r.get('date', ''), nm)) or by_dn.get(('', nm))
         if eid:

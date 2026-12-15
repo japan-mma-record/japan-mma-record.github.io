@@ -950,6 +950,15 @@ assert [x[3:8] for x in _r[2]] == [['グラップリング（サブミッショ�
 assert _r[3] == 3   # （ ）の無い行・見出しが2回ある区分は入れない
 assert _lg.event_date('12／20東京オープン大会結果', '<time datetime="2027-01-05T') == '2026-12-20'
 print('Level-G のオープン大会の公式結果の読み取り ok')
+# Amateur QUINTET の公式結果（エントリーリストとトーナメント表）の読み取り（fetchers/amaqui.py。作業F 2026-12-16）
+import amaqui as _aq
+import csv as _csv
+import io as _io
+_r = _aq.results(*(list(_csv.reader(_io.StringIO(read(n)))) for n in ('amaqui_entry.csv', 'amaqui_bracket.csv')))
+assert len(_r) == 17 and _r[0] == ('男子ライト級 エキスパート 合計370kg以下', 'Team IXS presented by ｻﾌﾞ塾', ['八木隆志', '山口源樹', '橋本敦貴', '浜名海歩', '喜田隼斗'], '優勝'), _r[:1]
+assert [(x[1], x[3]) for x in _r if x[0].startswith('マスター')][:2] == [('腕グループ', '優勝'), ('佐野さん以外全員黒帯', '準優勝')], _r
+assert _aq.division('Do-Gi QUINTET Female Regular Weight Beginner', '260') == '道着 女子レギュラー級 ビギナー 合計260kg以下'
+print('Amateur QUINTET の公式結果の読み取り ok')
 # KOK（キッズの柔術大会）の公式結果の読み取り（fetchers/kok.py。作業F 2026-12-15）
 import kok as _kk
 _pg = ('<div class="class_title"><span class="i_class">RESULT</span>白灰キッズカーニバル2024</div><a href="comp/shiro_hai2025/"><img></a>'
