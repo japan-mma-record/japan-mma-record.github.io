@@ -1464,6 +1464,20 @@ print('柔術の大会名の書き方 ok')
 assert _m119.event_name('RISE ZERO_20180415') == 'RISE ZERO 2018.4.15' and _m119.event_name('RISE WEST ZERO|2023.3.12') == 'RISE WEST ZERO 2023.3.12'
 assert _m119.event_name('Fighting NEXUS vol.9 2017.5.21(sun) in SHINJUKU FACE') == 'Fighting NEXUS vol.9' and _m119.event_name('Fighting NEXUS vol.46') == 'Fighting NEXUS vol.46'
 print('日付の付いた大会名 ok')
+# トーナメント表の試合から優勝・準優勝・3位を出す（build.py の podium_from_bouts）・ジムの大会結果の読み取り（gym_links.py）（作業D 13回目）
+import collections as _cl13, datetime as _dt13, gym_links as _gl13
+_ns13 = {'collections': _cl13}
+_i13 = _bs.index('def podium_from_bouts')
+exec(_bs[_i13:_bs.index('\ndef ', _i13 + 5)], _ns13)
+_pfb = _ns13['podium_from_bouts']
+assert _pfb([('A', 'B', '1'), ('C', 'D', '2'), ('A', 'D', '2')]) == [(1, 'D'), (2, 'A')]   # 1つも勝っていない3位は入れない
+assert _pfb([('A', 'X', '1'), ('C', 'D', '2'), ('E', 'F', '1'), ('B', 'G', '1'), ('A', 'E', '1'), ('D', 'B', '1'), ('A', 'D', '1')]) == [(1, 'A'), (2, 'D'), (3, 'E'), (3, 'B')]
+assert _pfb([('Y', 'K', '2'), ('E', 'Y', '1'), ('K', 'E', '2')]) == [(1, 'E'), (2, 'K')]   # 3人の組
+assert _pfb([('A', 'B', '1')]) == [(1, 'A')] and _pfb([('A', 'B', '1'), ('C', 'D', '1')]) == [] and _pfb([('A', 'B', '')]) == []
+assert _gl13.parse('2025年12月6日(土)\n早川 拓德 選手\n白帯 アダルト18 ライトフェザー級 3回戦敗退\n鶴田 直也 選手\n白帯 マスター36 ルースター級 優勝 / オープンクラス 3位') == [
+    (_dt13.date(2025, 12, 6), '鶴田 直也', (False, '白', 'マスター2', 'ルースター級', False), '1'), (_dt13.date(2025, 12, 6), '鶴田 直也', (False, '白', 'マスター2', 'オープンクラス', False), '3')]
+assert _dj('アダルト茶帯メイオペザード級') == 'アダルト茶帯 ミディアムヘビー級' and _dj('アダルト茶帯スペルペザード級') == 'アダルト茶帯 スーパーヘビー級'
+print('トーナメント表からの入賞・ジムの大会結果 ok')
 # 取り込みが止まっていないかの確認（health_check.py。120回目）
 import datetime as _dt120, health_check as _hc
 assert [_hc.limit_days(x) for x in (['15 20 * * *'], ['30 20 * * 2'], ['3 13 * * *', '27 20 * * 1'], ['40 19 1 * *'], ['0 3 1 1 *'])] == [4, 16, 4, 40, None]

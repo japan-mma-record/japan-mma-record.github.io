@@ -371,6 +371,7 @@ def load():
         ib_b = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, 'auto', _dir, 'bouts.tsv')):
             r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
+            r['_src'] = _dir   # 下で入賞者の足りない区分を補うとき（podium_from_bouts）に使う
             ib_b[r['event_id']].append(r)
         for e in read_tsv(os.path.join(DATA, 'auto', _dir, 'events.tsv')):
             n = next((_ibn(u) for u in (e.get('sources') or '').split() if _ibn(u)), None)
@@ -2070,6 +2071,31 @@ def load():
         open(os.environ['MLDUP'], 'w').write('\n'.join('\t'.join(map(str, x)) for x in MLDUP))
     if mt:
         print(f'柔術の入賞記録（BJJ MATCH LOG）から足した入賞: {nml:,}件（1つの区分に優勝・準優勝が3人以上いて、data/podium.tsv に同じ入賞が見つからなかった行: {nbroken:,}件）・公式の全部の入賞がある大会で名前の書き方だけ違うもの {nfull:,}件、同じ大会の中で名前の書き方違いの二重 {nsame2:,}件、公式の優勝・準優勝がもういる区分の読み違い {nbad2:,}件は足さない')
+    # 公式の入賞者の一覧に無い区分（Asia Jiu Jitsu Cup 2025 など、入賞者の出典が一部しかない大会）は、公式のトーナメント表の試合（data/auto/asjjf_bracket）から、
+    # 優勝（その区分で負けの無い選手）と、1つ以上勝って決勝・準決勝まで進んだ準優勝・3位だけを足す。公式の入賞者が分かっている約230大会と比べて99%前後同じになる形だけにしている
+    # （1回戦で負けただけの選手は、公式では順位が付かないことが約1割あるので入れない）。作業D 2026-12-15
+    _wt = lambda d: re.sub(r'（[^（]*kg[^（]*）$', '', d or '', flags=re.I)
+    _bgym = {}
+    for r in read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')):
+        _bgym[(r.get('event_id'), str(r.get('match_no') or '').strip(), alias(r.get('name')))] = r.get('gym') or ''
+    nbp = collections.Counter()
+    for k in sorted(bouts):
+        rows = [b for b in bouts[k] if str(b.get('_src') or '') == 'asjjf_bracket']
+        if not rows or k not in events:
+            continue
+        have = {_wt(p[0]) for p in PODIUM.get(k) or []}
+        dv = collections.defaultdict(list)
+        for b in rows:
+            dv[div_ja(b.get('weight') or '')].append(b)
+        for d, bs in dv.items():
+            if not d or _wt(d) in have:
+                continue
+            for pl, n in podium_from_bouts([(b.get('fighter1'), b.get('fighter2'), str(b.get('winner') or '')) for b in sorted(bs, key=lambda b: int(b.get('_ono') or b.get('match_no') or 0))]):
+                g = next((_bgym[x] for b in reversed(bs) for x in [(b.get('_oeid') or b.get('event_id'), str(b.get('_ono') or b.get('match_no') or '').strip(), n)] if x in _bgym), '')
+                PODIUM[k].append([d, str(pl), n, g, ''])
+                nbp[k] += 1
+    if nbp:
+        print(f'公式のトーナメント表から足した入賞（入賞者の一覧に無い区分）: {sum(nbp.values()):,}件（{len(nbp)}大会）', dict(nbp.most_common(12)))
     # 表彰台から作った大会（j…・m…）にも data/venues.tsv の会場を入れる（上の会場の補いはこれらの大会ができる前に動くため）
     for r in read_tsv(os.path.join(DATA, 'venues.tsv')):
         e = events.get(r.get('event_id'))
@@ -2267,6 +2293,40 @@ def strip_sponsor(n):
     return m or n
 
 
+def podium_from_bouts(bs):
+    """1つの区分の全試合（(選手1, 選手2, 勝者 '1'/'2') を試合の順に並べたもの）から、はっきり決まる順位だけ [(順位, 名前)] を返す。
+    勝ち抜き戦と3人の組（負けた選手が3人目と戦う形）だけを読み、勝敗の分からない試合・組がいくつもある区分は読まない。
+    準優勝・3位は、その区分で1つ以上勝った選手だけ（1つも勝っていない選手は、公式の入賞者に入っていないことがあるため）。作業D 2026-12-15"""
+    won, lost = collections.Counter(), collections.Counter()
+    for a, b, w in bs:
+        if w not in ('1', '2') or not a or not b or a == b:
+            return []
+        won[a if w == '1' else b] += 1
+        lost[b if w == '1' else a] += 1
+    ppl = set(won) | set(lost)
+    und = [p for p in ppl if not lost[p]]
+    if len(und) != 1:
+        return []
+    ch = und[0]
+    a, b, w = bs[-1]
+    if (a if w == '1' else b) != ch:   # 最後の試合が決勝のはず
+        return []
+    ru = b if w == '1' else a
+    out = [(1, ch)]
+    if len(ppl) == 3 and len(bs) == 3 and sorted(won[p] for p in ppl) == [0, 1, 2]:
+        return out + [(2, p) for p in ppl if won[p] == 1]
+    if len(bs) != len(ppl) - 1 or max(lost.values()) > 1:
+        return out if len(ppl) == 2 else []
+    if won[ru]:
+        out.append((2, ru))
+    semi = []
+    for p in (ch, ru):
+        prev = [x for x in bs[:-1] if p in x[:2]]
+        if prev:
+            semi.append(prev[-1][1] if prev[-1][0] == p else prev[-1][0])
+    if len(semi) == 2:   # 準決勝が2つあるときだけ（3人の区分は、3人目の順位が公式でまちまち）
+        out += [(3, p) for p in semi if won[p]]
+    return out
 def podium_html(ps):
     if not ps:
         return ''
