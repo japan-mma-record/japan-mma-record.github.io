@@ -1733,6 +1733,8 @@ def load():
     mt = read_tsv(os.path.join(DATA, 'matchlog', 'tournaments.tsv'))
     mp = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'matchlog', 'podium.tsv')):
+        if r.get('tid') == '510':
+            continue   # GroundImpact WEST JAPAN 2016 のページには、2017年の East JAPAN 2017 の入賞者が丸ごと載っている（作業H 2026-12-15 4回目）
         if r.get('tid') == '353':   # 第1回西日本チーム対抗（団体戦）は、チーム名の後ろ半分（「GYM」「CORE」）が選手名になっているので、data/podium.tsv に書いたものを使う（作業H 2026-12-15 3回目）
             continue
         # 名前の読み違いを直す（作業H 2026-12-15）：①頭の「#」「##」（ASJJF の2026年の大会。印が名前に付いて別の選手ページになっていた）
@@ -1779,7 +1781,7 @@ def load():
         'event', 'only', 'kids', 'kid', 'master', 'masters', 'adult', 'adults', 'open', 'international', 'st', 'nd', 'rd', 'th', 'cup', 'day'}
     nml = 0
     nbroken = 0
-    nfull = nsame2 = 0
+    nfull = nsame2 = nbad2 = 0
     MLDUP = []
     PFULL = {ibk(r.get('url')) for r in read_tsv(os.path.join(DATA, 'podium_full.tsv'))} - {None}
     for t in mt:
@@ -1877,6 +1879,11 @@ def load():
         for c in sib:
             for i, p in enumerate(PODIUM[c]):
                 have.setdefault((str(p[1]), norm(p[2]).lower()), []).append((c, i))
+        offp = collections.defaultdict(list)   # JBJJF の公式結果（data/podium.tsv）の（区分, 優勝・準優勝）の人。下の (d) で使う
+        if pr == 'jbjjf':
+            for i, p in enumerate(PODIUM[k]):
+                if str(p[1]) in ('1', '2'):
+                    offp[(p[0], str(p[1]))].append((p[2], p[3]))
         for r in rows:
             name = alias(r.get('name') or '')
             if not name:
@@ -1884,8 +1891,8 @@ def load():
             _dv = (r.get('division') or '').strip()
             if _dv and (dn(_dv) == dn(t.get('name')) or re.search(r'トーナメント|選手権', _dv)):
                 continue   # 区分の欄に大会名が入った行（キッズオープントーナメントなどで、名前が名字だけ。正しい区分の同じ入賞が data/podium.tsv にある。作業D 2026-12-14）
-            if pr == 'jbjjf' and 'ノーギ' not in nm and '帯' not in _dv and _ngk(d, r.get('place'), name, _dv) in _ngs:
-                continue   # 同じ日のノーギの大会の入賞（上の説明）
+            if t.get('tid') in ('993', '995', '1000') and '帯' not in _dv:
+                continue   # 2008年の道着の3大会（第2回全日本新人・第2回北海道・第1回九州オープン）に載っている、同じ日のノーギの大会の入賞（上の説明）
             if re.match(r'(団体|※)', _dv):
                 continue   # 結果ページの「団体成績」「団体優勝」「※（1人の区分）」の見出しを区分と読んだ行（区分の違う同じ入賞が data/podium.tsv にある。作業D 2026-12-14）
             dv = div_ja(r.get('division'))
@@ -1957,6 +1964,20 @@ def load():
                 if r.get('athlete_id') and hit[0] and (dn(PODIUM[hit[0][0]][hit[0][1]][2]) == dn(name) or dn(_PODEN.get(hit[0])) == dn(name)):
                     PAID[hit[0]] = r['athlete_id']
                 continue
+            # (d) JBJJF の公式結果にその区分の優勝・準優勝がもうあって、①この人が同じ大会の同じ順位で別の区分に入っている（区分の読み違い。
+            # フルッタフルッタ柔術カップ2020 の「ピーウィー3灰帯ライト級」の人が「ピーウィー3白帯フェザー級」にも出ていた）
+            # ②名前の読み違い（「川﨑淳平 Junpei Kawasaki」「岩本健汰 Kenta Iwamotoストライプル」「Denis Biryukov CARPE」「Jos辿 Sebasti達o」、
+            # 名前だけの「シゲタカ」）なら重ねない。1つの区分に優勝が2人いるように見えていた（作業H 2026-12-15 4回目）
+            _of = offp.get((dv, str(r.get('place'))))
+            if _of:
+                _j = lambda x: re.sub(r'[^ぁ-んァ-ヶー一-龥々]', '', re.split(r'[A-Za-z]', unicodedata.normalize('NFKC', x or ''), maxsplit=1)[0]).translate(ITAIJI)
+                _l = lambda x: set(re.findall(r'[a-z]{3,}', unicodedata.normalize('NFKD', x or '').encode('ascii', 'ignore').decode().lower()))
+                if have.get((str(r.get('place')), norm(name).lower())) or any(
+                        (len(_j(name)) >= 3 and _j(name) == _j(o)) or len(_l(name) & _l(o)) >= 2
+                        or (dn(ot) == dn(r.get('team')) and len(norm(name)) <= 4 and not re.search(r'[A-Za-z]', name) and d[:4] <= '2007' and _j(name)[-1:] == _j(o)[-1:])
+                        or (dn(ot) == dn(r.get('team')) and re.fullmatch(r'[ァ-ヶー]{2,5}', norm(name) or '')) for o, ot in _of):
+                    nbad2 += 1
+                    continue
             if not PFULL.isdisjoint({ibk(u) for u in (e.get('sources') or '').split()}):
                 # 公式の結果ページの全区分の入賞者が data/podium.tsv にある大会（data/podium_full.tsv。作業D 2026-12-15）。ここに残るのは、選手の登録の名前が
                 # 後で変わって書き方が違うだけの同じ入賞（「Conrado Jonathon Aponte IV」と「Conrad Jonathon Aponte」など）なので足さない。
@@ -2000,7 +2021,7 @@ def load():
     if os.environ.get('MLDUP'):
         open(os.environ['MLDUP'], 'w').write('\n'.join('\t'.join(map(str, x)) for x in MLDUP))
     if mt:
-        print(f'柔術の入賞記録（BJJ MATCH LOG）から足した入賞: {nml:,}件（1つの区分に優勝・準優勝が3人以上いて、data/podium.tsv に同じ入賞が見つからなかった行: {nbroken:,}件）・公式の全部の入賞がある大会で名前の書き方だけ違うもの {nfull:,}件、同じ大会の中で名前の書き方違いの二重 {nsame2:,}件は足さない')
+        print(f'柔術の入賞記録（BJJ MATCH LOG）から足した入賞: {nml:,}件（1つの区分に優勝・準優勝が3人以上いて、data/podium.tsv に同じ入賞が見つからなかった行: {nbroken:,}件）・公式の全部の入賞がある大会で名前の書き方だけ違うもの {nfull:,}件、同じ大会の中で名前の書き方違いの二重 {nsame2:,}件、公式の優勝・準優勝がもういる区分の読み違い {nbad2:,}件は足さない')
     # 表彰台から作った大会（j…・m…）にも data/venues.tsv の会場を入れる（上の会場の補いはこれらの大会ができる前に動くため）
     for r in read_tsv(os.path.join(DATA, 'venues.tsv')):
         e = events.get(r.get('event_id'))

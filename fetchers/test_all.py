@@ -434,6 +434,16 @@ except ImportError:
     pykakasi = None
 if pykakasi:
     assert _el.same_team('Tri-Force Ikebukuro', 'トライフォース池袋') and not _el.same_team('Carpe Diem', 'トライフォース池袋')
+    assert _el.rn(_el.rom('陽一朗')) == _el.rn('Yoichiro') or _el.rn('Youichirou') == _el.rn('Yoichiro')   # 「ouichi」のそろえ方（作業H 4回目）
+    assert _el.composes('陽真', _el.rn('Haruma')) and _el.composes('大雅', _el.rn('Taiga')) and not _el.composes('陽真', _el.rn('Kenta'))
+_nr = list(_el.tsv('name_readings.tsv'))
+assert len(_nr) > 200000 and all(_el.rn(r) == r for x in _nr[:3000] for r in x['readings'].split())   # rn を直したら fetchers/name_readings.py で作り直す
+import bjjsame as _bs
+_pg = {'n1': [['2024-05-01', 'a', 'アダルト青帯 フェザー級', '1', 'X道場']], 'n2': [['2024-09-01', 'b', 'アダルト青帯 フェザー級', '1', 'X道場']],
+       'n3': [['2024-09-01', 'b', 'アダルト白帯 フェザー級', '1', 'X道場']]}
+assert len(_bs.merge_map(_pg, {'n1': '髙橋一郎', 'n2': '高橋 一郎', 'n3': '別人太郎'}, lambda x: x, str.maketrans({'髙': '高'}))) == 1   # 異体字・空白だけの違いはまとめる
+assert not _bs.merge_map(_pg, {'n1': '髙橋一郎', 'n2': '別人花子', 'n3': '高橋一郎'}, lambda x: x, str.maketrans({'髙': '高'}))   # 帯が下がるのでまとめない
+assert _bs.age('グラップリング プレビギナー フライ級') != 'K' and _bs.age('プレティーン白帯') == 'K'
 print('柔術の英字の入賞者のつなぎ方: 正常')
 
 # 毎日の SNS 投稿の文（xpost.py）：公開中のデータの形（upcoming.json・events.json・bouts.json・meta.json）から投稿文を作れること（87回目）

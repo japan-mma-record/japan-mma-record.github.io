@@ -269,6 +269,11 @@ def main():
         a, b = conv(ER[(nk, t)]), _cj[k]
         if {x for x in a if len(x[0]) == 10} & set(b):
             return False   # 同じ団体の同じ日の同じ区分に2人とも出ている
+        # 同じ団体の同じ日に違う帯で出ている（兄弟など、読みの似た別の人。「Sato Itsuki」と「佐藤樹生」＝さとう たつき）
+        _b = lambda v: {(d, p, bjjsame.belt(x)) for d, p, x in v if len(d) == 10 and bjjsame.belt(x) and '/' not in x.split(' ')[0] and not re.search('ノーギ|グラップリング|ADCC', x)}
+        ba, bb = _b(a), _b(b)
+        if any(x[:2] == y[:2] and x[2] != y[2] for x in ba for y in bb):
+            return False
         return bjjsame.ok([(d, i, v) for i, (d, _, v) in enumerate(a + b) if len(d) >= 4])
     # 所属ごとに、日本語名の選手を引けるようにする
     by_team = collections.defaultdict(set)
@@ -345,6 +350,13 @@ def main():
         if not hits:
             pend.append((key, nk, want, ks))
             continue
+        # 同じ所属・同じ読みが2人以上いるときは、帯・年齢・男女・日付の流れに無理がない人が1人だけなら、その人にする（作業H 2026-12-15 4回目）
+        h2 = [k for k in {root(k) for k in hits} if fits(nk, t, k)]
+        if len(h2) == 1:
+            out[key] = (h2[0], next((x for x in sorted(jp.get(h2[0], {'teams': ()})['teams']) if x in tcache[t]), '')); st['同じ読みの人のうち帯・年齢が合うのが1人'] += 1
+            if os.environ.get('EN_DEBUG'):
+                print('1人に', en, t, h2[0], hits, sep='\t')
+            continue
         if os.environ.get('EN_DEBUG'):
             print('2人以上', en, t, hits)
         st['同じ所属に同じ読みが2人以上'] += 1
@@ -371,6 +383,9 @@ def main():
             if (SC[s][a] or ns < 5) and (GC[g][b] or ng < (2 if ns >= 25 else 8)):
                 return True
         return False
+    for (p, en, t), (j, _) in out.items():   # ここまでにつながった入賞も、その人の流れに足してから比べる（「Mami Hamada」がつながったあとの「Manami Hamada」など）
+        JR[root(_nm(j))] |= ER[(name_key(en), t)]
+    _cj.clear()
     done, SIDX = set(), {}
     for key, nk, want, ks in pend:
         p, en, t = key
@@ -407,6 +422,7 @@ def main():
                     h2, lab = [k], '1字ずつの読みと所属が同じ'
         if len(h2) == 1:
             out[key] = (h2[0], next((x for x in sorted(jp.get(h2[0], {'teams': ()})['teams']) if x in tcache[t]), '')); st[lab] += 1
+            JR[h2[0]] |= ER[(nk, t)]; _cj.pop(h2[0], None)   # つないだ入賞も、その人の流れに足す
             if os.environ.get('EN_DEBUG'):
                 print(lab[:2], en, t, h2[0], sep='\t')
         else:
