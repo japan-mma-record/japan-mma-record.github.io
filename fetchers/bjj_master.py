@@ -83,6 +83,13 @@ def main():
             for k in (ibk(u), ask(u)):
                 if k:
                     bykey.setdefault(k, e[0])
+    # 別の団体の大会として入っているもの（JHOOD CUP など）も、公式の大会番号が同じなら当てる
+    for e in ev:
+        if e[2] not in GROUP:
+            for u in e[5]:
+                for k in (ibk(u), ask(u)):
+                    if k:
+                        bykey.setdefault(k, e[0])
     sid = {e[0]: e for e in site}
 
     def pods(k):
