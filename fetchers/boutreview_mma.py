@@ -66,6 +66,8 @@ def method_of(m, head=''):
     m = m.strip()
     m = re.sub(r'\s*※.*$', '', m)
     rd = tm = ''
+    if re.match(r'^\d\s*[-–−ー―]\s*\d$', m):
+        m = '判定' + m   # 「×YUMI(翔拳道)【0-3】○極楽鳥花(…)」（NEXUS の記事）
     k = re.search(r'(延長|再延長)?\s*(テクニカル|負傷)?\s*判定\s*[:：]?\s*(?:勝ち\s*)?(?:(\d)\s*[-–−ー―:]\s*(\d))?', m)
     if k:
         sc = ''
@@ -189,6 +191,9 @@ def parse_body(lines, default=''):
             continue
         fs, win, meth, k = [], '', '', 0
         for x in body[:14]:
+            if re.match(r'^[(（※【\s]*(?:試合)?中止|^.{0,40}(?:欠場|計量失格).{0,20}(?:中止|不戦)|^※?\s*(?:この)?試合(?:は|が)?中止', x) and not meth:
+                fs = []
+                break
             one = re.match(r'^([○〇◯×●✕△―ー-].+?)\s*【(.+?)】\s*([○〇◯×●✕△―ー-].+)$', x)
             if one and not fs:
                 a, b = person(one[1]), person(one[3])
@@ -229,6 +234,8 @@ def parse_body(lines, default=''):
         if len(fs) == 2 and not any(f[0] in 'wl' for f in fs) and not meth:
             if not any(re.search('中止', x) for x in body[:6]):
                 bad.append((no, head, '結果の行が無い'))
+            continue
+        if not fs and any(re.search('中止|不戦', x) for x in body[:8]):
             continue
         if len(fs) != 2 or not meth:
             if not any(re.search('中止|勝敗なし', x) for x in body[:8]):

@@ -1200,3 +1200,6 @@ with tempfile.TemporaryDirectory() as _d:
 import tzlocal
 assert tzlocal.zone_of('Philips Arena') == 'America/New_York' and tzlocal.zone_of('デルタ・センター, ソルトレイクシティ アメリカ合衆国') == 'America/Denver' and tzlocal.zone_of('さいたまスーパーアリーナ') is None
 print('sdperson ok')
+assert _m.tidy('一本（フロントチョーク ケビンが第2代王者に）') == '一本（フロントチョーク）' and _m.tidy('TKO（佐々木信治がライト級暫定王者に）') == 'TKO' and _m.tidy('TKO（右ストレート（1R））') == 'TKO（右ストレート）'
+assert _m.tidy('KO（パンチ連打(星 龍之介が第5代Bigbangヘビー級王者に)）') == 'KO（パンチ連打）'
+print('methods 王者に・（1R） ok')
