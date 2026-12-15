@@ -1196,6 +1196,12 @@ _x = _brp.blocks({'full': 'アダルト黒帯プルーマ１回戦\n○武林祐
 assert [(b['a']['m'], b['a']['n'], b['b']['n'], b['b']['t'], b['lab']) for b in _x] == [('W', '武林祐', '高橋廣輝', 'MIBURO', ['アダルト黒帯プルーマ１回戦']), ('', '中村大輔', '塚田市太郎', 'DAMM FIGHT JAPAN', ['アダルト黒帯ペナ決勝戦'])], _x
 assert _brp.strict('中村大輔', '塚田市太郎', _x[1]['txt']) == 1 and _brp.strict('中村大輔', '塚田市太郎', ['好勝負になった。']) == 0
 print('柔術の試合レポートの記事（bjj_reports.py）の読み取り ok（作業G）')
+# data/bjj_reports の試合の大会番号は、どこかの events.tsv に無いと、ビルドで黙って捨てられる（2026-12-16 に17大会・約860試合で起きた）
+import glob as _glob_ev
+_known_ev = {l.split('\t', 1)[0] for f in _glob_ev.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', '**', 'events.tsv'), recursive=True) for l in open(f, encoding='utf-8')}
+_lost_ev = {l.split('\t', 1)[0] for l in open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'bjj_reports', 'bouts.tsv'), encoding='utf-8')} - _known_ev
+assert not _lost_ev, ('data/bjj_reports/events.tsv に大会が無い試合がある', sorted(_lost_ev)[:20])
+print('data/bjj_reports の試合の大会がそろっている ok（作業G）')
 import bt_bracket as _btb
 _d8 = {'n': 5, 'ent': [(10, 'A', 'x'), (20, 'B', 'x'), (30, 'C', 'y'), (40, 'D', 'y'), (50, 'E', 'z')], 'nodes': [(100, 15), (120, 45), (120, 22.5), (140, 33.75)], 'title': 'アダルト 白帯 Adulto フェザー級 Pena 70.0kg'}
 assert _btb.tree(_d8)[1] == (((0, 1), 2), (3, 4)), _btb.tree(_d8)
