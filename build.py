@@ -570,6 +570,8 @@ def load():
                                              ('breakingdown', 'breakingdown', 'bdn', 'キック', False),
                                              # 作業E：アマチュア修斗（日本修斗協会 j-shooto.com の試合結果の記事。fetchers/ama_shooto.py、毎週）。手で入れた大会（data/core）より後の新しい大会
                                              ('ama_shooto', 'shooto_ama', 'ash', '', True),
+                                             # 作業F 2026-12-15：アマチュア修斗・修斗グラップリングの1996〜2011年の公式結果（「修斗クロニクル」の大会のページ。fetchers/shooto_wiki.py、一度だけ）
+                                             ('ama_shootowiki', 'shooto_ama', 'asw', '', True), ('ama_shootowikig', 'shooto_grappling', 'asg', '', True),
                                              # 作業E：アマチュアDEEP公武堂ファイト（名古屋、ns-splash.com）と KROSS×OVER のアマチュア大会（公式ブログ）。fetchers/ama_mma.py、毎週。手で入れた大会より後の新しい大会
                                              ('ama_kobudo', 'deep_ama', 'akb', '', True), ('ama_kross', 'krossxover_ama', 'akx', '', True),
                                              ('ama_ammac', 'ammac', 'aam', '', True), ('ama_koshien', 'mma_koshien', 'amk', '', True),   # AMMAC（アマチュアMMAコンペティション）。同じ fetchers/ama_mma.py
@@ -935,8 +937,8 @@ def load():
                      'rule': RULE, 'title': '', 'tnote': ''}   # シュートボクシングの試合はキック（MMAの戦績に数えない）
                 if re.search(r'MMA|修斗公式戦|総合格闘技|HERO[’\']?Sルール', x['title'] or ''):   # K-1 WORLD MAX 2025 の「HERO’Sルール」も MMA（98回目）   # 公式の見出しが「MMAルール」「修斗公式戦」の試合は MMA（2026-12-07・51回目。前はキックにしていた）
                     b['rule'] = ''
-                if SRCDIR.startswith(('ama_', 'bm_', 'one')) and re.search(r'グラップリング|サブミッション|キック|柔術|KICK|BJJ', x['title'] or ''):
-                    b['rule'] = '柔術' if re.search('柔術|BJJ', x['title']) else 'キック' if re.search('キック|KICK', x['title']) else 'グラップリング'
+                if SRCDIR.startswith(('ama_', 'bm_', 'one')) and re.search(r'グラップリング|サブミッション|キック|柔術|KICK|BJJ|ネイキッド|ジャケット|ストライキング', x['title'] or ''):
+                    b['rule'] = '柔術' if re.search('柔術|BJJ', x['title']) else 'キック' if re.search('キック|KICK|ストライキング', x['title']) else 'グラップリング'
                 if SRCDIR.startswith(('ama_', 'bm_', 'one')):
                     b['weight'] = x['title'] or ''   # 手で入れた大会と同じく、見出し（「ビギナー修斗 フライ級」）をそのまま
                 for k in ('1', '2'):
