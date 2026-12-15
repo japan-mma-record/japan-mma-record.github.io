@@ -3,7 +3,7 @@
 ASJJF・IBJJF などの公式結果は「Takayanagi Ryuuga」「Ryuuga Takayanagi」「KAKO TAKUTO」のように大会ごとに書き方が違い、別の選手ページに分かれていた。
 同じ人とみなすのは、名前の書き方違いで、同じジムの入賞があり、帯（下がらない）・年齢の区分・男女・同じ大会の同じ区分に2人出ていない、がすべて合うときだけ。
 """
-import collections, re, unicodedata
+import collections, datetime, re, unicodedata
 
 JP = re.compile(r'[ぁ-んァ-ヶ一-龥々]')
 BR = {'白': 0, '灰': 1, '黄': 2, 'オレンジ': 3, '緑': 4, '青': 5, '紫': 6, '茶': 7, '黒': 8}
@@ -84,11 +84,51 @@ def ok(rows):
     return True
 
 
-def merge_map(pages, name, gkey):
-    """pages: fid → 入賞の一覧 [日付, 大会id, 区分, 順位, 所属]、name: fid → 名前。{消える fid: 残る fid} を返す"""
+_W = ['ルースター', 'ライトフェザー', 'フェザー', 'ライト級', 'ミドル級', 'ミディアムヘビー', 'ヘビー', 'スーパーヘビー', 'ウルトラ']
+_AG = {'K': -2, 'J': -1, 'A': 0, 'M1': 1, 'M2': 2, 'M3': 3, 'M4': 4, 'M5': 5, 'M6': 6, 'M7': 7}
+
+
+def _wt(d):
+    d = d.split(' ', 1)[-1]
+    for x in ('ライトフェザー', 'ミディアムヘビー', 'スーパーヘビー', 'ルースター', 'フェザー', 'ライト級', 'ミドル級', 'ウルトラ', 'ヘビー'):
+        if x in d:
+            return _W.index(x)
+    return None
+
+
+def _day(s):
+    try:
+        return datetime.date(int(s[:4]), int(s[5:7] or 6), int(s[8:10] or 15)).toordinal()
+    except ValueError:
+        return 0
+
+
+def close(a, b):
+    """2人の入賞の中に、2年以内・同じ帯か1つ違い・同じ年齢の区分か1つ違い・同じ階級か1つ違いの組があるか"""
+    for x in a:
+        bx, ax, wx = belt(x[2]), _AG.get(age(x[2])), _wt(x[2])
+        if not bx or ax is None or wx is None:
+            continue
+        for y in b:
+            by, ay, wy = belt(y[2]), _AG.get(age(y[2])), _wt(y[2])
+            if by and ay is not None and wy is not None and abs(_day(x[0]) - _day(y[0])) <= 730 and \
+                    abs(BR[bx] - BR[by]) <= 1 and abs(ax - ay) <= 1 and abs(wx - wy) <= 1:
+                return True
+    return False
+
+
+def merge_map(pages, name, gkey, itaiji=None, keep=()):
+    """pages: fid → 入賞の一覧 [日付, 大会id, 区分, 順位, 所属]、name: fid → 名前。{消える fid: 残る fid} を返す。
+    日本語の名前は、空白と異体字（髙／高、﨑／崎、國／国。itaiji の表）だけが違うものをまとめる（作業H 2026-12-15 4回目）。
+    選手番号のある選手（f…）は消さず、data/split_person.tsv で分けた人（keep）はまとめない"""
     grp = collections.defaultdict(set)
     for f in pages:
         n = name.get(f) or ''
+        if itaiji and JP.search(n) and f not in keep:
+            k = re.sub(r'[\s　・･]', '', unicodedata.normalize('NFKC', n)).translate(itaiji)
+            if len(k) >= 3:
+                grp[('j', k)].add(f)
+            continue
         if not f.startswith('n') or JP.search(n):
             continue
         t = toks(n)
@@ -105,15 +145,32 @@ def merge_map(pages, name, gkey):
         if f not in teams:
             teams[f] = {gkey(r[4]) for r in pages[f] if r[4] and not GEN.match(r[4])}
         return teams[f]
+    # 名前の語（姓・名）がどれくらい多いか。ジムが違っても、珍しい名前（同じ名前の別の人がほとんどいないはずの名前）なら、
+    # 帯・年齢・階級・時期が続いているときだけまとめる（同じつづりの名前は前から1つのページになっている。作業H 2026-12-15 4回目）
+    freq, NN = collections.Counter(), 0
+    for f in pages:
+        n = name.get(f) or ''
+        if not JP.search(n):
+            NN += 1
+            freq.update(set(vkey(toks(n)) or toks(n)))
+    def rare(f):
+        t = toks(name.get(f) or '')
+        t = vkey(t) or t
+        p = 100000.0
+        for x in set(t):
+            p *= freq[x] / max(1, NN)
+        return p < 0.1
     cur = {f: list(pages[f]) for fs in grp.values() if len(fs) > 1 for f in fs}
-    for k, fs in sorted(grp.items(), key=lambda x: (x[0][0] == 'v', x[0])):
+    for k, fs in sorted(grp.items(), key=lambda x: (x[0][0] == 'v', x[0][0] == 'j', x[0])):
         fs = {out.get(f, f) for f in fs}
         while len(fs) > 1:
             done = True
-            o = sorted(fs, key=lambda f: (-len(cur[f]), (name.get(f) or '').isupper(), f))
+            o = sorted(fs, key=lambda f: (f.startswith('n'), -len(cur[f]), (name.get(f) or '').isupper(), f))
             for i, a in enumerate(o):
                 for b in o[i + 1:]:
-                    if tm(a) & tm(b) and ok(cur[a] + cur[b]):
+                    if not b.startswith('n'):
+                        continue
+                    if (tm(a) & tm(b) or (k[0] != 'j' and rare(a) and close(cur[a], cur[b]))) and ok(cur[a] + cur[b]):
                         cur[a] += cur[b]
                         teams[a] = tm(a) | tm(b)
                         for x, y in list(out.items()):

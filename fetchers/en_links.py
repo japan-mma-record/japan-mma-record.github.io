@@ -8,7 +8,10 @@
    ・姓と名の順番、大文字小文字、長音の書き方（Gotou/Goto、Yuuzirou/Yujiro、Ishii/Ishi など）の違いは同じとみなす。
    ・同じ所属に同じ読みの日本語名が2人以上いるときは、どちらか決められないのでつながない。
 2. 所属が同じ … その選手が載ったどれかの所属と、読みを比べて同じ（「Tri-Force Ikebukuro」と「トライフォース池袋」）。
-3. data/en_links_manual.tsv に書いた組み合わせ（本人や管理者が同一人物と確かめたもの）は、そのままつなぐ。
+3. 2. で決まらないとき、名前の辞書の読み（data/name_readings.tsv。「陽翔」→ はると・ひなと など）でも比べる。
+   同じ所属で同じ読みになる日本語名の選手が1人だけで、帯（下がらない）・年齢の区分・男女の流れにも無理がなく、
+   同じ日の同じ区分に2人とも出ていないときだけつなぐ（作業H 2026-12-15 4回目）。
+4. data/en_links_manual.tsv に書いた組み合わせ（本人や管理者が同一人物と確かめたもの）は、そのままつなぐ。
 
 使い方: pip install pykakasi && python3 fetchers/en_links.py
   → data/en_links.tsv（promotion, name_en, team, name_ja, team_ja）を作り直す。
@@ -16,6 +19,9 @@
 import csv, collections, difflib, json, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+import bjjsame
+from divja import div_ja
 DATA = os.path.join(HERE, 'data')
 JP = re.compile(r'[ぁ-んァ-ヶ一-龥々]')
 
@@ -46,7 +52,7 @@ def rn(x):
     for a, b in (('zy', 'j'), ('jy', 'j'), ('sy', 'sh'), ('ty', 'ch'), ('zi', 'ji'), ('di', 'ji'), ('du', 'zu'), ('tu', 'tsu'),
                  ('si', 'shi'), ('ti', 'chi'), ('hu', 'fu'), ('shhi', 'shi'), ('tsshu', 'tsu'), ('mb', 'nb'), ('mp', 'np'), ('mm', 'nm')):
         x = x.replace(a, b)
-    x = re.sub(r'o[uoh](?![aiueo])', 'o', x)
+    x = re.sub(r'o[uoh](?![aiueo])|ou(?=ichi)', 'o', x)   # 「陽一朗」（youichirou）＝ Yoichiro
     x = re.sub(r'([aiue])\1', r'\1', x)
     x = re.sub(r'ei$', 'e', x)
     return x
@@ -113,15 +119,20 @@ def fedp(f):
 
 def main():
     rows = []   # (promotion, name, team, name_en_of_jbjjf)
-    for r in tsv('podium.tsv'):
+    recs = []   # rows と同じ順の（日付, 区分）。3. の帯・年齢の流れを確かめるのに使う
+    for r in tsv('podium.tsv') + tsv('auto/jbjjf/podium.tsv') + tsv('auto/bullterrier/podium.tsv') + tsv('auto/ibjjf_gs/podium.tsv'):
+        recs.append(((r.get('date') or ''), r.get('division') or ''))
         # name_ja の列にローマ字の名前が入っている出典（ブルテリアのブログなど）は、ローマ字の名前として扱う。日本語の名前のつもりで飛ばしていた（作業H 2026-12-15 3回目）
         ja, en = (r.get('name_ja') or '').strip(), (r.get('name_en') or '').strip()
         if ja and not JP.search(ja):
             ja, en = '', ja
         rows.append((r.get('promotion') or 'jbjjf', ja, en, (r.get('team') or '').strip()))
     fed = {r['tid']: fedp(r.get('federation')) for r in tsv('matchlog/tournaments.tsv')}
+    mdt = {r['tid']: r.get('date') or '' for r in tsv('matchlog/tournaments.tsv')}
+    mdt.update({r['tid']: r['date'] for r in tsv('matchlog/dates.tsv')})
     for r in tsv('matchlog/podium.tsv'):
         n = (r.get('name') or '').strip()
+        recs.append((mdt.get(r['tid'], ''), r.get('division') or ''))
         rows.append((fed.get(r['tid'], 'jbjjf'), n if JP.search(n) else '', '' if JP.search(n) else n, (r.get('team') or '').strip()))
     # 日本語名の選手：名前ごとに、使った所属と、JBJJF の公式結果に載ったローマ字
     jp = collections.defaultdict(lambda: {'teams': set(), 'en': set()})
@@ -178,6 +189,50 @@ def main():
                     if a and b:
                         out.add(frozenset((a, b)) if a != b else frozenset((a,)))
         return out
+    # 名前の辞書の読み（data/name_readings.tsv）
+    DS, DG = {}, {}
+    for r in tsv('name_readings.tsv'):
+        (DS if r['kind'] == '姓' else DG)[r['kanji']] = set(r['readings'].split())
+    OLD = str.maketrans('﨑髙濵濱邉邊澤齋齊廣國眞德瀨惠', '崎高浜浜辺辺沢斎斎広国真徳瀬恵')
+    def readings2(k):
+        out = set()
+        if not re.fullmatch(r'[一-龥々ヶぁ-んァ-ヶー﨑]+', k):
+            return out
+        for i in range(1, len(k)):
+            s, g = k[:i], k[i:]
+            ss = SUR.get(s, set()) | DS.get(s, set()) | DS.get(s.translate(OLD), set()) | {rn(rom(s)), rn(rom(s.translate(OLD)))}
+            gg = GIV.get(g, set()) | DG.get(g, set()) | DG.get(g.translate(OLD), set()) | {rn(rom(g)), rn(rom(g.translate(OLD)))}
+            out |= {frozenset((a, b)) for a in ss for b in gg if a and b}
+        return out
+    # 名前の書き方をそろえる表（aliases.tsv・same_person.tsv）。書き方違いの同じ人が2人と数えられないように
+    _nm = lambda x: re.sub(r'[\s　・･]', '', x or '')
+    SAME = {_nm(r['name']): _nm(r['to']) for p in ('same_person.tsv', 'aliases.tsv') for r in tsv(p) if r.get('name') and r.get('to')}
+    def root(k):
+        for _ in range(5):
+            if k not in SAME or SAME[k] == k:
+                break
+            k = SAME[k]
+        return k
+    # 帯・年齢の流れ：日本語名の選手の入賞と、ローマ字の名前＋所属の入賞
+    JR, ER = collections.defaultdict(set), collections.defaultdict(set)
+    for (p, ja, en, t), (d, dv) in zip(rows, recs):
+        if ja:
+            JR[root(_nm(ja))].add((d, dv, p))
+        elif en:
+            ER[(name_key(en), t)].add((d, dv, p))
+    _dj = {}
+    def conv(rs):
+        out = []
+        for d, dv, p in rs:
+            if dv not in _dj:
+                _dj[dv] = div_ja(dv)
+            out.append((d, p, _dj[dv]))
+        return out
+    def fits(nk, t, k):
+        a, b = conv(ER[(nk, t)]), conv(JR.get(k, ()))
+        if {x for x in a if len(x[0]) == 10} & set(b):
+            return False   # 同じ団体の同じ日の同じ区分に2人とも出ている
+        return bjjsame.ok([(d, i, v) for i, (d, _, v) in enumerate(a + b) if len(d) >= 4])
     # 所属ごとに、日本語名の選手を引けるようにする
     by_team = collections.defaultdict(set)
     for k, v in jp.items():
@@ -195,7 +250,7 @@ def main():
                 if y != x and y[:2] == x[:2] and difflib.SequenceMatcher(None, x, y).ratio() >= 0.85:
                     hit |= ts
         return hit
-    RD = {}
+    RD, RD2, pend = {}, {}, []
     manual = collections.defaultdict(list)   # ローマ字の名前ごと（行が多くなっても速く引けるように。作業H 2026-12-15 2回目）
     for m in tsv('en_links_manual.tsv'):
         if m.get('name_en') and m.get('name_ja'):
@@ -249,10 +304,58 @@ def main():
         if len(hits) == 1:
             k = hits[0]
             out[key] = (k, next((x for x in sorted(jp[k]['teams']) if x in tcache[t]), '')); st['読みと所属が同じ'] += 1
+            continue
+        if not hits:
+            pend.append((key, nk, want, ks))
+            continue
+        if os.environ.get('EN_DEBUG'):
+            print('2人以上', en, t, hits)
+        st['同じ所属に同じ読みが2人以上'] += 1
+    # 3) 名前の辞書の読みで比べる。辞書には珍しい読み（「佐藤」＝さいとう、「英樹」＝よしき）もあるので、
+    #    ここまでにつながった選手で実際に使われた読みを数え、よく出る漢字でその読みが一度も無いものは使わない
+    SC, GC = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    def splits(k, w):
+        w = tuple(w) if len(w) == 2 else tuple(w) * 2
+        for i in range(1, len(k)):
+            s, g = k[:i], k[i:]
+            for a, b in {w, w[::-1]}:
+                if (a in SUR.get(s, ()) or a in DS.get(s, ()) or a in DS.get(s.translate(OLD), ()) or a in (rn(rom(s)), rn(rom(s.translate(OLD))))) and \
+                        (b in GIV.get(g, ()) or b in DG.get(g, ()) or b in DG.get(g.translate(OLD), ()) or b in (rn(rom(g)), rn(rom(g.translate(OLD))))):
+                    yield s.translate(OLD), g.translate(OLD), a, b
+    known = {(frozenset(rn(x) for x in e.split()), k) for k, v in jp.items() for e in v['en'] if len(e.split()) == 2}
+    known |= {(frozenset(rn(x) for x in name_key(n).split()), _nm(j)) for (p, n, t), (j, _) in out.items() if len(name_key(n).split()) == 2}
+    for w, k in known:
+        for s, g, a, b in set(splits(k, w)):
+            SC[s][a] += 1
+            GC[g][b] += 1
+    def usual(k, w):
+        for s, g, a, b in splits(k, w):
+            ns, ng = sum(SC[s].values()), sum(GC[g].values())
+            if (SC[s][a] or ns < 5) and (GC[g][b] or ng < (2 if ns >= 25 else 8)):
+                return True
+        return False
+    done = set()
+    for key, nk, want, ks in pend:
+        p, en, t = key
+        if key in done:
+            continue
+        done.add(key)
+        h2 = set()
+        for k in ks:
+            if k not in RD2:
+                RD2[k] = readings2(k)
+            if want in RD2[k]:
+                if usual(k, want):
+                    h2.add(root(k))
+                elif os.environ.get('EN_DEBUG'):
+                    print('珍しい読み', en, t, root(k), fits(nk, t, root(k)), sep='\t')
+        h2 = [k for k in h2 if fits(nk, t, k)]
+        if len(h2) == 1:
+            out[key] = (h2[0], next((x for x in sorted(jp[h2[0]]['teams']) if x in tcache[t]), '')); st['辞書の読みと所属が同じ'] += 1
+            if os.environ.get('EN_DEBUG'):
+                print('辞書', en, t, h2[0], sep='\t')
         else:
-            if hits and os.environ.get('EN_DEBUG'):
-                print('2人以上', en, t, hits)
-            st['つながらない' if not hits else '同じ所属に同じ読みが2人以上'] += 1
+            st['つながらない'] += 1
     with open(os.path.join(DATA, 'en_links.tsv'), 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['promotion', 'name_en', 'team', 'name_ja', 'team_ja'])

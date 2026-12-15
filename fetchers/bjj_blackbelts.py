@@ -2,12 +2,16 @@
 
 python3 build.py のあとに実行する（_site の選手・大会・入賞者を読む）。
 「茶/黒帯」のような合同の区分は、黒帯かどうか分からないので数えない。
+ASJJF の2016年のノーギの大会（NOGI6）は、公式の区分が1つ下の帯の選手も入れた合同の区分（「black」に茶帯、「purple」に青帯の選手が出ている）なので数えない。
 列：fighter_id, name, team（いちばん新しい入賞の所属）, first_black_event, first_black_date, first_black_promotion, black_podiums, source_url
 """
 import collections, csv, json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, '_site')
+
+
+NOGI6 = re.compile(r'(ALL JAPAN NOGI TOURNAMENT|NOGI JAPAN GRAND PRIX|SAITAMA NOGI TOURNAMENT) 2016')
 
 
 def is_black(div):
@@ -26,7 +30,7 @@ def main():
         for p in json.load(open(os.path.join(SITE, 'pd', fn), encoding='utf-8')):
             if len(p) > 5 and p[5]:
                 allr[p[5]].append((e[1], e[0], p[3] or ''))
-                if is_black(p[0]):
+                if is_black(p[0]) and not NOGI6.search(e[3] or ''):
                     blk[p[5]].append((e[1], e[0]))
     out = []
     for f, v in blk.items():

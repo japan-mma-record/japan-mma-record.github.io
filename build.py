@@ -1679,7 +1679,15 @@ def load():
     # IBJJF のグランドスラム大会の公式結果から毎週自動で読む日本の所属の選手の入賞（data/auto/ibjjf_gs/podium.tsv、fetchers/ibjjf_gs.py。作業D 2026-12-15）。
     # 手で入れた data/podium.tsv と同じ大会・区分・順位・名前の行は重ねない
     _pseen = set()
+    # JBJJF の2008年の道着の大会の記事には、同じ日のノーギの大会の結果も載っていて（第2回全日本柔術新人 と 第1回全日本ノーギ柔術新人 など）、
+    # 同じ入賞が両方の大会に出ていた。帯の無い区分（ビギナー・アドバンス・エキスパート）で、同じ日（月）のノーギの大会に同じ入賞があるものは道着の大会に入れない（作業H 2026-12-15）
+    _ngk = lambda d, pl, n, dv: ((d or '')[:7], str(pl or ''), norm(n).lower(), div_ja(dv))
+    _ngs = {_ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) for r in read_tsv(os.path.join(DATA, 'podium.tsv'))
+            if r.get('promotion') == 'jbjjf' and 'ノーギ' in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '')}
     for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')):
+        if r.get('promotion') == 'jbjjf' and 'ノーギ' not in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '') and \
+                _ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) in _ngs:
+            continue
         _pk = (r.get('promotion'), r.get('date'), r.get('event_name_ja'), r.get('division'), r.get('place'), r.get('name_ja'), r.get('name_en'))
         if _pk in _pseen:
             continue
@@ -1866,6 +1874,8 @@ def load():
             _dv = (r.get('division') or '').strip()
             if _dv and (dn(_dv) == dn(t.get('name')) or re.search(r'トーナメント|選手権', _dv)):
                 continue   # 区分の欄に大会名が入った行（キッズオープントーナメントなどで、名前が名字だけ。正しい区分の同じ入賞が data/podium.tsv にある。作業D 2026-12-14）
+            if pr == 'jbjjf' and 'ノーギ' not in nm and '帯' not in _dv and _ngk(d, r.get('place'), name, _dv) in _ngs:
+                continue   # 同じ日のノーギの大会の入賞（上の説明）
             if re.match(r'(団体|※)', _dv):
                 continue   # 結果ページの「団体成績」「団体優勝」「※（1人の区分）」の見出しを区分と読んだ行（区分の違う同じ入賞が data/podium.tsv にある。作業D 2026-12-14）
             dv = div_ja(r.get('division'))
@@ -2769,7 +2779,7 @@ def main():
                 if len(p) > 5 and p[5]:
                     OLDID['n' + hashlib.md5(norm((p[2] or '').strip()).encode()).hexdigest()[:9]][p[5]] += 1
     # ローマ字の名前の、姓と名の順番・大文字小文字・長音の書き方だけが違う選手ページを1つにする（bjjsame.py。同じジム・帯・年齢・男女が合うときだけ。作業H 2026-12-15）
-    ENSAME = bjjsame.merge_map(PF, {f: v[0] for f, v in fout.items()}, gkey)
+    ENSAME = bjjsame.merge_map(PF, {f: v[0] for f, v in fout.items()}, gkey, ITAIJI, set(SPLITID))
     if ENSAME:
         for a, b in ENSAME.items():
             PF[b] += PF.pop(a)
