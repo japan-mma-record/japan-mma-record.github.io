@@ -1656,6 +1656,13 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **1つの大会が2つの団体に分かれていたもの10組を1つにまとめた**（data/event_fixes.tsv、「120回目」）：CMAフェスティバル2006・2007、格闘王国ミニLIVE（2008年8月6日）、IT’S SHOWTIME JAPAN countdown-2、レジェンド第8章、BOUT20、BORDER season5-2nd・season6-1st・3rd（修斗とキックの試合）、JAPAN MARTIAL ARTS EXPO PROLOGUE。探し方：同じ日・同じ会場で大会名が似ていて団体の違うもの。
   - 大会名：「RISE ZERO_20180415」「Fighting NEXUS vol.9 2017.5.21(sun) in SHINJUKU FACE」などの日付・会場の付いた名前 約55大会をそろえた（methods.event_name）。RISE ZERO 2018年4月15日の会場（公式が「都道府県・会場名」のまま）を入れた。
   - 118回目の③の欠番のうち、REBELS.63 は「REBELS.63×KNOCK OUT」（2019年10月6日、knockout）、Stand up vol.13・14 は2022年10月23日、vol.22 は2023年12月24日の大会として入っている。
+  - **読み落としていた試合をまとめて足した（data/gap_bouts/）**。これまで取った結果ページ約3万枚（probe の枝の履歴）の1試合ずつを、このサイトの試合と突き合わせ、無かった試合だけを入れた。無効試合・延長の試合、MMA の大会の中のキックの試合、ジュニア・アマチュア（天心・白鳥大珠・安保瑠輝也・平本蓮・武居由樹・吉成名高・安本晴翔などの子どものころの試合）、宮野道場のレジェンドの空手の試合など。
+    - 書式は events.tsv（sb_id＝**このサイトの大会の番号**, date, name, venue, url）と bouts.tsv（ほかの取り込みと同じ列＋rule・source。rule が空ならキック、MMA は「MMA」と書く）。この取り込みは大会を新しく作らない。大会の番号が変わって見つからなくなると、ビルドで「data/gap_bouts：大会が無い」と出る。
+    - 公式などの取り込みに同じ試合が後から入っても、二重にはならない（最後に読み、同じ組み合わせがあれば足さない）。
+  - **同じ読み落としが起きないよう取り込みを直した**：RISE・KNOCK OUT・NKB・Bigbang・DEEP☆KICK・HOOST CUP・eFight・BOUTREVIEW（印の無い無効試合、「-」の印、▲、延長判定・再延長判定、2行に分かれた見出し）。fetchers/test_all.py の「無効試合・延長の読み取り」。eFight の▲は写真の説明にも使われるので読まない。
+  - **サイトに無かった大会 67**（大会番号 e21001〜e21067、data/core/events.tsv。試合は data/gap_bouts）：BOXFIGHT 旗揚げ戦〜Vol.7・アマチュア6、ALL BOX WORLD 3・7・11・12・14、SPIRIT FIRE KOBE 5・6、CLUB DEEP KICK、TARGET 1st、TRIGGER 3、TRIAL LEAGUE 7・2008年10月、かきだみし6、第15回 Muay Yoko、WINDY Super Fight vol.12・九州・横浜・名古屋・第3回、強者SECOND vol8、1MC vol.1、敬天愛人、CHAOS MADMAX 1・2、サムライグランプリ、Eruption、HOPE（第1回）、IKUSA の日泰5対5、韓国での対抗戦（2003年6月・7月）、KAMINARIMON の全日本・予選、M-1ムエタイアマチュア、藤原敏男杯（AJJK）、DOUBLE IMPACT II、KJC の選考会、J-NETWORK アマチュア全日本（2012・2013）、達人III、LEGEND最終章、全日本格闘空手選手権 など。**新日本プロレス 2003年11月3日 横浜アリーナの K-1ルール3試合**（柴田勝頼 vs 天田ヒロミ など）も。TRIAL LEAGUE.3 は日付を9月18日に、TRIBELATE vol.6 は4月24日に直した（BOUTREVIEW）。
+  - 名前の書き方が出典で違うために選手ページが2つに分かれていた約40人をまとめた（data/same_person.tsv「作業A 120回目」。同じ日・同じ相手・同じ勝敗で確かめたものだけ）。「リク・シットオー」が別人の「大輝」につながっていたのを「リク・シッソー」に直した。
+  - わざと入れていないもの：おやじの大会（ナイスミドル）・A-LEAGUE・スマッシャーズ・J-NETWORK アマチュア（2016年）など（約30大会・900試合。eFight・GBR に結果がある。サイトの大きさの上限1GBに近いので、入れるなら大きさを見ながら）、海外の大会、ボクシングの大会。
 ### 作業B（2人目の担当。2026年12月14日から、作業A と並んで3時間ごと）
 - 担当：シュートボクシングの1985〜2009年 → 残りを減らす（勝敗不明・決まり手・R・時間・会場）→ Wikipedia との食い違い → JBJJF → 所属。コミットの頭に「（作業B）」。
 - ページの取得は作業A とぶつからないよう、`probe-web-b` ブランチ（使い方は probe-web と同じ。probe/urls.txt を書いてプッシュすると数分で probe/out に入る）を使う。fetchers/rt_fill_pages.py は probe-web と probe-web-b の両方の履歴のページを読む。
