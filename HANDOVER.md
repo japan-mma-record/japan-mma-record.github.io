@@ -29,7 +29,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | （上の続き）あちらにしか無い日本の大会 | 毎回の build.py | build.py の add_sherdog_only | （作るだけ。大会番号 sd＋あちらの番号） | あり（同じ団体の前後1日の大会と重なっていないこと） |
 | JBJJF のトーナメント表と入賞者の取り込み（jbjjf.yml） | 毎日 4:33（土・日・祝日は 22:03 も） | fetchers/jbjjf_auto.py（入賞者は jbjjf_podium.py で読む） | data/auto/jbjjf/（events・bouts・gyms・mats・done・podium・podium_done） | あり（結果一覧・記事の読み取り） |
 | IBJJF の日本の大会のトーナメント表の取り込み（ibjjf_bracket.yml） | 毎週火曜 6:23（土・日・祝日は 22:03 も） | fetchers/ibjjf_bracket.py（IBJJF の対戦表のサイト bjjcompsystem.com。アジア選手権・全日本・マスター国際アジア・東京国際などの全試合。対戦表は大会のあと数週間〜数か月で消えるので、消える前に読む。手で試すときは workflow_dispatch の ids に大会番号） | data/auto/ibjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分のページ） |
-| ASJJF・SJJJF の日本の大会のトーナメント表の取り込み（asjjf_bracket.yml） | 毎週火曜 6:43（土・日・祝日は 22:03 も。1回は最大95分、残りは次の回） | fetchers/asjjf_bracket.py（asjjf.org の公開のトーナメント表 /public/brackets/<大会番号>。2026年の大会から見られる。大会は BJJ MATCH LOG の一覧の ASJJF/SJJJF と data/bjj_official/asjjf.tsv。手で試すときは workflow_dispatch の ids・max_min） | data/auto/asjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分の表の SVG） |
+| ASJJF・SJJJF の日本の大会のトーナメント表の取り込み（asjjf_bracket.yml） | 毎週火曜 6:43（土・日・祝日は 22:03 も。1回は最大95分、残りは次の回） | fetchers/asjjf_bracket.py（asjjf.org の公開のトーナメント表 /public/brackets/<大会番号>。2026年の大会から見られる。2021〜2025年の大会は sjjif.com の同じ番号の表〔作業G 4回目〕。読んでいない大会があるうちは続けて動く。大会は BJJ MATCH LOG の一覧の ASJJF/SJJJF と data/bjj_official/asjjf.tsv。手で試すときは workflow_dispatch の ids・max_min） | data/auto/asjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分の表の SVG） |
 | ブルテリア（浜松）の大会の入賞者の取り込み（bullterrier.yml） | 毎週火曜 5:17（土・日・祝日は 22:03 も） | fetchers/bullterrier.py（ブルテリアブログ bjj.livedoor.biz のカテゴリー「コパブルテリア」の1ページ目の「公式結果」の記事。名前と所属の切れ目が [読み] で分からない行は入れない。data/podium.tsv に同じ日のブルテリアの入賞がある大会は読まない。手で試すときは workflow_dispatch の urls と dry=true） | data/auto/bullterrier/（podium・done） | あり（記事の読み取り） |
 | Level-G（グラップリング）のオープン大会の入賞者の取り込み（levelg.yml） | 毎週火曜 5:27（土・日・祝日は 22:03 も） | fetchers/levelg.py（公式の結果一覧 levelggrappling.com/results/ の題名に「オープン」と「結果」のある記事。名前と所属の切れ目は（ ）。同じ見出しが2回ある区分は入れない。data/podium.tsv に同じ日の level_g の入賞がある大会は読まない。プロの大会・アマチュアのワンマッチは KROSS×OVER の大会に入っているので読まない） | data/auto/levelg/（podium・done） | あり（記事の読み取り） |
 | 柔術の入賞記録の取り込み（matchlog.yml） | 毎週月曜 2:40 | fetchers/matchlog.py、matchlog_dates.py、en_links.py | data/matchlog/、data/en_links.tsv | あり（大会ページ・日付の補い・英字の名前とローマ字のそろえ方（87回目）） |
@@ -229,6 +229,14 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 名乗りは common.UA を使う（ほかの名乗りだと 403 になる）。3大会続けて一覧が取れないときはそこで止まる。
   - 次にやるとよいこと：全部読み終わったら build のあと bjj_bracket_check.py で食い違いを確かめる。「読めない形」の多い大会（LAS CONCHAS など、2人の区分でも番号が2つある表）の読み方を足す。
 - **試合番号の重なりに注意（作業G 3回目）**：JBJJF の大会は試合番号がマットごと・日ごとに重なる。data/fixes.tsv に番号で書くと同じ番号の別の試合にも当たるので、重なる大会では「name:選手A 選手B」で書く（番号で書いていた86行を直した。重なりは _site/data/fixes_multi.tsv に出る）。
+- **2021年以降の ASJJF・SJJJF・SJJIF の全対戦表は sjjif.com にある（作業G 4回目 2026年12月15日）**：SJJIF の公式サイトは asjjf.org と同じ仕組み・同じ大会番号で、`sjjif.com/public/bracketsList/<番号>?gender=MALE|FEMALE&age=ADULT|KIDS` と `sjjif.com/public/bracketsView/<表の番号>` が、2021年8月ごろ（番号 980）から2025年12月までの大会でもログインなしで見られる（2020年以前は無い）。約390大会・約3万枚。asjjf_bracket.py が、asjjf.org で見られない大会をこちらで読む。
+  - asjjf_bracket.yml は、まだ読んでいない大会（done.tsv の status が none のもの）があるうちは、保存のあとに自分で次の回を始める（1回95分。全部で10数時間）。全部読み終わると、もとの毎週火曜・土日祝だけに戻る。止めたいときは Actions で動いている回を取り消す。none2 は asjjf.org にも sjjif.com にも無い大会。
+  - 3人の区分（1試合目の敗者が残りの1人と戦い、その勝者が決勝に出る形）も入れるようにした（_trio・trio_ok。決勝の「Final」の見出しがあり、優勝・準優勝が入賞者と合うものだけ）。
+  - build.py：公式の表が入った大会では、data/bjj_reports・data/auto/asjjf_pdf の同じ区分の試合は足さない（二重になるため）。決まり手が分かっている試合は、同じ2人の表の試合に決まり手だけ写す。
+  - **自動の取り込みの保存で、ほかの回の行が消えることがある**：Actions の checkout は、起動した時の形で始まるので、待たされている間に前の回が保存すると、そのあとの保存で前の回の行が消える（この日、asjjf_pdf の8,210試合が消えたのを戻した）。同じファイルに書く取り込みは checkout に `ref: main` を付ける。
+- **試合動画の題名から入れた試合（data/bjj_reports/ の出典が youtube の行。作業G 4回目）**：ASJJF・JBJJF・Jiu Jitsu NERD・クエスト などのチャンネルの動画の題名（「A vs B／大会名」）で対戦した2人と大会が分かり、公式の入賞者で2人とも同じ1つの区分に入っている試合だけ、順位の上の選手を勝者として入れた（決勝＝1位と2位。3位が1人だけの区分の1位対2位は、題名に決勝とあるものだけ）。公式の全対戦表がある2026年の大会の123試合と照らして、勝者は全部同じだった。動画は data/videos.tsv にも入れた。動画の説明文をまとめて読むこと（1本ずつページを開く）は、取りすぎ（429）になったのでしていない。
+- **パラエストラのサイトの昔の試合結果**（paraestra.com/result2003.html・result2004.html）は、Actions からつながるようになっていた（つながらない日もある）。2003年7月〜2004年2月の柔術・修斗グラップリングの7大会68試合（パラエストラ東京の選手の試合。決まり手つき）を入れた。
+- SJJIF 世界選手権の公式の全入賞者は www.sjjif.com/public/results/<番号>（2018年＝351、2019年＝535、2021年＝956、2022年＝1171、2023年＝1446、2024年＝1477、2025年＝1697、2026年＝1843）。2013〜2017年は strongvon.com の一覧（sjjif.com/results からリンク）。
 - 2026年12月15日（作業G 2回目）：
   - 修斗杯柔術選手権2023 大阪の記事からつながる表は第2回横浜柔術オープンの表だった（選手が横浜の入賞者と重なり、この大会の入賞者は0人）ので、data/auto/jbjjf の jb35297 の53試合を消し、done.tsv を skip にした。jbjjf_auto.py は、記事に優勝者が3人以上書かれているのに表の選手に1人もいない表を入れない（別の大会の表）。
   - jbjjf_auto.py は、日ごとの表が分からない2日の大会・1日で表が2つ以上の大会も、表ごとに試合番号に 10000 ずつ足して全部の表を初日の大会に入れる（同じ区分・同じ2人の試合は1つ。年明けから手で入れないため）。
