@@ -1586,6 +1586,7 @@ _e, _b = njkf_explosion.parse(read('njkf_explosion_55.txt'))
 assert _e['date'] == '2025-11-23' and _e['name'] == 'NJKF EXPLOSION.55' and _e['venue'] == '東京・GENスポーツパレス' and len(_b) == 77, (_e, len(_b))
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner']) == ('北上弘海', "Refre'K", '小林星空', '1') and _b[2]['fighter2'] == '松本丈' and _b[2]['winner'] == '2', _b[:3]
 import rise_nova   # RISE Nova（アマチュア）の大会のページ（作業E 14回目）
+assert rise_nova.links('https://rise-rc.com/rise-nova/result/feed/ https://rise-rc.com/rise-nova/result/261206-tokyo/ https://rise-rc.com/rise-nova/result/resultyear/year2024/') == ['https://rise-rc.com/rise-nova/result/261206-tokyo/']   # 新着の配信（feed）を大会と読み違えない
 _l = read('rise_nova_20250914.txt').split('\n')
 _e, _b = rise_nova.parse(_l[1:], _l[0])
 assert _e['date'] == '2025-09-14' and _e['venue'] == '北海道・北ガスアリーナ札幌46' and len(_b) == 46, (_e, len(_b))

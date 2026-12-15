@@ -142,7 +142,7 @@ def parse(ls, url):
 
 
 def links(page):
-    return [u for u in dict.fromkeys(re.findall(r'https://rise-rc\.com/rise-nova/result/[^"\'/<> ]+/', page)) if not re.search('resultyear|/page/', u)]
+    return [u for u in dict.fromkeys(re.findall(r'https://rise-rc\.com/rise-nova/result/[^"\'/<> ]+/', page)) if not re.search('resultyear|/page/|/feed/', u) and re.search(r'\d{6}', u)]
 
 
 def lines(page):
