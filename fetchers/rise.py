@@ -152,6 +152,8 @@ def parse_method(s, title=''):
     s = re.sub(r'(延長|本戦)\s*R?\s*(?=判定)', r'\1', s)   # 「延長R判定」「本戦R 判定」
     s = ext_part(s)
     s = re.sub(r'^本戦\s*', '', s)
+    # 「1R36秒 KO」「3R 0:03 ドクターストップ」のように R・時間が先の書き方は後ろに回す（作業B 15回目）
+    s = re.sub(r'^(\d+)\s*R\s*((?:\d+\s*分\s*)?\d+\s*秒|\d+:\d{2})\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\3 \1R\2', s)
     lead = re.match(r'^(\d+)\s*R\s*(?=判定|T?KO|反則|失格|ドクター|負傷)', s)   # 「3R 判定2-1」「2R KO」
     lead_rd = ''
     if lead:
@@ -169,8 +171,10 @@ def parse_method(s, title=''):
             rd = str(int(base[1]) + int(m[2] or 1)) if base else ''
         else:
             rd = m[2]
-        if m[3]:
-            tm = f'{int(m[3])}:{int(m[4]):02d}'
+        # 「1R36秒」（1分より前は「0分」を書かない記事が多い）「1R 0:36」「1R2分」も読む（作業B 15回目。約110試合で時間が落ちていた）
+        t2 = re.match(r'(?:(\d+)\s*分\s*(?:(\d+)\s*秒)?|(\d+)\s*秒|(\d+):(\d{2}))(?!\s*[\d×xX]*\s*R)', s[m.start() + re.search(r'R\s*', s[m.start():]).end():])
+        if t2:
+            tm = f'{int(t2[1] or t2[4] or 0)}:{int(t2[2] or t2[3] or t2[5] or 0):02d}'
     if lead_rd and not rd:
         rd = lead_rd
     main = re.split(r'[［\[（(]', s)[0].strip()

@@ -16,6 +16,7 @@ import csv, functools, json, glob, os, re, sys, shutil, html, datetime, collecti
 import methods
 import bjjsame
 import tzlocal
+import venues
 import sdperson, gymperson
 from htmlslim import slim
 from divja import div_ja
@@ -2225,10 +2226,13 @@ def gym_cut(x):
             d += 1
         elif c in '）)':
             if d == 0:
-                return x[:i]
+                x = x[:i]   # ここで終わらず、残りの「藤原/50・2kg」も下で外す（作業B 15回目）
+                break
             d -= 1
     x = re.sub('[\ue000-\uf8ff]', '', x)
-    x = re.sub(r'(?<=.)[/／]\s*(?:\d{2,3}(?:[.・]\d+)?\s*kg|\d{1,2}歳|\d{1,2}位)$', '', x)   # 「藤原/50・2kg」「y-park/22歳」「截空道/6位」（119回目）
+    x = re.sub(r'(?<=.)[/／]\s*(?:\d{2,3}(?:[.・]\d+)?\s*kg|\d{1,2}歳|\d{1,2}位|\d{1,2}点|戦極育成選手|戦極トライアウト生|(?:トライアウト)?20\d\d[^/／]*)$', '', x)
+    x = re.sub(r'^(?:KOR|THA|CHN|JPN|BRA|USA|RUS)[/／](?=.)', '', x)   # 国の記号「KOR/KHANジム」（作業B 15回目）
+    x = '' if re.fullmatch(r'\d{2,3}cm(?:/[\d.]+kg)?|(?:戦極|SRC|GRACHAN)育成選手', x.strip()) else x   # 「藤原/50・2kg」「y-park/22歳」「截空道/6位」（119回目）
     return '' if GYM_COUNTRY.fullmatch(x.strip()) else x
 
 
@@ -2457,6 +2461,8 @@ def main():
                  or (e['date'], methods.event_name(e['name'])) in team_keys), key=lambda e: (e['date'], e['event_id']))
     for e in ev:
         bouts.setdefault(e['event_id'], [])
+    # 同じ会場の書き方（「東京・後楽園ホール」「後楽園ホール」「東京都・後楽園ホール」）を1通りにする（venues.py、data/venue_aliases.tsv。作業B 15回目）
+    print('会場の書き方をそろえた大会:', venues.unify(ev, [(r.get('name'), r.get('to')) for r in read_tsv(os.path.join(DATA, 'venue_aliases.tsv'))]))
     # 冠スポンサーの名前（「宗明建設 Presents」「Yogibo presents」など）は大会名に出さない（管理者の指示 2026-12-11）
     for e in ev:
         e['name_full'] = e['name']

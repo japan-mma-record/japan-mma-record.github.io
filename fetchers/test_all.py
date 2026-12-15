@@ -1544,6 +1544,23 @@ for _t, _m, _w in (('3分3R (EX1)', '延長判定2-1', ('4', '3:00')), ('2分3R 
     assert _ns14['dec_full_time'](_t, _m, '1') == _w, (_t, _m, _ns14['dec_full_time'](_t, _m, '1'))
 print('延長の判定 ok')
 
+# 1分より前の KO の時間（「KO 1R36秒」「3R 0:03 ドクターストップ」）が落ちないこと（作業B 15回目）
+import rise as _rise15
+for _x, _w in [('KO 1R36秒', ('KO', '1', '0:36')), ('TKO 2R 41秒 ※レフェリーストップ', ('TKO', '2', '0:41')), ('3R 0:03 ドクターストップ', ('TKO（ドクターストップ）', '3', '0:03')),
+               ('1R36秒 KO', ('KO', '1', '0:36')), ('KO 1R2分', ('KO', '1', '2:00')), ('KO［1R 1分35秒］左フック', ('KO（左フック）', '1', '1:35')), ('3R 判定2-1', ('判定2-1', '3', ''))]:
+    assert _rise15.parse_method(_x, '3分3R') == _w, (_x, _rise15.parse_method(_x, '3分3R'))
+print('1分より前の KO の時間 ok')
+
+# 会場の書き方（venues.py、作業B 15回目）：都道府県はほかの大会に書かれているものだけ付ける。「市民体育館」やほかの県にもある名前には付けない
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import venues as _ven
+_ve = [{'venue': x} for x in ('東京・後楽園ホール', '後楽園ホール', '東京都・後楽園ホール', '後楽園ホール(NIGHT TIME)', '愛知県半田市・市民体育館', '市民体育館', '大阪府・大阪府立体育会館 第2競技場',
+                              '大阪府立体育会館第二競技場', '岡山県倉敷市・FIGHT CLUB', '岡山・FIGHT CLUB', 'York Hall（英国ロンドン）', '新宿フェイス', '東京・新宿FACE')]
+_ven.unify(_ve, [('新宿フェイス', '新宿FACE')])
+_vo = [x['venue'] for x in _ve]
+assert _vo[:4] == ['東京・後楽園ホール'] * 4 and _vo[4:6] == ['愛知県半田市・市民体育館', '市民体育館'] and _vo[6] == _vo[7] and _vo[8:] == ['岡山県倉敷市・FIGHT CLUB'] * 2 + ['York Hall（英国ロンドン）'] + ['東京・新宿FACE'] * 2, _vo
+print('会場の書き方 ok')
+
 # 同じ大会の中で同じ人が2つのページに分かれていた（1日に2試合以上するアマチュアの大会）のをつなぐ（gymperson.one_event）と、二重に入った試合を探す道具（dup_events.py）（作業B 14回目）
 _row14 = lambda a, an, b, bn, ga, gb, r=1: [0, a, an, b, bn, 1, '判定3-0', '1', '3:00', '', 0, '', '', '', '', '', ga, gb]
 _ev14 = [{'event_id': 'x1', 'date': '2016-10-09', 'promotion': 'shooto_ama'}, {'event_id': 'x2', 'date': '2017-12-03', 'promotion': 'shooto'}]
