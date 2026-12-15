@@ -210,6 +210,13 @@ def parse(page, sb_id):
     return ev, bouts
 
 
+def title_name(page):
+    """「大会名」の欄が無いページ（2026年10月・12月）の大会名を、ページの題名「KINGS NAGOYA20【ホーストカップHoostCup】2026年12月13日」から読む（118回目）"""
+    m = re.search(r'<title>([^<]+?)【ホーストカップ', page)
+    n = re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', H.unescape(m[1]))).strip() if m else ''
+    return n if 'HOOST' in n.upper() else f'HOOST CUP {n}' if n else ''
+
+
 def run():
     import common
     os.makedirs(FOLDER, exist_ok=True)
@@ -226,7 +233,7 @@ def run():
             print('読めなかった結果ページ（日付か試合が無い）', e.get('url') or locals().get('u') or locals().get('s'), e['date'], len(b or []))   # 見落としを見つけるため（97回目）
         if e['date'] and b:
             e['url'] = BASE + u
-            e['name'] = e['name'] or 'HOOST CUP'
+            e['name'] = e['name'] or title_name(page) or 'HOOST CUP'
             evs.append(e)
             bs.extend(b)
         time.sleep(0.7)

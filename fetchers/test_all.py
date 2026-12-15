@@ -593,6 +593,7 @@ assert len(_b) == 13 and (_b[0]['fighter2'], _b[0]['winner'], _b[0]['method']) =
 assert [x['winner'] for x in _b if x['fighter1'] == '石井一成'] == ['draw'] and [(x['method'], x['round'], x['time']) for x in _b if x['fighter1'] == '和真'] == [('KO', '3', '2:17')]
 _e, _b = _hc('hoostcup_20220710.html', '20220710-hoostcup')
 assert _e['name'] == 'KINGS NAGOYA11' and len(_b) == 15 and (_b[1]['fighter2'], _b[1]['winner']) == ('MAMUTI', '2') and _b[2]['fighter1'] == '溝口孝湖', _b[:3]
+assert hoostcup.title_name('<title>KINGS NAGOYA20【ホーストカップHoostCup】2026年12月13日  名古屋金城ふ頭アリーナ</title>') == 'HOOST CUP KINGS NAGOYA20' and hoostcup.title_name('<title>x</title>') == ''
 print('HOOST CUP 公式: 正常')
 
 # NKB 公式（nkb.py、90回目に足した）：印が名前の前・後ろ、「本戦 判定ドロー」「延長 判定3-0」で印が両方△の試合は入れない、2019年の「●」（勝ち）と「×」
