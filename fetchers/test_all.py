@@ -805,6 +805,15 @@ assert _dj('Master 1 Black Feather') == 'マスター1黒帯 フェザー級'
 assert _dj('Male White Blue Purple Juvenile 16-17 Fe..') == 'ジュブナイル白/青/紫帯 フェザー級'   # 合同の帯・途中で切れた階級
 assert _dj('Male White Blue Purple Juvenile 16-17 Li..') == 'ジュブナイル白/青/紫帯 Li..'   # Light か Light Feather か決められない
 assert _dj('Male Black Master 36 Master 41 Master 46..') == 'マスター2/3/4黒帯'
+# 作業H（2026-12-15）：ADCC の「プロフェッショナル」「35歳以上」・「+99kg」の「+」・区切りの無い合同の帯（茶黒帯・灰・白帯混合）・ライトヘビー
+assert _dj('男子 プロフェッショナル -65.9kg') == 'プロフェッショナル -65.9kg'
+assert _dj('男子 35歳以上 プロフェッショナル -65.9kg') == '35歳以上プロフェッショナル -65.9kg'
+assert _dj('男子 プロフェッショナル +99kg') == 'プロフェッショナル +99kg'
+assert _dj('男子 35歳以上 インターミディエイト 体重無制限') == '35歳以上インターミディエイト 体重無制限'
+assert _dj('女子アダルト茶黒帯 70kg') == '女子アダルト茶/黒帯 70kg'
+assert _dj('ピーウィー 灰・白帯混合 フェザー級') == 'ピーウィー灰/白帯 フェザー級'
+assert _dj('プロフェッショナル 紫帯ライトヘビー(-94kg)') == '紫帯プロフェッショナル ライトヘビー級（-94kg）'
+assert _dj('修斗グラップリング ウェルター級（-70kg）') == '修斗グラップリング ウェルター級（-70kg）'
 print('divja ok')
 
 # アマチュアの立ち技の試合を画面の「キック戦績」に数えないこと（107回目）：template/app.js の kickRows はルールの文字に

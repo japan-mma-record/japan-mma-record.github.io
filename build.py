@@ -1515,6 +1515,17 @@ def load():
     mt = read_tsv(os.path.join(DATA, 'matchlog', 'tournaments.tsv'))
     mp = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'matchlog', 'podium.tsv')):
+        # 名前の読み違いを直す（作業H 2026-12-15）：①頭の「#」「##」（ASJJF の2026年の大会。印が名前に付いて別の選手ページになっていた）
+        # ②「伊原京輔 Ihara Kyousuke」のように日本語の名前の後ろにローマ字が付いたもの（JBJJF の2008〜2016年の結果ページ。
+        #   この形の行は区分も読み違えていることが多い〔キッズの入賞が「女子アダルト青帯アブソルート級」になっている〕ので、印を付けておき、
+        #   下で data/podium.tsv の同じ大会・同じ順位・同じ名前・同じ所属の入賞があれば、区分が違っても同じ入賞として重ねない）
+        _n0 = r.get('name') or ''
+        _n1 = re.sub(r'^#+\s*', '', _n0)
+        _mj = re.match(r'^([ぁ-んァ-ヶー一-龥々・･\s　]*[ぁ-んァ-ヶー一-龥々][ぁ-んァ-ヶー一-龥々・･\s　]*?)[\s　]+[A-Za-z][A-Za-z .\'’\-]+$', _n1)
+        if _mj and len(re.sub(r'[\s　・･]', '', _mj.group(1))) >= 2:
+            _n1 = _mj.group(1).strip()
+            r['_garbled'] = 1
+        r['name'] = _n1
         for nk in ('name', 'name_ja', 'fighter'):
             if r.get(nk):
                 r[nk] = alias(r[nk])   # 名前の書き方をそろえる（data/aliases.tsv）
@@ -1540,8 +1551,15 @@ def load():
                 by_src.setdefault(ibk(u), k)
     MLD = {r['tid']: r['date'] for r in read_tsv(os.path.join(DATA, 'matchlog', 'dates.tsv')) if r.get('date')}
     nml = 0
+    nbroken = 0
     for t in mt:
         rows = mp.get(t['tid']) or []
+        # 区分の読み違い（作業H 2026-12-15）：1つの区分に優勝が3人以上・準優勝が3人以上・3位が5人以上いるものは、結果ページの区分の見出しを
+        # 読み落として、あとの区分の入賞がまとめて前の区分に入ったもの（第2回関東柔術選手権2008・広島国際2017・第14回全日本キッズ2022 など。
+        # キッズの入賞が「女子マスター1青帯オープンクラス」の優勝11人などになっていた）。その区分の行は、下で区分を見ずに同じ入賞
+        # （data/podium.tsv の同じ大会・同じ順位・同じ所属で、名前が同じか、名字だけ・名前だけのもの）を探し、あれば重ねない
+        _pc = collections.Counter(((r.get('division') or '').strip(), str(r.get('place'))) for r in rows)
+        _brk = {d for (d, pl), n in _pc.items() if (pl in ('1', '2') and n >= 3) or (pl == '3' and n >= 5)}
         d = t.get('date') or MLD.get(t['tid']) or ''
         if not rows or not re.match(r'\d{4}-\d{2}-\d{2}$', d):
             continue
@@ -1656,16 +1674,38 @@ def load():
                                 hit.append((c, i)); break
                         if hit:
                             break
+            if not hit:
+                # 作業H（2026-12-15）：(a) 名前の後ろにローマ字が付いていた行（上の _garbled）は、同じ順位・同じ名前・同じ所属の入賞があれば、区分が違っても同じ入賞
+                # （JBJJF の2008〜2011年の大会で、キッズの入賞が「女子アダルト青帯アブソルート級」などの大人の区分で重ねて出ていた）。
+                # (b) 名前が名字だけ・名前だけ・終わりが欠けたもの（第1回関東柔術選手権2007 の「一弥」と data/podium.tsv の「森一弥」、
+                # 「Ishida Satosh」と「Ishida Satoshi」）で、同じ順位・同じ所属・同じ区分の入賞があるもの
+                _mn, _mt = dn(name), dn(r.get('team'))
+                if _mn and _mt:
+                    _isjp = bool(re.search(r'[ぁ-んァ-ヶ一-龥]', _mn))
+                    for c in sib:
+                        for i, p in enumerate(PODIUM[c]):
+                            if str(p[1]) != str(r.get('place')) or dn(p[3]) != _mt:
+                                continue
+                            _pn = dn(p[2])
+                            if (r.get('_garbled') or _dv in _brk) and (_pn == _mn or (len(_mn) >= (1 if _isjp else 4) and (_pn.endswith(_mn) or _pn.startswith(_mn)))):
+                                hit.append((c, i)); break
+                            if _pn != _mn and (_pn.endswith(_mn) or _pn.startswith(_mn)) and len(_mn) >= (1 if _isjp else 4) \
+                                    and (dn(p[0]) == dn(dv) or dn(p[0]).startswith(dn(dv)) or difflib.SequenceMatcher(None, dn(p[0]), dn(dv)).ratio() >= 0.8):
+                                hit.append((c, i)); break
+                        if hit:
+                            break
             if hit:
                 if r.get('athlete_id'):
                     PAID[hit[0]] = r['athlete_id']
                 continue
+            if _dv in _brk:
+                nbroken += 1   # 区分を読み違えたかもしれない行で、同じ入賞が見つからないもの（キッズのオープントーナメントは1つの区分に組が分かれて優勝が何人もいることがあるので、そのまま出す）
             PODIUM[k].append([div_ja(r.get('division', '')), r.get('place', ''), name, r.get('team', ''), ''])
             nml += 1
             if r.get('athlete_id'):
                 PAID[(k, len(PODIUM[k]) - 1)] = r['athlete_id']
     if mt:
-        print(f'柔術の入賞記録（BJJ MATCH LOG）から足した入賞: {nml:,}件')
+        print(f'柔術の入賞記録（BJJ MATCH LOG）から足した入賞: {nml:,}件（1つの区分に優勝・準優勝が3人以上いて、data/podium.tsv に同じ入賞が見つからなかった行: {nbroken:,}件）')
     # 表彰台から作った大会（j…・m…）にも data/venues.tsv の会場を入れる（上の会場の補いはこれらの大会ができる前に動くため）
     for r in read_tsv(os.path.join(DATA, 'venues.tsv')):
         e = events.get(r.get('event_id'))
@@ -2295,6 +2335,26 @@ def main():
     # アルファベット表記の入賞者を日本語名の選手につなぐ表（data/en_links.tsv、fetchers/en_links.py で作る。フルネームと所属が同じものだけ）
     ENJA = {(r['promotion'], re.sub(r'\s+', ' ', r['name_en']).strip().lower(), r['team'].strip()): r['name_ja']
             for r in read_tsv(os.path.join(DATA, 'en_links.tsv')) if r.get('name_ja')}
+    # 団体を見ずに「英字の名前と所属」だけで引く表（作業H 2026-12-15）。SJJJF の名前の付いた ASJJF の大会は上で団体を sjjjf に変えるので、
+    # en_links.tsv（団体は asjjf）の行に当たらず、ローマ字のままの選手ページが残っていた（MOYA BRAND CUP 2018 の Kunihiro Sasaki など）。
+    # 名前と所属が同じで日本語の名前が1つに決まるときだけ使う
+    # 姓と名の順番・大文字小文字・所属の書き方（点・空白・大文字小文字）だけが違うもの（「Matsumura Masashi」と「Masashi Matsumura」）も同じに引く
+    _enk = lambda n: ' '.join(sorted(re.findall(r'[a-z]+', unicodedata.normalize('NFKD', n or '').encode('ascii', 'ignore').decode().lower())))
+    _enja2 = collections.defaultdict(set)
+    _enja3 = collections.defaultdict(set)
+    for (_p, _n, _t), _j in ENJA.items():
+        _enja2[(_n, _t)].add(_j)
+        _enja3[(_enk(_n), gkey(_t))].add(norm(_j))
+    def enja(pr, raw, team):
+        n, t = re.sub(r'\s+', ' ', (raw or '').strip()).lower(), (team or '').strip()
+        j = ENJA.get((pr, n, t))
+        if j:
+            return j
+        c = _enja2.get((n, t))
+        if c and len(c) == 1:
+            return next(iter(c))
+        c = _enja3.get((_enk(n), gkey(t))) if len(_enk(n).split()) >= 2 and gkey(t) else None
+        return next(iter(c)) if c and len(c) == 1 else None
     # 同じ選手番号（BJJ MATCH LOG）の入賞は、いちばん多く使われた名前（日本語の名前を優先）にそろえてつなぐ
     acnt = collections.defaultdict(collections.Counter)
     for (k, i), aid in PAID.items():
@@ -2305,7 +2365,7 @@ def main():
     aja = collections.defaultdict(set)
     for (k, i), aid in PAID.items():
         if k in ev_by_id and k in PODIUM and i < len(PODIUM[k]):
-            j = ENJA.get((ev_by_id[k].get('promotion'), re.sub(r'\s+', ' ', PODIUM[k][i][2].strip()).lower(), (PODIUM[k][i][3] or '').strip()))
+            j = enja(ev_by_id[k].get('promotion'), PODIUM[k][i][2], PODIUM[k][i][3])
             if j:
                 aja[aid].add(j)
     AJA = {aid: next(iter(v)) for aid, v in aja.items() if len(v) == 1}
@@ -2324,7 +2384,7 @@ def main():
             aid = PAID.get((k, pi))
             if aid:
                 nm = ACAN.get(aid, nm)
-            ja = ENJA.get((ev_by_id[k].get('promotion'), re.sub(r'\s+', ' ', raw).lower(), (p[3] or '').strip())) if k in ev_by_id else None
+            ja = enja(ev_by_id[k].get('promotion'), raw, p[3]) if k in ev_by_id else None
             ja = ja or (AJA.get(aid) if aid else None)
             if ja:
                 nm = ja
