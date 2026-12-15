@@ -166,6 +166,8 @@ def alias(n):
     # 見た目が同じ互換漢字（「卯都木豪」の都 U+FA26・「大塚」の塚 U+FA10 など）は、ふつうの漢字にしてから引く（同じ選手のページが2つに分かれていた。作業H 2026-12-15 3回目）
     if n and _COMPAT.search(n):
         n = _COMPAT.sub(lambda m: unicodedata.normalize('NFKC', m.group()), n)
+    if n and n[0] == '#':   # ASJJF の対戦表で名前の前に付く印（「# Sahashi Aiko」「## Yamada Eiji」）を外す（117回目）
+        n = n.lstrip('# ') or n
     return ALIAS.get(norm(n).lower(), n) if n else n
 
 
@@ -1195,6 +1197,8 @@ def load():
         for b in bouts.get(f['event_id'], []):
             mn = str(f['match_no'])
             hit = (mn[5:] in (b.get('fighter1') or '') + ' ' + (b.get('fighter2') or '')) if mn.startswith('name:') else str(b.get('match_no')) == mn   # 「name:選手名」なら名前で試合を特定する
+            if hit and f['field'] in ('weight', 'title', 'note', 'rule', 'round', 'time', 'method', 'fighter1_id', 'fighter2_id'):
+                b.setdefault(f['field'], '')   # 海外の記録サイトから入った試合には階級などの欄が無いことがある
             if hit and f['field'] in b:
                 if f['field'] in ('fighter1', 'fighter2') and b[f['field']] and b[f['field']] != f['value']:
                     b.setdefault('_orig' + f['field'][-1], b[f['field']])   # 直す前の名前（所属の行を探すときに使う。87回目）
@@ -1216,6 +1220,8 @@ def load():
                     if k2 != f['event_id'] and e2.get('date') == e0.get('date') and e2.get('promotion') == e0.get('promotion'):
                         cand += [b for b in bouts.get(k2, [])
                                  if all(p in (norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))) for p in parts)]
+            if len(cand) == 1 and f['field'] in ('weight', 'title', 'note', 'rule', 'round', 'time', 'method'):
+                cand[0].setdefault(f['field'], '')
             if len(cand) == 1 and f['field'] in cand[0]:
                 if f['field'] in ('fighter1', 'fighter2') and cand[0][f['field']] and cand[0][f['field']] != f['value']:
                     cand[0].setdefault('_orig' + f['field'][-1], cand[0][f['field']])
@@ -2445,6 +2451,13 @@ def main():
     def nolink(e, name):
         sc = NOLINK.get(re.sub(r'\s', '', name or ''))
         return sc == 'all' or (sc == 'bjj' and e.get('promotion') in bjj_set)
+    # 上の訂正のあとに足された試合（海外の記録サイトだけにある試合など）に書かれた「name:選手A 選手B」の訂正は、ここでもう一度当てる（117回目）
+    for f in list(FIXMISS):
+        ps = [norm(alias(p)) for p in str(f['match_no'])[5:].split(' ') if p] if str(f['match_no']).startswith('name:') else []
+        hit = [b for b in bouts.get(f['event_id'], []) if len(ps) == 2 and sorted(ps) == sorted((norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))))]
+        if len(hit) == 1 and f['field'] in ('weight', 'title', 'note', 'rule', 'round', 'time', 'method', 'winner'):
+            hit[0][f['field']] = f['value']
+            FIXMISS.remove(f)
     drawm(bouts)
     # 同じ名前の別の人（data/split_person.tsv：name, gym, note）。その名前でその所属の試合・入賞は、別の人として名前だけのページにまとめる
     SPLIT = collections.defaultdict(list)
@@ -2542,11 +2555,13 @@ def main():
     print(f'所属が入った選手（試合ごと）: {ngym}')
     # 同じ名前・同じ所属で選手ページが分かれている選手を自動でつなぐ（gymperson.py。117回目）
     _pin = {r['fighter_id'] for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')) if (r.get('fighter_id') or '').startswith('n') and re.search('別|海外の記録サイトで同じ選手', r.get('source') or '')} | SPLITID   # 「別の人」と決めた行のページだけ
-    _gp, _gplog = gymperson.link(ev, bout_out, vkey, gkey, {vkey(n) for n in SPLIT}, _pin,
+    _gp, _gplog = gymperson.link(ev, bout_out, vkey, gkey, {r['name'] for r in read_tsv(os.path.join(DATA, 'split_person.tsv')) if r.get('name')}, _pin,
                                  {r['fighter_id']: r['url'] for r in read_tsv(os.path.join(DATA, 'sherdog', 'fighter_map.tsv'))}, bjj_set)
     for (eid0, i0, k0), fid in _gp.items():
         bout_out[eid0][i0][2 * k0 - 1] = fid
         bouts[eid0][i0][f'fighter{k0}_id'] = fid
+    _nr = sum(gymperson.fix_rounds(bout_out[e['event_id']]) for e in ev if e.get('promotion') in bjj_set)
+    print(f'柔術の回戦の名前を直した試合: {_nr}')
     used = {x for rows0 in bout_out.values() for r in rows0 for x in (r[1], r[3], *(r[18] if len(r) > 18 else []), *(r[19] if len(r) > 19 else [])) if x}
     print(f'同じ名前・同じ所属でつないだ選手: {len(_gplog)}組（{len(_gp)}試合）')
     with open('/tmp/gymperson.log', 'w') as fp:

@@ -1234,4 +1234,8 @@ _o, _l = gymperson.link(_ev, _rows, _k, _k, bjj={'bjj'})
 assert _o == {('e11', 0, 1): 'f1', ('e12', 0, 1): 'f1'}, _o
 assert not gymperson.link(_ev, _rows, _k, _k, {'山田太郎'})[0]   # split_person.tsv で分けた名前は動かさない
 assert gymperson.longname('山田太郎') and not gymperson.longname('大貴') and not gymperson.longname('MARI')
+_r2 = lambda no, a, b, w, lab: [no, a, a, b, b, w, '', '', '', 'アダルト白帯', 0, '柔術', '', '', '', f'MAT1-{no}・{lab}', '', '']
+_x = [_r2(1, 'a', 'b', 1, '決勝'), _r2(5, 'c', 'a', 1, '1回戦'), _r2(8, 'd', 'e', 1, '1回戦'), _r2(9, 'c', 'd', 2, '決勝'), _r2(10, 'f', 'd', 1, '決勝')]
+assert gymperson.fix_rounds(_x) == 2 and [r[15] for r in _x] == ['MAT1-1・1回戦', 'MAT1-5・1回戦', 'MAT1-8・1回戦', 'MAT1-9・準決勝', 'MAT1-10・決勝'], _x   # 最初の1試合・ブロックの決勝が「決勝」になっていたもの
+assert gymperson.namekey('Saito Akihiko', _k) == gymperson.namekey('Akihiko SAITO', _k) != gymperson.namekey('Saito Akihiro', _k) and gymperson.namekey('山田太郎', _k) == '山田太郎'
 print('gymperson ok')

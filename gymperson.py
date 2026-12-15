@@ -14,7 +14,7 @@
   所属が合う試合が3割以上なら、柔術の試合も動かす。
 短いリングネーム（「大貴」「武蔵」「MARI」など）は別の人のことが多いので、所属が合う試合だけ。
 """
-import collections, re
+import collections, re, unicodedata
 from difflib import SequenceMatcher
 
 from sdperson import rom
@@ -38,6 +38,16 @@ def longname(n):
     return len(n) >= 7 and bool(re.search(r'[・･]', n))
 
 
+def namekey(nm, vkey):
+    """同じ名前かを見る鍵。ローマ字の名前（2語以上）は、姓と名の順番・大文字小文字・アクセントの違いをならす（「Saito Akihiko」＝「Akihiko Saito」）"""
+    a = unicodedata.normalize('NFKD', nm or '').encode('ascii', 'ignore').decode()
+    if not re.search(r'[^\x00-\u024f’]', nm or ''):
+        w = re.findall(r'[a-z]+', a.lower())
+        if len(w) > 1 and sum(len(x) for x in w) >= 6:
+            return 'L:' + ' '.join(sorted(w))
+    return vkey(nm)
+
+
 def gs_all(ps):
     return [x for x in ps if x[3]]
 
@@ -46,6 +56,12 @@ def link(ev, rows, vkey, gkey, skip_names=(), skip_ids=(), sdmap=None, bjj=()):
     """rows（大会番号→公開用の試合の行。1・3番目が選手番号、2・4番目が名前、16・17番目が所属）から、直す試合を出す。
     返すもの：{(大会番号, 行の順番, 1か2): 新しい選手番号}, 内わけ [(名前, 元, 先, 所属, 試合数)]"""
     sdmap = sdmap or {}
+    memo = {}
+    def keyof(n):
+        if n not in memo:
+            memo[n] = namekey(n, vkey)
+        return memo[n]
+    skip_names = {keyof(n) for n in skip_names}
     date = {e['event_id']: (e.get('date') or '')[:10] for e in ev}
     pro = {e['event_id']: e.get('promotion') or '' for e in ev}
     P = collections.defaultdict(list)   # 選手番号 → [(大会, 行, 側, 所属)]
@@ -59,7 +75,7 @@ def link(ev, rows, vkey, gkey, skip_names=(), skip_ids=(), sdmap=None, bjj=()):
                 if not fid or not nm or '＆' in nm or '&' in nm:
                     continue
                 P[fid].append((eid, i, k, gkey(r[15 + k]) if r[15 + k] else ''))
-                names[vkey(nm)][fid] += 1
+                names[keyof(nm)][fid] += 1
     out, log = {}, []
     for key, ids in sorted(names.items()):
         if len(ids) < 2 or len(key) < 2 or key in skip_names:
@@ -115,3 +131,44 @@ def link(ev, rows, vkey, gkey, skip_names=(), skip_ids=(), sdmap=None, bjj=()):
                 ym += [int(date[x[0]][:4]) for x in mv if date[x[0]][:4].isdigit()]
                 log.append((nm, s, m, why, f'{len(mv)}/{n0}'))
     return out, log
+
+
+_RK = {'準々決勝': 10, '準決勝': 11, '決勝': 12}
+
+
+def fix_rounds(rows):
+    """柔術のトーナメント表の「MAT2-1・決勝」などの回戦の名前の直し。参加17人の区分の最初の1試合（1回戦の前の試合）が「決勝」、
+    A・Bブロックの決勝も「決勝」になっていた（試合の数から回戦の名前を決めているため）。勝った選手が次に出た試合の回戦から決め直す。
+    rows は1つの大会の公開用の試合の行（0番目が試合番号、5番目が勝者、9番目が区分、15番目がマット・回戦）。直した数を返す"""
+    def later(x, r):   # x が r より後の試合か（同じマットならマットの中の番号、違えば試合番号）
+        a, b = re.match(r'MAT(\d+)-(\d+)', x[15] or ''), re.match(r'MAT(\d+)-(\d+)', r[15] or '')
+        if a and b and a[1] == b[1] and a[2] != b[2]:
+            return int(a[2]) > int(b[2])
+        return x[0] > r[0]
+    div = collections.defaultdict(list)
+    for r in rows:
+        div[r[9]].append(r)
+    n = 0
+    for rs in div.values():
+        for _ in range(3):
+            for r in rs:
+                lab = (r[15] or '').split('・')[-1]
+                if lab not in _RK or r[5] not in (1, 2):
+                    continue
+                w = r[1] if r[5] == 1 else r[3]
+                lo = r[3] if r[5] == 1 else r[1]
+                late = [x for x in rs if x is not r and later(x, r)]
+                if any(lo and lo in (x[1], x[3]) for x in late):   # 負けた選手がまた出る区分（参加3人の総当たりなど）は直さない
+                    continue
+                nxt = min((x for x in late if w and w in (x[1], x[3]) and '・' in (x[15] or '')), key=lambda x: x[0], default=None)
+                if nxt is None:
+                    continue
+                lab2 = nxt[15].split('・')[-1]
+                new = '1回戦' if re.fullmatch(r'\d+回戦', lab2) else \
+                    {12: '準決勝', 11: '準々決勝', 10: '1回戦'}[_RK[lab2]] if lab2 in _RK and _RK[lab2] <= _RK[lab] else lab
+                if new == '1回戦' and any(x is not r and not later(x, r) and {r[1], r[3]} & {x[1], x[3]} for x in rs):
+                    new = '準決勝' if lab == '決勝' else lab   # 前に試合をしている2人なら、ブロックの決勝
+                if new != lab:
+                    r[15] = r[15][:-len(lab)] + new
+                    n += 1
+    return n
