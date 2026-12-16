@@ -1,481 +1,288 @@
-<!doctype html>
+
+
+
+<!DOCTYPE html>
 <html lang="ja">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>お問い合わせ | Wild Seasar Group</title>
-    <style>
-      :root {
-        color-scheme: light;
-        --ink: #202a35;
-        --muted: #657180;
-        --line: #e4e9ee;
-        --paper: #ffffff;
-        --page: #f5f7f9;
-        --accent: #176b63;
-        --accent-soft: #eaf5f2;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: var(--page);
-        color: var(--ink);
-        font-family:
-          system-ui,
-          -apple-system,
-          BlinkMacSystemFont,
-          "Segoe UI",
-          "Noto Sans JP",
-          "Hiragino Kaku Gothic ProN",
-          Meiryo,
-          sans-serif;
-        line-height: 1.7;
-      }
-      .wrap {
-        width: min(100% - 32px, 920px);
-        margin: 0 auto;
-      }
-      header {
-        padding: 42px 0 28px;
-      }
-      .eyebrow {
-        color: var(--accent);
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        margin: 0 0 8px;
-      }
-      h1 {
-        font-size: clamp(1.8rem, 5vw, 2.5rem);
-        line-height: 1.25;
-        margin: 0;
-      }
-      .intro {
-        color: var(--muted);
-        margin: 14px 0 0;
-        max-width: 680px;
-      }
-      main {
-        padding-bottom: 44px;
-      }
-      .notice {
-        background: var(--accent-soft);
-        border: 1px solid #d6ebe5;
-        border-radius: 14px;
-        padding: 20px 22px;
-        margin-bottom: 30px;
-      }
-      .notice h2 {
-        margin: 0 0 6px;
-        font-size: 1.12rem;
-      }
-      .notice p {
-        margin: 0;
-      }
-      .notice a {
-        color: var(--accent);
-        font-weight: 650;
-        overflow-wrap: anywhere;
-      }
-      .region {
-        margin: 32px 0 0;
-      }
-      .region-title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 1.2rem;
-        margin: 0 0 14px;
-      }
-      .region-title::after {
-        content: "";
-        height: 1px;
-        background: var(--line);
-        flex: 1;
-      }
-      .cards {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-      }
-      .card {
-        background: var(--paper);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 19px 20px;
-        min-width: 0;
-      }
-      .card h3 {
-        margin: 0 0 12px;
-        font-size: 1.03rem;
-        line-height: 1.5;
-      }
-      .detail {
-        margin: 8px 0 0;
-        font-size: 0.93rem;
-        overflow-wrap: anywhere;
-      }
-      .label {
-        display: inline-block;
-        min-width: 4.3em;
-        color: var(--muted);
-        font-size: 0.83rem;
-      }
-      a {
-        color: #145f86;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 3px;
-      }
-      a:hover {
-        text-decoration-thickness: 2px;
-      }
-      .address {
-        color: var(--muted);
-      }
-      .booking {
-        margin-top: 14px;
-      }
-      .booking a {
-        display: inline-block;
-        padding: 7px 11px;
-        border-radius: 8px;
-        background: var(--accent-soft);
-        color: var(--accent);
-        font-weight: 700;
-        text-decoration: none;
-      }
-      .booking a:hover {
-        text-decoration: underline;
-      }
-      footer {
-        border-top: 1px solid var(--line);
-        padding: 22px 0 34px;
-        color: var(--muted);
-        font-size: 0.83rem;
-      }
-      footer p {
-        margin: 4px 0;
-      }
-      @media (max-width: 620px) {
-        .wrap {
-          width: min(100% - 24px, 920px);
-        }
-        header {
-          padding-top: 30px;
-        }
-        .cards {
-          grid-template-columns: 1fr;
-        }
-        .card {
-          padding: 17px;
-        }
-        .notice {
-          padding: 17px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <header class="wrap">
-      <p class="eyebrow">Wild Seasar Group</p>
-      <h1>お問い合わせ</h1>
-      <p class="intro">
-        体験をご希望の際はお電話、または直接店舗へお越しください。
-      </p>
+	<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# article: http://ogp.me/ns/article#">
+		<meta charset="UTF-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+		<meta name="Author" content="Cosmos Create" />
+		<meta name="Description" content="格闘技イベントTENKAICHIは、
+キックボクシング・ムエタイ・総合格闘技の世界王者誕生をテーマにこれまでイベントを開催してまいりました。
+心から楽しんでいただける行事の一つとして
+地域に活気を与えられるような格闘技イベント
+になることがTENKAICHIの大きな目標です。" />
+		<meta name="Keywords" content=""/>
 
-      <p class="intro">
-        【店舗は通常営業中】<br />
-        いつも当ジムをご利用いただき、誠にありがとうございます。
-        現在、PHPの脆弱性への対応と安全性確認のため、PHPを使用しない簡易ホームページを設置しております。
-        弊社のホームページにお客様用のログイン機能等はなく、情報漏洩は確認されておりません。
-        体験のお申し込みは以下よりお願いいたします。
-      </p>
-    </header>
+		<link rel="home" href="https://www.tenkaichi-pro.co.jp" />
+		<meta name="viewport" content="width=device-width">
+				<title>2023.8.20 TENKAICHI97 全対戦カード発表 - ニュース | TENKAICHI 格闘技イベント</title>
+		<meta property="og:title" content="2023.8.20 TENKAICHI97 全対戦カード発表 - ニュース | TENKAICHI 格闘技イベント">
+		<meta property="og:type" content="website">
+		<meta property="og:url" content="https://www.tenkaichi-pro.co.jp/2023/08/18/2023-8-20-tenkaichi97-%e5%85%a8%e5%af%be%e6%88%a6%e3%82%ab%e3%83%bc%e3%83%89%e7%99%ba%e8%a1%a8/">
+		<meta property="og:image" content="">
+		<meta property="og:site_name" content="TENKAICHI 格闘技イベント">
+		<meta property="og:description" content="格闘技イベントTENKAICHIは、
+キックボクシング・ムエタイ・総合格闘技の世界王者誕生をテーマにこれまでイベントを開催してまいりました。
+心から楽しんでいただける行事の一つとして
+地域に活気を与えられるような格闘技イベント
+になることがTENKAICHIの大きな目標です。">
+		<link rel="shortcut icon" href="https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/images/favicon.ico" />
+		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+		<link href="https://fonts.googleapis.com/css?family=Sawarabi+Mincho" rel="stylesheet">
+		<link rel='dns-prefetch' href='//s.w.org' />
+<link rel="alternate" type="application/rss+xml" title="TENKAICHI - 格闘技イベント &raquo; 2023.8.20 TENKAICHI97 全対戦カード発表 のコメントのフィード" href="https://www.tenkaichi-pro.co.jp/2023/08/18/2023-8-20-tenkaichi97-%e5%85%a8%e5%af%be%e6%88%a6%e3%82%ab%e3%83%bc%e3%83%89%e7%99%ba%e8%a1%a8/feed/" />
+		<script type="text/javascript">
+			window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/12.0.0-1\/72x72\/","ext":".png","svgUrl":"https:\/\/s.w.org\/images\/core\/emoji\/12.0.0-1\/svg\/","svgExt":".svg","source":{"concatemoji":"https:\/\/www.tenkaichi-pro.co.jp\/wp-includes\/js\/wp-emoji-release.min.js?ver=5.2.3"}};
+			!function(a,b,c){function d(a,b){var c=String.fromCharCode;l.clearRect(0,0,k.width,k.height),l.fillText(c.apply(this,a),0,0);var d=k.toDataURL();l.clearRect(0,0,k.width,k.height),l.fillText(c.apply(this,b),0,0);var e=k.toDataURL();return d===e}function e(a){var b;if(!l||!l.fillText)return!1;switch(l.textBaseline="top",l.font="600 32px Arial",a){case"flag":return!(b=d([55356,56826,55356,56819],[55356,56826,8203,55356,56819]))&&(b=d([55356,57332,56128,56423,56128,56418,56128,56421,56128,56430,56128,56423,56128,56447],[55356,57332,8203,56128,56423,8203,56128,56418,8203,56128,56421,8203,56128,56430,8203,56128,56423,8203,56128,56447]),!b);case"emoji":return b=d([55357,56424,55356,57342,8205,55358,56605,8205,55357,56424,55356,57340],[55357,56424,55356,57342,8203,55358,56605,8203,55357,56424,55356,57340]),!b}return!1}function f(a){var c=b.createElement("script");c.src=a,c.defer=c.type="text/javascript",b.getElementsByTagName("head")[0].appendChild(c)}var g,h,i,j,k=b.createElement("canvas"),l=k.getContext&&k.getContext("2d");for(j=Array("flag","emoji"),c.supports={everything:!0,everythingExceptFlag:!0},i=0;i<j.length;i++)c.supports[j[i]]=e(j[i]),c.supports.everything=c.supports.everything&&c.supports[j[i]],"flag"!==j[i]&&(c.supports.everythingExceptFlag=c.supports.everythingExceptFlag&&c.supports[j[i]]);c.supports.everythingExceptFlag=c.supports.everythingExceptFlag&&!c.supports.flag,c.DOMReady=!1,c.readyCallback=function(){c.DOMReady=!0},c.supports.everything||(h=function(){c.readyCallback()},b.addEventListener?(b.addEventListener("DOMContentLoaded",h,!1),a.addEventListener("load",h,!1)):(a.attachEvent("onload",h),b.attachEvent("onreadystatechange",function(){"complete"===b.readyState&&c.readyCallback()})),g=c.source||{},g.concatemoji?f(g.concatemoji):g.wpemoji&&g.twemoji&&(f(g.twemoji),f(g.wpemoji)))}(window,document,window._wpemojiSettings);
+		</script>
+		<style type="text/css">
+img.wp-smiley,
+img.emoji {
+	display: inline !important;
+	border: none !important;
+	box-shadow: none !important;
+	height: 1em !important;
+	width: 1em !important;
+	margin: 0 .07em !important;
+	vertical-align: -0.1em !important;
+	background: none !important;
+	padding: 0 !important;
+}
+</style>
+	<link rel='stylesheet' id='base_style-css'  href='https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/css/base.css?ver=1567341597' type='text/css' media='screen and (min-width: 1025px)' />
+<link rel='stylesheet' id='mobile_style-css'  href='https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/css/mobile.css?ver=1579961022' type='text/css' media='screen and (max-width: 1024px)' />
+<link rel='stylesheet' id='wp-block-library-css'  href='https://www.tenkaichi-pro.co.jp/wp-includes/css/dist/block-library/style.min.css?ver=5.2.3' type='text/css' media='all' />
+<link rel='https://api.w.org/' href='https://www.tenkaichi-pro.co.jp/wp-json/' />
+<link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.tenkaichi-pro.co.jp/xmlrpc.php?rsd" />
+<link rel="wlwmanifest" type="application/wlwmanifest+xml" href="https://www.tenkaichi-pro.co.jp/wp-includes/wlwmanifest.xml" /> 
+<link rel='prev' title='2023.8.20 TENKAICHI97対戦カード発表' href='https://www.tenkaichi-pro.co.jp/2023/07/25/2023-8-20-tenkaichi97%e5%af%be%e6%88%a6%e3%82%ab%e3%83%bc%e3%83%89%e7%99%ba%e8%a1%a8/' />
+<link rel='next' title='2023.8.20 TENKAICHI97 試合結果' href='https://www.tenkaichi-pro.co.jp/2023/08/23/2023-8-20-tenkaichi97-%e8%a9%a6%e5%90%88%e7%b5%90%e6%9e%9c/' />
+<meta name="generator" content="WordPress 5.2.3" />
+<link rel="canonical" href="https://www.tenkaichi-pro.co.jp/2023/08/18/2023-8-20-tenkaichi97-%e5%85%a8%e5%af%be%e6%88%a6%e3%82%ab%e3%83%bc%e3%83%89%e7%99%ba%e8%a1%a8/" />
+<link rel='shortlink' href='https://www.tenkaichi-pro.co.jp/?p=651' />
+<link rel="alternate" type="application/json+oembed" href="https://www.tenkaichi-pro.co.jp/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.tenkaichi-pro.co.jp%2F2023%2F08%2F18%2F2023-8-20-tenkaichi97-%25e5%2585%25a8%25e5%25af%25be%25e6%2588%25a6%25e3%2582%25ab%25e3%2583%25bc%25e3%2583%2589%25e7%2599%25ba%25e8%25a1%25a8%2F" />
+<link rel="alternate" type="text/xml+oembed" href="https://www.tenkaichi-pro.co.jp/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.tenkaichi-pro.co.jp%2F2023%2F08%2F18%2F2023-8-20-tenkaichi97-%25e5%2585%25a8%25e5%25af%25be%25e6%2588%25a6%25e3%2582%25ab%25e3%2583%25bc%25e3%2583%2589%25e7%2599%25ba%25e8%25a1%25a8%2F&#038;format=xml" />
+	</head>
+	<body class="">
+		<header>
+			<div class="menu topped">
+				<div id="mmenu" class="mmenubtn">
+						<div></div>
+						<div></div>
+						<div></div>
+				</div>
+				<ul class="mainmenu">
+																		<li class='cl-effect-15 cells '>
+								<a  title="TENKAICHI" href="https://www.tenkaichi-pro.co.jp/about/">TENKAICHI</a>
+																
+														</li>
+																									<li class='cl-effect-15 cells '>
+								<a  title="ランキング" href="https://www.tenkaichi-pro.co.jp/ranking/">ランキング</a>
+																
+														</li>
+																									<li class='cl-effect-15 cells '>
+								<a  title="スケジュール" href="https://www.tenkaichi-pro.co.jp/schedule/">スケジュール</a>
+																
+														</li>
+																									<li class='cl-effect-15 cells '>
+								<a  title="ニュース" href="https://www.tenkaichi-pro.co.jp/news/">ニュース</a>
+																
+														</li>
+																									<li class='cl-effect-15 cells '>
+								<a  title="試合結果" href="https://www.tenkaichi-pro.co.jp/result/">試合結果</a>
+																
+														</li>
+																									<li class='cl-effect-15 cells '>
+								<a  title="試合動画" href="https://www.youtube.com/channel/UCrNQMLYHYPWKzuzthbIkZUg">試合動画</a>
+																
+														</li>
+																									<li class='cl-effect-15 cells '>
+								<a  title="お問い合わせ" href="https://www.tenkaichi-pro.co.jp/contact/">お問い合わせ</a>
+																
+														</li>
+																									<li class='cl-effect-15 cells '>
+								<a class='disableLink' title="SNS" href="/">SNS</a>
+																
+																																										<ul class="submenu">
+																		<a title="instagram" href="https://www.instagram.com/tenkaichi_kick/" target="blank">
+											<li>
+											<img class="sns" src="https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/images/instagram-icon-w.png"/>												instagram											</li>
+										</a>
+									
+									
+																																											<a title="facebook" href="https://www.facebook.com/tenkaichipro/" target="blank">
+											<li>
+											<img class="sns" src="https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/images/facebook-icon-w.png"/>												facebook											</li>
+										</a>
+									
+									
+																																											<a title="youtube" href="https://www.youtube.com/channel/UCrNQMLYHYPWKzuzthbIkZUg" target="blank">
+											<li>
+											<img class="sns" src="https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/images/youtube-icon-w.png"/>												youtube											</li>
+										</a>
+																	</ul>
+										
+									
+														</li>
+																	<div class="btnmosi">
+						<a href="https://www.tenkaichi-pro.co.jp/apply/"><div></div><div class="press"></div></a>
+					</div>
+				</ul>
+			</div>
+			<div class="banner topped">
+				<h1>
+					<a title='' href='https://www.tenkaichi-pro.co.jp'>					<img alt="天下一城ロゴ" class="white" src="https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/images/tenkaichi-white.png"/>
+					<img alt="天下一ロゴ" class="gone color" src="https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/images/tenkaichi-color.png"/>
+					<img alt="天下一黒ロゴ" class="black" src="https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/images/tenkaichi-blackred.png"/>
+					<span>Tenkaichi 格闘技イベント</span>
+					</a>				</h1>
+			</div>
+			<div class="btnmosi topped">
+				<a href="https://www.tenkaichi-pro.co.jp/apply/"><div></div><div class="press"></div></a>
+			</div>
+		</header>
 
-    <main class="wrap">
-      <section class="notice" aria-labelledby="support-heading">
-        <h2 id="support-heading">ワイルドシーサー 総合サポート</h2>
-        <p>
-          ワイルドシーサーグループ代表へのメッセージはこちらへお送りください。
-        </p>
-        <p style="margin-top: 10px">
-          <a href="mailto:support@wild-seasar.com">support@wild-seasar.com</a>
-        </p>
-      </section>
+		<main class="single">
+			<div class="middle">
+<div class="wrap">
+<div class="pagehead">
+    <div class="imgHold" style="background-image:unset;text-align: center;padding-top:20px;">
+        <img src=""/>
+        <h1>2023.8.20 TENKAICHI97 全対戦カード発表</h1>
+    </div>
+</div>
+<div class="thecontent">
+   
+        <p>大会名：TENKAICHI97<br />
+日時：2023.8.20（日）</p>
+<p>開場：14:00/アマチュア開始15:00/本戦開始17:00<br />
+場所：ミュージックタウン音市場（沖縄市上地1-1-1）<br />
+主催：ワイルドシーサーグループ</p>
+<p>前売りチケット販売中<br />
+SRS：￥7,000（1列目、2列目、ステージ席）<br />
+RS：￥5,000（3列目以降）<br />
+立見：￥4,000<br />
+※当日は全て￥1,000アップ</p>
+<p>※身長100cm以下のお子様は入場無料となりますが席は保護者の膝上か立見<br />
+チケット販売所：ワイルドシーサーグループ沖縄各支部、参加各ジム、各選手</p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/2023.8.20TENKAICHI.a2-500x354.gif" alt="" width="500" height="354" class="alignnone size-medium wp-image-640" /></p>
+<p>RISE QUEEN王者erika&#x2665;と,韓国女子2冠王、ボギョンが激突。<br />
+ミネルヴァ日本王者のMARIvsYuka☆のミネルヴァ日本ランキング戦や、その他TENKAICHIキックボクシング王座決定戦、2階級王座決定１Dayトーナメントが開催決定。</p>
+<p><br />
+<strong><span style="font-size: 12pt;">▼Fight 12</span></strong><br />
+<strong><span style="font-size: 12pt;">【TENKAICHI キックボクシング スーパーライト級王座決定 1Dayトーナメント決勝】</span></strong> <br />
+Fight 4勝者<br />
+Fight 5勝者<br />
+<br />
+<strong>▼Fight 11</strong><br />
+<strong>【TENKAICHI キックボクシング  ライト級王座決定 1Dayトーナ勝者メント決勝】</strong></p>
+<p>Fight 2勝者<br />
+Fight 3勝者</p>
+<p><br />
+<strong>▼Fight 10</strong><br />
+<strong>【TENKAICHI キックボクシング バンタム級 王座決定戦】</strong></p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/ihara-e1692345065977-375x500.jpg" alt="" width="375" height="500" class="alignnone wp-image-638 size-medium" />  <img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/Syunta-Kawabata-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-615" /></p>
+<p>井原　駿平（ワイルドシーサーコザ/TENKAICHIバンタム級2位）<br />
+川端　駿太（SHINE沖縄/TENKAICHIバンタム級5位）<br />
+<br />
+<strong>▼Fight 9</strong><br />
+<strong>【TENKAICHI キックボクシング 日韓対抗戦 49kg契約 スーパーファイト】</strong></p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/ⓒerika-375x500.png" alt="" width="375" height="500" class="alignnone size-medium wp-image-634" /> <img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/ⓒビョン-375x500.png" alt="" width="375" height="500" class="alignnone size-medium wp-image-635" /></p>
+<p>erika&#x2665;（SHINE沖縄/RSIE QUEENミニフライ級王者）<br />
+ビョン・ボギョン（MUYEMARU/KTK女子52㎏級王者.KTK女子48㎏級王者）</p>
+<p><br />
+<strong>▼Fight 8</strong><br />
+<strong>【NJKFミネルヴァ日本キックボクシング ランキング ファイト】</strong></p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/MARI-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-609" /> <img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/DSC_2247-375x500.jpg" alt="" width="375" height="500" class="size-medium wp-image-624" /></p>
+<p>MARI（ナックルズGYM/NJKFミネルヴァアトム級王者）<br />
+Yuka☆（SHINE沖縄/NJKFミネルヴァライトフライ級4位）<br />
+<br />
+<strong>▼Fight 7</strong><br />
+<strong>【TENKAICHI キックボクシング 70kg級 ファイト】</strong></p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/Ryoki-376x500.jpg" alt="" width="376" height="500" class="alignnone size-medium wp-image-612" /> <img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/TAKUYA-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-637" /></p>
+<p>漁鬼（SHINE沖縄/TENKAICHIウエルター級王者.BEASTウエルター級王者）<br />
+TAKUYA（ナックルズGYM）<br />
+<br />
+<strong>▼Fight 6</strong></p>
+<p><strong>【TENKAICHI キックボクシング 60kg級 ファイト】</strong></p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/Yu-Nishikurato-362x500.jpg" alt="" width="362" height="500" class="alignnone size-medium wp-image-617" /> <img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/08/Nishida-381x500.jpg" alt="" width="381" height="500" class="alignnone size-medium wp-image-655" /><br />
+西蔵當 悠 （ワイルドシーサーコザ）<br />
+西田　匡秀（フリー）</p>
+<p>&nbsp;</p>
+<p><strong>▼Fight 5</strong></p>
+<p><strong>【TENKAICHI キックボクシング スーパーライト級王座決定　1Dayトーナメント準決勝】</strong></p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/63.5Hayato-376x500.jpg" alt="" width="376" height="500" class="alignnone size-medium wp-image-604" /> <img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/Taichi-Hanada-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-616" /></p>
+<p>駿　澄（SHINE沖縄）</p>
+<p>花田　太一（KIZUNA本部道場）</p>
+<p>&nbsp;</p>
+<p><strong>▼Fight 4</strong></p>
+<p><strong>【TENKAICHI キックボクシング スーパーライト級王座決定　1Dayトーナメント準決勝】</strong></p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/128792-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-622" /> <img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/Komine-Toshiya-1-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-636" /></p>
+<p>剣　夜（SHINE沖縄/同級2位.元TENKAICHIスーパーライト級王者）</p>
+<p>峯山　敏也(Hiroshima bulldog)</p>
+<p>&nbsp;</p>
+<p><strong>▼Fight 3</strong></p>
+<p><strong>【TENKAICHI キックボクシング ライト級王座決定　1Dayトーナメント準決勝】</strong></p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/Naojiro-Kawano-376x500.png" alt="" width="376" height="500" class="alignnone size-medium wp-image-610" /> <img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/LUIGI-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-608" /></p>
+<p>河野　直次郎(CLIMB/同級3位.第4代大和57.5㎏王者.初代M-1JAPANスーパーフェザー級王者) <br />
+LUIGI（虎の穴/TENKAICHIライト級2位）<br />
+<br />
+<strong>▼Fight 2</strong></p>
+<p><strong>【TENKAICHI キックボクシング ライト級王座決定　1Dayトーナメント準決勝】</strong></p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/TOMOHIKO-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-623" /> <img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/S__15097878-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-613" /></p>
+<p>TOMO（ワイルドシーサーコザ）</p>
+<p>金城　栄太郎（ワイルドシーサー石垣）</p>
+<p>&nbsp;</p>
+<p><strong>▼Fight 1</strong></p>
+<p><strong>【TENKAICHI キックボクシング 50kg級 ファイト】</strong></p>
+<p><img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/Yuzuki.Horita-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-618" /> <img src="https://www.tenkaichi-pro.co.jp/wp-content/uploads/2023/07/Konami-375x500.jpg" alt="" width="375" height="500" class="alignnone size-medium wp-image-607" /></p>
+<p>堀田　優月（闘神塾/K-gate35kg.KOS40kg王者,K-1ジュニアBクラス優勝）</p>
+<p>こなみ（ASUKI GYM）</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>チケット、エントリー、お問い合わせ (Tickets, Entries, Inquiries)</p>
+<p><span style="color: #808080;"><a href="https://www.tenkaichi-pro.co.jp/" style="color: #808080;">・TENKAICHIオフィシャルWEB</a></span></p>
+<p><span style="color: #808080;"><a href="https://www.wild-seasar.com/" style="color: #808080;">・ワイルドシーサーグループ オフィシャルWEB</a></span></p>
+<p><span style="color: #808080;"><a href="https://www.facebook.com/tenkaichipro/?ref=bookmarks" style="color: #808080;">・TENKAICHI Facebook</a></span></p>
+<p><span style="color: #808080;"><a href="https://twitter.com/TenkaichiFight" style="color: #808080;">・TENKAICHI Twitter</a></span></p>
+<p><span style="color: #808080;"><a href="https://blog.ameba.jp/ucs/top.do" style="color: #808080;">・TENKAICHI Blog</a></span></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>    </div>
+</div>
+</div>
 
-      <section class="region" aria-labelledby="okinawa-heading">
-        <h2 class="region-title" id="okinawa-heading">沖縄</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>ワイルドシーサー 那覇</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:0988514056">098-851-4056</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:ws_naha@yahoo.co.jp">ws_naha@yahoo.co.jp</a>
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒900-0027 那覇市山下町1-17
-              卓一興産ビル 1F
-            </p>
-            <p class="detail booking">
-              <a
-                href="https://airrsv.net/ws-naha/calendar/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >体験申し込み・予約</a
-              >
-            </p>
-          </article>
-          <article class="card">
-            <h3>シャイン 那覇</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:0989435759">098-943-5759</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:shineokinawa@yahoo.co.jp"
-                >shineokinawa@yahoo.co.jp</a
-              >
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒900-0027 那覇市 泊 2-2-10
-              三和ビル2F
-            </p>
-            <p class="detail booking">
-              <a
-                href="https://airrsv.net/shine/calendar/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >体験申し込み・予約</a
-              >
-            </p>
-          </article>
-          <article class="card">
-            <h3>天下一道場 北谷</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:0989261114">098-926-1114</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:tenka926@yahoo.co.jp">tenka926@yahoo.co.jp</a>
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒904-0116 北谷町北谷1-1-5
-              シティーコーワ２F
-            </p>
-            <p class="detail booking">
-              <a
-                href="https://airrsv.net/tenkaichi/calendar/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >体験申し込み・予約</a
-              >
-            </p>
-          </article>
-          <article class="card">
-            <h3>ワイルドシーサー コザ</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:0989293385">098-929-3385</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:ws_okinawa@yahoo.co.jp"
-                >ws_okinawa@yahoo.co.jp</a
-              >
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒904-2163
-              沖縄市大里1-19-46（1F）
-            </p>
-            <p class="detail booking">
-              <a
-                href="https://airrsv.net/ws-koza/calendar/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >体験申し込み・予約</a
-              >
-            </p>
-          </article>
-          <article class="card">
-            <h3>ワイルドシーサー 南風原</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:0989597719">098-959-7719</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:haebaru_ws@yahoo.co.jp"
-                >haebaru_ws@yahoo.co.jp</a
-              >
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒901-1117 南風原町字津嘉山1642-1
-            </p>
-          </article>
-          <article class="card">
-            <h3>ワイルドシーサー 石垣</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:08064886452">080-6488-6452</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:ws_ishigaki@yahoo.co.jp"
-                >ws_ishigaki@yahoo.co.jp</a
-              >
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒907-0023 沖縄県石垣市石垣66-2
-              １F
-            </p>
-            <p class="detail booking">
-              <a
-                href="https://airrsv.net/ishigaki-taiken/calendar"
-                target="_blank"
-                rel="noopener noreferrer"
-                >体験申し込み・予約</a
-              >
-            </p>
-          </article>
+    </div> <!--middle-->
+</main>
+<div class="modal"></div>
+<footer>
+    <div class="foot">
+        <div class="wrap">
+            <div class="snslinks">
+                <a href="https://www.facebook.com/tenkaichipro/" title="Facebook" target="_blank"><span data-text="facebook"><img src="https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/images/facebook-icon-w.png"/></span></a>
+                <a href="https://www.instagram.com/tenkaichi_kick/" title="Instagram" target="_blank"><span data-text="instagram"><img src="https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/images/instagram-icon-w.png"/></span></a>
+                <a href="https://www.youtube.com/channel/UCMYIItRvWpWR-PXm7Yk_hfA" title="Youtube" target="_blank"><span data-text="youtube"><img src="https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/images/youtube-icon-w.png"/></span></a>
+            </div>
+
+            <ul class="footlinks">
+                                    <li>                        <a title="トップページ" href="/">トップページ</a>
+                    </li>
+                                    <li> |                         <a title="会社概要" href="https://www.tenkaichi-pro.co.jp/gaiyo/">会社概要</a>
+                    </li>
+                                    <li> |                         <a title="プライバシー ポリシー" href="https://www.tenkaichi-pro.co.jp/privacy-policy/">プライバシー ポリシー</a>
+                    </li>
+                                    <li> |                         <a title="お問い合わせ" href="https://www.tenkaichi-pro.co.jp/contact/">お問い合わせ</a>
+                    </li>
+                            </ul>
+
+            <p class="copyright">Copyright © 2019 TENKAICHI格闘技イベント</p>
         </div>
-      </section>
+    </div>
+</footer>
+<script type='text/javascript' src='https://www.tenkaichi-pro.co.jp/wp-content/themes/tenkai/assets/js/base-1.js?ver=1567326030'></script>
+<script type='text/javascript' src='https://www.tenkaichi-pro.co.jp/wp-includes/js/wp-embed.min.js?ver=5.2.3'></script>
 
-      <section class="region" aria-labelledby="gunma-heading">
-        <h2 class="region-title" id="gunma-heading">群馬</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>ワイルドシーサースポーツクラブ前橋関根</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:05018078609">050-1807-8609</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:wsscms@yahoo.co.jp">wsscms@yahoo.co.jp</a>
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒371-0047
-              群馬県前橋市関根町1-11-6
-            </p>
-            <p class="detail booking">
-              <a
-                href="https://wild-seasar-group.hacomono.jp/reserve/schedule/1/1/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >体験申し込み・予約</a
-              >
-            </p>
-          </article>
-          <article class="card">
-            <h3>ワイルドシーサー前橋元総社</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:0272880203">027-288-0203</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:ws_maebashishibu@yahoo.co.jp"
-                >ws_maebashishibu@yahoo.co.jp</a
-              >
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒371-0846 前橋市元総社町152-169
-            </p>
-            <p class="detail booking">
-              <a
-                href="https://wild-seasar-group.hacomono.jp/reserve/schedule/3/23"
-                target="_blank"
-                rel="noopener noreferrer"
-                >体験申し込み・予約</a
-              >
-            </p>
-          </article>
-          <article class="card">
-            <h3>ワイルドシーサースポーツクラブ 高崎</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:0273536878">027-353-6878</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:ws_gunmashibu@yahoo.co.jp"
-                >ws_gunmashibu@yahoo.co.jp</a
-              >
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒370-0011 高崎市京目町116-2 2F
-            </p>
-            <p class="detail booking">
-              <a
-                href="https://airrsv.net/wstakasaki123/calendar/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >体験申し込み・予約</a
-              >
-            </p>
-          </article>
-          <article class="card">
-            <h3>天下一ジム 高崎</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:0273816844">027-381-6844</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:tenkaichidojogunma@yahoo.co.jp"
-                >tenkaichidojogunma@yahoo.co.jp</a
-              >
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒370-0069
-              高崎市飯塚町260-1（2F）
-            </p>
-            <p class="detail booking">
-              <a
-                href="https://wild-seasar-group.hacomono.jp/reserve/schedule/4/24"
-                target="_blank"
-                rel="noopener noreferrer"
-                >体験申し込み・予約</a
-              >
-            </p>
-          </article>
-          <article class="card">
-            <h3>ポンムエタイジム 太田</h3>
-            <p class="detail">
-              <span class="label">電話番号</span
-              ><a href="tel:08044211973">080-4421-1973</a>
-            </p>
-            <p class="detail">
-              <span class="label">Eメール</span
-              ><a href="mailto:pongym2016_06_04@yahoo.co.jp"
-                >pongym2016_06_04@yahoo.co.jp</a
-              >
-            </p>
-            <p class="detail address">
-              <span class="label">所在地</span>〒373-0014 太田市植木野町688-2
-            </p>
-          </article>
-        </div>
-      </section>
-    </main>
 
-    <footer>
-      <div class="wrap">
-        <p>Wild Seasar Group</p>
-        <p>
-          掲載情報はお問い合わせ先一覧をもとに作成しています。電話番号・メールアドレスは変更されている場合があります。
-        </p>
-      </div>
-    </footer>
-  </body>
+</body>
 </html>
