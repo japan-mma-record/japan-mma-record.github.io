@@ -2210,6 +2210,14 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **WebSearch は allowed_domains にブログのサービス名（exblog.jp・jimdofree.com・hatenablog.com など）を1つか2つだけ入れて引くと、小さい大会のページが出る**。見つかった大会はほとんどサイトにあり、残りの鉱脈は少ない。
   - ASJJF の公式に ART の一覧 asjjf.org/main/artsBySeason/<年の番号> と結果 /main/artChallenge/<番号> がある。
   - 作業F の次の大会番号は e24156〜。
+- 作業F 13回目（2026-12-16 昼）に分かったこと：
+  - **まだ読まれていなかったジムのブログが一番の鉱脈だった**：NEX（愛知・小牧、http://nexnews.jugem.jp/?cid=2&page=1〜12 、EUC-JP。試合結果 111記事）とスプラッシュの昔のブログ（http://blog.livedoor.jp/ns_splash/ のカテゴリー cat_54269 グラップリングツアー・cat_65384 キッズ・cat_45962 試合結果、`?p=N`。1ページに本文が全部出る）。記事の「優勝 名前(所属)」と「●名前選手／区分 順位」を機械で読み、同じ日付の入賞者の名前と比べると、抜けている大会がすぐ分かる。どちらも全部入れたのでもう見なくてよい。NEX のブログには総合・キック（club DEEP・公武堂ファイト・ストライキングチャレンジ・アマチュア DEEP、2007〜2015年）の試合結果も約70記事ある（総合・キックの担当へ：2007年の HEAT・DEEP フューチャーチャレンジなど、突き合わせる価値がある。まだ突き合わせていない）。
+  - 「●名前選手（白帯）」のように名前のあとに（ ）が付く行を読み落とすと、次の行の順位が前の選手に付いてしまう。名前の行は（ ）を外して読み、読めない「●」の行では前の名前を必ず消すこと。
+  - **WebSearch の allowed_domains に jimdosite.com・crayonsite.com・jugem.jp・exblog.jp など、まだ試していないサービス名を入れると新しいものが出る**（FIGGS と ROLL FESTIVAL Ⅱ はこれで見つけた）。
+  - **同じ大会が2つに分かれていないかの調べ方**：_site/data/events.json のローカルの団体の大会を、同じ日付どうしで並べて見る。この回に17組を1つにした（paraestra_news の自動の取り込みと手で入れた行で、大会名の書き方が違うものが多い）。リバーサルカップ福岡・リトル・サムライは ASJJF の公式の大会なので、団体 reversal・little_samurai に足さない。団体 copa_amizade はやめて amizade にまとめた。
+  - 足した団体キー：figgs（FIGGS、福岡。次の回は公式サイト figgs.jimdosite.com を見る。REDZONE06 は2026年5月10日）。
+  - Yahoo! JAPAN の検索は続けて引くと 429 で断られる。1回に数語だけにし、断られたらその日はやめる（検索する機械を変えて続けることもしない）。検索は WebSearch を使う。
+  - 作業F の次の大会番号は e24156〜（この回は番号を使っていない。入賞者だけの大会は番号が自動で付く）。
 - 8回目（2026-12-16 朝）に分かったこと・作ったしくみ：
   - **ローマ字の選手の漢字は、ジムの「帯昇格者の一覧」で見つかる**。道具は **fetchers/gym_names.py**（使い方はファイルの頭。dump＝ページを取る、scan＝同じジムで姓も名も読みの合う漢字の名前を探す、add＝data/en_links_manual.tsv に足す）。読み終えたページは data/bjj_quality_progress.tsv の「8回目」の行。
   - いちばん良い出典：トライフォースの「帯取得者リスト」（www.triforce-bjj.com/belt-system/promotion-members-list/tri-force-<支部>/。漢字・ローマ字・帯・取得日が並ぶ。約1,700人分の読みを data/bjj_readings.tsv に入れた。大会で出たときに自動でつながる）、ASJJF の機関誌（files.asjjf.org/public/magazine/N/pdf/N.pdf、N＝1〜15。年間ランキングと試合の写真の説明に漢字とローマ字。pymupdf で読むと字が欠けない）、The パラエストラ沖縄のブログ（「久高将紀（くだかしょうき）」のように読みつき）、市役所の「市長表敬」の発表、レグナムJAM の出場選手の一覧（legnumjam.com の PDF）。
