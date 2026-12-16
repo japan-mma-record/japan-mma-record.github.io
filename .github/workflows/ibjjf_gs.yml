@@ -10,6 +10,9 @@ on:
       new:
         description: '1 なら、まだ読んでいない大会だけを読む（done.tsv から行を消した大会も）'
         default: '0'
+      pages:
+        description: '1 なら、入賞は読まずに、大会の日付と会場（ibjjf_pages.py）だけを読む'
+        default: '0'
 permissions:
   contents: write
 concurrency:
@@ -25,9 +28,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 fetchers/ibjjf_gs.py
+        if: github.event.inputs.pages != '1'
         env:
           IBJJF_GS_ALL: ${{ github.event.inputs.all }}
           IBJJF_GS_NEW: ${{ github.event.inputs.new }}
+      - name: 大会の日付と会場（公式の大会ページ）
+        run: python3 fetchers/ibjjf_pages.py
+        continue-on-error: true
       - name: 保存
         run: |
           git config user.name 'github-actions[bot]'
