@@ -586,7 +586,7 @@ def strays(bout_out, pages, name, gkey, dates):
         a = {(p[0], p[1], p[2] or '') for p in P}
         b = {(dates[k], k, d) for k, _, _, d, _ in v}
         day = any(x[1] == y[1] and adult(x[2]) and adult(y[2]) and adult(x[2]) != adult(y[2]) for x in b for y in a)
-        if not day and (not ok([list(x) for x in a]) or ok([list(x) for x in sorted(a | b)])):
+        if not day and (not ok([list(x) for x in a]) or not _born(a) or (ok([list(x) for x in sorted(a | b)]) and _born(a | b))):
             continue
         nm = v[0][4]
         fid = 'n' + hashlib.md5((' '.join(toks(nm)) + '@' + g).encode()).hexdigest()[:9]

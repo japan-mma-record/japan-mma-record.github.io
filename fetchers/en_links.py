@@ -166,12 +166,17 @@ def main():
         if ja and not JP.search(ja):
             ja, en = '', ja
         rows.append((r.get('promotion') or 'jbjjf', ja, en, (r.get('team') or '').strip()))
+        if ja and en and r.get('promotion') == 'ibjjf':
+            # 取り込み（ibjjf_gs.py）がこの表を見て漢字を入れた行も、ローマ字の行としても数える。数えないと、作り直すたびに組み合わせが消えて、次の取り込みで名前がローマ字に戻る（作業H 2026-12-16 10回目）
+            recs.append(recs[-1]); rows.append(('ibjjf', '', en, (r.get('team') or '').strip()))
     fed = {r['tid']: fedp(r.get('federation')) for r in tsv('matchlog/tournaments.tsv')}
     mdt = {r['tid']: r.get('date') or '' for r in tsv('matchlog/tournaments.tsv')}
     mdt.update({r['tid']: r['date'] for r in tsv('matchlog/dates.tsv')})
+    g1 = collections.Counter((r['tid'], r.get('division')) for r in tsv('matchlog/podium.tsv') if str(r.get('place')) == '1')
     for r in tsv('matchlog/podium.tsv'):
         n = (r.get('name') or '').strip()
-        recs.append((mdt.get(r['tid'], ''), r.get('division') or ''))
+        # 1つの区分に優勝が3人以上いるのは、区分の見出しの読み落とし（男の子が「女子ティーン1黄帯」になっている など）なので、流れの確かめには使わない（作業H 2026-12-16 10回目）
+        recs.append((mdt.get(r['tid'], ''), '' if g1[r['tid'], r.get('division')] > 2 else r.get('division') or ''))
         rows.append((fed.get(r['tid'], 'jbjjf'), n if JP.search(n) else '', '' if JP.search(n) else n, (r.get('team') or '').strip()))
     # 日本語名の選手：名前ごとに、使った所属と、JBJJF の公式結果に載ったローマ字
     jp = collections.defaultdict(lambda: {'teams': set(), 'en': set()})
@@ -191,7 +196,7 @@ def main():
         pass
     evs = {r['event_id'] for p in ('core/events.tsv', 'auto/jbjjf/events.tsv', 'auto/jbjjf_small/events.tsv', 'bjj_reports/events.tsv', 'jbjjf_old_bracket/events.tsv') for r in tsv(p)
            if (r.get('promotion') or 'jbjjf') in bjj}
-    nb = 0
+    nb, ENT = 0, []
     for p in ('gyms.tsv', 'auto/jbjjf/gyms.tsv', 'auto/jbjjf_small/gyms.tsv', 'bjj_reports/gyms.tsv', 'jbjjf_old_bracket/gyms.tsv'):   # 作業G が入れた2016〜2021年の JBJJF のトーナメント表も（作業H 2026-12-16 9回目）
         for r in tsv(p):
             n, g = (r.get('name') or '').strip(), (r.get('gym') or '').strip()
@@ -202,6 +207,15 @@ def main():
                 nb += k not in jp
                 jp[k]['teams'].add(g)
     print('トーナメント表だけに出た日本語名の選手', nb)
+    # JBJJF の2016〜2021年のエントリーリスト（fetchers/jbjjf_entries.py）に「日本語名（所属）」で載った選手。入賞していない選手も全員いる（作業H 2026-12-16 10回目）
+    ne = 0
+    for r in tsv('jbjjf_entries/entrants.tsv'):
+        k = re.sub(r'[\s　・･]', '', r['name'])
+        if JP.search(k) and len(k) >= 3:
+            ne += k not in jp
+            jp[k]['teams'].add(r['gym'])
+            ENT.append((k, r['date'], r['division']))
+    print('エントリーリストだけに出た日本語名の選手', ne)
     # 大会の公式ページに名前と読み（かな・ローマ字）が並んで載っている選手（King of Kids・ブルテリアのキッズ大会・デラヒーバカップなど。
     # data/bjj_readings.tsv：name_ja, reading〔姓 名〕, source_url。作業H 2026-12-15 5回目）。JBJJF の公式結果のローマ字と同じに使う
     nr = 0
@@ -240,7 +254,7 @@ def main():
     DS, DG = {}, {}
     for r in tsv('name_readings.tsv'):
         (DS if r['kind'] == '姓' else DG)[r['kanji']] = set(r['readings'].split())
-    OLD = str.maketrans('﨑髙濵濱邉邊澤齋齊廣國眞德瀨惠', '崎高浜浜辺辺沢斎斎広国真徳瀬恵')
+    OLD = str.maketrans('﨑髙濵濱邉邊澤齋齊廣國眞德瀨惠瀧斉', '崎高浜浜辺辺沢斎斎広国真徳瀬恵滝斎')
     def readings2(k):
         out = set()
         if not re.fullmatch(r'[一-龥々ヶぁ-んァ-ヶー﨑]+', k):
@@ -263,10 +277,14 @@ def main():
     # 帯・年齢の流れ：日本語名の選手の入賞と、ローマ字の名前＋所属の入賞
     JR, ER = collections.defaultdict(set), collections.defaultdict(set)
     for (p, ja, en, t), (d, dv) in zip(rows, recs):
-        if ja:
+        if ja and en and p == 'ibjjf':
+            pass   # すぐ次に同じ入賞のローマ字の行がある（同じ日の同じ区分に2人とも出たと数えないように）
+        elif ja:
             JR[root(_nm(ja))].add((d, dv, p))
         elif en:
             ER[(name_key(en), t)].add((d, dv, p))
+    for k, d, dv in ENT:   # エントリーリストの帯・年齢も、その人の流れに入れる
+        JR[root(k)].add((d, dv, 'jbjjf'))
     _dj, _cj = {}, {}
     def conv(rs):
         out = []
@@ -286,7 +304,14 @@ def main():
         ba, bb = _b(a), _b(b)
         if any(x[:2] == y[:2] and x[2] != y[2] for x in ba for y in bb):
             return False
-        return bjjsame.ok([(d, i, v) for i, (d, _, v) in enumerate(a + b) if len(d) >= 4])
+        # キッズの区分から出した生まれ年も合うこと（2018年のピーウィー3の平田幸と、2025年のキッズ3の「Hirata Kou」は別の人。作業H 2026-12-16 10回目）
+        u = [(d, i, v) for i, (d, _, v) in enumerate(a + b) if len(d) >= 4]
+        return bjjsame.ok(u) and (bjjsame._born(u) or not bjjsame._born([x for x in u[len(a):]]))
+    def born(nk, t, k):
+        if k not in _cj:
+            _cj[k] = conv(JR.get(k, ()))
+        a, b = ([(d, i, v) for i, (d, _, v) in enumerate(x) if len(d) >= 4] for x in (conv(ER[(nk, t)]), _cj[k]))
+        return bjjsame._born(a + b) or not bjjsame._born(a) or not bjjsame._born(b)
     # 所属ごとに、日本語名の選手を引けるようにする
     by_team = collections.defaultdict(set)
     for k, v in jp.items():
@@ -352,11 +377,16 @@ def main():
         if len(hits) > 1:
             # 同じ所属・同じ読みで、かな書きと漢字（「加藤チハヤ」と「加藤千早」）・字の形だけの違い（山﨑／山崎）は同じ選手なので、漢字の多い方・記録の所属の多い方にする（作業D 2026-12-15）
             kj = lambda x: len(re.findall(r'[一-龥々]', x))
-            old = lambda x: x.translate(str.maketrans('﨑髙濵濱邉邊澤齋齊廣國眞德瀨惠', '崎高浜浜辺辺沢斎斎広国真徳瀬恵'))
+            old = lambda x: x.translate(str.maketrans('﨑髙濵濱邉邊澤齋齊廣國眞德瀨惠瀧斉', '崎高浜浜辺辺沢斎斎広国真徳瀬恵滝斎'))
             full = [h for h in hits if kj(h) == len(h)]
             part = [h for h in hits if kj(h) < len(h)]
             if len({old(h) for h in full}) == 1 and all(not re.search(r'[一-龥々]', h) or h[0] == full[0][0] for h in part):
                 hits = [max(full, key=lambda h: (len(jp[h]['teams']), h))]
+        if len(hits) == 1 and not born(nk, t, root(hits[0])):   # 同じジム・同じ読みでも、キッズの区分の年が合わない（別の子、または親子。作業H 2026-12-16 10回目）
+            if os.environ.get('EN_DEBUG'):
+                print('年が合わない', en, t, hits[0], conv(ER[(nk, t)]), _cj.get(root(hits[0])), sep='\t')
+            st['年が合わない'] += 1
+            continue
         if len(hits) == 1:
             k = hits[0]
             out[key] = (k, next((x for x in sorted(jp[k]['teams']) if x in tcache[t]), '')); st['読みと所属が同じ'] += 1

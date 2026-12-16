@@ -3138,7 +3138,7 @@ def main():
         SPLITID.add(fid)
         fighters[fid] = re.sub(r'[\s　]+', '', name) if re.search(r'[ぁ-んァ-ヶ一-龥]', name) else re.sub(r'\s+', ' ', name).strip()   # ローマ字の名前は姓と名の間を空ける（「HigaDavi」のように出ていた184人。作業H 2026-12-15 6回目）
         return fid
-    ngym = 0
+    ngym, ngx = 0, [0]
     bout_out = {}
     used = set()
     AMA_PROMOS = set(site.get('amateur_promotions') or [])
@@ -3179,6 +3179,12 @@ def main():
                 # まとめる前の番号の行も「当たった」と記録する（まとめ先の番号・表彰台で先に所属が決まっても、gyms_unmatched.tsv に出さないため。2026-12-11）
                 o1, o2 = gym_of(b['_oeid'], b.get('_ono'), b['fighter1']), gym_of(b['_oeid'], b.get('_ono'), b['fighter2'])
                 g1, g2 = g1 or o1, g2 or o2
+            # まとめる前の番号の行（その試合そのものの所属）があれば、それを先にする。前は名前だけで当てた別の日の同じ名前の人の所属が付いていた
+            # （全日本マスター2023の中村洋介は3人いて、全部 DRAGON'S DEN になっていた。作業H 2026-12-16 10回目）
+            if b.get('_oeid') and str(b.get('_ono') or '').strip():
+                _x = [GYM.get((b['_oeid'], str(b['_ono']).strip(), re.sub(r'\s', '', b[f'fighter{k}'] or ''))) for k in (1, 2)]
+                ngx[0] += bool(_x[0] and g1 and gkey(_x[0]) != gkey(g1)) + bool(_x[1] and g2 and gkey(_x[1]) != gkey(g2))
+                g1, g2 = _x[0] or g1, _x[1] or g2
             # data/bout_ids.tsv で名前を直した選手は、直す前の名前の data/gyms.tsv の行も探す（87回目）
             if b.get('_orig1'):
                 g1 = g1 or gym_of(e['event_id'], b.get('match_no'), b['_orig1']) or (gym_of(b['_oeid'], b.get('_ono'), b['_orig1']) if b.get('_oeid') and b['_oeid'] != e['event_id'] else '')
@@ -3380,6 +3386,7 @@ def main():
                         r[n] = ENSAME[r[n]]
         print(f'ローマ字の書き方だけが違う選手ページをまとめた: {len(ENSAME):,}ページ')
     # 途中で切れた所属（ASJJF のトーナメント表の「Over Limit Jiu Jitsu Sa..」など）を、公式の結果の所属から元の名前にする（bjjsame.full_gyms。作業H 2026-12-16 7回目）
+    print(f'まとめた大会で、同じ名前の別の人の所属が付いていた試合を、その試合の所属に直した: {ngx[0]:,}人分')
     _dt = {e['event_id']: e['date'] for e in ev if e.get('promotion') in bjj_set}
 
     def _fullgym():
