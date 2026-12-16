@@ -2213,6 +2213,18 @@ assert (_r[0], len(_r[3]), _r[3][1]) == ('2026-02-01', 30, ('ジュニアA', 2, 
 import standup_ama as _su
 _r = _su.parse('<h2><span class="event_cat">試合結果</span>11/29(日)第29回Stand upアマチュアin東京　結果</h2><p>2026年11月29日(日)</p><p>会場：サウス東京ANNEX</p><p>◆Stand upワンマッチ</p><p>Cクラス小学生部-30㎏</p><p>松本 中（TARGET）判定勝ち</p><p>◆Stand upトーナメント</p><p>Bクラス中学生部-55㎏</p><p>優勝 山田 太郎（TARGET）</p><p>準優勝 鈴木 次郎（BAURO）</p></section>', 'https://standup-kick.com/amanews/result/2026/12/01/4904/')
 assert _r[1:4] == ('2026-11-29', '第29回Stand upアマチュアin東京', '東京・ゴールドジムサウス東京アネックス') and [x[1:] for x in _r[4]] == [(1, '山田 太郎', 'TARGET'), (2, '鈴木 次郎', 'BAURO')] and _r[4][0][0] == 'Stand up Bクラス 中学生部-55kg', _r
+# 作業E 20回目：ワンマッチ＝「対戦表」の画像の組み合わせ＋「ワンマッチ勝利者」の一覧（fetchers/shinkarate_card.py。画像の読み取りそのものは rapidocr が要るのでここでは試さない）
+import shinkarate_card as _sc
+_w = _sc.winners('<h2>結果</h2><p>◆ワンマッチ勝利者</p><p>Cクラス小学生部-25kg</p><p>加藤 憬城（天野道場）判定勝ち</p><p>土幸 賢心（HAWK GYM）判定勝ち髙橋 零（HAYATO GYM）KO勝ち</p><p>Bクラス一般部-60kg</p><p>中島 瑠花（X-PLOSIONジム）判定勝ち/KO勝ち</p><p>◆トーナメント</p><p>優勝 山本 龍輝（龍生塾）</p><footer>')
+assert _w == [('Cクラス小学生部-25kg', '加藤 憬城', '天野道場', ['判定勝ち']), ('Cクラス小学生部-25kg', '土幸 賢心', 'HAWK GYM', ['判定勝ち']), ('Cクラス小学生部-25kg', '髙橋 零', 'HAYATO GYM', ['KO勝ち']),
+              ('Bクラス一般部-60kg', '中島 瑠花', 'X-PLOSIONジム', ['判定勝ち', 'KO勝ち'])], _w
+_c = lambda a, b, c, g='', h='', ok=False: {'n': [[a, a], [b, b]], 'g': [[g, g], [h, h]], 'c': c, 'ok': [ok, ok]}
+_cs = [_c('加藤憬城', '土幸賢心', 'Cクラス小学生部-25 kg', '天野道場', 'HAWK GYM'), _c('土幸賢心', '畑中咲我', 'Cクラス小学生部-25 kg', 'HAWK GYM', '士心館'), _c('高橋零', '富田快斗', 'Cクラス小学生部-25 kg', 'HAYATO GYM', '源松館'),
+       _c('中島瑠花', '多賀伊吹', 'Bクラスー般部-60 kg', 'X-PLOSIONジム', 'BLACK Jr', True), _c('佐藤一', '中島瑠花', 'Bクラス一般部-60kg', 'フリー', 'X-PLOSIONジム')]
+_r, _t = _sc.build(_w, _cs, {_sc.fold('畑中 咲我'): '畑中 咲我', _sc.fold('土幸 賢心'): '土幸 賢心'}, {_sc.fold('佐藤一'): ('佐藤一', {'ふりー'})}, {_sc.fold('士心館'): '士心館'})
+assert [(x['fighter1'], x['fighter2'], x['winner'], x['method']) for x in _r] == [('加藤 憬城', '土幸 賢心', '1', '判定'), ('土幸 賢心', '畑中 咲我', '1', '判定'), ('中島 瑠花', '多賀伊吹', '1', '判定')], _r
+assert [_sc.full_time(*x) for x in (('Aクラス一般部-60kg', '判定'), ('Bクラス一般部-60kg', '判定'), ('チャレンジBクラス一般部-60kg', '判定'), ('Cクラス一般部-60kg', 'KO'), ('Bクラス一般部-60kg', 'KO'), ('K-4ルーキー小学生部', '判定'))] == [('2', '2:00'), ('2', '1:30'), ('1', ''), ('1', ''), ('', ''), ('', '')]
+assert [x['loser_read'] for x in _t] == ['富田快斗', '佐藤一'], _t   # 冨/富 のように字体の違いのある名前・所属の合わない名前は、画像の読みだけでは決めない
 print('新空手・空道・Stand up の公式の結果 ok')
 # アマチュア修斗・修斗グラップリングの入賞者だけの記事（fetchers/shooto_podium.py。作業F 2026-12-16）
 import shooto_podium as _sp

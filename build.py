@@ -1269,7 +1269,9 @@ def load():
                                              ('mh_toikatsu', 'toikatsu_fight', 'tkf', 'アマチュア（立ち技）', True),
                                              ('mh_kos', 'king_of_strikers', 'kso', 'キック', True), ('mh_kos_ama', 'king_of_strikers_ama', 'ksa', 'アマチュア（立ち技）', True),
                                              # 新空手の公式ブログで勝敗の分かる試合（fetchers/shinkarate.py、毎週。作業E 19回目）
-                                             ('mh_shinkarate', 'shinkarate', 'skr', 'キック', True), ('mh_kudo', 'daidojuku', 'kdo', '空道・その他', True),
+                                             ('mh_shinkarate', 'shinkarate', 'skr', 'キック', True),
+                                             # 新空手・Stand up アマのワンマッチ（2021〜2026年。公式ブログの「対戦表」の画像と「ワンマッチ勝利者」の一覧を合わせたもの。手で一度だけ。作業E 20回目）
+                                             ('mh_shinkarate_one', 'shinkarate', 'sko', 'キック', True), ('mh_standup_ama_one', 'stand_up_ama', 'suo', 'キック', True), ('mh_kudo', 'daidojuku', 'kdo', '空道・その他', True),
                                              ('gap_bouts', 'kick_gap', 'gap', 'キック', True)):
         if not URLDATES:
             for p in sorted(glob.glob(os.path.join(DATA, '*', 'events.tsv'))):

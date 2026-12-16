@@ -4,6 +4,10 @@ on:
     - cron: '23 21 * * 1'   # 毎週火曜 日本時間 6:23
     - cron: '47 11 * * 4'   # 毎週木曜 日本時間 20:47（予備。同じ結果になるので2回動いてもよい）
   workflow_dispatch:
+    inputs:
+      days:
+        description: 'ワンマッチの読み取りを試す大会の日（2026-11-29 のように。書き込まずログに出すだけ。空ならふつうに動く）'
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -12,23 +16,33 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python3 fetchers/shinkarate.py
+        if: ${{ !github.event.inputs.days }}
       - run: python3 fetchers/kudo.py
-        if: always()
+        if: ${{ always() && !github.event.inputs.days }}
       - run: python3 fetchers/standup_ama.py
+        if: ${{ always() && !github.event.inputs.days }}
+      # ワンマッチの相手は「対戦表」の画像にだけあるので、文字の読み取り（rapidocr）を使う（作業E 20回目）
+      - name: ワンマッチの対戦表の画像を読む
         if: always()
+        env:
+          DAYS: ${{ github.event.inputs.days }}
+        run: |
+          pip install -q rapidocr==3.10.1 onnxruntime==1.29.0 scipy pillow numpy
+          pip uninstall -q -y opencv-python && pip install -q opencv-python-headless
+          python3 fetchers/shinkarate_card.py $DAYS
       - name: 保存
-        if: always()
+        if: ${{ always() && !github.event.inputs.days }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/shinkarate data/mh_shinkarate data/kudo data/mh_kudo data/standup_ama
+          git add data/shinkarate data/mh_shinkarate data/kudo data/mh_kudo data/standup_ama data/mh_shinkarate_one data/mh_standup_ama_one
           git diff --cached --quiet && exit 0
           git commit -m "新空手・空道（北斗旗）・Stand up アマチュアの大会の結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
