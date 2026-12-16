@@ -87,7 +87,7 @@ bb = jbjjf_bracket.parse(os.path.join(here, 'tests', 'jbjjf_bracket_20220306.csv
 x = {b['match_no']: b for b in bb if b['division'] == 'アダルト白帯オープンクラス'}
 assert (x['52']['f1'], x['52']['f2'], x['52']['winner']) == ('前薗渓', '近藤高寅', '1'), x['52']
 assert (x['53']['f1'], x['53']['f2'], x['53']['winner']) == ('越智柊一朗', '早川太喜', '2'), x['53']
-assert x['46']['winner'] == ''   # 印が「1」「2」でないので勝者は入れない
+assert (x['46']['winner'], x['46']['by']) == ('2', 'next')   # 印は「1」「2」でないが、次の試合52の選手として近藤高寅の名前がある（2026-12-16 から。前は勝者を空にしていた）
 # 両者欠場の枠：第9回全日本マスター（2026年9月20日）マスター3茶帯ライトフェザー級。試合84が両者欠場なので試合89（迫慶太の不戦）は作らない
 bb = jbjjf_bracket.parse(os.path.join(here, 'tests', 'jbjjf_bracket_20260920.csv'))
 x = {b['match_no']: b for b in bb if b['division'] == 'マスター3茶帯ライトフェザー級'}
@@ -1294,6 +1294,13 @@ assert [(b['match_no'], b['f1'], b['f2'], b['winner'], b['final']) for b in _t3 
     ('92', '小池孝典', '福井久紀', '1', False), ('99', '福井久紀', '松本良太郎', '2', False), ('105', '小池孝典', '松本良太郎', '2', True)], _t3
 assert [(b['match_no'], b['final']) for b in _t3 if b['division'] == 'マスター1紫帯ミドル級'] == [('31', True)], _t3   # 欠場の付いた2試合は入れない
 print('JBJJF のトーナメント表の参加3人の区分の読み取り ok（作業G）')
+# 第14回全日本ノーギ（2026年12月13日）：勝ち上がりの印が空の決勝は表の「優勝」「準優勝」から、準決勝は決勝に書かれた名前から勝者を決める（作業G 10回目）
+_p13 = os.path.join(here, 'tests', 'jbjjf_bracket_20261213.csv')
+_b13 = jbjjf_bracket.usable(jbjjf_bracket.parse(_p13))
+assert [(b['match_no'], b['f1'], b['f2'], b['winner'], b['by']) for b in _b13 if b['by']] == [('29', '堀川椋羽', '浜名海歩', '2', 'podium'), ('65', '牛鉑文', '宮澤朋樹', '2', 'next'),
+    ('66', 'ヤマシタドスサントスラファエルユウキ', '平山義訓', '1', 'next'), ('71', '宮澤朋樹', 'ヤマシタドスサントスラファエルユウキ', '2', 'podium')], [b for b in _b13 if b['by']]
+assert _jsm.champs(open(_p13, encoding='utf-8').read()) == {'アダルト紫帯フェザー級': '浜名海歩', 'アダルト青帯ライトフェザー級': 'ヤマシタドスサントスラファエルユウキ'}
+print('JBJJF のトーナメント表の、印の空いた試合の勝者の読み取り ok（作業G 10回目）')
 # DEEP☆KICK 公式の記事で、決まり手の行が無いまま次の見出しが来る形・「※…中止」「※…反則負けとする」（112回目。前は次の見出しが決まり手に入っていた）
 _pg = ('<p>▼第3試合 DEEP☆KICK-46kg契約 2分3R<br>○奥村幸美（OISHI GYM）<br>×Sero（健心塾）<br>※Seroが体調不良により計量を行えず中止<br>※前日計量をクリアした奥村幸美の不戦勝となる</p>'
        '<p>第2試合 山本竜輝 vs 高橋颯汰</p><p>▼第2試合 TOP☆RUN40㎏級王座決定戦 2分3R（延長1R）<br>× 西野天翔（KOKUSHI GYM／2位）<br>○ 石田龍大（拳心會舘／1位）<br>※石田が40㎏級新王者に</p>'

@@ -16,6 +16,10 @@
 2026年11月30日: 勝ち上がりの印が「1」「2」以外（「5」「w」「e」「２２」「2位」「2月」などの書き間違い）でも、その選手を次の回戦の位置に使う（勝者には使わない）。
   また、両者欠場などで片方の枠が空の試合番号では、下の山の選手を相手にしてしまう（存在しない試合ができる）ので、
   同じ回戦のふつうの2人の間隔（行数）より広い組み合わせは作らない。
+2026年12月16日（作業G）: 勝ち上がりの印が空・書き間違いでも、次のどちらかのときは勝者が表に書かれているので採用する。
+  ①決勝：表の区分の見出しの下の「優勝」「準優勝」の2人が、決勝の2人と同じ（優勝の選手が勝者）。
+  ②決勝より前：2人のうち1人だけが、すぐ次の回戦の選手として書かれている（同じ名前が区分に2人いない）。
+  勝者をこうして決めた試合は by に 'podium'・'next' が入る。区分の優勝・準優勝は champ・second に入る。
 所属は teams() で読める（選手名の次の行）。試合ごとの所属として data/gyms.tsv に入れる。
 """
 import collections, csv, re, sys
@@ -58,9 +62,11 @@ def parse(path):
         div, wt, n = grid[h][0].strip(), grid[h][1].strip(), int(re.match(r'\d+', grid[h][5].strip()).group())
         # 表彰台の行の後から
         start = h + 1
+        place = {}
         for i in range(h + 1, end):
             if grid[i][0].strip() in ('優勝', '準優勝', '3位'):
                 start = i + 1
+                place.setdefault(grid[i][0].strip(), jname(grid[i][1]) if grid[i][1].strip() else '')
         sub = [(i, grid[i]) for i in range(start, end)]
         cell = lambda i, j: grid[i][j].strip() if 0 <= i < len(grid) and j < W else ''
         # 1回戦の選手: 0 列目の連続した2行（名前・所属）の1行目
@@ -128,14 +134,24 @@ def parse(path):
                 rounds.append(rb)
             m += 4
         nr = len(rounds)
+        cnt = collections.Counter(jname(x[1]) for x in entrants[0])
         for k, rb in enumerate(rounds):
             left = nr - k
+            later = {jname(x) for _no, a, b, _w in rounds[k + 1] for x in (a, b)} if k + 1 < nr else set()
             lab = {1: '決勝', 2: '準決勝', 3: '準々決勝'}.get(left) or f'{k + 1}回戦'
             if left > 3 and k == 0:
                 lab = '1回戦'
             for no, a, b, w in rb:
+                a, b, by = jname(a), jname(b), ''
+                if not w and a != b and cnt[a] == 1 and cnt[b] == 1:
+                    if left == 1:
+                        if {a, b} == {place.get('優勝'), place.get('準優勝')}:
+                            w, by = ('1' if a == place['優勝'] else '2'), 'podium'
+                    elif (a in later) != (b in later):
+                        w, by = ('1' if a in later else '2'), 'next'
                 out.append({'division': div, 'weight': weight_label(wt), 'n': n, 'match_no': no,
-                            'f1': jname(a), 'f2': jname(b), 'winner': w or '', 'round': lab})
+                            'f1': a, 'f2': b, 'winner': w or '', 'round': lab,
+                            'by': by, 'champ': place.get('優勝') or '', 'second': place.get('準優勝') or ''})
     return out
 
 
@@ -176,7 +192,7 @@ def usable(bouts):
             continue
         pairs = collections.Counter(frozenset((b['f1'], b['f2'])) for b in l)
         for b in l:
-            if b['winner'] and not re.search('欠場|棄権|不戦|失格', b['f1'] + b['f2']) and pairs[frozenset((b['f1'], b['f2']))] == 1:
+            if b['winner'] and not re.search('欠場|棄権|不戦|失格|キャンセル', b['f1'] + b['f2']) and pairs[frozenset((b['f1'], b['f2']))] == 1:
                 out.append(b)
     return out
 

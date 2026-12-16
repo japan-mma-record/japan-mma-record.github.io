@@ -7,9 +7,15 @@ jbjjf_auto.py・手で入れた大会は、参加3人以下の区分を表の形
 2026-12-15（作業G）：参加3人の区分も足す（trios。1・2試合目と、その勝者どうしの決勝。どの試合にも勝ち上がりの印と名前があるので表どおり。決勝の勝者が記事の優勝者と同じ区分だけ）。
 書くもの：data/auto/jbjjf_small/events.tsv（event_id＝jb＋記事の番号, sources＝記事の住所）・bouts.tsv・gyms.tsv。
 build.py は、出典に同じ記事の住所がある大会（手で入れた大会・自動の大会）に試合を足す（同じ区分・同じ2人の試合がすでにあれば足さない）。
+2026-12-16（作業G 10回目）：参加4人以上の区分で、今までの取り込みに抜けていた試合も足す（rest）。抜けていたのは、①勝ち上がりの印が空でも、表の見出しの
+  「優勝」「準優勝」で勝者が分かる決勝、②空白のあるローマ字の名前の外国の選手が優勝した決勝、③前に読んだあとで表に書き足された区分。
+  優勝の照らし合わせは、記事の表彰台か、表の区分の見出しの「優勝」のどちらかと同じならよい。すでにある試合は書かない。
+  urls を渡さないとき（毎日の jbjjf.yml の2つ目の手順）は、jbjjf_auto.py が読んだ記事（data/auto/jbjjf/done.tsv）のうち、まだ読んでいないものと、
+  大会から21日以内のもの（表があとで書き足されるため）を読む。年明けからも2人・3人の区分が自動で入る。
 使い方: JBJJF_SMALL_URLS="https://www.jbjjf.com/2024/08/42129/ ..." python3 fetchers/jbjjf_small.py（GitHub Actions の jbjjf_small.yml）
 """
 import collections
+import concurrent.futures
 import csv
 import os
 import re
@@ -48,7 +54,7 @@ def write(name, rows):
             w.writerow({k: str(r.get(k) or '') for k in COLS[name]})
 
 
-BAD = re.compile('欠場|棄権|不戦|失格')
+BAD = re.compile('欠場|棄権|不戦|失格|キャンセル')
 
 
 def pairs_only(bouts):
@@ -96,6 +102,48 @@ def trios(bouts):
     return out
 
 
+def divk(w):
+    return re.sub(r'[（(][^）)]*[）)]|\s', '', unicodedata.normalize('NFKC', (w or '').split('・')[0]))
+
+
+def have(url, name, year):
+    """今までに入っている試合（区分, 2人）。出典に同じ記事がある大会と、同じ年の同じ名前の JBJJF の大会（2日に分かれた大会）のもの。"""
+    out = set()
+    for d in ('core', os.path.join('auto', 'jbjjf')):
+        ids = set()
+        base = os.path.join(os.path.dirname(here), 'data', d)
+        with open(os.path.join(base, 'events.tsv'), encoding='utf-8', newline='') as f:
+            for r in csv.DictReader(f, delimiter='\t'):
+                if url in (r.get('sources') or '').split() or (r.get('promotion') == 'jbjjf' and (r.get('date') or '')[:4] == year and ja.norm(r.get('name')) == ja.norm(name)):
+                    ids.add(r['event_id'])
+        with open(os.path.join(base, 'bouts.tsv'), encoding='utf-8', newline='') as f:
+            for r in csv.DictReader(f, delimiter='\t'):
+                if r['event_id'] in ids:
+                    out.add((divk(r.get('weight')), frozenset((ja.norm(r['fighter1']), ja.norm(r['fighter2'])))))
+    return out
+
+
+def champs(raw):
+    """表の CSV の区分の見出しの下の「優勝」の名前。{区分: 名前}"""
+    out, div = {}, ''
+    for r in csv.reader(raw.splitlines()):
+        if len(r) > 5 and re.fullmatch(r'\d+\s*人', r[5].strip() or 'x') and r[0].strip():
+            div = ja.norm(r[0])
+        elif div and len(r) > 1 and r[0].strip() == '優勝' and r[1].strip():
+            out.setdefault(div, ja.norm(jb.jname(r[1])))
+    return out
+
+
+def rest(bouts):
+    """参加4人以上の区分の試合（今までの取り込みに抜けていたものを足すため）。"""
+    out = []
+    for b in jb.usable(bouts):
+        b['final'] = b['round'] == '決勝'
+        b['rest'] = True
+        out.append(b)
+    return out
+
+
 def one(url):
     h = fetch(url) or ''
     info = ja.post_info(h)
@@ -107,12 +155,27 @@ def one(url):
     eid = 'jb' + re.search(r'/(\d+)/$', url).group(1)
     date = info['date'] or info['day1']
     rows, gy = [], []
+    old = have(url, info['name'], date[:4])
+    nrest = 0
     seen = set()
     nbad = 0
     for sid in sheets:
         pub = f'https://docs.google.com/spreadsheets/d/{ja.dd(sid)}/pubhtml'
-        for tname, gid in ja.tabs(fetch(pub) or ''):
-            raw = fetch(f'https://docs.google.com/spreadsheets/d/{ja.dd(sid)}/pub?gid={gid}&single=true&output=csv')
+        ts = ja.tabs(fetch(pub) or '')
+        with concurrent.futures.ThreadPoolExecutor(4) as ex:
+            raws = list(ex.map(lambda t: fetch(f'https://docs.google.com/spreadsheets/d/{ja.dd(sid)}/pub?gid={t[1]}&single=true&output=csv'), ts))
+        csvs = [(t[0], t[1], raw) for t, raw in zip(ts, raws)]
+        # 別の大会の表がつながっていることがある（修斗杯柔術選手権2023 大阪）。記事と表の両方に優勝がある区分の半分以上で、優勝の名前が同じ表だけを使う
+        same = both = 0
+        for _t, _g, raw in csvs:
+            for d, c in champs(raw or '').items():
+                if c and info['champ'].get(d):
+                    both += 1
+                    same += info['champ'][d] == c
+        if both and same * 2 < both:
+            print(url, f'表の優勝が記事と合わない（{same}/{both}）ので使わない', pub)
+            continue
+        for tname, gid, raw in csvs:
             if not raw:
                 continue
             with tempfile.NamedTemporaryFile('w', suffix='.csv', delete=False, encoding='utf-8') as fp:
@@ -120,7 +183,7 @@ def one(url):
                 path = fp.name
             try:
                 pb = jb.parse(path)
-                bb = pairs_only(pb) + trios(pb)
+                bb = pairs_only(pb) + trios(pb) + rest(pb)
                 tm = jb.teams(path)
             except Exception as e:
                 print('読めないタブ', url, tname, e)
@@ -131,31 +194,38 @@ def one(url):
             for b in bb:   # 決勝の勝者が記事の優勝者と合わない区分は、区分ごと入れない
                 if b['final']:
                     w = b['f1'] if b['winner'] == '1' else b['f2']
-                    if ja.norm(info['champ'].get(ja.norm(b['division']), '')) != ja.norm(w):
+                    if not ja.norm(w) or ja.norm(w) not in (ja.norm(info['champ'].get(ja.norm(b['division']), '')), ja.norm(b.get('champ'))):
                         badd.add(b['division'])
             nbad += len(badd)
             for b in bb:
-                if b['division'] in badd:
+                if b['division'] in badd and (b['final'] or not b.get('rest')):
                     continue
+                if b.get('rest'):
+                    if (divk(b['division']), frozenset((ja.norm(b['f1']), ja.norm(b['f2'])))) in old:
+                        continue
+                    nrest += 1
                 k = (b['division'], b['match_no'], frozenset((b['f1'], b['f2'])))
                 if k in seen:
                     continue
                 seen.add(k)
-                no = 30000 + len(rows) + 1
+                no = 35000 + nrest if b.get('rest') else 30000 + len(rows) - nrest + 1
                 div = b['division'] + (f"（{b['weight']}）" if b['weight'] else '')
                 rows.append({'event_id': eid, 'match_no': no, 'fighter1': b['f1'], 'fighter2': b['f2'], 'winner': b['winner'],
-                             'weight': div + '・柔術（JBJJFルール）', 'rule': '柔術', 'note': f"参加{b['n']}人の区分"})
+                             'weight': div + '・柔術（JBJJFルール）', 'rule': '柔術', 'note': f"参加{b['n']}人の区分" if not b.get('rest') else ''})
                 for kk in ('f1', 'f2'):
                     g = tm.get((b['division'], b[kk]))
                     if g:
                         gy.append({'event_id': eid, 'match_no': no, 'name': b[kk], 'gym': g, 'source': f'{pub}?gid={gid}&single=true'})
     ev = {'event_id': eid, 'promotion': 'jbjjf', 'date': date, 'name': info['name'], 'venue': info['venue'], 'sources': url}
-    return (ev, rows, gy), f'ok:{len(rows)}（優勝が記事と合わない・記事に無い区分 {nbad}）'
+    return (ev, rows, gy), f'ok:{len(rows)}（うち4人以上の区分 {nrest}、優勝が記事と合わない・記事に無い区分 {nbad}）'
 
 
 def main():
     urls = (os.environ.get('JBJJF_SMALL_URLS') or ' '.join(sys.argv[1:])).split()
     evs = {r['event_id']: r for r in read('events.tsv')}
+    if not urls:
+        known = {r['sources'] for r in evs.values()}
+        urls = [r['url'] for r in ja.read('done.tsv') if re.match('ok|skip:使える試合なし', r['status']) and (r['url'] not in known or ja.recent(r['url']))]
     bouts, gyms = read('bouts.tsv'), read('gyms.tsv')
     for url in urls:
         try:
@@ -167,6 +237,9 @@ def main():
         if not res:
             continue
         ev, rows, gy = res
+        if not rows and any(r['event_id'] == ev['event_id'] for r in bouts):   # 表が一時的に読めなかったときに、前に読んだ試合を消さない
+            print('試合が読めないので前のまま', url)
+            continue
         evs[ev['event_id']] = ev
         bouts = [r for r in bouts if r['event_id'] != ev['event_id']] + rows
         gyms = [r for r in gyms if r['event_id'] != ev['event_id']] + gy

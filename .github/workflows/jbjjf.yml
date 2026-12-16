@@ -30,12 +30,15 @@ jobs:
         if: steps.day.outputs.run == 'true'
         env:
           JBJJF_AUTO_URLS: ${{ github.event.inputs.urls }}
+      - name: 2人・3人の区分と、あとで表に書き足された試合
+        if: steps.day.outputs.run == 'true' && github.event.inputs.urls == ''
+        run: python3 fetchers/jbjjf_small.py || echo "::warning::2人・3人の区分の読み取りに失敗"
       - name: 保存
         if: steps.day.outputs.run == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/auto/jbjjf
+          git add data/auto/jbjjf data/auto/jbjjf_small
           git diff --cached --quiet && exit 0
           git commit -m "JBJJF のトーナメント表を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

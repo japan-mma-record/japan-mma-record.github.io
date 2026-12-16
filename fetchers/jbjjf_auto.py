@@ -18,6 +18,7 @@ build.py は、同じ日・同じ名前の JBJJF の大会が data/core にあ�
 使い方: python3 fetchers/jbjjf_auto.py
 """
 import csv
+import datetime
 import os
 import re
 import sys
@@ -202,7 +203,8 @@ def sheet(info, eid, date, sid, pub, ts, dayk, used, bouts, gyms, mats):
         for b in bb:
             if b['round'] == '決勝':   # 決勝の勝者は記事の表彰台と照らす
                 w = b['f1'] if b['winner'] == '1' else b['f2']
-                if info['champ'].get(norm(b['division'])) != norm(w):
+                # 表の区分の見出しにある「優勝」でもよい（記事の読み方は空白のあるローマ字の名前を途中で切るので、外国の選手の決勝が抜けていた。作業G 2026-12-16）
+                if norm(w) not in (info['champ'].get(norm(b['division'])), norm(b.get('champ'))):
                     continue
             div = b['division'] + (f"（{b['weight']}）" if b['weight'] else '')
             mno = int(b['match_no']) + 10000 * dayk
@@ -238,6 +240,16 @@ def podium_one(url, h, info):
                         'entrants': r[5] if len(r) > 5 else ''} for r in rows])
     print(f'入賞者を取り込んだ: {date} {info["name"]} {len(rows)}件', flush=True)
     return f'ok:{len(rows)}'
+
+
+def recent(url, days=21):
+    """記事の月（住所の /年/月/）の終わりから days 日たっていないか。"""
+    m = re.search(r'/(20\d\d)/(\d\d)/\d+/', url)
+    if not m:
+        return False
+    y, mo = int(m.group(1)), int(m.group(2))
+    end = datetime.date(y + mo // 12, mo % 12 + 1, 1)
+    return datetime.date.today() < end + datetime.timedelta(days=days)
 
 
 def main_urls(urls):
@@ -294,6 +306,9 @@ def main():
             print('[JBJJF] 失敗:', url, e)
             continue
         print(url, st, flush=True)
+        # 記事が出たあとでトーナメント表のリンクが足されることがあるので、大会から21日は「表が無い」を済みにしない（作業G 2026-12-16）
+        if st.startswith('skip:トーナメント表が') and recent(url):
+            continue
         if st.startswith('skip:手で入れる期間') or st.startswith('ok') or st.startswith('skip:2日') or st.startswith('skip:トーナメント表が') or st.startswith('skip:表の選手'):
             add('done.tsv', [{'url': url, 'status': st}])
 
