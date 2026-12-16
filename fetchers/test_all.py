@@ -1537,6 +1537,13 @@ with tempfile.TemporaryDirectory() as _d:
 for _p2 in glob.glob('_site/f/n*.html')[:1]:
     _x = open(_p2, encoding='utf-8').read()
     assert 'h.js' in _x or all(trim_site.parts(_x)[k] for k in ('top', 'foot', 'font')), _p2
+# 選手のページの「トップ › 選手」と全試合の表の見出し（126回目）。文字の並びが build.py の形と同じことも、サイトを作ってあれば確かめる
+_p7 = '</head><body><header class=top>a</header>' + trim_site._MAIN + '<h1>乙</h1>' + trim_site._HEAD + '<tr><td>勝</table><footer class=ft>b</footer></body></html>'
+assert trim_site.share(_p7, trim_site.parts(_p7)) == '<script src=../h.js></script><script>M()</script><h1>乙</h1><script>T()</script><tr><td>勝</table><script>F()</script>'
+_fp = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(trim_site.__file__)), '_site', 'f', 'f0000*.html')))
+if _fp:
+    _x = open(_fp[0], encoding='utf-8').read()
+    assert 'h.js' in _x or (trim_site._MAIN in _x and trim_site._HEAD in _x), _fp[0]
 print('htmlslim・trim_site ok')
 # 今後の予定：Fighting NEXUS 公式の年間スケジュールと対戦カード、ゴング格闘技の大会日程（119回目）
 _ns = upcoming.parse_nexus_schedule(read('nexus_schedule.html'))

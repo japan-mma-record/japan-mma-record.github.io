@@ -37,6 +37,11 @@ _FONT = re.compile(r'<link rel="stylesheet" href="https://fonts\.googleapis[^"]*
 _NOTE = re.compile(r'<p class=sub style=[^ >]*>※日本で開かれた大会[^<]*</p>')
 
 
+# 選手のページの、いつも同じ文字の並び（「トップ › 選手」と、全試合の表の見出し）。build.py の選手ページの形が変わって合わなくなったときは、何もしない（大きさが減らないだけ）
+_MAIN = '<main class=wrap><p class=crumb><a class=lnk href=../index.html>トップ</a>　›　<a class=lnk href=../index.html#fighters>選手</a></p><div class=ph><div>'
+_HEAD = '<h2 class=sec>全試合</h2><div class=tbl><table><thead><tr><th>結果<th>対戦相手<th>大会<th class=num>日付<th>決まり手<th class=num>R・時間<tbody>'
+
+
 def parts(page):
     """どのページにも同じ部分（上の見出し・下の欄・フォント・注意書き）を取り出す。無いものは空"""
     g = lambda r, n=0: (lambda m: m[n] if m else '')(r.search(page))
@@ -46,7 +51,8 @@ def parts(page):
 def shared_js(c):
     q = lambda t: json.dumps(t, ensure_ascii=False).replace('</', '<\\/')
     return (f'document.write({q(c["font"] + "</head><body>" + c["top"])});\n'
-            f'function F(){{document.write({q(c["foot"])})}}\nfunction N(){{document.write({q(c["note"])})}}\n')
+            f'function F(){{document.write({q(c["foot"])})}}\nfunction N(){{document.write({q(c["note"])})}}\n'
+            f'function M(){{document.write({q(_MAIN)})}}\nfunction T(){{document.write({q(_HEAD)})}}\n')
 
 
 def share(page, c):
@@ -56,6 +62,7 @@ def share(page, c):
         return page
     page = page.replace(c['font'], '', 1) if c['font'] else page
     page = page.replace(a, '<script src=../h.js></script>').replace(c['foot'], '<script>F()</script>')
+    page = page.replace(_MAIN, '<script>M()</script>', 1).replace(_HEAD, '<script>T()</script>', 1)
     page = page.replace('</body></html>', '')   # HTML の決まりで書かなくてよい
     return page.replace(c['note'], '<script>N()</script>') if c['note'] else page
 
