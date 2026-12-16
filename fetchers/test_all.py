@@ -2084,3 +2084,11 @@ import windy as _win
 _r = _win.parse('<p>2025.03.30</p><p>第3回</p><p>『IMSA+</p><p>SUKWANCHAI』</p><p>第七試合 IMSA バンタム級タイトルマッチ 3分5Ｒ</p><p>🟥🇹🇭 ●ヌアシラーS.R.K（TeamS.R.K）</p><p>VS</p><p>🟦🇯🇵 ○桂 英慈（クレイン）</p>')
 assert [(e['date'], e['name'], [(x['title'], x['fighter1'], x['winner'], x['fighter2'], x['gym2']) for x in r]) for e, r in _r] == [('2025-03-30', 'IMSA+SUKWANCHAI vol.3', [('IMSA バンタム級タイトルマッチ 3分5R', 'ヌアシラーS.R.K', '2', '桂英慈', 'クレイン')])], _r
 print('NEXT☆LEVEL 公式・THE TEMPEST・IMSA ok')
+
+# 作業A 125回目：大和〜YAMATO〜 公式（fetchers/yamato.py）
+import yamato as _ymt
+_r = _ymt.parse(['▼第2試合', '【セミプロ・大和KICK70kg級・3分2R】', '浜崎晟希(SUNCOSMO GYM)', 'VS', '池野海斗(Striker.Fist.Gym)', '※選手欠場のため試合中止', '▼第4試合', '【大和KICK68kg契約・3分3R】', '✕ ニシローランドゴリラ(Omura Fight/Fit Base)', '1R 2’20” KO', '◎ 林正翔(和術慧舟會畝刈道場)',
+                 '▼第5試合', '【大和KICK QUEEN52kg契約・3分3R】', '△ 愛梨(真正會館/大和KICK QUEEN52.5kg級3位)', '0-1', '△ 双葉(OU-BU GYM)'])
+assert [(x['label'], x['fighter1'], x['gym1'], x['winner'], x['fighter2'], x['method'], x['round'], x['time']) for x in _r] == [
+    ('第4試合', 'ニシローランドゴリラ', 'Omura Fight', '2', '林正翔', 'KO', '1', '2:20'), ('第5試合', '愛梨', '真正會館', 'draw', '双葉', '判定1-0', '', '')], _r
+print('大和〜YAMATO〜 ok')
