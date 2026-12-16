@@ -975,6 +975,20 @@ _pg = ('<div class="fjtitks"><span>▼</span>ピーウィー１｜灰帯｜ヘ�
 assert _kk.parse(_pg) == [('女子ピーウィー1灰帯 ヘビー級（-36.20kg）', '1', 'ハック柚月', 'CD'), ('女子ピーウィー1灰帯 ヘビー級（-36.20kg）', '2', '会田夢乃', 'TF'),
                           ('ジュブナイル白帯 ミドル級（-74.00kg）', '1', '上野ヴィニシウス', 'IM'), ('ジュブナイル白帯 ミドル級（-74.00kg）', '3', '坂本理緒', 'P')], _kk.parse(_pg)
 print('KOK の公式結果の読み取り ok')
+# ADCC JAPAN の公式結果の読み取り（fetchers/adcc_japan.py。作業F 2026-12-16）
+import adcc_japan as _aj
+_pg = ('<h1>Past Events &amp; Results</h1><div>Dec</div><div>20</div><div>2026</div><h2>ADCC JAPAN &#8211; TEST OPEN 2026</h2><p>Organized By: ADCC JAPAN</p><p>Test Gym, 1-1, Tokyo,<br>Japan</p>'
+       '<h3>OFFICIAL RESULTS</h3><p>MEN PROFESSIONALS: &#8211;9KG</p><p>Ryo Horikawa Japan, Carpe Diem Ashiya<br>Jang Juwon, South Korea, Wire Jiu-Jitsu<br>Dustin Betteridge, Canada<br>Fourth Man, Japan, X</p>'
+       '<p>MEN MASTERS BEGINNERS +35: -76KG</p><p>Kent Tsujimoto, Japan, Gracie Barra Kobe<br>Nameless</p><p>MEN INTERMEDIATE: -+100KG</p><p>Yohei Tahara, Japan</p>'
+       '<p>MEN ABSOLUTE INTERMEDIATE MASTERS +35</p><p>A B, Japan, C</p><p>GIRLS BEGINNERS 11-14YRS: -45KG</p><p>D E, China, F</p><p>BEST TEAM</p><p>Leos, Japan</p>')
+assert _aj.parse(_pg) == ('2026-12-20', 'ADCC JAPAN – TEST OPEN 2026', 'Test Gym', [
+    ('男子 プロフェッショナル -9kg（公式の表記のまま）', '1', 'Ryo Horikawa', 'Carpe Diem Ashiya'), ('男子 プロフェッショナル -9kg（公式の表記のまま）', '2', 'Jang Juwon', 'Wire Jiu-Jitsu'),
+    ('男子 プロフェッショナル -9kg（公式の表記のまま）', '3', 'Dustin Betteridge', ''), ('男子 35歳以上 ビギナー -76kg', '1', 'Kent Tsujimoto', 'Gracie Barra Kobe'),
+    ('男子 インターミディエイト +100kg', '1', 'Yohei Tahara', ''), ('男子 35歳以上 インターミディエイト 体重無制限', '1', 'A B', 'C'), ('女子 11〜14歳 ビギナー -45kg', '1', 'D E', 'F')]), _aj.parse(_pg)
+assert _aj.parse(_pg.replace('ADCC JAPAN</p>', 'ADCC KOREA</p>').replace('<br>Japan</p>', '<br>South Korea</p>'))[3] == []
+assert _aj.same('男子 プロフェッショナル -9kg（公式の表記のまま）', '男子 プロフェッショナル -65.9kg') and _aj.same('男子 7〜10歳 -36kg', '男子 7〜10歳 ビギナー -36kg')
+assert not _aj.same('男子 7〜10歳 インターミディエイト -36kg', '男子 7〜10歳 ビギナー -36kg') and not _aj.same('男子 ビギナー -65kg', '男子 インターミディエイト -65kg')
+print('ADCC JAPAN の公式結果の読み取り ok')
 # ブラジルブログの「【結果】」の記事から ART・KIT・ADCC JAPAN などを読む（fetchers/btbrasil_local.py。作業F 2026-12-15）
 import btbrasil_local as _bl
 assert _bl.promo_of('【結果】ASJJFプロ柔術「ART.8」メインは…') == ('art', '柔術') and _bl.promo_of('【結果】ADCC JAPAN TOKYO 2025：主な結果') == ('adcc', 'グラップリング')
