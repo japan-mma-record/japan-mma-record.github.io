@@ -415,8 +415,8 @@ def add_sherdog_overseas(events, bouts, fighters, site=None, today=None):
             eid = 'sd' + (re.search(r'-(\d+)$', u) or [None, ''])[1]
             if not re.match(r'\d{4}-\d\d-\d\d$', d) or d > last or not loc or jp or eid == 'sd' or events.get(eid) or (u, frozenset((r['url'], ou))) in linked:
                 continue
-            if re.search(r'Ultimate-Fighter-Season|Road-to-UFC-Japan|/events/IMMAF', u):
-                continue   # 番組の中のエキシビション（プロの戦績に数えない）・アマチュアの世界大会
+            if re.search(r'Ultimate-Fighter-Season|Road-to-UFC-Japan', u):
+                continue   # 番組の中のエキシビション（プロの戦績に数えない）
             key = (u, frozenset((r['url'], ou)), rd, tm)
             if key in done:
                 continue
@@ -442,7 +442,8 @@ def add_sherdog_overseas(events, bouts, fighters, site=None, today=None):
         lo = [x.strip() for x in e['location'].split(',') if x.strip()]
         c = _OV_COUNTRY.get(lo[-1])
         # 「Wonju Gymnasium, Wonju, Gangwon, South Korea」→「韓国 Wonju Gymnasium, Wonju」
-        events[eid] = {'event_id': eid, 'promotion': 'overseas_mma', 'date': d, 'name': methods.event_name(e.get('name')),
+        events[eid] = {"event_id": eid, "promotion": "immaf" if re.search(r'/events/IMMAF', u) else 'overseas_mma', 'date': d,   # IMMAF はアマチュアの世界大会（site.json の amateur_promotions）
+                       'name': methods.event_name(e.get('name')),
                        'venue': (c + ' ' + ', '.join(lo[:-1][:2])).strip() if c else ', '.join(lo[:2]), 'sources': '海外の記録サイト', '_loc': e['location']}
         for i, b in enumerate(bl):
             b['match_no'] = str(i + 1)
@@ -517,7 +518,7 @@ def add_overseas_kick(events, bouts):
             jpn.add(a)
         lo = [x.strip() for x in (r.get('location') or '').split(',') if x.strip()]
         c = _OV_COUNTRY.get(lo[-1]) if lo else None
-        if not c or not okd(r['date']) or (r['page'], r['date']) in {('Koichi (kickboxer)', '2009-08-09')}:   # 2008年8月9日の K-1 ハワイ大会（サイトにある）の年の書き間違い
+        if not c or not okd(r['date']) or (r['page'], r['date']) in {('Koichi (kickboxer)', '2009-08-09'), ('Hiroki Shishido', '2003-12-16')}:   # 2008年8月9日の K-1 ハワイ大会（サイトにある）の年の書き間違い、X-PLOSION 5 は日本語版では12月14日
             continue   # 列のずれた表・国の分からないもの
         a = a or pn(r['page'])
         en[nk(a)].append(dict(r, a=a, b=pn(r.get('opponent_ja')) or html.unescape(pn(r.get('opponent'))), venue=(c + ' ' + ', '.join(lo[:-1][:2])).strip(), loc=r['location'],
@@ -544,7 +545,7 @@ def add_overseas_kick(events, bouts):
             continue
         res = next((v for k, v in RES.items() if (r.get('result') or '').startswith(k)), '')
         sec, me = r.get('section') or '', r.get('method') or ''
-        if not res or not b0 or re.search(r'不明|^タイ人|選手$|^[？?]', b0) or _OK_SEC.search(sec) or ('ボクシング' in sec and 'キック' not in sec and 'ムエタイ' not in sec and 'シュート' not in sec) \
+        if not res or not b0 or re.search(r'不明|^(?:タイ|モロッコ)人|選手$|級王者$|^[？?]', b0) or _OK_SEC.search(sec) or ('ボクシング' in sec and 'キック' not in sec and 'ムエタイ' not in sec and 'シュート' not in sec) \
                 or _OK_NG.search(raw) or re.search(r'一本|固め|絞め|チョーク|タップ|ロック|不戦|エキシ|試合前', me):
             continue
         near = [x for x in en.get(nk(a), ()) if abs((datetime.date.fromisoformat(x['date']) - datetime.date.fromisoformat(d)).days) <= 1]
@@ -1206,6 +1207,8 @@ def load():
                                              # sb_id がこのサイトの大会番号。新しい大会は作らない
                                              # TENKAICHI（沖縄・天下一ファイト）の公式ブログの2006年12月〜2019年3月の全試合結果（fetchers/tenkaichi_blog.py。手で一度だけ取り込んだ。作業B 17回目）
                                              ('mh_tenkaichi', 'tenkaichi_fight', 'mh5tn', 'キック', True),
+                                             # 124回目：NAGOYA KICK（KCJ）の公式の大会データベースの27大会（fetchers/kcj.py、一度だけ）
+                                             ('kcj_official', 'nagoya_kick', 'kcj', 'キック', True),
                                              ('gap_bouts', 'kick_gap', 'gap', 'キック', True)):
         if not URLDATES:
             for p in sorted(glob.glob(os.path.join(DATA, '*', 'events.tsv'))):
@@ -1786,7 +1789,7 @@ def load():
     # 同じ団体・同じ日の大会で、出典が同じもの、または「海外の記録サイト」だけが出典のものは、1つの大会にまとめる（同じ試合は重ねない）
     byday = collections.defaultdict(list)
     # いろいろな団体の大会を集めた「海外のMMA大会」などは、同じ日・同じ名前（ラジャダムナン・スタジアム など）でも別の大会なので、まとめない（124回目）
-    MIXED = {'overseas_mma', 'overseas_kick', 'kick_other'}
+    MIXED = {'overseas_mma', 'overseas_kick', 'kick_other', 'immaf'}
     for e in events.values():
         if not e.get('_nomerge') and e.get('promotion') not in MIXED:
             byday[(e['promotion'], e['date'])].append(e)

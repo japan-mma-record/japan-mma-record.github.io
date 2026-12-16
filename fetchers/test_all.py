@@ -292,7 +292,7 @@ if os.path.exists(_bj):
         _pd[(_e[2], _e[1])].append(_e[0])
     _fol = set((_json.load(open(os.path.join(_root, 'data', 'site.json'), encoding='utf-8')).get('sherdog_org_promotions') or {}).values())
     for _e in _E:
-        if _e[0].startswith('sd') and _e[2] != 'overseas_mma':   # 「海外のMMA大会」はいろいろな団体の大会の集まりなので、同じ日に別の大会がある（124回目）
+        if _e[0].startswith('sd') and _e[2] not in ('overseas_mma', 'immaf'):   # 「海外のMMA大会」はいろいろな団体の大会の集まりなので、同じ日に別の大会がある（124回目）
             _d = _dt3.date.fromisoformat(_e[1])
             _near = [x for k in (-1, 0, 1) for x in _pd[(_e[2], (_d + _dt3.timedelta(days=k)).isoformat())] if x != _e[0] and not (_e[2] in _fol and x.startswith('sd'))]   # Cage Warriors は金・土と続けて開く（119回目）
             assert not _near, ('あちらの記録から足した大会が同じ団体の大会と重なっている', _e[0], _e[1], _e[2], _near)
@@ -1907,6 +1907,11 @@ assert sherdog_match.drop_stray([['e2', 3, '/events/B', '/f/c', '/f/d', '', 1.37
 import overseas_news as _on   # noqa: E402
 assert _on.side('カイト・ウォーワンチャイ', '=福田海斗/キングムエ/プロムエタイ協会フライ級王者') == ('福田海斗', 'キングムエ', True)
 assert _on.side('オーサキ・オオイシジム', '21=大崎一貴/OISHI GYM') == ('大崎一貴', 'OISHI GYM', True) and _on.side('フォン・レイ', '24=中国') == ('フォン・レイ', '', False)
+_lo = _on.loose(['『スックワンギントン』', '2019年7月21日(日・現地時間)タイ・ラジャダムナンスタジアム', '▼第4試合 123P契約', '〇ユウ・ウォーワンチャイ(44・ユウ/REVAIVAL-GYM/スック・ワンキントーン スーパーバンタム級王者)', 'TKO 4R', '●ガンペン・ワンパイリン', '本文。'], 'u', '2019-07-25', '【海外ムエタイ】44・ユウがTKO勝利')
+assert [(r['date'], r['event'], r['venue'], r['fighter1'], r['gym1'], r['fighter2'], r['winner'], r['method'], r['round']) for r in _lo] == [('2019-07-21', 'スックワンギントン', 'タイ・ラジャダムナンスタジアム', '齋藤祐希', 'REVAIVAL-GYM', 'ガンペン・ワンパイリン', '1', 'TKO', '4')], _lo
+_lo = _on.loose(['2019年10月9日(火) タイ・バンコク・ラジャダムナンスタジアム', '147ポンド契約 3分5R', '×エークンスック・モーンクルンテープ(タイ)', '○誠(レンジャージム/日本王者)', '4R TKO', '本文。'], 'u', '2019-10-10', 'ムエタイ 10.9 ラジャダムナン：誠、4Rに肘で逆転')
+assert [(r['fighter2'], r['gym2'], r['winner'], r['method'], r['round']) for r in _lo] == [('誠', 'レンジャージム', '2', 'TKO', '4')], _lo
+assert _on.loose(['2019年10月9日(火) タイ・バンコク', '×A(タイ)', '○誠(レンジャージム)', '4R TKO'], 'u', '2019-10-10', 'ONE 10.9 ルンピニー') == []
 assert _on.side('健太', '30=E.S.G/WBCムエタイ日本ウェルター級王者') == ('健太', 'E.S.G', True) and _on.side('ゴンナパー・シリモンコン', 'タイ/ラジャダムナン王者')[2] is False
 _AR = {'link': 'https://efight.jp/result-20180311_281523', 'date': '2018-03-11T20:00:00', 'content': {'rendered': '<p>「Kunlun Fight 70」<br />2018年3月11日(日・現地時間)中国・三亜(サンヤ)マングローブツリーリゾートホテル</p><p>▼第10試合 Super Fight -66kg Kickboxing 3分3R<br />'
                                                                                                            '〇健太(30=E.S.G/WBCムエタイ日本ウェルター級王者)<br />判定2-1 ※30-29、30-29、29-30<br />●フォン・レイ(24=中国)</p>'}}
