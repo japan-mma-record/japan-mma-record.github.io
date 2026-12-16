@@ -120,6 +120,23 @@ def parse(ls, url):
     return out
 
 
+# 大会の案内の PDF（https://mondomuyou.com/pdf/mondomuyou番号.pdf）の試合時間の表で、ワンマッチが全クラス 2R の大会と、一緒に行われたトーナメントのキッズの階級（決勝に延長があるか、予選が1R なので、その階級には R を入れない）
+TWO = {'20230827': '', '20231126': '', '20240212': '', '20240429': '', '20240623': '', '20240922': '', '20241222': 'バンタム スーパーバンタム フェザー スーパーフェザー ライト ウェルター', '20250223': 'フライ バンタム スーパーバンタム フェザー スーパーフェザー',
+       '20250629': 'フェザー スーパーフェザー ライト ウェルター スーパーウェルター ミドル', '20250921': 'バンタム スーパーバンタム', '20251221': 'フェザー ウェルター', '20260222': 'スーパーフェザー', '20260419': 'バンタム スーパーバンタム フェザー スーパーフェザー ライト ウェルター',
+       '20260621': 'フェザー スーパーフェザー ライト ウェルター スーパーウェルター ミドル'}
+
+
+def full_round(sid, title, method):
+    """判定・引き分けの R（作業B 19回目）。ルール（kactive.jp の「問答無用ルール.pdf」）に「ドローの場合でも延長戦は行わない」とある。時間はクラスごとに違い、結果にクラスが無いので入れない"""
+    if sid not in TWO or not re.match('判定|引き分け', method):
+        return ''
+    if TWO[sid]:
+        w = re.search(r'(\S+)級', title)
+        if re.search('トーナメント|決勝', title) or not re.search('キッズ|一般|プロテスト', title) or not w and 'キッズ' in title or w and w[1] in TWO[sid].split() and 'キッズ' in title or (sid, w and w[1]) == ('20250921', 'バンタム'):
+            return ''
+    return '2'
+
+
 def save(out, got):
     """読んだ大会を前の分と合わせて書く。試合が8割より減った大会は前のままにする"""
     evs = {r['sb_id']: r for r in S.read(os.path.join(out, 'events.tsv'))}
@@ -131,6 +148,8 @@ def save(out, got):
         if not rows or len(rows) < len(bts.get(ev['sb_id'], [])) * 0.8:
             print('試合が読めない', ev)
             continue
+        for r in rows if out == OUT else ():
+            r['round'] = r['round'] or full_round(ev['sb_id'], r['title'], r['method'])
         old = evs.get(ev['sb_id']) or {}
         if not ev['venue']:   # 手で足した会場を消さない
             ev['venue'] = old.get('venue') or ''

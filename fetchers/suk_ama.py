@@ -88,6 +88,14 @@ def result(t):
     return w, m, ''
 
 
+def full_time(ttl, method):
+    """ワンマッチの判定・引き分けの R・時間。申し込みの記事のクラス表（2021年5月〜2026年11月の大会で同じ）：B 1分30秒2R、A・S 2分2R。「トーナメント、タイトルマッチは延長有り」なので、それとクラスの無い試合・L は入れない（作業B 19回目）"""
+    m = re.fullmatch(r'(?:女子)?(?:少年)?([SAB])\s*(?:\d{2}(?:\.\d+)?\s*kg(?:以下|以上|級|契約)?)?|\d{2}(?:\.\d+)?\s*kg(?:以下|以上|級|契約)?\s*(?:女子)?(?:少年)?([SAB])', ttl.strip())
+    if not m or not re.match('判定|引き分け', method):
+        return '', ''
+    return '2', '1:30' if (m[1] or m[2]) == 'B' else '2:00'
+
+
 def kana(n):
     """名前の後ろの半角カタカナの読みを外し、名前として整える"""
     n = re.sub(r'^[A-P](?=[一-龥])', '', n.strip(' ･'))
@@ -183,7 +191,8 @@ def parse(p, G):
             print('読めない試合', d, x)
             continue
         ttl = ' '.join(dict.fromkeys(v for v in (re.sub(r'(?:kg)+', 'kg', nk(r['cls'] or '').strip()), t1, t2) if v))
-        rows.append({'match_no': str(no + 200 * part), 'label': '', 'title': ttl, 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2, 'winner': w[0], 'method': w[1], 'round': w[2], 'time': '', 'video': '',
+        fr, ft = full_time(ttl, w[1])
+        rows.append({'match_no': str(no + 200 * part), 'label': '', 'title': ttl, 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2, 'winner': w[0], 'method': w[1], 'round': w[2] or fr, 'time': ft, 'video': '',
                      'rule': 'アマチュア（立ち技）', 'sb_id': d.replace('-', '')})
     if not rows:
         return None

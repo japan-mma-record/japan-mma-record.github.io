@@ -75,8 +75,8 @@ def result(t, w, cls):
     s = [(int(a), int(b)) for a, b in re.findall(r'(?<![\d-])([0-3])\s*-\s*([0-3])(?![\d-])', t2)]
     if ex and w != 'draw' and max(ex[-1]) >= 2:
         return f'延長判定{max(ex[-1])}-{min(ex[-1])}', '', ''
-    c = re.search(r'(\d)\s*分\s*(?:(\d\d)\s*秒)?\s*[×x]?\s*(\d)\s*(?:R|ラウンド)', cls)
-    rd, ti = (c[3], f'{c[1]}:{c[2] or "00"}') if c and not ex else ('', '')
+    c = re.search(r'(\d)\s*分\s*(?:(\d\d)\s*秒|半)?\s*[×x]?\s*(\d)\s*(?:R|ラウンド)', cls)   # 「1分半2R」もある
+    rd, ti = (c[3], f'{c[1]}:{c[2] or ("30" if "分半" in re.sub(r"\s", "", c[0]) else "00")}') if c and not ex else ('', '')
     if w == 'draw':
         return (f'判定{max(s[0])}-{min(s[0])}' if s and max(s[0]) < 2 else '引き分け'), rd, ti
     if s and max(s[0]) >= 2:
