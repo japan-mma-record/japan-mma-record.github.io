@@ -1,0 +1,27 @@
+name: ボクシングの日本人の世界タイトルマッチの取り込み（Wikipedia の選手の記事の戦績表）
+on:
+  workflow_dispatch:
+    inputs:
+      dump:
+        description: '1 なら記事の元の文章をログに出すだけ（調べもの用。BEGIN から END を base64 -d | xz -d）'
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: boxing-wiki
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/boxing_wiki.py fetch /tmp/boxing
+      - if: github.event.inputs.dump == '1'
+        run: |
+          echo BEGIN
+          xz -9e -c /tmp/boxing/pages.json | base64 -w 4000
+          echo END
