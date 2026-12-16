@@ -2282,11 +2282,11 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
     - トーナメントの PDF には決まり手が書かれていない（空のまま）。C クラスの「3P先取」は「ポイント先取（3ポイント）」、足して4以上の点は「ポイント判定」。印と点が逆の試合は勝者を空にした（11試合）。
     - 結果が載っていない大会：第28回（番号51、2019-07-06 大阪）・K-1 CHALLENGE 第5回（番号21、2015-04-26）。K-1甲子園・K-1カレッジは前から別の取り込みにあるので読まない。
     - 1つの大会だけ読み直すときは k1_ama.yml を手で動かして ids に番号を書く（「all」で全部。約20分）。
-  - **ナゴヤファイトフェス**（fetchers/nff.py、ama_kick.yml、data/mh_nff、団体 nagoya_fight_fes）：公式 nagoya-fightfes.jp の結果の PDF。Vol.24〜31 と STRIKING CHALLENGE 99 の9大会730試合。字の位置で読む（PDF の形が2つ）。Vol.10〜12（2023年、pdf/20230129stc80result.pdf・20230326nff11result.pdf・nff12result1bu.pdf・nff12result2bu.pdf）は別の形なのでまだ。Vol.13〜23 の結果は公式のブログ（ameblo.jp/striking-c）の画像。STRIKING CHALLENGE CHAMPION CARNIVAL 5〜9（stccc）は勝者の名前だけで、対戦カードが画像。
+  - **ナゴヤファイトフェス**（fetchers/nff.py、ama_kick.yml、data/mh_nff、団体 nagoya_fight_fes）：公式 nagoya-fightfes.jp の結果の PDF。Vol.24〜31 と STRIKING CHALLENGE 99 の9大会730試合。字の位置で読む（PDF の形が2つ）。2023年の STRIKING CHALLENGE 80・Vol.11・12（214試合）は別の形の PDF から一度だけ入れた（会場は出典に無いので空）。Vol.13〜23 の結果は公式のブログ（ameblo.jp/striking-c）の画像。STRIKING CHALLENGE CHAMPION CARNIVAL 5〜9（stccc）は勝者の名前だけで、対戦カードが画像。
   - **F・H・R（旧 令和熾烈大合戦）**（fetchers/fhr.py、ama_kick.yml、data/mh_fhr、団体 fhr）：東京・新宿の総合・キックのアマチュアイベント。第9回・VOL.11・12・13 の118試合。VOL.14（2026-12-06）は勝敗の一覧がまだ公式に無い（出たら自動で入る）。第10回より前は結果の記事が無い（タイトルマッチだけの記事はある）。ルールの書かれていないヘビー級トーナメントは入れていない。1文字・カナだけなどのリングネームは data/bout_ids.tsv で別の人にした。
   - **アマチュアパンクラス（JMMAF）の自動化**（fetchers/jmmaf.py、ama_mma.yml、data/mh_jmmaf）：パンクラス公式のアマチュアの「試合結果」の記事の PDF。2026年の8つの PDF で、前から入っている試合と勝者が192試合とも同じなのを確かめた。2026年12月7日からの大会を読む（それより前は手で入れたものがある）。
   - WARDOG のジュニアの大会（2026年3月1日・8月9日、33試合。fetchers/fighters_spirits.py の SERIES）。ファイターズスピリッツの総合のレポートは全部照らした。KING OF SOUL Vol.8.5・9.5 のアマチュア、OCEANS 5 と 達人 NEO 10（PKF）のジュニアの40試合は data/gap_bouts。大阪の KINGDOM（vol.6・7。クラブの催しで、口げんかの試合もあり、リングネームだけ・ルールの記載なし）と K.O.CUP・KOカップ・BENKEI.Jrカップ・ミツキ杯（ボクシングのスパーリング大会）は入れていない。
-  - 手で一度だけ：AJKN アマチュア W17（data/mh_ajkn_w。公式の PDF）・BURST FIGHTER'S GATE 2026年6月14日（data/mh_burst_gate。100試合）・DEAD HEAT アマチュア 25・28（data/mh_dead_heat。公式の画像を目で書き写した）。
+  - 手で一度だけ：AJKN アマチュア W17（data/mh_ajkn_w。公式の PDF）・BURST FIGHTER'S GATE 2026年6月14日（data/mh_burst_gate。100試合）・DEAD HEAT アマチュア 25〜28（2026年の4大会・366試合。data/mh_dead_heat。公式 deadheat-k.com の勝敗表の画像を目で書き写した。27回は21階級の優勝者の一覧と全部合う）。
 
 
 ### 作業I（昔のキックボクシング、1966〜1999年の担当。2026年12月15日から3時間ごと。進み具合は data/kick_old_progress.tsv）
