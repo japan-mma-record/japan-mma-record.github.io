@@ -2515,6 +2515,22 @@ def load():
             for u in v.split():
                 if u not in (e.get('sources') or '').split():
                     e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
+    # 公式の一覧に年しか無い IBJJF の海外の大会に、公式の結果ページの「結果の確定した日」（大会の最後の日）を日付として入れる（作業D 2026-12-16 17回目）。
+    # 使ってよい大会の決め方は fetchers/ibjjf_gs.py の final_dates。大会の番号（リンク）は変わらない
+    sys.path.insert(0, os.path.join(ROOT, 'fetchers'))
+    import ibjjf_gs as _gs
+    gsman = read_tsv(os.path.join(DATA, 'ibjjf_gs', 'dates.tsv'))
+    gsfin, gsven, ngs = _gs.final_dates(read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'done.tsv')), gsman), {r['event']: r.get('venue') or '' for r in gsman}, 0
+    for e in events.values():
+        m = re.search(r'ibjjf\.com/events/(\d+)/results', e.get('sources') or '') if e.get('promotion') == 'ibjjf' else None
+        if not m:
+            continue
+        if len(e.get('date') or '') == 4 and gsfin.get(m.group(1), '')[:4] == e['date']:
+            e['date'] = gsfin[m.group(1)]
+            ngs += 1
+        if not (e.get('venue') or '').strip() and gsven.get(m.group(1)):
+            e['venue'] = gsven[m.group(1)]
+    print('年だけだった IBJJF の海外の大会に日付を入れた:', ngs)
     for e in events.values():   # 同じ住所が何回も並ぶ出典（まとめた大会で50回など）を1つにする（122回目）
         e['sources'] = ' '.join(dict.fromkeys((e.get('sources') or '').split()))
     # SJJJF（スポーツ柔術日本連盟。ASJJF の日本の連盟）の名前の付いた大会は、SJJJF の大会として出す（作業D 2026-12-14。

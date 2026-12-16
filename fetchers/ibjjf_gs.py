@@ -340,6 +340,40 @@ def final_date(page):
     return f'{m.group(3)}-{mon.index(m.group(1)) + 1:02d}-{int(m.group(2)):02d}' if m and m.group(1) in mon else ''
 
 
+def final_dates(done, manual=()):
+    """結果の確定した日（done.tsv の final）を、大会の日付として使ってよい大会の {番号: 日付}（作業D 2026-12-16 17回目）。
+    確定した日は、ふつうは大会の最後の日（日付の分かっている大会52のうち42が同じ日、5つが3日以内）だが、薬物検査の違反などであとから結果が
+    直された大会は、その日に変わってしまう（World 2026 が 9月28日 など）。そこで、次の全部が合うときだけ使う：
+      ・大会の年と同じ年で、土曜か日曜
+      ・道着とノーギの同じ名前の大会の確定した日と2日以内、または、ほかの年の同じ名前の大会の月日と24日以内
+    manual（data/ibjjf_gs/dates.tsv：event, date, venue, source）に書いた日付は、そのまま使う。"""
+    def base(n):
+        return re.sub(r'\W+', ' ', re.sub(r'(?i)\b(ibjjf|no-?gi)\b', '', n)).strip().lower()
+
+    def nogi(n):
+        return bool(re.search(r'no-?gi|sem kimono', n, re.I))
+    fam = collections.defaultdict(list)
+    for r in done:
+        if re.match(r'\d{4}-\d\d-\d\d$', r.get('final') or '') and r['final'][:4] == r['year']:
+            fam[base(r['name'])].append((r['event'], datetime.date.fromisoformat(r['final']), nogi(r['name'])))
+    out = {}
+    for v in fam.values():
+        for n, d, ng in v:
+            if d.weekday() < 5:
+                continue
+            for n2, d2, ng2 in v:
+                if n2 == n:
+                    continue
+                far = abs(d.timetuple().tm_yday - d2.timetuple().tm_yday)
+                if (d2.year == d.year and ng2 != ng and abs((d2 - d).days) <= 2) or (d2.year != d.year and min(far, 365 - far) <= 24):
+                    out[n] = d.isoformat()
+                    break
+    for r in manual:
+        if r.get('date'):
+            out[r['event']] = r['date']
+    return out
+
+
 def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None, ath=None, cand=None):
     url = f'https://ibjjf.com/events/{n}/results'
     if n in ev:
@@ -363,7 +397,7 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None, ath=
             if ok and other_open(name) and tier == 'B' and k not in jpnames and not in_japan(nm, teams):
                 ok = False
             if not ok:
-                if cand is not None and (n, div.lower(), pl, k) not in have and (k in jpnames or tier and romaji_name(nm)):
+                if cand is not None and (n, div.lower(), pl, k) not in have and (k in jpnames or tier and romaji_name(nm) or not other_open(name) and in_japan(nm, teams)):   # 在日の外国籍の選手は公式の名前が長いことがある（17回目）
                     cand.append({'event': n, 'event_name': name, 'year': year, 'division': div, 'place': pl, 'name_en': nm, 'team': tm})
                 continue
         if (n, div.lower(), pl, name_key(nm)) in have or (ename, plain_div(div), pl) in have:   # 2つ目は記事から手で入れた入賞（漢字・カタカナの名前）
@@ -384,6 +418,7 @@ def main():
     ath = load_athletes()
     oldcand = read_tsv(os.path.join(OUT, 'candidates.tsv'))
     candev = {r['event'] for r in oldcand}
+    again = {r['event'] for r in oldcand if athlete(r['name_en'], r['team'], ath)}   # japan_athletes.tsv に足した選手がいた大会は読み直す（17回目）
     cand, t0 = [], time.time()
     allm = os.environ.get('IBJJF_GS_ALL') == '1'
     this = datetime.date.today().year
@@ -391,7 +426,7 @@ def main():
     print(len(lst), 'grand slam events')
     res = {}
     for n, name, year in lst:
-        if not allm and n in done and int(year) < this - 1 and (
+        if not allm and n in done and n not in again and int(year) < this - 1 and (
                 done[n].get('scan') == SCAN or done[n].get('scan') == '2' and done[n]['japan_rows'] == '0' and n not in candev and not kids(name)):   # 2→3 は結果の確定した日を読むだけなので、日本の選手のいない大会は読み直さない
             continue
         if time.time() - t0 > MAX_MIN * 60:

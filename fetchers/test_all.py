@@ -1151,6 +1151,12 @@ assert [x['name_en'] for x in _gs.rows_for('1', 'Dallas International Open IBJJF
 assert [(x['name_ja'], x['name_en']) for x in _gs.rows_for('1', 'Dallas International Open IBJJF Jiu-Jitsu Championship', '2024', _p.replace('Chikara', 'John'), _T, {}, set(), set(), {}, None, {_gs.name_key('Joao Silva'): [('atos', '試験太郎')]})] == [('試験太郎', 'Joao Silva')]
 assert [_gs.overseas_ok(*x) for x in (('Koji Shibamoto', 'Tri-Force Jiu-Jitsu Academy'), ('Sieun Kim', 'Tri-Force Jiu-Jitsu Academy'), ('Yoonseo Ha', 'Tri-Force'), ('Michel Goffart', 'Tri-Force Jiu-Jitsu Academy'),
                                       ('Jason Mondigo', 'Over Limit BJJ'), ('Thomas Mietz', 'Carpe Diem'))] == [True, False, False, False, False, True]
+# 結果の確定した日を大会の日付に使う条件（作業D 2026-12-16 17回目）：土日・同じ年・道着とノーギかほかの年の大会と合うときだけ
+_fd = [dict(zip(('event', 'name', 'year', 'final'), x)) for x in (
+    ('1', 'Dallas International Open IBJJF Jiu-Jitsu Championship', '2024', '2024-03-10'), ('2', 'Dallas International Open IBJJF Jiu-Jitsu No-Gi Championship', '2024', '2024-03-09'),
+    ('3', 'World Jiu-Jitsu IBJJF Championship', '2024', '2024-06-02'), ('4', 'World Jiu-Jitsu IBJJF Championship', '2026', '2026-09-28'), ('5', 'World Jiu-Jitsu IBJJF Championship', '2023', '2023-06-04'),
+    ('6', 'Paris International Open IBJJF Jiu-Jitsu Championship', '2024', '2024-03-10'), ('7', 'World Jiu-Jitsu IBJJF Championship', '2019', '2020-10-17'))]
+assert _gs.final_dates(_fd, [{'event': '6', 'date': '2024-03-09'}]) == {'1': '2024-03-10', '2': '2024-03-09', '3': '2024-06-02', '5': '2023-06-04', '6': '2024-03-09'}, _gs.final_dates(_fd)
 print('IBJJF のグランドスラム大会の結果ページの読み取り ok')
 # ブラジルブログの記事とローマ字の公式結果の突き合わせ（fetchers/btb_links.py。作業D 2026-12-16 16回目）
 import btb_links as _bl
