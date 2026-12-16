@@ -4,6 +4,7 @@
   同じ大会の「対戦カード」の記事（VOL.12 の結果には階級・ルール・所属が無いので、組み合わせが同じ試合から入れる）。
 書く所：data/mh_fhr/events.tsv・bouts.tsv（sb_id は記事の番号）。
 記事の形：「第1試合 60kg KICK 2分2R／ふうま（フリー）／vs／雪夜（BLUE）／勝者：雪夜（2R 0:59 TKO）」。1行に「A vs B勝者：B（判定 0-3）」と続く回もある。
+VOL.14 からは「FHR VOL.14」という題の記事に「◎勝った人【2R1:11 TKO】×負けた人」の形で書き足される（marks()）。
 入れないもの：中止・エキシビション・ビキニ剥ぎ取りマッチ・ルールの書かれていない試合（ヘビー級トーナメントなど）・勝者の名前が2人のどちらでもない試合。
 
 使い方: python3 fetchers/fhr.py [保存した記事のJSON]
@@ -130,6 +131,32 @@ def parse(ls, card=None):
     return out, bad
 
 
+def marks(ls):
+    """VOL.14 からの形：「▼FHR KICK 60kg契約」の次に「◎増井悠斗(フリー)【2R1:11 TKO】×龍馬(フリー)」（◎＝勝ち、×＝負け。片方の印が無いこともある）"""
+    out, bad, head = [], [], ''
+    for x in ls:
+        if x.startswith('▼'):
+            head = re.sub(r'^▼\s*(?:FHR\s*)?', '', x).replace(' vs ', 'vs')
+            continue
+        if x.startswith('【公開スパーリング'):
+            head = 'スパーリング'
+            continue
+        m = re.match(r'^([◎○×△])?\s*([^【】]+?)\s*【([^【】]*)】\s*([◎○×△])?\s*([^【】]+)$', x)
+        if not m or not (m[1] or m[4]) or 'スパーリング' in head:
+            continue
+        (a, ga), (b, gb) = person(m[2]), person(m[5])
+        w = lambda c: {'◎': 'W', '○': 'W', '×': 'L', '△': 'D'}.get(c, '')
+        u, v = w(m[1]), w(m[4])
+        win = '1' if (u, v) in (('W', 'L'), ('W', ''), ('', 'L')) else '2' if (u, v) in (('L', 'W'), ('', 'W'), ('L', '')) else 'draw' if (u, v) == ('D', 'D') else ''
+        rl = rule(head)
+        if not rl or not win:
+            bad.append('%s | %s' % (head, x))
+            continue
+        me = result(m[3].replace('勝ち', ''))
+        out.append(dict(title=head, fighter1=a, gym1=ga, fighter2=b, gym2=gb, winner=win, method=me[0], round=me[1], time=me[2], rule=rl))
+    return out, bad
+
+
 def main():
     data = open(sys.argv[1], 'rb').read() if len(sys.argv) > 1 else A.get(API)
     try:
@@ -143,7 +170,8 @@ def main():
     vol = lambda t: next(iter(re.findall(r'VOL\s*[.,]?\s*(\d+)|第(\d+)回', N(t), re.I)), None)
     for p in P:
         t = N(html.unescape(p['title']['rendered']))
-        if not re.search(r'(?:大会|試合)結果', t) or 'タイトル' in t or not vol(t):
+        new = len(re.findall(r'[◎○]', p['content']['rendered'])) >= 5 and '【' in p['content']['rendered']
+        if not (re.search(r'(?:大会|試合)結果', t) or new) or 'タイトル' in t or not vol(t):
             continue
         ls, v = lines(p), ''.join(vol(t))
         card = {}
@@ -153,6 +181,8 @@ def main():
                 for c in parse(lines(q))[0]:
                     card[frozenset(key(n) for n, _ in c['pair'])] = c
         rows, bad = parse(ls, card)
+        if new and len(marks(ls)[0]) > len(rows):
+            rows, bad = marks(ls)
         txt = ' '.join(ls[:30])
         d = re.search(r'(20\d\d)年(\d+)月(\d+)日', txt)
         if not d or not rows:

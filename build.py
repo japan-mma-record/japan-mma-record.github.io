@@ -1233,7 +1233,7 @@ def load():
                                              ('mh_next_level_br', 'next_level_kick', 'mh3w', 'キック', True), ('mh_all_box_world', 'all_box_world', 'mh3x', 'キック', True), ('mh_w_clutch', 'w_clutch', 'mh3y', 'キック', True), ('mh_eruption', 'eruption', 'mh3z', 'キック', True), ('mh_rise_ama_br', 'rise_ama', 'mh4a', 'キック', True), ('mh_akc', 'akc_kick', 'mh4b', 'キック', True), ('mh_njkf_br', 'njkf', 'mh4c', 'キック', True), ('mh_fighting_agent_war', 'fighting_agent_war', 'mh4d', 'キック', True), ('mh_krossxover_br', 'krossxover', 'mh4e', 'キック', True), ('mh_rks_br', 'rks', 'mh4f', 'キック', True), ('mh_nexus_br', 'nexus', 'mh4g', 'キック', True), ('mh_k_spirit_br', 'k_spirit', 'mh4h', 'キック', True), ('mh_rise_br', 'rise', 'mh4i', 'キック', True), ('mh_seiiki', 'seiiki', 'mh4j', 'キック', True), ('mh_scrap_and_build', 'scrap_and_build', 'mh4k', 'キック', True), ('mh_go_one', 'go_one_osaka', 'mh4l', 'キック', True), ('mh_mondo_muyou', 'mondo_muyou', 'mh4m', 'キック', True), ('mh_rka', 'kakidamishi', 'mh4n', 'キック', True), ('mh_rka_ama', 'okinawa_ama_kick', 'mh4o', 'キック', True), ('mh_creed_cup', 'creed_cup', 'mh4p', 'キック', True), ('mh_nice_middle', 'nice_middle', 'mh4q', 'キック', True), ('mh_njkf_explosion', 'njkf_explosion', 'mh4r', 'キック', True), ('mh_rise_nova', 'rise_ama', 'mh4s', 'キック', True), ('mh_k_spirit_old', 'k_spirit', 'mh4t', 'キック', True), ('mh_nmf_brave', 'tohoku_brave', 'mh4u', 'キック', True), ('mh_pck_fight', 'pck_fight', 'mh4v', 'キック', True), ('mh_brave_heart_cup', 'brave_heart_cup', 'mh4w', 'キック', True),
                                              # 15回目：SK-チャレンジカップ（浜松、静岡KICK の公式ブログの PDF・画像）・STAY DREAM・四国アマの全試合（一度だけ）
                                              ('mh_sk_challenge', 'sk_challenge', 'mh5a', 'キック', True), ('mh_stay_dream', 'stay_dream', 'mh5b', 'キック', True), ('mh_shikoku_ama', 'shikoku_ama_kick', 'mh5c', 'キック', True), ('mh_shizuoka_kick', 'shizuoka_kick', 'mh5d', 'キック', True),
-                                             ('mh_knockout_ama', 'knockout_ama', 'mh5e', 'キック', True), ('mh_firstmatch', 'firstmatch', 'mh5f', 'キック', True), ('mh_gkl', 'gkl', 'mh5g', 'キック', True), ('mh_kpkb_ama', 'kpkb_ama', 'mh5h', 'キック', True), ('mh_smashers', 'smashers', 'mh5i', 'キック', True), ('mh_kaiken', 'kaiken', 'mh5j', 'キック', True), ('mh_ama_kick_zenkoku', 'ama_kick_zenkoku', 'mh5k', 'キック', True), ('mh_bigbang_ama', 'bigbang_ama', 'mh5l', 'キック', True), ('mh_gakusei_kick', 'gakusei_kick', 'mh5m', 'キック', True), ('mh_gakusei_kick_old', 'gakusei_kick', 'mh5n', 'キック', True), ('mh_suk_ama', 'suk_wankingthong_ama', 'mh5o', 'キック', True), ('mh_jka_ama', 'jka_ama', 'mh5p', 'キック', True), ('mh_bom_ama', 'bom_ama', 'mh5q', 'キック', True), ('mh_saenchai_ama', 'muaythai_open_ama', 'mh5r', 'キック', True), ('mh_oyazikick', 'oyaji_kick', 'mh5s', 'キック', True), ('mh_bridge', 'bridge_ama', 'mh5t', 'キック', True), ('mh_mondo_chihou', 'mondo_muyou', 'mh5u', 'キック', True), ('mh_jgrow', 'j_network_ama', 'mh5v', 'キック', True), ('mh_fs_tbnation', 'tb_nation_cup', 'mh5w', 'キック', True), ('mh_fs_ajkn', 'ajkn', 'mh5x', 'キック', True), ('mh_fs_ajkn_ama', 'ajkn_ama', 'mh5y', 'キック', True), ('mh_fs_rks', 'rks', 'mh5z', 'キック', True), ('mh_fs_japancup', 'martial_arts_japan_kickboxing_federation', 'mh6a', 'キック', True), ('mh_fs_kaminarimon', 'kaminarimon', 'mh6b', 'キック', True), ('mh_fs_king', 'king_hakata', 'mh6c', 'キック', True), ('mh_fs_kyoken', 'kyoken_ama', 'mh6d', 'キック', True), ('mh_fs_wardog_junior', 'wardog_cage_fight', 'mh6e', 'MMA', True), ('mh_k1_ama', 'k1_ama', 'mh6f', 'キック', True), ('mh_jmmaf', 'jmmaf', 'mh6g', 'MMA', True), ('mh_nff', 'nagoya_fight_fes', 'mh6h', 'キック', True), ('mh_fhr', 'fhr', 'mh6i', 'キック', True), ('mh_ajkn_w', 'ajkn_ama', 'mh6j', 'キック', True), ('mh_burst_gate', 'burst', 'mh6k', 'キック', True), ('mh_dead_heat', 'dead_heat_amateur', 'mh6l', 'キック', True),   # 12回目からは fetchers/miruhon.py が毎週足す（作業E）
+                                             ('mh_knockout_ama', 'knockout_ama', 'mh5e', 'キック', True), ('mh_firstmatch', 'firstmatch', 'mh5f', 'キック', True), ('mh_gkl', 'gkl', 'mh5g', 'キック', True), ('mh_kpkb_ama', 'kpkb_ama', 'mh5h', 'キック', True), ('mh_smashers', 'smashers', 'mh5i', 'キック', True), ('mh_kaiken', 'kaiken', 'mh5j', 'キック', True), ('mh_ama_kick_zenkoku', 'ama_kick_zenkoku', 'mh5k', 'キック', True), ('mh_bigbang_ama', 'bigbang_ama', 'mh5l', 'キック', True), ('mh_gakusei_kick', 'gakusei_kick', 'mh5m', 'キック', True), ('mh_gakusei_kick_old', 'gakusei_kick', 'mh5n', 'キック', True), ('mh_suk_ama', 'suk_wankingthong_ama', 'mh5o', 'キック', True), ('mh_jka_ama', 'jka_ama', 'mh5p', 'キック', True), ('mh_bom_ama', 'bom_ama', 'mh5q', 'キック', True), ('mh_saenchai_ama', 'muaythai_open_ama', 'mh5r', 'キック', True), ('mh_oyazikick', 'oyaji_kick', 'mh5s', 'キック', True), ('mh_bridge', 'bridge_ama', 'mh5t', 'キック', True), ('mh_mondo_chihou', 'mondo_muyou', 'mh5u', 'キック', True), ('mh_jgrow', 'j_network_ama', 'mh5v', 'キック', True), ('mh_fs_tbnation', 'tb_nation_cup', 'mh5w', 'キック', True), ('mh_fs_ajkn', 'ajkn', 'mh5x', 'キック', True), ('mh_fs_ajkn_ama', 'ajkn_ama', 'mh5y', 'キック', True), ('mh_fs_rks', 'rks', 'mh5z', 'キック', True), ('mh_fs_japancup', 'martial_arts_japan_kickboxing_federation', 'mh6a', 'キック', True), ('mh_fs_kaminarimon', 'kaminarimon', 'mh6b', 'キック', True), ('mh_fs_king', 'king_hakata', 'mh6c', 'キック', True), ('mh_fs_kyoken', 'kyoken_ama', 'mh6d', 'キック', True), ('mh_fs_wardog_junior', 'wardog_cage_fight', 'mh6e', 'MMA', True), ('mh_k1_ama', 'k1_ama', 'mh6f', 'キック', True), ('mh_jmmaf', 'jmmaf', 'mh6g', 'MMA', True), ('mh_nff', 'nagoya_fight_fes', 'mh6h', 'キック', True), ('mh_fhr', 'fhr', 'mh6i', 'キック', True), ('mh_ajkn_w', 'ajkn_ama', 'mh6j', 'キック', True), ('mh_burst_gate', 'burst', 'mh6k', 'キック', True), ('mh_dead_heat', 'dead_heat_amateur', 'mh6l', 'キック', True), ('mh_dead_heat_pro', 'dead_heat', 'mh6m', 'キック', True), ('mh_ajkba_ama', 'all_japan_kickboxing_association', 'mh6n', 'キック', True),   # 12回目からは fetchers/miruhon.py が毎週足す（作業E）
                                              # 120回目：結果の記事の「第N試合」「▼」の区切りを全部このサイトの大会と照らして見つけた、読み落としの試合（無効試合・延長の試合・昔の記事の書き方の違い）。
                                              # sb_id がこのサイトの大会番号。新しい大会は作らない
                                              # TENKAICHI（沖縄・天下一ファイト）の公式ブログの2006年12月〜2019年3月の全試合結果（fetchers/tenkaichi_blog.py。手で一度だけ取り込んだ。作業B 17回目）
@@ -1344,7 +1344,7 @@ def load():
             cur = bouts[eid]
             ncur0 = len(cur)
             have = {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))): b for b in cur}
-            nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
+            nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit() and int(b['match_no']) < 9000] or [0])
             for x in sbb.get(r['sb_id'], []):
                 if SRCDIR in ('rise', 'hoostcup') and x.get('round') and not x.get('time') and re.match(r'(延長)?判定', x.get('method') or ''):
                     # RISE 公式の判定の試合の「R」は、最終ラウンドではなくダウンのあったラウンド（THE MATCH 2022 那須川天心 vs 武尊〔3分3R、1R にダウン〕が「1」）なので使わない。HOOST CUP 公式も同じ（2026-06-07 の 3分3R の判定が「1R」「2R」）（作業B 10回目）
@@ -1359,9 +1359,12 @@ def load():
                 ama = bool(re.search(r'アマチュア|STC|Jr|ジュニア|キッズ|U-?1[0-9]', x['title'] or ''))
                 wt = (x['title'] or '').split(' / ')[0] if re.search(r'kg|㎏|級', (x['title'] or '').split(' / ')[0]) else ''
                 ob = have.get(frozenset((sbn(f1), sbn(f2))))
+                # 同じ出典の中で試合番号の違う試合は別の試合（兄弟の「仁部遥眞」「仁部眞優」が同じ相手と戦った など）。前からある試合とだけ比べる（作業E 18回目）
+                cmpb = [b for b in cur if b.get('_mhsrc') != r['sb_id'] or b.get('_mhno') == str(x.get('match_no') or '')] if SRCDIR.startswith('mh_') else cur
+                resc = False   # 前は同じ出典の中のほかの試合にまとめられて消えていた試合
                 if not ob:   # 片方の名前が同じで、もう片方が「ピラポン」と「ピラポン・ノーナクシンジム」のように一方を含むなら同じ試合
                     a1, a2 = sbn(f1), sbn(f2)
-                    for b in cur:
+                    for b in cmpb:
                         c1, c2 = sbn(b.get('fighter1')), sbn(b.get('fighter2'))
                         for p1, p2 in ((c1, c2), (c2, c1)):
                             if (p1 == a1 and p2 and a2 and (p2.startswith(a2) or a2.startswith(p2))) or (p2 == a2 and p1 and a1 and (p1.startswith(a1) or a1.startswith(p1))):
@@ -1374,7 +1377,7 @@ def load():
                     # 記事から入る試合（BOUTREVIEW・GBR）は、同じ大会の別の出典と名前の字が少し違うことがある（「富樫龍一」と「冨樫龍一」、
                     # 「栗本直基」と「栗本直樹」）。片方の名前が同じで、もう片方がよく似ていれば同じ試合（91回目）
                     a1, a2 = sbn(f1), sbn(f2)
-                    for b in cur:
+                    for b in cmpb:
                         c1, c2 = sbn(b.get('fighter1')), sbn(b.get('fighter2'))
                         for p1, p2, q1, q2, fl in ((c1, c2, a1, a2, False), (c2, c1, a1, a2, True), (c1, c2, a2, a1, True), (c2, c1, a2, a1, False)):
                             # 名前が短くて似ていると言えなくても（「吏佐」と「史佐」）、KO・一本で、相手と R が同じで時間の違いが2秒までなら同じ試合（判定の時間は決まっているので見ない。前からの取り込みには data/exclude.tsv で直した分があるので mh_ だけ）（作業E 12回目）
@@ -1387,6 +1390,13 @@ def load():
                             break
                 if not ob and SRCDIR in OFFLATE:   # 前からある大会に後から足す公式の一覧：片方の選手が同じで、勝ち負けと決まり手の種類が同じなら同じ試合（外国の選手・ジム名付きのリングネームの書き方が違うため。作業A 125回目）
                     ob, fzflip = same_by_one(cur[:ncur0], sbn(f1), sbn(f2), x, sbn)   # 同じ公式の中では見ない（トーナメントで何試合もする選手がいる）
+                if not ob and len(cmpb) < len(cur):
+                    a1, a2 = sbn(f1), sbn(f2)
+                    for b in cur:
+                        c1, c2 = sbn(b.get('fighter1')), sbn(b.get('fighter2'))
+                        resc = resc or any(p1 == q1 and p2 and q2 and (p2.startswith(q2) or q2.startswith(p2) or difflib.SequenceMatcher(None, p2, q2).ratio() >= 0.7 or bool(
+                            x.get('time') and not re.search('判定|分け|ドロー|無効', (x.get('method') or '') + (b.get('method') or '')) and str(b.get('round') or '') == str(x.get('round') or '-') and re.fullmatch(r'\d+:\d\d', x['time']) and re.fullmatch(r'\d+:\d\d', b.get('time') or '')
+                            and abs(int(x['time'].split(':')[0]) * 60 + int(x['time'].split(':')[1]) - int(b['time'].split(':')[0]) * 60 - int(b['time'].split(':')[1])) <= 2)) for p1, p2, q1, q2 in ((c1, c2, a1, a2), (c2, c1, a1, a2), (c1, c2, a2, a1), (c2, c1, a2, a1)))
                 if ob:
                     c1 = sbn(ob.get('fighter1'))
                     flip = not (c1 == sbn(f1) or c1.startswith(sbn(f1)) or sbn(f1).startswith(c1))
@@ -1434,8 +1444,14 @@ def load():
                     near = lambda a: any(a and c and (a in c or c in a or difflib.SequenceMatcher(None, a, c).ratio() >= 0.6) for c in names0)
                     if not x.get('winner') or near(sbn(f1)) or near(sbn(f2)):
                         continue
-                nmax += 1
-                b = {'event_id': eid, 'match_no': str(nmax), 'fighter1': f1, 'fighter2': f2, 'fighter1_id': '', 'fighter2_id': '',
+                if resc:   # ほかの試合の番号が変わると data/bout_ids.tsv・data/fixes.tsv の行がずれるので、9001 からの番号にする
+                    mno_ = 9001 + sum(1 for b in cur if str(b.get('match_no') or '').isdigit() and int(b['match_no']) > 9000)
+                    print('名前がよく似た別の試合を残した:', eid, mno_, x['title'], f1, f2)
+                else:
+                    nmax += 1
+                    mno_ = nmax
+                b = {'event_id': eid, 'match_no': str(mno_), 'fighter1': f1, 'fighter2': f2, 'fighter1_id': '', 'fighter2_id': '',
+                     '_mhsrc': r['sb_id'], '_mhno': str(x.get('match_no') or ''),
                      'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'weight': wt, 'note': '',
                      'rule': RULE, 'title': '', 'tnote': ''}   # シュートボクシングの試合はキック（MMAの戦績に数えない）
                 if re.search(r'MMA|修斗公式戦|総合格闘技|HERO[’\']?Sルール', x['title'] or ''):   # K-1 WORLD MAX 2025 の「HERO’Sルール」も MMA（98回目）   # 公式の見出しが「MMAルール」「修斗公式戦」の試合は MMA（2026-12-07・51回目。前はキックにしていた）
@@ -1461,10 +1477,10 @@ def load():
                         b[f'fighter{k}_id'] = hit[0]
                 cur.append(b)
                 if x.get('video'):
-                    OFFVID[(eid, str(nmax), sbn(f1))] = x['video']
+                    OFFVID[(eid, str(mno_), sbn(f1))] = x['video']
                 if GYMOK:
-                    SBGYM.append((eid, str(nmax), f1, x['gym1']))
-                    SBGYM.append((eid, str(nmax), f2, x['gym2']))
+                    SBGYM.append((eid, str(mno_), f1, x['gym1']))
+                    SBGYM.append((eid, str(mno_), f2, x['gym2']))
     for k, (e, L) in _late.items():   # 修斗クロニクルに無い、同じ大会の中の柔術の試合（パラエストラのブログ）
         if k in events and L:
             events[k]['sources'] = ' '.join(dict.fromkeys(((events[k].get('sources') or '') + ' ' + (e.get('sources') or '')).split()))
@@ -1555,7 +1571,7 @@ def load():
         if any(frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))) == _pair or same(b) for b in cur):
             continue
         w = '' if x['bad'] else {'w': '1', 'l': '2', 'd': 'draw'}.get(x['res'], '')
-        nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
+        nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit() and int(b['match_no']) < 9000] or [0])
         b = {'event_id': eid, 'match_no': str(nmax + 1), 'fighter1': alias(x['a']), 'fighter2': alias(x['b']), 'fighter1_id': '', 'fighter2_id': '',
              'winner': w, 'method': x['m'], 'round': x['r'], 'time': x['t'], 'weight': '', 'note': '', 'rule': 'キック', 'title': '', 'tnote': ''}
         for k in ('1', '2'):
@@ -1688,7 +1704,7 @@ def load():
                 events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + u).strip()
         cur = bouts[eid]
         w = '' if x['bad'] else {'w': '1', 'l': '2', 'd': 'draw'}.get(x['res'], '')
-        nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit()] or [0])
+        nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit() and int(b['match_no']) < 9000] or [0])
         b = {'event_id': eid, 'match_no': str(nmax + 1), 'fighter1': alias(x['a']), 'fighter2': alias(x['b']), 'fighter1_id': '', 'fighter2_id': '',
              'winner': w, 'method': x['m'], 'round': x['r'], 'time': x['t'], 'weight': '', 'note': '', 'rule': 'キック', 'title': '', 'tnote': ''}
         for k in ('1', '2'):
