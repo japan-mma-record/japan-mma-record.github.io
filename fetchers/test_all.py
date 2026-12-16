@@ -1766,6 +1766,19 @@ assert [(x['match_no'], x['title'], x['fighter1'], x['gym1'], x['fighter2'], x['
 assert _oy.when('<p>マーシャルワールドpresents</p>第18回オヤジ・オナゴキック 関東大会(大森ゴールドジム) 2099年11月8日（日）') == ('2099-11-08', '東京・ゴールドジムサウス東京アネックス')
 print('MuayThaiOpen アマチュア・オヤジキック ok')
 
+# BRIDGE（名古屋）（ama_kick.yml。作業E 16回目）
+import bridge_getover as _br   # noqa: E402
+_A = _br.articles(['2099年12月03日\nBRIDGE one match challenge EX-99 対戦カード ⟨http://bridge.getover.jp/article/1.html⟩\n"2099.12.6(SUN)\n1\tst.\tジュニア　Bクラス　22.0kg契約\n甲山　太郎\t9歳\tK-style\t1分30秒2R\t乙川　次郎\t9歳\tGETOVER\nposted by bridge at 12:00\n'
+                   '2099年12月08日\nBRIDGE one match challenge EX-99結果　MVP ⟨http://bridge.getover.jp/article/2.html⟩\n1\tst.\tジュニア　Bクラス　22.0kg契約\n×甲山　太郎①\t9歳\tK-style\t1分30秒2R\t乙川　次郎\t9歳\tGETOVER○\nコウヤマ　タロウ\n'
+                   '2\tnd.\t一般Aクラス　ヘビー級\n1RTKO◎丙田　三郎\t20歳\tTEIKOKU GYM\t2分2R\t丁野　四郎　　　16歳　　西田☆キックボクシングジム×\n3rd.Bクラスライト級\t\t△戊（west-o）　ドロー　己（ＧＳＢ)△\n4th. 女子\n庚　花\t20歳\tGETOVER\t1分30秒2R\t辛　月\t20歳\tGETOVER\n'
+                   '5th. 一般\n○壬野　五郎 GET OVER 判定 癸川　六郎 中島道場×\nposted by bridge at 12:00\n'])
+(_e, _b, _x), = _br.build(_A)
+assert (_e['sb_id'], _e['date'], _e['name']) == ('2', '2099-12-06', 'BRIDGE one match challenge EX-99') and not _x, (_e, _x)
+assert [(x['match_no'], x['title'], x['fighter1'], x['gym1'], x['fighter2'], x['gym2'], x['winner'], x['method'], x['round']) for x in _b] == [
+    ('1', 'ジュニア Bクラス 22.0kg契約', '甲山太郎', 'K-style', '乙川次郎', 'GET OVER', '2', '', ''), ('2', '一般Aクラス ヘビー級', '丙田三郎', 'TEIKOKU GYM', '丁野四郎', '西田☆キックボクシングジム', '1', 'TKO', '1'),
+    ('3', 'Bクラスライト級', '戊', 'west-o', '己', 'GSB', 'draw', '引き分け', ''), ('5', '一般', '壬野五郎', 'GET OVER', '癸川六郎', '中島道場', '1', '判定', '')], _b
+print('BRIDGE ok')
+
 # 決まり手の欄に残ったラウンド・時間・かっこ書き（作業A 122回目）
 for _m, _w in (('3R3分00秒 判定3-0 Ref:梅木 J:小池29-26, 金子30-29', '判定3-0'), ('3Ｒ判定3-0', '判定3-0'), ('1R 2分12秒', ''), ('（不戦勝）', '不戦勝'),
                ('（ドクターストップによる不戦勝）', '不戦勝（ドクターストップ）'), ('ローブローによる反則', '反則（ローブロー）'), ('47秒 KO', 'KO'), ('3R終了（勝敗無し）', '勝敗なし'),
