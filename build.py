@@ -1812,6 +1812,9 @@ def load():
             # 公式の結果ページが別々の大会（RISE と RISE ZERO が同じ日、NJKF の昼と夜の大会 など）はまとめない（90回目）
             if o.get('_offsrc') and main.get('_offsrc') and o['_offsrc'] != main['_offsrc']:
                 continue
+            # data/event_fixes.tsv の field=separate の出典の大会は、ここでもまとめない（2019年10月6日の KAMINARIMON 大森と福岡。作業B 17回目）
+            if (src(o) ^ src(main)) & EVFIX_SEP:
+                continue
             if not same_su and not (src(o) & src(main)) and src(o) and ' - ' not in o['name'] + main['name'] and not methods.headline(o['name']) and len(o['name'].strip()) > 4:
                 continue
             main_id = main['event_id']
