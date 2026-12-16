@@ -2157,6 +2157,16 @@ assert (_r['date'], _r['pro'], _r['bouts'][0]['f1'], _r['bouts'][0]['m'], _r['bo
 assert _cks.wanted('10.11　【試合結果】直心会アマキック') and not _cks.wanted('8.31 RISE EVOL OSAKA：上野コウキ1RKO勝ち') and not _cks.wanted('6.11直心会アマキック：試合動画')
 print('直心会・KAKUMEI・BORDER 公式 ok')
 
+# 作業A 127回目：KYOKEN AMATEUR KICK（fetchers/kyoken.py）
+import kyoken as _ky
+_b, _bad = _ky.parse('  Dクラス １分２Ｒ  グローブ面\n 1  D  25  中田斗紀  男  小３  Ares  × 0 - 3 〇 石井怜音  女  小３  誠剛館\n 2  A  40  ⼭本伊織①  男  年長  BLACK☆Jr  ○  ２RTKO × 藤原仁  男  TEAM LIGHT  小2\n 3  中止\n', 26)
+assert [x[3:11] for x in _b] == [['中田斗紀', 'Ares', '石井怜音', '誠剛館', '2', '判定3-0', '2', '1:00'], ['山本伊織', 'BLACK☆Jr', '藤原仁', 'TEAM LIGHT', '1', 'TKO', '2', '']] and not _bad, (_b, _bad)
+assert _ky.entry('  2026年11月23日(月)開催   2026年11月2日（月）申込書必着\n  会場   住之江舞昆ホール    大阪市住之江区御崎3丁目1-17', '2026-11-30') == ('2026-11-23', '大阪・住之江舞昆ホール')
+assert _ky.entry('2026年9月23日(水)開催', '2026-08-24') is None
+print('KYOKEN の表の読み取り ok')
+import tbnation_off as _tb
+assert _tb.result('赤KO勝利') == ('KO', '', None, None, '1') and _tb.result('0-3')[2:4] == (0, 3) and _tb.fighter('× 上村寵維 うえむらるい ☆2 ( reliable )', True) == ('×', '上村寵維', 'reliable')
+print('T.B.NATION の表の読み取り ok')
 # 作業A 127回目：オープンワンマッチ（堺。fetchers/onematch.py）
 import onematch as _omt
 _r = _omt.parse('<p>第３６回オープンワンマッチ格闘技大会</p><p>2025年4月6日</p><p>読了時間: 4分</p><p>更新日：2025年10月24日</p><p>２０２５年７月１３日</p><p>堺市立鴨谷体育館</p>'
