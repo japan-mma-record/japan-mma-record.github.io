@@ -12,11 +12,12 @@ function dlong(d){ if(!d) return ''; if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return /
 function fname(id, fallback){ const f = id && D.fighters[id]; return f ? (f[0] || f[1]) : (fallback || ''); }
 // 名前から選手ページへのリンク（同じ名前の選手が一人だけならその選手、見つからない・何人もいるときはその名前で検索）
 let NIDX=null;
-function nameLink(nm, cls){ nm=String(nm||''); if(!nm.trim()) return ''; cls=cls||'u';
+function noLink(nm){ return (D.meta&&D.meta.nolink||[]).includes(String(nm||'').trim()); }   // 選手ページを作らない選手（名前は文字だけで出す）
+function nameLink(nm, cls){ nm=String(nm||''); if(!nm.trim()) return ''; cls=cls||'u'; if(noLink(nm)) return esc(nm);
   if(!NIDX){ NIDX=new Map(); for(const [id,f] of Object.entries(D.fighters)){ for(const n of [f[0],f[1]]){ if(!n) continue; const k=norm(n); if(!k) continue; const a=NIDX.get(k)||[]; if(!a.includes(id)) a.push(id); NIDX.set(k,a); } } }
   const ids=NIDX.get(norm(nm))||[], fs=ids.filter(i=>/^f/.test(i)), pick=fs.length===1?fs[0]:'';
   return pick?`<a class="${cls}" href="#f-${esc(pick)}">${esc(nm)}</a>`:`<a class="${cls}" href="?q=${encodeURIComponent(nm)}">${esc(nm)}</a>`; }
-function flink(id, name){ return id && D.fighters[id] ? `<a class="u nb" href="#f-${esc(id)}">${esc(name)}</a>` : (String(name||'').trim()?`<a class="u nb" href="?q=${encodeURIComponent(name)}">${esc(name)}</a>`:''); }
+function flink(id, name){ if(noLink(name)) return `<span class="nb">${esc(name)}</span>`; return id && D.fighters[id] ? `<a class="u nb" href="#f-${esc(id)}">${esc(name)}</a>` : (String(name||'').trim()?`<a class="u nb" href="?q=${encodeURIComponent(name)}">${esc(name)}</a>`:''); }
 // 試合の記録は分けて読む（data/b/<年>.json・data/fb/<xx>.json）。トップや一覧は data/mb.json の要点だけで出す
 const MBROW = x => x ? [0,'',x[0],'',x[1],x[2],x[3],'','','',x[5],'','',x[4]] : null;
 function mainBout(k){ const bs = D.bouts[k]; if(bs) return bs.length ? bs[bs.length-1] : null; const m=(D.mb||{})[k]; return m ? MBROW(m[3]) : null; }

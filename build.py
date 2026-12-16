@@ -2804,6 +2804,10 @@ def merge_fighters(events, bouts, fighters):
 
 
 STATIC = set()   # 静的ページ（f/…html）がある選手
+# 選手ページを作らない・名前にリンクを付けない選手（data/nolink.tsv。管理者の指示 2026-12-16「石井基善のリンクを外して」）。
+# 名前は大会の試合の一覧などにそのまま文字で出る
+NOLINK_NAMES = set()
+NOLINK_IDS = set()
 
 
 def fhref(fid, pre='../'):
@@ -2862,7 +2866,7 @@ def podium_html(ps):
     PL = {'1': '優勝', '2': '準優勝', '3': '3位'}
     def nm(p):   # 選手ページ（静的ページがあるのは選手番号 f の選手だけ。名前だけのページはサイト内の画面）
         f = p[5] if len(p) > 5 else ''
-        if f:
+        if f and f not in NOLINK_IDS:
             return f'<a class="u nb" href="{fhref(f)}">{html.escape(p[2])}</a>'
         return html.escape(p[2])
     rows = ''.join(f'<tr><td>{html.escape(div_ja(p[0]))}{"（" + p[4] + "人参加）" if len(p) > 4 and p[4] else ""}</td><td>{PL.get(str(p[1]), html.escape(str(p[1])))}</td><td>{nm(p)}</td><td>{html.escape(p[3])}</td></tr>' for p in ps)
@@ -3908,6 +3912,11 @@ def main():
         while len(v) < 4:
             v.append(0)
         fout[fid] = v[:4] + [FCNT.get(fid, 0), FCNTNB.get(fid, 0)]
+    NOLINK_NAMES.update(r['name'] for r in read_tsv(os.path.join(DATA, 'nolink.tsv')) if r.get('name'))
+    for f0 in [f0 for f0, v in fout.items() if v and v[0] in NOLINK_NAMES]:
+        NOLINK_IDS.add(f0)
+        del fout[f0]
+    meta['nolink'] = sorted(NOLINK_NAMES)
     meta['topf'] = [f0 for f0, n in sorted(FCNTNB.items(), key=lambda x: -x[1]) if n and f0 in fout][:300]
     write_json('fighters.json', fout)
     meta['ld'] = {k: v for k, v in LD.items() if k in ev_by_id}   # 海外の大会の現地の日付（日付は日本時間）
@@ -3932,7 +3941,7 @@ def main():
         t = cur_team.get(fid)
         if t:
             ids = sorted((x for x in by_team[t] if x != fid), key=lambda x: (-len(PF[x]), x))[:8]
-            same = [[x, fout[x][0], sum(1 for r in PF[x] if r[3] == '1'), len(PF[x])] for x in ids]
+            same = [[x, fout[x][0], sum(1 for r in PF[x] if r[3] == '1'), len(PF[x])] for x in ids if x in fout]
         with open(os.path.join(OUT, 'pf', f'{fid}.json'), 'w', encoding='utf-8') as fp:
             json.dump({'r': v, 's': same}, fp, ensure_ascii=False, separators=(',', ':'))
     write_json('meta.json', meta)
