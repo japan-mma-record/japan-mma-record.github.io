@@ -974,7 +974,7 @@ def load():
                'ajkf': ('ajkf', 'krush')}   # 2008〜2009年の Krush は全日本キックの主催で、GBR の速報は ajkf として載せている（K-1 公式の Krush の大会にまとめる。93回目）
     # KHAOS は K-1 公式では Krush-EX の一覧にある（eFight・BOUTREVIEW の記事の KHAOS は同じ日の公式の大会にまとめる。92回目）
     BMX = ('deep', 'nexus', 'grachan', 'shooto')
-    OFFLATE = ('bom', 'mh_innovation', 'mh_inno_tenkaichi', 'mh_inno_smashers', 'mh_pfc', 'mh_kos')
+    OFFLATE = ('bom', 'mh_innovation', 'mh_inno_tenkaichi', 'mh_inno_smashers', 'mh_pfc', 'mh_kos', 'mh_ma_site', 'mh_shuken', 'mh_gekitotsu')
     for SRCDIR, PKEY, EPRE, RULE, GYMOK in (('shootboxing', 'shoot_boxing', 'sb', 'キック', True), ('ganryujima', 'ganryujima', 'gr', '', False),
                                              ('k1wgp', 'k1', 'k1g', 'キック', False), ('krush', 'krush', 'kr', 'キック', False), ('krush_ex', 'krush', 'kx', 'キック', False),
                                              # UWF系（fetchers/uwf.py。プロレス試合結果データベースの各大会の記事）。UWFルールの試合は MMA の戦績に数えない（管理者の指示 2026-12-12「これも入れて」）
@@ -1248,6 +1248,13 @@ def load():
                                              # PFC（札幌）公式（fetchers/pfc.py、毎週。作業A 125回目）。プロ・アマチュア・組技の G-FIGHT
                                              ('mh_pfc', 'pound_4_pound_fighting_championship', 'pfo', '', True),
                                              # KING OF STRIKERS（福岡）の主催者のブログの試合結果（2011〜2021年。fetchers/kos_blog.py。作業A 125回目）
+                                             # MA日本キックの公式のトップページに載っていた過去の大会（2018〜2023年の6大会。手で一度だけ。作業A 125回目）
+                                             ('mh_ma_site', 'martial_arts_japan_kickboxing_federation', 'mas', 'キック', True),
+                                             # 蹴拳（エスジム）の主催者のブログの試合結果（2011〜2018年のアマチュア大会と、抜けていた蹴拳16・19・28。fetchers/shuken_blog.py。作業A 125回目）
+                                             ('mh_shuken', 'shuken', 'skb', 'キック', True), ('mh_shuken_ama', 'shuken_ama', 'ska', 'アマチュア（立ち技）', True),
+                                             ('mh_ajak', 'all_japan_ama_kick', 'skj', 'アマチュア（立ち技）', True), ('mh_njkf_explosion31', 'njkf_explosion', 'ske', 'アマチュア（立ち技）', True),
+                                             # 激突（熊本・鹿児島、ネクストジャパン）の公式の「過去の試合」（2大会。日付の分からない激突in鹿児島2014・2015・八代大会は入れていない。作業A 125回目）
+                                             ('mh_gekitotsu', 'next_japan', 'skg', 'キック', True),
                                              ('mh_kos', 'king_of_strikers', 'kso', 'キック', True), ('mh_kos_ama', 'king_of_strikers_ama', 'ksa', 'アマチュア（立ち技）', True),
                                              ('gap_bouts', 'kick_gap', 'gap', 'キック', True)):
         if not URLDATES:
@@ -1459,7 +1466,8 @@ def load():
                 if SRCDIR.startswith(('ama_', 'bm_', 'one')) and re.search(r'グラップリング|サブミッション|キック|柔術|KICK|BJJ|ネイキッド|ジャケット|ストライキング', x['title'] or ''):
                     b['rule'] = '柔術' if re.search('柔術|BJJ', x['title']) else 'キック' if re.search('キック|KICK|ストライキング', x['title']) else 'グラップリング'
                 if SRCDIR.startswith('mh_') or SRCDIR == 'gap_bouts' and x.get('rule'):
-                    b['rule'] = {'MMA': ''}.get(x.get('rule'), x.get('rule') or '')
+                    v = x.get('rule') or RULE   # rule が空の行は、その取り込みの決まったルール（空＝MMA にしてしまい、RKS・JAPAN CUP KICK・AJKN などのキック約370試合が MMA の戦績に入っていた。作業A 125回目）
+                    b['rule'] = '' if v == 'MMA' else v
                 if not x['winner'] and re.search(r'エキ[シジ]ビ[シジ]ョン|特別試合', (x.get('label') or '') + (x['title'] or '') + (x['method'] or '')):
                     # 公式の表の見出しが「エキシビションマッチ」の試合（Krush.22 佐藤嘉洋 vs 大和哲也 など）がキックのまま、勝者の分からない試合になっていた（122回目）
                     b['rule'], b['method'] = 'エキシビション', 'エキシビション（勝敗なし）'

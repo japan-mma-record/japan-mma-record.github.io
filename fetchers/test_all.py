@@ -2056,3 +2056,12 @@ assert [(_x['fighter1'], _x['gym1'], _x['winner'], _x['fighter2'], _x['method'],
     ('青木大地', 'POD GYM', '2', '中西テツオ', '延長判定3-0', '', '', 'MMA'), ('松田空', 'アルバトロス', '1', '田森公貴', 'TKO', '1', '0:54', 'MMA'),
     ('SHA-MAN', 'オウプネス札幌', 'draw', '石垣優', '引き分け（時間切れ）', '', '', 'MMA')], _b
 assert _pfc.method_of('2:09 三角絞め', '', False) == ('一本（三角絞め）', '', '2:09') and _pfc.method_of('2R判定3-0', '', False) == ('判定3-0', '', '')
+
+# 作業A 125回目：主催者のブログの試合結果（fetchers/shuken_blog.py・kos_blog.py。手で一度だけ）
+import shuken_blog as _skb
+_r = _skb.parse('2017-10-28\n第２試合 ７０ｋｇ Ｃクラス \n山口選手、KO勝利おめでとうございます\n◯山口 仁大 （エスジム上野）\n1RKO勝利\n✖️田中 広幸 （ラジャサクレック）\n第３試合 60kg\n斉藤 敬真\n（A）\n判定 0-3\n○山嵐\n（佳子会）\n第3試合勝者\n×下山 一成')
+assert [(x['fighter1'], x['gym1'], x['winner'], x['fighter2'], x['method'], x['round']) for x in _r][0] == ('山口仁大', 'エスジム上野', '1', '田中広幸', 'KO', '1'), _r
+import kos_blog as _kos
+_r = _kos.parse('第1試合 ライト級 3分3R\n原田直樹(Booch Beat)○ VS 矢野真也(REALDEAL) 3-0\nメインイベント フェザー級\n田中康行(錬成塾) VS KING皇兵(SFK)\n5R判定 勝者 KING皇兵 *KINGが初代KOSフェザー級王者となる。', 'pro')
+assert [(x['fighter1'], x['winner'], x['fighter2'], x['method']) for x in _r] == [('原田直樹', '1', '矢野真也', '判定3-0'), ('田中康行', '2', 'KING皇兵', '判定')], _r
+print('主催者のブログの試合結果（蹴拳・KOS）ok')
