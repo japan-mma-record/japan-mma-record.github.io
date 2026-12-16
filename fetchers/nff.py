@@ -69,6 +69,15 @@ def result(s):
     return '', r[1] if r else '', '%s:%s' % t.groups() if t else ''
 
 
+def full_time(rule, method):
+    """判定・引き分けの試合の R・時間。結果の PDF の試合ごとのルール「1分30秒×2R（延長なし）」から。延長のあるルール（「延長1R」）と、延長があるか書いていないものは入れない"""
+    s = re.sub(r'\s', '', N(rule))
+    q = re.search(r'(\d)分(\d\d)?秒?[×xX*](\d)R[(（]延長な[しＬ]', s)
+    if not q or not re.match(r'判定|引き分け', method):
+        return '', ''
+    return q[3], '%s:%s' % (q[1], q[2] or '00')
+
+
 def parse_page(p):
     W = p.extract_words(x_tolerance=2, y_tolerance=2)
     for w in W:
@@ -118,6 +127,8 @@ def parse_page(p):
             continue
         if win == 'draw':
             me = ('引き分け' + ('（%s）' % me[0] if '-' in me[0] else ''), '', '')
+        if not me[1]:
+            me = (me[0],) + full_time(rule, me[0])
         rule = re.sub(r'\s*\d分.*$', '', rule).strip()
         rl = 'MMA' if re.search('MMA|総合|DEEP', rule) else 'グラップリング' if 'グラップ' in rule else A.AMA
         out.append(dict(title=(rule + ' ' + cls).strip(), fighter1=f1, gym1=g1, fighter2=f2, gym2=g2, winner=win, method=me[0], round=me[1], time=me[2], rule=rl))

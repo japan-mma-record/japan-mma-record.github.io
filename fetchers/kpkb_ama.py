@@ -117,6 +117,12 @@ def bout(no, head, a, ga, b, gb, res, ev):
     if w == '' and not me:
         print('結果が無い', ev, no, n1, n2, res)
         return None
+    q = re.search(r'(?:(90)秒|(\d)分)\s*[x×]?\s*(\d)\s*R', z(head))   # 見出しの試合時間「90秒x1R」「2分x2R」（延長は無い）。判定・引き分けは最後の R まで、1R だけの試合の KO は 1R（作業B 19回目）
+    if q and me and not re.search('延長', head + res):
+        if re.match('判定|引き分け', me) and (not r or r == q[3]):
+            r, tm = q[3], tm or ('1:30' if q[1] else q[2] + ':00')
+        elif ko and not r and q[3] == '1':
+            r = '1'
     t = z(re.sub(r'[★●]|90秒.*$|110秒.*$|\d分\s*[x×]?\s*\d\s*R.*$|\d\d?\s*オンス.*$|\d\d?oz.*$', ' ', z(head)))
     return {'match_no': str(no), 'title': 'アマチュア ' + t, 'fighter1': n1, 'gym1': gy(ga), 'fighter2': n2, 'gym2': gy(gb),
             'winner': w, 'method': me, 'round': r, 'time': tm, 'rule': 'アマチュア（立ち技）'}

@@ -2091,3 +2091,8 @@ _r = _ymt.parse(['▼第2試合', '【セミプロ・大和KICK70kg級・3分2R�
 assert [(x['label'], x['fighter1'], x['gym1'], x['winner'], x['fighter2'], x['method'], x['round'], x['time']) for x in _r] == [
     ('第4試合', 'ニシローランドゴリラ', 'Omura Fight', '2', '林正翔', 'KO', '1', '2:20'), ('第5試合', '愛梨', '真正會館', 'draw', '双葉', '判定1-0', '', '')], _r
 print('大和〜YAMATO〜 ok')
+# 作業B 19回目：判定・引き分けの R・時間（NFF は「延長なし」と書かれた試合だけ。KPKB アマは見出しの試合時間から）
+import nff as _nff
+assert _nff.full_time('1分30秒×2R（延長なし）', '判定3-0') == ('2', '1:30') and _nff.full_time('1分30秒×2R（延長1R）', '判定3-0') == ('', '') and _nff.full_time('2分×2R（延長なし）', 'TKO') == ('', '')
+_x = _kp.bout(1, '90秒x1R', ('W', '選手あ'), 'A', ('L', '選手い'), 'B', '勝者:選手あ 判定3-0', 'テスト')
+assert (_x['winner'], _x['method'], _x['round'], _x['time']) == ('1', '判定3-0', '1', '1:30'), _x

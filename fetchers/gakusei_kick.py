@@ -270,8 +270,8 @@ def parse(page):
             g = a[2]
             nm += [ALIAS.get((n, g), n), g]
         w = WINNER.get((d, nm[0], nm[2]), w)
-        if kind == '判定' and rd and not tm and d >= '2022-11-01' and {'U-1': '3', 'U-2': '2'}.get((re.search('U-[12]', t) or [''])[0]) == rd:
-            tm = '3:00'   # U-1 は3分3R、U-2 は3分2R（2022年11月からの大会の表記）
+        if kind == '判定' and rd in ('1', '2', '3') and not tm:
+            tm = '3:00'   # 競技規則の第20条：1ラウンドは3分（U-1 3R・U-2 2R・U-3 1R）。どの年にも2分を超えた KO の時間がある（作業B 19回目）
         out.append({'match_no': str(c['no']), 'label': '', 'title': t, 'fighter1': nm[0], 'gym1': nm[1], 'fighter2': nm[2], 'gym2': nm[3], 'winner': w, 'method': meth, 'round': rd, 'time': tm, 'video': '',
                     'rule': 'アマチュア（立ち技）', '_c': cards, '_y': [a[3] for a in f]})
     if not out or not d:
