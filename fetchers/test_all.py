@@ -2264,3 +2264,19 @@ _g = lambda x: re.sub(r'\W', '', (x or '').lower())
 _pg = {'n1': [['2024-07-28', 'a', 'アダルト青帯 フェザー級', '1', 'Gym One']], 'n2': [['2024-10-26', 'b', 'アダルト青帯 フェザー級', '1', 'Gym One']]}
 assert _bjs.merge_map(_pg, {'n1': 'Yamada Tarou', 'n2': 'Tarou Yamada'}, _g) and not _bjs.merge_map(_pg, {'n1': 'Yamada Tarou', 'n2': 'Yamada Tarou'}, _g, None, {'n1'})   # 分けた人は、同じつづりのページとまとめない
 print('柔術の同じ名前の別の人 ok')
+# ボクシングの日本人の世界タイトルマッチ（fetchers/boxing_wiki.py。作業J 2026-12-17）：選手の記事の戦績表・英語版の表・会場
+import boxing_wiki as _bx
+_r = _bx.bouts_of('甲野一', '{{Fightstatscont|1|1976年10月10日|{{Yes2}}☆|7R 0:32|KO|[[乙山二 (ボクサー)|乙山二]]|{{DOM}}|[[世界ボクシング協会|WBA]]世界ライトフライ級タイトルマッチ}}\n'
+                  '{{Fightstatscont|2|1977年1月30日|{{Yes2}}☆|15R|判定2-1|丙川三|{{PAN}}|WBA防衛1}}\n{{Fightstatscont|3|1977年3月30日|{{Yes2}}☆|10R|判定|丁田四|{{JPN}}|WBOアジア太平洋フライ級タイトルマッチ}}\n'
+                  '{{Fightstatscont|4|1977年5月22日|{{No2}}★|9R 終了|TKO|戊井五|{{VEN}}|WBA陥落}}\n{{Fightstatscont|5|1978年5月22日|{{No2}}★|12R|判定0-3|己村六|{{VEN}}|WBC世界フライ級挑戦者決定戦}}')
+assert [(x['date'], x['res'], x['round'], x['time'], x['end'], x['opp'], x['T']['orgs'], x['T']['div'], x['defs'], x['lost']) for x in _r] == [
+    ('1976-10-10', '1', '7', '0:32', False, '乙山二', ['WBA'], 'ライトフライ', {}, False), ('1977-01-30', '1', '15', '', False, '丙川三', ['WBA'], 'ライトフライ', {'WBA': '1'}, False),
+    ('1977-05-22', '2', '9', '', True, '戊井五', ['WBA'], 'ライトフライ', {}, True)], _r
+_r = _bx.entable('{|class="wikitable"\n|-\n!{{abbr|No.|Number}}\n!Result\n!Record\n!Opponent\n!Type\n!Round, time\n!Date\n!Location\n!Notes\n|-\n|1\n|{{yes2}}Win\n|1–0\n|align=left|[[Taro Yamada (boxer)|Taro Yamada]]\n|TKO\n|1 (12), {{small|1:47}}\n|1994-09-18\n'
+                 '|align=left|{{small|[[Ryōgoku Kokugikan|Kokugikan]], Tokyo, Japan}}\n|{{small|Won WBC title}}\n|}')
+assert [(x['date'], x['res'], x['type'], x['round'], x['time'], x['loc']) for x in _r] == [('1994-09-18', 'Win', 'TKO', '1', '1:47', 'Kokugikan, Tokyo, Japan')], _r
+assert [_bx.enloc(*x) for x in (('Kokugikan, Tokyo, Japan', '1994-09-18'), ('Kokugikan, Tokyo, Japan', '1978-02-01'), ('Central Gym, Osaka, Japan', ''), ('Royal Albert Hall, London, England, U.K.', ''))] == [
+    '東京・両国国技館', '東京・蔵前国技館', '大阪・大阪市中央体育館', 'イギリス・Royal Albert Hall, London']
+assert _bx.prose_venue(['、大田区総合体育館で王者と対戦']) == '大田区総合体育館' and _bx.prose_venue(['に王者に挑戦し敗れた']) == ''
+assert _bx.mname('判定 0-3', '2', None) == '判定3-0' and _bx.mname('判定', '1', {'type': 'SD'}) == '判定2-1' and _bx.mname('負傷引分', 'draw', None) == '引き分け（負傷判定）'
+print('ボクシングの世界戦 ok')

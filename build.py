@@ -1507,6 +1507,15 @@ def load():
                 if GYMOK:
                     SBGYM.append((eid, str(mno_), f1, x['gym1']))
                     SBGYM.append((eid, str(mno_), f2, x['gym2']))
+    # プロボクシングの日本人の世界タイトルマッチ（data/boxing/、fetchers/boxing_wiki.py、毎週。作業J 2026-12-17）。MMA の戦績には数えない（ルールは「ボクシング」）
+    for r in read_tsv(os.path.join(DATA, 'boxing', 'events.tsv')):
+        events['bx' + r['sb_id']] = {'event_id': 'bx' + r['sb_id'], 'promotion': 'boxing_world', 'date': r['date'], 'name': r['name'], 'venue': r['venue'], 'sources': r['url'], '_offsrc': 'bx' + r['sb_id']}
+    for r in read_tsv(os.path.join(DATA, 'boxing', 'bouts.tsv')):
+        e = events['bx' + r['sb_id']]
+        if r['url'] not in e['sources'].split():
+            e['sources'] += ' ' + r['url']
+        bouts[e['event_id']].append({'event_id': e['event_id'], 'match_no': r['match_no'], 'fighter1': r['fighter1'], 'fighter2': r['fighter2'], 'fighter1_id': '', 'fighter2_id': '', 'winner': r['winner'], 'method': r['method'],
+                                     'round': r['round'], 'time': r['time'], 'weight': r['weight'], 'note': '', 'rule': 'ボクシング', 'title': r['title'], 'tnote': r['tnote'], '_bx': r['title'], '_champ': r['champ'], '_jp': r['jp']})
     for k, (e, L) in _late.items():   # 修斗クロニクルに無い、同じ大会の中の柔術の試合（パラエストラのブログ）
         if k in events and L:
             events[k]['sources'] = ' '.join(dict.fromkeys(((events[k].get('sources') or '') + ' ' + (e.get('sources') or '')).split()))
@@ -2045,6 +2054,8 @@ def load():
     for k in bouts:
         e = events.get(k) or {}
         for b in bouts[k]:
+            if b.get('_bx'):   # ボクシングの世界戦は、取り込んだ題をそのまま使う
+                continue
             b['title'], b['tnote'] = titles.get((e.get('date'), frozenset((norm(b['fighter1']), norm(b['fighter2'])))), ('', ''))
     # 空欄だったラウンド・時間・階級を、資料で確かめた値で埋める（data/fills.tsv：promotion, date, fighter1_ja, fighter2_ja, field, value）
     fills = {}
@@ -3062,6 +3073,24 @@ def main():
             used.add(r['url'])
             nyt += 1
     print(f'公式チャンネルの一覧から付けた動画: {nyt}')
+    # ボクシングの世界戦の選手：このサイトのほかの競技に同じ名前の人がいても、出典で同じ人と確かめた選手（data/boxing/same.tsv）だけを同じ選手ページにつなぐ。
+    # それ以外は、ボクシングだけの選手ページにする（同じ名前の別の人とまとめないため。作業J 2026-12-17）
+    _bxsame = {norm(r['name']) for r in read_tsv(os.path.join(DATA, 'boxing', 'same.tsv'))}
+    _bxhit = collections.defaultdict(list)
+    for fid, n in fighters.items():
+        if isinstance(n, str) and norm(n) in _bxsame:
+            _bxhit[norm(n)].append(fid)
+    for e in ev:
+        for b in bouts[e['event_id']]:
+            for k in ('1', '2') if b.get('_bx') else ():
+                n = norm(b[f'fighter{k}'])
+                if n in _bxsame:
+                    h = sorted(_bxhit[n], key=lambda x: (not x.startswith('f'), x))
+                    b[f'fighter{k}_id'] = SAMEID.get(n.lower()) or (h[0] if h else '')
+                else:
+                    nid = 'n' + hashlib.md5(('ボクシング|' + n).encode()).hexdigest()[:9]
+                    b[f'fighter{k}_id'] = nid
+                    fighters.setdefault(nid, b[f'fighter{k}'])
     # 選手番号のない名前にも選手ページを作る（同じ名前の試合を名前だけでまとめる。番号は n＋名前から作る）
     for e in ev:
         for b in bouts[e['event_id']]:
@@ -3889,8 +3918,15 @@ def main():
     print(f'表彰台の選手を選手ページにつないだ: {sum(len(v) for v in PF.values()):,}件（{len(PF):,}人）')
     # 歴代王者（タイトルマッチ・王座決定戦の勝者を、団体と階級ごとに古い順にたどる）
     champs = collections.defaultdict(list)
+    bx_rows = []
     for e in sorted(ev, key=lambda x: x['date']):
         for b in bouts[e['event_id']]:
+            if b.get('_bx'):
+                for c in (b.get('_champ') or '').split(';'):
+                    m = re.match(r'(.*):(獲得|防衛)', c)
+                    if m:
+                        bx_rows.append((m[1], m[2], e, b))
+                continue
             lab = b.get('title') or title_of(b.get('weight'))
             if not lab or not re.search(r'タイトルマッチ|王座決定戦|王座統一|防衛戦', lab) or re.search(r'挑戦者|トーナメント', lab):
                 continue
@@ -3901,6 +3937,7 @@ def main():
             div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|タイトルマッチ|王座統一戦|防衛戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
             champs[(e['promotion'], div)].append([e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab])
     champ_out = []
+    bxline = collections.defaultdict(list)   # ボクシング：団体と階級ごとの日本の世界王者（相手の国の王者は、日本の選手と戦った試合しか無いので出さない）
     for (pr, div), rows in champs.items():
         line = []; cur = None
         for r in rows:
@@ -3910,7 +3947,28 @@ def main():
                 cur['def'] += 1; continue
             cur = {'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 0, 'def': 0}; line.append(cur)
         champ_out.append([pr, div, [[c['d'], c['e'], c['f'], c['n'], c['o'], c['i'], c['def']] for c in line]])
+    bxcur = {}
+    for org, act, e, b in bx_rows:
+        m = re.match(r'[A-Z・]*(女子)?世界(.+?級)(暫定)?', b['_bx'])
+        div = f"{org}{m[1] or ''}世界{m[2]}"
+        w = WIN.get(b.get('winner') or '', '')
+        cur = bxcur.get(div)
+        if w in (1, 2) and str(w) in b['_jp']:
+            f = b.get(f'fighter{w}_id') or ''
+            if act == '防衛' and cur and cur['f'] == f:
+                cur['def'] += 1
+            elif act == '獲得':
+                bxcur[div] = cur = {'d': e['date'], 'e': e['event_id'], 'f': f, 'n': b[f'fighter{w}'], 'o': b[f'fighter{3-w}'], 'i': 1 if m[3] else 0, 'def': 0}
+                bxline[div].append(cur)
+        elif b.get('winner') == 'draw' and cur and act == '防衛' and cur['f'] in (b.get('fighter1_id'), b.get('fighter2_id')):
+            cur['def'] += 1
+        elif w in (1, 2) and act == '獲得':
+            bxcur.pop(div, None)
+    BXD = 'ヘビー クルーザー ライトヘビー スーパーミドル ミドル スーパーウェルター ウェルター スーパーライト ライト スーパーフェザー フェザー スーパーバンタム バンタム スーパーフライ フライ ライトフライ ミニマム アトム'.split()
+    champ_bx = [['boxing_world', div, [[c['d'], c['e'], c['f'], c['n'], c['o'], c['i'], c['def']] for c in line]] for div, line in bxline.items()]
+    champ_bx.sort(key=lambda x: ('女子' in x[1], -BXD.index(re.search(r'世界(.+)級', x[1])[1]), x[1]))
     champ_out.sort(key=lambda x: (x[0], x[1]))
+    champ_out += champ_bx
     write_json('champs.json', champ_out)
     meta = {'built': site['built'], 'plabel': {p: pname(promos, p) for p in {e['promotion'] for e in ev}},
             'listed': [p for p, r in promos.items() if r.get('main')],
@@ -4453,6 +4511,7 @@ def main():
         name = _v[0]
         lst = sorted(e_by.get(fid, []), key=lambda x: x[0]['date'], reverse=True)
         w = l = d = nc = 0
+        bxw = collections.Counter()   # ボクシングの世界タイトルマッチの勝ち負け
         kw = collections.Counter()   # キックなど MMA 以外のプロの試合の勝ち負け（MMA の試合が無い選手の戦績に使う）
         rows = []
         for e, b, side in lst:
@@ -4460,7 +4519,10 @@ def main():
             ok = 'o'
             ama = e.get('promotion') in (site.get('amateur_promotions') or [])
             c1 = 0 if (b.get('rule') or ama) else 1          # 柔術・グラップリング・エキシビション・アマチュアは戦績に数えない
-            k1 = 1 if (not ama and b.get('rule') in ('キック', 'ボクシング', 'ラウェイ') and not AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))) else 0   # プロの大会の中のアマチュアの試合も数えない（107回目）
+            x1 = e.get('promotion') == 'boxing_world'   # ボクシングの世界戦はキックの戦績と分けて数える（作業J）
+            if x1:
+                bxw[{str(side): '勝', 'draw': '分', 'nc': '無効試合'}.get(win, '敗')] += 1
+            k1 = 1 if (not ama and not x1 and b.get('rule') in ('キック', 'ボクシング', 'ラウェイ') and not AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))) else 0   # プロの大会の中のアマチュアの試合も数えない（107回目）
             if win == str(side): w += c1; kw['w'] += k1; r = '勝'; ok = 'w'
             elif win in ('1', '2'): l += c1; kw['l'] += k1; r = '負'; ok = 'l'
             elif win == 'draw': d += c1; kw['d'] += k1; r = '分'
@@ -4533,6 +4595,8 @@ def main():
         rec = f'{w}勝{l}敗{d}分' + (f'{nc}無効試合' if nc else '')
         if not (w or l or d or nc) and sum(kw.values()):   # MMA の試合が無く、キックなどの試合がある選手は、そちらの戦績を出す
             rec = f'キック {kw["w"]}勝{kw["l"]}敗{kw["d"]}分' + (f'{kw["nc"]}無効試合' if kw['nc'] else '')
+        elif not (w or l or d or nc) and bxw:
+            rec = f'世界タイトルマッチ {bxw["勝"]}勝{bxw["敗"]}敗{bxw["分"]}分' + (f'{bxw["無効試合"]}無効試合' if bxw['無効試合'] else '')
         note = '※日本で開かれた大会・日本の団体の大会と、世界の主要団体（UFC・ONE・PFL・Bellatorなど）での試合の戦績です。そのほかの海外の大会での試合は含みません'
         if fid in wrec:
             r0 = wrec[fid]

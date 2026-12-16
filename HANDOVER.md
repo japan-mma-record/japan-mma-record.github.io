@@ -79,6 +79,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 鹿砦社通信の観戦記からキック（rokusaisha.yml、104回目） | 毎週木曜 5:40 | fetchers/roku_add.py --auto（rokusaisha.com の格闘技のカテゴリの一覧の最初の3ページで、まだ読んでいない記事。堀田春樹さんの観戦記に全試合の結果と所属がある。新日本キック・ジャパンキック・全日本キック・NJKF・NKB・WPMF など） | data/roku_*（団体ごと。build.py が同じ日の同じ団体の大会にまとめ、無い大会を作る。既にある大会には、両方の選手とも名前の似ていない勝敗のある試合だけ足す） | あり（KICK Insist 29・MAGNUM.42・SAMURAI WARRIORS vol.5 の記事） |
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
+| ボクシングの日本人の世界タイトルマッチ（boxing_wiki.yml。作業J、2026年12月17日から） | 毎週木曜 5:50 | fetchers/boxing_wiki.py（日本語版 Wikipedia の日本のボクサーと相手の世界王者の記事の戦績表。会場・時間・判定の内訳は英語版も見る） | data/boxing/ | あり（戦績表の行・英語版の表・会場） |
 | 日本の選手の海外のキックの試合（enwiki_overseas.yml。作業A 124回目、2026年12月16日から） | 毎月3日 4:25 | fetchers/enwiki_overseas.py（英語版 Wikipedia の日本のキック・ムエタイの選手の記事の戦績表。会場の欄で海外の試合と分かるものを data/enwiki_kick/overseas.tsv に、日本での試合は突き合わせ用に domestic.tsv に書く）→ build.py の add_overseas_kick が、日本語版 Wikipedia の戦績表（sb_wiki.yml）と合わせて団体 overseas_kick の大会（番号 ovk＋日付）にする | data/enwiki_kick/overseas.tsv・domestic.tsv | あり（戦績表の読み取りと、大会への入れ方） |
 | 日本の選手の海外のキックの試合（eFight・BOUTREVIEW の記事。overseas_news.yml。作業A 124回目、2026年12月16日から） | 毎週木曜 5:35（予備：土曜 20:25） | fetchers/overseas_news.py（試合結果の記事のうち、題名が海外の試合らしいもの〔TITLE〕を読み、会場が海外で日本の選手が出た試合だけを足す。前からある行は変えない。RWS・ラジャダムナン・ルンピニー・GLORY・武林風・クンルンファイトなど。新しいリングネームの選手の本名は RING に足す） | data/overseas_news/bouts.tsv（build.py の add_overseas_kick が Wikipedia より先に使う。所属もここから） | あり（記事の読み取り・日本の大会を入れないこと） |
 | 日本の選手の海外の総合の試合（作業A 124回目） | 毎回の build.py | build.py の add_sherdog_overseas（海外の記録サイトの選手のページ data/sherdog/fighters.tsv から、国籍が日本の選手の日本の外での試合を、団体 overseas_mma の大会〔番号 sd＋あちらの番号〕にする。sherdog.yml が選手のページを読み直すたびに増える） | （作るだけ） | あり |
@@ -2515,6 +2516,21 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - R・時間は、2019年4月と2026年8月の公式のルール表で同じ区分だけ（A 2分2R・B 1分30秒2R・C 2分1R の判定）。チャレンジB は1R だけ（時間が途中で変わっている）。K-4 は延長があるので空。
   - 入れていないもの：対戦表の記事が見つからない大会（2021年7月22日・8月22日・9月26日の新空手×Stand up、2022年3月21日の長崎、2021年6月13日の東京 vol.4）、画像が小さくて読めない2021年8月8日の東京 vol.5、勝利者の一覧が無い大会、トーナメントの1回戦など（線だけで勝敗が分からない。決勝だけは入賞者から分かる）。
   - 年齢の合わない同じ名前の人は data/split_person.tsv と data/bout_ids.tsv の「作業E 20回目」の行で分けた。
+
+### 作業J（ボクシングの日本人の世界タイトルマッチの担当。2026年12月17日から。進み具合は data/boxing_progress.tsv）
+
+- 団体は boxing_world「ボクシング 世界タイトルマッチ」（立ち技の欄）。ルールは「ボクシング」で、MMA の戦績には数えない。入れるのは日本の選手（日本のジム所属の外国籍の世界王者を含む。Wikipedia「日本のボクシング世界王者一覧」の番号付きの人）が出た WBA・WBC・IBF・WBO（昔は世界王座）の世界タイトルマッチだけ。女子も入れる。IBO・WIBA・IFBA などは入れない。
+- 1回目（2026-12-17）：1952年の白井義男から2026年まで一度に入れた。毎週の自動の取り込み（boxing_wiki.yml）が Wikipedia を読み直して data/boxing/events.tsv・bouts.tsv を作り直すので、この2つは手で直さない。新しい世界戦は、選手の記事の戦績表に結果が書かれると入る。
+- 手で直す表（data/boxing/）：
+  - manual.tsv：戦績表の無い選手（昔の挑戦者・徳山昌守・イーグル京和 など）の試合。記事に戦績表ができて同じ試合が読めるようになると、自動で手の行を使わなくなる。
+  - date_fixes.tsv：記事の戦績表の日付の書き間違い（来歴・相手の記事・歴代王者の表で確かめたもの）。
+  - fixes.tsv：会場・題など1項目だけの直し（date, fighter＝1人目の選手, field, value, source）。date は直した後の日付。
+  - skip.tsv（page, date）：入れない行。names.tsv：相手の名前の書き方をそろえる表（記事の名前に）。
+  - same.tsv：このサイトのほかの競技（キック・MMA・柔術）の選手と同じ人だと出典で確かめた選手。ここに無い選手は、同じ名前の人がいてもボクシングだけの選手ページになる（同姓同名の別の人とまとめないため）。ボクサーが MMA・キックに出たら、ここに1行足す。
+- 確かめたこと：勝敗は英語版の戦績表と約1,050試合で照らして食い違い0。王座の獲得・喪失の日は「日本のボクシング世界王者一覧」の全員と照らした。歴代王者のページには日本の世界王者だけを、団体・階級ごとに出す（build.py の bx_rows）。
+- 国技館は、英語版が昔の試合も「両国」と書いているので、1984年までは蔵前国技館、1985年からは両国国技館にしている。
+- 残り：会場が空の大会・都市だけの大会、KO の時間が無い試合（主に1980年代まで）、判定の内訳が無い試合。1試合ずつ記事で確かめて fixes.tsv・manual.tsv で埋める。
+- 調べ直すときは boxing_wiki.yml を手で dump=1 で動かすと、読んだ記事の元の文章がログに出る（BEGIN〜END を base64 -d | xz -d）。それを pages.json・more.json に置いて `python3 fetchers/boxing_wiki.py parse フォルダ` で作り直せる。
 
 ### 作業I（昔のキックボクシング、1966〜1999年の担当。2026年12月15日から3時間ごと。進み具合は data/kick_old_progress.tsv）
 - ユーザーの指示（2026-12-15）「キックは大昔まで遡ってね。沢村忠の時代」。1回目で、1966年4月11日の日本キックボクシング協会の旗揚げから1999年までの大会・試合を足した（大会は data/core/events.tsv の e20500〜、試合は data/core/bouts.tsv、所属は data/gyms.tsv）。大会番号は、ほかの担当とぶつからないように e20500 から始めた。

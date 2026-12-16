@@ -1,9 +1,12 @@
 name: ボクシングの日本人の世界タイトルマッチの取り込み（Wikipedia の選手の記事の戦績表）
+# 日本語版 Wikipedia の日本のボクサー・相手の世界王者の記事の戦績表（会場は英語版も見る）を毎週読み直す。新しい世界戦は、選手の記事の戦績表に書かれると入る（作業J 2026-12-17）
 on:
+  schedule:
+    - cron: '50 20 * * 3'   # 毎週木曜 日本時間 5:50
   workflow_dispatch:
     inputs:
       dump:
-        description: '1 なら記事の元の文章をログに出すだけ（調べもの用。BEGIN から END を base64 -d | xz -d）'
+        description: '1 なら記事の元の文章をログに出すだけ（調べもの用。BEGIN から END を base64 -d | xz -d。1つ目が pages.json、2つ目が more.json）'
         default: ''
 permissions:
   contents: write
@@ -22,6 +25,19 @@ jobs:
       - run: python3 fetchers/boxing_wiki.py fetch /tmp/boxing
       - if: github.event.inputs.dump == '1'
         run: |
-          echo BEGIN
-          xz -9e -c /tmp/boxing/more.json | base64 -w 4000
-          echo END
+          for f in pages more; do
+            echo BEGIN
+            xz -9e -c /tmp/boxing/$f.json | base64 -w 4000
+            echo END
+          done
+      - if: github.event.inputs.dump != '1'
+        run: python3 fetchers/boxing_wiki.py parse /tmp/boxing
+      - if: github.event.inputs.dump != '1'
+        name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/boxing
+          git diff --cached --quiet && exit 0
+          git commit -m "ボクシングの日本人の世界タイトルマッチを取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
