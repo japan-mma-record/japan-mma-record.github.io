@@ -10,6 +10,10 @@
   ・K-1甲子園・K-1カレッジの試合は、前から data/k1ama_koshien・k1ama_bracket・k1ama_college にあるので入れない。
   ・「欠場」「不戦」「失格」の試合、印や線から勝った方が決められない試合は入れない（ログに出る）。
 
+  ・R・時間は結果に書かれていない。公式の「ルール対比表」（2023年2月1日・2025年10月3日・2026年5月22日の改正版とも同じ）のワンマッチの試合時間
+    （A 2分2R・B 1分30秒2R・C 1分2R、延長なし）を、2023年2月からの大会の判定・引き分けの試合だけに入れる（full_time。作業B 18回目）。
+    トーナメント（1R＋延長）、ポイント先取・KO・先取の点に届いた試合（途中で終わる）、別のルールの THE MASTERS・ミドル・グランド・プレステージファイトには入れない。
+
 使い方: python3 fetchers/k1_ama.py          まだ読んでいない新しい大会だけ（終わって60日以内で試合の少ない大会は読み直す）
         python3 fetchers/k1_ama.py all      全部の番号を読み直す
         python3 fetchers/k1_ama.py 120 155  その番号だけ
@@ -86,6 +90,21 @@ def clean_head(s):
 
 def nm(s):
     return re.sub(r'[\s　]+', '', N(s)) if re.search(r'[ぁ-んァ-ヶ一-龥]', s) else re.sub(r'\s+', ' ', N(s)).strip()
+
+
+RULE_FROM = '2023-02-01'   # ルール対比表（https://img.k-1.co.jp/pdf/ama/rule_2023.pdf・rule_2025.pdf・202605_all.pdf）。改正されたらここを直す
+RULE = {'A': ('2', '2:00'), 'B': ('2', '1:30'), 'C': ('2', '1:00')}
+
+
+def full_time(date, title, meth):
+    """ワンマッチの判定・引き分け → (R, 時間)。決められないときは ('', '')"""
+    m = re.search(r'(?:^|試合 )(?:チャレンジ|マスターズ|ジュニア|キッズ)(?:（[^）]*）)?\s*([ABC])クラス', title or '')
+    if not m or date < RULE_FROM or 'ワンマッチ' not in title or not re.match(r'判定|ポイント判定|引き分け', meth or ''):
+        return '', ''
+    kid, pts = 'キッズ' in title, max(map(int, re.findall(r'\d+', meth.split('判定')[-1])), default=0)
+    if (kid and (m[1] == 'C' or date < '2026-05-22') and pts >= 3) or (not kid and m[1] == 'C' and pts >= 5):
+        return '', ''   # 先取の点（小学生3・一般と中学生の C クラス5）に届いた試合は、途中で終わっているかもしれない
+    return RULE[m[1]]
 
 
 # ---- 2020年3月までのページ
@@ -411,6 +430,10 @@ def main():
         E[i], B[i] = e, rows
     if not nread:
         sys.exit('公式のページが読めない')
+    for k, bs in B.items():
+        for b in bs:
+            if not b.get('round') and not b.get('time'):
+                b['round'], b['time'] = full_time(E[k]['date'], b['title'], b['method'])
     os.makedirs(OUT, exist_ok=True)
     order = sorted(E.values(), key=lambda e: (e['date'], int(e['sb_id'])))
     for p, h, rs in (('events.tsv', EVH, order), ('bouts.tsv', BTH, [b for e in order for b in B.get(e['sb_id'], [])])):

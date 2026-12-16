@@ -1829,6 +1829,15 @@ if pdfplumber:
     assert [(x['fighter1'], x['gym1'], x['fighter2'], x['winner'], x['method']) for x in _b][:2] == [('佐藤有希', 'テツジム', '松尾千歳', '1', 'KO'), ('本郷浩司', 'K-1ジム五反田', '韋奕明', '1', '判定2-1')] and not _bad, (_b, _bad)
     _b, _bad = _k1a.parse_pdf(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'k1_ama_120_8.pdf'), 'rb').read())
     assert [(x['title'][-2:], x['fighter1'], x['fighter2'], x['winner']) for x in _b] == [('決勝', '陰山徠也', '西脇櫂', '2'), ('決勝', '石原蓮琉弥', '西脇櫂', '1')], _b
+assert _k1a.full_time('2024-05-05', 'チャレンジ（一般） Cクラス -60kg ワンマッチ', 'ポイント判定3-1') == ('2', '1:00')
+assert _k1a.full_time('2024-05-05', 'キッズ（小学生） Bクラス5～6年生 軽量級 ワンマッチ', '引き分け（判定1-1）') == ('2', '1:30')
+assert _k1a.full_time('2024-05-05', 'チャレンジ（一般） Aクラス-60kg トーナメント 決勝', '判定3-0') == ('', '')
+assert _k1a.full_time('2024-05-05', 'THE MASTERS Cクラス -60kg ワンマッチ', '判定3-0') == ('', '')
+assert _k1a.full_time('2022-05-05', 'チャレンジ（一般） Cクラス -60kg ワンマッチ', '判定3-0') == ('', '')
+assert _k1a.full_time('2024-05-05', 'チャレンジ（一般） Cクラス -60kg ワンマッチ', 'ポイント先取（5ポイント）') == ('', '')
+assert _k1a.full_time('2024-05-05', 'チャレンジ（一般） Cクラス -60kg ワンマッチ', 'ポイント判定5-1') == ('', '')
+assert _k1a.full_time('2024-05-05', 'キッズ（小学生） Bクラス 軽量級 ワンマッチ', '判定3-0') == ('', '')
+assert _k1a.full_time('2026-07-05', 'キッズ（小学生） Bクラス 軽量級 ワンマッチ', '判定3-0') == ('2', '1:30')
 print('k1_ama ok')
 import jmmaf as _jm   # noqa: E402  アマチュアパンクラスの PDF（作業E 17回目）
 assert _jm.method('2R0:26 TKO') == ('TKO', '2', '0:26') and _jm.method('2R UD') == ('判定3-0', '2', '') and _jm.method('0:46 RNC') == ('一本（リアネイキッドチョーク）', '', '0:46') and _jm.method('WO') is None
