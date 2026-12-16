@@ -79,10 +79,10 @@ def rows_of(page):
     return fs, heads, nums, marks
 
 
-def parse(path):
+def parse(path, n=0, rows=None):
     import pdfplumber
-    page = pdfplumber.open(path).pages[0]
-    fs, heads, nums, marks = rows_of(page)
+    page = pdfplumber.open(path).pages[n] if isinstance(path, str) else path   # fetchers/k1_ama.py（キッズ・チャレンジなど）はページと、行の読み方（rows）を渡す
+    fs, heads, nums, marks = (rows or rows_of)(page)
     H, V = [], []
     for r in page.rects:
         w, h = r['width'], r['height']
