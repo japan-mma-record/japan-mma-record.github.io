@@ -336,7 +336,9 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
     for f, n in name.items():
         byname[n].append(f)
     G = collections.defaultdict(set)
-    mids = {f for x in manual for n in x for f in byname.get(n, ())}
+    # 同じ名前の別の人が3人以上いる名前は、「名前@所属」と書くと、その所属の試合・入賞があるページだけを指す（例：佐藤大樹@SENDAI → 佐藤大樹@アクシス。作業H 2026-12-16 12回目）
+    _nm = lambda x: x.partition('@')[0] if x not in byname else x
+    mids = {f for x in manual for n in x for f in byname.get(_nm(n), ())}
     for f in mids:
         G[f] |= {gkey(v[4]) for v in pages.get(f, ()) if v[4]}
     for rows in bout_out.values():
@@ -375,10 +377,14 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
         if (H[a] & H[b]) - NOGYM and ya and yb and min(abs(i - j) for i in ya for j in yb) <= 15 and ok(list({(v[1], _dk(v[2])): v for v in W[a] + W[b] if v[0]}.values())):
             out[b] = a
             cur[a].update({x: y for x, y in cur.get(b, {}).items() if x not in cur[a]})
+    def pick(x):
+        g = gkey(x.partition('@')[2]) if x not in byname else ''
+        return [f for f in byname.get(_nm(x), ()) if not g or any(g in h for h in G[f])]
     for x, y in manual:
-        for a in byname.get(x, ()):
-            c = [f for f in byname.get(y, ()) if f != a]
-            if (len(byname[x]) > 1 or len(c) > 1) and not (x == y and len(byname[x]) == 2):   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ（同じ名前のページが2つだけで、その2つをまとめると書いてあるときは、所属の書き方が違ってもまとめる。作業H 10回目）
+        at = '@' in x + y and x not in byname
+        for a in pick(x):
+            c = [f for f in pick(y) if f != a]
+            if not at and (len(byname[x]) > 1 or len(c) > 1) and not (x == y and len(byname[x]) == 2):   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ（同じ名前のページが2つだけで、その2つをまとめると書いてあるときは、所属の書き方が違ってもまとめる。作業H 10回目）
                 c = [f for f in c if gyms(f) & gyms(a)]
             if len(c) != 1:
                 continue
@@ -607,7 +613,7 @@ def by_reading(bout_out, podium, pages, name, gkey, dates, keep=()):
         if not f or k not in dates:
             return
         if nm and not JP.search(nm) and not re.match(r'[A-Z]\.? \S+$', nm):
-            t = toks(nm)
+            t = [x for x in toks(nm) if x not in ('jr', 'ii', 'iii', 'iv')]   # IBJJF は「Michael McInally」と「Michael J. McInally Jr.」のように、大会で Jr.・III の有無が変わる（作業H 12回目）
             if len(t) >= 2 and len(''.join(t)) >= 7 and min(map(len, t)) >= 2:
                 key[f].add(vkey(t) or tuple(t))
         if g and not GEN.match(g) and not g.endswith('..'):
@@ -650,3 +656,75 @@ def by_reading(bout_out, podium, pages, name, gkey, dates, keep=()):
         ev[b] = u
         gy[b] |= gy[a]
     return out
+
+
+def full_name(cut, names):
+    """ASJJF・SJJIF の結果は、名前が20字で切れている（「Dantas Lima Felipe ..」）。names の中から、切れる前の名前（Felipe Naoki Dantas Lima）を探す。{名前: 数} から多いもの"""
+    t = re.findall(r'[a-z]+', unicodedata.normalize('NFKD', cut[:-2]).encode('ascii', 'ignore').decode().lower())
+    if len(t) < 2:
+        return ''
+    whole = cut[:-2].endswith(' ')   # 空白のところで切れていれば、最後の語も切れていない
+    best = []
+    for n, c in names.items():
+        if not n or n.endswith('..') or JP.search(n):
+            continue
+        u = re.findall(r'[a-z]+', unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower())
+        rest = list(u)
+        try:
+            for x in (t if whole else t[:-1]):
+                rest.remove(x)
+        except ValueError:
+            continue
+        if rest and (whole or any(x.startswith(t[-1]) for x in rest)):
+            best.append((c, len(n), n))
+    return max(best)[2] if best else ''
+
+
+def cut_names(bout_out, podium, pages, name, gkey, dates, keep=()):
+    """切れた名前（「..」で終わる）の選手ページの名前を、切れていない名前にする（作業H 2026-12-16 12回目）。
+    戻り値：{消える番号: 残る番号}（切れる前の名前のページが同じジムに1人だけあり、帯・年齢・時期が続くもの）, {番号: 切れていない名前}"""
+    nms, gy, rows = collections.defaultdict(collections.Counter), collections.defaultdict(set), collections.defaultdict(dict)
+    for k, ps in podium.items():
+        for p in ps:
+            if len(p) > 5 and p[5] and k in dates:
+                nms[p[5]][p[2] or ''] += 1
+                gy[p[5]].add(gkey(p[3] or ''))
+                rows[p[5]].setdefault((k, _dk(p[0])), [dates[k], k, p[0] or '', ''])
+    for k, rs in bout_out.items():
+        for r in rs:
+            if len(r) > 17 and '柔術' in (r[11] or '') and k in dates:
+                for n, g in ((1, 16), (3, 17)):
+                    if r[n]:
+                        nms[r[n]][r[n + 1] or ''] += 1
+                        gy[r[n]].add(gkey(r[g] or ''))
+                        rows[r[n]].setdefault((k, _dk(r[9])), [dates[k], k, r[9] or '', ''])
+    bygym = collections.defaultdict(set)
+    for f, gs in gy.items():
+        for g in gs - {''}:
+            bygym[g].add(f)
+    out, full = {}, {}
+    for f in sorted(nms):
+        cuts = [n for n in nms[f] if n.endswith('..')]
+        if not cuts or f not in name:
+            continue
+        if not name[f].endswith('..'):
+            continue
+        own = full_name(max(cuts, key=lambda n: nms[f][n]), nms[f])
+        if own:
+            full[f] = own
+            continue
+        if f in keep or not f.startswith('n'):
+            continue
+        c = {}
+        for h in set().union(*(bygym[g] for g in gy[f] - {''})) - {f}:
+            if h in name and h not in out:
+                n = full_name(cuts[0], nms[h])
+                if n and not {x[0] for x in rows[f]} & {x[0] for x in rows[h]}:
+                    c[h] = n
+        if len(c) == 1:
+            h, n = next(iter(c.items()))
+            u = dict(rows[h]); u.update(rows[f])
+            if ok(list(u.values())) and _born(list(u.values())) and close(list(rows[f].values()), list(rows[h].values())):
+                out[f] = h
+                rows[h] = u
+    return out, full

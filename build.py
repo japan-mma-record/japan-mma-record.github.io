@@ -3139,6 +3139,15 @@ def main():
     for _n, _t, _u in GAL:
         GCANON[gkey(_n)] = GBEST[gkey(_t)][0]
         GCANON[gkey(_t)] = GBEST[gkey(_t)][0]
+    # そろえ先の書き方が、別の行でさらに別の書き方にそろえてあるとき（A→B と B→C）は、最後の書き方にする。ぐるぐる回る組は今までどおり（作業H 2026-12-16 12回目）
+    _GM = {gkey(_n): gkey(_t) for _n, _t, _u in GAL if gkey(_n) != gkey(_t)}
+    for _k in list(GCANON):
+        _j, _s = _k, {_k}
+        while _j in _GM and _GM[_j] not in _s:
+            _j = _GM[_j]
+            _s.add(_j)
+        if _j != _k and _j not in _GM and _j in GBEST and GBEST[_j][0] != '（所属なし）':
+            GCANON[_k] = GBEST[_j][0]
     global GNAME
     # そろえ先が「（所属なし）」の書き方（戦績・体重・職業だけのもの）は所属を空にする。目に見えない字（ゼロ幅の空白など）は外す（作業B 10回目）
     GEMPTY = {gkey(_n) for _n, _t, _u in GAL if _t == '（所属なし）'}
@@ -3644,6 +3653,19 @@ def main():
     _rmap = bjjsame.by_reading(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey, _dt, set(SPLITID))
     _merge(_rmap)
     print(f'同じ読みのローマ字・同じジムの選手ページを1つにまとめた: {len(_rmap)}')
+    # ASJJF・SJJIF の結果で20字で切れた名前（「Dantas Lima Felipe ..」）を、同じ選手のほかの大会の切れていない名前にする（bjjsame.cut_names。作業H 2026-12-16 12回目）
+    _cmap, _cful = bjjsame.cut_names(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey, _dt, set(SPLITID))
+    _merge(_cmap)
+    for f, nm in _cful.items():
+        if f in fout:
+            fout[f][0] = nm
+    _ncut = 0
+    for ps in PODIUM.values():
+        for p in ps:
+            if len(p) > 5 and (p[2] or '').endswith('..') and p[5] in fout and not fout[p[5]][0].endswith('..'):
+                p[2] = fout[p[5]][0]
+                _ncut += 1
+    print(f'20字で切れた名前を元の名前にした: {len(_cful)}人・まとめたページ {len(_cmap)}・入賞の行 {_ncut:,}件')
     print(f'試合の区分の書き方を入賞者の一覧にそろえた: {_ndv}試合')
     print(f'途中で切れた所属を元の名前にした: 試合 {sum(x[0] for x in _fg):,}人分・入賞 {sum(x[1] for x in _fg)}件')
     print(f'決勝と入賞者の突き合わせ：同じ名前の別のページに付いていた試合 {len(_fsame):,}人分をつなぎ直し、書き方違いの選手ページ {len(_fmap):,}をまとめた')

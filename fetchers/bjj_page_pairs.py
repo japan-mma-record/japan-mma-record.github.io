@@ -11,6 +11,8 @@ python3 build.py のあとに実行する（_site を読むだけ。自動では
   python3 fetchers/bjj_page_pairs.py move   … ローマ字のままの選手と、漢字の名前の選手（柔術でない試合だけの人も）で、読みが同じ・同じ選手が3人以上移っている（または同じ）
                                               ジムどうし・3年以内のもの。頭の数字は、その読みの漢字の名前がサイトに何人いるか（1 ならほぼ同じ人。5 以上は合っていないことが多い）。
                                               「fighter_id|漢字の名前|出典の URL」に書いて fetchers/gym_names.py の add で足す
+  python3 fetchers/bjj_page_pairs.py rare   … move と同じ読みの組を、ジムを見ないで、珍しい名前（同じ読みの別の人がいる見込みが小さい）だけ出す。頭の数字はその見込みの人数
+                                              （0.02 以下ならほぼ同じ人。帯・階級・年・地域が合うか目で見る。作業H 2026-12-16 12回目）
   python3 fetchers/bjj_page_pairs.py bout   … 入賞が無く試合だけの柔術の選手（ADCC・アブダビなど）と、名前の音が同じページ（カタカナ・ローマ字・名前の一部を省いた書き方。所属は見ない）
   python3 fetchers/bjj_page_pairs.py belt   … 茶帯・黒帯の入賞があるカタカナの名前のページと、音が同じローマ字の名前のページ（所属は見ない）
                                               bout・belt は、合う人が1人だけの行を目で見て data/bjj_same_page.tsv に書く（作業H 2026-12-16 11回目）
@@ -32,7 +34,7 @@ def show(F, f, v):
     return f"{F[f][0]} {f}（{len(v)}件 {v[0][0][:7]}〜{v[-1][0][:7]} {v[0][2][:18]}→{v[-1][2][:18]} {'/'.join(sorted({x[1] for x in v if x[1]}))[:60]}）"
 
 
-def move():
+def move(rare=False):
     F, by = C.load()
     ev = {e[0]: e for e in json.load(open(os.path.join(ROOT, '_site', 'data', 'events.json'), encoding='utf-8'))}
     pool = collections.defaultdict(list)   # (選手, 漢字の名前) → [(日付, 所属, 区分)]
@@ -69,6 +71,14 @@ def move():
                     for a in rd('姓', n[:i]):
                         idx[a].add((f, n, n[i:]))
     out = []
+    if rare:   # 姓の読み・名の読みの珍しさ（漢字の名前の選手ぜんぶで数える）
+        cs, cg = collections.Counter(), collections.Counter()
+        for a, s in idx.items():
+            cs[a] = len(s)
+            for x in s:
+                for y in rd('名', x[2]):
+                    cg[y] += 1 / max(1, len(rd('姓', x[1][:len(x[1]) - len(x[2])])))
+        total = len({f for f, n in pool})
     for f, v in by.items():
         w = [EL.rn(x) for x in EL.name_key(v[0][5]).split()]
         mine = {r[6] for r in v} - NG
@@ -77,6 +87,23 @@ def move():
         same = {(pf, n) for x, y in (w, w[::-1]) for pf, n, g in idx.get(x, ()) if y in rd('名', g)}
         near = mine.union(*(partner[g] for g in mine))
         good = []
+        if rare:
+            if len({n for _, n in same}) != 1:
+                continue
+            exp = min(cs[a] * cg[b] / total for a, b in (w, w[::-1]) if any(b in rd('名', g) for _, _, g in idx.get(a, ())))
+            if exp > 0.15:
+                continue
+            for pf, n in same:
+                if not pool[pf, n] or (pf in by and not C.fits(v, by[pf])):
+                    continue
+                gap = min(abs(C.day(r[1]) - C.day(d or '1990')) for r in v for d, _, _ in pool[pf, n]) / 365
+                if gap <= 4:
+                    good.append((gap, pf, n))
+            if len(good) == 1:
+                gap, pf, n = good[0]
+                m = max((co[a, b], f'{a}⇔{b}') for a in mine for b in G[pf, n] or {''})
+                out.append((round(exp, 3), gap, f, pf, f'{n}（{m[1]} {m[0]}人）'))
+            continue
         for pf, n in same:
             if not G[pf, n] & near or (pf in by and not C.fits(v, by[pf])):
                 continue
@@ -87,12 +114,12 @@ def move():
             gap, pf, n = min(good)
             out.append((len(same), gap, f, pf, n))
     for c, gap, f, pf, n in sorted(out):
-        print(c, f'{gap:.1f}年', show(F, f, [(r[1], r[6], r[3]) for r in by[f]]), n, show(F, pf, pool[pf, n]), sep='\t')
+        print(c, f'{gap:.1f}年', show(F, f, [(r[1], r[6], r[3]) for r in by[f]]), n, show(F, pf, pool[pf, n.split('（')[0]]), sep='\t')
 
 
 def main(m):
-    if m == 'move':
-        return move()
+    if m in ('move', 'rare', 'rare'):
+        return move(m == 'rare')
     F, by = C.load()
     pod = {f: [(r[1], r[6], r[3]) for r in v] for f, v in by.items()}
     sp = {norm(r['name']) for r in EL.tsv('split_person.tsv')}
@@ -194,7 +221,7 @@ def loose(mode):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 2 or sys.argv[1] not in ('sport', 'split', 'romaji', 'move', 'bout', 'belt'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('sport', 'split', 'romaji', 'move', 'rare', 'bout', 'belt'):
         print(__doc__)
     elif sys.argv[1] in ('bout', 'belt'):
         loose(sys.argv[1])
