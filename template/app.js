@@ -536,9 +536,15 @@ function route(){
   if(h.startsWith('f-')){ enhanceFighter(h.slice(2)); loadPF(h.slice(2)); loadPR(h.slice(2)); }
   if(h.startsWith('e-')){ const ek=h.slice(2), ee=D.events.find(x=>x[0]===ek); if(ee&&(D.meta.bjj||[]).includes(ee[2])) bjjView(ek); else loadPodium(ek); }
   document.querySelectorAll('[data-nav]').forEach(a=>{ if(a.dataset.nav===nav) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  window.scrollTo(0,0);
+  // 「戻る」「進む」のときは、前に見ていた位置に戻す（管理者の指示 2026-12-16）。リンクを押して開いたときはいちばん上から
+  if(restoreY!==null){ if(!html.includes('class="loading"')){ const y=restoreY; restoreY=null; [0,150,500,1200].forEach(t=>setTimeout(()=>{ if(restoreY===null && Math.abs(window.scrollY-y)>2) window.scrollTo(0,y); },t)); } }
+  else window.scrollTo(0,0);
 }
-function doSearch(q){ query = q.trim(); if(!query) return; if(location.hash==='#search') route(); else location.hash='search'; }
+let SCROLL={}, userNav=false, restoreY=null;
+try { history.scrollRestoration='manual'; } catch(e) {}
+window.addEventListener('scroll', ()=>{ if(restoreY===null) SCROLL[location.hash||'#'] = window.scrollY; }, {passive:true});
+document.addEventListener('click', ev=>{ const a=ev.target.closest&&ev.target.closest('a[href^="#"]'); if(a){ userNav=true; setTimeout(()=>{ userNav=false; }, 800); } }, true);
+function doSearch(q){ query = q.trim(); if(!query) return; userNav=true; if(location.hash==='#search') route(); else location.hash='search'; }
 document.addEventListener('submit', ev=>{
   const f = ev.target; ev.preventDefault();
   if(f.id==='hform') doSearch($('#hq').value);
@@ -550,7 +556,7 @@ document.addEventListener('click', ev=>{
 let ft; document.addEventListener('input', ev=>{
   if(ev.target.id==='fq'){ clearTimeout(ft); const v=ev.target.value; ft=setTimeout(()=>{ $('#flist').innerHTML = v.trim()? fcards(searchFighters(v)) : fcards(topFighters().slice(0,120)); },180); }
 });
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', ()=>{ const k=location.hash||'#'; restoreY = (!userNav && SCROLL[k]!=null) ? SCROLL[k] : null; userNav=false; route(); });
 route();
 Promise.all(['events','mb','fighters','meta','upcoming'].map(n=>fetch('data/'+n+'.json').then(r=>{ if(!r.ok) throw new Error(n); return r.json(); })))
   .then(([events,mb,fighters,meta,upcoming])=>{ Object.assign(D,{events,mb,fighters,meta,upcoming,bouts:{}}); ready=true;
