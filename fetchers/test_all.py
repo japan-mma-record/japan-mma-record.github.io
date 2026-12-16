@@ -1993,6 +1993,7 @@ assert _gp.slugs('Master International Jiu-Jitsu IBJJF Championship \u2013 North
 assert _gp.slugs('São Paulo International Open IBJJF Jiu-Jitsu Championship', '2023')[0] == 'sao-paulo-international-open-ibjjf-jiu-jitsu-championship-2023'
 assert _gp.parse('<h1>x</h1><p>June 28th - 30th, 2024</p><b>3</b><h3>Location</h3><p>Chiba Port Arena</p><p>1-20 Tonyacho, Chuo Ward</p><p>Chiba</p><p>260-0025</p><p>Japan</p><h3>RELEVANT DATES</h3><p>June 1st, 2024</p>') == ('2024-06-28', '2024-06-30', 'Chiba Port Arena（Chiba, Japan）')
 assert _gp.upcoming('<a href="/events/london-international-open-ibjjf-jiu-jitsu-championship-2027">x</a><a href="/events/3165/results">r</a><a href="https://ibjjf.com/events/results/2006-asian-jiu-jitsu-ibjjf-championship">o</a>') == ['london-international-open-ibjjf-jiu-jitsu-championship-2027']
+assert _gp.upcoming('{"pageUrl":"\\/events\\/pan-ibjjf-jiu-jitsu-championship-2027"}') == ['pan-ibjjf-jiu-jitsu-championship-2027']
 assert _gp.find('Asian Jiu-Jitsu IBJJF Championship', '2024', {'asian-jiu-jitsu-championship-2024': {'start': 'a'}}) == {'start': 'a'} and _gp.find('Asian', '2024', {}) is None
 print('IBJJF の大会ページの日付と会場 ok')
 import ibjjf_old as _go

@@ -26,7 +26,8 @@ import ibjjf_gs as G  # noqa: E402
 
 OUT = os.path.join(G.OUT, 'pages.tsv')
 COLS = ['slug', 'start', 'end', 'venue', 'checked']
-CAL = 'https://ibjjf.com/events/championships'
+# 予定のページ。大会の一覧は JavaScript で読み込まれるので、ページの中に書かれた読み込み先（/api/….json など）も開く
+CAL = ['https://ibjjf.com/events/championships', 'https://ibjjf.com/events/calendar', 'https://ibjjf.com/api/v1/events/upcomings.json']
 MON = {m.lower(): i for i, m in enumerate('January February March April May June July August September October November December'.split(), 1)}
 MAX_MIN = 45
 COUNTRY = {'United States of America': 'USA', 'United States': 'USA', 'United Kingdom': 'UK'}
@@ -100,8 +101,8 @@ def get(url):
 
 
 def upcoming(page):
-    """予定のページのリンクから、大会ページの住所の最後（大会名-年）。"""
-    return list(dict.fromkeys(re.findall(r'href="(?:https://(?:www\.)?ibjjf\.com)?/events/([a-z0-9-]+-20\d\d)(?:[/?#][^"]*)?"', page)))
+    """予定のページ（または読み込み先の JSON）のリンクから、大会ページの住所の最後（大会名-年）。"""
+    return list(dict.fromkeys(re.findall(r'/events/([a-z0-9-]+-20\d\d)(?=[/?#"\'\s<]|$)', page.replace('\\/', '/'))))
 
 
 def by_slug(path=OUT):
@@ -114,10 +115,16 @@ def find(name, year, pages):
 
 
 def main():
-    from common import fetch
     old = {r['slug']: r for r in G.read_tsv(OUT)}
     today, t0, n, bad = datetime.date.today(), time.time(), 0, 0
-    cal = upcoming(fetch(CAL))
+    cal = []
+    for u in CAL:
+        page, code = get(u)
+        got = upcoming(page)
+        cal += [x for x in got if x not in cal]
+        print(u, code, len(page), len(got))
+        if not got and page:   # 予定の読み込み先が変わったときに直せるように、それらしい住所を出す
+            print('  ??', sorted(set(re.findall(r'["\'](/?[^"\'\s<>]*(?:api|json|upcoming|calendar|championship)[^"\'\s<>]*)["\']', page)))[:40], page[:300] if u.endswith('json') else '')
     print(len(cal), 'upcoming events')
     for s in cal:
         o = old.get(s)
