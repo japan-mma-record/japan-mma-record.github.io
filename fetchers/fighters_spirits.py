@@ -2,7 +2,7 @@
 
 読む所：https://fighters-spirits.com/magazine/archives/category/report/report_kickboxing（新しい順の一覧）と、その「20XX年X月X日○○レポート」の記事。
 書く所：団体ごとに data/mh_fs_*/events.tsv・bouts.tsv（SERIES の表。mh_* と同じ形）。大会の番号は記事の番号。
-読むもの：T.B.NATION CUP（大阪・大東のアマチュア）・AJKN・RKS ゴールドラッシュ・JAPAN CUP KICK・KAMINARIMON 福岡・KING（博多）・KYOKEN AMATEUR KICK・KPKB のアマ九州大会。
+読むもの：T.B.NATION CUP（大阪・大東のアマチュア）・AJKN・RKS ゴールドラッシュ・JAPAN CUP KICK・KAMINARIMON 福岡・KING（博多）・KYOKEN AMATEUR KICK・KPKB のアマ九州大会・WARDOG のジュニアの大会（総合。WARDOG-Junior Fight）。
   同じ日に同じ団体の大会がほかの取り込み（BOUTREVIEW・イーファイトなど）にもうあるものは読まない（have()。DEEP☆KICK・NEXT☆LEVEL・RISE・NJKF・KPKB のプロは、ほかの取り込みで全部入っている）。
 記事の形（メインから順）：
   第11試合 AJKNスーパーライト級（-65kg）挑戦者決定戦 3分3R 延長1R ／ ×龍(WORLD TREE GYM） ／ 〇森本 現暉(猛者連 精華支部華一門） ／ 判定0-3（29-30、29-29、29-30） ／ 1ラウンドは…
@@ -22,11 +22,11 @@ import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seiiki as S
 
-LIST = 'https://fighters-spirits.com/magazine/archives/category/report/report_kickboxing/page/%d'
+LIST = 'https://fighters-spirits.com/magazine/archives/category/report/%s/page/%d'
 ART = 'https://fighters-spirits.com/magazine/archives/%s'
 AMA = 'アマチュア（立ち技）'
 # 題名の正規表現, フォルダ, 試合のルール, ほかの取り込みの大会名を見る正規表現
-SERIES = [(r'T\.?B\.?NATION CUP', 'mh_fs_tbnation', AMA, r'NATION CUP'), (r'AJKN.*アマチュア|アマチュア.*AJKN', 'mh_fs_ajkn_ama', AMA, r'AJKN.*(?:アマ|W\d)'), (r'AJKN', 'mh_fs_ajkn', '', r'AJKN'), (r'RKS', 'mh_fs_rks', '', r'RKS|ゴールドラッシュ|GOLD ?RUSH'),
+SERIES = [(r'WARDOG-?\s*Junior', 'mh_fs_wardog_junior', 'MMA', r'WARDOG.*Junior'), (r'T\.?B\.?NATION CUP', 'mh_fs_tbnation', AMA, r'NATION CUP'), (r'AJKN.*アマチュア|アマチュア.*AJKN', 'mh_fs_ajkn_ama', AMA, r'AJKN.*(?:アマ|W\d)'), (r'AJKN', 'mh_fs_ajkn', '', r'AJKN'), (r'RKS', 'mh_fs_rks', '', r'RKS|ゴールドラッシュ|GOLD ?RUSH'),
           (r'JAPAN CUP KICK', 'mh_fs_japancup', '', r'JAPAN CUP KICK'), (r'KAMINARIMON', 'mh_fs_kaminarimon', AMA, r'KAMINARIMON.*福岡'), (r'^KING\.\d.*アマチュア', 'mh_fs_king', AMA, r'$^'), (r'^KING\.\d', 'mh_fs_king', '', r'$^'),
           (r'KYOKEN', 'mh_fs_kyoken', AMA, r'KYOKEN'), (r'アマチュアキックボクシング九州大会', 'mh_fs_kpkb_ama', AMA, r'アマチュアキックボクシング九州大会')]
 EVH, BTH = 'sb_id date name venue url'.split(), 'sb_id match_no label title fighter1 gym1 fighter2 gym2 winner method round time video rule'.split()
@@ -58,7 +58,7 @@ def result(x):
     q = re.match(r'^P? ?(\d{1,2}) ?- ?(\d{1,2})$', x)
     if q:   # KAMINARIMON の「P3-0」はポイントの差
         return '判定', '', '', int(q[1]) - int(q[2])
-    if not re.match(r'^(?:判定|本戦|延長|ドロー|引き?分|\d ?R|(?:T?KO|ノーコンテスト|無効|反則|失格|時間切れ|一本|負傷|棄権|不戦|エキシ|※?勝敗)|\d分)', x):
+    if not re.match(r'^(?:判定|本戦|延長|ドロー|引き?分|\d ?R|I ?R一本|(?:T?KO|ノーコンテスト|無効|反則|失格|時間切れ|一本|負傷|棄権|不戦|エキシ|※?勝敗)|\d分)', x):
         return None
     r = re.match(r'^(?:延長)?(\d) ?R', x)
     t = re.search(r'(\d)分(\d{1,2})秒', x) or re.search(r'(\d):(\d{2})', x)
@@ -98,7 +98,7 @@ def parse(text, title, rule):
     ad = next((x for x in ls[i:i + 5] if x.startswith('■住所')), '')
     p = PREF.search(ad)
     ven = VEN.get(v) or ((re.sub('[都府県]$', '', p[1]) if p and p[1] != '北海道' else p[1]) + '・' + v if p and v else v)
-    rows, bad, cls, n, rev = [], [], '', i, []
+    rows, bad, cls, n, rev, fwd = [], [], '', i, [], 0
     while n < len(ls):
         x = ls[n]
         if re.match(r'^(?:関連記事|この記事|カテゴリー?|タグ|前の記事|次の記事|シェア|人気の記事|Follow|SNS)', x) and rows:
@@ -126,6 +126,8 @@ def parse(text, title, rule):
             bad.append('印と点が逆: ' + x + ' / ' + ls[n - 1] + ' / ' + ls[n])
             rev.append((len(rows), w))
             w = ''
+        elif w == '2' and r[3] < 0:
+            fwd += 1   # 後に書いた選手の勝ちで「0-3」：点は赤-青の順
         me = r[0]
         if w == 'draw' and me.startswith(('判定', '延長判定')) and '-' in me:
             me = '引き分け（%s）' % me
@@ -139,9 +141,12 @@ def parse(text, title, rule):
         t = '' if re.match('^(?:%s|判定|※|■)' % MARK, t) and not re.match(r'^-\d', t) else t
         if rule and cls and cls not in t:
             t = (cls + ' ' + t).strip()
-        rl = 'MMA' if not rule and re.search(r'MMA|総合|パウンド', t) else 'グラップリング' if not rule and re.search('グラップリング|組技', t) else 'ボクシング' if not rule and re.search('ボクシングルール', t) and 'キックボクシングルール' not in t else rule
+        if rule == 'MMA' and r[0] == '一本':   # WARDOG のジュニアの大会：技はかっこの中（「1R一本勝ち（アームバー）」）
+            q = next((re.search(r'一本勝ち?\s*\(([^)]+)\)', z) for z in ls[n:n + 1] if '一本' in z), None)
+            me = '一本（%s）' % q[1] if q else me
+        rl = 'キック' if rule == 'MMA' and re.search('KICK', t, re.I) else 'MMA' if not rule and re.search(r'MMA|総合|パウンド', t) else 'グラップリング' if not rule and re.search('グラップリング|組技', t) else 'ボクシング' if not rule and re.search('ボクシングルール', t) and 'キックボクシングルール' not in t else rule
         rows.append(dict(match_no=no[1] if no else '', label='', title=t, fighter1=a[1], gym1=a[2], fighter2=b[1], gym2=b[2], winner=w, method=me, round=r[1] if w != 'draw' else '', time=r[2], video='', rule=rl))
-    if len(rev) >= 3:   # 勝った方の点を先に書く記事なので、印のとおりにする
+    if len(rev) >= (3 if fwd else 2):   # 勝った方の点を先に書く記事なので、印のとおりにする
         for k, w in rev:
             rows[k]['winner'] = w
     rows.reverse()   # 記事はメインから順に書いてある
@@ -183,7 +188,7 @@ def main():
                 todo.append((i, m[1].strip(), t))
     else:
         seen, todo = set(), []
-        for n in (1, 2):
+        for n in (('report_kickboxing', 1), ('report_kickboxing', 2), ('report_mma', 1)):
             pg = S.get(LIST % n)
             for i, t in re.findall(r'(?s)<a[^>]*href="https://fighters-spirits\.com/magazine/archives/(\d+)"[^>]*>(.*?)</a>', pg):
                 t = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', S.H.unescape(t))).strip()

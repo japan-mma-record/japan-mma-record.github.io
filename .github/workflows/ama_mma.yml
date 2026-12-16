@@ -19,6 +19,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 fetchers/ama_mma.py
+      - run: pip install -q pdfplumber && python3 fetchers/jmmaf.py   # アマチュアパンクラス（公式の結果の PDF）
+        if: always()
       - name: 保存
         if: always()
         run: |
