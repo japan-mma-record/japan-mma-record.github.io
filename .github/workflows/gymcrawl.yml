@@ -1,0 +1,29 @@
+name: 柔術ジムのサイトをまとめて文字にする（手動・調べもの用）
+# 使い方は fetchers/gymcrawl.py の頭の説明（作業H 2026-12-16）
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: 'ジムのサイトの住所（空白区切り）'
+        required: true
+      pages:
+        description: '1つのサイトで読むページの数'
+        default: '40'
+      secs:
+        description: '1つのサイトにかける秒数'
+        default: '240'
+permissions:
+  contents: read
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: fetchers
+      - env:
+          SEEDS: ${{ github.event.inputs.seeds }}
+          PAGES: ${{ github.event.inputs.pages }}
+          SECS: ${{ github.event.inputs.secs }}
+        run: python3 fetchers/gymcrawl.py
