@@ -210,6 +210,31 @@ def rows_of(out):
     return r
 
 
+def safe(rows):
+    """カタカナの名前で、ほかの人とページが混ざりそうな行を外す（サイトの選手ページは名前ごとなので）：
+    公式の名前の一部だけの書き方（「João Gabriel Galvão da Silva」に「ジョアオ・ガブリエル」）、2人以上のローマ字の名前に同じカタカナの名前が当たるもの、
+    同じカタカナの名前の選手がほかのジムの所属ですでにいるもの。"""
+    have = collections.defaultdict(set)
+    for p in ('podium.tsv', 'matchlog/podium.tsv'):
+        for r in csv.DictReader(open(os.path.join(HERE, 'data', p), encoding='utf-8'), delimiter='\t'):
+            n = re.sub('[・\\s]', '', r.get('name_ja') or r.get('name') or '')
+            if re.search('[ァ-ヶ]', n) and not re.search('[一-龥]', n):
+                have[n].add(r.get('team') or '')
+    who = collections.defaultdict(set)
+    for r in rows:
+        who[r[2]].add(nkey(r[0]))
+    out = []
+    for r in rows:
+        if not re.search('[一-龥]', r[2]):
+            n = re.sub('[・\\s]', '', r[2])
+            if len(nkey(r[0]).split()) - len([x for x in re.split('[・＝=]', r[2]) if x]) >= 2 or len(who[r[2]]) > 1:
+                continue
+            if have.get(n) and not any(re.search(r[1], t, re.I) for t in have[n]):
+                continue
+        out.append(r)
+    return out
+
+
 AUTO = os.path.join(HERE, 'data', 'auto', 'btb_links', 'links.tsv')
 
 
@@ -245,14 +270,15 @@ def auto():
     with open(AUTO, 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['name_en', 'team', 'name_ja', 'note'])
-        w.writerows(new[k] for k in sorted(new))
+        new = safe([new[k] for k in sorted(new)])
+        w.writerows(new)
     print('つないだ人', len(old), '→', len(new))
 
 
 def main():
     if sys.argv[1:] == ['--auto']:
         return auto()
-    for r in rows_of(links(pages(sys.argv[1:]))):
+    for r in safe(rows_of(links(pages(sys.argv[1:])))):
         print('\t'.join(r))
 
 
