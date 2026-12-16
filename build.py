@@ -3206,6 +3206,35 @@ def main():
             k0 = re.sub(r'\s', '', alias(nm0))
             GYM.setdefault((eid0, mno0, k0), GNAME(g0))
             GYM.setdefault((eid0, '', k0), GNAME(g0))
+    # ローマ字だけで載っている入賞者（IBJJF の公式結果など）を、日本語の名前が分かっている選手（data/en_links.tsv：
+    # 同じローマ字の名前と日本語の名前が並んで載っている出典から作った対応表）なら日本語の名前にする。
+    # そうしないと、日本の選手の入賞が選手ページに付かない（管理者の指示 2026-12-16「選手の戦績にIBJJF ASIAの結果が反映されてない人が多い」）。
+    # 同じローマ字に日本語の名前が2つ以上あるときは、所属が同じものだけを使い、それでも決まらなければ変えない
+    _rk = lambda n: ' '.join(sorted(re.findall(r'[a-z]+', unicodedata.normalize('NFKC', n or '').lower())))
+    _gk = lambda g: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKC', g or '').lower())
+    _r2j = collections.defaultdict(set)
+    _r2jg = collections.defaultdict(set)
+    for r in read_tsv(os.path.join(DATA, 'en_links.tsv')):
+        j = re.sub(r'[\s　]', '', r.get('name_ja') or '')
+        if j and re.search(r'[一-鿿ぁ-ゟ゠-ヿ]', j) and r.get('name_en'):
+            _r2j[_rk(r['name_en'])].add(j)
+            _r2jg[(_rk(r['name_en']), _gk(r.get('team')))].add(j)
+    _nr2j = 0
+    for k, ps in PODIUM.items():
+        if (events.get(k) or {}).get('promotion') != 'ibjjf':   # IBJJF の公式結果（ローマ字だけの大会）に限る。ほかの大会はこれまでの名寄せのまま
+            continue
+        for p in ps:
+            nm = p[2] or ''
+            if not nm or not re.fullmatch(r"[A-Za-z .'\-]+", nm.strip()) or len(re.findall(r'[A-Za-z]+', nm)) < 2:
+                continue
+            rk = _rk(nm)
+            c = _r2j.get(rk) or set()
+            if len(c) != 1:
+                c = _r2jg.get((rk, _gk(GNAME(p[3]) if p[3] else '')), set()) or _r2jg.get((rk, _gk(p[3])), set())
+            if len(c) == 1:
+                p[2] = alias(next(iter(c)))
+                _nr2j += 1
+    print('ローマ字の入賞者を日本語の名前にした:', _nr2j)
     # 柔術の大会は、公式の表彰台に書かれた所属をその大会の試合にも使う（同じ大会・同じ名前のときだけ）
     for k, ps in PODIUM.items():
         for p in ps:

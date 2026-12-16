@@ -135,8 +135,11 @@ function onThisDay(){
   </section>`;
 }
 function promoStats(){
-  const m = {}; D.events.forEach(e=>{ const p=m[e[2]]||(m[e[2]]={k:e[2],n:0,b:0,a:9999,z:0}); p.n++; p.b+=0; const y=+e[1].slice(0,4); p.a=Math.min(p.a,y); p.z=Math.max(p.z,y); p.bo=(p.bo||0)+e[6]; });
-  return Object.values(m).map(p=>({k:p.k,n:p.n,a:p.a,b:p.z,bo:p.bo}));
+  const today=new Date().toISOString().slice(0,10);
+  const m = {}; D.events.forEach(e=>{ const p=m[e[2]]||(m[e[2]]={k:e[2],n:0,b:0,a:9999,z:0,last:''}); p.n++; p.b+=0; const y=+e[1].slice(0,4); p.a=Math.min(p.a,y); p.z=Math.max(p.z,y); p.bo=(p.bo||0)+e[6]; if(e[1]<=today && e[1]>p.last) p.last=e[1]; });
+  // 今後の予定に大会がある団体は、まだ大会を開いていなくても活動中とみなす
+  (D.upcoming||[]).forEach(u=>{ const k=Object.keys(m).find(k=>pl(k)===u.p); if(k) m[k].next=u.d; });
+  return Object.values(m).map(p=>({k:p.k,n:p.n,a:p.a,b:p.z,bo:p.bo,last:p.last,next:p.next}));
 }
 /* 柔術の大会：トーナメント（カテゴリー・階級）ごとにまとめて見せる */
 const BELTS=['白','灰','黄','オレンジ','緑','青','紫','茶','黒'];
@@ -420,8 +423,9 @@ function vPromotions(){
   const card = p=>`<a href="#${pkey(p.k)}"><b>${esc(pl(p.k))}</b><span>${p.a}–${p.b}年　${fmt(p.n)}大会${p.bo?`・${fmt(p.bo)}試合`:''}${((D.meta.pdn||{})[p.k])?`・入賞${fmt(D.meta.pdn[p.k])}件`:''}</span></a>`;
   const sec = (t,arr,note)=> arr.length ? `<h2 class="sec">${t}</h2>${note?`<p class="sub" style="font-size:13px;margin:0 0 10px">${note}</p>`:''}<div class="pgrid">${arr.map(card).join('')}</div>` : '';
   return `<main class="wrap"><div class="sh"><h1>団体</h1><span class="aside" style="font-weight:500">${all.length}団体</span></div>
-    ${(()=>{ const cy=new Date().getFullYear(); const act=JP.filter(p=>p.b>=cy-1), past=JP.filter(p=>p.b<cy-1).sort((a,b)=>b.b-a.b||b.n-a.n);
-      return sec('日本の団体（活動中）', act, `${cy-1}年以降に大会を開いている団体`)+sec('日本の団体（過去の団体）', past, `最後の大会が${cy-2}年以前の団体。最後の大会が新しい順`); })()}
+    ${(()=>{ const d=new Date(); d.setFullYear(d.getFullYear()-1); const cut=d.toISOString().slice(0,10);   // 最後の大会から1年空いたら過去の団体（管理者の指示 2026-12-16）
+      const isAct=p=>p.next || (p.last||'')>=cut; const act=JP.filter(isAct), past=JP.filter(p=>!isAct(p)).sort((a,b)=>(b.last||'').localeCompare(a.last||'')||b.n-a.n);
+      return sec('日本の団体（活動中）', act, `この1年（${cut.replace(/-/g,'.')}以降）に大会を開いた団体と、今後の予定に大会がある団体`)+sec('日本の団体（過去の団体）', past, `最後の大会から1年以上たっている団体。最後の大会が新しい順`); })()}
     ${sec('世界の主要団体', W.map(k=>by[k]), '日本人選手が出た試合と、日本で開かれた大会の試合です')}
     ${sec('アマチュア', A.map(k=>by[k]), '総合格闘技と立ち技（キック・シュートボクシングなど）のアマチュア大会です')}
     ${sec('立ち技', S.filter(k=>!A.includes(k)).map(k=>by[k]), 'MMAの戦績には数えません')}
