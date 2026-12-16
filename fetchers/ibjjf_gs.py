@@ -350,6 +350,9 @@ def final_dates(done, manual=()):
     直された大会は、その日に変わってしまう（World 2026 が 9月28日 など）。そこで、次の全部が合うときだけ使う：
       ・大会の年と同じ年で、土曜か日曜
       ・道着とノーギの同じ名前の大会の確定した日と2日以内、または、ほかの年の同じ名前の大会の月日と24日以内
+    上で決まらない大会は、同じ年の同じ大会のノーギ・キッズ・ノービスの部（同じ会場で続けて開かれる）を見る（20回目）：
+      ・確定した日が土日で、その部の確定した日と2日以内、または、平日（木・金）で、2日以内にその部の土日の確定した日が来る → 自分の確定した日
+      ・確定した日がその部より3日以上あと（結果があとから直された）で、2つ以上の部の確定した日が同じ土日 → その日
     manual（data/ibjjf_gs/dates.tsv：event, date, venue, source）に書いた日付は、そのまま使う。"""
     def base(n):
         return re.sub(r'\W+', ' ', re.sub(r'(?i)\b(ibjjf|no-?gi)\b', '', n)).strip().lower()
@@ -357,6 +360,7 @@ def final_dates(done, manual=()):
     def nogi(n):
         return bool(re.search(r'no-?gi|sem kimono', n, re.I))
     fam = collections.defaultdict(list)
+    names = {r['event']: re.sub(r'\s+', ' ', re.sub(r'\b(kids|novice)\b', '', base(r['name']))).strip() for r in done}
     for r in done:
         if re.match(r'\d{4}-\d\d-\d\d$', r.get('final') or '') and r['final'][:4] == r['year']:
             fam[base(r['name'])].append((r['event'], datetime.date.fromisoformat(r['final']), nogi(r['name'])))
@@ -372,6 +376,20 @@ def final_dates(done, manual=()):
                 if (d2.year == d.year and ng2 != ng and abs((d2 - d).days) <= 2) or (d2.year != d.year and min(far, 365 - far) <= 24):
                     out[n] = d.isoformat()
                     break
+    sis = collections.defaultdict(list)
+    for v in fam.values():
+        for x in v:
+            sis[names[x[0]], x[1].year].append(x)
+    for v in sis.values():
+        for n, d, _ in v:
+            if n in out:
+                continue
+            o = [d2 for n2, d2, _ in v if n2 != n]
+            we = [x for x in o if x.weekday() >= 5]
+            if d.weekday() >= 5 and any(abs((x - d).days) <= 2 for x in o) or d.weekday() in (3, 4) and any(0 < (x - d).days <= 2 for x in we):
+                out[n] = d.isoformat()
+            elif len(o) == len(we) >= 2 and len(set(o)) == 1 and (d - o[0]).days >= 2 and (d - o[0]).days != 7:
+                out[n] = o[0].isoformat()
     for r in manual:
         if r.get('date'):
             out[r['event']] = r['date']

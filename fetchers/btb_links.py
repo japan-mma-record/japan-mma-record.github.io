@@ -17,6 +17,8 @@ sys.path.insert(0, os.path.join(HERE, 'fetchers'))
 import btbrasil_podium, csv, divja
 from gym_links import canon as canon0
 JP = re.compile('[ぁ-んァ-ヶ一-龥]')
+# 公式の一覧に年しか無い大会の日付（最後の日。記事と突き合わせるためだけに使う）
+DATES = {'Asian Jiu-Jitsu IBJJF Championship 2006': '2006-10-29', 'Asian Open Jiu-Jitsu Championship 2010': '2010-09-12', 'Asian Open Jiu-Jitsu Championship 2012': '2012-10-14'}
 
 
 def canon(d):
@@ -121,7 +123,8 @@ def events():
     ev = {}
 
     def add(key, date, name, div, pl, nm, team, ja=''):
-        if len(date) != 10:
+        date = date if len(date) == 10 else DATES.get(name, '')
+        if not date:
             return
         ng = 'nogi' in re.sub('[^a-z]', '', name.lower()) or 'ノーギ' in name
         nm = re.sub(r'^#\s*', '', re.sub(r'\s+', ' ', nm)).strip()
@@ -161,6 +164,7 @@ def links(arts, log=sys.stderr):
                     k = canon(x[0])
                     if x[1] == pl and k[:2] == c[:2] and (not c[3] or k[3] == c[3]) and (not c[2] or k[2] == c[2] or 'キッズ' in c[2] and 'キッズ' not in k[2]) and (eng or k[4]) == ng0:
                         cand.append(x)
+            nm = nm.lstrip('、，, ')   # 昔の記事は「3位　A / 所属、B / 所属」の形
             nm2 = re.sub(r'\s', '', nm)
             if not JP.search(nm):
                 continue
@@ -171,6 +175,14 @@ def links(arts, log=sys.stderr):
             if sc and sc[0][0] >= (.86 if re.search('[一-龥]', nm) else .72) and (len(sc) < 2 or sc[1][1:] == sc[0][1:] or sc[1][0] < sc[0][0] - .15):
                 n[1] += 1
                 out[sc[0][1:]][nm2].append((u, round(sc[0][0], 2), team))
+                continue
+            # 区分の書き方が違う昔の記事（「マスター」＝Master 1、「シニア1」＝Master 2、階級の無いもの）：同じ大会・順位・男女・帯で、漢字の名前を最後まで読める人が1人だけのとき
+            c2 = {(x[2], x[3]) for ng, _, prs in evs for x in prs if not x[4] and x[1] == pl and '..' not in x[2] and (not c[1] or canon(x[0])[:2] == c[:2])
+                  and re.search('[一-龥]', nm) and len(nm2) >= 3 and len(Y.words(x[2])) >= 2 and Y.score(nm2, x[2]) == 1}
+            if len({nkey(a) for a, _ in c2}) == 1 and not any(x[4].replace(' ', '') == nm2 for _, _, prs in evs for x in prs):
+                n[1] += 1
+                for a in c2:
+                    out[a][nm2].append((u, 1, team))
             else:
                 n[2] += 1
                 print('合わない', div, pl, nm, team, [(round(a, 2), b, t) for a, b, t in sc[:3]], [(x[2], x[4]) for x in cand][:4] if not sc else '', file=log)
@@ -257,7 +269,7 @@ def auto():
     for num, date, title in bl.titles(months):
         if re.search('結果|入賞|優勝', title) and not re.search('ASJJF|SJJJF|JBJJF|RIZIN|レポ', title):
             print('題名', date, num, title)   # ログで、まだ入れていない大会の記事を探すため
-        if '結果' in title and re.search('ASJJF|SJJJF|SJJIF|IBJJF|DUMAU|ドゥマウ', title, re.I) and date:
+        if '結果' in title and re.search('ASJJF|SJJJF|SJJIF|IBJJF|DUMAU|ドゥマウ|アジア(ン)?・?(オープン|選手権)', title, re.I) and date:
             u = bl.BASE + num + '.html'
             page = fetch(u)
             page = page.decode('euc-jp', 'replace') if isinstance(page, bytes) else page
