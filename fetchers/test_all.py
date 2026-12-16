@@ -1999,3 +1999,19 @@ _op = ("<h3 class=\"category mt-4\">Adult / Blue / Male / Light</h3><td class='p
        "<td class='place'>2</td> <td class='athlete-academy'> <div class='athlete-name'>John Smith</div> <div class='academy-name'>Gracie Barra</div></td>")
 assert [(r['name_en'], r['why'], r['have']) for r in _go.rows('s', '2003', _op, [], set(), set())] == [('Taro Yamada', 'romaji', '')]
 print('IBJJF の昔の結果ページの候補 ok')
+# BJJ Heroes の選手のページの戦績表（fetchers/bjjheroes.py。作業G 2026-12-16）
+import bjjheroes as _bh   # noqa: E402
+_tr = lambda *c: '<tr>' + ''.join(f'<td>{x}</td>' for x in c) + '</tr>'
+_bp = {'id': 7, 'title': {'rendered': 'Taro &#8220;Tiger&#8221; Yamada'}, 'content': {'rendered': '<table>' + _tr('ID', 'Opponent', 'W/L', 'Method', 'Competition', 'Weight', 'Stage', 'Year')
+       + _tr('1', '<a href="x">Bob Smith</a><span>Bob Smith</span>', 'W', 'Choke from back', 'Asian Open', '76KG', 'SF', '2026') + _tr('2', 'Carlos Pereira', 'L', 'Pts: 4x2', 'Asian Open', '76KG', 'F', '2026')
+       + _tr('3', 'Carlos Pereira', 'L', 'Points', 'Polaris 99', 'ABS', 'SPF', '2026') + _tr('4', 'Old Man', 'W', 'Points', 'Asian Open', '76KG', 'F', '2019') + '</table>'}}
+assert _bh.parse(_bp)[:2] == [('Taro Yamada', 'Bob Smith', 'W', 'Choke from back', 'Asian Open', '76KG', 'SF', '2026'), ('Taro Yamada', 'Carlos Pereira', 'L', 'Pts: 4x2', 'Asian Open', '76KG', 'F', '2026')], _bh.parse(_bp)
+assert [_bh.method(x) for x in ('Pts: 2x2, Adv', 'Armbar', 'なにか', 'DQ')] == ['ポイント2-2（アドバンテージ差）', '一本（腕ひしぎ十字固め）', '', '反則']
+assert [_bh.division('76KG', '', '柔術', 0), _bh.division('ABS', '女子', '柔術', 0), _bh.division('O100KG', '', 'グラップリング', 0)] == ['アダルト黒帯 ライト級', '女子アダルト黒帯 オープンクラス', '+100kg級']
+_bn = _bh.Names([{'name_en': 'Taro Yamada', 'name': '山田太郎', 'sex': '男', 'kind': '日本'}])
+assert _bn.same('山田太郎', 'Yamada Taro') and _bn.same('Lucas Lepri', 'ルーカス・レプリ') and not _bn.same('山田太郎', 'Carlos Pereira')
+_be = {'j1': {'promotion': 'ibjjf', 'date': '2026-10-01', 'name': 'Asian Jiu-Jitsu IBJJF Championship 2026', 'source': 'u'}, 'j2': {'promotion': 'ibjjf', 'date': '2026-10-01', 'name': 'Asian Jiu-Jitsu IBJJF No-Gi Championship 2026', 'source': 'u'}}
+_br, _bs = _bh.build([_bp], {'2026'}, _bn, _be, {})
+assert [(k, d['w'], d['l'], d['m'], dv, d['st']) for k, e, d, dv, ru in _br] == [('j1', '山田太郎', 'Bob Smith', '一本（バックチョーク）', 'アダルト黒帯 ライト級', 'SF'), ('j1', 'Carlos Pereira', '山田太郎', 'ポイント4-2', 'アダルト黒帯 ライト級', 'F')], _br
+assert len(_bh.build([_bp], {'2026'}, _bn, _be, {'j1': [('Carlos Pereira', '山田太郎')]})[0]) == 1 and dict(_bs) == {('Polaris 99', '2026'): 1}   # もう入っている試合は足さない
+print('BJJ Heroes の戦績表 ok')

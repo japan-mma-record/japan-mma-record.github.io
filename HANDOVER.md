@@ -29,6 +29,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | （上の続き）あちらにしか無い日本の大会と、KSW・Cage Warriors・LFA・OKTAGON・ACA の新しい大会（119回目） | 毎回の build.py | build.py の add_sherdog_only（団体の表は data/site.json の sherdog_org_promotions） | （作るだけ。大会番号 sd＋あちらの番号） | あり（同じ団体の前後1日の大会と重なっていないこと） |
 | JBJJF のトーナメント表と入賞者の取り込み（jbjjf.yml） | 毎日 4:33（土・日・祝日は 22:03 も） | fetchers/jbjjf_auto.py（入賞者は jbjjf_podium.py で読む） | data/auto/jbjjf/（events・bouts・gyms・mats・done・podium・podium_done） | あり（結果一覧・記事の読み取り） |
 | IBJJF の日本の大会のトーナメント表の取り込み（ibjjf_bracket.yml） | 毎週火曜 6:23（土・日・祝日は 22:03 も） | fetchers/ibjjf_bracket.py（IBJJF の対戦表のサイト bjjcompsystem.com。アジア選手権・全日本・マスター国際アジア・東京国際などの全試合。対戦表は大会のあと数週間〜数か月で消えるので、消える前に読む。手で試すときは workflow_dispatch の ids に大会番号） | data/auto/ibjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分のページ） |
+| 日本の黒帯の選手の海外の大会・アジア選手権などの試合（bjjheroes.yml。作業G 11回目、2026年12月16日から） | 毎週木曜 5:47 | fetchers/bjjheroes.py（BJJ Heroes の選手のページの戦績表。新しく直された500記事から、去年と今年の試合だけ） | data/auto/bjjheroes/（events・bouts・mats。初めて試合が足されるまではフォルダが無い） | あり（戦績表の読み取り） |
 | IBJJF の海外の大会の日本の選手の入賞（ibjjf_gs.yml） | 毎週火曜 5:47 | fetchers/ibjjf_gs.py（グランドスラムと世界中のオープン・キッズ大会の公式の結果ページ） | data/auto/ibjjf_gs/（podium.tsv・done.tsv・candidates.tsv） | ある |
 | 記事の漢字の名前と公式結果のローマ字の名前の突き合わせ（btb_links.yml） | 毎週月・木 7:20 | fetchers/btb_links.py（ブラジルブログの「主な結果」）→ fetchers/en_links.py | data/auto/btb_links/links.tsv・data/en_links.tsv | ある |
 | ASJJF・SJJJF の日本の大会のトーナメント表の取り込み（asjjf_bracket.yml） | 毎週火曜 6:43（土・日・祝日は 22:03 も。1回は最大95分、残りは次の回） | fetchers/asjjf_bracket.py（asjjf.org の公開のトーナメント表 /public/brackets/<大会番号>。2026年の大会から見られる。2021〜2025年の大会は sjjif.com の同じ番号の表〔作業G 4回目〕。読んでいない大会があるうちは続けて動く。大会は BJJ MATCH LOG の一覧の ASJJF/SJJJF と data/bjj_official/asjjf.tsv。手で試すときは workflow_dispatch の ids・max_min） | data/auto/asjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分の表の SVG） |
@@ -323,6 +324,14 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - jbjjf_auto.py は、日ごとの表が分からない2日の大会・1日で表が2つ以上の大会も、表ごとに試合番号に 10000 ずつ足して全部の表を初日の大会に入れる（同じ区分・同じ2人の試合は1つ。年明けから手で入れないため）。
   - jbjjf_small.py に参加3人の区分（trios）を足した。JBJJF の3人の区分の表は「A 対 B」「B 対 C」の2試合のあとに、その2つの勝者どうしの決勝があり、どの試合にも勝ち上がりの印（1/2）と名前が書かれている。3試合がそろい、1・2試合目の勝者が決勝の2人で、決勝の勝者が記事の優勝者と同じ区分だけ入れる（欠場などの付いた試合は除く）。2021年10月以降の【公式結果】の記事198件で jbjjf_small.yml を動かした。
   - asjjf_bracket.py：表の優勝者と入賞者の1位の名前が切れていて語の順も違う（表は「名 姓」、入賞者は「姓 名」）ときは、並べ替えて同じ人と読めれば（合う語が2つ以上。_rot_same）区分を入れ、入賞者の書き方にそろえる。前に入れなかった21大会を workflow_dispatch の ids で読み直した。
+
+- **海外の大会に出た日本の黒帯の選手の試合（作業G 11回目 2026年12月16日）**：
+  - **BJJ Heroes の全2,906記事（約6万5千試合の戦績表）を WordPress の一覧（www.bjjheroes.com/wp-json/wp/v2/posts?per_page=100&_fields=id,title,content&page=N）で読み終えた**。日本の選手の試合と日本の大会の試合を data/bjj_reports/ に入れ、入賞者だけだった大会に試合が付いた。新しい分は bjjheroes.yml が毎週足す。
+  - 選手のローマ字と日本語名の表は data/bjjheroes/names.tsv（name_en, name, sex, kind）。**漢字を確かめた人だけ**。新しい日本の選手が出たら、ほかの出典で漢字を確かめてから1行足す（足さなくても、ローマ字のまま入る）。
+  - 大会は略称（「World Champ.」など）と年だけなので、fetchers/bjjheroes.py の COMP で1つに決まる大会だけ入れる。決まらなかったもの（Polaris 33・34、AIGA、The Crown、F2W、LA Winter Open、グランドスラムのマイアミ2022・アブダビ2024 など）は入れていない。自動の実行の記録の最後に「入れなかった試合」として出る。
+  - GRACIEMAG（graciemag.com、日本の選手の名前で探した1,136記事）と digitsu.com（大会199ページ）も読み終えた。サクラメント2026の丹羽飛龍の試合は出典どうしが食い違うので入れていない。
+  - ADCC 本戦・公式の表が入っている全日本・グランドスラム東京2019・2024・CJI には足していない（公式の表と二重になるため）。
+  - robots.txt で Claude を断っているので読まないサイトに flograppling.com・jitsmagazine.com を足す。bjjmetrics.com は 403。
 
 ## 13. そのほかの注意
 
