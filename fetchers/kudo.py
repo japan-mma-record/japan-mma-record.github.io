@@ -304,7 +304,7 @@ def main():
     else:
         us = []
         for p in (TOP, TOP + 'page/2/'):
-            for m in re.finditer(r'href="(https?://ku-do\.or\.jp/+tournament-results/(?!page/|\?)[^"#?]+)"', K.get(p)):
+            for m in re.finditer(r'href="(https?://ku-do\.or\.jp/+tournament-results/(?!page/|feed/|\?)[^"#?]+)"', K.get(p)):
                 if m[1] not in us:
                     us.append(m[1])
         print('一覧', len(us))
