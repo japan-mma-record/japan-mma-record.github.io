@@ -10,6 +10,12 @@ import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'kcj_official')
+OUTA = os.path.join(ROOT, 'data', 'kcj_ama')   # アマチュアの CENTRAL KICK
+KC2 = os.environ.get('KC2', '/tmp/kc2')
+TIGER = '愛知・名古屋 公武堂タイガーホール'
+BLOG = {os.path.join(KC2, f): v for f, v in {'2.html': ('20121028', 'NAGOYA KICK～GUY IS BACK～', '愛知・Zepp Nagoya'), '1.html': ('20130720', 'NAGOYA KICK（2013年7月20日）', '愛知・名古屋 ダイヤモンドホール'),
+                                             'ck1.html': ('20100613', 'CENTRAL KICK 1', TIGER), 'ck2.html': ('20100905', 'CENTRAL KICK 2', TIGER)}.items()}
+URLB = {os.path.join(KC2, f): f'http://kickcentral.jp/{n}.html' for f, n in {'2.html': 2875, '1.html': 3130, 'ck1.html': 1691, 'ck2.html': 1721}.items()}
 
 
 VENUE = {'名古屋市公会堂': '愛知・名古屋市公会堂', 'アスナルホール': '愛知・アスナルホール', 'ツインメッセ静岡': '静岡・ツインメッセ静岡', 'デザインホール': '愛知・名古屋 デザインホール',
@@ -63,8 +69,43 @@ def parse(h, url):
     return ev, bs
 
 
+def blog(h, sid):
+    """公式ブログの結果の記事（見出し / ○名前（所属） / ｖｓ / ×名前（所属） / 決まり手）"""
+    h = h[h.find('試合結果】') if '試合結果】' in h else 0:]
+    L = [unicodedata.normalize('NFKC', x).strip() for x in html.unescape(re.sub(r'<[^>]+>', '', re.sub(r'(?i)<br[^>]*>|</p>|</h\d>|</div>', '\n', h))).split('\n')]
+    L = [x for x in L if x]
+    out, i = [], 0
+    M = re.compile(r'^([○◎×△])\s*([^((]+?)\s*[((](.*)[))]\s*$')
+    while i < len(L):
+        a = M.match(L[i])
+        j = next((j for j in range(i + 1, min(i + 3, len(L))) if M.match(L[j])), None) if a else None
+        if not a or j is None:
+            i += 1
+            continue
+        b = M.match(L[j])
+        t = L[i - 1]
+        if re.match(r'^\d分', t):
+            t = L[i - 2] + ' ' + t
+        w = {'○×': '1', '×○': '2', '△△': 'draw'}.get((a[1] + b[1]).replace('◎', '○'), '')
+        r = L[j + 1] if j + 1 < len(L) else ''
+        r = re.sub(r'^[0-3]\s*[-ー–−]\s*[0-3]', lambda m: '判定' + re.sub(r'[ー–−]', '-', m[0]), r)
+        me, rd, tm = result(re.sub(r'(?<=\dR)\s*(?=KO|TKO)', ' ', r))
+        if w == 'draw':
+            me = '引き分け' + (f'（{me}）' if re.search(r'\d-\d', me) else '')
+        g = [x[3].split('/')[0] for x in (a, b)]
+        n = re.search(r'第(\d+)試合', t)
+        out.append({'sb_id': sid, 'match_no': n[1] if n else '', 'label': '', 'title': t, 'fighter1': name(a[2]), 'gym1': g[0], 'fighter2': name(b[2]), 'gym2': g[1], 'winner': w, 'method': me, 'round': rd, 'time': tm, 'video': '', '_c': r})
+        i = j + 1
+    top = max([int(x['match_no']) for x in out if x['match_no']] or [0])
+    for x in reversed(out):
+        if not x['match_no']:   # 見出しに番号の無い試合（メイン・セミ・オープニング）
+            top += 1
+            x['match_no'] = '0' if re.match('OP', x['title']) else str(top)
+    return out
+
+
 def main():
-    E, B = [], []
+    E, B, EA, BA = [], [], [], []
     for p in sys.argv[1:]:
         h = open(p, encoding='utf-8', errors='replace').read()
         ev, bs = parse(h, '')
@@ -81,13 +122,22 @@ def main():
             if w == 'draw':
                 me = '引き分け' + (f'（{me}）' if re.search(r'\d-\d', me) else '')
             B.append({'sb_id': sid, 'match_no': len(bs) - i, 'label': '', 'title': unicodedata.normalize('NFKC', t), 'fighter1': n1, 'gym1': g1, 'fighter2': n2, 'gym2': g2, 'winner': w, 'method': me, 'round': r, 'time': tm, 'video': '', '_c': cm})
+    for p, (sid, nm, ven) in BLOG.items():   # 大会データベースに無い大会：公式ブログの結果の記事（KC2 のフォルダに取ったもの）
+        if os.path.exists(p):
+            (EA if 'CENTRAL' in nm else E).append({'sb_id': sid, 'date': f'{sid[:4]}-{sid[4:6]}-{sid[6:]}', 'name': nm, 'venue': ven, 'url': URLB[p]})
+            (BA if 'CENTRAL' in nm else B).extend(blog(open(p, encoding='utf-8', errors='replace').read(), sid))
+    for b in B:
+        if not b['winner'] and (b['fighter1'], b['fighter2']) in (('作田良典', '中川幸樹'), ('高田直矢', '中山広太郎')):
+            b['winner'] = {'作田良典': '1', '高田直矢': '2'}[b['fighter1']]   # 印はブログの結果の記事（676.html・1748.html）
     os.makedirs(OUT, exist_ok=True)
-    for f, rows, cols in (('events.tsv', sorted(E, key=lambda e: e['date']), ['sb_id', 'date', 'name', 'venue', 'url']), ('bouts.tsv', B, ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video'])):
-        with open(os.path.join(OUT, f), 'w', encoding='utf-8', newline='') as fp:
+    os.makedirs(OUTA, exist_ok=True)
+    EC, BC = ['sb_id', 'date', 'name', 'venue', 'url'], ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video']
+    for o, f, rows, cols in ((OUT, 'events.tsv', sorted(E, key=lambda e: e['date']), EC), (OUT, 'bouts.tsv', B, BC), (OUTA, 'events.tsv', EA, EC), (OUTA, 'bouts.tsv', BA, BC)):
+        with open(os.path.join(o, f), 'w', encoding='utf-8', newline='') as fp:
             w = csv.DictWriter(fp, cols, delimiter='\t', lineterminator='\n', extrasaction='ignore')
             w.writeheader()
             w.writerows(rows)
-    return E, B
+    return E + EA, B + BA
 
 
 URL = {}

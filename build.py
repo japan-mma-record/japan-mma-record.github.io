@@ -1208,7 +1208,7 @@ def load():
                                              # TENKAICHI（沖縄・天下一ファイト）の公式ブログの2006年12月〜2019年3月の全試合結果（fetchers/tenkaichi_blog.py。手で一度だけ取り込んだ。作業B 17回目）
                                              ('mh_tenkaichi', 'tenkaichi_fight', 'mh5tn', 'キック', True),
                                              # 124回目：NAGOYA KICK（KCJ）の公式の大会データベースの27大会（fetchers/kcj.py、一度だけ）
-                                             ('kcj_official', 'nagoya_kick', 'kcj', 'キック', True),
+                                             ('kcj_official', 'nagoya_kick', 'kcj', 'キック', True), ('kcj_ama', 'central_kick', 'kca', 'キック', True),
                                              ('gap_bouts', 'kick_gap', 'gap', 'キック', True)):
         if not URLDATES:
             for p in sorted(glob.glob(os.path.join(DATA, '*', 'events.tsv'))):
