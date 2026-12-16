@@ -1993,3 +1993,7 @@ assert _gp.slugs('Master International Jiu-Jitsu IBJJF Championship \u2013 North
 assert _gp.slugs('São Paulo International Open IBJJF Jiu-Jitsu Championship', '2023')[0] == 'sao-paulo-international-open-ibjjf-jiu-jitsu-championship-2023'
 assert _gp.parse('<h1>x</h1><p>June 28th - 30th, 2024</p><b>3</b><h3>Location</h3><p>Chiba Port Arena</p><p>1-20 Tonyacho, Chuo Ward</p><p>Chiba</p><p>260-0025</p><p>Japan</p><h3>RELEVANT DATES</h3><p>June 1st, 2024</p>') == ('2024-06-28', '2024-06-30', 'Chiba Port Arena（Chiba, Japan）')
 print('IBJJF の大会ページの日付と会場 ok')
+import ibjjf_old as _go
+assert _go.old_events('<a class="event-year-result" data-n="Pan Jiu-Jitsu IBJJF Championship" data-y="2003" href="/events/results/2003-pan-jiu-jitsu-ibjjf-championship">2003</a><a class="event-year-result" data-n="x" data-y="2024" href="/events/9/results">2024</a>') == [('2003-pan-jiu-jitsu-ibjjf-championship', '2003')]
+assert [(r['name_en'], r['why']) for r in _go.rows('s', '2003', _p, _T, set(), set())] == [('Chikara Yoshinaga', 'team'), ('Taro Yamada', 'team' if _gs.team_tier('Splash', _T) else 'romaji')]
+print('IBJJF の昔の結果ページの候補 ok')

@@ -13,6 +13,9 @@ on:
       pages:
         description: '1 なら、入賞は読まずに、大会の日付と会場（ibjjf_pages.py）だけを読む'
         default: '0'
+      old:
+        description: '1 なら、昔（1996〜2011年）の結果ページから日本の選手の候補だけを書き出す（ibjjf_old.py）'
+        default: '0'
 permissions:
   contents: write
 concurrency:
@@ -28,11 +31,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 fetchers/ibjjf_gs.py
-        if: github.event.inputs.pages != '1'
+        if: github.event.inputs.pages != '1' && github.event.inputs.old != '1'
         env:
           IBJJF_GS_ALL: ${{ github.event.inputs.all }}
           IBJJF_GS_NEW: ${{ github.event.inputs.new }}
+      - name: 昔の結果ページの候補（手動）
+        if: github.event.inputs.old == '1'
+        run: python3 fetchers/ibjjf_old.py
       - name: 大会の日付と会場（公式の大会ページ）
+        if: github.event.inputs.old != '1'
         run: python3 fetchers/ibjjf_pages.py
         continue-on-error: true
       - name: 保存
