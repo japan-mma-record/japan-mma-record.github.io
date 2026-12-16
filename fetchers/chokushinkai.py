@@ -438,6 +438,8 @@ def main(argv):
         x = parse(t)
         if not x or not wanted(x['title']):
             continue
+        if k == 566:                                        # BORDER-season7-The2nd は INNOVATION の公式（data/mh_innovation の ink68）で入っている
+            continue
         if len(x['bouts']) < 3:
             print('試合が少ないので入れない', k, x['title'], len(x['bouts']), '/', x['blocks'])
             continue

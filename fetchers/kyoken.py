@@ -5,7 +5,7 @@
 第6回（2024年1月28日）は週刊ファイトの記事（data/mh_fs_kyoken）。
 点は「赤-青」の順。1-0・0-1・1-1・0-0 は△（引き分け）。学年・身長・体重は書かない。
 毎週の自動（kyoken.yml）：--auto は、第39回から順に公式の「○○result」のページを見て、文字の入った PDF だけを読む。日付と会場は同じ回のエントリーの書類から取り、
-結果の記事の日付の前14日に入っていないとき（書類が別の回のものに差し替わっている。第35回がそうだった）や、読めない行が多いときは入れずにログに出す。
+結果の記事の日付の前25日に入っていないとき（書類が別の回のものに差し替わっている。第35回がそうだった）や、読めない行が多いときは入れずにログに出す。
 使い方: python3 fetchers/kyoken.py フォルダ（index.txt と 番号.html＝PDF）→ data/mh_kyoken/
 """
 import datetime
@@ -203,10 +203,10 @@ def entry(txt, posted):
     if not m:
         return None
     d = datetime.date(int(m[1]), int(m[2]), int(m[3]))
-    if not 0 <= (datetime.date.fromisoformat(posted) - d).days <= 14:
+    if not 0 <= (datetime.date.fromisoformat(posted) - d).days <= 25:
         return None
     n = v[1] if v else ''
-    n = {'平野区民ホール': H, 'たつの市青少年館': T, '住之江舞昆ホール': '大阪・住之江舞昆ホール'}.get(n, n)
+    n = {'平野区民ホール': H, 'たつの市青少年館': T, '住之江舞昆ホール': '大阪・住之江舞昆ホール', '広畑体育館': '兵庫・姫路市 広畑体育館'}.get(n, n)
     return d.isoformat(), n
 
 
