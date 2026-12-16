@@ -1874,6 +1874,7 @@ print('動かなかった取り込みの見張り番 ok')
 
 # 日本の選手の海外の総合・キックの試合（build.py の add_sherdog_overseas・add_overseas_kick、fetchers/enwiki_overseas.py。作業A 124回目）
 import datetime as _dt124
+import collections as _co124
 import io as _io124
 import contextlib as _cl124
 import tempfile as _tf124
@@ -1929,7 +1930,7 @@ with _tf124.TemporaryDirectory() as _td:
        ['Taro Yamada', '山田太郎 (キックボクサー)', '2015-11-19', 'win', '10-7-1', '', 'Mark Hunt', 'K-1 in Melbourne', 'KO', '3', '2:51'])
     try:
         _b124.DATA = _td
-        _ev, _bt = {}, _co.defaultdict(list)
+        _ev, _bt = {}, _co124.defaultdict(list)
         with _cl124.redirect_stdout(_io124.StringIO()):
             _r1 = _b124.add_sherdog_overseas(_ev, _bt, {'f1': '山田太郎'}, None, _dt124.date(2026, 12, 16))
             _r2 = _b124.add_sherdog_overseas(dict(_ev), _bt, {'f1': '山田太郎'}, None, _dt124.date(2026, 12, 16))   # もう入っていれば足さない
