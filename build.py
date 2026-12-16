@@ -247,9 +247,10 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
     added = []
     sdadd = set()
     from fetchers.sherdog import FOLLOW_ORGS
+    extra = set(site.get('sherdog_add') or [])   # 古い大会で、全部の試合が抜けていると分かったもの（UFC 307 など。site.json に住所を書く。124回目）
     for u, e in sorted(sev.items(), key=lambda x: x[1].get('date') or ''):
         d = e.get('date') or ''
-        if not (cut <= d <= last) or u in mapped:
+        if not (cut <= d <= last or u in extra) or u in mapped:
             continue
         fs = fl.get(u, [])
         follow = (site.get('sherdog_org_promotions') or {}).get(e.get('org'))   # 続けて載せている海外の団体（fetchers/sherdog.py の FOLLOW_ORGS。119回目）
@@ -258,11 +259,11 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
         if follow and not any(re.match(rx, u) for o, rx in FOLLOW_ORGS.items() if o == e['org']):
             continue   # アカデミーなど載せていない大会
         # 海外の大会は、このサイトがこれまで続けて載せてきた団体（結んだ試合が20以上：UFC・ONE など）のものだけ
-        if not follow and 'Japan' not in (e.get('location') or '') and sum(o2p[e['org']].values()) < 20:
+        if not follow and u not in extra and 'Japan' not in (e.get('location') or '') and sum(o2p[e['org']].values()) < 20:
             continue
         # 海外の大会は、その団体の海外の大会をこの3年のうちに載せているときだけ（K-1 は HERO'S の頃に海外の大会を載せていたので、
         # 2026年の「K-1 - Fighting Network Bulgaria」が HERO'S の大会として入っていた。110回目）
-        if not follow and 'Japan' not in (e.get('location') or '') and flast.get(e['org'], '') < (datetime.date.fromisoformat(d) - datetime.timedelta(days=1095)).isoformat():
+        if not follow and u not in extra and 'Japan' not in (e.get('location') or '') and flast.get(e['org'], '') < (datetime.date.fromisoformat(d) - datetime.timedelta(days=1095)).isoformat():
             continue
         promo = follow or o2p[e['org']].most_common(1)[0][0]
         dd = datetime.date.fromisoformat(d)
@@ -293,6 +294,310 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
     if added:
         print('海外の記録サイトにしか無い大会を足した:', ' '.join(added))
     return added
+
+
+_OV_COUNTRY = {'United States': 'アメリカ', 'South Korea': '韓国', 'China': '中国', 'Australia': 'オーストラリア', 'Russia': 'ロシア', 'Guam': 'グアム', 'Brazil': 'ブラジル', 'England': 'イギリス',
+               'Philippines': 'フィリピン', 'Thailand': 'タイ', 'Mexico': 'メキシコ', 'United Arab Emirates': 'アラブ首長国連邦', 'Singapore': 'シンガポール', 'Bahrain': 'バーレーン', 'Canada': 'カナダ',
+               'Germany': 'ドイツ', 'Taiwan': '台湾', 'Lithuania': 'リトアニア', 'Malaysia': 'マレーシア', 'France': 'フランス', 'Netherlands': 'オランダ', 'Finland': 'フィンランド', 'Vietnam': 'ベトナム',
+               'Sweden': 'スウェーデン', 'Indonesia': 'インドネシア', 'New Zealand': 'ニュージーランド', 'Italy': 'イタリア', 'Macau': 'マカオ', 'Kazakhstan': 'カザフスタン', 'Denmark': 'デンマーク',
+               'Northern Mariana Islands': '北マリアナ諸島', 'Hong Kong': '香港', 'Serbia': 'セルビア', 'Costa Rica': 'コスタリカ', 'Dominican Republic': 'ドミニカ共和国', 'Poland': 'ポーランド',
+               'Uzbekistan': 'ウズベキスタン', 'Honduras': 'ホンジュラス', 'Spain': 'スペイン', 'India': 'インド', 'Mongolia': 'モンゴル', 'Ukraine': 'ウクライナ', 'Belgium': 'ベルギー', 'Austria': 'オーストリア',
+               'Qatar': 'カタール', 'Malta': 'マルタ', 'Croatia': 'クロアチア', 'Pakistan': 'パキスタン', 'Kyrgyzstan': 'キルギス', 'Tahiti': 'タヒチ', 'Argentina': 'アルゼンチン', 'Slovenia': 'スロベニア',
+               'Myanmar': 'ミャンマー', 'Estonia': 'エストニア', 'Colombia': 'コロンビア', 'Scotland': 'イギリス', 'Wales': 'イギリス', 'Northern Ireland': 'イギリス', 'Ireland': 'アイルランド', 'Norway': 'ノルウェー',
+               'Switzerland': 'スイス', 'Portugal': 'ポルトガル', 'Czech Republic': 'チェコ', 'Slovakia': 'スロバキア', 'Hungary': 'ハンガリー', 'Romania': 'ルーマニア', 'Bulgaria': 'ブルガリア', 'Greece': 'ギリシャ',
+               'Turkey': 'トルコ', 'Israel': 'イスラエル', 'South Africa': '南アフリカ', 'Cambodia': 'カンボジア', 'Laos': 'ラオス', 'Latvia': 'ラトビア', 'Belarus': 'ベラルーシ', 'Georgia': 'ジョージア',
+               'Saudi Arabia': 'サウジアラビア', 'Jordan': 'ヨルダン', 'Kuwait': 'クウェート', 'Peru': 'ペルー', 'Chile': 'チリ', 'Tajikistan': 'タジキスタン', 'Azerbaijan': 'アゼルバイジャン', 'Armenia': 'アルメニア',
+               'USA': 'アメリカ', 'US': 'アメリカ', 'U.S.': 'アメリカ', 'Hawaii': 'アメリカ ハワイ', 'Hawai': 'アメリカ ハワイ', 'Nevada': 'アメリカ ネバダ', 'New York': 'アメリカ ニューヨーク', 'California': 'アメリカ カリフォルニア',
+               'Korea': '韓国', 'Republic of Korea': '韓国', 'UK': 'イギリス', 'United Kingdom': 'イギリス', 'UAE': 'アラブ首長国連邦', 'Turkmenistan': 'トルクメニスタン', 'Monaco': 'モナコ', 'Morocco': 'モロッコ', 'Iran': 'イラン'}
+
+
+def add_sherdog_overseas(events, bouts, fighters, site=None, today=None):
+    """日本の選手の海外の総合の試合のうち、このサイトに無いものを、海外の記録サイトの選手のページ（data/sherdog/fighters.tsv の record）から
+    団体「海外のMMA大会（日本の選手の試合だけ）」（overseas_mma）に自動で足す（2026-12-16・作業A 124回目。年明けからも自動で増える）。
+    足すのは、国籍が日本の選手（国籍が空で、このサイトの名前に漢字・ひらがながある選手も）の、日本の外で開かれた大会の、勝敗の付いた試合（3日前まで）。
+    このサイトにある大会（bout_map.tsv で結ばれている大会）の試合なら、その大会に足す。
+    入れないもの：その選手が前後1日にこのサイトのほかの大会に出ているもの（突き合わせの前の、手で入れた大会の二重を防ぐ）、
+    大会の場所・日付の分からないもの。大会番号は add_sherdog_only と同じ sd＋あちらの大会の番号で、全部の試合で足す団体（UFC・KSW など）の大会があればそちらを使う。"""
+    today = today or datetime.date.today()
+    last = (today - datetime.timedelta(days=3)).isoformat()
+    sd = os.path.join(DATA, 'sherdog')
+    if not os.path.exists(os.path.join(sd, 'fighters.tsv')):
+        return 0, 0
+    sev = {r['url']: r for r in read_tsv(os.path.join(sd, 'events.tsv'))}
+    m2, o2p = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    for r in read_tsv(os.path.join(sd, 'bout_map.tsv')):
+        if not r['event_id'].startswith('sd') and r['event_id'] in events:
+            m2[r['sd_event']][r['event_id']] += 1
+            o2p[(sev.get(r['sd_event']) or {}).get('org')][events[r['event_id']].get('promotion')] += 1
+    # 結んだ試合が1つだけの大会は、その団体の大会（ONE など）と分かるときだけ同じ大会とみなす（名前の似た別の試合に当たっていることがある）
+    mapped, linked = {}, {(r['sd_event'], frozenset((r['f1_url'], r['f2_url']))) for r in read_tsv(os.path.join(sd, 'bout_map.tsv'))}
+    for u, c in m2.items():
+        (k, n), = c.most_common(1)
+        if n >= 2 or o2p[(sev.get(u) or {}).get('org')].most_common(1)[0] == (events[k].get('promotion'), o2p[(sev.get(u) or {}).get('org')][events[k].get('promotion')]) and sum(o2p[(sev.get(u) or {}).get('org')].values()) >= 20:
+            mapped[u] = k
+    fmap = {r['url']: r['fighter_id'] for r in read_tsv(os.path.join(sd, 'fighter_map.tsv'))}
+    nid2name = {}
+    day = collections.defaultdict(set)   # 選手（番号・名前）→ このサイトで試合のある日
+    pday = collections.defaultdict(set)   # 団体と選手 → その団体の大会に出た日
+    pairs = collections.defaultdict(list)   # 2人の名前 → (日付, 勝った選手)
+    for k, bl in bouts.items():
+        d, pk = (events.get(k) or {}).get('date') or '', (events.get(k) or {}).get('promotion')
+        for b in bl:
+            for n in ('1', '2'):
+                nm = (b.get(f'fighter{n}') or '').strip()
+                if nm:
+                    nid = 'n' + hashlib.md5(norm(nm).encode()).hexdigest()[:9]
+                    nid2name.setdefault(nid, nm)
+                    day[nid].add(d)
+                    pday[pk, nid].add(d)
+                if b.get(f'fighter{n}_id'):
+                    day[b[f'fighter{n}_id']].add(d)
+                    pday[pk, b[f'fighter{n}_id']].add(d)
+            p2 = [norm(b.get(f'fighter{n}') or '') for n in ('1', '2')]
+            if d and all(p2):
+                pairs[frozenset(p2)].append((d, {'1': p2[0], '2': p2[1]}.get(b.get('winner'), b.get('winner') or '')))
+    full = set((site or {}).get('world_promotions') or []) - {'rajadamnern_stadium'}   # 海外の大会も全部の試合で載せている団体（UFC・ONE など）
+
+    janame = {}   # 相手の選手の住所 → 日本語版 Wikipedia の戦績表での名前
+
+    def who(u, n):   # （選手番号, 名前）。同じ人と分かった選手ならこのサイトの名前、次に Wikipedia の戦績表での名前、ほかは英字の名前
+        fid = fmap.get(u) or ''
+        if fid and fighters.get(fid):
+            return fid, fighters[fid]
+        if fid.startswith('n') and nid2name.get(fid):
+            return '', nid2name[fid]
+        return '', janame.get(u) or alias(n)
+
+    def busy(u, n, d, pk=None, span=1):   # その選手が前後1日にこのサイトのほかの大会に出ているか（団体を書けば、その団体の大会に前後 span 日のうちに）
+        fid, nm = who(u, n)
+        ds = set()
+        for i in (fid, fmap.get(u), 'n' + hashlib.md5(norm(nm).encode()).hexdigest()[:9]):
+            ds |= (pday.get((pk, i), set()) if pk else day.get(i, set())) if i else set()
+        d0 = datetime.date.fromisoformat(d)
+        return any((d0 + datetime.timedelta(days=k)).isoformat() in ds for k in range(-span, span + 1))
+
+    def seen(a, c, w, d):   # 同じ2人の、勝った選手も同じ試合が前後60日にある（大会の日と放送の日の違い・出典の日付の違い）
+        d0 = datetime.date.fromisoformat(d)
+        return any(w2 == w and abs((datetime.date.fromisoformat(x) - d0).days) <= 60 for x, w2 in pairs.get(frozenset((norm(a), norm(c))), ()) if re.match(r'\d{4}-\d\d-\d\d$', x))
+    jpf = [r for r in sorted(read_tsv(os.path.join(sd, 'fighters.tsv')), key=lambda r: r['url'])
+           if r.get('nationality') == 'Japan' or not r.get('nationality') and re.search(r'[ぁ-ん一-龥]', who(r['url'], '')[1] or '')]
+    # 相手の名前：日本の選手の日本語版 Wikipedia の戦績表に、同じ日（前後1日）の試合が1つだけあり、勝敗も同じとき、その相手の名前（カタカナ・漢字）を使う
+    wk = collections.defaultdict(list)
+    for r in wiki_rows():
+        if re.match(r'\d{4}-\d\d-\d\d$', r.get('date') or '') and not re.search(r'エキシ|グラップ|柔術|アマ', r.get('section') or ''):
+            wk[norm(re.sub(r'\s*[（(].*$', '', r['page']))].append((r['date'], {'○': 'win', '〇': 'win', '×': 'loss', '✕': 'loss', '△': 'draw', '－': 'nc'}.get((r.get('result') or '')[:1]), re.sub(r'\s*[（(].*$', '', (r.get('opponent') or '').replace('（英語版）', '')).strip()))
+    vote = collections.defaultdict(collections.Counter)
+    for r in jpf:
+        ws = wk.get(norm(who(r['url'], r['name'])[1]))
+        if not ws:
+            continue
+        rec = [x.split('|') for x in (r.get('record') or '').split('¦')]
+        for p in rec:
+            if len(p) >= 8 and p[2] and re.match(r'\d{4}-\d\d-\d\d$', p[0]):
+                d0 = datetime.date.fromisoformat(p[0])
+                near = {(d0 + datetime.timedelta(days=k)).isoformat() for k in (-1, 0, 1)}
+                h = {(w[1], w[2]) for w in ws if w[0] in near}
+                if len(h) == 1 and sum(1 for q in rec if q[0] in near) == 1:
+                    (w1, o1), = h
+                    if w1 == p[1] and re.search(r'[ァ-ヶ一-龥]', o1) and not re.search(r'不明|[&＆？?]|選手$', o1):
+                        vote[p[2]][o1] += 1
+    janame.update({u: c.most_common(1)[0][0] for u, c in vote.items()})
+    done, new, skip = {}, collections.defaultdict(list), []
+    for r in jpf:
+        for x in (r.get('record') or '').split('¦'):
+            p = x.split('|')
+            if len(p) < 8 or p[1] not in ('win', 'loss', 'draw', 'nc') or not p[2] or not p[4]:
+                continue
+            d, res, ou, on, u, me, rd, tm = p[:8]
+            e = sev.get(u) or {}
+            loc = e.get('location') or ''
+            jp = re.search(r'Japan|Nagoya|Tokyo|Osaka|Aichi|Yokohama|Fukuoka', loc)   # 「Nagoya Congress Center, Nagoya, Aichi, United States」（HEAT 28）のように国だけ間違っているものがある
+            eid = 'sd' + (re.search(r'-(\d+)$', u) or [None, ''])[1]
+            if not re.match(r'\d{4}-\d\d-\d\d$', d) or d > last or not loc or jp or eid == 'sd' or events.get(eid) or (u, frozenset((r['url'], ou))) in linked:
+                continue
+            if re.search(r'Ultimate-Fighter-Season|Road-to-UFC-Japan|/events/IMMAF', u):
+                continue   # 番組の中のエキシビション（プロの戦績に数えない）・アマチュアの世界大会
+            key = (u, frozenset((r['url'], ou)), rd, tm)
+            if key in done:
+                continue
+            done[key] = 1
+            pf = o2p[e.get('org')].most_common(1)[0][0] if o2p.get(e.get('org')) else None
+            a_, c_ = who(r['url'], r['name'])[1], who(ou, on)[1]
+            if busy(r['url'], r['name'], d) or (ou in fmap and busy(ou, on, d)) or seen(a_, c_, {'win': norm(a_), 'loss': norm(c_)}.get(res, res), d) or pf in full and busy(r['url'], r['name'], d, pf, 30):
+                skip.append((d, r['name'], on, u))
+                continue
+            b = {'event_id': eid, 'match_no': '', 'winner': {'win': '1', 'loss': '2'}.get(res, res), 'method': me, 'round': rd, 'time': tm, 'weight': '', 'note': '', 'rule': ''}
+            b['fighter1_id'], b['fighter1'] = who(r['url'], r['name'])
+            b['fighter2_id'], b['fighter2'] = who(ou, on)
+            if u in mapped:   # このサイトにある大会に、その選手の試合だけが無い
+                b['event_id'] = mapped[u]
+                bouts[mapped[u]].append(b)
+                print('    このサイトの大会に足した', d, b['fighter1'], on, mapped[u])
+                continue
+            new[u, eid, d].append(b)
+    for (u, eid, d), bl in sorted(new.items(), key=lambda x: (x[0][2], x[0][1])):
+        if eid in events:
+            continue   # 選手のページどうしで日付の違う大会（先の日付に入れた）
+        e = sev[u]
+        lo = [x.strip() for x in e['location'].split(',') if x.strip()]
+        c = _OV_COUNTRY.get(lo[-1])
+        # 「Wonju Gymnasium, Wonju, Gangwon, South Korea」→「韓国 Wonju Gymnasium, Wonju」
+        events[eid] = {'event_id': eid, 'promotion': 'overseas_mma', 'date': d, 'name': methods.event_name(e.get('name')),
+                       'venue': (c + ' ' + ', '.join(lo[:-1][:2])).strip() if c else ', '.join(lo[:2]), 'sources': '海外の記録サイト', '_loc': e['location']}
+        for i, b in enumerate(bl):
+            b['match_no'] = str(i + 1)
+        bouts[eid].extend(bl)
+    n = sum(map(len, new.values()))
+    print(f'日本の選手の海外の総合の試合を海外の記録サイトから足した: {len(new)}大会 {n}試合（同じ頃にこのサイトのほかの大会に出ているので入れなかった試合 {len(skip)}）')
+    for s in skip[:20]:
+        print('    入れない', *s)
+    return len(new), n
+
+
+# 日本の選手の海外のキック・ムエタイの大会と分かる大会名（日本語版 Wikipedia の戦績表の大会名の欄）
+_OK_EV = re.compile(r"GLORY[\s:]*(?:\d|OF HEROES|COLLISION|RIVALS)|IT.?S SHOWTIME(?!.*(?:JAPAN|ジャパン))|武林風|武林风|\bWLF\b|WU LIN FENG|英雄伝説|HERO LEGENDS|EM.?LEGEND|KUNLUN FIGHT(?! - Cage)|湯都論剣|中日格闘技対抗戦|国際拳王|中日拳王|洄瀾勇士|"
+                    r"SUPER ?LEAGUE|FIGHT CODE|NUIT DES CHAMPION|MTGP|THAI FIGHT|MAX MUAY ?THAI|MUAY ?THAI SUPER ?CHAMP|LION FIGHT|RAJADAMNERN|RAJADUMNERN|ラジャダムナン|\bRWS\b|ルンピニ|LUMPINEE|オムノイ|ランシット|サムロン|バンコク|パタヤ|プーケット|チェンマイ|タイ国|^タイ|"
+                    r"RISING SUN|PAIN (?:AND|&) G|KOMBAT FESTIVAL|LUGANO|JANUS FIGHT|COMBAT AT THE CAPITALE|KICKBOXING MONDIALE|THAIBOX|THAI KICK ?BOX|PARTOUCHE|RUMBLE OF THE KINGS|W5 GRAND|WKN |MAX FC|OKTAGON|JOURNEY FIGHT|CAKMA|MUAY THAY MAYHEM|PLANET BATTLE|"
+                    r"IN SYNG|KUN KHMER|CHANG MUAY|MBK FIGHT|S-1女子バンタム級|ムエマラソン|ムエタイマラソン|RUMBLE AT THE RIDGE|PALASPORT|XPLOSION SUPER|TECH-?KREP|ITALIA VS GIAPPONE|RFA 29|LEGEND OF RAJ|BEST OF FIGHT|SPORTS EXPO|"
+                    r"ミャンマー|AIR KBZ|LWC|スッグ・?(?!ウィラ|・ウィラ)|スックムエタイ|力保健|搏击|搏擊|柏龍|龍行天下|KOMA GP|X.?PLOSION|J-GIRLS KOREA|一撃ブルガリア|WORLD KINGS OF MUAY|中国散打|WORLD CHAMPIONSHI?O?P MUAY ?THAI|マレーシア|スイス|TEAM SOUWER|蛮火豹|RUMBLE 10|MTL 15|拳星時代|クンクメール|SAMURAI VS KHMER|（香港）|オーストラリア|ドイツ|ベルギー|スペイン|"
+                    r"K-1.*(?:KHAN|CZECH|LATVIA|WARSAW|PATTAYA|CHINA|SEOUL|BUSAN|HAWAII|LAS VEGAS|ラスベガス|オランダ|韓国|ソウル|ハワイ|台湾|香港)|王妃|クイーンズカップ|キングス・?バースデー|KING.?S CUP|KING.?S BIRTHDAY|QUEEN.?S CUP|韓国・|アメリカ|ラスベガス|オランダ|イタリア|フランス|スイス|クロアチア|イギリス|カンボジア", re.I)
+_OK_NG = re.compile(r'LETHWEI ?IN|ラウェイ ?in|後楽園|ディファ|東京|大阪|名古屋|横浜|新宿|全日本キック|新日本キック|ニュージャパン|NJKF|J-NETWORK|マーシャルアーツ日本|日本キックボクシング|RISE |KNOCK ?OUT|REBELS|HOOST|SHOOT ?BOXING|シュートボクシング|アマチュア|AMATEUR|IFMA|WMF|WAKO|エキシ|EXHIBITION|MUAY ?THAI BORAN|MUAY BORAN|BOM |GAMES|ゲームズ|ONE CHAMPIONSHIP|ONE:|ONE FRIDAY|ONE FIGHT|KROSS|IKUSA GP', re.I)
+_OK_SEC = re.compile(r'総合|MMA|グラップ|柔術|空手|プロレス|レスリング|エキシ|アマ|テコン|相撲|サンボ|柔道|U-STYLE|タッグ|主な|ベアナックル|ミックス|MIX|カスタム|グローブ')
+_OK_NOTJP = {'張慶軍', '崔龍洙', 'Yasubei榎本', 'セドリック・ドゥンべ', 'レイ・クーパー3世', 'ポアイ菅沼'}
+
+
+def add_overseas_kick(events, bouts):
+    """日本の選手の海外のキック・ムエタイの試合のうち、このサイトに無いものを、日本語版 Wikipedia の戦績表（data/sb_wiki・data/fandom_wiki）と
+    英語版 Wikipedia の戦績表（data/enwiki_kick/overseas.tsv。会場の欄があるので海外と分かる。fetchers/enwiki_overseas.py）から、
+    団体「海外のキック・ムエタイ大会（日本の選手の試合だけ）」（overseas_kick）に足す（2026-12-16・作業A 124回目。毎月の取り込みで自動で増える）。
+    日本語版の行は、大会名で海外の大会と分かるもの（_OK_EV）か、英語版に同じ選手の同じ頃の海外の試合があるものだけ。
+    その選手か相手が前後1日にこのサイトのどれかの大会に出ている試合・アマチュア・エキシビション・相手の名前の無い試合は入れない。
+    ONE・ラジャダムナンスタジアムのように、このサイトに同じ日の大会（全部の試合）がある団体の試合も入れない（名前の書き方違いの二重を防ぐ）。大会番号は ovk＋日付。"""
+    RES = {'○': '1', '〇': '1', '◯': '1', '勝': '1', '×': '2', '✕': '2', '●': '2', '敗': '2', '△': 'draw', '分': 'draw', 'win': '1', 'loss': '2', 'draw': 'draw', 'nc': 'nc'}
+    pn = lambda t: re.sub(r'\s*[（(].*$', '', re.sub(r'（英語版）', '', t or '')).strip()
+    nk = lambda t: re.sub(r'[ーｰ－・\s"“”\'’.．=＝]', '', norm(t)).lower()
+    d1 = lambda d, k: (datetime.date.fromisoformat(d) + datetime.timedelta(days=k)).isoformat()
+
+    def okd(d):
+        try:
+            return bool(re.match(r'\d{4}-\d\d-\d\d$', d)) and bool(datetime.date.fromisoformat(d))
+        except ValueError:   # 2月30日のような書き間違い
+            return False
+    day, proday = collections.defaultdict(set), collections.defaultdict(set)
+    for k, bl in bouts.items():
+        e = events.get(k) or {}
+        proday[e.get('promotion')].add(e.get('date'))
+        for b in bl:
+            for n in ('1', '2'):
+                if b.get(f'fighter{n}'):
+                    day[nk(b[f'fighter{n}'])].add(e.get('date'))
+    same = {nk(r['name']): nk(r['to']) for r in read_tsv(os.path.join(DATA, 'same_person.tsv')) if r.get('name') and r.get('to')}
+    grp = collections.defaultdict(set)
+    for a, b in same.items():
+        grp[b] |= {a, b}
+    ids = lambda n: {nk(n), nk(alias(n))} | grp.get(same.get(nk(n), nk(n)), set())
+    busy = lambda n, d: any(d1(d, k) in day.get(x, ()) for x in ids(n) for k in (-1, 0, 1))
+    pairs = collections.defaultdict(list)
+    for k, bl in bouts.items():
+        for b in bl:
+            x = [nk(b.get(f'fighter{n}') or '') for n in ('1', '2')]
+            if all(x) and okd((events.get(k) or {}).get('date') or ''):
+                pairs[frozenset(x)].append((events[k]['date'], {'1': x[0], '2': x[1]}.get(b.get('winner'), b.get('winner') or ''), ''))
+
+    def again(x):   # 同じ2人の、勝った選手も同じ試合が、前後60日のほかの大会（別の出典）にある（出典の日付の違い。英語版 Wikipedia の月と日の入れ違いなど）
+        w = {'1': nk(x['a']), '2': nk(x['b'])}.get(x['w'], x['w'])
+        return any(w2 == w and sr != x['src'] and abs((datetime.date.fromisoformat(d2) - datetime.date.fromisoformat(x['d'])).days) <= 60 for d2, w2, sr in pairs.get(frozenset((nk(x['a']), nk(x['b']))), ()))
+    names = {r['page']: r['name'] for r in read_tsv(os.path.join(DATA, 'enwiki_names.tsv'))}
+    en = collections.defaultdict(list)
+    jpn = set()
+    for r in read_tsv(os.path.join(DATA, 'enwiki_kick', 'overseas.tsv')):
+        a = pn(r.get('ja_title')) or names.get(r['page']) or ''
+        if a:
+            jpn.add(a)
+        lo = [x.strip() for x in (r.get('location') or '').split(',') if x.strip()]
+        c = _OV_COUNTRY.get(lo[-1]) if lo else None
+        if not c or not okd(r['date']) or (r['page'], r['date']) in {('Koichi (kickboxer)', '2009-08-09')}:   # 2008年8月9日の K-1 ハワイ大会（サイトにある）の年の書き間違い
+            continue   # 列のずれた表・国の分からないもの
+        a = a or pn(r['page'])
+        en[nk(a)].append(dict(r, a=a, b=pn(r.get('opponent_ja')) or html.unescape(pn(r.get('opponent'))), venue=(c + ' ' + ', '.join(lo[:-1][:2])).strip(), loc=r['location'],
+                              ev=html.unescape(re.sub(r',? ?(?:(?:Quarter|Semi)[- ]?finals?|Finals?|Tournament Final)$', '', r.get('event') or '', flags=re.I)).strip(' ,-')))
+    todo = []
+    for r in wiki_rows() + read_tsv(os.path.join(DATA, 'fandom_wiki', 'rows.tsv')):
+        d, raw = r.get('date') or '', r.get('event') or ''
+        ev = re.sub(r'\s*【[^】]*】\s*', ' ', raw).strip()
+        a, b0 = pn(r['page']), pn(re.sub(r'^[\W_]*\s', '', r.get('opponent') or '').strip())
+        if not okd(d) or a in _OK_NOTJP or not (a in jpn or re.search(r'[ぁ-ん一-龥]', a)):
+            continue
+        res = next((v for k, v in RES.items() if (r.get('result') or '').startswith(k)), '')
+        sec, me = r.get('section') or '', r.get('method') or ''
+        if not res or not b0 or re.search(r'不明|^タイ人|選手$|^[？?]', b0) or _OK_SEC.search(sec) or ('ボクシング' in sec and 'キック' not in sec and 'ムエタイ' not in sec and 'シュート' not in sec) \
+                or _OK_NG.search(raw) or re.search(r'一本|固め|絞め|チョーク|タップ|ロック|不戦|エキシ|試合前', me):
+            continue
+        near = [x for x in en.get(nk(a), ()) if abs((datetime.date.fromisoformat(x['date']) - datetime.date.fromisoformat(d)).days) <= 1]
+        if not near and not _OK_EV.search(ev or raw):
+            continue
+        rd, tm = re.search(r'(\d+)R', me), re.search(r'(\d+:\d{2})', me)
+        ti = re.search(r'【([^】]*(?:タイトル|王座|王者)[^】]*)】', raw)
+        todo.append({'d': d, 'a': a, 'b': b0, 'w': res, 'm': re.sub(r'^時\s*', '', re.sub(r'\d+分\s*\d+R\s*(終了)?\s*|\d+R\s*(終了後?)?\s*|\d+:\d{2}秒?\s*', '', me).strip()).lstrip('+＋').replace('延長R終了 ', '延長').replace('判定（ドロー）', '引き分け').replace('ドロー', '引き分け'), 'r': rd[1] if rd else '', 't': tm[1] if tm else '',
+                     'ev': ev or (near[0]['ev'] if near else '') or raw.strip('【】「」 '), 'venue': near[0]['venue'] if near else '', 'loc': near[0]['loc'] if near else '', 'title': ti[1] if ti else '', 'rule': 'ラウェイ' if re.search(r'ラウェイ|LETHWEI|KBZ|LWC|ミャンマー', raw, re.I) else 'キック',
+                     'src': r.get('src') or 'https://ja.wikipedia.org/wiki/' + urllib.parse.quote(r['page'].replace(' ', '_'))})
+        for x in near:
+            x['ja'] = True
+    for xs in en.values():
+        for x in xs:
+            if x.get('ja') or not x['b'] or _OK_NG.search(x['ev']) or x['result'] not in RES or re.match(r'\d+-\d+', x['b']):
+                continue
+            todo.append({'d': x['date'], 'a': x['a'], 'b': x['b'], 'w': RES[x['result']], 'm': en_method(html.unescape(x['method'])), 'r': re.sub(r'\D', '', x['round']), 't': x['time'] if re.match(r'\d+:\d\d$', x['time']) else '', 'ev': x['ev'],
+                         'venue': x['venue'], 'loc': x['loc'], 'title': '', 'src': 'https://en.wikipedia.org/wiki/' + urllib.parse.quote(x['page'].replace(' ', '_'))})
+    new, skip, seen = [], collections.Counter(), {}
+    for x in sorted(todo, key=lambda x: ('en.wikipedia' in x['src'], x['d'], x['ev'], x['a'], x['b'])):   # 日本語版を先に
+        up = x['ev'].upper()
+        if busy(x['a'], x['d']) or busy(x['b'], x['d']):
+            skip['ほかの大会に出ている'] += 1
+        elif any(re.search(rx, up) and any(d1(x['d'], k) in proday[p] for k in (-1, 0, 1)) for rx, p in ((r'\bONE\b', 'one'), (r'RAJAD|ラジャダム|RWS', 'rajadamnern_stadium'))):
+            skip['同じ日に同じ団体の大会がある'] += 1
+        else:
+            k = next((k for q in (0, -1, 1) for k in [(d1(x['d'], q), frozenset((nk(x['a']), nk(x['b']))))] if k in seen), None)
+            if k:
+                y = seen[k]
+                y['src2'] = x['src']
+                w = x['w'] if y['a'] == x['a'] else {'1': '2', '2': '1'}.get(x['w'], x['w'])
+                if x['src'] != y['src'] and w != y['w']:
+                    y['w'] = ''   # 2人の記事で勝敗が食い違う
+                if x['src'] != y['src'] or (x['r'], x['t']) == (y['r'], y['t']):
+                    continue
+            if again(x):
+                skip['同じ試合が別の日にある'] += 1
+                continue
+            seen[x['d'], frozenset((nk(x['a']), nk(x['b'])))] = x
+            pairs[frozenset((nk(x['a']), nk(x['b'])))].append((x['d'], {'1': nk(x['a']), '2': nk(x['b'])}.get(x['w'], x['w']), x['src']))
+            new.append(x)
+    evs = collections.defaultdict(list)
+    new.sort(key=lambda x: (x['d'], x['ev'], x['a'], x['b']))
+    for x in new:
+        key = nk(x['ev'])
+        g = next((g for g in evs[x['d']] if g['key'] == key or (key and g['key'] and difflib.SequenceMatcher(None, key, g['key']).ratio() >= 0.6)), None)
+        if not g:
+            g = {'key': key, 'xs': []}
+            evs[x['d']].append(g)
+        g['xs'].append(x)
+    ne = 0
+    for d, gs in sorted(evs.items()):
+        for i, g in enumerate(gs):
+            eid = 'ovk' + d.replace('-', '') + ('' if i == 0 else chr(97 + i))
+            xs = g['xs']
+            events[eid] = {'event_id': eid, 'promotion': 'overseas_kick', 'date': d, 'name': methods.event_name(next((x['ev'] for x in xs if re.search(r'[ぁ-んァ-ヶ一-龥]', x['ev'])), xs[0]['ev'])) or '海外のキックの大会',
+                           'venue': next((x['venue'] for x in xs if x['venue']), ''), 'sources': ' '.join(sorted({s for x in xs for s in (x['src'], x.get('src2')) if s})), '_loc': next((x['loc'] for x in xs if x['loc']), '')}
+            if re.search(r'ラジャダムナン|ラジャダムヌン|Rajadamnern|Rajadumnern', events[eid]['name'], re.I):
+                events[eid].update(venue='ラジャダムナン・スタジアム（タイ・バンコク）', _loc=events[eid]['_loc'] or 'Bangkok, Thailand')
+            elif re.search(r'ルンピニ|Lumpinee', events[eid]['name'], re.I):
+                events[eid].update(venue='ルンピニー・スタジアム（タイ・バンコク）', _loc=events[eid]['_loc'] or 'Bangkok, Thailand')
+            ne += 1
+            for j, x in enumerate(xs):
+                bouts[eid].append({'event_id': eid, 'match_no': str(j + 1), 'fighter1': alias(x['a']), 'fighter2': alias(x['b']), 'fighter1_id': '', 'fighter2_id': '', 'winner': x['w'], 'method': x['m'], 'round': x['r'],
+                                   'time': x['t'], 'weight': '', 'note': '', 'rule': x.get('rule') or 'キック', 'title': x['title'], 'tnote': ''})
+    print(f'日本の選手の海外のキックの試合を Wikipedia の戦績表から足した: {ne}大会 {len(new)}試合（入れなかった試合 {dict(skip)}）')
+    return new
 
 
 def load():
@@ -1317,6 +1622,8 @@ def load():
         KW_LOG.append((eid, events[eid]['date'], events[eid].get('name') or '', b['fighter1'], b['fighter2'], w, b['method'], ' '.join(sorted(x['src']))))
     print(f'Wikipedia の戦績表から足した2020年以前のキックの団体の試合: {sum(nkw.values())} {dict(nkw)}')
     globals()['KW_LOG'] = KW_LOG
+    add_sherdog_overseas(events, bouts, fighters, site)
+    add_overseas_kick(events, bouts)
     # 判定の数字は勝った選手の側を先に書く（「判定0-3」で青の勝ちなら「判定3-0」）
     for bl in bouts.values():
         for b in bl:
@@ -1454,8 +1761,10 @@ def load():
             break
     # 同じ団体・同じ日の大会で、出典が同じもの、または「海外の記録サイト」だけが出典のものは、1つの大会にまとめる（同じ試合は重ねない）
     byday = collections.defaultdict(list)
+    # いろいろな団体の大会を集めた「海外のMMA大会」などは、同じ日・同じ名前（ラジャダムナン・スタジアム など）でも別の大会なので、まとめない（124回目）
+    MIXED = {'overseas_mma', 'overseas_kick', 'kick_other'}
     for e in events.values():
-        if not e.get('_nomerge'):
+        if not e.get('_nomerge') and e.get('promotion') not in MIXED:
             byday[(e['promotion'], e['date'])].append(e)
     for evs in byday.values():
         if len(evs) < 2:
@@ -1503,7 +1812,7 @@ def load():
     # 同じ団体・同じ名前で、日付が3日以内の大会（2日間開催など）は1つにまとめる（初日の日付にする）
     byname = collections.defaultdict(list)
     for e in events.values():
-        if bouts.get(e['event_id']):
+        if bouts.get(e['event_id']) and e.get('promotion') not in MIXED:
             byname[(e['promotion'], e['name'])].append(e)
     for evs in byname.values():
         if len(evs) < 2:

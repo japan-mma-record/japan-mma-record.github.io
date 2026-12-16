@@ -89,7 +89,7 @@ def run():
     pages = sorted(x for x in walk('en', ['Category:Japanese male kickboxers', 'Category:Japanese female kickboxers', 'Category:Japanese kickboxers',
                                           'Category:Japanese Muay Thai practitioners', 'Category:Female Muay Thai practitioners from Japan'], 2) if ':' not in x)
     print('記事', len(pages))
-    rows, n = [], 0
+    rows, dom, n = [], [], 0
     for i in range(0, len(pages), 25):
         j = api('en', action='query', prop='revisions|langlinks', rvprop='content', rvslots='main', lllang='ja', lllimit='max', titles='|'.join(pages[i:i + 25]), redirects=1)
         for pg in (j.get('query') or {}).get('pages', []):
@@ -99,8 +99,7 @@ def run():
             ja = (pg.get('langlinks') or [{}])[0].get('title', '')
             for x in parse(t):
                 n += 1
-                if x[5] and not JPLOC.search(x[5]):
-                    rows.append([pg['title'], ja, *x])
+                (dom if not x[5] or JPLOC.search(x[5]) else rows).append([pg['title'], ja, *x])
         time.sleep(0.3)
     links = sorted({r[5] for r in rows if r[5]})
     l2ja = {}
@@ -129,6 +128,11 @@ def run():
         w = csv.writer(fp, delimiter='\t', lineterminator='\n')
         w.writerow(COLS)
         w.writerows(sorted(out, key=lambda r: (r[2], r[0])))
+    # 日本での試合・会場の分からない試合（サイトには入れない。抜けを調べるときの突き合わせ用）
+    with open(OUT.replace('overseas.tsv', 'domestic.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.writer(fp, delimiter='\t', lineterminator='\n')
+        w.writerow(COLS)
+        w.writerows(sorted(([p, ja, d, res, op, '', ev, loc, me, rd, tm] for p, ja, d, res, op, lk, ev, loc, me, rd, tm in dom), key=lambda r: (r[2], r[0])))
 
 
 if __name__ == '__main__':

@@ -292,7 +292,7 @@ if os.path.exists(_bj):
         _pd[(_e[2], _e[1])].append(_e[0])
     _fol = set((_json.load(open(os.path.join(_root, 'data', 'site.json'), encoding='utf-8')).get('sherdog_org_promotions') or {}).values())
     for _e in _E:
-        if _e[0].startswith('sd'):
+        if _e[0].startswith('sd') and _e[2] != 'overseas_mma':   # 「海外のMMA大会」はいろいろな団体の大会の集まりなので、同じ日に別の大会がある（124回目）
             _d = _dt3.date.fromisoformat(_e[1])
             _near = [x for k in (-1, 0, 1) for x in _pd[(_e[2], (_d + _dt3.timedelta(days=k)).isoformat())] if x != _e[0] and not (_e[2] in _fol and x.startswith('sd'))]   # Cage Warriors は金・土と続けて開く（119回目）
             assert not _near, ('あちらの記録から足した大会が同じ団体の大会と重なっている', _e[0], _e[1], _e[2], _near)
@@ -1871,3 +1871,65 @@ for _p in _g123.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspat
     for _c in _re123.findall(r"^\s*- cron:\s*'([^']+)'", open(_p, encoding='utf-8').read(), _re123.M):
         assert _wd.last_due(_c, _now), (_p, _c)   # どの予定の書き方も読めること
 print('動かなかった取り込みの見張り番 ok')
+
+# 日本の選手の海外の総合・キックの試合（build.py の add_sherdog_overseas・add_overseas_kick、fetchers/enwiki_overseas.py。作業A 124回目）
+import datetime as _dt124
+import io as _io124
+import contextlib as _cl124
+import tempfile as _tf124
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import build as _b124   # noqa: E402
+import enwiki_overseas as _eo   # noqa: E402
+_T = '''|-  style="background:#cfc;"
+| 2016-11-19 || Win ||align=left| {{flagicon|FRA}} [[Eddy Nait Slimani]] || Nuit Des Champions, Final || [[Marseille]], France || KO (knee) || 3 || 2:51
+|-
+! style=background:white colspan=9 |
+|-  style="background:#fbb;"
+| 2022-08-20
+| Loss
+|align=left| {{flagicon|FRA}} [[Dennis Wosik (kickboxer)|Dennis Wosik]]
+| [[Glory 81|Glory 81: Ben Saddik vs. Adegbuyi 2]]<ref>{{cite web|x}}</ref>
+| [[Düsseldorf]], Germany
+| Decision (unanimous)
+| 3 || 3:00'''
+assert _eo.parse(_T) == [['2016-11-19', 'win', 'Eddy Nait Slimani', 'Eddy Nait Slimani', 'Nuit Des Champions, Final', 'Marseille, France', 'KO (knee)', '3', '2:51'],
+                         ['2022-08-20', 'loss', 'Dennis Wosik', 'Dennis Wosik (kickboxer)', 'Glory 81: Ben Saddik vs. Adegbuyi 2', 'Düsseldorf, Germany', 'Decision (unanimous)', '3', '3:00']], _eo.parse(_T)
+_s = lambda n, sc: ['e1', n, '/events/A', '/f/a', '/f/b', '', sc]
+assert sherdog_match.drop_stray([_s(1, 1.9), _s(2, 1.8), ['e1', 3, '/events/B', '/f/c', '/f/d', '', 1.37]])[1] == [['e1', 3, '/events/B', '/f/c', '/f/d', '', 1.37]]
+assert sherdog_match.drop_stray([['e2', 3, '/events/B', '/f/c', '/f/d', '', 1.37]])[1] == []
+_keep124 = _b124.DATA
+with _tf124.TemporaryDirectory() as _td:
+    def _w(p, head, *rows):
+        os.makedirs(os.path.dirname(os.path.join(_td, p)), exist_ok=True)
+        open(os.path.join(_td, p), 'w', encoding='utf-8').write('\n'.join(['\t'.join(head)] + ['\t'.join(r) for r in rows]) + '\n')
+    _rec = lambda *a: '¦'.join(a)
+    _w('sherdog/fighters.tsv', ['url', 'name', 'nickname', 'birth', 'nationality', 'record'],
+       ['/fighter/Taro-1', 'Taro Yamada', '', '', 'Japan', _rec('2010-05-01|win|/fighter/Bob-2|Bob Smith|/events/KOTC-9|TKO (Punches)|1|1:00', '2011-01-01|loss|/fighter/Bob-2|Bob Smith|/events/DEEP-5|Decision (Split)|3|5:00',
+                                                                  '2012-01-01|win|/fighter/Jim-3|Jim Doe|/events/PXC-7|Draw|3|5:00', '2099-01-01|win|/fighter/Jim-3|Jim Doe|/events/PXC-8|KO|1|1:00')],
+       ['/fighter/Bob-2', 'Bob Smith', '', '', 'United States', '2010-06-01|win|/fighter/Jim-3|Jim Doe|/events/PXC-6|KO|1|1:00'])
+    _w('sherdog/events.tsv', ['url', 'date', 'name', 'org', 'location'], ['/events/KOTC-9', '2010-05-01', 'KOTC 9', '/o/1', 'Soboba Casino, San Jacinto, California, United States'],
+       ['/events/DEEP-5', '2011-01-01', 'DEEP 5', '/o/2', 'Korakuen Hall, Tokyo, Japan'], ['/events/PXC-7', '2012-01-01', 'PXC 7', '/o/3', 'Mangilao, Guam'], ['/events/PXC-8', '2099-01-01', 'PXC 8', '/o/3', 'Mangilao, Guam'])
+    _w('sherdog/bout_map.tsv', ['event_id', 'match_no', 'sd_event', 'f1_url', 'f2_url', 'flip', 'score'])
+    _w('sherdog/fighter_map.tsv', ['fighter_id', 'url', 'votes'], ['f1', '/fighter/Taro-1', '3'])
+    _w('sb_wiki/rows.tsv', ['page', 'section', 'result', 'opponent', 'method', 'event', 'date', 'date_raw'],
+       ['山田太郎 (キックボクサー)', 'キックボクシング', '×', 'デニス・ウォシク（英語版）', '3R終了 判定0-3', 'GLORY 81 【GLORY世界ライト級タイトルマッチ】', '2022-08-20', ''],
+       ['山田太郎 (キックボクサー)', 'キックボクシング', '○', '佐藤次郎', '1R 1:00 KO', 'RISE 100', '2021-08-20', ''], ['山田太郎 (キックボクサー)', 'プロ総合格闘技', '○', 'ボブ', '1R 1:00 KO', 'GLORY 1', '2020-08-20', ''])
+    _w('enwiki_kick/overseas.tsv', _eo.COLS, ['Taro Yamada', '山田太郎 (キックボクサー)', '2022-08-20', 'loss', 'Dennis Wosik', '', 'Glory 81', 'Düsseldorf, Germany', 'Decision (unanimous)', '3', '3:00'],
+       ['Taro Yamada', '山田太郎 (キックボクサー)', '2016-11-19', 'win', 'Eddy Nait Slimani', '', 'Nuit Des Champions, Final', 'Marseille, France', 'KO (knee)', '3', '2:51'],
+       ['Taro Yamada', '山田太郎 (キックボクサー)', '2015-11-19', 'win', '10-7-1', '', 'Mark Hunt', 'K-1 in Melbourne', 'KO', '3', '2:51'])
+    try:
+        _b124.DATA = _td
+        _ev, _bt = {}, _co.defaultdict(list)
+        with _cl124.redirect_stdout(_io124.StringIO()):
+            _r1 = _b124.add_sherdog_overseas(_ev, _bt, {'f1': '山田太郎'}, None, _dt124.date(2026, 12, 16))
+            _r2 = _b124.add_sherdog_overseas(dict(_ev), _bt, {'f1': '山田太郎'}, None, _dt124.date(2026, 12, 16))   # もう入っていれば足さない
+        assert _r1 == (2, 2) and _r2 == (0, 0), (_r1, _r2)
+        assert (_ev['sd9']['promotion'], _ev['sd9']['venue'], _ev['sd7']['venue']) == ('overseas_mma', 'アメリカ Soboba Casino, San Jacinto', 'グアム Mangilao'), _ev
+        assert [(b['fighter1_id'], b['fighter1'], b['winner'], b['round']) for b in _bt['sd9']] == [('f1', '山田太郎', '1', '1')], _bt['sd9']
+        with _cl124.redirect_stdout(_io124.StringIO()):
+            _r3 = _b124.add_overseas_kick(_ev, _bt)
+        assert {k: (e['venue'], [(b['fighter1'], b['fighter2'], b['winner'], b['method'], b['round'], b['title']) for b in _bt[k]]) for k, e in _ev.items() if k.startswith('ovk')} == {
+            'ovk20161119': ('フランス Marseille', [('山田太郎', 'Eddy Nait Slimani', '1', 'KO', '3', '')]), 'ovk20220820': ('ドイツ Düsseldorf', [('山田太郎', 'デニス・ウォシク', '2', '判定0-3', '3', 'GLORY世界ライト級タイトルマッチ')])}, _ev
+    finally:
+        _b124.DATA = _keep124
+print('日本の選手の海外の試合 ok')

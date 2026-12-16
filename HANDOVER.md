@@ -68,6 +68,8 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 鹿砦社通信の観戦記からキック（rokusaisha.yml、104回目） | 毎週木曜 5:40 | fetchers/roku_add.py --auto（rokusaisha.com の格闘技のカテゴリの一覧の最初の3ページで、まだ読んでいない記事。堀田春樹さんの観戦記に全試合の結果と所属がある。新日本キック・ジャパンキック・全日本キック・NJKF・NKB・WPMF など） | data/roku_*（団体ごと。build.py が同じ日の同じ団体の大会にまとめ、無い大会を作る。既にある大会には、両方の選手とも名前の似ていない勝敗のある試合だけ足す） | あり（KICK Insist 29・MAGNUM.42・SAMURAI WARRIORS vol.5 の記事） |
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
+| 日本の選手の海外のキックの試合（enwiki_overseas.yml。作業A 124回目、2026年12月16日から） | 毎月3日 4:25 | fetchers/enwiki_overseas.py（英語版 Wikipedia の日本のキック・ムエタイの選手の記事の戦績表。会場の欄で海外の試合と分かるものを data/enwiki_kick/overseas.tsv に、日本での試合は突き合わせ用に domestic.tsv に書く）→ build.py の add_overseas_kick が、日本語版 Wikipedia の戦績表（sb_wiki.yml）と合わせて団体 overseas_kick の大会（番号 ovk＋日付）にする | data/enwiki_kick/overseas.tsv・domestic.tsv | あり（戦績表の読み取りと、大会への入れ方） |
+| 日本の選手の海外の総合の試合（作業A 124回目） | 毎回の build.py | build.py の add_sherdog_overseas（海外の記録サイトの選手のページ data/sherdog/fighters.tsv から、国籍が日本の選手の日本の外での試合を、団体 overseas_mma の大会〔番号 sd＋あちらの番号〕にする。sherdog.yml が選手のページを読み直すたびに増える） | （作るだけ） | あり |
 | 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | あり（投稿文の作り方だけ。87回目。Buffer への送信は確かめない） |
 | 選手の SNS（Wikidata）（sns.yml） | 毎月4日 4:20 | fetchers/sns_wikidata.py | data/sns/wikidata.tsv | あり（結果の集め方。82回目） |
 | 選手の SNS（団体公式の選手ページ）（sns_official.yml） | 毎週金曜 3:40 | fetchers/sns_official.py rizin / k1 / one（団体ごとに35分まで） | data/sns/official_rizin.tsv・official_k1.tsv・official_one.tsv | あり（RIZIN・ONE・K-1 の選手ページ。79回目） |
@@ -1747,6 +1749,16 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
     - 入れなかったもの：エキシビション、不戦勝、プロレスの試合、撃剣、フルコンタクト空手（正道会館の全日本 2002〜2004年）、レスリング、日本の選手の出ない海外の大会。「黒須善一」は PRE-STAGE 3 の記事では「黒須善市」（同じ人。前の大会の書き方にそろえた）。
     - 出典で勝者が食い違い、勝者を空にした試合：Cage Rage 13（2005年9月10日、e27341）の佐々木恭介 vs マーク・ウィアー（FIGHTS SPIRAL は佐々木の KO 勝ち、Wikipedia の戦績表はウィアーの勝ち）。
   - 次の回に残したもの（作業A 123回目）：①BOUTREVIEW の `data/reports05/`（2005〜2008年）は、一覧のページが今は開けない（404）。1本ずつの記事は開ける（国内の大会は FIGHTS SPIRAL で照らしてあるので、抜けは少ないはず）。②1999年の浪速フリーファイト1〜5・7〜、アマチュアの地方大会は、ほかの出典を探す。③キャプチャーのグローブマッチ・WAR の3分5回戦・真撃は入れていない。④李相寿／イ・サンス（f06059）。⑤「喜多裕樹」（1998年の全日本アマ修斗2位、パレストラ）は「喜多浩樹」の書き間違いと思われるが、確かめられないのでそのまま。⑥2008年以降の、日本の選手の海外の総合の試合（overseas_mma）は入れていない。
+- 124回目（2026年12月16日 10:25〜。作業A。ページは probe-web3 の枝で取った）
+  - **日本の選手の海外の総合の試合を、海外の記録サイトの選手のページから自動で足すようにした**（build.py の add_sherdog_overseas。団体「海外のMMA大会（日本の選手の試合だけ）」）。123回目に残した「2008年以降の海外の総合の試合」がこれで全部入った。国籍が日本の選手（国籍が空で、このサイトの名前に漢字・ひらがながある選手も）の、日本の外の大会の試合。大会の番号は sd＋あちらの番号、会場は「韓国 会場, 市」。相手の名前は、このサイトで同じ人と分かっている選手だけ日本語、ほかは英字。
+    - 入れないもの：このサイトのほかの大会に前後1日に出ている選手の試合、同じ2人の勝者も同じ試合が前後60日にあるもの（ONE の収録と放送の日の違いなど）、UFC・ONE など全部の試合で載せている団体の大会に前後30日に出ている選手の試合、TUF・Road to UFC: Japan（番組の中のエキシビション）、IMMAF（アマチュアの世界大会）。
+  - **日本の選手の海外のキック・ムエタイの試合を自動で足すようにした**（build.py の add_overseas_kick。団体 overseas_kick）。日本語版 Wikipedia の戦績表のうち大会名で海外と分かるもの（_OK_EV。新しい海外の大会のシリーズはここに言葉を足す）と、英語版 Wikipedia の戦績表（会場の欄で分かる。fetchers/enwiki_overseas.py、毎月）を合わせる。日本語版に無い選手の名前は data/enwiki_names.tsv（英語版の記事の名前 → 漢字の名前。このサイトの試合の英語表記で確かめたものだけ）。
+  - 「海外の…」のようにいろいろな団体の大会を集めた団体（build.py の MIXED）は、同じ日・同じ名前でも1つの大会にまとめない。
+  - 抜けていた UFC 307（2024年10月）・UFC on ABC 8（2025年6月）・UFC Fight Night 289（2026年9月）・GLADIATOR 37 などの韓国大会・Brave CF 12・95 を全部の試合で足した（data/site.json の **sherdog_add** に海外の記録サイトの大会の住所を書くと、古い大会でも足される）。
+  - リングスの1998年10月23日（第1回FNRカップ Aブロック。前後1日に Rings Holland の大会があるため入っていなかった）・11月20日の勝ち抜き戦・1999年9月15日 BATTLE GENESIS Vol.5 を足した。
+  - Wikipedia の戦績表にだけあった国内のキックの大会 約60（KYOKUGEN 2015・2016 の魔裟斗、NAGOYA KICK、IGF GENOME のキックルール、ACCEL、STRIKER など）を足した（e29001〜、団体 kick_other「そのほかのキックの大会」など）。Wikipedia の日付の書き間違い（BLADE 1 は12月29日、M-ONE は3月21日 など）は、同じ2人の試合がほかの日にあるかで確かめて外した。
+  - 海外の記録サイトとの突き合わせで、韓国の大会の試合が沖縄の別の試合に当たっていた（勝者が変わってしまう）ものを見つけ、その大会にただ1つだけ弱く当たっている組は外すようにした（sherdog_match.py の drop_stray）。
+  - 次の回に残したもの：①日本語版・英語版のどちらの Wikipedia にも記事の無い選手の海外の試合。②相手の英字の名前を日本語にすること（出典で確かめられたものだけ data/aliases.tsv）。③123回目の残りの①〜⑤。
 ### 作業B（2人目の担当。2026年12月14日から、作業A と並んで3時間ごと）
 - 担当：シュートボクシングの1985〜2009年 → 残りを減らす（勝敗不明・決まり手・R・時間・会場）→ Wikipedia との食い違い → JBJJF → 所属。コミットの頭に「（作業B）」。
 - ページの取得は作業A とぶつからないよう、`probe-web-b` ブランチ（使い方は probe-web と同じ。probe/urls.txt を書いてプッシュすると数分で probe/out に入る）を使う。fetchers/rt_fill_pages.py は probe-web と probe-web-b の両方の履歴のページを読む。

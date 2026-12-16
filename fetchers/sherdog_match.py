@@ -115,6 +115,16 @@ def near(d):
     return [d, (x - datetime.timedelta(days=1)).isoformat(), (x + datetime.timedelta(days=1)).isoformat()]
 
 
+def drop_stray(out):
+    """(残す行, 外す行)。行は [event_id, match_no, sd_event, f1_url, f2_url, flip, score]。"""
+    a, b = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    for r in out:
+        a[r[0]][r[2]] += 1
+        b[r[2]][r[0]] += 1
+    stray = lambda r: isinstance(r[6], float) and r[6] < 1.6 and a[r[0]][r[2]] == 1 and (len(a[r[0]]) > 1 or len(b[r[2]]) > 1)
+    return [r for r in out if not stray(r)], [r for r in out if stray(r)]
+
+
 def main():
     E = json.load(open(os.path.join(S, 'events.json'), encoding='utf-8'))
     B = json.load(open(os.path.join(S, 'bouts.json'), encoding='utf-8'))
@@ -253,6 +263,10 @@ def main():
             out.append([eid, b[0], f['event_url'], f['f1_url'], f['f2_url'], '1' if flip else '', 'id'])
             extra += 1
     print(f'2回目（選手で突き合わせた試合） {extra}')
+    # 名前の似かたが弱い（1.6未満）試合が、その大会でただ1つの組み合わせで、どちらかの大会がほかの大会と結びついているときは、別の試合に当たったものとして外す
+    # （韓国の Black Combat の Victor Hugo vs Mitsuhiro Toma が、翌日の沖縄の GFC の 金城ルイ vs HIROTO に当たっていた。124回目）
+    out, bad = drop_stray(out)
+    print(f'ほかの大会と結びついている大会に1つだけ当たっていたので外した {len(bad)}', [(r[0], r[2], r[6]) for r in bad])
     # 3回目：同じ大会と分かっている（ほかの試合で結びついた）大会の中で、まだ結びついていない試合どうしのうち、
     # 勝敗・R・時間がすべて同じで、片方の選手の名前がよく似ている（0.6以上）試合が1つだけのときは同じ試合とする
     # （外間＝Hokama・東風＝Azuma のように読み方の違う名前の試合。2026-12-07・50回目）
