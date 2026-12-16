@@ -36,7 +36,7 @@ COLS = ['promotion', 'date', 'event_name_ja', 'division', 'place', 'name_ja', 'n
 LISTS = ['https://j-shooto.com/category/amateur/amateur-result/', 'https://j-shooto.com/category/amateur/amateur-result/kids-result/']
 PREF = ('北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群馬 埼玉 千葉 東京 神奈川 新潟 富山 石川 福井 山梨 長野 岐阜 静岡 愛知 三重 滋賀 京都 '
         '大阪 兵庫 奈良 和歌山 鳥取 島根 岡山 広島 山口 徳島 香川 愛媛 高知 福岡 佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄').split()
-PLACE = re.compile(r'^[・◎○●※☆]?\s*(優\s*勝|準\s*優\s*勝|第?\s*[3三]\s*位)\s*[:・…]*\s*(.+)$')
+PLACE = re.compile(r'^[・◎○●※☆]?\s*(優\s*勝|準\s*優\s*勝|第?\s*[3三]\s*位)\s*[:・…]*\s*([^\s:┛┓┏┗━─┫┤│┃].*)$')   # 「優勝━┛判定2-1」はトーナメント表の線
 NINZU = re.compile(r'[\s/(]*(\d+)\s*[名人]')
 
 
@@ -67,7 +67,7 @@ def team(g):
         if g.startswith(p + '/'):
             g = g[len(p) + 1:]
         g = re.sub('/' + p + '[県府都]?$', '', g)
-    g = re.sub(r'\).?$', '', g) if '(' not in g else g
+    g = re.sub(r'\)(?:※.*|.?)$', '', g) if '(' not in g else g
     return '' if g == '無所属' else g.strip()
 
 
