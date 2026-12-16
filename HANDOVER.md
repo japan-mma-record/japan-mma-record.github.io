@@ -2401,6 +2401,15 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **`python3 fetchers/bjj_page_pairs.py rare`**（足した）：珍しい名前の漢字とローマ字の組を、ジムを見ないで出す。ジムのつながりが無い組は読みが合うだけなので、漢字にしない。
   - ビルドの中で選手ページを2回まとめるようにした（1回目で名前が直ったあとに、もう一度ローマ字と漢字を比べる）。ビルドは約15〜18分。
   - 帯が下がっている選手196人を見たが、合同の区分やノーギの大会の区分のためで、直すものは無かった。
+- 作業H 13回目（2026-12-16 夜）に分かったこと・作ったしくみ：
+  - **`python3 fetchers/bjj_mixups.py same・day・reading・alias・events`**（足した）：1つのページに別の人が混ざっているものと、二重の大会を探す。**これまでは「分かれたページをまとめる」道具ばかりだったので、まとめすぎが約65組見つかった**。作業D・F が大会を足したあとに回すとよい。
+  - **記録の数が多い方の書き方にそろえた名前（data/aliases.tsv の「表記の多い方にそろえる」）には別の人が混ざっていた**（同じジム・同じ日の同じ大会に宮崎元〔マスター3〕と山崎元〔マスター4〕が両方出ている など）。まとめる前に `bjj_mixups.py alias` と data/jbjjf_entries/entrants.tsv（本人が登録した名前）で、両方の名前が別々に出ていないか見る。
+  - 同じ漢字・同じジムでも読みの違う別の人がいる（石川雄大＝Ishikawa Yudai と Ishikawa Takehiro、Now Or Never）。ASJJF のローマ字で分かる。data/split_person.tsv は「所属@区分」で分ける。
+  - data/split_person.tsv で分けた人は、bjjsame.py の merge_map でも、同じつづりのページとはまとめない（前はローマ字の名前だけ、分けたあとに戻っていた）。分けた人のページに年齢・帯の合わない試合も戻さない（build.py）。
+  - IBJJF のキッズの頭文字だけの名前は、同じジムでも男女・生まれ年（区分から出す。bjjsame.kidborn）が違えば別のページにする。
+  - ASJJF の20字で切れた名前（「Ronchi Pastorelli A..」）は、きょうだいの名前と同じになることがある。男子の部・女子の部を見る。
+  - data/bjj_reports/events.tsv の出典に、大会の番号（eventResults/N）を2つ以上書かない。書くと、その番号の大会の入賞がぜんぶその大会に入る。
+  - ASJJF のトーナメント表の所属（切れている）と入賞の所属が食い違う人は、同じ名前の別の人。87,401人分の試合で27組だけだった。
 
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
 - BreakingDown（団体 breakingdown、大会の番号は bdn＋日付）は fetchers/breakingdown.py が eFight の「全試合結果」の記事（タグ 809）から data/breakingdown/ に書き、毎週火曜に breakingdown.yml が新しい大会を足す。2026年12月14日で37大会（BreakingDown1〜22・.5 の大会・LEGEND FIGHT）724試合。

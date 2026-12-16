@@ -3502,6 +3502,7 @@ def main():
     def _samejp(a, b):
         a, b = [re.sub(r'[A-Za-z\s　・･]', '', unicodedata.normalize('NFKC', x or '')).translate(ITAIJI) for x in (a, b)]
         return a == b or norm(alias(a)) == norm(alias(b)) or (SAMEID.get(norm(a).lower()) or 1) == (SAMEID.get(norm(b).lower()) or 2)
+    INITP = collections.defaultdict(list)   # 頭文字だけの名前（「J. Choi」）のページ：名前@ジム → [[生まれ年, 女子か, ページの元の字], …]
     PF = collections.defaultdict(list)
     OLDID = collections.defaultdict(collections.Counter)   # 名前をそろえる前の選手ページの番号 → まとめ先（data/sns/manual.tsv などの古い番号をつなぐため。作業H 2026-12-15）
     for k, ps in PODIUM.items():
@@ -3552,7 +3553,16 @@ def main():
             if fid and fid not in fout:
                 fout[fid] = [fighters.get(fid, nm), '', 1]
             if re.fullmatch(r'[A-Z]\. ?\S+', nm) and not fid.startswith('f'):   # IBJJF がキッズの名前を頭文字だけにしているもの（「J. Choi」など）は、ジムが違えば別の人なので、ジムごとに分ける（作業H 2026-12-16 10回目）
-                fid = 'n' + hashlib.md5((norm(nm) + '@' + gkey(p[3] or '')).encode()).hexdigest()[:9]
+                _ik = norm(nm) + '@' + gkey(p[3] or '')
+                # 同じジムでも、区分（ピーウィー1＝7歳 など）から出した生まれ年が2年より離れる人・男女が違う人は別の人（「L. Motta」がピーウィー1の男子とティーン2の女子など。作業H 2026-12-16 13回目）
+                _iy, _is = bjjsame.kidborn(ev_by_id[k]['date'], p[0]), '女' in (p[0] or '')
+                _iw = next((w for w in INITP[_ik] if w[1] == _is and (_iy is None or w[0] is None or abs(w[0] - _iy) <= 2)), None)
+                if _iw is None:
+                    _iw = [_iy, _is, _ik + (f'#{len(INITP[_ik])}' if INITP[_ik] else '')]
+                    INITP[_ik].append(_iw)
+                elif _iw[0] is None:
+                    _iw[0] = _iy
+                fid = 'n' + hashlib.md5(_iw[2].encode()).hexdigest()[:9]
                 SPLITID.add(fid)
                 if fid not in fout:
                     fout[fid] = [nm, '', 1]
@@ -3634,16 +3644,22 @@ def main():
         for p in PODIUM.get(k, []):
             if len(p) > 5 and p[5]:
                 here[norm(p[2] or '').lower()].add(p[5])
+                if gkey(p[3] or ''):
+                    here[norm(p[2] or '').lower() + '@' + gkey(GNAME((p[3] or '').strip()))].add(p[5])
         for r in rows:
             for n, o, g in ((1, 3, 16), (3, 1, 17)):
                 if not r[n + 1] or _jpn(r[n + 1]) or _jpn((fout.get(r[n]) or [''])[0]):
                     continue
                 c, w = here.get(norm(r[n + 1]).lower()), 0
+                if c and len(c) > 1 and len(r) > g and r[g]:   # 同じ名前の別の人が2人入賞している大会は、所属の合う方（作業H 2026-12-16 13回目）
+                    c = here.get(norm(r[n + 1]).lower() + '@' + gkey(GNAME(r[g])))
                 if not c and len(r) > g and r[g]:
                     c, w = _by_team.get((_enk(r[n + 1]), gkey(GNAME(r[g])))), 1
                 if not c or len(c) != 1:
                     continue
                 f = next(iter(c))
+                if (r[n] in SPLITID or f in SPLITID) and k in _dt and not bjjsame.ok(list({(v[1], v[2]): v for v in PF.get(f, ()) if not (v[1] == k and v[2] == r[9])}.values()) + [[_dt[k], k, div_ja(r[9] or '') or r[9] or '', '']]):
+                    continue   # 分けた人のページに、年齢・帯の合わない試合を戻さない（同じ名前の親子「Ishii Hirohisa」のキッズ2とマスター4。作業H 2026-12-16 13回目）
                 if r[n] in SPLITID and f not in SPLITID:   # data/split_person.tsv で分けた別の人を、同じ大会の同じ名前の入賞者に戻さない（「Suzuki Ichiro」のキッズとマスター7。作業A 122回目）
                     continue
                 # ローマ字のままのページどうしは、帯・年齢に無理がないときだけ（姓と名の順番だけ違う「Walker James」と「James Walker」など。作業H 2026-12-16 7回目）
@@ -3740,6 +3756,30 @@ def main():
     print(f'試合の区分の書き方を入賞者の一覧にそろえた: {_ndv}試合')
     print(f'途中で切れた所属を元の名前にした: 試合 {sum(x[0] for x in _fg):,}人分・入賞 {sum(x[1] for x in _fg)}件')
     print(f'決勝と入賞者の突き合わせ：同じ名前の別のページに付いていた試合 {len(_fsame):,}人分をつなぎ直し、書き方違いの選手ページ {len(_fmap):,}をまとめた')
+    # 同じ大会・同じ区分に同じ選手が2回入っている入賞は、上の順位の1つだけにする：公式の一覧が同じ人を2位と3位の両方に書いているもの（3人の区分など）と、
+    # 階級の重さの書き方・名字（旧姓）だけが違う二重の行。1位と2位の両方に書いてあるスプラッシュ主催のキッズ大会は2つの区分がまざったものなので残す（作業H 2026-12-16 13回目）
+    _n2 = 0
+    for k, ps in PODIUM.items():
+        if k not in ev_ids or (ev_by_id.get(k) or {}).get('promotion') == 'splash':
+            continue
+        _bp = collections.defaultdict(list)
+        for p in ps:
+            if len(p) > 5 and p[5] and str(p[1]).isdigit():
+                _bp[(p[5], re.sub(r'(?<=級)（[^）]*\d[^）]*）|\s', '', p[0] or ''))].append(p)
+        _rm = set()
+        for v in _bp.values():
+            if len(v) > 1 and not re.search('団体', v[0][0] or ''):
+                v.sort(key=lambda p: (int(p[1]), -len(p[0] or '')))
+                _rm |= {id(p) for p in v[1:]}
+        if _rm:
+            _n2 += len(_rm)
+            for p in ps:
+                if id(p) in _rm:   # 選手ページの入賞の一覧からも外す
+                    i = next((i for i, x in enumerate(PF.get(p[5]) or []) if x[1] == k and x[2] == p[0] and str(x[3]) == str(p[1])), None)
+                    if i is not None:
+                        PF[p[5]].pop(i)
+            ps[:] = [p for p in ps if id(p) not in _rm]
+    print(f'同じ大会・同じ区分に同じ選手が2回入っていた入賞を1つにした: {_n2}件')
     # つないだことで分かった同じ試合（記事からの「大宮優」と表からの「Yuu Oomiya」など。同じ2人・同じ区分・同じ回〔片方が空でもよい〕・同じ勝者）は1つにし、
     # 決まり手・時間・所属は書かれている方を残す。同じ区分で2回戦うことのある3人の区分は、回やマットの番号が違うので残る
     _rd = lambda s: re.sub(r'^MAT[\d\-A-Z]*・?', '', s or '')

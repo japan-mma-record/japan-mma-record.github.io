@@ -50,6 +50,15 @@ def age(d):
     return 'M' + m[1] if m else 'M2' if 'シニア' in d else 'M1' if 'マスター' in d else 'A' if 'アダルト' in d else ''
 
 
+def kidborn(date, d):
+    """IBJJF の区分（ピーウィー1＝7歳・ジュニア2＝11歳・ジュブナイル1＝16歳 など）から出した生まれ年。分からなければ None（作業H 2026-12-16 13回目）"""
+    for pat, base in ((r'マイティーマイト(\d)', 3), (r'ピーウィー(\d)', 6), (r'ジュニア(\d)', 9), (r'(?<!ア)(?<!レ)ティーン(\d)', 12), (r'ジュブナイル(\d)', 15)):
+        m = re.search(pat, d or '')
+        if m and (date or '')[:4].isdigit():
+            return int(date[:4]) - base - int(m[1])
+    return None
+
+
 def ok(rows):
     """rows: (日付, 大会id, 区分, …)。1人の選手の入賞として無理がないか"""
     lo, hi, sx, bl, seen = 0, 9999, collections.Counter(), [], set()
@@ -160,6 +169,7 @@ def merge_map(pages, name, gkey, itaiji=None, keep=()):
         for x in set(t):
             p *= freq[x] / max(1, NN)
         return p < 0.1
+    nk0 = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode().lower())
     cur = {f: list(pages[f]) for fs in grp.values() if len(fs) > 1 for f in fs}
     for k, fs in sorted(grp.items(), key=lambda x: (x[0][0] == 'v', x[0][0] == 'j', x[0])):
         fs = {out.get(f, f) for f in fs}
@@ -169,6 +179,9 @@ def merge_map(pages, name, gkey, itaiji=None, keep=()):
             for i, a in enumerate(o):
                 for b in o[i + 1:]:
                     if not b.startswith('n'):
+                        continue
+                    # data/split_person.tsv で分けた人：同じつづりのページどうしは、分けたのだからまとめない。つづりの順番などが違うページは、同じジムのときだけ（作業H 2026-12-16 13回目）
+                    if (a in keep or b in keep) and (nk0(name.get(a)) == nk0(name.get(b)) or not tm(a) & tm(b)):
                         continue
                     if (tm(a) & tm(b) or (k[0] != 'j' and rare(a) and close(cur[a], cur[b]))) and ok(cur[a] + cur[b]):
                         cur[a] += cur[b]
@@ -481,6 +494,10 @@ def full_gyms(bout_out, podium, dates, gname, gkey):
     out = {}
     for k, i, g, f, t, own in at:
         w = own or best.get(t)
+        # 同じ大会に同じ名前の別の人が入賞していると、①がその人の所属になる（ヒロ柔術の佐藤匠の試合に、同じ大会の Satou Takumi の「ONE1」が付いていた）。
+        # ほかの選手では9割以上が別の所属で、①の所属が切れた名前と同じ頭でもないときは、多いほうにする（作業H 2026-12-16 13回目）
+        if own and best.get(t) and gkey(own) != gkey(best[t]) and own not in pre[t] and obs[t][own] * 10 <= obs[t][best[t]]:
+            w = best[t]
         if not w:
             c = [(abs(d - _day(dates[k])), x) for d, _, x in pt.get(f, ()) if x in obs.get(t, ()) or x in pre[t]]
             w = min(c)[1] if c else ''

@@ -34,6 +34,8 @@ def main():
                     blk[p[5]].append((e[1], e[0]))
     out = []
     for f, v in blk.items():
+        if f not in F:  # ページを消した選手（data/nolink.tsv）
+            continue
         d, k = min(v)
         team = next((t for _, _, t in sorted(allr[f], reverse=True) if t), '')
         out.append([f, F[f][0], team, ev[k][3], d, ev[k][2], len(v), (ev[k][5] or [''])[0]])
