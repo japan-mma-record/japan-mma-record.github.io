@@ -148,6 +148,7 @@ def crawl(seed):
 
 def main():
     seeds = list(dict.fromkeys(os.environ['SEEDS'].split()))
+    first = set(seeds)
     known = {re.sub(r'^https?://(www\.)?|/$', '', s) for s in seeds}
     buf = io.BytesIO()
     tf = tarfile.open(fileobj=buf, mode='w:gz')
@@ -166,7 +167,7 @@ def main():
             for f in done:
                 s, o, e = f.result()
                 add(s, o)
-                for x in e:   # ジムのサイトからつながっているブログも見る
+                for x in e if s in first else ():   # ジムのサイトからつながっているブログも見る（ブログの先のブログは見ない。たどると関係の無いブログが何千も入る）
                     k = re.sub(r'^https?://(www\.)?|/$', '', x)
                     if k not in known and time.time() - T < 1500:
                         known.add(k)

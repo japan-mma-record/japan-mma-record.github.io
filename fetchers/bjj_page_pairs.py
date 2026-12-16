@@ -11,6 +11,9 @@ python3 build.py のあとに実行する（_site を読むだけ。自動では
   python3 fetchers/bjj_page_pairs.py move   … ローマ字のままの選手と、漢字の名前の選手（柔術でない試合だけの人も）で、読みが同じ・同じ選手が3人以上移っている（または同じ）
                                               ジムどうし・3年以内のもの。頭の数字は、その読みの漢字の名前がサイトに何人いるか（1 ならほぼ同じ人。5 以上は合っていないことが多い）。
                                               「fighter_id|漢字の名前|出典の URL」に書いて fetchers/gym_names.py の add で足す
+  python3 fetchers/bjj_page_pairs.py bout   … 入賞が無く試合だけの柔術の選手（ADCC・アブダビなど）と、名前の音が同じページ（カタカナ・ローマ字・名前の一部を省いた書き方。所属は見ない）
+  python3 fetchers/bjj_page_pairs.py belt   … 茶帯・黒帯の入賞があるカタカナの名前のページと、音が同じローマ字の名前のページ（所属は見ない）
+                                              bout・belt は、合う人が1人だけの行を目で見て data/bjj_same_page.tsv に書く（作業H 2026-12-16 11回目）
 どれも、合わせても帯が下がらず、生まれ年・男女・階級に無理がなく、同じ大会に別々に出ていないものだけ。1組ずつ目で見ること。
 """
 import collections, json, os, re, sys, unicodedata
@@ -143,8 +146,57 @@ def main(m):
                 print(show(F, a, pod[a]), show(F, b, pod[b]), sep='\t')
 
 
+def loose(mode):
+    """所属を見ずに、名前の音だけで比べる（bout＝試合だけのページ、belt＝茶帯・黒帯のカタカナのページ）"""
+    import pykakasi
+    kk = pykakasi.kakasi()
+    rom = lambda s: ''.join(x['hepburn'] for x in kk.convert(s)).lower()
+    F, by = C.load()
+    ev = {e[0]: e for e in json.load(open(os.path.join(ROOT, '_site', 'data', 'events.json'), encoding='utf-8'))}
+    bjj = set(json.load(open(os.path.join(ROOT, 'data', 'site.json'), encoding='utf-8')).get('bjj_promotions', []))
+    rows, inb = {f: list(v) for f, v in by.items()}, set()
+    for k, bs in json.load(open(os.path.join(ROOT, '_site', 'data', 'bouts.json'), encoding='utf-8')).items():
+        for b in bs:
+            for n, g in ((1, 16), (3, 17)):
+                if b[n] in F:
+                    rows.setdefault(b[n], []).append((b[n], ev[k][1], k + '*', b[9] or '', '', b[n + 1], (b[g] if len(b) > g else '') or ''))
+                    if ev[k][2] in bjj:
+                        inb.add(b[n])
+    W, ix = {}, collections.defaultdict(set)
+    for f in rows:
+        if re.search('[一-龥ぁ-ん]', F[f][0]) or not (f in by or f in inb):
+            continue
+        w = [C.sound(rom(x) if C.JA.search(x) else x) for x in re.split(r'[\s.・･\-]+', F[f][0]) if len(x) > 1 and x.lower().strip('.') not in C.STOP]
+        if len(w) >= 2 and min(map(len, w)) >= 2:
+            W[f] = w
+            for t in w:
+                ix[t[:2]].add(f)
+    dark = lambda f, p: any(re.search(p, x[3]) for x in by.get(f, ()))
+    src = [f for f in W if (f not in by if mode == 'bout' else C.JA.search(F[f][0]) and dark(f, '茶|黒'))]
+    out = []
+    for f in src:
+        w, hit = W[f], []
+        for e, n in collections.Counter(e for t in {x[:2] for x in w} for e in ix[t]).items():
+            if e == f or n < 2 or mode == 'belt' and (C.JA.search(F[e][0]) or not dark(e, '茶|黒')):
+                continue
+            a, b = (w, W[e]) if len(w) <= len(W[e]) else (W[e], w)
+            sc = [max(C.ratio(t, x) for x in b) for t in a]
+            if min(sc) < 0.8 or sum(sc) / len(sc) < 0.94 or len({max(range(len(b)), key=lambda i: C.ratio(t, b[i])) for t in a}) < 2:
+                continue
+            x, y, z = C.bad(rows[f]), C.bad(rows[e]), C.bad(rows[f] + rows[e])
+            if z[0] > x[0] + y[0] or z[1] > max(x[1], y[1]) or {p[2] for p in rows[f]} & {p[2] for p in rows[e]}:
+                continue
+            hit.append((round(sum(sc) / len(sc), 2), e))
+        if 0 < len(hit) <= 3:
+            out.append((len(hit), f, sorted(hit, reverse=True)))
+    for _, f, hit in sorted(out, key=lambda x: (x[0], -x[2][0][0], x[1])):
+        print('\t'.join([show(F, f, [(p[1], p[6], p[3]) for p in rows[f]])] + [f'{s} ' + show(F, e, [(p[1], p[6], p[3]) for p in rows[e]]) for s, e in hit]))
+
+
 if __name__ == '__main__':
-    if len(sys.argv) < 2 or sys.argv[1] not in ('sport', 'split', 'romaji', 'move'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('sport', 'split', 'romaji', 'move', 'bout', 'belt'):
         print(__doc__)
+    elif sys.argv[1] in ('bout', 'belt'):
+        loose(sys.argv[1])
     else:
         main(sys.argv[1])
