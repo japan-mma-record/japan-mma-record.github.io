@@ -33,6 +33,8 @@ jobs:
         if: always()
       - run: python3 fetchers/bridge_getover.py
         if: always()
+      - run: python3 fetchers/fighters_spirits.py
+        if: always()
       - run: pip install -q pymupdf && python3 fetchers/kpkb_ama.py
         if: always()
       - name: 保存
@@ -40,7 +42,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/mh_smashers data/mh_knockout_ama data/mh_firstmatch data/mh_gkl data/mh_kpkb_ama data/mh_gakusei_kick data/mh_suk_ama data/mh_saenchai_ama data/mh_oyazikick data/mh_bridge
+          git add data/mh_smashers data/mh_knockout_ama data/mh_firstmatch data/mh_gkl data/mh_kpkb_ama data/mh_gakusei_kick data/mh_suk_ama data/mh_saenchai_ama data/mh_oyazikick data/mh_bridge data/mh_fs_*
           git diff --cached --quiet && exit 0
-          git commit -m "SMASHERS・KNOCK OUT・FIRSTMATCH・GKL・KPKB・学生キック・スック・ワンキントーン・MuayThaiOpen・オヤジキック・BRIDGE のアマチュアの試合結果を取り込んだ（自動）"
+          git commit -m "SMASHERS・KNOCK OUT・FIRSTMATCH・GKL・KPKB・学生キック・スック・ワンキントーン・MuayThaiOpen・オヤジキック・BRIDGE・T.B.NATION CUP・AJKN・RKS などの試合結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
