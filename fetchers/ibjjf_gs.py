@@ -26,7 +26,7 @@
 2026-12-16（作業D 16回目）から、アメリカ・ヨーロッパ・南米などすべての国のオープンと国別の選手権も読む（other_open）。海外の人の多い大会なので、
 tier B の所属（日本にも海外にも同じ名前のあるジム）は、日本の大会で入賞したことのある選手の名前と合うときだけ入れる。
 海外のジムの所属で出た日本の選手（AOJ・Alliance などで練習している選手）は、data/ibjjf_gs/japan_athletes.tsv（name_en, name_ja, team, source）に
-書いた名前と所属（前方一致）のときだけ入れる。書く候補は data/auto/ibjjf_gs/candidates.tsv（名前は日本の大会の入賞者と同じで、所属が日本のジムでない入賞）に出る。
+書いた名前と所属（前方一致）か、data/en_links.tsv で漢字の名前の選手につながっている名前と所属のときだけ入れる。書く候補は data/auto/ibjjf_gs/candidates.tsv（名前は日本の大会の入賞者と同じで、所属が日本のジムでない入賞）に出る。
 読み方を変えたら SCAN を1つ上げると、古い読み方で読んだ大会を少しずつ（1回 MAX_MIN 分まで）読み直す。
 使い方: python3 fetchers/ibjjf_gs.py
 """
@@ -142,6 +142,11 @@ def load_athletes(path=os.path.join(DATA, 'ibjjf_gs', 'japan_athletes.tsv')):
     m = collections.defaultdict(list)
     for r in read_tsv(path):
         m[name_key(r['name_en'])].append((norm(r.get('team')).lower(), norm(r.get('name_ja'))))
+    if path.startswith(DATA):
+        # サイトで漢字の名前の日本の選手につながっているローマ字の名前と所属（data/en_links.tsv。「Yuta Shimada・Alliance」→ 嶋田裕太 など）も使う
+        for r in read_tsv(os.path.join(DATA, 'en_links.tsv')):
+            if romaji_name(r['name_en']) and len(re.findall('[\u4e00-\u9fff]', r['name_ja'])) >= 2 and len(norm(r['team'])) >= 3 and not (set(name_key(r['name_en']).split()) & KOREAN):
+                m[name_key(r['name_en'])].append((norm(r['team']).lower(), norm(r['name_ja'])))
     return m
 
 
