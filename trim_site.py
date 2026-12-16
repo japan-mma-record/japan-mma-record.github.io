@@ -11,7 +11,7 @@ update.yml の「サイトを作る」のあとで動く。ふだん（LIMIT よ
   4. それでも超えるとき：名前だけの選手（番号 n…）の静的ページ f/n….html を、小さい（試合の少ない）ものから。
      そのページへのリンクは 404.html がサイト内の選手の画面（index.html#f-番号）に移すので、今までどおり見られる。サイトマップからも外す
 使い方: python3 trim_site.py [_site]"""
-import glob, json, os, re, sys
+import glob, hashlib, json, os, re, sys
 
 LIMIT = 1_045_000_000
 
@@ -61,7 +61,7 @@ def share(page, c):
     if not c['top'] or not c['foot'] or page.count(a) != 1 or page.count(c['foot']) != 1 or page.index(a) > page.index(c['foot']):
         return page
     page = page.replace(c['font'], '', 1) if c['font'] else page
-    page = page.replace(a, '<script src=../h.js></script>').replace(c['foot'], '<script>F()</script>')
+    page = page.replace(a, f'<script src=../h.js{c.get("v", "")}></script>').replace(c['foot'], '<script>F()</script>')
     page = page.replace(_MAIN, '<script>M()</script>', 1).replace(_HEAD, '<script>T()</script>', 1)
     page = page.replace('</body></html>', '')   # HTML の決まりで書かなくてよい
     return page.replace(c['note'], '<script>N()</script>') if c['note'] else page
@@ -100,6 +100,7 @@ def trim(d, limit=LIMIT):
                     c = None
                     continue
                 js = shared_js(c)
+                c['v'] = '?' + hashlib.md5(js.encode()).hexdigest()[:6]   # 中身が変わったら別の住所になるように（見る人のブラウザーに残った前の h.js が使われないため）
                 with open(os.path.join(d, 'h.js'), 'w', encoding='utf-8', newline='') as fp:
                     fp.write(js)
                 size += len(js.encode())
