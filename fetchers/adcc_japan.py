@@ -155,6 +155,8 @@ def main():
         for u in LIST:
             t = fetch(u)
             ok += 'Organized By' in t
+            if 'Organized By' not in t:
+                print('一覧が読めない:', u, len(t), repr(re.sub(r'\s+', ' ', ' '.join(plain(t)))[:300]))
             urls += [x for x in listing(t) if x not in urls]
         if not ok:
             sys.exit('公式の結果の一覧が読めない（ページの書き方が変わったかもしれない）')
