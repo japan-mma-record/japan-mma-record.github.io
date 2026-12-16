@@ -1,7 +1,7 @@
 """ブラジルブログの「主な結果」の記事（漢字・カタカナの名前）と、公式結果（ローマ字の名前）を突き合わせて、data/en_links_manual.tsv に足す候補を出す。（作業D 16回目 2026-12-16）
 
 ASJJF・SJJJF・SJJIF・IBJJF の公式結果はローマ字の名前だけ。記事は同じ大会の上位の区分を漢字で書いている。
-同じ大会（記事の日付の12日前まで。SJJIF ワールドのように記事が続く大会がある）・同じ区分・同じ順位で、名前の読み（pykakasi、または漢字1字ずつの読み）がローマ字と合う人が1人だけのときだけ「同じ人」とする。
+同じ大会（記事の日付の12日前から3日後まで。IBJJF の大会の日付は最後の日のことがある。SJJIF ワールドのように記事が続く大会がある）・同じ区分・同じ順位で、名前の読み（pykakasi、または漢字1字ずつの読み）がローマ字と合う人が1人だけのときだけ「同じ人」とする。
 
 自動：btb_links.yml（毎週月・木）が `python3 fetchers/btb_links.py --auto` を動かし、今月と先月の記事でつながった人を
 data/auto/btb_links/links.tsv に足す（en_links.py が en_links_manual.tsv の次に見る）。
@@ -150,7 +150,7 @@ def links(arts, log=sys.stderr):
     for u, D, lines in arts:
         title = next((x for x in lines if '結果】' in x or '主な結果' in x), '')
         rows = btbrasil_podium.parse([f'【{x[1:]}】' if x.startswith('■') and '帯' in x else x for x in lines])
-        evs = [e for k in range(-12, 1) for e in day.get((D + datetime.timedelta(k)).isoformat(), [])]
+        evs = [e for k in range(-12, 4) for e in day.get((D + datetime.timedelta(k)).isoformat(), [])]
         print('記事', u, D, title[:60], len(rows), [e[1] for e in evs], file=log)
         for div, pl, nm, team in rows:
             c = canon(div)
