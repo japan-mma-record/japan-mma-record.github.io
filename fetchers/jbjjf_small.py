@@ -159,6 +159,10 @@ def one(url):
     nrest = 0
     seen = set()
     nbad = 0
+    # 同じ日の2つの大会が1つのスプレッドシートに入っていることがある（第8回全日本オープンと第13回全日本ノービスオープン 2022 など）。
+    # 記事の表彰台にある区分だけを使う（作業G 2026-12-16。ほかの大会の試合が混ざるのを防ぐ）
+    divs = {ja.norm(d) for d in re.findall(r'(\S+?(?:級|クラス|オープン))\s*優\s*勝', ja.text(h))}
+    divs |= {ja.norm(re.sub(r'[（(].*', '', r[0])) for r in ja.jp.parse(ja.jp.lines_of_html(h))}
     for sid in sheets:
         pub = f'https://docs.google.com/spreadsheets/d/{ja.dd(sid)}/pubhtml'
         ts = ja.tabs(fetch(pub) or '')
@@ -198,6 +202,8 @@ def one(url):
                         badd.add(b['division'])
             nbad += len(badd)
             for b in bb:
+                if divs and ja.norm(b['division']) not in divs:
+                    continue
                 if b['division'] in badd and (b['final'] or not b.get('rest')):
                     continue
                 if b.get('rest'):
