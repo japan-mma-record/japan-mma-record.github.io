@@ -230,6 +230,8 @@ def auto():
                 y, m = (y, m + 1) if m < 12 else (y + 1, 1)
     arts = []
     for num, date, title in bl.titles(months):
+        if re.search('結果|入賞|優勝', title) and not re.search('ASJJF|SJJJF|JBJJF|RIZIN|レポ', title):
+            print('題名', date, num, title)   # ログで、まだ入れていない大会の記事を探すため
         if '結果' in title and re.search('ASJJF|SJJJF|SJJIF|IBJJF|DUMAU|ドゥマウ', title, re.I) and date:
             u = bl.BASE + num + '.html'
             page = fetch(u)
