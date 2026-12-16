@@ -1749,6 +1749,23 @@ assert (_e['date'], [(x['match_no'], x['fighter1'], x['gym1'], x['fighter2'], x[
     ('3', '武内太陽', 'D-BLAZE', '奥田瑛太', '3RD Place', 'A 57kg', '1', '判定3-0', ''), ('201', 'ジャック・ジョンソン', 'HIDE GYM', '丁野四郎', '市原ジム', '', 'draw', '引き分け', '')]), _b
 print('学生キック・スック・ワンキントーンのアマチュア ok')
 
+# MuayThaiOpen のアマチュア・オヤジキック（ama_kick.yml。作業E 16回目）
+import saenchai_ama as _sa, oyazikick as _oy   # noqa: E402
+_t = _sa.text('<p>MuayThaiOpen９９　２０９９年５月２４日（日）GENスポーツパレス</p><p>少年Bクラス</p><p>２５Kg</p><p>第１試合　甲山太郎（TSKJapan）　VS　乙川　次郎（HIDEGYM)<br>　〇　×</p><p>第２試合　丙（尚武会） VS 丁（HEAT)<br>× TKO 〇</p>'
+              '<p>一般Cクラス</p><p>第３試合<br>ミドル級<br>戊野（フリー） VS 己（STS）<br>ドロー</p><p>第４試合　庚（STS） VS 辛（STS）<br>勝敗なし</p><p>タイトルマッチ</p><p>LPNJ３０Kg</p><p>第５試合　壬（STS） VS 癸（KNOCK OUTクロスポイント大泉）<br>×　〇</p>')
+(_e, _b), = _sa.parse(_t)
+assert (_e['date'], _e['name'], _e['venue']) == ('2099-05-24', 'MuayThaiOpen99 アマチュア大会', '東京・GENスポーツパレス'), _e
+assert [(x['match_no'], x['title'], x['fighter1'], x['gym1'], x['fighter2'], x['gym2'], x['winner'], x['method']) for x in _b] == [
+    ('1', '少年Bクラス 25kg', '甲山太郎', 'TSK JAPAN', '乙川次郎', 'HIDE GYM', '1', ''), ('2', '少年Bクラス 25kg', '丙', '尚武会', '丁', 'HEAT', '2', 'TKO'), ('3', '一般Cクラス ミドル級', '戊野', 'フリー', '己', 'STS', 'draw', '引き分け'),
+    ('5', 'タイトルマッチ ルンピニージャパン 30kg', '壬', 'STS', '癸', 'KNOCK OUTクロスポイント大泉', '2', '')], _b
+_m = '<div class="mbm"><div class="number">%s<span class="tar">%s</span></div><div class="flex tac"><div><p>%s<br><small>%s</small></p><p class="%s">%s</p></div><div><p><strong>%s</strong><br><small>%s</small></p><p class="%s"><small>%s</small></p></div></div></div>'
+_b = _oy.bouts(_m % ('第1試合', 'オヤジライト級（65kg以下）', '<small>地獄の拳</small>甲山　太郎②', 'Aジム', 'lose', '×', '「必殺」乙川', 'Bジム', 'win', '◎<br>2RKO') + _m % ('第2試合', 'オナゴ', '丙', 'A', 'win', '◯ 3-0判定勝利', '丁', 'B', 'lose', '×')
+               + _m % ('第3試合', '', '戊', 'A', 'draw', '△', '己', 'B', 'draw', '△') + _m % ('第4試合', '', '庚', 'A', 'win', '◯不戦勝', '辛', 'B', 'lose', '×'), 'x')
+assert [(x['match_no'], x['title'], x['fighter1'], x['gym1'], x['fighter2'], x['winner'], x['method'], x['round']) for x in _b] == [
+    ('1', 'オヤジライト級(65kg以下)', '甲山太郎', 'Aジム', '乙川', '2', 'KO', '2'), ('2', 'オナゴ', '丙', 'A', '丁', '1', '判定3-0', ''), ('3', '', '戊', 'A', '己', 'draw', '引き分け', '')], _b
+assert _oy.when('<p>マーシャルワールドpresents</p>第18回オヤジ・オナゴキック 関東大会(大森ゴールドジム) 2099年11月8日（日）') == ('2099-11-08', '東京・ゴールドジムサウス東京アネックス')
+print('MuayThaiOpen アマチュア・オヤジキック ok')
+
 # 決まり手の欄に残ったラウンド・時間・かっこ書き（作業A 122回目）
 for _m, _w in (('3R3分00秒 判定3-0 Ref:梅木 J:小池29-26, 金子30-29', '判定3-0'), ('3Ｒ判定3-0', '判定3-0'), ('1R 2分12秒', ''), ('（不戦勝）', '不戦勝'),
                ('（ドクターストップによる不戦勝）', '不戦勝（ドクターストップ）'), ('ローブローによる反則', '反則（ローブロー）'), ('47秒 KO', 'KO'), ('3R終了（勝敗無し）', '勝敗なし'),

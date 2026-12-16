@@ -61,7 +61,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | レキオバトル名護（lequio.yml。作業E、2026年12月16日から） | 毎週水曜 7:41（予備：金曜 21:17） | fetchers/lequio.py（公式ブログ lequiobattle.blog.jp の試合結果の記事。プロとアマチュア・ミニ大会。data/mh_lequio_official/ に書く） |
 | アマチュアキック NEXT☆LEVEL（next_level.yml。作業E、2026年12月16日から） | 毎週水曜 7:13（予備：金曜 21:49） | fetchers/next_level.py（BOUTREVIEW の NEXT☆LEVEL の結果の記事。前に週刊ファイトから入れた大会は data/mh_next_level_kick/、ここからは data/mh_next_level_br/） |
 | 地方・アマチュアのキックの公式の結果（seiiki.yml。作業E、2026年12月16日から） | 毎週火曜 7:23（予備：木曜 21:33） | 1つの自動にまとめた8つの取り込み：fetchers/seiiki.py（宮城の HARDCORE聖域・聖域チャレンジ）・go_one.py（大阪の剛腕 GO-ONE）・mondomuyou.py（岡山の問答無用）・okinawa_kick.py（琉球かきだみし・全沖縄アマチュア。PDF）・nicemiddle.py（NICE MIDDLE）・njkf_explosion.py（NJKF のアマチュア EXPLOSION。PDF）・rise_nova.py（RISE Nova）・nmf_brave.py（東北格闘技連合会の BRAVE。58回から。ブログは EUC-JP、結果は左右2列の PDF） | data/mh_seiiki・mh_go_one・mh_mondo_muyou・mh_rka・mh_rka_ama・mh_nice_middle・mh_njkf_explosion・mh_rise_nova・mh_nmf_brave | あり（それぞれ公式の結果1〜2つ） |
-| アマチュアのキックの公式の結果2（ama_kick.yml。作業E、2026年12月16日から） | 毎週水曜 6:41（予備：金曜 20:17） | knockout_ama.py（KNOCK OUT アマチュア、knockoutkb.com の「試合結果」の記事）・smashers.py（JAKF の SMASHERS、kick-innovation.com）・firstmatch.py（大阪の FIRSTMATCH／THEFIGHTDAY と GKL）・kpkb_ama.py（KPKB アマチュアキックボクシング九州大会。ブログと結果の PDF）・gakusei_kick.py（学生キック、gakuseikick.net）・suk_ama.py（スック・ワンキントーンのアマチュア大会、suk-wankingthong.com） | data/mh_knockout_ama・mh_smashers・mh_firstmatch・mh_gkl・mh_kpkb_ama・mh_gakusei_kick・mh_suk_ama | あり（書き方の見本を1つずつ） |
+| アマチュアのキックの公式の結果2（ama_kick.yml。作業E、2026年12月16日から） | 毎週水曜 6:41（予備：金曜 20:17） | knockout_ama.py（KNOCK OUT アマチュア、knockoutkb.com の「試合結果」の記事）・smashers.py（JAKF の SMASHERS、kick-innovation.com）・firstmatch.py（大阪の FIRSTMATCH／THEFIGHTDAY と GKL）・kpkb_ama.py（KPKB アマチュアキックボクシング九州大会。ブログと結果の PDF）・gakusei_kick.py（学生キック、gakuseikick.net）・suk_ama.py（スック・ワンキントーンのアマチュア大会、suk-wankingthong.com）・saenchai_ama.py（MuayThaiOpen のアマチュア大会、saenchai-gym.com/amataikai2019.html）・oyazikick.py（オヤジキック・オナゴキック、oyazikick.com） | data/mh_knockout_ama・mh_smashers・mh_firstmatch・mh_gkl・mh_kpkb_ama・mh_gakusei_kick・mh_suk_ama・mh_saenchai_ama・mh_oyazikick | あり（書き方の見本を1つずつ） |
 | 鹿砦社通信の観戦記からキック（rokusaisha.yml、104回目） | 毎週木曜 5:40 | fetchers/roku_add.py --auto（rokusaisha.com の格闘技のカテゴリの一覧の最初の3ページで、まだ読んでいない記事。堀田春樹さんの観戦記に全試合の結果と所属がある。新日本キック・ジャパンキック・全日本キック・NJKF・NKB・WPMF など） | data/roku_*（団体ごと。build.py が同じ日の同じ団体の大会にまとめ、無い大会を作る。既にある大会には、両方の選手とも名前の似ていない勝敗のある試合だけ足す） | あり（KICK Insist 29・MAGNUM.42・SAMURAI WARRIORS vol.5 の記事） |
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
@@ -2172,11 +2172,16 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 勝敗の決め方：○×の印と「勝者」の行を見る。「判定0-3」のように赤-青の順で書く大会で印と点が逆の試合は、勝者を空にした。SMASHERS の一部の大会は勝った方の点を先に書くので、その大会では点の向きを見ない（fetchers/smashers.py）。Bigbang 第61・62回は勝った方のマスに色が付いているだけで決まり手は書かれていない。色の無い試合は入れていない。
   - SMASHERS の「東京・大森大会」はゴールドジムサウス東京アネックス、「新宿大会」は新宿FACE、「品川大会」は品川インターシティホール（どれも募集の記事に会場がある）。はじめてのガチスパー（非公式のスパーリング大会）は入れていない。
   - 甲斐拳・SMASHERS の「ＭＷＳ」は同じ選手がほかの大会で「マイウェイスピリッツ」と書かれているので、マイウェイスピリッツにそろえた。
-- 2026年12月16日（作業E 16回目）：アマチュアのキックとムエタイの公式の結果を足した（build.py の取り込みの一覧の mh5m〜mh5q。次の文字は mh5r）。
+- 2026年12月16日（作業E 16回目）：アマチュアのキックとムエタイの公式の結果を足した（build.py の取り込みの一覧の mh5m〜mh5s。次の文字は mh5t）。
   - 毎週の自動（ama_kick.yml）：学生キック（fetchers/gakusei_kick.py。公式の固定ページと、公式に結果の無い選手権は eFight の【学生キック】の記事。2013年〜）・スック・ワンキントーンのアマチュア大会（fetchers/suk_ama.py。2021年〜。ジム名のゆれは data/mh_suk_ama/gyms.tsv でそろえる。新しい書き方が出たらここに足す）。
   - 手で一度だけ：学生キックの2006〜2012年（data/mh_gakusei_kick_old。日大新聞 nu-press.net の記事にある試合だけ）・ジャパンキックのアマチュア第1・5・6回（data/mh_jka_ama。第2〜4回と第7回からは結果の記事が見つからない）・BOM のアマチュア（data/mh_bom_ama。WMC JAPAN・MFP の大会を含む。2013〜2025年。https://bom.tokyo/amateur_resultlist_table/ の PDF。新しい PDF が出たら手で足す）。
   - BOM の PDF は文字の入り方が特殊で pdftotext では丸の印が取れない。pypdfium2 で文字と丸の線の位置を読み、文字の無い7つの PDF は目で書き写した。○が両方に付いた2013年5月12日の第30試合は勝者を空、名前が文字化けしている2018年2月4日の第11試合と、勝者が食い違う2016年11月6日の第42試合は入れていない。2014年5月6日の PDF の中のプロの試合（WPMF）は入れていない。
   - 学生キックの2024年11月16日の鈴木オマル 対 豊田将史は、公式の○の位置と採点が逆。eFight の記事と採点に合わせて豊田の勝ちにした。2013年11月30日の田中大樹 対 岡田宏生は決められないので勝者を空にした。
+  - MuayThaiOpen のアマチュア（fetchers/saenchai_ama.py、data/mh_saenchai_ama）：1ページに第54回・53回・52回・51回・45回・44回が載っている。第51回（2025年12月6日）は対戦カードだけなので入れていない。第45・44回は会場が書かれていないので空。46〜50回は結果のページが無い。新しい大会は自動で入る。
+  - オヤジキック・オナゴキック（35歳からの大会。団体 oyaji_kick。fetchers/oyazikick.py、data/mh_oyazikick）：公式の試合結果の全部（2015〜2026年の76大会・約2,900試合）。第1〜18回と関東第2・3回は前の形のページ（https://www.oyazikick.com/result/ ）から手で一度だけ（番号は k日付）。2021年11月からの大会は「…-result」のページで、新しい大会は自動で入る（日付と会場は「…-summary」のページから）。
+    - 2025年10月より前の大会のページには日付が無いので、公式ブログ（oyazikick.hatenablog.com）の年間予定と各賞の記事・公式 YouTube の題名・出場したジム（総合格闘技エンカウンター）の記事で確かめて入れた。**第3回オナゴキック関西（2023年10月）と第5回オナゴキック関西（2024年11月）は日付の出典が見つからないので入れていない**（日が分かったら `python3 fetchers/oyazikick.py` の前に events.tsv に日付の行を足す。自動では毎週「日付が分からない」と出る）。
+    - 第7回は公式に「2018.3.1」（木曜日）と書かれている。日付の書き間違いかもしれないが、ほかの出典が無いのでそのまま。第1回関東（2019年5月26日）は観戦記から時間まで入っている e21079 があるので入れていない。HOOST CUP・BRIDGE の提供試合もそれぞれの大会にあるので入れていない。
+    - 名前の前のキャッチコピー（「地獄のピストン」など別の行のもの）は外した。印だけの「○」は決まり手を空に、「◎」は KO にした。1文字・英字だけのリングネームは、ほかの団体の同じ名前と混ざらないように data/split_person.tsv で約200人分けた。
   - 同じ名前の別人は data/split_person.tsv に足した（大人の選手と、アマチュアの子ども・学生など）。
 
 
