@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.environ.get('GITHUB_REPOSITORY') or 'japan-mma-record/japan-mma-record.github.io'
 # 自動で読んでいる団体（data/<フォルダ>/events.tsv）。data/auto/ の下は団体の欄で分ける
 DIRS = {'rise': 'RISE', 'knockout': 'KNOCK OUT', 'njkf': 'NJKF', 'deepkick': 'DEEP☆KICK', 'bigbang': 'Bigbang', 'hoostcup': 'HOOST CUP',
-        'nkb': 'NKB', 'jka': 'ジャパンキック', 'k1wgp': 'K-1', 'krush': 'Krush', 'shootboxing': 'シュートボクシング', 'breakingdown': 'BreakingDown', 'one': 'ONE'}
+        'nkb': 'NKB', 'jka': 'ジャパンキック', 'k1wgp': 'K-1', 'krush': 'Krush', 'shootboxing': 'シュートボクシング', 'breakingdown': 'BreakingDown', 'one': 'ONE', 'bom': 'BOM', 'mh_innovation': 'INNOVATION'}
 
 
 def limit_days(crons):

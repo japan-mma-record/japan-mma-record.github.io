@@ -2015,3 +2015,39 @@ _br, _bs = _bh.build([_bp], {'2026'}, _bn, _be, {})
 assert [(k, d['w'], d['l'], d['m'], dv, d['st']) for k, e, d, dv, ru in _br] == [('j1', '山田太郎', 'Bob Smith', '一本（バックチョーク）', 'アダルト黒帯 ライト級', 'SF'), ('j1', 'Carlos Pereira', '山田太郎', 'ポイント4-2', 'アダルト黒帯 ライト級', 'F')], _br
 assert len(_bh.build([_bp], {'2026'}, _bn, _be, {'j1': [('Carlos Pereira', '山田太郎')]})[0]) == 1 and dict(_bs) == {('Polaris 99', '2026'): 1}   # もう入っている試合は足さない
 print('BJJ Heroes の戦績表 ok')
+
+# 作業A 125回目：BOM 公式の結果ページ（fetchers/bom.py）
+import bom as _bom
+_e, _b = _bom.parse(read('bom_52.html'))
+assert _e == {'date': '2026-12-13', 'name': 'Shimizu presents BOM 52', 'venue': '横浜大さん橋ホール'} and len(_b) == 16, (_e, len(_b))
+assert [(_x['fighter1'], _x['gym1'], _x['winner'], _x['fighter2'], _x['method'], _x['round'], _x['time']) for _x in _b[-3:]] == [
+    ('藤原乃愛', '尚武会フジワラムエタイジム', '1', 'マフィア・ペットノンキー', '判定3-0', '', ''), ('佐野天馬', 'K-1 GYM SAGAMI-ONO KREST', '1', '林京平', 'KO', '3', '1:21'),
+    ('羅向', 'ZERO', '2', 'ダウサヤーム・ウォーワンチャイ', 'KO', '3', '2:00')], _b[-3:]
+for _s, _w in (('TKO　4R42秒　※ドクターストップ', ('TKO（ドクターストップ）', '4', '0:42')), ('判定　延長1R 判定 0-3 (9-10,10-9,9-10)', ('延長判定3-0', '', '')), ('判定 KO 2R 28秒 肘打ち', ('KO', '2', '0:28')),
+               ('ドロー　判定0-1 ※47-48、48-48×2', ('判定1-0', '', '')), ('3-0(29-28,29-28,30-28)', ('判定3-0', '', '')), ("3R 1,34\" TKO 肘打ちによるカット", ('TKO', '3', '1:34')), ('KO 延長R20秒 ※左ヒジ', ('KO', '', ''))):
+    assert _bom.method_of(_s)[1:] == _w, (_s, _bom.method_of(_s))
+
+# 作業A 125回目：INNOVATION 公式の結果ページ（fetchers/innovation.py）
+import innovation as _inn
+_e, _b = _inn.parse(read('innovation_178.html'), '178')
+assert (_e['date'], _e['name'], _e['venue'], _e['cls']) == ('2026-12-06', 'UNRIVALED-6', '品川インターシティホール', 'innovation') and len(_b) == 9, (_e, len(_b))   # 第5試合は不戦勝なので入れない
+assert [(_x['fighter1'], _x['gym1'], _x['winner'], _x['fighter2'], _x['gym2'], _x['method'], _x['round'], _x['rule']) for _x in (_b[0], _b[2], _b[-1])] == [
+    ('清水律', 'ストライフキックボクシングジム', '1', '乃美遥斗', 'BANG BANG GYM', '判定3-0', '', 'アマチュア（立ち技）'), ('上野玲雄', 'LEO GYM', '2', '洸冴', '拳伸ジム', 'TKO', '3', 'キック'),
+    ('吉角綾真', 'マイウェイジム', '2', 'マグナムカンタ', '直心会', 'KO', '3', 'キック')], _b
+_e, _b = _inn.parse(read('innovation_61.html'), '61')
+assert _e['date'] == '2015-06-14' and (_b[2]['fighter1'], _b[2]['gym1'], _b[2]['winner'], _b[2]['fighter2'], _b[2]['gym2'], _b[2]['method'], _b[2]['round'], _b[2]['time']) == (
+    '櫻井嵐', '橋本道場', '1', '五十嵐悠斗', 'ウルフキックボクシングジム', 'TKO', '1', '1:30'), _b[2]
+_e, _b = _inn.parse(read('innovation_15.html'), '15')
+assert [(_x['fighter1'], _x['gym1'], _x['winner'], _x['method']) for _x in _b[-2:]] == [('中務幸信', '多田ジム', '2', '延長判定3-0'), ('TARO', '月心会', '1', '判定3-0')], _b[-2:]
+for _s, _w in (('KO 2R 1分7秒', ('KO', '2', '1:07')), ('判定 3-0(28-30・29-30・28-29)', ('判定3-0', '', '')), ("2R 2'20\" KO", ('KO', '2', '2:20')), ('2Rテクニカル判定3-0(3者共20-18)', ('負傷判定3-0', '', '')),
+               ('1R1分12秒TKO(ドクターストップ、ヒジによるカット)', ('TKO（ドクターストップ）', '1', '1:12'))):
+    assert _inn.method_of(_s) == _w, (_s, _inn.method_of(_s))
+
+# 作業A 125回目：PFC 公式の結果ページ（fetchers/pfc.py）
+import pfc as _pfc
+_d, _n, _v, _b = _pfc.parse(read('pfc_42.html'))
+assert (_d, _n, _v, len(_b)) == ('2026-10-11', 'PFC.42 / STONES＆ROOKIES', '北海道・札幌PODアリーナ', 18), (_d, _n, _v, len(_b))
+assert [(_x['fighter1'], _x['gym1'], _x['winner'], _x['fighter2'], _x['method'], _x['round'], _x['time'], _x['rule']) for _x in (_b[1], _b[-1], _b[-2])] == [
+    ('青木大地', 'POD GYM', '2', '中西テツオ', '延長判定3-0', '', '', 'MMA'), ('松田空', 'アルバトロス', '1', '田森公貴', 'TKO', '1', '0:54', 'MMA'),
+    ('SHA-MAN', 'オウプネス札幌', 'draw', '石垣優', '引き分け（時間切れ）', '', '', 'MMA')], _b
+assert _pfc.method_of('2:09 三角絞め', '', False) == ('一本（三角絞め）', '', '2:09') and _pfc.method_of('2R判定3-0', '', False) == ('判定3-0', '', '')

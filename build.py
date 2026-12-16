@@ -95,6 +95,36 @@ def dec_full_time(title, method, winner):
             return '', ''
     return str(int(n)), '%d:%02d' % (int(mi), int(se or 0))
 
+def same_by_one(cur, a1, a2, x, sbn):
+    """公式の一覧の試合 x（名前 a1・a2 はそろえたもの）と同じ試合を、前からある試合 cur から探す。
+    片方の選手が同じ（一方の名前がもう一方を含むのも可。2字以上）で、その選手の勝ち負け・決まり手の種類（判定／KO など／引き分け）が同じ、R も（両方にあれば）同じで、
+    候補がちょうど1つのときだけ。返すのは (試合, 左右が逆か)。見つからなければ (None, None)"""
+    def same(p, q):
+        return bool(p and q) and (p == q or (min(len(p), len(q)) >= 2 and (p in q or q in p)))
+
+    def kind(m):
+        m = m or ''
+        return '判定' if '判定' in m else 'KO' if re.search(r'KO|ストップ|続行|タオル|反則|失格', m) else '分け' if re.search(r'分け|ドロー', m) else ''
+    w = x.get('winner') or ''
+    hits = []
+    for b in cur:
+        c1, c2, bw = sbn(b.get('fighter1')), sbn(b.get('fighter2')), b.get('winner') or ''
+        for fl in (False, True):
+            p, q = (c2, c1) if fl else (c1, c2)
+            if not (same(p, a1) or same(q, a2)):
+                continue
+            if bw != ({'1': '2', '2': '1'}.get(w, w) if fl else w):
+                continue
+            kb, kx = kind(b.get('method')), kind(x.get('method'))
+            if w in ('1', '2') and kb and kx and kb != kx:
+                continue
+            if 'KO' in (kb, kx) and b.get('round') and x.get('round') and str(b['round']) != str(x['round']):
+                continue
+            hits.append((b, fl))
+            break
+    return hits[0] if len(hits) == 1 else (None, None)
+
+
 def dec_kind(m):
     """判定の試合の決まり手の種類（「延長判定…」か「判定…」か）。判定でないものはそのまま。採点の書き方の違いは同じとみなす。"""
     m = re.sub(r'\s', '', unicodedata.normalize('NFKC', m or ''))
@@ -944,6 +974,7 @@ def load():
                'ajkf': ('ajkf', 'krush')}   # 2008〜2009年の Krush は全日本キックの主催で、GBR の速報は ajkf として載せている（K-1 公式の Krush の大会にまとめる。93回目）
     # KHAOS は K-1 公式では Krush-EX の一覧にある（eFight・BOUTREVIEW の記事の KHAOS は同じ日の公式の大会にまとめる。92回目）
     BMX = ('deep', 'nexus', 'grachan', 'shooto')
+    OFFLATE = ('bom', 'mh_innovation', 'mh_inno_tenkaichi', 'mh_inno_smashers', 'mh_pfc', 'mh_kos')
     for SRCDIR, PKEY, EPRE, RULE, GYMOK in (('shootboxing', 'shoot_boxing', 'sb', 'キック', True), ('ganryujima', 'ganryujima', 'gr', '', False),
                                              ('k1wgp', 'k1', 'k1g', 'キック', False), ('krush', 'krush', 'kr', 'キック', False), ('krush_ex', 'krush', 'kx', 'キック', False),
                                              # UWF系（fetchers/uwf.py。プロレス試合結果データベースの各大会の記事）。UWFルールの試合は MMA の戦績に数えない（管理者の指示 2026-12-12「これも入れて」）
@@ -1209,6 +1240,15 @@ def load():
                                              ('mh_tenkaichi', 'tenkaichi_fight', 'mh5tn', 'キック', True),
                                              # 124回目：NAGOYA KICK（KCJ）の公式の大会データベースの27大会（fetchers/kcj.py、一度だけ）
                                              ('kcj_official', 'nagoya_kick', 'kcj', 'キック', True), ('kcj_ama', 'central_kick', 'kca', 'キック', True),
+                                             # BOM 公式（fetchers/bom.py、毎週。作業A 125回目）。前からある大会（eFight・BOUTREVIEW）の番号が変わらないように後ろで読み、抜けた試合・所属・R・時間だけ足す
+                                             ('bom', 'bom', 'bmt', 'キック', True),
+                                             # INNOVATION 公式（fetchers/innovation.py、毎週。作業A 125回目）。同じく後ろで読む。TENKAICHI・SMASHERS は同じ公式に載っている昔の大会
+                                             ('mh_innovation', 'japan_kickboxing_innovation', 'ink', 'キック', True), ('mh_inno_tenkaichi', 'tenkaichi_fight', 'int', 'キック', True),
+                                             ('mh_inno_smashers', 'smashers', 'ins', 'キック', True),
+                                             # PFC（札幌）公式（fetchers/pfc.py、毎週。作業A 125回目）。プロ・アマチュア・組技の G-FIGHT
+                                             ('mh_pfc', 'pound_4_pound_fighting_championship', 'pfo', '', True),
+                                             # KING OF STRIKERS（福岡）の主催者のブログの試合結果（2011〜2021年。fetchers/kos_blog.py。作業A 125回目）
+                                             ('mh_kos', 'king_of_strikers', 'kso', 'キック', True), ('mh_kos_ama', 'king_of_strikers_ama', 'ksa', 'アマチュア（立ち技）', True),
                                              ('gap_bouts', 'kick_gap', 'gap', 'キック', True)):
         if not URLDATES:
             for p in sorted(glob.glob(os.path.join(DATA, '*', 'events.tsv'))):
@@ -1219,7 +1259,7 @@ def load():
                         URLDATES[r['url']].add(r['date'])
         EFIGHT108 = {'efight_mtsf', 'efight_jambull', 'efight_goat', 'efight_burst', 'efight_tenkaichi', 'efight_bout1', 'efight_bout2', 'efight_zone',
                      'efight_nknl', 'efight_sbattle', 'efight_mone', 'efight_standup', 'efight_suk', 'efight_chakuriki', 'efight_norainu', 'efight_bungeling',
-                     'efight_tribelate', 'efight_oraora', 'efight_apkf', 'efight_blade', 'efight_arousal', 'efight_legend'}
+                     'efight_tribelate', 'efight_oraora', 'efight_apkf', 'efight_blade', 'efight_arousal', 'efight_legend', 'bom'}
         sbb = collections.defaultdict(list)
         for r in read_tsv(os.path.join(DATA, SRCDIR, 'bouts.tsv')):
             if NOT_NAME.search(r.get('fighter1') or '') or NOT_NAME.search(r.get('fighter2') or ''):   # 記事に「調整中」「第5試合勝者」と書かれたままの試合は入れない（118回目）
@@ -1282,10 +1322,20 @@ def load():
                 continue
             if SRCDIR == 'pw_rings' and eid:
                 continue
+            if not eid and SRCDIR in OFFLATE and r['url'] not in EVFIX_SEP:
+                # 公式のページの日付が記事を書いた日のことがある（INNOVATION）ので、前後5日の同じ団体の大会に、同じ選手が半分以上出ていればその大会（作業A 125回目）
+                mine = {sbn(alias(x[k])) for x in sbb.get(r['sb_id'], []) for k in ('fighter1', 'fighter2')}
+                for dd in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5):
+                    for c in sb_day.get((datetime.date.fromisoformat(r['date']) + datetime.timedelta(days=dd)).isoformat(), []):
+                        n0 = {sbn(b.get(k)) for b in bouts[c] for k in ('fighter1', 'fighter2')}
+                        if not eid and len(mine & n0) >= max(3, min(len(mine), len(n0)) / 2):
+                            eid = c
             newev = not eid
             if not eid:
                 eid = EPRE + r['sb_id']
                 events[eid] = {'event_id': eid, 'promotion': PKEY, 'date': r['date'], 'name': methods.event_name(r['name']), 'venue': r['venue'], 'sources': r['url']}
+                if SRCDIR in OFFLATE and r['url'] not in EVFIX_SEP:
+                    sb_day[r['date']].append(eid)   # 第1部・第2部が別のページの大会を1つにする（作業A 125回目）
             elif r['url'] not in (events[eid].get('sources') or '').split():
                 events[eid]['sources'] = ((events[eid].get('sources') or '') + ' ' + r['url']).strip()
             if not events[eid].get('venue') and r.get('venue'):
@@ -1335,6 +1385,8 @@ def load():
                                 break
                         if ob:
                             break
+                if not ob and SRCDIR in OFFLATE:   # 前からある大会に後から足す公式の一覧：片方の選手が同じで、勝ち負けと決まり手の種類が同じなら同じ試合（外国の選手・ジム名付きのリングネームの書き方が違うため。作業A 125回目）
+                    ob, fzflip = same_by_one(cur[:ncur0], sbn(f1), sbn(f2), x, sbn)   # 同じ公式の中では見ない（トーナメントで何試合もする選手がいる）
                 if ob:
                     c1 = sbn(ob.get('fighter1'))
                     flip = not (c1 == sbn(f1) or c1.startswith(sbn(f1)) or sbn(f1).startswith(c1))
