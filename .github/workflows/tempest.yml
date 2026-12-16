@@ -1,0 +1,31 @@
+name: THE TEMPEST・WINDY（IMSA）公式の試合結果の取り込み
+on:
+  schedule:
+    - cron: '27 21 * * 3'   # 毎週木曜 日本時間 6:27
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tempest
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pdfplumber && python3 fetchers/tempest.py
+      - run: python3 fetchers/windy.py
+        if: always()
+      - name: 保存
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/mh_tempest data/mh_imsa
+          git diff --cached --quiet && exit 0
+          git commit -m "THE TEMPEST・IMSA 公式の試合結果を取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

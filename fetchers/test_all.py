@@ -2066,3 +2066,21 @@ import kos_blog as _kos
 _r = _kos.parse('第1試合 ライト級 3分3R\n原田直樹(Booch Beat)○ VS 矢野真也(REALDEAL) 3-0\nメインイベント フェザー級\n田中康行(錬成塾) VS KING皇兵(SFK)\n5R判定 勝者 KING皇兵 *KINGが初代KOSフェザー級王者となる。', 'pro')
 assert [(x['fighter1'], x['winner'], x['fighter2'], x['method']) for x in _r] == [('原田直樹', '1', '矢野真也', '判定3-0'), ('田中康行', '2', 'KING皇兵', '判定')], _r
 print('主催者のブログの試合結果（蹴拳・KOS）ok')
+
+# 作業A 125回目：NEXT☆LEVEL 公式（fetchers/next_level_official.py）
+import next_level_official as _nlo
+_r = _nlo.parse('NEXT☆LEVEL関西 13\n2014年3月16日（日）\n会場：堺市・大浜体育館\n■ジュニアAクラス 2分×2R（10:30）\n第1試合 25kg\n× 関本 滝（隆拳塾）\n○ 高尾愛心（TIA辻道場）\n判定1-2（20-19/19-20/19-20）\n第2試合 ３０Kg以下\n◎ 中村 琉亜（一心会）\n× 今川 晴（NJKF誠輪ジム）\nTKO 1R 1分00秒')
+assert _r[:3] == ('NEXT☆LEVEL関西 13', '2014-03-16', '大阪・堺市立大浜体育館') and [(x['fighter1'], x['gym1'], x['winner'], x['fighter2'], x['method'], x['round'], x['time']) for x in _r[3]] == [
+    ('関本滝', '隆拳塾', '2', '高尾愛心', '判定2-1', '2', '2:00'), ('中村琉亜', '一心会', '1', '今川晴', 'TKO', '1', '1:00')], _r
+_r = _nlo.parse('NEXT☆LEVEL中四国 1\n2010年 4月25（日）\n▼ジュニア Cクラス 1分2R 【 赤コーナー／青コーナー 】 【 階級 】\n第2試合 ○（拳之会）畑 祐真 VS 中山 渉（拳之会）× -40kg ex 3-0')[3]
+assert [(x['fighter1'], x['winner'], x['fighter2'], x['method'], x['title']) for x in _r] == [('畑祐真', '1', '中山渉', '延長判定3-0', 'ジュニア Cクラス 1分2R -40kg')], _r
+assert _nlo.key('/kansai/2026/next-level%E9%96%A2%E8%A5%BF-114/') == 'k114' and _nlo.key('/chushikoku/2010/1/') == 'c1' and _nlo.key('/kansai/2026/') == ''
+# 作業A 125回目：THE TEMPEST（fetchers/tempest.py）・IMSA（fetchers/windy.py）
+import tempest as _tmp
+_r = _tmp.parse([('第1試合 U15キックCクラス -30.0kg', ''), ("[赤]○大浪 航聖(T'sキックボクシングジム)", ''), ('[青]×猪野 蓮人(WIVERN)', ''), ('第2試合 一般 -60kg', ''), ('亀井 皇月 (FORTUNA) VS 有岡 澪音 (Be cool) [○]', ''),
+                 ('第3試合 一般', ''), ('[赤] 廣井 幸生/ヒロイ コウセイ(KAGAYAKI/カガヤキ)', 'red'), ('[青] 有岡 澪音/アリオカ レイン(Be cool/ビークール)', '')])
+assert [(x['fighter1'], x['winner'], x['fighter2'], x['gym2']) for x in _r] == [('大浪航聖', '1', '猪野蓮人', 'WIVERN'), ('亀井皇月', '2', '有岡澪音', 'Be cool'), ('廣井幸生', '1', '有岡澪音', 'Be cool')], _r
+import windy as _win
+_r = _win.parse('<p>2025.03.30</p><p>第3回</p><p>『IMSA+</p><p>SUKWANCHAI』</p><p>第七試合 IMSA バンタム級タイトルマッチ 3分5Ｒ</p><p>🟥🇹🇭 ●ヌアシラーS.R.K（TeamS.R.K）</p><p>VS</p><p>🟦🇯🇵 ○桂 英慈（クレイン）</p>')
+assert [(e['date'], e['name'], [(x['title'], x['fighter1'], x['winner'], x['fighter2'], x['gym2']) for x in r]) for e, r in _r] == [('2025-03-30', 'IMSA+SUKWANCHAI vol.3', [('IMSA バンタム級タイトルマッチ 3分5R', 'ヌアシラーS.R.K', '2', '桂英慈', 'クレイン')])], _r
+print('NEXT☆LEVEL 公式・THE TEMPEST・IMSA ok')
