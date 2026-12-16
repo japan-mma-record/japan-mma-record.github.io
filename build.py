@@ -3335,6 +3335,11 @@ def main():
             fid = split_id(nm, p[3] or '', p[0]) or here.get(key) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
             if fid and fid not in fout:
                 fout[fid] = [fighters.get(fid, nm), '', 1]
+            if re.fullmatch(r'[A-Z]\. ?\S+', nm) and not fid.startswith('f'):   # IBJJF がキッズの名前を頭文字だけにしているもの（「J. Choi」など）は、ジムが違えば別の人なので、ジムごとに分ける（作業H 2026-12-16 10回目）
+                fid = 'n' + hashlib.md5((norm(nm) + '@' + gkey(p[3] or '')).encode()).hexdigest()[:9]
+                SPLITID.add(fid)
+                if fid not in fout:
+                    fout[fid] = [nm, '', 1]
             if not fid:
                 fid = 'n' + hashlib.md5(norm(nm).encode()).hexdigest()[:9]
                 if fid not in fout:
@@ -3482,6 +3487,20 @@ def main():
     _merge(_fmap)
     _fg.append(_fullgym())
     _ndv += _samediv()
+    # ローマ字の名前が同じだけの別の人の試合を、別の選手ページに分ける（bjjsame.strays。作業H 2026-12-16 10回目）。分けたあと、同じジムの同じ読みの選手がいれば下の by_reading がつなぐ
+    _sto, _snew = bjjsame.strays(bout_out, PF, {f: v[0] for f, v in fout.items()}, gkey, _dt)
+    for f, nm in _snew.items():
+        if f not in fout:
+            fout[f] = [nm, '', 1]
+    for (k, i, n), f in _sto.items():
+        r = bout_out[k][i]
+        for b in bouts.get(k, []):
+            for x in ('1', '2'):
+                if b.get(f'fighter{x}') == r[n + 1] and b.get(f'fighter{x}_id') == r[n] and (b.get('weight') or '') == (_w0.get((k, i), r[9]) or ''):
+                    b[f'fighter{x}_id'] = f
+        _moved.add(r[n])
+        r[n] = f
+    print(f'ローマ字の名前が同じだけの別の人に付いていた試合を分けた: {len(_sto):,}人分（{len(_snew):,}ページ）')
     # ローマ字だけの小さい選手ページ（5件以下）を、同じ読みのローマ字・同じジムの選手のページにつなぐ（bjjsame.by_reading。作業H 2026-12-16 7回目）
     _rmap = bjjsame.by_reading(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey, _dt, set(SPLITID))
     _merge(_rmap)

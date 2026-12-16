@@ -3,7 +3,7 @@
 ASJJF・IBJJF などの公式結果は「Takayanagi Ryuuga」「Ryuuga Takayanagi」「KAKO TAKUTO」のように大会ごとに書き方が違い、別の選手ページに分かれていた。
 同じ人とみなすのは、名前の書き方違いで、同じジムの入賞があり、帯（下がらない）・年齢の区分・男女・同じ大会の同じ区分に2人出ていない、がすべて合うときだけ。
 """
-import bisect, collections, datetime, difflib, itertools, re, unicodedata
+import bisect, collections, datetime, difflib, hashlib, itertools, re, unicodedata
 
 JP = re.compile(r'[ぁ-んァ-ヶ一-龥々]')
 BR = {'白': 0, '灰': 1, '黄': 2, 'オレンジ': 3, '緑': 4, '青': 5, '紫': 6, '茶': 7, '黒': 8}
@@ -558,6 +558,42 @@ def _born(rows):
             elif age(r[2]) == 'A':
                 hi = min(hi, y - 14)
     return lo <= hi
+
+
+def strays(bout_out, pages, name, gkey, dates):
+    """ローマ字の名前だけでつながっていた、同じ名前の別の人の試合を見つける（作業H 2026-12-16 10回目）。
+    トーナメント表の試合は、同じ大会に同じ名前の入賞者が1人なら、その選手ページにつながる。ところが「Kondo Takuya」（マスター1黒帯・別のジム）の試合が
+    マスター2青帯の近藤拓也（グレイシーバッハ）のページに付くように、入賞していない同じ名前の別の人が混ざっていた。
+    試合の所属がそのページの入賞の所属のどれとも違い、しかも ①同じ大会に大人の違う帯で出ている ②その試合を足すと帯・年齢・男女に無理が出る、のどちらかのとき、
+    その所属の試合をまとめて別の選手ページにする。{(大会id, 何番目, 1か3): 新しい番号}と{新しい番号: 名前}"""
+    G = collections.defaultdict(list)
+    for k, rows in bout_out.items():
+        if k not in dates:
+            continue
+        for i, r in enumerate(rows):
+            for n, g in ((1, 16), (3, 17)):
+                if len(r) > 17 and r[n] in pages and r[g] and not r[g].endswith('..') and r[n + 1] and not JP.search(r[n + 1]) and '柔術' in (r[11] or ''):
+                    G[(r[n], gkey(r[g]))].append((k, i, n, r[9] or '', r[n + 1]))
+
+    def adult(d):
+        b = belt(d)
+        return b if b in ('白', '青', '紫', '茶', '黒') and '/' not in d.split(' ')[0] and age(d) != 'K' and not re.search('混合|ノーギ|グラップ|ADCC', d) else ''
+    to, new = {}, {}
+    for (f, g), v in G.items():
+        P = pages.get(f) or []
+        if not P or not g or re.match('(free|other|フリー|無所属)', g) or g in {gkey(p[4]) for p in P if len(p) > 4 and p[4]}:
+            continue
+        a = {(p[0], p[1], p[2] or '') for p in P}
+        b = {(dates[k], k, d) for k, _, _, d, _ in v}
+        day = any(x[1] == y[1] and adult(x[2]) and adult(y[2]) and adult(x[2]) != adult(y[2]) for x in b for y in a)
+        if not day and (not ok([list(x) for x in a]) or ok([list(x) for x in sorted(a | b)])):
+            continue
+        nm = v[0][4]
+        fid = 'n' + hashlib.md5((' '.join(toks(nm)) + '@' + g).encode()).hexdigest()[:9]
+        new[fid] = re.sub(r'\s+', ' ', nm).strip()
+        for k, i, n, _, _ in v:
+            to[(k, i, n)] = fid
+    return to, new
 
 
 def by_reading(bout_out, podium, pages, name, gkey, dates, keep=()):
