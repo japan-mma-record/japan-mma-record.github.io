@@ -3239,7 +3239,7 @@ def main():
     # そうしないと、日本の選手の入賞が選手ページに付かない（管理者の指示 2026-12-16「選手の戦績にIBJJF ASIAの結果が反映されてない人が多い」）。
     # 同じローマ字に日本語の名前が2つ以上あるときは、所属が同じものだけを使い、それでも決まらなければ変えない
     _rk = lambda n: ' '.join(sorted(re.findall(r'[a-z]+', unicodedata.normalize('NFKC', n or '').lower())))
-    _gk = lambda g: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKC', g or '').lower())
+    _gk = lambda g: gkey(g) if g else '-'   # 日本語の所属名も比べる（空どうしは同じにしない。作業D 21回目）
     _r2j = collections.defaultdict(set)
     _r2jg = collections.defaultdict(set)
     for r in read_tsv(os.path.join(DATA, 'en_links.tsv')):
@@ -3257,8 +3257,11 @@ def main():
                 continue
             rk = _rk(nm)
             c = _r2j.get(rk) or set()
+            t = _r2jg.get((rk, _gk(GNAME(p[3]) if p[3] else '')), set()) or _r2jg.get((rk, _gk(p[3])), set())
             if len(c) != 1:
-                c = _r2jg.get((rk, _gk(GNAME(p[3]) if p[3] else '')), set()) or _r2jg.get((rk, _gk(p[3])), set())
+                c = t
+            elif not t and (len(rk.split()) < 3 or re.search(r'[一-龥]', next(iter(c))) or re.search(r'\b[A-Za-z]\.', nm)):
+                c = set()   # 対応表の所属と違うときは、ローマ字が同じだけの別の人かもしれないので漢字にしない（海外のジムの Makoto Sato を佐藤誠、頭文字だけの Y. Ozaki を尾崎裕二郎にしていた。作業D 2026-12-16 21回目）
             if len(c) == 1:
                 p[2] = alias(next(iter(c)))
                 _nr2j += 1

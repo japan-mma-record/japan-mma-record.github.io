@@ -2121,6 +2121,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 2026年12月16日 作業D 21回目に分かったこと：
   - **IBJJF の日本の大会の入賞者は、公式の結果ページから自動でも入るようにした**（fetchers/ibjjf_japan.py → data/auto/ibjjf_japan/podium.tsv。ibjjf_bracket.yml の中で、毎週火曜と土・日・祝日の夜）。BJJ MATCH LOG では、2026年12月のジャパニーズナショナルのジュブナイルの区分（39件）が抜けていた。build.py（ibjjfjp.py）は、区分と順位ごとに公式より少ないときだけ、足りない人を足す。公式の頭文字だけの名前（K. Iketani）は、同じ区分のトーナメント表の全部の名前にする。2012年からの29大会は、公式と件数がぴったり合うことを確かめた。
   - **大会ページの入賞者・試合の名前**：公式の結果がローマ字だけでも、選手ページの名前が日本語なら「池田海南江（Kanae Ikeda）」と出す（template/app.js の bname、build.py の podium_html）。_site/pd/ の中の名前は公式のまま（道具が使うため）。
+  - **ローマ字の入賞者を日本語の名前にするところ**（build.py の「ローマ字の入賞者を日本語の名前にした」。2026-12-16 管理者の指示で追加されたもの）は、対応表（data/en_links.tsv）で名前が1つに決まっても、**所属が対応表のどれとも違うときは漢字にしない**ようにした（ローマ字が同じだけの別の人がいる。海外のジムの Makoto Sato、頭文字だけの Y. Ozaki・O. Aoki など約50人）。本当に同じ人と確かめられたら data/en_links_manual.tsv に「名前・所属・漢字」を足すとつながる。
   - ASJJF・SJJJF の会場が空の大会には、data/bjj_official/asjjf.tsv（公式の大会一覧）の同じ番号の会場を build.py が入れる。海外の大会（中国・フィリピンなど約80）は公式の一覧を取っていないので空のまま。
   - IBJJF の海外の大会の会場と日付：**ibjjf.com/news は ?page=1〜75 で全部の題名が出る（831本、2020年〜）**。全部読み終わった。会場が書かれているのは2021年から2024年の初めまでの結果の記事がほとんど。2010〜2014年のマスターインターは graciemag.com、2021年より前の会場は会場ごとの Wikipedia の記事と当時の記事から入れた（data/ibjjf_gs/dates.tsv、番号の無い古い大会は data/event_fixes.tsv）。
   - 読めないもの：bjjcompfinder.com（機械かどうかの確認が出る）、jits.gg・mikecalimbas.com（robots.txt で断られる）、m.ibjjf.com（閉じている）。digitsu.com の「Dec 1 - 4」「Jan 1 - 31」は仮の日付。
