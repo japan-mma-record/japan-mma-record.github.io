@@ -2592,12 +2592,15 @@ def load():
     import ibjjf_gs as _gs
     gsman = read_tsv(os.path.join(DATA, 'ibjjf_gs', 'dates.tsv'))
     gsfin, gsven, ngs = _gs.final_dates(read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'done.tsv')), gsman), {r['event']: r.get('venue') or '' for r in gsman}, 0
-    # 公式の大会ページの日付（初日）と会場（fetchers/ibjjf_pages.py。18回目）。手で書いた dates.tsv が先
-    for r in read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'pages.tsv')):
-        if r.get('start') and r['event'] not in {x['event'] for x in gsman if x.get('date')}:
-            gsfin[r['event']] = r['start']
-        if r.get('venue') and not gsven.get(r['event']):
-            gsven[r['event']] = r['venue']
+    # 公式の大会ページの日付（初日）と会場（fetchers/ibjjf_pages.py が、開かれる前に読んでためたもの。18回目）。手で書いた dates.tsv が先
+    import ibjjf_pages as _gp
+    gspg, gsnm = _gp.by_slug(), {r['event'] for r in gsman if r.get('date')}
+    for r in read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'done.tsv')):
+        x = _gp.find(r['name'], r['year'], gspg)
+        if x and r['event'] not in gsnm:
+            gsfin[r['event']] = x['start'] if x['start'][:4] == r['year'] else x['end']
+        if x and x['venue'] and not gsven.get(r['event']):
+            gsven[r['event']] = x['venue']
     for e in events.values():
         m = re.search(r'ibjjf\.com/events/(\d+)/results', e.get('sources') or '') if e.get('promotion') == 'ibjjf' else None
         if not m:

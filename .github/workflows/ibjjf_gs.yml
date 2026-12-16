@@ -38,7 +38,7 @@ jobs:
       - name: 昔の結果ページの候補（手動）
         if: github.event.inputs.old == '1'
         run: python3 fetchers/ibjjf_old.py
-      - name: 大会の日付と会場（公式の大会ページ）
+      - name: 大会の日付と会場（これからの大会の公式ページ）
         if: github.event.inputs.old != '1'
         run: python3 fetchers/ibjjf_pages.py
         continue-on-error: true

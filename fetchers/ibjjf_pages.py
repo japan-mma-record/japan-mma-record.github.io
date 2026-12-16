@@ -1,14 +1,13 @@
-"""IBJJF の公式の大会ページ（https://ibjjf.com/events/<大会名-年>）から、大会の日付（初日・最終日）と会場を読む（作業D 2026-12-16 18回目）。
-公式の結果の一覧（ibjjf_gs.py が読む）には年しか無いので、日付と会場はここから入れる。GitHub Actions（ibjjf_gs.yml、毎週火曜）で ibjjf_gs.py のあとに動く。
+"""IBJJF の公式の大会ページ（https://ibjjf.com/events/<大会名-年>）から、これからの大会の日付（初日・最終日）と会場を読んでためる（作業D 2026-12-16 18回目）。
+公式の結果の一覧（ibjjf_gs.py が読む）には年しか無いので、日付と会場はここから入れる。大会ページは大会が終わると消える（過去の422大会を試したら2024年の
+1大会しか残っていなかった）ので、開かれる前に毎週読んでためておく。GitHub Actions（ibjjf_gs.yml、毎週火曜）で ibjjf_gs.py のあとに動く。
 
 やること：
-  1. data/podium.tsv と data/auto/ibjjf_gs/podium.tsv に入賞者のいる IBJJF の大会の番号を集める。
-  2. 大会の名前と年から住所を作って開く（名前の「IBJJF」がある形と無い形。「Master International … North America」は無い形の住所のことがある）。
-  3. ページの初めにある「August 29th - 30th, 2024」の形の日付と、「Location」の見出しの後の会場・住所・市・国を読む。
-     日付の年が大会の年と違うとき・「Location」が無いときは使わない（同じ住所の別の大会を入れない）。
-  4. data/auto/ibjjf_gs/pages.tsv（event, start, end, venue, url, checked）に書く。ページが無かった大会は start を空にして書き、
-     今年と去年の大会だけ1週間たったら読み直す。
-build.py は、年だけの大会の日付と、会場が空の大会の会場に使う（手で書いた data/ibjjf_gs/dates.tsv が先）。
+  1. 公式の大会の予定（https://ibjjf.com/events/championships）から、大会ページの住所（/events/<大会名-年>）を集める。
+  2. まだ読んでいない大会と、大会が近い（60日以内）大会を開き、「August 29th - 30th, 2024」の形の日付と、「Location」の見出しの後の会場・市・国を読む。
+     住所の年と日付の年が違うときは使わない。
+  3. data/auto/ibjjf_gs/pages.tsv（slug, start, end, venue, checked）に書く。一度書いた大会は、ページが消えても残す。
+build.py は、結果の一覧の大会の名前と年から住所を作り（slugs）、年だけの大会の日付と、会場が空の大会の会場に使う（手で書いた data/ibjjf_gs/dates.tsv が先）。
 使い方: python3 fetchers/ibjjf_pages.py
 """
 import csv
@@ -26,7 +25,8 @@ sys.path.insert(0, here)
 import ibjjf_gs as G  # noqa: E402
 
 OUT = os.path.join(G.OUT, 'pages.tsv')
-COLS = ['event', 'start', 'end', 'venue', 'url', 'checked']
+COLS = ['slug', 'start', 'end', 'venue', 'checked']
+CAL = 'https://ibjjf.com/events/championships'
 MON = {m.lower(): i for i, m in enumerate('January February March April May June July August September October November December'.split(), 1)}
 MAX_MIN = 45
 COUNTRY = {'United States of America': 'USA', 'United States': 'USA', 'United Kingdom': 'UK'}
@@ -99,61 +99,52 @@ def get(url):
         time.sleep(1.5)
 
 
-def wanted():
-    out = set()
-    for p in (os.path.join(G.DATA, 'podium.tsv'), os.path.join(G.OUT, 'podium.tsv')):
-        for r in G.read_tsv(p):
-            m = re.search(r'ibjjf\.com/events/(\d+)/results', r.get('source_url') or '')
-            if m and r.get('promotion') == 'ibjjf':
-                out.add(m.group(1))
-    return out
+def upcoming(page):
+    """予定のページのリンクから、大会ページの住所の最後（大会名-年）。"""
+    return list(dict.fromkeys(re.findall(r'href="(?:https://(?:www\.)?ibjjf\.com)?/events/([a-z0-9-]+-20\d\d)(?:[/?#][^"]*)?"', page)))
+
+
+def by_slug(path=OUT):
+    return {r['slug']: r for r in G.read_tsv(path) if r.get('start')}
+
+
+def find(name, year, pages):
+    """結果の一覧の大会の名前と年に合う、ためてある大会ページ。"""
+    return next((pages[s] for s in slugs(name, year) if s in pages), None)
 
 
 def main():
     from common import fetch
-    names = {m: (n, y) for m, n, y in re_events(fetch(G.LIST))}
-    old = {r['event']: r for r in G.read_tsv(OUT)}
+    old = {r['slug']: r for r in G.read_tsv(OUT)}
     today, t0, n, bad = datetime.date.today(), time.time(), 0, 0
-    for ev in sorted(wanted(), key=int, reverse=True):
-        if ev not in names:
-            continue
-        name, year = names[ev]
-        o = old.get(ev)
-        if o and (o['start'] or int(year) < today.year - 1 or (today - datetime.date.fromisoformat(o['checked'])).days < 7):
+    cal = upcoming(fetch(CAL))
+    print(len(cal), 'upcoming events')
+    for s in cal:
+        o = old.get(s)
+        if o and o['start'] and (datetime.date.fromisoformat(o['start']) - today).days > 60:
             continue
         if time.time() - t0 > MAX_MIN * 60:
             print('time up')
             break
-        got, url, code = None, '', 0
-        for s in slugs(name, year):
-            url = f'https://ibjjf.com/events/{s}'
-            page, code = get(url)
-            got = parse(page) if page else None
-            if got and year in (got[0][:4], got[1][:4]):
-                break
-            if page and not got and bad < 5:   # 書き方が変わったときに直せるように、はじめの5つだけ出す
-                bad += 1
-                print('??', url, lines(page)[:40])
-            got = None
+        url = f'https://ibjjf.com/events/{s}'
+        page, code = get(url)
         if code in (403, 429):
             print('refused', code, url)   # 断られたら、無理に続けない
             break
-        old[ev] = {'event': ev, 'start': got[0] if got else '', 'end': got[1] if got else '', 'venue': got[2] if got else '', 'url': url if got else '', 'checked': today.isoformat()}
-        n += bool(got)
-        print(ev, name, year, code, got)
+        got = parse(page) if page else None
+        if not (got and s[-4:] in (got[0][:4], got[1][:4])):
+            if page and bad < 5:   # 書き方が変わったときに直せるように、はじめの5つだけ出す
+                bad += 1
+                print('??', url, lines(page)[:40])
+            continue
+        old[s] = {'slug': s, 'start': got[0], 'end': got[1], 'venue': got[2], 'checked': today.isoformat()}
+        n += 1
+        print(s, got)
     with open(OUT, 'w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, COLS, delimiter='\t', lineterminator='\n')
         w.writeheader()
-        w.writerows(sorted(old.values(), key=lambda r: int(r['event'])))
-    print('new dates', n, '/', len(old))
-
-
-def re_events(page):
-    """結果の一覧の全部の大会の (番号, 名前, 年)。"""
-    for a in re.findall(r'<a[^>]*class="event-year-result"[^>]*>', page):
-        n, y, u = re.search(r'data-n="([^"]*)"', a), re.search(r'data-y="(\d{4})"', a), re.search(r'/events/(\d+)/results"', a)
-        if n and y and u:
-            yield u.group(1), G.norm(n.group(1)), y.group(1)
+        w.writerows(sorted(old.values(), key=lambda r: (r['start'], r['slug'])))
+    print('read', n, '/', len(old))
 
 
 if __name__ == '__main__':
