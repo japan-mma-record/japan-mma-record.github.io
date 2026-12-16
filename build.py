@@ -3777,6 +3777,14 @@ def main():
         for u in upcoming:
             u['n'] = methods.event_name(u.get('n'))   # 「X X I V Copa Dumau」などの崩れた書き方（119回目）
             u['n'] = strip_sponsor(u.get('n') or '')
+            # Lemino修斗は 2027年1月22日の大会から「THE ACE」に名前が変わる（管理者の指示 2026-12-16。ゴング格闘技 gonkaku.jp/articles/25712：
+            # 「NTTドコモ presents THE ACE.1」2027年1月22日・後楽園ホール）。番号は出典で確かめられた THE ACE.1 だけ付ける
+            if 'Lemino修斗' in u['n'] and (u.get('d') or '') >= '2027-01-22':
+                u['n'] = 'THE ACE.1' if u.get('d') == '2027-01-22' else 'THE ACE'
+                u['p'] = 'THE ACE'
+                if u.get('d') == '2027-01-22':
+                    u['v'] = '後楽園ホール（東京）'
+                u.setdefault('src', []).append('https://gonkaku.jp/articles/25712')
     write_json('events.json', ev_list)
     write_json('bouts.json', bout_out)
     # 画面を速くするため、試合の記録を分けて書く（管理者の指示 2026-12-11「ページの記録の読み込みも遅い」）
