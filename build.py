@@ -3084,7 +3084,8 @@ def main():
     _ndv = _samediv()
     _fsame, _fmap = bjjsame.finals(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey,
                                    {e['event_id']: e['date'] for e in ev}, set(SPLITID),
-                                   [(r['name'], r['to']) for r in read_tsv(os.path.join(DATA, 'bjj_same_page.tsv')) if r.get('name') and r.get('to')])
+                                   [(r['name'], r['to']) for r in read_tsv(os.path.join(DATA, 'bjj_same_page.tsv')) if r.get('name') and r.get('to')],
+                                   [r['name'] for r in read_tsv(os.path.join(DATA, 'split_person.tsv')) if r.get('name')])
     for (k, i, n), f in _fsame.items():
         r = bout_out[k][i]
         for b in bouts.get(k, []):

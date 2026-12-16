@@ -261,7 +261,7 @@ def alike(a, b):
 _dk = lambda d: re.sub(r'[（(][^）)]*[）)]|\s', '', d or '')
 
 
-def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=()):
+def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), splitnames=()):
     """（1）同じ大会・同じ区分の同じ選手なのに、試合と入賞で選手ページの番号が違うもの：{(大会id, 試合の位置, 1か3): 入賞の番号}
     （2）同じ大会・同じ区分の試合と入賞から同じ人と分かる選手ページ：{消える番号: 残る番号}。
     同じ人とみなすのは、①決勝の勝者＝優勝・負けた選手＝準優勝 か ②その区分の試合だけにいる選手と、入賞だけにいる選手が、1人ずつ組になる、のどちらかで、
@@ -345,6 +345,36 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=()):
                 if r[n] in mids and len(r) > g and r[g]:
                     G[r[n]].add(gkey(r[g]))
     gyms = lambda f: G[f]
+    # 同じ名前・同じ所属なのに、総合などの試合のページ（f…）と柔術の入賞のページ（n…）に分かれている人を1つにする（作業H 2026-12-16 9回目。約250人いた。
+    # gymperson.py は試合だけをつなぐので、入賞のページが残っていた）。その名前のページがちょうど2つで、split_person.tsv で分けた名前でなく、帯・年齢に無理がなく、15年より離れていないときだけ
+    nn = lambda s: nk(s).translate(str.maketrans('﨑髙濵濱邉邊澤齋齊廣國眞德瀨惠', '崎高浜浜辺辺沢斎斎広国真徳瀬恵'))
+    cut = {nn(name[f]) for f in keep if name.get(f)} | {nn(x) for x in splitnames}
+    two = collections.defaultdict(list)
+    for f, n in name.items():
+        if JP.search(n or '') and len(nn(n)) >= 3:
+            two[nn(n)].append(f)
+    two = {n: sorted(v) for n, v in two.items() if len(v) == 2 and n not in cut and len({f[0] for f in v}) == 2 and any(pages.get(f) for f in v)}
+    mem = {f for v in two.values() for f in v}
+    H, W, Y = collections.defaultdict(set), collections.defaultdict(list), collections.defaultdict(list)
+    NOGYM = {gkey(x) for x in ('フリー', '無所属', 'Other', 'FREE')} | {''}
+    for f in mem:
+        for v in pages.get(f, ()):
+            H[f].add(gkey(v[4] or ''))
+            W[f].append([v[0], v[1], v[2], ''])
+            Y[f].append(v[0][:4])
+    for k, rows in bout_out.items():
+        for r in rows:
+            for n, g in ((1, 16), (3, 17)):
+                if r[n] in mem:
+                    H[r[n]].add(gkey(r[g] or '') if len(r) > g else '')
+                    Y[r[n]].append((dates.get(k) or '')[:4])
+                    if '柔術' in (r[11] or ''):
+                        W[r[n]].append([dates.get(k, ''), k, r[9] or '', ''])
+    for a, b in two.values():   # a が f…、b が n…
+        ya, yb = ([int(y) for y in Y[f] if y.isdigit()] for f in (a, b))
+        if (H[a] & H[b]) - NOGYM and ya and yb and min(abs(i - j) for i in ya for j in yb) <= 15 and ok(list({(v[1], _dk(v[2])): v for v in W[a] + W[b] if v[0]}.values())):
+            out[b] = a
+            cur[a].update({x: y for x, y in cur.get(b, {}).items() if x not in cur[a]})
     for x, y in manual:
         for a in byname.get(x, ()):
             c = [f for f in byname.get(y, ()) if f != a]

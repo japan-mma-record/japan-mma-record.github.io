@@ -17,6 +17,9 @@
    2年以内に帯・年齢の区分・階級が続いているときもつなぐ。
 5. data/en_links_manual.tsv に書いた組み合わせ（本人や管理者が同一人物と確かめたもの）は、そのままつなぐ。
 
+6. ここまででつながらない選手は、同じジムから柔術でない大会（アマチュア修斗・キッズ修斗・アマチュア DEEP・キックなど。data/ のすべての
+   bouts.tsv・gyms.tsv）に漢字の名前で出ている選手とも比べる（よく使う読み・同じ読みの人が1人だけ・3年以内・大人と子どもが合う。作業H 2026-12-16 9回目）。
+
 使い方: pip install pykakasi && python3 fetchers/en_links.py
   → data/en_links.tsv（promotion, name_en, team, name_ja, team_ja）を作り直す。
 """
@@ -186,10 +189,10 @@ def main():
         bjj |= set(json.load(open(os.path.join(DATA, 'site.json'), encoding='utf-8')).get('bjj_promotions') or [])
     except (OSError, ValueError):
         pass
-    evs = {r['event_id'] for p in ('core/events.tsv', 'auto/jbjjf/events.tsv', 'auto/jbjjf_small/events.tsv', 'bjj_reports/events.tsv') for r in tsv(p)
+    evs = {r['event_id'] for p in ('core/events.tsv', 'auto/jbjjf/events.tsv', 'auto/jbjjf_small/events.tsv', 'bjj_reports/events.tsv', 'jbjjf_old_bracket/events.tsv') for r in tsv(p)
            if (r.get('promotion') or 'jbjjf') in bjj}
     nb = 0
-    for p in ('gyms.tsv', 'auto/jbjjf/gyms.tsv', 'auto/jbjjf_small/gyms.tsv', 'bjj_reports/gyms.tsv'):
+    for p in ('gyms.tsv', 'auto/jbjjf/gyms.tsv', 'auto/jbjjf_small/gyms.tsv', 'bjj_reports/gyms.tsv', 'jbjjf_old_bracket/gyms.tsv'):   # 作業G が入れた2016〜2021年の JBJJF のトーナメント表も（作業H 2026-12-16 9回目）
         for r in tsv(p):
             n, g = (r.get('name') or '').strip(), (r.get('gym') or '').strip()
             if p == 'gyms.tsv' and r.get('event_id') not in evs:
@@ -397,7 +400,7 @@ def main():
     for (p, en, t), (j, _) in out.items():   # ここまでにつながった入賞も、その人の流れに足してから比べる（「Mami Hamada」がつながったあとの「Manami Hamada」など）
         JR[root(_nm(j))] |= ER[(name_key(en), t)]
     _cj.clear()
-    done, SIDX = set(), {}
+    done, SIDX, rest = set(), {}, []
     for key, nk, want, ks in pend:
         p, en, t = key
         if key in done:
@@ -437,7 +440,66 @@ def main():
             if os.environ.get('EN_DEBUG'):
                 print(lab[:2], en, t, h2[0], sep='\t')
         else:
-            st['つながらない'] += 1
+            rest.append((key, nk, want))
+    # 5) 柔術の大会には漢字の名前で出ていない選手を、同じジムのほかの競技（アマチュア修斗・キッズ修斗・アマチュア DEEP・キックなど）の試合の漢字の名前につなぐ
+    #    （作業H 2026-12-16 9回目。手で見た約500人で間違いは1割未満だったので、条件をさらにきつくした：所属の鍵が同じ・よく使う読み・同じ読みの人が1人だけ・3年以内・大人と子どもが合う）
+    KID = re.compile(r'キッズ|ジュニア(?!バンタム|フェザー|ライト|フライ|ウェルター|ミドル)|小学|中学|幼|[１-９1-9]年生|(?<!\d)[123]\d(?:\.\d)?\s*(?:kg|ｋｇ|㎏|キロ)|U-?\d\d')
+    want5, pool5 = collections.defaultdict(list), collections.defaultdict(list)
+    for key, nk, want in rest:
+        if re.fullmatch(r'(free|other|フリー|無所属|no team|none)?', key[2].strip(), re.I):   # ジムの名前でないもの
+            continue
+        for x in tks(key[2]):
+            want5[x].append((key, nk, want))
+    ed = {}
+    import glob
+    for q in glob.glob(os.path.join(DATA, '**', 'events.tsv'), recursive=True):
+        with open(q, encoding='utf-8') as f:
+            for r in csv.DictReader(f, delimiter='\t'):
+                k = r.get('event_id') or r.get('sb_id')
+                if k and r.get('date'):
+                    ed.setdefault(k if r.get('event_id') else (os.path.dirname(q), k), r['date'])
+    rows5 = []
+    for q in sorted(glob.glob(os.path.join(DATA, '**', 'bouts.tsv'), recursive=True)) + sorted(glob.glob(os.path.join(DATA, '**', 'gyms.tsv'), recursive=True)):
+        with open(q, encoding='utf-8') as f:
+            for r in csv.DictReader(f, delimiter='\t'):
+                d = ed.get(r.get('event_id')) or ed.get((os.path.dirname(q), r.get('sb_id'))) or r.get('date') or ''
+                t = ' '.join((r.get(c) or '') for c in ('label', 'title', 'weight'))
+                if r.get('gym1') is not None:
+                    rows5 += [(r.get('fighter1'), r['gym1'], d, t), (r.get('fighter2'), r.get('gym2'), d, t)]
+                elif r.get('gym') is not None and r.get('name'):
+                    rows5.append((r['name'], r['gym'], d, t))
+    for n, g, d, t in rows5:
+        n = _nm(n)
+        if g and d and re.fullmatch(r'[一-龥々ヶぁ-んァ-ヶー﨑]{3,8}', n or '') and re.search('[一-龥]', n):
+            for x in tks(g.strip()) & want5.keys():
+                pool5[x].append((root(n), g.strip(), d, t))
+    for x, ws in want5.items():
+        ppl = collections.defaultdict(list)
+        for n, g, d, t in pool5.get(x, ()):
+            ppl[n].append((g, d, t))
+        idx5, need = collections.defaultdict(list), {w for _, _, w in ws}
+        for n in ppl:
+            if n not in RD2:
+                RD2[n] = readings2(n)
+            for w in RD2[n] & need:
+                idx5[w].append(n)
+        for key, nk, want in ws:
+            if key in out or len(x) < 2:
+                continue
+            c = idx5.get(want, [])
+            if len({n.translate(OLD) for n in c}) != 1 or not usual(c[0], want) or not fits(nk, key[2], c[0]):
+                continue
+            mine = conv(ER[(nk, key[2])])
+            kid = [bool(re.search(r'キッズ|ユース|ティーン|ジュニア|ピーウィー|キンダー|トドラー|マイティー|ミリン|インファン|小学|中学', v)) for d, _, v in mine]
+            yr = lambda d: int(d[:4]) + (int(d[5:7] or 6) if len(d) > 6 else 6) / 12
+            ys = [yr(d) for d, _, _ in mine if re.match(r'\d{4}', d)]
+            hit = [g for g, d, t in ppl[c[0]] if re.match(r'\d{4}', d) and ys and min(abs(yr(d) - y) for y in ys) <= (2 if any(kid) else 3)
+                   and (any(kid) if KID.search(t) else not all(kid) or not t)]
+            if hit:
+                out[key] = (c[0], hit[0]); st['ほかの競技の試合の名前と読み・所属が同じ'] += 1
+                if os.environ.get('EN_DEBUG'):
+                    print('ほか', *key, *c, hit[0], sep='\t')
+    st['つながらない'] += sum(1 for key, _, _ in rest if key not in out)
     with open(os.path.join(DATA, 'en_links.tsv'), 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['promotion', 'name_en', 'team', 'name_ja', 'team_ja'])

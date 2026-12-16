@@ -2142,6 +2142,13 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 読めなかったサイト（断られた・つながらない。くり返さない）：tatoru.com、masterjapan.jp、tf-tenma.com、ragnarok-bjj.com（名字だけ）、bjj.cave-gym.com（名字だけ）、sakura-jiu-jitsu.com（名字だけ）、福住柔術・UNITED GYMなどの「○○さん」だけのブログ。
   - **data/same_person.tsv・aliases.tsv の to がローマ字の名前だと、en_links で漢字につないでも、ページの名前がローマ字に戻る**（14人がそうなっていた）。漢字が分かったら to を漢字に書きかえる。gym_names.py の add が知らせる。
   - 読みの表（data/bjj_readings.tsv）を増やすと、en_links.py の「その漢字でその読みは使われたことがあるか」の数え方が変わり、前からのつなぎが数件外れることがある（この回は11組を manual に戻した）。作り直したら git の前の版と比べる。
+- 9回目（2026-12-16 朝〜昼）に分かったこと・作ったしくみ：
+  - **柔術でない大会の漢字の名前が、ローマ字の柔術選手の一番の手がかりだった**：アマチュア修斗・キッズ修斗・アマチュア DEEP・キック・グラップリングの試合に、同じジムから漢字の名前で出ている選手が約650人いた。fetchers/en_links.py の 6.（pool5）が毎回自動で比べる（同じジム・よく使う読み・同じ読みの人が1人だけ・3年以内・大人と子どもが合う）。ほかの担当がアマチュアの大会を足すほど、漢字の名前が自動で増える。
+  - **同じ名前なのに、総合などの試合のページ（f…）と柔術の入賞のページ（n…）に分かれている選手が約170人いた**（平良達郎・佐藤誠など）。gymperson.py は試合だけをつなぎ、入賞のページは残すため。`python3 fetchers/bjj_page_pairs.py sport` で出る（◎＝所属も同じ）。
+  - `python3 fetchers/bjj_page_pairs.py romaji`：公式のローマ字が同じなのに、別々の日本語の名前のページにつながっている組（名前の書き方違い・かな書き）。`split`：data/split_person.tsv で分けすぎた組。
+  - **data/split_person.tsv の所属は「A|B」で1人にまとめられる**。CARPE DIEM MITA は ARTA になった（2025年の秋から。同じ選手が何人も移っている）。移籍しただけの人を別の人にしないこと。
+  - トライフォース（五反田・横浜・本部）のブログ、パラエストラ岐阜、GB 日本、YAWAY のサイトは全部読んだが、漢字はもうほとんどつながっている。残りのローマ字の選手は、JBJJF にも国内のほかの大会にも出ていない人（IMPACTO JAPAN・TATORU・DESTINY・KUSSANO TEAM・INFIGHT JAPAN など東海と九州のジムに多い）。
+  - scan を全部のジムでまとめて行うと遅いので、ホストごとに「どのジムの選手が多く当たるか」を見る。3人以上当たるジムが無いサイトは、偶然の一致だけなので捨ててよい。
 
 ### 作業E（BreakingDown の担当。2026年12月14日から3時間ごと。進み具合は data/breakingdown_progress.tsv）
 - BreakingDown（団体 breakingdown、大会の番号は bdn＋日付）は fetchers/breakingdown.py が eFight の「全試合結果」の記事（タグ 809）から data/breakingdown/ に書き、毎週火曜に breakingdown.yml が新しい大会を足す。2026年12月14日で37大会（BreakingDown1〜22・.5 の大会・LEGEND FIGHT）724試合。

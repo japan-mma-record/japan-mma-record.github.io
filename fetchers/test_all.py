@@ -1722,6 +1722,13 @@ _rp = {'e1': [['アダルト青帯 フェザー級', 1, 'Miura Kentaro', 'X', ''
 _rn = {'n1': '三浦健太郎', 'n2': 'Kentarou Miura', 'n3': 'Ryuji Ono', 'n4': '大野龍二'}
 assert _bjs.by_reading({}, _rp, {}, _rn, str.lower, {'e1': '2016-01-01', 'e2': '2016-05-01'}) == {'n2': 'n1'}
 assert _bjs.by_reading({}, _rp, {}, _rn, str.lower, {'e1': '2016-01-01', 'e2': '2016-05-01'}, {'n2'}) == {}
+# 同じ名前・同じ所属で、試合のページ（f…）と入賞のページ（n…）に分かれている人は1つに。分けた名前・所属の違う人・帯の下がる人はそのまま（作業H 2026-12-16 9回目）
+_bo3 = {'e2': [['', 'f1', '甲山太郎', 'f2', '乙川次郎', 1, '', '', '', 'フライ級', 0, '', '', '', '', '', 'X道場', 'Y道場']]}
+_pf3 = {'n1': [['2016-01-01', 'e1', 'アダルト青帯 フェザー級', '1', 'X道場']], 'n2': [['2016-01-01', 'e1', 'アダルト青帯 ライト級', '1', 'Z道場']]}
+_nm3 = {'f1': '甲山 太郎', 'n1': '甲山太郎', 'f2': '乙川次郎', 'n2': '乙川次郎'}
+_dt3 = {'e1': '2016-01-01', 'e2': '2017-01-01'}
+assert _bjs.finals(_bo3, {}, _pf3, _nm3, str.lower, _dt3)[1] == {'n1': 'f1'}
+assert _bjs.finals(_bo3, {}, _pf3, _nm3, str.lower, _dt3, splitnames=['甲山太郎'])[1] == {}
 print('柔術の決勝と入賞者の突き合わせ・切れた所属 ok')
 # アマチュアのキックの公式の結果2（ama_kick.yml。作業E 15回目）：SMASHERS・FIRSTMATCH・KNOCK OUT アマチュア・KPKB アマチュアの記事の書き方の見本
 import smashers as _sm, firstmatch as _fm, knockout_ama as _ka, kpkb_ama as _kp
