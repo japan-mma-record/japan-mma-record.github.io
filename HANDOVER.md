@@ -37,6 +37,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | Level-G（グラップリング）のオープン大会の入賞者の取り込み（levelg.yml） | 毎週火曜 5:27（土・日・祝日は 22:03 も） | fetchers/levelg.py（公式の結果一覧 levelggrappling.com/results/ の題名に「オープン」と「結果」のある記事。名前と所属の切れ目は（ ）。同じ見出しが2回ある区分は入れない。data/podium.tsv に同じ日の level_g の入賞がある大会は読まない。プロの大会・アマチュアのワンマッチは KROSS×OVER の大会に入っているので読まない） | data/auto/levelg/（podium・done） | あり（記事の読み取り） |
 | Amateur QUINTET（アマチュアの5人制グラップリング団体戦）の全チーム・優勝・準優勝のメンバーの取り込み（amaqui.yml） | 毎週水曜 5:41 | fetchers/amaqui.py（JBJJF のサイトの【公式結果】Amateur QUINTET の記事からつながる Google スプレッドシート） | data/auto/amaqui/（teams.tsv・podium.tsv・seen.tsv） | あり（大会ページ・選手ページ） |
 | ADCC JAPAN（グラップリング）の入賞者の取り込み（adcc_japan.yml） | 毎週火曜 5:47（土・日・祝日は 22:07 も） | fetchers/adcc_japan.py（ADCC の公式の結果の一覧 adcombat.com/adcc-events/results/ の、主催が ADCC JAPAN か会場が日本の大会。順位の番号は無く、上から1〜3位。data/podium.tsv と data/auto/btbrasil_local に同じ日・同じ区分の入賞があるときは足さない） | data/auto/adcc_japan/podium.tsv | あり |
+| アマチュア修斗・キッズ修斗・修斗グラップリングの入賞者の取り込み（ama_shooto.yml の中） | 毎週水曜 6:43・金曜 18:13 | fetchers/shooto_podium.py（日本修斗協会の「結果速報」「試合結果」の記事の 優勝・準優勝・第3位。1つの区分に優勝が2人出る読み方になった区分は入れない） | data/auto/shooto_podium/（podium・seen） | あり |
 | KOK（キッズの柔術大会）の入賞者の取り込み（kok.yml） | 毎週火曜 5:33（土・日・祝日は 22:05 も） | fetchers/kok.py（公式結果の一覧 king-of-kids.com/result.html → 大会のページ。書き方が2通りある。手で入れた大会〔data/podium.tsv の kok〕と同じ日付は読まない） | data/auto/kok/（podium・done） | あり |
 | ブラジルブログの ART・KIT・ADCC JAPAN・PEACE CUP・COPA ALMA などの試合と入賞者の取り込み（btbrasil_local.yml） | 毎週火曜・金曜 5:53 | fetchers/btbrasil_local.py（今月と先月の記事の題名の「【結果】」と、上の PROMO の言葉で選ぶ。新しい興行は PROMO に1行足す。題名だけログに出る「団体が決まっていない結果の記事」を見る） | data/auto/btbrasil_local/（events・bouts・gyms・podium・done） | あり |
 | パラエストラの公式ブログの試合結果の記事から、6団体以外のローカルの大会の試合と入賞者（paraestra_news.yml。6団体の記事は fetchers/paraestra_names.py が漢字の名前だけを使う） | 毎週水曜・土曜 5:37 | fetchers/paraestra_news.py（試合結果/BJJ・試合結果/組技系・主催大会/結果・団体戦のカテゴリーの新しい2ページ → data/auto/paraestra_news/）。前からある大会（同じ日に同じ人がいる・同じ団体・同じ大会名）には、まだ載っていない人・試合だけを足す。団体は PROMO の言葉で決め、決まらない大会は bjj_local（各地の柔術・グラップリング大会）に入る。6団体・海外・総合の試合は入れない |
@@ -2322,6 +2323,14 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 次の回の候補：平野柔術・元気ジム・高槻柔術・PATO ほか24サイトの gymcrawl（run 49737695790、まだ終わっていなかった）、VOLTEX の 01、トイカツファイト VOL.28。
   - **作業F の次の大会番号は e24194〜**（e24165〜e24190 はトイカツファイト、e24191 はノースファイト2018、e24192・e24193 はヒートアップ道場発表会）。
   - 開催日が書かれていない結果は、同じサイトの募集の記事・その月のスケジュールの記事を見ると日付が分かることがある（ノースファイト2018・第2回アツアツ道場発表会はこれで入れた）。
+- 作業F 15回目（2026-12-16 夜）に分かったこと：
+  - **日本修斗協会（j-shooto.com）の「結果速報」の記事は入賞者だけなので、試合を読む取り込み（fetchers/ama_shooto.py）に「試合の形で読めない」と飛ばされていた**。2018〜2026年の約130本から、優勝・準優勝・第3位 約2,150件（113大会。33大会はサイトに無かった大会）を data/podium.tsv に入れた。これからの記事は **fetchers/shooto_podium.py が ama_shooto.yml の中で毎週2回自動で読む**（data/auto/shooto_podium/podium.tsv・seen.tsv）。2011〜2016年の記事（第8回東日本OP・第6回四国・2015年度新人王・第1回井原OP・第3回埼玉OP）は「決勝　優勝 A vs B」の形で、まだ入れていない。
+  - build.py は、この記事から入れた区分（shooto_ama で出典が j-shooto.com、帯の無いもの）を書き直さずそのまま出す（柔術の区分の書き直しを通すと「キッズ1 20kg以下」が「120kg以下」になる）。
+  - **進み具合の表（…_progress.tsv・seen.tsv）で「0件」「読めない」になっている記事を読み直すと、まとまった数が出る**。ほかの担当の取り込みでも同じことがあるかもしれない。
+  - キッズの大会 Jr.BORDER の公式結果の一覧（jrborder.kids.coocan.jp/report.html）に全試合の PDF がある（グラップリングも半分ほど）。2016年の大会だけ読めた。ほかの PDF は開けなかった（data/bjj_local_progress.tsv）。
+  - グレイシーバッハの大会 CompNet Japan（2022年〜、年2回）を見つけたが、結果は smoothcomp だけで読めない。
+  - サンボ（全日本サンボ選手権）の公式の歴代優勝者の PDF は読める。入れるかは作業E に任せる。
+  - 団体キーは足していない。**作業F の次の大会番号は e24196〜**（e24194 は JIU-FIGHT 2026-12-06、e24195 はフラッシュジム道場マッチ）。
 - 作業F 13回目（2026-12-16 昼）に分かったこと：
   - **まだ読まれていなかったジムのブログが一番の鉱脈だった**：NEX（愛知・小牧、http://nexnews.jugem.jp/?cid=2&page=1〜12 、EUC-JP。試合結果 111記事）とスプラッシュの昔のブログ（http://blog.livedoor.jp/ns_splash/ のカテゴリー cat_54269 グラップリングツアー・cat_65384 キッズ・cat_45962 試合結果、`?p=N`。1ページに本文が全部出る）。記事の「優勝 名前(所属)」と「●名前選手／区分 順位」を機械で読み、同じ日付の入賞者の名前と比べると、抜けている大会がすぐ分かる。どちらも全部入れたのでもう見なくてよい。NEX のブログには総合・キック（club DEEP・公武堂ファイト・ストライキングチャレンジ・アマチュア DEEP、2007〜2015年）の試合結果も約70記事ある。そのうち「○×」の形の記事は、この回にサイトの試合と突き合わせ、無かった27試合（公武堂ファイト1・2・3・4・9、DEEP X 01 の第1部・ジュニア・キック・タッグ）を data/gap_bouts に足した。大阪の大会（e03157）に付いていた 浅田浩司 vs 梅村真平 は名古屋（e03158）に直した。残り：「A（所属）ｖｓB（所属）○」の形で書かれたアマチュアの記事（2014年3月のストライキングチャレンジ39・アマチュア DEEP 20 など。NEX の選手の試合だけ）は、総合・キックのアマチュアの担当へ。
   - 「●名前選手（白帯）」のように名前のあとに（ ）が付く行を読み落とすと、次の行の順位が前の選手に付いてしまう。名前の行は（ ）を外して読み、読めない「●」の行では前の名前を必ず消すこと。

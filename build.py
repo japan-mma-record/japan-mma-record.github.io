@@ -2204,6 +2204,7 @@ def load():
     # KOK（キッズの大会）の公式結果から自動で読む入賞者（data/auto/kok/podium.tsv、fetchers/kok.py。作業F 2026-12-15）と、
     # ブラジルブログの「【結果】」の記事から自動で読む ART・KIT・ADCC JAPAN などの試合と入賞者（data/auto/btbrasil_local/、fetchers/btbrasil_local.py。作業F 2026-12-15）と、
     # パラエストラのブログの試合結果の記事から自動で読むローカルの大会の試合と入賞者（data/auto/paraestra_news/、fetchers/paraestra_news.py。作業F 2026-12-15）と、
+    # アマチュア修斗・キッズ修斗・修斗グラップリングの入賞者を日本修斗協会の記事から自動で読む（data/auto/shooto_podium/podium.tsv、fetchers/shooto_podium.py。作業F 2026-12-16）と、
     # IBJJF のグランドスラム大会の公式結果から毎週自動で読む日本の所属の選手の入賞（data/auto/ibjjf_gs/podium.tsv、fetchers/ibjjf_gs.py。作業D 2026-12-15）。
     # 新空手（全日本新空手道連盟）の公式サイト（1990〜2021年、手で一度）と公式ブログ（毎週）の入賞者（data/shinkarate/podium.tsv、fetchers/shinkarate.py。作業E 2026-12-16）と、
     # 空道（北斗旗・大道塾。1981年〜）の公式の大会結果の入賞者（data/kudo/podium.tsv、fetchers/kudo.py、毎週。作業E 2026-12-16）と、Stand up アマチュア（data/standup_ama、fetchers/standup_ama.py、毎週）・禅道会のリアルファイティング空手道選手権（data/zendokai_rf、公式の歴代入賞者から手で一度）。この4つの区分は書き直さずそのまま出す
@@ -2214,7 +2215,7 @@ def load():
     _ngk = lambda d, pl, n, dv: ((d or '')[:7], str(pl or ''), norm(n).lower(), div_ja(dv))
     _ngs = {_ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) for r in read_tsv(os.path.join(DATA, 'podium.tsv'))
             if r.get('promotion') == 'jbjjf' and 'ノーギ' in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '')}
-    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'adcc_japan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkarate', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kudo', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'standup_ama', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'zendokai_rf', 'podium.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'adcc_japan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'shooto_podium', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkarate', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kudo', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'standup_ama', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'zendokai_rf', 'podium.tsv')):
         if r.get('promotion') == 'jbjjf' and 'ノーギ' not in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '') and \
                 _ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) in _ngs:
             continue
@@ -2246,7 +2247,7 @@ def load():
         _rd = r.get('division') or ''
         if re.search(r'ノーギ|no-?gi', nm, re.I) and not re.search(r'[&＆]\s*no-?gi|no-?gi\s*[&＆]|道着|グラップリング', nm, re.I):
             _rd = re.sub(r'(?i)ノーギ|no-?gi', '', _rd)   # ノーギだけの大会は、区分の「ノーギ」を外す（道着とノーギが両方ある大会だけ「ノーギ…」と分ける。作業D 2026-12-15）
-        PODIUM[k].append([_rd if pr in ('shinkarate', 'daidojuku', 'zendokai_rf', 'stand_up_ama') else div_ja(_rd), r.get('place', ''), re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', r.get('name_ja') or r.get('name_en', ''), flags=re.I), r.get('team', ''), (r.get('entrants') or '').strip()])
+        PODIUM[k].append([_rd if pr in ('shinkarate', 'daidojuku', 'zendokai_rf', 'stand_up_ama') or pr in ('shooto_ama', 'shooto') and '帯' not in _rd and 'j-shooto.com' in (r.get('source_url') or '') else div_ja(_rd), r.get('place', ''), re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', r.get('name_ja') or r.get('name_en', ''), flags=re.I), r.get('team', ''), (r.get('entrants') or '').strip()])
     # 柔術の入賞記録（data/matchlog/：BJJ MATCH LOG の全大会。サイトの管理者の了解済みで、出典には各大会の公式ページを書く）
     # 同じ団体・同じ日の大会がすでにあればそこに足し（同じ区分・同じ順位・同じ名前の入賞は重ねない）、なければ新しい大会にする。
     # 選手番号（athlete_id）が同じ入賞は同じ選手としてまとめる（PAID）。

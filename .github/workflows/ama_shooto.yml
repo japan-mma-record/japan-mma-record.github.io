@@ -19,11 +19,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 fetchers/ama_shooto.py
+      - name: 入賞者（優勝・準優勝・第3位）だけの記事（作業F。失敗しても試合は保存する）
+        continue-on-error: true
+        run: python3 fetchers/shooto_podium.py
       - name: 保存
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/ama_shooto
+          [ -d data/auto/shooto_podium ] && git add data/auto/shooto_podium
           git diff --cached --quiet && exit 0
           git commit -m "アマチュア修斗の試合結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
