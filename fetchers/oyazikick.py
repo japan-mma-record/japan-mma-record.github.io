@@ -4,6 +4,7 @@
 書く所：data/mh_oyazikick/events.tsv・bouts.tsv（mh_* と同じ形）。大会の番号は「kantou-joint-18」のような公式の住所。
   2015〜2021年の大会（第1〜18回・関東第1〜3回）は前の形のページ（/result/）から手で一度だけ取り込んだ（番号は k日付）。2025年10月より前の大会の日付は、公式ブログ（oyazikick.hatenablog.com）で確かめて手で入れた。
 ページの形：class="mbm" の枠が1試合。「第1試合」の横に階級、左右に 名前・ジム・印（◯＝勝ち、◎＝KO・TKO 勝ち、×、△、ドロー）。印の横に「1R TKO」「3-0判定勝利」など。
+「○」だけの勝ちは、その大会に KO の印があれば「判定」と入れる。R は延長（本戦で引き分けのとき1分）の有無が書かれていないので入れない。
 入れないもの：不戦勝・印の無いもの（エキシビション）。名前の後ろの①②（その日の何試合目か）と、名前の前の「」に入ったキャッチコピーは外す。
 日付が分からない大会（大会概要のページがまだ無いもの）は入れず「日付が分からない」と出す。
 
@@ -97,6 +98,11 @@ def bouts(page, sid):
             continue
         me, rd = ('引き分け', '') if w == 'draw' else (a if w == '1' else b)[1:]
         out.append(dict(zip(BTH, [sid, m[1] if m else str(n + 1), '', title, side[0][0], side[0][1], side[1][0], side[1][1], w, me, rd, '', '', 'アマチュア（立ち技）'])))
+    # KO・TKO・反則は必ず書かれる（2026年12月に58大会を確かめた）ので、KO の印がある大会の「○」だけの勝ちは判定。KO の印が1つも無い大会は書き忘れかもしれないので空のまま
+    if any('KO' in b['method'] for b in out):
+        for b in out:
+            if b['winner'] in ('1', '2') and not b['method']:
+                b['method'] = '判定'
     seen = set()   # 番号の無い試合・同じ番号が2つある大会
     for b in out:
         while b['match_no'] in seen:
