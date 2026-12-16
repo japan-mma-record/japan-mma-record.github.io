@@ -140,7 +140,7 @@ def isf(l):
 
 
 def parse(ls, sid, url):
-    ls = [x.replace('　', '　').strip() for x in ls]
+    ls = [re.sub('[\ufe0e\ufe0f]', '', x).replace('　', '　').strip() for x in ls]
     i = next((k for k, x in enumerate(ls) if re.match(r'^［?20\d\d[./]\d+[./]\d+', x) and ('SMASH' in z(x).upper() or 'ＳＭＡＳ' in x)), None)
     if i is None:
         i = next((k for k, x in enumerate(ls) if 'SMASHERS' in z(x).upper() and '結果' in x), None)
