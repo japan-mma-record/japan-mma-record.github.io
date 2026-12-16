@@ -199,6 +199,23 @@ def parse(p, G):
     return {'sb_id': d.replace('-', ''), 'date': d, 'name': 'スック・ワンキントーン アマチュア大会 %s' % d.replace('-', '.'), 'venue': '', 'url': p['link']}, rows
 
 
+def rounds(x):
+    """申し込みの記事の「Bクラス１分３０秒　２ラウンド」「B1分30秒×2R」→ ('B', '2', '1:30')（作業B 17回目）"""
+    m = re.match(r'^([SAB])\s*(?:クラス)?\s*(\d)分\s*(?:(\d+)秒)?\s*[×x]?\s*(\d)\s*(?:ラウンド|R)', nk(x))
+    return (m[1], m[4], '%s:%02d' % (m[2], int(m[3] or 0))) if m else None
+
+
+def fill_rounds(rows, rule):
+    """判定・引き分けの試合の R・時間を、その大会の申し込みの記事のクラスごとのルールから入れる。トーナメントとタイトルマッチは延長があるので入れない（同じ日に2試合した選手の試合も入れない）"""
+    c = collections.Counter(r['fighter' + k] for r in rows for k in '12')
+    for r in rows:
+        m = re.match(r'^([SAB])(?:\s+\d{2}(?:\.\d+)?kg\S{0,2})?$', r['title'])
+        if not m or m[1] not in rule or r['round'] or c[r['fighter1']] > 1 or c[r['fighter2']] > 1:
+            continue
+        if re.fullmatch(r'判定[23]-[01]', r['method']) or r['method'] == '引き分け' and r['winner'] == 'draw':
+            r['round'], r['time'] = rule[m[1]]
+
+
 def main():
     posts = []
     if len(sys.argv) > 1:
@@ -209,7 +226,7 @@ def main():
             posts += json.loads(S.get(URL % n))
     posts = list({p['id']: p for p in posts}.values())
     G = gymtable()
-    ven, cls = {}, {}
+    ven, cls, rule = {}, {}, {}
     for p in posts:
         t = nk(S.H.unescape(p['title']['rendered']))
         m = re.search(r'(?:(20\d\d)年)?(\d+)月(\d+)日', re.sub(r'^【締切[^】]*】', '', t))
@@ -221,6 +238,8 @@ def main():
             if re.search(r'(?:会場\s*[「:]?\s*|\d+日\s*\([^)]*\)\s*[「]?\s*)' + a, c.replace('「', '')) or a in t:
                 ven.setdefault(d, b)
                 break
+        if '申し込み' in t:
+            rule.setdefault(d, {}).update({x[0]: x[1:] for x in map(rounds, re.split(r'(?=[SAB]\d分)', re.sub(r'[ \n]+', ' ', '\n'.join(text(p)))) + text(p)) if x})
         if '対戦表' in t and '結果' not in t:   # 階級は対戦表の方に書かれている大会が多い
             for x in text(p):
                 m = re.match(r'^\d{1,3}\s*(.+?)\s*VS\s*(.+?)\s+((?:%s\s*)?(?:L?\d{2}(?:\.\d+)?kg\S*)?)(?:\s*\S*(?:回戦|決勝))?$' % CLS, x)
@@ -237,6 +256,7 @@ def main():
             ev['venue'] = ven.get(ev['sb_id'], '')
             for b in rows:
                 b['title'] = b['title'] or cls.get((ev['sb_id'], frozenset((b['fighter1'], b['fighter2']))), '')
+            fill_rounds(rows, rule.get(ev['sb_id'], {}))
             got.append(r)
     if new:
         print('新しいジム（gyms.tsv に無い）:', dict(new))

@@ -167,11 +167,17 @@ def rule_of(h, sec):
     return '?5' if re.search(r'5分', t) else 'キック?'
 
 
+def rule_ja(t):
+    """「3分(min.)3R Extra(1R)」「3分3R (Extra 1R)」を「3分3R(延長1R)」の書き方に（build.py が判定の最終ラウンドと時間を読めるように）。"""
+    t = re.sub(r'分\s*\(min\.?\)\s*', '分', t)
+    return re.sub(r'\s*(?:[(（]\s*Extra\s*1R\s*[)）]|Extra\s*[(（]\s*1R\s*[)）]|Extra\s*1R(?![0-9A-Za-z]))', '(延長1R)', t)
+
+
 def title_of(hs):
     hs = [h for h in hs if not re.match(r'^\s*(?:場所|会場|日時|主催|開場|大会名|認定|協賛|Sponsor|Place|Date|Open|～.{0,8}休憩|本戦$|[※→])|試合中止|都合により|判定\s*\d|^[^【]{2,20}\([^)]*(?:GYM|ジム|沖縄|王者)|^[-―－ー]|追悼', nk(h))]
     t = ' '.join(nk(h) for h in hs)
     t = re.sub(r'[（(][A-Za-z0-9 .,\'&/:%\-"’()]*[)）]', lambda q: q[0] if re.search(r'延長|Extra|MMA|Kick|K-1|Boxing', q[0]) else '', t)
-    t = re.sub(r'(?:^|\s)[#♯]\s*\d+|(?:チャレンジファイト)?第\s*\d+\s*試合|(?:Amateur\s*)?(?:Kick|Fight|Event|MMA(?=\s*\d+\s*【))\s*\d+|20\d\d\.\d+\.\d+\s*TENKAICHI\s*\d*', ' ', t, flags=re.I)
+    t = re.sub(r'(?:^|\s)[#♯]\s*\d+|(?:チャレンジファイト)?第\s*\d+\s*試合|(?:Amateur\s*)?(?:Kick|Fight|Event|MMA(?=\s*\d+\s*【))\s*\d+(?!\d*\s*(?:分|min))|20\d\d\.\d+\.\d+\s*TENKAICHI\s*\d*', ' ', t, flags=re.I)
     t = re.sub(r'20\d\d\s*年\s*\d+\s*月\s*\d+\s*日\s*(\(.\))?|\d+:\d\d\s*(開始|GONG)|TENKAICHI Challenge', ' ', t)
     t = re.sub(r'[▼★☆◆◇【】『』]', ' ', t)
     return re.sub(r'\s+', ' ', t).strip(' -～')
@@ -350,7 +356,7 @@ def main():
             elif w == 'draw' and not r[0]:
                 r = ('引き分け', '', '')
             n += 1
-            bo.append([sid, str(n), sec if len(sec) < 40 else '', title_of(hs), nm(e['date'], a[1]), gym(a), nm(e['date'], b[1]), gym(b), w, r[0], r[1], r[2], '', rule])
+            bo.append([sid, str(n), sec if len(sec) < 40 else '', rule_ja(title_of(hs)), nm(e['date'], a[1]), gym(a), nm(e['date'], b[1]), gym(b), w, r[0], r[1], r[2], '', rule])
     return eo, bo
 
 

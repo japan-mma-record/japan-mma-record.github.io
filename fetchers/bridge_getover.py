@@ -156,9 +156,52 @@ def parse(lines):
         if out and no and int(no) <= int(out[-1]['match_no']):
             no = str(int(out[-1]['match_no']) + 1)
         t = re.sub(r'[\s○◎△×]+$|\s*b$', '', re.sub(r'(?<=[\dｇ])\s*(?=kg)', '', nk(ti))).strip(' ."')
-        out.append(dict(match_no=no or str(len(out) + 1), label='', title=t, fighter1=f1, gym1=g1, fighter2=f2, gym2=g2, winner=w, method=me, round=rd[1] if rd and w != 'draw' else '', time='', video='', rule='アマチュア（立ち技）'))
+        out.append(dict(match_no=no or str(len(out) + 1), label='', title=t, fighter1=f1, gym1=g1, fighter2=f2, gym2=g2, winner=w, method=me, round=rd[1] if rd and w != 'draw' else '', time='', video='', rule='アマチュア（立ち技）', _rule=rule_of(ln), _ext='延長' in ln))
         no = str(int(out[-1]['match_no']) + 1)
     return out, bad
+
+
+RT = re.compile(r'(\d)\s*分(?:\s*(\d+)\s*秒)?\s*[×x]?\s*([1-5])\s*R(?![A-Za-z])')
+
+
+def rule_of(ln):
+    """1試合の行の「1分30秒2R」→ ('2', '1:30')。延長のある行・2つ以上ある行は使わない（作業B 17回目）"""
+    x = set(RT.findall(nk(ln)))
+    if len(x) != 1 or '延長' in ln:
+        return None
+    m, sec, r = x.pop()
+    return r, '%s:%02d' % (m, int(sec or 0))
+
+
+def card_rules(A):
+    """対戦カードの記事の試合ごとのルール → {(記事の日付, 2人の名前の組): (R, 時間)}"""
+    C = {}
+    for d, t, ls in A.values():
+        if '結果' in t:
+            continue
+        for ln in ls:
+            ln = half(ln)
+            q = RT.search(ln)
+            ru = rule_of(ln)
+            if not ru or not q or not ln[q.end():].strip():
+                continue
+            a, b = side(HEAD.sub(r'\2', ln[:q.start()])), side(ln[q.end():])
+            if a[0] and b[0]:
+                C[d, frozenset((a[0], b[0]))] = ru
+    return C
+
+
+def fill_rounds(ev, rows, C):
+    """判定・引き分けの試合の R・時間を、結果の行か、その大会の対戦カード（大会の前40日以内の記事）の試合ごとのルールから入れる。タイトルマッチ・トーナメントは延長があるので入れない"""
+    day = datetime.date.fromisoformat(ev['date'])
+    K = {}
+    for (d, k), ru in C.items():
+        if 0 <= (day - datetime.date.fromisoformat(d)).days <= 40:
+            K.setdefault(k, set()).add(ru)
+    for b in rows:
+        ru = {b['_rule']} if b.get('_rule') else K.get(frozenset((b['fighter1'], b['fighter2'])), set())
+        if b['method'] in ('判定', '引き分け') and not b['round'] and len(ru) == 1 and not b.get('_ext') and not re.search('王座|決定戦|タイトル|トーナメント|リーグ|決勝|[一二三1-3]回戦', b['title']):
+            b['round'], b['time'] = list(ru)[0]
 
 
 def articles(pages):
@@ -197,7 +240,7 @@ def build(A):
             m = re.search(r'(20\d\d)\.(\d+)\.(\d+)\s*\((?:SUN|SAT|日|土|祝)', nk(x), re.I)
             if m:
                 cards.append('%s-%02d-%02d' % (m[1], int(m[2]), int(m[3])))
-    res = []
+    res, C = [], card_rules(A)
     for i, (d, t, ls) in sorted(A.items(), key=lambda x: x[1][0]):
         if i in SKIP or '提供試合' in t:
             continue
@@ -216,6 +259,7 @@ def build(A):
             print('日付か大会名が分からない', i, d, t)
             continue
         ev = dict(sb_id=i, date=day, name=nm if nm.startswith('BRIDGE') else 'BRIDGE one match challenge ' + nm, venue=ven, url='http://bridge.getover.jp/article/%s.html' % i)
+        fill_rounds(ev, rows, C)
         res.append((ev, [dict(b, sb_id=i) for b in rows], bad))
     return res
 
@@ -240,6 +284,11 @@ def main():
     for ev, rows, bad in build(A):
         if len(rows) < len(B.get(ev['sb_id'], [])) * 0.8:
             continue
+        old = {(b['fighter1'], b['fighter2']): b for b in B.get(ev['sb_id'], [])}
+        for b in rows:   # 対戦カードの記事が一覧の後ろのページへ行っても、前に入れた R・時間を残す
+            o = old.get((b['fighter1'], b['fighter2']))
+            if o and o['time'] and not b['time'] and o['method'] == b['method']:
+                b['round'], b['time'] = o['round'], o['time']
         E[ev['sb_id']], B[ev['sb_id']] = ev, rows
         print(ev['date'], ev['name'], ev['venue'], len(rows), *(['読めない行:'] + [x.strip()[:90] for x in bad] if bad else []))
     O.save(E, B)

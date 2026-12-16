@@ -58,6 +58,7 @@ def dec_full_time(title, method, winner):
     （延長・負傷・テクニカル・途中・ドクター・反則・ポイント・優勢・減点の無いもの）の試合だけ。ラウンドで時間が違うルール（「1R3分2R2分」）・
     延長のあるルールで勝者がいるのに採点が2票に届かないもの（延長で決まったかもしれない）は出さない。"""
     t = re.sub(r'\s', '', unicodedata.normalize('NFKC', title or ''))
+    t = re.sub(r'\(?延長戦?R?(なし|無し)\)?', ' ', t)   # 「3分2回戦(延長Rなし)」（作業B 17回目）
     t = re.sub(r'(?<![\d.])(\d)\.5分', r'\1分30秒', t)   # 「1.5分2R」は1分30秒2R（「5分2R」と読まない。作業B 10回目）
     t = re.sub(r'(\d{1,2})min[×xX*](\d{1,2})R', r'\1分\2R', t)   # 「3min×3R」（GBR の RISE の見出し。103回目）
     t = re.sub(r'(\d{1,2})回戦\(1R(\d{1,2})分(?:(\d{1,2})秒)?\)', lambda k: f'{k[2]}分{k[3] + "秒" if k[3] else ""}{k[1]}R', t)   # 「3回戦(1R2分)」（古い BOUTREVIEW の MA日本キックなど。110回目）
@@ -69,7 +70,9 @@ def dec_full_time(title, method, winner):
     # 「延長判定3-0」で、見出しが「3分3R・延長1R」（延長は1回だけ、長さは本戦と同じ）の試合は、延長の1ラウンドまで（R4・3:00）（作業B 10回目）
     ext = bool(re.match(r'延長R?(終了)?(判定|$)', m)) and not re.search(r'\dR.*判定|\d回|\d分|引き分け.*引き分け', re.sub(r'[(（].*', '', m)) and len(re.findall('延長', t)) == 1 \
         and bool(re.search(r'R[・/、,+(（]*延長(1R|戦?R?[・:(（]*\d{1,2}分(\d{1,2}秒)?1R)(?!\d)', t)) and not re.search(r'最大|無制限|マスト|再延長|決勝のみ|のみ延長', t)
-    if not (m.startswith('判定') and '延長' not in m or ext) or re.search(r'負傷|テクニカル|途中|ドクター|反則|ポイント|優勢|減点|没収|無効|失格|一本|KO', m):
+    # 「引き分け（判定1-0）」「引き分け（時間切れ）」で、見出しに延長が無いもの：本戦の最後まで戦っている（作業B 17回目）
+    drw = bool(re.fullmatch(r'(引き?分け|ドロー)\((判定(\d[-‐−–]\d)?|時間切れ)[^)]*\)', m)) and not re.search(r'延長(?!R?な)|Extra|EX', t, re.I)
+    if not (m.startswith('判定') and '延長' not in m or ext or drw) or re.search(r'負傷|テクニカル|途中|ドクター|反則|ポイント|優勢|減点|没収|無効|失格|一本|KO', m):
         return '', ''
     if re.search(r'\dR\d+分|R目|ラウンド毎|ラウンドごと|最終R|1R目', t):
         return '', ''
