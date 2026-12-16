@@ -2282,6 +2282,15 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **WebSearch は allowed_domains にブログのサービス名（exblog.jp・jimdofree.com・hatenablog.com など）を1つか2つだけ入れて引くと、小さい大会のページが出る**。見つかった大会はほとんどサイトにあり、残りの鉱脈は少ない。
   - ASJJF の公式に ART の一覧 asjjf.org/main/artsBySeason/<年の番号> と結果 /main/artChallenge/<番号> がある。
   - 作業F の次の大会番号は e24156〜。
+- 作業F 14回目（2026-12-16 夕方）に分かったこと：
+  - **ZST の公式ブログ（blog.livedoor.jp/zst_info、EUC-JP）は、カテゴリーのページ `cat_2057.html?p=N`（アマ PRE STAGE）・`cat_2056.html?p=N`（SWAT!）・`cat_2055.html?p=N`（ZST）に公式記録の本文が全部出る**。記事の境目は HTML の `ld_blog_vars.articles.push`（permalink・title・date）で分けられる。2008〜2015年2月の分は全部読んでサイトと突き合わせたので、もう見なくてよい。PRE STAGE 76〜（2015年〜）は zst.jp にあったが、つながらない。
+  - 団体キーを足した：zst_prestage（ZST PRE STAGE。アマチュアの大会なので amateur_promotions と keep_promotions に入れ、e25042・j5ecaf820 もこちらに移した）・toikatsu_fight（トイカツファイト）・voltex・minutes_grappling・viva_jj・stf_festival・x_ebina。
+  - **トイカツファイト（tkdj.net）は次の回からも続く**（年4回ほど。次は2026-12-19 の VOL.28＆グランプリ2026）。結果は「お知らせ」のカテゴリー `https://tkdj.net/blog/archives/category/information/page/N` に「対戦結果のお知らせ」「公式結果」の題で出る。書き方は2通り（「○A/店舗 vs B/店舗 判定」と、A・VS・B・判定が1行ずつ）。ボクシングと、リングネーム・名字だけの選手は入れない。**毎週金曜の朝に自動で取り込む（fetchers/toikatsu.py、.github/workflows/toikatsu.yml、書く所は data/mh_toikatsu）**。大会の日がお知らせの一覧から分からない回は入れないので、ログに「大会の日か回が分からない」と出たら手で入れる。所属は「トイカツ道場 店舗名」。同じ名前の選手がサイトにいるときは split_person.tsv に足して分ける。
+  - **「道場内試合」「コパ〇〇（ジムの名前）」のような、ジムの中の大会**も探すと出る（コパ X-TREME EBINA）。WebSearch は mode=extended で「ジム名 カップ 結果 主催大会」のように引き、jbjjf.com などの6団体のサイトを blocked_domains で外す。
+  - ジムのサイトを丸ごと取った文字（作業H の gymcrawl の記録、約3,200サイト）を、①大会名＋「優勝」の行 ②○×の組 で機械的にサイトと比べた。新しいものは上に書いた分だけで、SHOOTO NEWS・山梨フリーファイト・Growing Up・公武堂ファイトは全部サイトにあった（○× を上下の行で読むと別の試合の2人が組になるので、「無い」と出てもまず本文を見ること）。
+  - SAI-GYM の YOKOLOG（saigym.com/yokolog/category/試合レポート/ 1〜17ページ）は Actions からは読めず web-fetch なら読める。新潟県内の大会の一覧は echigo-fujin.com/mma/program/。
+  - 次の回の候補：平野柔術・元気ジム・高槻柔術・PATO ほか24サイトの gymcrawl（run 49737695790、まだ終わっていなかった）、VOLTEX の 01、トイカツファイト VOL.28。
+  - **作業F の次の大会番号は e24191〜**（e24165〜e24190 はトイカツファイト）。
 - 作業F 13回目（2026-12-16 昼）に分かったこと：
   - **まだ読まれていなかったジムのブログが一番の鉱脈だった**：NEX（愛知・小牧、http://nexnews.jugem.jp/?cid=2&page=1〜12 、EUC-JP。試合結果 111記事）とスプラッシュの昔のブログ（http://blog.livedoor.jp/ns_splash/ のカテゴリー cat_54269 グラップリングツアー・cat_65384 キッズ・cat_45962 試合結果、`?p=N`。1ページに本文が全部出る）。記事の「優勝 名前(所属)」と「●名前選手／区分 順位」を機械で読み、同じ日付の入賞者の名前と比べると、抜けている大会がすぐ分かる。どちらも全部入れたのでもう見なくてよい。NEX のブログには総合・キック（club DEEP・公武堂ファイト・ストライキングチャレンジ・アマチュア DEEP、2007〜2015年）の試合結果も約70記事ある。そのうち「○×」の形の記事は、この回にサイトの試合と突き合わせ、無かった27試合（公武堂ファイト1・2・3・4・9、DEEP X 01 の第1部・ジュニア・キック・タッグ）を data/gap_bouts に足した。大阪の大会（e03157）に付いていた 浅田浩司 vs 梅村真平 は名古屋（e03158）に直した。残り：「A（所属）ｖｓB（所属）○」の形で書かれたアマチュアの記事（2014年3月のストライキングチャレンジ39・アマチュア DEEP 20 など。NEX の選手の試合だけ）は、総合・キックのアマチュアの担当へ。
   - 「●名前選手（白帯）」のように名前のあとに（ ）が付く行を読み落とすと、次の行の順位が前の選手に付いてしまう。名前の行は（ ）を外して読み、読めない「●」の行では前の名前を必ず消すこと。

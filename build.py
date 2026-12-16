@@ -974,7 +974,7 @@ def load():
                'ajkf': ('ajkf', 'krush')}   # 2008〜2009年の Krush は全日本キックの主催で、GBR の速報は ajkf として載せている（K-1 公式の Krush の大会にまとめる。93回目）
     # KHAOS は K-1 公式では Krush-EX の一覧にある（eFight・BOUTREVIEW の記事の KHAOS は同じ日の公式の大会にまとめる。92回目）
     BMX = ('deep', 'nexus', 'grachan', 'shooto')
-    OFFLATE = ('bom', 'mh_innovation', 'mh_inno_tenkaichi', 'mh_inno_smashers', 'mh_pfc', 'mh_kos', 'mh_ma_site', 'mh_shuken', 'mh_gekitotsu', 'mh_next_level_off', 'mh_yamato')
+    OFFLATE = ('bom', 'mh_innovation', 'mh_inno_tenkaichi', 'mh_inno_smashers', 'mh_pfc', 'mh_kos', 'mh_ma_site', 'mh_shuken', 'mh_gekitotsu', 'mh_next_level_off', 'mh_yamato', 'mh_toikatsu')
     for SRCDIR, PKEY, EPRE, RULE, GYMOK in (('shootboxing', 'shoot_boxing', 'sb', 'キック', True), ('ganryujima', 'ganryujima', 'gr', '', False),
                                              ('k1wgp', 'k1', 'k1g', 'キック', False), ('krush', 'krush', 'kr', 'キック', False), ('krush_ex', 'krush', 'kx', 'キック', False),
                                              # UWF系（fetchers/uwf.py。プロレス試合結果データベースの各大会の記事）。UWFルールの試合は MMA の戦績に数えない（管理者の指示 2026-12-12「これも入れて」）
@@ -1265,6 +1265,8 @@ def load():
                                              ('mh_tnt', 'tnt_ama', 'tnt', 'アマチュア（立ち技）', True),
                                              # 大和〜YAMATO〜（九州。萬田道場の公式。2020年〜。fetchers/yamato.py、毎週。作業A 125回目）
                                              ('mh_yamato', 'yamato_fukuoka', 'ymt', 'キック', True),
+                                             # トイカツファイト（トイカツ道場の会員のアマチュア大会。VOL.28〜。fetchers/toikatsu.py、毎週。作業F 14回目）
+                                             ('mh_toikatsu', 'toikatsu_fight', 'tkf', 'アマチュア（立ち技）', True),
                                              ('mh_kos', 'king_of_strikers', 'kso', 'キック', True), ('mh_kos_ama', 'king_of_strikers_ama', 'ksa', 'アマチュア（立ち技）', True),
                                              ('gap_bouts', 'kick_gap', 'gap', 'キック', True)):
         if not URLDATES:
