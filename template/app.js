@@ -365,10 +365,10 @@ function loadPF(id){ const f=D.fighters[id]; if(!f||!f[3]) return;
     const yl=[...byY].sort((a,b)=>a[0].localeCompare(b[0])), ymax=Math.max(1,...yl.map(([,o])=>o[0]+o[1]+o[2]));
     const last=ps[0]; const le=last&&en[last[1]];
     const nm=f[0]||f[1];
-    const desc=`${esc(nm)}${team?`（${esc(team)}所属）`:''}は、${y0===y1?`${y0}年に`:`${y0}年から${y1}年にかけて`}${esc(orgs.join('・')||'柔術')}の大会${evs}大会で入賞した選手。通算は優勝${n1}回・準優勝${n2}回・3位${n3}回の入賞${ps.length}回${wc.length||bc.length?`。主な出場区分は${esc([bc[0]&&bc[0][0]+'帯',dc[0]&&dc[0][0],wc[0]&&wc[0][0]].filter(Boolean).join('・'))}`:''}${le?`。直近では${esc(last[0].replace(/-/g,'.'))}の「${esc(evn(le))}」で${PL[last[3]]||esc(last[3])}`:''}。`;
+    const desc=`${esc(nm)}${team?`（${esc(team)}所属）`:''}は、${y0===y1?`${y0}年に`:`${y0}年から${y1}年にかけて`}${esc(orgs.join('・')||'柔術')}の大会${evs}大会で入賞した選手。通算は優勝${n1}回・準優勝${n2}回・3位${n3}回の入賞${ps.filter(x=>!/賞$/.test(x[3])).length}回${wc.length||bc.length?`。主な出場区分は${esc([bc[0]&&bc[0][0]+'帯',dc[0]&&dc[0][0],wc[0]&&wc[0][0]].filter(Boolean).join('・'))}`:''}${le?`。直近では${esc(last[0].replace(/-/g,'.'))}の「${esc(evn(le))}」で${PL[last[3]]||esc(last[3])}`:''}。`;
     const kp=(k,v)=>`<div><p class="k">${k}</p><p class="v">${v}</p></div>`;
     const bar=o=>{ const t=o[0]+o[1]+o[2]; return `<span style="display:inline-flex;height:10px;width:${Math.max(4,t/ymax*100)}%;min-width:4px;border-radius:2px;overflow:hidden">${o.map((c,i)=>c?`<span style="flex:${c};background:${['#d4a017','#9aa4ad','#b0703a'][i]}"></span>`:'').join('')}</span>`; };
-    b.innerHTML=`<h2 class="sec">柔術の入賞のまとめ</h2>
+    b.innerHTML=`<h2 class="sec">${ps.every(x=>en[x[1]]&&(D.meta.standup||[]).includes(en[x[1]][2]))?'':'柔術の'}入賞のまとめ</h2>
       <div class="kpis" style="margin-bottom:10px">${kp('優勝',n1)}${kp('準優勝',n2)}${kp('3位',n3)}${kp('大会',evs)}</div>
       <p class="sub" style="font-size:14px;line-height:1.8">${desc}${belt?`　現在の帯：<b>${esc(belt)}帯</b>`:''}</p>
       
@@ -419,6 +419,7 @@ function vEvents(){
     <div class="chips" id="ychips">${years.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===evYear}">${y}</button>`).join('')}</div>
     <div class="list">${out}</div></main>`;
 }
+const KARATE=['kyokushin','shinkyokushin'];   // 空手の団体（作業K 2026-12-17）
 function vPromotions(){
   const all = promoStats(), by = Object.fromEntries(all.map(p=>[p.k,p]));
   const W = (D.meta.world||[]).filter(k=>by[k]), G = (D.meta.grappling||[]).filter(k=>by[k]), F = (D.meta.first||[]).filter(k=>by[k]), B = (D.meta.bjj||[]).filter(k=>by[k]), S = (D.meta.standup||[]).filter(k=>by[k]), A = (D.meta.amateur||[]).filter(k=>by[k]);
@@ -432,7 +433,8 @@ function vPromotions(){
       return sec('日本の団体（活動中）', act, `この1年（${cut.replace(/-/g,'.')}以降）に大会を開いた団体と、今後の予定に大会がある団体`)+sec('日本の団体（過去の団体）', past, `最後の大会から1年以上たっている団体。最後の大会が新しい順`); })()}
     ${sec('世界の主要団体', W.map(k=>by[k]), '日本人選手が出た試合と、日本で開かれた大会の試合です')}
     ${sec('アマチュア', A.map(k=>by[k]), '総合格闘技と立ち技（キック・シュートボクシングなど）のアマチュア大会です')}
-    ${sec('立ち技', S.filter(k=>!A.includes(k)).map(k=>by[k]), 'MMAの戦績には数えません')}
+    ${sec('立ち技', S.filter(k=>!A.includes(k)&&!KARATE.includes(k)).map(k=>by[k]), 'MMAの戦績には数えません')}
+    ${sec('空手', KARATE.filter(k=>by[k]).map(k=>by[k]), '極真会館と新極真会の全日本選手権・世界選手権（オープン・ウエイト制・女子）の入賞者と試合です。MMAの戦績には数えません')}
     ${(()=>{ const BJ=['jbjjf','ibjjf'].filter(k=>by[k]), rest=G.concat(B).filter(k=>!BJ.includes(k));   // ブラジリアン柔術の連盟は別の見出しにする（管理者の指示 2026-12-15）
       return sec('ブラジリアン柔術', BJ.map(k=>by[k]), '日本ブラジリアン柔術連盟（JBJJF）と国際ブラジリアン柔術連盟（IBJJF）の大会の入賞者とトーナメント表です。MMAの戦績には数えません')
         + sec('柔術・グラップリング', rest.map(k=>by[k]), 'プロ柔術（KIT・ART・IF-PROJECT Gi）、DEEP Xなどの組み技の大会、柔術の大会です。柔術の大会は、大人の部の入賞者とトーナメント表が残っている試合を載せています。MMAの戦績には数えません'); })()}</main>`;
