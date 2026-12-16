@@ -166,23 +166,45 @@ def cells(ws):
     return nm(' '.join(T[:n])), re.sub(r'\s+', ' ', ' '.join(T[n + m:])).strip()
 
 
-def lines_of(page):
-    W = page.extract_words(x_tolerance=1.5, y_tolerance=2)
+def words(page, tol=1.5, k=1, x0=0):
+    """ページの字。k 倍に広げ、左の端を x0 とした位置にする（2列の小さい表を、ふつうの大きさの1列の表と同じに読むため）"""
+    W = page.extract_words(x_tolerance=tol, y_tolerance=2 / k)
     for w in W:
+        w['x0'], w['x1'], w['top'], w['bottom'] = (w['x0'] - x0) * k, (w['x1'] - x0) * k, w['top'] * k, w['bottom'] * k
         w['y'] = (w['top'] + w['bottom']) / 2
         w['t'] = N(w['text'])
+    return W
+
+
+def small(page):
+    """ワンマッチの表が2列（小さい字）のページ → 列ごとの字の一覧"""
+    W = page.extract_words(x_tolerance=1, y_tolerance=1)
+    C = [w for w in W if re.fullmatch(r'(?:[89]\d|1\d\d|20\d)(?:\.\d+)?cm', N(w['text']))]
+    if not C or min(w['x0'] for w in C) > page.width * .33:
+        return []
+    n = 2
+    h = sorted(w['bottom'] - w['top'] for w in C)[len(C) // 2]
+    k, out = 9 / h, []
+    for i in range(n):
+        a, b = page.width * i / n, page.width * (i + 1) / n
+        out.append([words(page.crop((a, 0, b, page.height)), t / k, k, a) for t in (1.5, 4, 8)])
+    return [(page.width / n * k, c) for c in out]
+
+
+def lines_of(page, W=None, width=0):
+    W, width = (W, width) if W is not None else (words(page), page.width)
     fs, heads = [], []
     for c in W:
-        if re.fullmatch(r'(?:[89]\d|1\d\d|20\d)(?:\.\d+)?cm', c['t']) and c['x0'] > page.width * .3:
+        if re.fullmatch(r'(?:[89]\d|1\d\d|20\d)(?:\.\d+)?cm', c['t']) and c['x0'] > width * .3:
             ws = sorted((w for w in W if abs(w['y'] - c['y']) < 3 and w['x0'] < c['x1']), key=lambda w: w['x0'])
             ws = [w for w in ws if w is not c and not re.fullmatch('[○〇◯◎×☓✕△]+', w['text'])]
             k = next((i for i, w in enumerate(ws) if re.fullmatch(r'\d{1,3}', w['t'])), None)
-            if k is None:
-                continue
+            if k is None or k > 1:   # 番号の無い表もある（2023年12月3日の大阪大会）
+                k = -1
             r = cells(ws[k + 1:])
-            row = [w for w in W if abs(w['y'] - c['y']) < 3 and w['x0'] < c['x1'] + page.width * .13]
+            row = [w for w in W if abs(w['y'] - c['y']) < 3 and w['x0'] < c['x1'] + width * .13]
             if r:
-                fs.append(dict(y=c['y'], no=ws[k]['t'], name=r[0], school=r[1], x1=max(w['x1'] for w in row if not re.fullmatch(r'[\d.]+', w['t'])), hx=c['x1'],
+                fs.append(dict(y=c['y'], no=ws[k]['t'] if k >= 0 else '', name=r[0], school=r[1], x1=max(w['x1'] for w in row if not re.fullmatch(r'[\d.]+', w['t'])), hx=c['x1'],
                                raw=' '.join(w['t'] for w in row), out=any(re.search('欠場|棄権|失格', w['t']) for w in W if abs(w['y'] - c['y']) < 3)))
     seen = []
     for w in W:
@@ -194,9 +216,8 @@ def lines_of(page):
     return W, sorted(fs, key=lambda f: f['y']), sorted(heads)
 
 
-def parse_page(page):
-    """PDF の1ページ → (試合の一覧, 読めなかったもの)"""
-    W, fs, heads = lines_of(page)
+def one(W, fs, heads):
+    """ワンマッチの表 → (試合の一覧, 読めなかったもの)"""
     out, bad = [], []
     for k, (y, h) in enumerate(heads):
         if 'ワンマッチ' not in h:
@@ -211,7 +232,7 @@ def parse_page(page):
         if len(F) != 2:
             bad.append('選手が2人でない: %s %s' % (hd, [f['name'] for f in F]))
             continue
-        if re.search('欠場|不戦|失格|棄権|中止', s):
+        if re.search('欠場|不戦|失格|棄権|中止|消滅', s):
             continue
         ms = sorted(((w['y'], x) for w in B for x in mk(w['text']) if x in MK and (len(w['text']) < 8 or '[' in w['text'] or ']' in w['text'])), key=lambda z: z[0])
         mm = ['', '']
@@ -230,6 +251,20 @@ def parse_page(page):
             continue
         no = re.search(r'第\s*(\d+)\s*試合', N(h))
         out.append(dict(no=float(no[1]) if no else 999, title=hd, fighter1=F[0]['name'], gym1=F[0]['school'], fighter2=F[1]['name'], gym2=F[1]['school'], winner=w, method=me))
+    return out, bad
+
+
+def parse_page(page):
+    """PDF の1ページ → (試合の一覧, 読めなかったもの)"""
+    out, bad = [], []
+    for width, cand in small(page):   # 2列の表：字のつなぎ方を3通り試して、一番多く読めたものを使う
+        r = max((one(*lines_of(page, W, width)) for W in cand), key=lambda z: len(z[0]) - .5 * len(z[1]))
+        out += r[0]
+        bad += r[1]
+    if out:
+        return out, bad
+    W, fs, heads = lines_of(page)
+    out, bad = one(W, fs, heads)
     if any('トーナメント' in h for _, h in heads):
         nums = [((w['x0'] + w['x1']) / 2, w['y'], w['t']) for w in W if re.fullmatch(r'[\d.]+', w['t'])]
         marks = [((w['x0'] + w['x1']) / 2, w['y'], w['t']) for w in W if re.search(r'欠場|棄権|不戦|失格', w['t'])]
