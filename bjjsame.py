@@ -378,7 +378,7 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
     for x, y in manual:
         for a in byname.get(x, ()):
             c = [f for f in byname.get(y, ()) if f != a]
-            if len(byname[x]) > 1 or len(c) > 1:   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ
+            if (len(byname[x]) > 1 or len(c) > 1) and not (x == y and len(byname[x]) == 2):   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ（同じ名前のページが2つだけで、その2つをまとめると書いてあるときは、所属の書き方が違ってもまとめる。作業H 10回目）
                 c = [f for f in c if gyms(f) & gyms(a)]
             if len(c) != 1:
                 continue
