@@ -1,0 +1,2195 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="ja"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=shift_jis">
+<meta http-equiv="Content-style-type" content="text/css">
+<link rel="stylesheet" href="css/sample.css">
+<meta http-equiv="Content-Script-Type" content="text/javascript">
+
+<meta name="keywords" content="T.B.NATION,大阪府,大東,キックボクシング,ボクシング,総合格闘技,ジム,エクササイズ,フィットネス,門真,生駒,奈良">
+<meta name="description" content="大阪府大東市のキックボクシング、総合格闘技ジムです。格闘技系だけでなく健康維持のためのフィットネスコースもあります。大阪府内だけでなく、奈良市、生駒市から通って頂いている会員様も多くおられます。">
+    
+<title>T.B. NATION | T.B.NATION CUP！</title>
+<script type="text/javascript" src="js/common.js"></script>
+<script type="text/javascript" src="js/jquery-1.3.2.min.js"></script>
+<script type="text/javascript" src="js/jquery.easing.1.3.js"></script>
+<script type="text/javascript" src="js/jquery.galleryview-1.1.js"></script>
+<script type="text/javascript" src="js/jquery.timers-1.1.2.js"></script>
+<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.3.1/jquery.min.js" type="text/javascript" ></script>
+<link href="css/index.css" rel="stylesheet" type="text/css">
+<script type="text/javascript" src="js/jquery1.7.2.min.js"></script> 
+<link rel="icon" href="img/favicon.ico">
+<!--<script type="text/javascript" src="js/jquery-1.2.6.min.js"></script>-->
+<script type="text/javascript" src="js/slide.js"></script>
+
+<script type="text/javascript">
+<!--
+function MM_swapImgRestore() { //v3.0
+  var i,x,a=document.MM_sr; for(i=0;a&&i<a.length&&(x=a[i])&&x.oSrc;i++) x.src=x.oSrc;
+}
+function MM_preloadImages() { //v3.0
+  var d=document; if(d.images){ if(!d.MM_p) d.MM_p=new Array();
+    var i,j=d.MM_p.length,a=MM_preloadImages.arguments; for(i=0; i<a.length; i++)
+    if (a[i].indexOf("#")!=0){ d.MM_p[j]=new Image; d.MM_p[j++].src=a[i];}}
+}
+
+function MM_findObj(n, d) { //v4.01
+  var p,i,x;  if(!d) d=document; if((p=n.indexOf("?"))>0&&parent.frames.length) {
+    d=parent.frames[n.substring(p+1)].document; n=n.substring(0,p);}
+  if(!(x=d[n])&&d.all) x=d.all[n]; for (i=0;!x&&i<d.forms.length;i++) x=d.forms[i][n];
+  for(i=0;!x&&d.layers&&i<d.layers.length;i++) x=MM_findObj(n,d.layers[i].document);
+  if(!x && d.getElementById) x=d.getElementById(n); return x;
+}
+
+function MM_swapImage() { //v3.0
+  var i,j=0,x,a=MM_swapImage.arguments; document.MM_sr=new Array; for(i=0;i<(a.length-2);i+=3)
+   if ((x=MM_findObj(a[i]))!=null){document.MM_sr[j++]=x; if(!x.oSrc) x.oSrc=x.src; x.src=a[i+2];}
+}
+//-->
+</script>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-119371537-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-119371537-1');
+</script>
+</head>
+
+<body>
+<script type="text/javascript">
+$(function(){
+    var setId = '#slideshow';
+    var fadeTime = 1000;
+    var delayTime = 5000;
+ 
+    $(setId + ' div div').each(function(i){
+        $(this).attr('id','view' + (i + 1).toString());
+        $(setId + ' div div').css({zIndex:'98',opacity:'0'});
+        $(setId + ' div div:first').css({zIndex:'99'}).stop().animate({opacity:'1'},fadeTime);
+    });
+ 
+    $(setId + ' ul li').click(function(){
+        clearInterval(setTimer);
+ 
+        var connectCont = $(setId + ' ul li').index(this);
+        var showCont = connectCont+1;
+ 
+        $(setId + ' div div#view' + (showCont)).siblings().stop().animate({opacity:'0'},fadeTime,function(){$(this).css({zIndex:'98'})});
+        $(setId + ' div div#view' + (showCont)).stop().animate({opacity:'1'},fadeTime,function(){$(this).css({zIndex:'99'})});
+ 
+        $(this).addClass('active');
+        $(this).siblings().removeClass('active');
+ 
+        timer();
+ 
+    });
+ 
+    $(setId + ' ul li:not(.active)').hover(function(){
+        $(this).stop().animate({opacity:'1'},200);
+    },function(){
+        $(this).stop().animate({opacity:'0.5'},200);
+    });
+ 
+    $(setId + ' ul li').css({opacity:'0.5'});
+    $(setId + ' ul li:first').addClass('active');
+ 
+    timer();
+ 
+    function timer() {
+        setTimer = setInterval(function(){
+            $('li.active').each(function(){
+                var listLengh = $(setId + ' ul li').length;
+                var listIndex = $(setId + ' ul li').index(this);
+                var listCount = listIndex+1;
+ 
+                if(listLengh == listCount){
+                    $(setId + ' ul li:first').click()
+                } else {
+                    $(this).next('li').click();
+                };
+            });
+        },delayTime);
+    };
+});
+</script>
+
+<div class="wrapper">
+    <h1 style="font-size:15px;" align="center">【T.B. NATION】大東・キックボクシング・ジム・フィットネス・総合格闘技・エクササイズ・ダイエット・健康維持</h1>
+    
+    <div id="slideshow">        <div>
+        <!--div><a href="img/2019_earlysummer_campagne.jpg" target="_blank"><img src="img/20.jpg" width="1040" height="341" alt="" /></a></div>
+        <div><a href="img/2019_earlysummer_cam_students.jpg" target="_blank"><img src="img/21.jpg" width="1040" height="341" alt="" /></a></div-->
+	<div><img src="img/1_1.jpg" width="1040" height="341" alt="" /></div>
+	<div><a href="flow.html#voice"><img src="img/15.jpg" width="1040" height="341" alt="" /></a></div>
+        <!--div><a href="img/20180415_tshirts.pdf" target="_blank"><img src="img/7.jpg" width="1040" height="341" alt="" /></a></div-->
+		<div><img src="img/2_1.jpg" width="1040" height="341" alt="" /></div>
+        <div><img src="img/3_1.jpg" width="1040" height="341" alt="" /></div>
+        <div><img src="img/4.jpg" width="1040" height="341" alt="" /></div>
+        </div>
+         
+        <ul>
+        <li><a href="javascript:void(0);"><img src="img/circle.png" width="10" height="10" alt="" class="img-responsive img-circle" /></a></li>
+        <li><a href="javascript:void(0);"><img src="img/circle.png" width="10" height="10" alt="" class="img-responsive img-circle" /></a></li>
+        <li><a href="javascript:void(0);"><img src="img/circle.png" width="10" height="10" alt="" class="img-responsive img-circle" /></a></li>
+        <li><a href="javascript:void(0);"><img src="img/circle.png" width="10" height="10" alt="" class="img-responsive img-circle" /></a></li>
+        <li><a href="javascript:void(0);"><img src="img/circle.png" width="10" height="10" alt="" class="img-responsive img-circle" /></a></li>
+        <li><a href="javascript:void(0);"><img src="img/circle.png" width="10" height="10" alt="" class="img-responsive img-circle" /></a></li>
+        </ul>
+         
+    </div><!--/#slideshow-->
+
+	<div class="navi">
+		<ul>
+        	<li><a href="index.html"><img src="img/navi/1_navi.jpg" alt="トップ"></a></li>
+            <li><a href="class_time.html"><img src="img/navi/10_navi.jpg" alt="クラス紹介/タイムスケジュール"></a></li>
+			<li><a href="tbnc.html"><img src="img/navi/9_navi.jpg" alt="T.B.NATION CUP"></a></li>
+            <li><a href="access.html"><img src="img/navi/4_navi.jpg" alt="アクセスマップ"></a></li>
+            <li><a href="flow.html"><img src="img/navi/5_navi.jpg" alt="体験・入会の流れ"></a></li>
+            <li><a href="introspection.html"><img src="img/navi/6_navi.jpg" alt="施設紹介"></a></li>
+            <li><a href="qa.html"><img src="img/navi/8_navi.jpg" alt="よくある質問"></a></li>
+            <li><a href="contact.html"><img src="img/navi/7_navi.jpg" alt="お問い合わせ"></a></li>
+	  </ul>
+		<div class="toumei"><img src="img/toumei.gif" alt="" width="800" height="1"></div>
+    </div><!--navi end-->
+    
+<div align="center"><img src="img/tbnc_title.png" alt="T.B.NATION CUP！" width="1040" height="46"></div>
+	<div class="access_title">
+     
+     <div class="intro">
+     <div>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbnc_logo.jpg" width="300" align="left" alt="ロゴ"><img src="img/tbnc/TBnation_title.png" width="690" align="right" alt="T.B.NATION CUP！">
+        <br /><br /><br /><br /><br /><br /><br />
+        <p>『Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！』は、当ジムが主催となって開いている<br />
+			アマチュアキックボクシング大会です。<br />
+			毎回、協力団体様、応援者様、協賛企業様のご協力を得て、ジュニアクラスから<br />
+            一般クラスまでの試合を開催しています。<br />
+			</p></td>
+        </tr>
+        </table>
+        </div>
+        <br />
+        
+        <p><img src="img/tbnc/tbc_01.jpg" align="right" alt="本格公式リング" />『Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！』では、毎大会、必ずリングで試合を行います。<br />
+関西では、まだまだ本格リングで、キックボクシングアマチュア大会を実施しているところは<br />多くありません。<br /><br /></P>
+<p>○ジュニアクラス、一般クラス、戦績と階級を合わせて試合を組み合わせる<br><strong>【ワンマッチ試合】</strong>となります。</P>
+<p>○ジュニアクラスでは、20kg級～-56kg超級までのクラスに於いて毎大会王者を決める<br><strong>【1DAYベルトトーナメント】</strong>も行っています。</P>
+<p>ベルトは大会特注-タイでの制作-です。</p>
+<div class="flex">
+ <div><img src="img/champion_belt.jpg" align="champion_belt.jpg="チャンピオンベルト"></div>
+ <div><img src="img/champion_belt2.jpg" align="champion_belt2.jpg="チャンピオンベルト">
+ <p>１DAYトーナメント王者は、オリジナル名入れで、ベルトレプリカ注文できます。
+<br>ベルト革色も好きに選ぶことが出来ます</p></div>
+<div><img src="img/champion_belt3.jpg" align="champion_belt3.jpg="チャンピオンベルト"></div>
+</div>
+		<br /><br /><br /><br />
+        
+		<div align="center">        
+        <table width="956" cellspacing="0" cellpadding="2" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbc_04.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_05.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_06.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_07.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        </tr>
+        <tr>
+        <td><img src="img/tbnc/tbc_08.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_09.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_10.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_11.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        </tr>
+        <tr>
+        <td><img src="img/tbnc/tbc_12.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_13.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_14.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_15.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        </tr>
+        <tr>
+        <td><img src="img/tbnc/tbc_16.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_17.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_18.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        <td><img src="img/tbnc/tbc_19.jpg" alt="Ｔ．Ｂ．ＮＡＴＩＯＮ　ＣＵＰ！" /></td>
+        </tr>
+        </table>
+        
+
+        </div>
+        <br /><br />
+
+
+<a name="3"></a>
+<font size="+2"><b id="3">■『第42回T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20261220poster.jpg" width="250" align="left" alt="42回T.B.NATION CUP！">
+      <p><font size="+1">　日付：2026年12月20日(日)<br />
+        　試合開始：9:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		<p>
+  <span style="display:inline-block; margin-left:1em;">
+    ●TBC歴代チャンピオン一覧：
+    <a href="img/tbnc/TBC_champs_27.jpg" target="_blank"><b>ココ</b></a>をクリック(2026.8.30時点)
+  </span><br />
+
+  <span style="display:inline-block; margin-left:1em;">
+    案内書・ルール等は以下クリックをしてご覧ください。
+  </span><br />
+
+  <span style="display:inline-block; margin-left:1em;">
+    ●<a href="pdf/TBC202601220entry.pdf" target="_blank">
+      案内書（ルール、ベルトトーナメント説明含む）
+    </a>
+  </span>
+
+  <span style="display:inline-block; margin-left:1em;">
+	●<a href="pdf/42th_tbnc_entry.pdf" target="_blank">出場申込　誓約書   </a>
+  </span><br />
+
+  <!--<span style="display:inline-block; margin-left:1em;">
+    ●<font size="+1">
+      <a href="pdf/20260830tbc_match3.pdf" target="_blank">対戦表</a>
+    </font>
+  </span><br />
+
+  <span style="display:inline-block; margin-left:1em;">
+    ●<a href="img/tbnc/20260830tbcresult.pdf" target="_blank" style="color:black;">
+      試合結果
+    </a>
+  </span><br />
+
+  <span style="display:inline-block; margin-left:1em;">
+    ●<a href="img/tbnc/20260830tbc_champions.jpg" target="_blank" style="color:black;">
+      トーナメント優勝者写真
+    </a>
+  </span><br />
+</p>-->
+<!--●<a href="img/tbnc//20260517tbc_prizers.jpg" target="_blank" style="color:black;">受賞者写真</a><br />-->
+ <span style="display:inline-block; margin-left:1em;">
+  ●<a href="pdf/42th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>
+</span><br />
+
+<span style="display:inline-block; margin-left:1em;">
+  開始：8月31日(月)～募集締切：
+  <font color="#ff0000"><b>12月1日(火)</b></font>
+</span><br />
+
+<span style="display:inline-block; margin-left:1em;">
+  ※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。
+</span><br />
+
+<span style="display:inline-block; margin-left:1em;">
+  上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、
+</span><br />
+
+<span style="display:inline-block; margin-left:1em;">
+  必要事項をご記入の上、以下のアドレスまでお送りください。
+</span><br />
+
+<span style="display:inline-block; margin-left:17em;">
+  <a href="mailto:t_bnation@yahoo.co.jp">t_bnation@yahoo.co.jp</a>
+</span><br />
+        　　　　　　　　　　　　　　　　　
+        　
+        </p></td>
+        </tr>
+        </table>
+        </div>
+	<hr>
+
+
+
+
+
+
+<a name="3"></a>
+<font size="+2"><b id="3">■『第41回T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20260830poster.jpg" width="250" align="left" alt="41回T.B.NATION CUP！">
+      <p><font size="+1">　日付：2026年8月30日(日)<br />
+        　試合開始：9:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		<p>
+  <span style="display:inline-block; margin-left:1em;">
+    ●TBC歴代チャンピオン一覧：
+    <a href="img/tbnc/TBC_champs_27.jpg" target="_blank"><b>ココ</b></a>をクリック(2026.8.30時点)
+  </span><br />
+
+  <span style="display:inline-block; margin-left:1em;">
+    案内書・ルール等は以下クリックをしてご覧ください。
+  </span><br />
+
+  <span style="display:inline-block; margin-left:1em;">
+    ●<a href="pdf/TBC20260830entry.pdf" target="_blank">
+      案内書（ルール、ベルトトーナメント説明含む）
+    </a>
+  </span><br />
+
+  <span style="display:inline-block; margin-left:1em;">
+    ●<font size="+1">
+      <a href="pdf/20260830tbc_match3.pdf" target="_blank">対戦表</a>
+    </font>
+  </span><br />
+
+  <span style="display:inline-block; margin-left:1em;">
+    ●<a href="img/tbnc/20260830tbcresult.pdf" target="_blank" style="color:black;">
+      試合結果
+    </a>
+  </span><br />
+
+<span style="display:inline-block; margin-left:1em;">
+●<a href="img/tbnc/20260830tbcprizes.pdf" target="_blank" style="color:black;">
+各賞受賞者
+   </a>
+  </span><br />
+
+  <span style="display:inline-block; margin-left:1em;">
+    ●<a href="img/tbnc/20260830tbc_champions.jpg" target="_blank" style="color:black;">
+      トーナメント優勝者写真
+    </a>
+  </span><br />
+</p>
+<!--●<a href="img/tbnc//20260517tbc_prizers.jpg" target="_blank" style="color:black;">受賞者写真</a><br />-->
+       <!-- ●<a href="pdf/41th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a><br />
+　開始：5月29日(金)～募集締切：<font color="#ff0000"><b>8月15日(土)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレスまでお送りください。<br />
+        　　<a href="mailto:t_bnation@yahoo.co.jp">t_bnation@yahoo.co.jp</a>-->
+        　　　　　　　　　　　　　　　　　
+        　
+        </p></td>
+        </tr>
+        </table>
+        </div>
+	<hr>
+
+
+<font size="+2"><b>■「第20回T.Bキックボクシングスパーリング交流会」■</b></font>
+<div align="center">
+<table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+<tr>
+<td width="260" valign="top">
+  <img src="img/tbnc/tbsplogo.jpg" width="250" alt="第20回T.Bキックボクシングスパーリング交流会">
+</td>
+<td valign="top">
+  <font size="+1">
+  　2026年7月12日（日）<br />
+  　開場11:00　11:30～15:30<br />
+  　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+  　会場：アクティブ･スクウェア･大東<br />
+  　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）<br />
+  　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+  　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+  　　同じような経験をたくさんする事が出来ます。<br />
+  　●案内書は<a href="pdf/20th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。<br />
+<strong>　●合計20団体参加(フリー含む)、合計49名の参加がありました。</strong><br />
+<strong>　※参加団体一覧(参加者数内訳)は<a href="img/tbnc/20260712tbsp_result.pdf" target="_blank">ココ</a>をクリック。</strong><br />
+		　　　　　　　　　　　　　　　　
+  </font>
+</td>
+</tr>
+</table>
+</div>
+<hr>
+
+
+
+
+
+
+<a name="3"></a>
+<font size="+2"><b>■『第40回T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20260517poster.jpg" width="250" align="left" alt="38回T.B.NATION CUP！">
+      <p><font size="+1">　日付：2026年5月17日(日)<br />
+        　試合開始：9:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_26.jpg" target="_blank"><b>ココ</b></a>をクリック(2026.5.18時点)<br />
+　		案内書・ルール等は以下クリックをしてご覧ください。<br />
+　		●<a href="pdf/TBC20260517entry.pdf" target="_blank">案内書（ルール、ベルトトーナメント説明含む）</a>
+　		　<!--●<a href="pdf/39th_tbnc_entry.pdf" target="_blank">出場申込　誓約書</a>
+		●<a href="pdf/39th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　-->
+        　	●<font size="+1"><a href="pdf/20260517tbc_match3.pdf" target="_blank">対戦表</a></font><br />
+　●<a href="img/tbnc//20260517tbcresult.pdf" target="_blank" style="color:black;">試合結果</a><br />
+　●<a href="img/tbnc//20260517tbc_champions.jpg" target="_blank" style="color:black;">トーナメント優勝者写真</a><br />
+　●<a href="img/tbnc//20260517tbc_prizers.jpg" target="_blank" style="color:black;">受賞者写真</a><br />
+        　<!--開始：3月19日(木)～募集締切：<font color="#ff0000"><b>5月1日(金)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレスまでお送りください。<br />
+        　　<a href="mailto:t_bnation@yahoo.co.jp">t_bnation@yahoo.co.jp</a>　-->
+        　　　　　　　　　　　　　　　　　
+        　
+        </p></td>
+        </tr>
+        </table>
+        </div>
+	<hr>
+
+
+
+
+
+<table width="1000" cellspacing="0" cellpadding="5"
+       style="border-collapse:collapse; margin:0 auto;">
+  <tr>
+    <!-- 画像カラム -->
+    <td width="260" valign="top">
+      <img src="img/tbnc/20260322_tbccc.jpg"
+           width="250"
+           alt="チャンピオンカーニバル">
+    </td>
+
+    <!-- 文章カラム -->
+    <td valign="top" style="text-align:left;">
+<a name="3"></a>
+<font size="+2"><b>■『T.B.NATION CUP！チャンピオンカーニバル』■</b></font><br>
+      <font size="+1">
+        日付：2026年3月22日（日）<br>
+        試合開始：10:00<br>
+        会場：大阪キックT.B.NATIONジム内<br>
+        〒574-0077 大阪府大東市三箇5-6-50
+      </font>
+      <br>
+
+      ※駐車場について<br>
+      隣接する深北緑地公園内の駐車場がお勧めです。<br>
+      深北緑地駐車場サイト →
+      <a href="https://fukakitaryokuchi.jp/guide#facility05" target="_blank">
+        https://fukakitaryokuchi.jp/guide#facility05
+      </a>
+      <br>
+
+      <font color="#ff0000">
+        ★もし当ジム近隣に違法駐車された場合、<br>
+        その団体・ジム関係者の方は今後出場禁止とさせていただきます。
+      </font>
+      <br>
+
+      タイトル戦のみを行う『チャンピオンカーニバル』を開催します。<br>
+      案内書・ルール等は以下をクリックしてご覧ください。
+      <br>
+	●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_25.jpg" target="_blank"><b>ココ</b></a>をクリック(2026.3.24時点)<br />
+      ● <a href="pdf/TBC20260322entry.pdf" target="_blank">
+        案内書（ルール、ベルトトーナメント説明含む）
+      </a>
+     <!-- ● <a href="pdf/20260322_tbnc_entrysheet" target="_blank">
+        エントリー用紙
+      </a>
+      ● <a href="pdf/20260322_seiyakusyo.pdf" target="_blank">
+        出場申込 誓約書<br>-->
+	●<font size="+1"><a href="pdf/20260317tbc_match3.pdf" target="_blank">対戦表</a></font><br />
+	●<a href="img/tbnc/20260322tbcresult.pdf" target="_blank"><b>試合結果</b></a><br />
+    	●<a href="img/tbnc/20260322tbc_champions.jpg" target="_blank"><b>トーナメント優勝者写真</b></a><br />
+      </a> ● 入場料（税込）：0歳から全年齢1,000円<br>
+
+      <b>■ 大阪キックT.B.NATION</b><br>
+      TEL：072-813-5260　
+      携帯：090-6916-0369／アンディ南野
+      Mail：
+      <a href="mailto:t_bnation@yahoo.co.jp">
+        t_bnation@yahoo.co.jp
+      </a>
+
+    </td>
+  </tr>
+</table>
+<hr>
+
+
+<!--<a name="3"></a>
+<font size="+2"><b>■『T.B.NATION CUP！チャンピオンカーニバル』■</b></font>
+
+<table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse; margin: 0 auto;">
+  <tr>
+    <td style="text-align:left; vertical-align:top;">
+      
+      <img src="img/tbnc/20260322_tbccc.jpg" width="250" style="float:left; margin-right:15px;" alt="チャンピオンカーニバル">
+
+      <p>
+        <font size="+1">
+        日付：2026年3月22日（日）<br />
+        試合開始：10:00<br />
+        会場：大阪キックT.B.NATIONジム内<br />
+        〒574-0077 大阪府 大東市三箇5-6-50<br />
+
+       ※駐車場について<br />
+        隣接する深北緑地公園内の駐車場がお勧めです。<br />
+        深北緑地駐車場サイト→
+        <a href="https://fukakitaryokuchi.jp/guide#facility05" target="_blank">
+          https://fukakitaryokuchi.jp/guide#facility05
+        </a><br />
+
+        <font color="#ff0000">
+        ★もし当ジム近隣に違法駐車された場合、<br />
+        その団体・ジム関係者の方は今後出場禁止とさせていただきます。
+        </font><br />
+        タイトル戦のみを行う『チャンピオンカーニバル』を開催します。<br />
+        案内書・ルール等は以下クリックをしてご覧ください。<br />
+        ●<a href="pdf/TBC20260322entry.pdf" target="_blank">案内書（ルール、ベルトトーナメント説明含む）</a> 
+	●<a href="pdf/20260322_tbnc_entrysheet" target="_blank">エントリー用紙</a> <br />
+        ●<a href="pdf/20260322_seiyakusyo.pdf" target="_blank">出場申込　誓約書</a><br>
+	 ●入場料(税込)：無料<br />
+        ※詳細は当ジムまでお気軽にお問い合わせください。<br /> 
+	<b>■大阪キックT.B.NATION</b><br /> 　　
+	TEL：072-813-5260　携帯：090-6916-0369/アンディ南野       Mail：<a href="mailto:t_bnation@yahoo.co.jp" target="_blank">t_bnation@yahoo.co.jp</a><br /> 　　　　　　
+	</font><br />
+
+
+	タイトル戦のみを行う『チャンピオンカーニバル』を開催します。<br /> 
+案内書・ルール等は以下クリックをしてご覧ください。<br /> 　
+ ●<a href="pdf/TBC20260322entry.pdf" target="_blank">案内書（ルール、ベルトトーナメント説明含む）</a> 
+●<a href="pdf/20260322_tbnc_entrysheet" target="_blank">エントリー用紙</a> <br />　
+●<a href="pdf/20260322_seiyakusyo.pdf" target="_blank">出場申込　誓約書</a> ●入場料(税込)：無料<br /> 
+※詳細は当ジムまでお気軽にお問い合わせください。<br /> 
+<b>■大阪キックT.B.NATION</b><br /> 　　　　　　　　　　　　　　　　　
+TEL：072-813-5260　携帯：090-6916-0369/アンディ南野       Mail：<a href="mailto:t_bnation@yahoo.co.jp" target="_blank">t_bnation@yahoo.co.jp</a> 
+      </p>
+    </td>
+  </tr>
+</table>
+<hr>-->
+
+ <a name="3"></a>
+<font size="+2"><b>■『第38回T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20251221poster.jpg" width="250" align="left" alt="38回T.B.NATION CUP！">
+      <p><font size="+1">　日付：2025年12月21日(日)<br />
+        　試合開始：9:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_24.jpg" target="_blank"><b>ココ</b></a>をクリック(2025.12.23時点)<br />
+　		案内書・ルール等は以下クリックをしてご覧ください。<br />
+　		●<a href="pdf/TBC20251221entry.pdf" target="_blank">案内書（ルール、ベルトトーナメント説明含む）</a>
+		<!--●<a href="pdf/38th_tbnc_entry.pdf" target="_blank">エントリー用紙</a>
+		　●<a href="pdf/38th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a><br />-->
+        　　●<font size="+1"><a href="pdf/20251221tbc_match3.pdf" target="_blank">対戦表</a></font><br />
+        　●<a href="img/tbnc/20251221tbcresult.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20251221tbcprizes.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　●<a href="img/tbnc/20251221tbc_champions.jpg" target="_blank"><b>トーナメント優勝者写真</b></a><br />
+        　●<a href="img/tbnc/20251221tbc_prizers.jpg" target="_blank"><b>各賞受賞者写真</b></a>
+	   ●<a href="img/tbnc/20251221tbc_jr_prizers.jpg" target="_blank"><b>各賞受賞者シュニアクラス写真</b></a>
+
+        <!--募集開始：10月1日(水)～募集締切：<font color="#ff0000"><b>12月3日(水)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレスまでお送りください。<br />
+        　　<a href="mailto:t_bnation@yahoo.co.jp">t_bnation@yahoo.co.jp</a>-->
+        　　　　　　　　　　　　　　　　　
+        　
+        </p></td>
+        </tr>
+        </table>
+        </div>
+	<hr>
+
+
+
+      
+
+	<font size="+2"><b>■『第37回T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20250824poster.jpg" width="250" align="left" alt="37回T.B.NATION CUP！">
+      <p><font size="+1">　日付：2025年8月24日(日)<br />
+        　試合開始：9:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_21.jpg" target="_blank"><b>ココ</b></a>をクリック(2025.8.24時点)<br />
+
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/TBC_20250824entry.pdf" target="_blank">案内書（ルール、ベルトトーナメント説明含む）</a><br />
+        　●<a href="img/tbnc/20250824tbc_result2.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20250824prizes1.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　●<a href="img/tbnc/20250824tbc_champions.jpg" target="_blank"><b>トーナメント優勝者写真</b></a><br />
+        　
+        </p></td>
+        </tr>
+        </table>
+        </div>
+	<hr>
+
+
+
+
+
+
+
+
+
+
+
+
+	<font size="+2"><b>■『第36回T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20250525poster.jpg" width="250" align="left" alt="36回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2025年5月25日(日)<br />
+        　試合開始：9:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_20.jpg" target="_blank"><b>ココ</b></a>をクリック(2025.2.23時点)<br />
+
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/TBC_20250525entry.pdf" target="_blank">案内書（ルール、ベルトトーナメント説明含む）</a><!--　●<a href="pdf/34th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/34th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>--><br />
+        　●<font size="+1"><a href="pdf/2025.5.25_T.B.CUP_taisenhyo.pdf" target="_blank">対戦表</a><br />
+        　●<a href="img/tbnc/20250525tbc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20250525prizes1.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　●<a href="img/tbnc/20250525tbc_champions.jpg" target="_blank"><b>トーナメント優勝者写真</b></a><br />
+        　
+        </p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+       
+	
+
+
+
+
+
+
+
+	
+       <font size="+2"><b>■「第19回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第19回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2025年4月20日（日）<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		<!--●案内書は<a href="pdf/19th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。
+		　　　　　　　　　　　　　　　　　<strong>●合計17団体参加(フリー含む)、合計57名の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/tbnc/20241020tbsp_result.jpg" target="_blank">ココ</a>をクリック。</strong>-->
+		　　　　　　　　　　　　　　　　　</p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+	<!--<a name="2"></a>
+       <font size="+2"><b>■「第19回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第19回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2025年4月20日(日)<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		 ●案内書は<a href="pdf/19th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。
+		　　　　　　　　　　　　　　　　　<!--<strong>●合計17団体参加(フリー含む)、合計57名の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/tbnc/20241020tbsp_result.jpg" target="_blank">ココ</a>をクリック。</strong>-->
+		　　　　　　　　　　　　　　　　　</p></td>
+        </tr>
+        </table>
+        </div>
+        
+
+        
+	
+      
+       <font size="+2"><b>◎『第35回T.B.NATION CUP！』開催決定！◎</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20250223poster.jpg" width="250" align="left" alt="34回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2025年2月23日(日)<br />
+        　試合開始：9:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_18.jpg" target="_blank"><b>ココ</b></a>をクリック(2024.12.15時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/TBC_20250223entry.pdf" target="_blank">案内書（ルール、ベルトトーナメント説明含む）</a>　  <!--●<a href="pdf/35th_tbnc_entry.pdf" target="_blank">申込書</a>　●<a href="pdf/35th__tbnc_entrysheet" target="_blank">エクセル申込書</a><br /> -->
+           ●<font size="+1"><a href="pdf/2025.2.23_T.B.CUP_taisenhyo.pdf" target="_blank">対戦表</a><br />
+        　●<a href="img/tbnc/20250223tbc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20250223tbc_prizes.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　●<a href="img/tbnc/20250223tbc_champions.jpg" target="_blank"><b>トーナメント優勝者写真</b></a><br />
+        　<!--●<a href="img/tbnc/20241215tbc_prizers.jpg" target="_blank"><b>各賞受賞者写真</b></a>
+        　募集開始：12月17日(火)～募集締切：<font color="#ff0000"><b>2025年２月12日(水)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレスまでお送りください。<br />
+        　　<a href="mailto:t_bnation@yahoo.co.jp">t_bnation@yahoo.co.jp</a><br />
+        　　詳しくは「案内書」をご覧ください。</p>--></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+
+       <font size="+2"><b>■『第34回T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/34tbc_front.jpg" width="250" align="left" alt="34回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2024年12月15日(日)<br />
+        　試合開始：9:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_17.jpg" target="_blank"><b>ココ</b></a>をクリック(2024.9.1時点)<br />
+		　●最新ランキング：<a href="img/tbnc/20240901tbc_jr_ranking.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20240901tbc_co_ranking.pdf" target="_blank">一般＆ガールズクラス</a></font>(2024.9.1時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/TBC20241215entry.pdf" target="_blank">案内書（ルール、ベルトトーナメント説明含む）</a><!--　●<a href="pdf/34th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/34th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>--><br />
+        　●<font size="+1"><a href="pdf/20241215tbc_match3.pdf" target="_blank">対戦表</a><br />
+        　●<a href="img/tbnc/20241215tbc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20241215tbc_prizes.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　●<a href="img/tbnc/20241215tbc_champions.jpg" target="_blank"><b>トーナメント優勝者写真</b></a><br />
+        　●<a href="img/tbnc/20241215tbc_prizers.jpg" target="_blank"><b>各賞受賞者写真</b></a>
+        <!--　募集開始：10月20日(日)～募集締切：<font color="#ff0000"><b>１１月２５日(月)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレスまでお送りください。<br />
+        　　<a href="mailto:t_bnation@yahoo.co.jp">t_bnation@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       <a name="2"></a>
+       <font size="+2"><b>■「第18回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第17回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2024年10月20日（日）<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		<!--●案内書は<a href="pdf/18th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。-->
+		　　　　　　　　　　　　　　　　　<strong>●合計17団体参加(フリー含む)、合計57名の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/tbnc/20241020tbsp_result.jpg" target="_blank">ココ</a>をクリック。</strong>
+		　　　　　　　　　　　　　　　　　</p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       <a name="3"></a>
+       <font size="+2"><b>■『第33回T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/TBC0901.jpg" width="250" align="left" alt="33回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2024年9月1日(日)<br />
+        　試合開始：10:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_16.jpg" target="_blank"><b>ココ</b></a>をクリック(2024.3.31時点)<br />
+		　●最新ランキング：<a href="img/tbnc/20240901tbc_jr_ranking.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20240901tbc_co_ranking.pdf" target="_blank">一般＆ガールズクラス</a></font>(2024.9.1時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/33th_tbnc_invi.pdf" target="_blank">案内書</a><!--　●<a href="pdf/33th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/33th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>-->　●<a href="pdf/33th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+        　●<font size="+1"><a href="pdf/20240901_tbc_match17.pdf" target="_blank">対戦表</a><br />
+        　●<a href="img/tbnc/20240901tbc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        <!--　●<a href="img/tbnc/20240623_tbc_prize.pdf" target="_blank"><b>各賞受賞者</b></a><br />-->
+        　●<a href="img/tbnc/20240901tbc_prizers.jpg" target="_blank"><b>各賞受賞者写真</b></a>
+       <!-- 　募集開始：6月24日(月)～募集締切：<font color="#ff0000"><b>８月１０日(土)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレスまでお送りください。<br />
+        　　<a href="mailto:t_bnation@yahoo.co.jp">t_bnation@yahoo.co.jp</a><br />
+        　　詳しくは「案内書」をご覧ください。>--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       <a name="2"></a>
+       <font size="+2"><b>■「第17回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第17回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2024年8月4日（日）<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		　　　　　　　　　　　　　　　　　<strong>●合計14団体参加(フリー含む)、合計52名の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/tbnc/20240804tbsp.jpg" target="_blank">ココ</a>をクリック。</strong>
+		<!--　　　　　　　　　　　　　　　　　●案内書は<a href="pdf/17th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       <a name="1"></a>
+       <font size="+2"><b>■『第32回T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20240623tbc_f.jpg" width="250" align="left" alt="32回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2024年6月23日(日)<br />
+        　試合開始：10:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_16.jpg" target="_blank"><b>ココ</b></a>をクリック(2024.3.31時点)<br />
+		　●最新ランキング：<a href="img/tbnc/20240331tbc_jr_ranking.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20240331tbc_com_ranking.pdf" target="_blank">一般＆ガールズクラス</a></font>(2024.3.31時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/32th_tbnc_invi.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/32th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/32th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　-->●<a href="pdf/32th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+        　●<font size="+1"><a href="pdf/20240623tbc_match5.pdf" target="_blank">対戦表</a><br />
+        　●<a href="img/tbnc/20240623_tbc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20240623_tbc_prize.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　●<a href="img/tbnc/20240623_tbc_prizers.jpg" target="_blank"><b>各賞受賞者写真</b></a><br />
+        <!--●<a href="https://fighters-spirits.com/magazine/archives/26013?fbclid=IwAR3ZPfl5RfXfT8Ph3URlgHwX5v9luiD84rCvhfDPLQOVqzH5mNVoqKFNVN0" target="_blank">「ファイターズスピリッツマガジン」</a>にも試合結果が掲載されています。
+        ●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p>
+        　募集開始：5月7日(火)～募集締切：<font color="#ff0000"><b>６月４日(火)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレスまでお送りください。<br />
+        　　<a href="mailto:t_bnation@yahoo.co.jp">t_bnation@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+		<font size="+2"><b>■『T.B.NATION CUP！チャンピオンカーニバル』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20240331_tbccc.jpg" width="250" align="left" alt="チャンピオンカーニバル">
+        <p><font size="+1">　日付：2024年3月31日（日）<br />
+        　試合開始：9:00<br />
+		　会場：大阪キックT.B.NATIONジム内<br />
+		　　　　〒574-0077 大阪府 大東市三箇5-6-50</font><br />
+		　※駐車場について<br />
+		　隣接する深北緑地公園内の駐車場をご利用ください。<br />
+		　深北緑地駐車場サイト→<a href="https://fukakitaryokuchi.jp/guide#facility05" target="_blank">https://fukakitaryokuchi.jp/guide#facility05</a><br />
+		　<font color="#ff0000">★もし当ジム近隣に違法駐車された場合、<br />
+		　その団体・ジム関係者の方は今後出場禁止とさせていただきます。</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_16.jpg" target="_blank"><b>ココ</b></a>をクリック(2024.3.31時点)<br />
+		　●最新ランキング：<a href="img/tbnc/20240204_tbc_jr_ranking02.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20240204_tbc_com_ranking02.pdf" target="_blank">一般＆ガールズクラス</a></font>(2024.2.13時点)<br />
+		　昨年11月開催に続いて、タイトル戦のみを行う『チャンピオンカーニバル』を開催します。<br />
+		<!--　●<font size="+1"><a href="pdf/20231126_tbc_cc_match3.pdf" target="_blank">対戦表(文字のみPDF)</a><br />-->
+		　●<a href="img/tbnc/20240331_tbc_cc_match.jpg" target="_blank">対戦表(写真付き)</a><br />
+		<!--　　　　　　　　　　　　　　　　　●入場料(税込)：小学1年生～64歳2,000円・65歳以上＆未就学児童無料<br />
+		　　　　　　　　　　　　　　　　　※詳細は当ジムまでお気軽にお問い合わせください。<br />
+		　　　　　　　　　　　　　　　　　<b>■大阪キックT.B.NATION</b><br />
+		　　　　　　　　　　　　　　　　　TEL：072-813-5260　携帯：090-6916-0369/アンディ南野<br />
+		　　　　　　　　　　　　　　　　　Mail：<a href="mailto:t_bnation@yahoo.co.jp" target="_blank">t_bnation@yahoo.co.jp</a>-->
+		　　　　　　　　　　　　　　　　　●<a href="img/tbnc/20240331_tbc_cc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        　　　　　　　　　　　　　　　　　●<a href="img/tbnc/20240331_tbc_cc_champs.jpg" target="_blank"><b>勝利者写真</b></a></font></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       
+       <font size="+2"><b>■『第31回T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20240204TBC.jpg" width="250" align="left" alt="31回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2024年2月4日(日)<br />
+        　試合開始：10:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_15.jpg" target="_blank"><b>ココ</b></a>をクリック(2024.2.4時点)<br />
+		　●最新ランキング：<a href="img/tbnc/20240204_tbc_jr_ranking02.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20240204_tbc_com_ranking02.pdf" target="_blank">一般＆ガールズクラス</a></font>(2024.2.13時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/31th_tbnc_invi2.pdf" target="_blank">案内書</a><!--　●<a href="pdf/31th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/31th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>-->　●<a href="pdf/31th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+        　●<font size="+1"><a href="pdf/20240204_tbc_match03.pdf" target="_blank">対戦表</a><br />
+        　●<a href="img/tbnc/20240204_tbc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20240204_tbc_prizes.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　●<a href="img/tbnc/20240204_tbc_prizer.jpg" target="_blank"><b>各賞受賞者写真</b></a><br />
+        <!--　　　　　　　　　　　　　　　●<a href="https://fighters-spirits.com/magazine/archives/26013?fbclid=IwAR3ZPfl5RfXfT8Ph3URlgHwX5v9luiD84rCvhfDPLQOVqzH5mNVoqKFNVN0" target="_blank">「ファイターズスピリッツマガジン」</a>にも試合結果が掲載されています。
+        ●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p>
+        　募集開始：12月20日(水)～募集締切：<font color="#ff0000"><b>2024年１月１７日(水)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレスまでお送りください。<br />
+        　　<a href="mailto:t_bnation@yahoo.co.jp">t_bnation@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       
+       <font size="+2"><b>■『第30回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20231203_30tbc.jpg" width="250" align="left" alt="30回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2023年12月3日(日)<br />
+        　試合開始：10:00<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_14.jpg" target="_blank"><b>ココ</b></a>をクリック(2023.11.26)<br />
+		　●最新ランキング：<a href="img/tbnc/20231205tbc_jr_ranking.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20231205tbc_co_ranking.pdf" target="_blank">一般＆ガールズクラス</a></font>(2023.12.3時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/30th_tbnc_invi2.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/30th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/30th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　-->●<a href="pdf/30th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+        　●<font size="+1"><a href="pdf/20231203_tbc_match06.pdf" target="_blank">対戦表</a><br />
+        　●<a href="img/tbnc/20231203_tbc_result01.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20231203_tbc_prizes.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　●<a href="img/tbnc/20231203_tbc_prizes.jpg" target="_blank"><b>各賞受賞者写真</b></a><br />
+        <!--　　　　　　　　　　　　　　　●<a href="https://fighters-spirits.com/magazine/archives/26013?fbclid=IwAR3ZPfl5RfXfT8Ph3URlgHwX5v9luiD84rCvhfDPLQOVqzH5mNVoqKFNVN0" target="_blank">「ファイターズスピリッツマガジン」</a>にも試合結果が掲載されています。
+        ●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p
+        　募集開始：10月11日(水)～募集締切：<font color="#ff0000"><b>１１月１５日(水)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+
+       
+		<font size="+2"><b>■『T.B.NATION CUP！チャンピオンカーニバル』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20231126_tbc_cc.jpg" width="250" align="left" alt="チャンピオンカーニバル">
+        <p><font size="+1">　日付：2023年11月26日(日)<br />
+        　試合開始：9:00（予定）<br />
+		　会場：大阪キックT.B.NATIONジム内<br />
+		　　　　〒574-0077 大阪府 大東市三箇5-6-50</font><br />
+		　※駐車場について<br />
+		　隣接する深北緑地公園内の駐車場をご利用ください。<br />
+		　深北緑地駐車場サイト→<a href="https://fukakitaryokuchi.jp/guide#facility05" target="_blank">https://fukakitaryokuchi.jp/guide#facility05</a><br />
+		　<font color="#ff0000">★もし当ジム近隣に違法駐車された場合、<br />
+		　その団体・ジム関係者の方は今後出場禁止とさせていただきます。</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_13.jpg" target="_blank"><b>ココ</b></a>をクリック(2023.9.3)<br />
+		　●最新ランキング：<a href="img/tbnc/20230903tbc_jr_ranking.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20230903tbc_common_ranking.pdf" target="_blank">一般＆ガールズクラス</a></font>(2023.9.3時点)<br />
+		　3月開催に続いて、タイトル戦のみを行う『チャンピオンカーニバル』を開催します。<br />
+		　●<font size="+1"><a href="pdf/20231126_tbc_cc_match3.pdf" target="_blank">対戦表(文字のみPDF)</a><br />
+		　　　　　　　　　　　　　　　●<a href="img/tbnc/20231126tbc_cc2.jpg" target="_blank">対戦表(写真付き)</a><br />
+		<!--　　　　　　　　　　　　　　　　　●入場料(税込)：小学1年生～64歳2,000円・65歳以上＆未就学児童無料<br />
+		　　　　　　　　　　　　　　　　　※詳細は当ジムまでお気軽にお問い合わせください。<br />
+		　　　　　　　　　　　　　　　　　<b>■大阪キックT.B.NATION</b><br />
+		　　　　　　　　　　　　　　　　　TEL：072-813-5260　携帯：090-6916-0369/アンディ南野<br />
+		　　　　　　　　　　　　　　　　　Mail：<a href="mailto:t_bnation@yahoo.co.jp" target="_blank">t_bnation@yahoo.co.jp</a>-->
+		　　　　　　　　　　　　　　　●<a href="img/tbnc/20231126_tbc_cc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        　　　　　　　　　　　　　　　●<a href="img/tbnc/20231126tbc_cc_champ.jpg" target="_blank"><b>勝利者写真</b></a></font></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        <font size="+2"><b>■「第16回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第15回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2023年10月29日（日）<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		<!--　　　　　　　　　　　　　　　　　●案内書は<a href="pdf/16th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。-->
+		　　　　　　　　　　　　　　　　　<strong>●合計30団体参加(フリー含む)、合計94名の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/20231029_tbsp_result.pdf" target="_blank">ココ</a>をクリック。</strong></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       <font size="+2"><b>■『第29回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20230903tbc_f.jpg" width="250" align="left" alt="28回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2023年9月3日(日)<br />
+        　試合開始：9:00（予定）<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_13.jpg" target="_blank"><b>ココ</b></a>をクリック(2023.9.3)<br />
+		　●最新ランキング：<a href="img/tbnc/20230903tbc_jr_ranking.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20230903tbc_common_ranking.pdf" target="_blank">一般＆ガールズクラス</a></font>(2023.9.3時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/29th_tbnc_invi.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/29th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/29th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　-->●<a href="pdf/29th_tbnc_rule.pdf" target="_blank">ルール表</a><br /><br />
+        <!--　※対戦表は近日中に発表します。-->
+        　●<font size="+1"><a href="pdf/20230903tbc_match06.pdf" target="_blank">対戦表</a><br />
+        　●<a href="img/tbnc/20230903tbc_result2.pdf" target="_blank"><b>試合結果</b></a>(2023.9.7修正)<br />
+        　●<a href="img/tbnc/20230903tbc_prizes.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　●<a href="img/tbnc/20230930tbc_prizes_pic.jpg" target="_blank"><b>各賞受賞者写真</b></a><br />
+        <!--　　　　　　　　　　　　　　　●<a href="https://fighters-spirits.com/magazine/archives/26013?fbclid=IwAR3ZPfl5RfXfT8Ph3URlgHwX5v9luiD84rCvhfDPLQOVqzH5mNVoqKFNVN0" target="_blank">「ファイターズスピリッツマガジン」</a>にも試合結果が掲載されています。
+        ●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p>
+        　募集開始：7月11日(火)～募集締切：<font color="#ff0000"><b>８月１７日(木)</b></font>※延長しました。<br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       
+       <font size="+2"><b>■『第28回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/28th_tbc_20230702.jpg" width="250" align="left" alt="28回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2023年7月2日(日)<br />
+        　試合開始：9:00（予定）<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_12.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+		　●最新ランキング：<a href="img/tbnc/20230702_jr_ranking.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20230702_common_ranking.pdf" target="_blank">一般＆ガールズクラス</a></font>(2023.7.2時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/28th_tbnc_invi.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/28th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/28th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　-->●<a href="pdf/28th_tbnc_rule.pdf" target="_blank">ルール表</a><br /><br />
+        　●<font size="+1"><a href="pdf/20230702_tbc_match04.pdf" target="_blank">対戦表</a><br />
+        　●<a href="img/tbnc/20230702tbc_result01.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20230702tbc_prizes2.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　●<a href="img/tbnc/20230702tbc_prizes.jpg" target="_blank"><b>各賞受賞者写真</b></a><br />
+        　　　　　　　　　　　　　　　●<a href="https://fighters-spirits.com/magazine/archives/26013?fbclid=IwAR3ZPfl5RfXfT8Ph3URlgHwX5v9luiD84rCvhfDPLQOVqzH5mNVoqKFNVN0" target="_blank">「ファイターズスピリッツマガジン」</a>にも試合結果が掲載されています。
+        <!--●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p>
+        　募集開始：4月24日(月)～募集締切：<font color="#ff0000"><b>６月１２日(月)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        <font size="+2"><b>■「第15回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第15回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2023年5月21日（日）<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		<!--　　　　　　　　　　　　　　　　　●案内書は<a href="pdf/15th_tbsp_invi02.pdf" target="_blank">コチラ</a>をクリックしてください。-->
+		　　　　　　　　　　　　　　　　　<strong>●合計20団体参加(フリー含む)、合計76名の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/20230521_tbsp_result.pdf" target="_blank">ココ</a>をクリック。</strong></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       
+       <font size="+2"><b>■『第27回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/27_tbc_f.jpg" width="250" align="left" alt="27回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2023年4月23日(日)<br />
+        　試合開始：9:00（予定）<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_10.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+		　●最新ランキング：<a href="img/tbnc/20230423_tbc_jr_ranking.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20230423_tbc_common_ranking.pdf" target="_blank">一般＆ガールズクラス</a></font>(2023.4.24時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/27th_tbnc_invi.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/27th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/27th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　-->●<a href="pdf/27th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+        　●<font size="+1"><a href="pdf/20230423_tbc_match09.pdf" target="_blank">対戦表</a><br />
+        　●<a href="img/tbnc/20230423_tbc_result01.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20230423_tbc_prize.pdf" target="_blank"><b>各賞受賞者</b></a>
+         <!--　　　　　　　　　　　　　　　●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p>
+        　募集開始：2月13日(月)～募集締切：<font color="#ff0000"><b>４月３日(月)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　　　　　　　　　　　　　　　　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+            
+
+        <font size="+2"><b>■『T.B.NATION CUP！チャンピオンカーニバル』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/20230319tbc_cc.jpg" width="250" align="left" alt="チャンピオンカーニバル">
+        <p><font size="+1">　日付：2023年3月19日(日)<br />
+        　試合開始：11:00（予定）<br />
+		　会場：大阪キックT.B.NATIONジム内<br />
+		　　　　〒574-0077 大阪府 大東市三箇5-6-50</font><br />
+		　※駐車場について<br />
+		　隣接する深北緑地公園内の駐車場をご利用ください。<br />
+		　深北緑地駐車場サイト→<a href="https://fukakitaryokuchi.jp/guide#facility05" target="_blank">https://fukakitaryokuchi.jp/guide#facility05</a><br />
+		　<font color="#ff0000">★もし当ジム近隣に違法駐車された場合、<br />
+		　その団体・ジム関係者の方は今後出場禁止とさせていただきます。</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_9.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+		　●最新ランキング：<a href="img/tbnc/20230205_tbc_ranking_jr_1.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20230205_tbc_ranking_com_1.pdf" target="_blank">一般＆ガールズクラス</a></font>(2023.2.6時点)<br />
+		<!--　「年度が変わると学年が上がりジュニアから一般へクラス変更となり、<br />
+		　せっかく貯めていたランキングポイントが無くなってしまう」という声をいただき、<br />
+		　タイトル戦のみを行う『チャンピオンカーニバル』を開催します。<br />
+		　※詳細は当ジムまでお気軽にお問い合わせください。<br />
+		　<b>■大阪キックT.B.NATION</b><br />
+		　TEL：072-813-5260　携帯：090-6916-0369/アンディ南野<br />
+		　　　　　　　　　　　　　　　　    Mail：<a href="mailto:t_bnation@yahoo.co.jp" target="_blank">t_bnation@yahoo.co.jp</a>-->
+        　●<font size="+1"><a href="pdf/20230319_tbn_cc_match2.pdf" target="_blank">対戦表</a><br />
+		　●<a href="img/tbnc/20230319_tbc_cc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        　　　　　　　　　　　　　　　●<a href="img/tbnc/20230319tbc_cc_champs.jpg" target="_blank"><b>勝利者写真</b></a></font></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        <font size="+2"><b>■「第14回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第14回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2023年3月12日（日）<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		<!--　　　　　　　　　　　　　　　　　●案内書は<a href="pdf/14th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。-->
+		　　　　　　　　　　　　　　　　　<strong>●合計22団体参加(フリー含む)、合計56名の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/20230312tbsp.jpg" target="_blank">ココ</a>をクリック。</strong></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       <font size="+2"><b>■『第26回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/26tbc_img.jpg" width="250" align="left" alt="26回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2023年2月5日(日)<br />
+        　試合開始：9:00（予定）<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_9.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+		　●最新ランキング：<a href="img/tbnc/tbn_jrclass_20230106.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/tbn_commonclass_20230106.pdf" target="_blank">一般＆ガールズクラス</a></font>(2023.1.6時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/26th_tbnc_invi.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/26th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/26th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>-->　●<a href="pdf/26th_tbnc_rule.pdf" target="_blank">ルール表</a><br /><br />
+        　<font size="+1"><b>※今回、A面とB面の2つのリングで試合を行います。</b></font><br />
+        　●<font size="+1"><a href="pdf/20230205_tbc_match_a_ring7.pdf" target="_blank">A面リング対戦表</a><br />
+        　●<font size="+1"><a href="pdf/20230205_tbc_match_b_ring9.pdf" target="_blank">B面リング対戦表</a><br />
+        <!--　★<font size="+1"><a href="pdf/20221023_tbc_match_1.pdf" target="_blank">第22回T.B.NATION CUP！の大事なお知らせ</a>★<br />
+        　　↑必ずご確認ください。<br />--><br />
+        　　　　　　　　　　　　　　　●<a href="img/tbnc/20230205_tbc_a_ring_result2.pdf" target="_blank"><b>A面リング試合結果</b></a><br />
+		　　　　　　　　　　　　　　　●<a href="img/tbnc/20230205_tbc_b_ring_result.pdf" target="_blank"><b>B面リング試合結果</b></a><br />
+        　　　　　　　　　　　　　　　●<a href="img/tbnc/20230205_tbc_priceces.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        <!--　　　　　　　　　　　　　　　●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p>
+        　募集開始：12月9日(金)～募集締切：<font color="#ff0000"><b>１月１７日(火)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+            
+        <font size="+2"><b>■『第25回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/25th_tbc_img.jpg" width="250" align="left" alt="25回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2022年12月18日(日)<br />
+        　試合開始：9:00（予定）<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/tbc_champs_7.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+		　●最新ランキング：<a href="img/tbnc/tbc_a_jr_ranking1023.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/tbc_a_common_ranking1023.pdf" target="_blank">一般＆ガールズクラス</a></font>(2022.10.23時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/25th_tbnc_invi.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/25th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/25th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　-->●<a href="pdf/25th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+        　●<font size="+1"><a href="pdf/20221218_tbc_match_3.pdf" target="_blank">対戦表</a><br /><br />
+        <!--　★<font size="+1"><a href="pdf/20221023_tbc_match_1.pdf" target="_blank">第22回T.B.NATION CUP！の大事なお知らせ</a>★<br />
+        　　↑必ずご確認ください。<br /><br />-->
+        　●<a href="img/tbnc/20221218_tbc_result_3.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/20221218_tbc_prizes.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        <!--　　　　　　　　　　　　　　　●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p>
+        　募集開始：10月20日(木)～募集締切：<font color="#ff0000"><b>１１月２１日(月)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+       
+        <font size="+2"><b>■「第13回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第13回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2022年11月20日（日）<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		<!--　　　　　　　　　　　　　　　　　●案内書は<a href="pdf/13th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。-->
+		　　　　　　　　　　　　　　　　　<strong>●合計25団体(フリー含む)、合計87名の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/20221120_tbsp_result.pdf" target="_blank">ココ</a>をクリック。</strong>></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+
+        <font size="+2"><b>■『第24回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/24th_tbc_img_ss.jpg" width="250" align="left" alt="24回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2022年10月23日(日)<br />
+        　試合開始：9:00（予定）<br />
+		　会場：<s>アクティブ･スクウェア･大東</s><br />
+		　　　　<s>〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</s><br />
+		　　　　<font color="#ff0000"><strong>大阪キックT.B.NATION<br />
+		　　　　〒574-0077　大阪府 大東市三箇5-6-50</strong></font><br />
+		　　　　<font color="#ff0000">今回は、いつもの「大東アクティブ・スクエア・大東」ではなく、<br />
+		　　　　当ジムで開催します。</font><br />
+		　　　　駐車場は、当ジム近くの<a href="https://fukakitaryokuchi.jp/guide#facility05" target="_blank">「深北緑地駐車場」</a>をご利用ください。<br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_6.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+		　●最新ランキング：<a href="img/tbnc/tbc_a_jr_ranking1023.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/tbc_a_common_ranking1023.pdf" target="_blank">一般＆ガールズクラス</a></font>(2022.10.23時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/24th_tbnc_invi_2.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/24th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/24th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　-->●<a href="pdf/24th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+        　　　　　　　　　　　　　　　　  ●<font size="+1"><a href="pdf/20221023_tbc_match_6.pdf" target="_blank">対戦表</a><br />
+        <!--　★<font size="+1"><a href="pdf/20221023_tbc_match_1.pdf" target="_blank">第22回T.B.NATION CUP！の大事なお知らせ</a>★<br />
+        　　↑必ずご確認ください。<br /><br />-->
+        　　　　　　　　　　　　　　  ●<a href="img/tbnc/20221023_tbc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        <!--　●<a href="img/tbnc/23tbc_prices.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　　　　　　　　　　　　　　　●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p>
+        　募集開始：9月7日(水)～募集締切：<font color="#ff0000"><b>９月２６日(月)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+
+        <font size="+2"><b>■「第12回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第12回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2022年9月25日（日）<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		<!--　　　　　　　　　　　　　　　　　●案内書は<a href="pdf/12th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。-->
+		　　　　　　　　　　　　　　　　　<strong>●合計21団体、77名の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/20220925TBSP_result.pdf" target="_blank">ココ</a>をクリック。</strong></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        <font size="+2"><b>■『第23回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/23th_tbc_img.jpg" width="250" align="left" alt="23回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2022年8月28日(日)<br />
+        　試合開始：9:00（予定）<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_6.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+		　●最新ランキング：<a href="img/tbnc/20220828_tbc_jr_ranking.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20220828_tbc_common_ranking.pdf" target="_blank">一般＆ガールズクラス</a></font>(2022.9.5時点)<br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/23th_tbnc_invi.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/23th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/23th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　-->●<a href="pdf/23th_tbnc_rule.pdf" target="_blank">ルール表</a><br /><br />
+        　●<font size="+1"><a href="pdf/20220828_23tbc_match_05.pdf" target="_blank">対戦表</a><br />
+        <!--　★<font size="+1"><a href="pdf/20220522tbc_atention.pdf" target="_blank">第22回T.B.NATION CUP！の大事なお知らせ</a>★<br />
+        　　↑必ずご確認ください。<br /><br />-->
+        　●<a href="img/tbnc/23tbc_result_2.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/23tbc_prices.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        <!--　　　　　　　　　　　　　　　●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p>
+        　募集開始：7月1日(金)～募集締切：<font color="#ff0000"><b>８月８日(月)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        <font size="+2"><b>■「第11回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第10回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2022年7月10日（日）<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		　　　　　　　　　　　　　　　　　<!--●案内書は<a href="pdf/11th_tbsp_invi2.pdf" target="_blank">コチラ</a>をクリックしてください。-->
+		<strong>●合計22団体(フリー含む)、61名の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)・当日の模様は<a href="img/20220710_tbsp.jpg" target="_blank">ココ</a>をクリック。</strong></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        <font size="+2"><b>■「第10回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第10回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2022年6月19日（日）<br />
+        　開場11:00　11:30～15:30<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		<!--　　　　　　　　　　　　　　　　　●案内書は<a href="pdf/10th_tbsp_invi_2.pdf" target="_blank">コチラ</a>をクリックしてください。-->
+		　　　　　　　　　　　　　　　　<strong>●合計31名・11団体の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="pdf/10th_tbsp_result.pdf" target="_blank">ココ</a>をクリック。</strong></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        <font size="+2"><b>■『第22回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/22th_tbc_front.jpg" width="250" align="left" alt="22th T.B.NATION CUP！">
+        <p><font size="+1">　日付：2022年5月29日(日)<br />
+        　試合開始：9:45<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●TBC歴代チャンピオン一覧(最新版)：<a href="img/tbnc/TBC_champs_6.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+		　●最新ランキング：<a href="img/tbnc/junior_ranking_202206.PDF" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/common_girls_ranking_202206.PDF" target="_blank">一般＆ガールズクラス</a>(2022.6更新)</font><br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/22th_tbnc_invi.pdf" target="_blank">案内書</a><!--　●<a href="pdf/22th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/22th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>-->　●<a href="pdf/22th_tbnc_rule.pdf" target="_blank">ルール表</a><br /><br />
+        　●<font size="+1"><a href="pdf/22tbc_match_07.pdf" target="_blank">対戦表</a><br />
+        　★<font size="+1"><a href="pdf/20220522tbc_atention.pdf" target="_blank">第22回T.B.NATION CUP！の大事なお知らせ</a>★<br />
+        　　↑必ずご確認ください。<br /><br />
+        　　　　　　　　　　　　　　　●<a href="img/tbnc/20220529_tbc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        　　　　　　　　　　　　　　　●<a href="img/tbnc/20220529_tbc_prices.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        　　　　　　　　　　　　　　　●<a href="img/tbnc/20220529_tbc_winners.jpg" target="_blank"><b>勝利者写真</b></a>(順不同)</p>
+        <!--　募集開始：3月31日(木)～募集締切：<font color="#ff0000"><b>５月９日(月)</b></font><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr><hr>
+        
+         <font size="+2"><b>〇「第9回T.Bキックボクシングスパーリング交流会」〇</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第9回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2022年4月17日（日）<br /><br /><br />
+        　誠に申し訳ございませんが、昨今の新型肺炎流行を鑑み、<br />　<font color="#ff0000">交流会を中止</font>させて頂くこととなりました。<br />
+        　関係各位には大変ご迷惑をおかけいたしますが、<br />　何とぞご理解・ご了承のほどをお願い申し上げます。<br /><br />
+        <br /></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr><hr>
+        
+        <font size="+2"><b>■『第21回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/21th_tbc.jpg" width="250" align="left" alt="第21回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2022年3月6日(日)<br />
+        　試合開始：9:45<br />
+		　会場：<s>アクティブ･スクウェア･大東</s><br />
+		　　　　<s>〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</s><br />
+		　　　　<b><font color="#ff0000">会場変更になりました！<br />
+		　　　　T.B. NATIONジム内</font>で行います。<br />
+		　　　　大阪府大東市三箇5-6-50 　TEL 072-813-5260</b><br />
+		　※駐車場について<br />
+		　隣接する深北緑地公園内の駐車場をご利用ください。<br />
+		　深北緑地駐車場サイト→<a href="https://www.fukakitaryokuchi.jp/price/parking.html" target="_blank">https://www.fukakitaryokuchi.jp/price/parking.html</a><br />
+		　<font color="#ff0000">★もし当ジム近隣に違法駐車された場合、<br />
+		　その団体・ジム関係者の方は今後出場禁止とさせていただきます。</font></font><br /><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/TBC_champs_5.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+		　　　　　　　　　　　　　　　　　●最新ランキング：<a href="img/tbnc/20220306_junia_ranking_2.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/20220306_common_ranking_2.pdf" target="_blank">一般＆ガールズクラス</a></font><br />
+        <!--　　　　　　　　　　　　　　　　　●<a href="pdf/20220306_21tbc_match_07.pdf" target="_blank"><b>対戦表</b></a><br /-->
+        　　　　　　　　　　　　　　　　　●<a href="img/tbnc/21tbc_result.pdf" target="_blank"><b>試合結果</b></a><br />
+        <!--　●<a href="img/tbnc/new_champions_20thtbc.jpg" target=_blank"><b>ジュニアクラス新チャンピオン</b></a><br />-->
+        　　　　　　　　　　　　　　　　　●<a href="img/tbnc/21tbc_prizes.pdf" target="_blank"><b>各賞受賞者</b></a><br />
+        <!--　募集開始：1月13日(木)～募集締切：<font color="#ff0000"><b>２月１４日(月)</b>(締め切りを延長いたします)</font><br />-->
+        　　　　　　　　　　　　　　　　　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　　　　　　　　　　　　　　　　　●<a href="pdf/21th_tbnc_invi.pdf" target="_blank">案内書</a><!--　●<a href="pdf/21th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/21th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a-->　●<a href="pdf/21th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+       <br />
+       <!-- 　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　　　　　　　　　　　　　　　　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr><hr>
+        
+        
+        <font size="+2"><b>〇「第8回T.Bキックボクシングスパーリング交流会」〇</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第8回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2022年2月20日（日）<br /><br /><br />
+        　誠に申し訳ございませんが、昨今の新型肺炎流行を鑑み、<br />　<font color="#ff0000">交流会を中止</font>させて頂くこととなりました。<br />
+        　関係各位には大変ご迷惑をおかけいたしますが、<br />　何とぞご理解・ご了承のほどをお願い申し上げます。<br /><br />
+        <br /><!--　開場12:30　13:00～17:00<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		<!--　●案内書は<a href="pdf/8th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。
+		　<strong>●合計83名(フリー含め)・24団体の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/20211121_tbsp.jpg" target="_blank">ココ</a>をクリック。</strong>--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr><hr>
+        
+
+        
+        <font size="+2"><b>■『第20回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20211219_20th_tbc.jpg" width="250" align="left" alt="第20回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2021年12月19日(日)<br />
+        　試合開始：9:45<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		<!--　※その他、詳細は決定次第、お知らせいたします。<br />
+		　●<font size="+1"><a href="pdf/20210829_tbc_match_13.pdf" target="_blank">対戦表</a><br /><br />
+        　●<a href="img/tbnc/2021829_tbc_result_2.pdf" target="_blank">試合結果</a><br />
+        　●<a href="img/tbnc/2021829_tbc_prises.pdf" target="_blank">各賞受賞者</a><br />
+        　●<a href="img/tbnc/20210829_tbc_winners.jpg" target="_blank">勝利者写真</a>(順不同)</p><br />
+        　●試合後ランキング：<a href="img/tbnc/2021829_tbc_ranking_4.pdf" target="_blank">ジュニア・一般＆ガールズクラス</a><br />-->
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/tbc_champs_4.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+		　●試合後最新ランキング：<a href="img/tbnc/tbc_jraclass_ranking20211219.pdf" target="_blank">ジュニア・クラス</a>　<a href="img/tbnc/tbc_common_ranking20211219.pdf" target="_blank">一般＆ガールズクラス</a></font><br />
+        　●<a href="pdf/20th_tbc_match_06.pdf" target="_blank"><b>対戦表</b></a><br />
+        　●<a href="img/tbnc/20th_tbc_result_02.pdf" target="_blank"><b>試合結果</b></a><br />
+        　●<a href="img/tbnc/new_champions_20thtbc.jpg" target=_blank"><b>ジュニアクラス新チャンピオン</b></a><br />
+        　●<a href="img/tbnc/20th_tbc_prices.pdf" target="_blank"><b>各賞受賞者</b></a>
+        <!--　募集開始：10月13日(水)～募集締切：<font color="#ff0000"><b>１１月２０日(土)</b></font><br /
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/20th_tbnc_invi.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/20th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/20th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　●<a href="pdf/20th_tbnc_rule.pdf" target="_blank">ルール表</a><br />-->
+       <!--<br /><br />
+        　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　　　　　　　　　　　　　　　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　　　　　　　　　　　　　　　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。</p>--></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        
+        <font size="+2"><b>■「第7回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第7回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2021年11月21日（日）　開場12:30　13:00～17:00<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		<!--　●案内書は<a href="pdf/7th_tbsp_invi.pdf" target="_blank">コチラ</a>をクリックしてください。-->
+		　<strong>●合計83名(フリー含め)・24団体の参加がありました。<br />
+		　　　　　　　　　　　　　　　　　※参加団体一覧(参加者数内訳)は<a href="img/20211121_tbsp.jpg" target="_blank">ココ</a>をクリック。</strong></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        <hr>
+        
+        <font size="+2"><b>〇『第19回 T.B.NATION CUP！☆』開催について〇</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbnc_logo.jpg" width="250" align="left" alt="T.B.NATION CUP！">
+        <p><font size="+1">　日付：2021年10月24日(日)<br /><br /><br />
+        　誠に申し訳ございませんが、昨今の新型肺炎流行を鑑み、<br />　<font color="#ff0000">大会を中止</font>させて頂くこととなりました。<br />
+        　関係各位には大変ご迷惑をおかけいたしますが、<br />　何とぞご理解・ご了承のほどをお願い申し上げます。<br /></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr><hr>
+        
+        <font size="+2"><b>〇『第6回T.Bキックボクシングスパーリング交流会』開催について〇</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　日付：2021年9月19日(日)<br /><br /><br />
+        　誠に申し訳ございませんが、昨今の新型肺炎流行を鑑み、<br />　<font color="#ff0000">交流会を中止</font>させて頂くこととなりました。<br />
+        　関係各位には大変ご迷惑をおかけいたしますが、<br />　何とぞご理解・ご了承のほどをお願い申し上げます。<br /><br />
+        <br /></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr><hr>
+        
+        
+        <font size="+2"><b>■『第18回 T.B.NATION CUP！☆』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/18th_tbc.jpg" width="250" align="left" alt="第18回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2021年8月29日(日)<br />
+        　試合開始：9:45<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		<!--　※その他、詳細は決定次第、お知らせいたします。<br />-->
+		　●<font size="+1"><a href="pdf/20210829_tbc_match_13.pdf" target="_blank">対戦表</a><br /><br />
+        　●<a href="img/tbnc/2021829_tbc_result_2.pdf" target="_blank">試合結果</a><br />
+        　●<a href="img/tbnc/2021829_tbc_prises.pdf" target="_blank">各賞受賞者</a><br />
+        　●<a href="img/tbnc/20210829_tbc_winners.jpg" target="_blank">勝利者写真</a>(順不同)</p><br />
+        　●試合後ランキング：<a href="img/tbnc/2021829_tbc_ranking_4.pdf" target="_blank">ジュニア・一般＆ガールズクラス</a><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/tbc_champs3.jpg" target="_blank"><b>ココ</b></a>をクリック
+		<!--　●試合後最新ランキング：<a href="img/tbnc/2021829_tbc_ranking.pdf" target="_blank">ジュニア・一般＆ガールズクラス</a></font><br /><br />
+        　●対戦表は<a href="pdf/20210829_tbc_match_13.pdf" target="_blank">コチラ</a>をクリック。<br /><br />
+        <!--　募集開始：6月28日(月)～募集締切：<font color="#ff0000"><b>８月２日(月)</b></font><br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/18th_tbnc_invi.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/18th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/18th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　●<a href="pdf/18th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+       <br /><br />
+        <!--　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　　　　　　　　　　　　　　　　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        <font size="+2"><b>■「第5回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第1回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2021年7月25日（日）　開場12:30　13:00～17:00<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		　<strong>●合計66名(ジュニア51名、一般12名、プロ3名/19団体・個人)の参加がありました。<br />
+		　※参加団体一覧は<a href="img/20210725_tbsp_result.jpg" target="_blank">ココ</a>をクリック。</strong></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        
+        <font size="+2"><b>■『第17回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/17th_tbc.jpg" width="250" align="left" alt="第17回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2021年6月27日(日)<br />
+        　試合開始：9:45<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●<font size="+1"><a href="pdf/20210627_tbc_match_12.pdf" target="_blank">対戦表</a><br /><br />
+        　●<a href="img/tbnc/20210627_tbc_result.pdf" target="_blank">試合結果</a><br />
+        　●<a href="img/tbnc/20210627_tbc_prise.pdf" target="_blank">各賞受賞者</a><br />
+        　●<a href="img/tbnc/20210627_17tbc_winners.jpg" target="_blank">勝利者写真</a>(順不同)</p><br />
+        　●試合後ランキング：<a href="img/tbnc/20210627_tbc_ranking.pdf" target="_blank">ジュニア・一般＆ガールズクラス</a></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+       
+        
+        <font size="+2"><b>■『第16回 T.B.NATION CUP！☆』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/16th_tbc_s.jpg" width="250" align="left" alt="第16回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2021年5月23日(日)<br />
+        　試合開始：9:45<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●試合前ランキング：<a href="img/tbnc/202010_tbc_ranking_4.pdf" target="_blank">ジュニア・一般＆ガールズクラス</a></font><br />
+        　●<font size="+1"><a href="pdf/20210523tbc_match_7.pdf" target="_blank">対戦表</a><br /><br />
+        　●<a href="img/tbnc/20210523_tbc_result2.pdf" target="_blank">試合結果</a><br />
+        　●<a href="img/tbnc/20210523_tbc_prises.pdf" target="_blank">各賞受賞者</a><br />
+        　●<a href="img/tbnc/20210523tbc_winners.jpg" target="_blank">勝利者写真</a>
+        <!--　募集開始：3月29日(月)～　　募集締切：<font color="#ff0000"><b>4月17日(土)</b></font>>
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/16th_tbnc_invi.pdf" target="_blank">案内書</a>　<●<a href="pdf/16th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/16th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　●<a href="pdf/16th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+        　●TBC歴代チャンピオン一覧：<a href="img/tbnc/tbc_champs3.jpg" target="_blank"><b>ココ</b></a>をクリック<br /><br />
+        <!--　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        
+        <font size="+2"><b>■「第4回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第1回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2021年4月24日（土）　開場17:00　17:00～20:00<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		　●参加者：総数24名（少人数でしたが「良い交流会になった」とのご感想をいただきました）<br />
+		　<!--<strong>※<a href="pdf/4th_tbsp_infomation.pdf" target="_blank"><u>詳しいご案内はこちら</u></a>をご覧ください。</strong>
+　　　　　　　　　　　　　　　※当日の様子は<a href="img/tbnc/20200211_2nd_tbsp.jpg" target="_blank">ココ</a>をクリック。<br />
+　　　　　　　　　　　　　　　※参加団体一覧は<a href="img/tbnc/20200211_2nd_tbsp_list.pdf" target="_blank">ココ</a>をクリック。</font>--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+               
+        <font size="+2"><b>■「第3回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第1回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　2021年3月21日（日）　開場12:30　13:00～17:00<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+		　●当日の様子は「Fighters Spirits Magazine」HPに掲載されています。<a href="https://fighters-spirits.com/magazine/archives/11003?fbclid=IwAR18JM7Ko3MSsXXzmK9xH385RS-lwiEC96_3hcANsWn0q8GhhTCEHATMdY4" target="_blank"><b>ココ</b></a>をクリック<br />
+		<!--　●参加者：41団体・合計166名（ジュニア114名・一般41名・プロ11名）<br />
+　　　　　　　　　　　　　　　※当日の様子は<a href="img/tbnc/20200211_2nd_tbsp.jpg" target="_blank">ココ</a>をクリック。<br />
+　　　　　　　　　　　　　　　※参加団体一覧は<a href="img/tbnc/20200211_2nd_tbsp_list.pdf" target="_blank">ココ</a>をクリック。</font>--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        
+        <font size="+2"><b>■『T.B.NATION CUP！タイトルマッチ』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/20210320_tbc_titlematch.jpg" align="left" alt="T.B.NATION CUP！タイトルマッチ">
+        <p><font size="+1">　日付：2021年3月20日(土・祝)<br />
+        　開場：8:45　試合開始：9:50<br />
+		　会場：大阪キックT.B.NATIONにて<br />
+		　　　　〒574-0077　大阪府 大東市三箇5-6-50</font><br /><br />
+		　●<a href="img/tbnc/20210320_tbc_match.jpg" target="_blank"><b>対戦表</b></a><br />
+		　●<a href="https://fighters-spirits.com/magazine/archives/10991?fbclid=IwAR2aerR8uSmLbx3bARQ0xbPFdps3Uv_mZA6i_Q_xI6OaodU1PGTnphwu0B4" target="_blank">試合結果</a>（「Fighters Spirits Magazine」のHPに飛びます）<br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/tbc_champs2.jpg" target="_blank"><b>ココ</b></a>をクリック</td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+
+        <font size="+2"><b>■『第15回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/15th_tbc20201011.jpg" align="left" alt="第15回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2020年10月11日(日)<br />
+        　試合開始：9:45<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+		　●<a href="pdf/2020.10.11_tbc_jr_common_18.pdf" target="_blank">対戦表</a>　●<a href="https://fighters-spirits.com/magazine/archives/9767" target="_blank">試合結果</a>（「Fighters Spirits Magazine」のHPに飛びます）<br />
+		　●<a href="img/tbnc/15th_tbc_pic.jpg" alt="15回TBC大会様子" target="_blank">会場の様子</a><br />
+		　●勝利者写真掲載誌：<a href="img/tbnc/fightandlife_vol81.jpg" target="_blank">「ファイト＆ライフ」2020/12月号</a><br />
+		　●TBC歴代チャンピオン一覧：<a href="img/tbnc/tbc_champs2.jpg" target="_blank"><b>ココ</b></a>をクリック<br /><br /></font>
+        <!--<font size="+1"><b>　対戦表は<a href="index.html#12">コチラ</a>をクリックしてください。</b><br /><br />
+        　募集開始：7月13日(月)～　　募集締切：<font color="#ff0000"><b>8月31日(月)</b></font><br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/15th_tbnc_invi.pdf" target="_blank">案内書</a><!--　●<a href="pdf/15th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/15th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　●<a href="pdf/15th_tbnc_rule.pdf" target="_blank">ルール表</a><br />
+        　◆<a href="pdf/corona_caution.pdf" target="_blank">「新型コロナ肺炎への対応」</a>◆<br />
+        　※ルールや試合進行などは、適宜見直し・変更していきます。<br />
+        　　皆様のご理解とご協力をお願い申し上げます。<br />
+        　●TBC歴代チャンピオン一覧：<a href="img/tbnc/tbc_champs2.jpg" target="_blank"><b>ココ</b></a>をクリック<br /><br />
+        <!--　●試合前ランキング：<a href="img/tbnc/20191229_tbc_jr_ranking.pdf" target="_blank">ジュニアクラス</a>　<a href="img/tbnc/20191229_tbc_common_ranking.pdf" target="_blank">一般＆ガールズ</a></font><br /-->
+        <!--　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　詳しくは「案内書」をご覧ください。</p>--></td>
+        </tr>
+        </table>
+        </div>
+        <hr><hr>
+        
+        <font size="+2"><b>〇『第14回 T.B.NATION CUP！』開催について〇</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbnc_logo.jpg" width="250" align="left" alt="第14回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2020年6月28日(日)<br /><br /><br />
+        　誠に申し訳ございませんが、13回大会に続き昨今の新型肺炎流行を鑑み、<br />　<font color="#ff0000">大会を中止</font>させて頂くこととなりました。<br />
+        　関係各位には大変ご迷惑をおかけいたしますが、<br />　何とぞご理解・ご了承のほどをお願い申し上げます。<br /><br />
+        　大会中止のご案内は<a href="pdf/0628_tbc_cancell.pdf" target="_blank">こちら</a>をクリックしてください。<br />
+        <!--　試合開始：9:45<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+        <!--<font size="+1"><b>　対戦表は<a href="index.html#12">コチラ</a>をクリックしてください。</b><br /><br />
+        　募集開始：3月3日(火)～　　募集締切：<font color="#ff0000"><b>5月25日(月)</b></font><br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/14th_tbnc_invi.pdf" target="_blank">案内書</a>　●<a href="pdf/14th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/14th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　●<a href="pdf/14th_tbnc_rule.pdf" target="_blank">ルール表</a><br /><br />
+        　●TBC歴代チャンピオン一覧：<a href="img/tbnc/tbc_champs2.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+        　●試合前ランキング：<a href="img/tbnc/20191229_tbc_jr_ranking.pdf" target="_blank">ジュニアクラス</a>　<a href="img/tbnc/20191229_tbc_common_ranking.pdf" target="_blank">一般＆ガールズ</a></font><br />
+        　　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　　　　　　　　　　　　　　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　　　　　　　　　　　　　　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　　　　　　　　　　　　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　　　　　　　　　　　　　　詳しくは「案内書」をご覧ください。<br />
+        　　　　　　　　　　　　　　<u>※新型コロナウィルスへの対応は、「案内書」をご覧ください。</u>--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr><hr>
+        
+        <a name="5"></a>
+        <font size="+2"><b>〇『第13回 T.B.NATION CUP！』開催について〇</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbnc_logo.jpg" width="250" align="left" alt="第13回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2020年3月8日(日)<br /><br /><br />
+        　誠に申し訳ございませんが、昨今の新型肺炎流行を鑑み、<br />　<font color="#ff0000">大会を中止</font>させて頂くこととなりました。<br />
+        　関係各位には大変ご迷惑をおかけいたしますが、<br />　何とぞご理解・ご了承のほどをお願い申し上げます。<br /><br />
+        　大会中止のご案内は<a href="pdf/0308_tbc_cancell.pdf" target="_blank">こちら</a>をクリックしてください。<br />
+		<!--　試合開始：9:45<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+        <font size="+1"><b>　対戦表は<a href="index.html#12">コチラ</a>をクリックしてください。</b><br /><br />
+        　案内書・ルール等は以下クリックをしてご覧ください。<br />
+        　●<a href="pdf/13th_tbnc_invi.pdf" target="_blank">案内書</a>　●<a href="pdf/13th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/13th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　●<a href="pdf/13th_tbnc_rule.pdf" target="_blank">ルール表</a><br /><br />
+        　●TBC歴代チャンピオン一覧：<a href="img/tbnc/tbc_champs2.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+        　●試合前ランキング：<a href="img/tbnc/20191229_tbc_jr_ranking.pdf" target="_blank">ジュニアクラス</a>　<a href="img/tbnc/20191229_tbc_common_ranking.pdf" target="_blank">一般＆ガールズ</a></font>
+        　　※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr><hr>
+     
+
+        <font size="+2"><b>■「第2回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第1回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　日付：2020年2月11日（火･祝）　開場12:30　13:00～17:00<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）<br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br /><br />
+       　 ●参加者：41団体・合計166名（ジュニア114名・一般41名・プロ11名）<br />
+　　　　　　　　　　　　　　　※当日の様子は<a href="img/tbnc/20200211_2nd_tbsp.jpg" target="_blank">ココ</a>をクリック。<br />
+　　　　　　　　　　　　　　　※参加団体一覧は<a href="img/tbnc/20200211_2nd_tbsp_list.pdf" target="_blank">ココ</a>をクリック。</font></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        <font size="+2"><b>■「第12回 T.B.NATION CUP！」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/12th_tbc_img_2.jpg" align="left" alt="第12回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2019年12月29日(日)<br />
+		　試合開始：9:45<br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）</font><br /><br />
+        <font size="+1"><!--　エントリー開始：8月25日（日）<br />　エントリー締切：11月15日（金）必着-->
+        　<font color="#ff0000"><strong><a href="pdf/20191229_tbc_match_16.pdf" target="_blank">「対戦表」</a>　<a href="img/tbnc/12th_tbc_result.pdf" target="_blank">「対戦結果」</a></strong></font><br /><br />
+<!--案内書・ルール等は以下クリックしてご覧ください。<br />
+●<a href="pdf/12th_tbnc_invi.pdf" target="_blank">案内書</a>　<!--●<a href="pdf/12th_tbnc_entry.docx" target="_blank">申込書</a>　●<a href="pdf/12th_tbnc_entrysheet.xlsx" target="_blank">エクセル申込書</a>　●<a href="pdf/12th_tbnc_rule.pdf" target="_blank">ルール表</a><br /><br />-->
+        　●TBC歴代チャンピオン一覧：<a href="img/tbnc/tbc_champs.jpg" target="_blank"><b>ココ</b></a>をクリック<br />
+        　●試合前ランキング：<a href="img/tbnc/20190825_tbc_jr_ranking.pdf" target="_blank">ジュニアクラス</a>　<a href="img/tbnc/20190825_tbc_common_ranking.pdf" target="_blank">一般＆ガールズ</a><br />
+        　●勝利者写真掲載誌：<a href="img/tbnc/202004fight_life_12tbc.jpg" target="_blank">「ファイト＆ライフ」2020/4月号</a></font>
+        　　<!--※今回も「エクセル申込書」によるメールでのエントリー受付をいたします。<br />
+        　　　上記の「エクセル申込書」をクリックしてエクセルデータをダウンロードし、<br />
+        　　　必要事項をご記入の上、以下のアドレス(エントリー専用メルアド)までお送りください。<br />
+        　　　<a href="mailto:toganotuusin@yahoo.co.jp">toganotuusin@yahoo.co.jp</a><br />
+        　　　詳しくは「案内書」をご覧ください。--></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+
+        <font size="+2"><b>■「第1回T.Bキックボクシングスパーリング交流会」■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/tbsplogo.jpg" width="250" align="left" alt="第1回T.Bキックボクシングスパーリング交流会">
+        <p><font size="+1">　日付：2019年10月14日（月･祝）　14:00～18:00<br />
+		　※時間内の好きな時間に来て、好きな時間に自由に帰っていただいてＯＫ。<br /><br />
+		　会場：アクティブ･スクウェア･大東<br />
+		　　　　〒574-0072　大阪府大東市深野3-28-3（深野北小学校跡地）<br />
+		　　　　（T.B.NATION CUP！開催場所と同じです）<br /><br />
+		　★普段は交流のないようなジム様、道場様同士でスパーリングという試合と<br />
+		　　同じような経験をたくさんする事が出来ます。<br />
+        　※おかげさまで、29団体・総勢125名の選手に参加いただきました。</font></p></td>
+        </tr>
+        </table>
+        </div>
+        <hr>
+        
+        <font size="+2"><b>■『第11回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/11th_tbc_img.jpg" align="left" alt="第11回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2019年8月25日(日)<br />
+		　試合開始：9:30<br />
+		　会場：アクティブ･スクウェア･大東(大阪府大東市)<br />
+        　<a href="pdf/20190825_tbc_match15.pdf" target="_blank">対戦表</a>　<a href="pdf/20190825_tbc_match_result.pdf" target="_blank">対戦結果</a>　<a href="pdf/20190825_tbc_awards.pdf" target="_blank">各賞受賞者</a>　<a href="img/tbnc/20190825_tbc_titlematch.jpg" target="_blank">タイトルマッチ勝利者写真</a>　<a href="img/tbnc/11th_tbc_winner_pic.jpg" target="_blank">勝利者写真</a><br /><br />
+        　●試合前ランキング：<a href="pdf/20190526_tbc_jr_ranking2.pdf" target="_blank">ジュニアクラス</a>　<a href="pdf/200526_tbc_common_ranking2.pdf" target="_blank">一般＆ガールズ</a><br /><br />
+        　●勝利者写真掲載誌：<a href="img/tbnc/201912_fightandlife.jpg" target="_blank">「ファイト＆ライフ」2019/12月号</a></font></p></td>
+        </tr>
+        </table>
+        </div>
+        <br />
+ 
+     <font size="+2"><b>■『第10回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse">
+        <tr>
+        <td><img src="img/tbnc/201905_10th_tbnc.jpg" align="left" alt="第10回T.B.NATION CUP！">
+        <p><font size="+1">　日付：2019年5月26日(日)<br />
+		　試合開始：9:50<br />
+		　会場：アクティブ･スクウェア･大東(大阪府大東市)<br /><br />　
+        <a href="pdf/201905_TBCUP_match_9.pdf" target="_blank">対戦表</a>　<a href="pdf/20190526_tbc_result.pdf" target="_blank">対戦結果</a>　<a href="pdf/20190526_tbc_awards.pdf" target="_blank">各賞受賞者</a>　<a href="img/tbnc/10th_tbc_winner_pic.jpg" target="_blank">勝利者写真</a><br /><br />
+        　●試合前ランキング表：<a href="pdf/20190127tbc_jraclass_ranking.pdf" target="_blank">ジュニアＡクラス</a>　<a href="pdf/20190127tbc_commonclass_ranking.pdf" target="_blank">一般クラス</a><br /><br />
+        　●勝利者写真掲載誌：<a href="img/tbnc/201908_fightandlife.jpg" target="_blank">「ファイト＆ライフ」2019/8月号</a></font></p></td>
+        </tr>
+        </table>
+        </div>
+        
+        <br />
+    <font size="+2"><b>■『第9回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse"">
+        <tr>
+        <td><img src="img/tbnc/201901_9th_tbnc.jpg" align="left" alt="第九回T.B.NATION CUP！">
+        <p><font size="+1"><b>　ジュニア･一般 各階級タイトルマッチ</b><br /><br />　日時：2019年1月27日(日)<br />
+		　試合開始：9:50<br />
+		　会場：アクティブ･スクウェア･大東(大阪府大東市)<br /><br />
+		　<a href="pdf/20190127_tbc_matchlist_15.pdf" target="_blank">対戦表</a>　<a href="pdf/20170127_tbc_result.pdf" target="_blank">対戦結果</a>　<a href="img/20170127_tbc_awards_pic.jpg" target="_blank">各賞受賞者</a>　<a href="img/20170127_titlemutch_winner.jpg" target="_blank">タイトルマッチ勝利者写真</a>　<a href="img/20190127_winners.jpg" target="_blank">勝利者写真</a><!--br /><br />
+        　●試合前ランキング表：<a href="pdf/ranking20180624jr.pdf" target="_blank">ジュニアＡクラス</a>　<a href="pdf/ranking20180624common.pdf" target="_blank">一般クラス</a--><br /><br />
+        　●勝利者写真掲載誌：<a href="img/201904_fightandlife.jpg" target="_blank">「ファイト＆ライフ」2019/4月号</a></font></p></td>
+        </tr>
+		</table>
+		</div>
+        
+		<br />
+    <font size="+2"><b>■『第8回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse"">
+        <tr>
+        <td><img src="img/tbnc/201809_8th_tbnc.jpg" align="left" alt="第八回T.B.NATION CUP！">
+        <p><font size="+1">　日時：2018年9月16日(日)<br />
+		　試合開始：9:50<br />
+		　会場：いいもりぷらざ(大阪府大東市)<br /><br />
+		　<a href="pdf/20180916tbn_match.pdf" target="_blank">対戦表</a>　<a href="pdf/20180916_winner.pdf" target="_blank">対戦結果</a>　<a href="img/20180916_prizes.jpg" target="_blank">各賞受賞者</a>　<a href="img/20180916_winners.jpg" target="_blank">勝利者写真</a><br /><br />
+        　●試合前ランキング表：<a href="pdf/ranking20180624jr.pdf" target="_blank">ジュニアＡクラス</a>　<a href="pdf/ranking20180624common.pdf" target="_blank">一般クラス</a><br /><br />
+        　●勝利者写真掲載誌：<a href="img/201812_fightandlife.jpg" target="_blank">「ファイト＆ライフ」2018/12月号</a></font></p></td>
+        </tr>
+		</table>
+		</div>
+        
+        <br />
+    <font size="+2"><b>■『第7回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse"">
+        <tr>
+        <td><img src="img/tbnc/201806_7th_tbnc.jpg" align="left" alt="第七回T.B.NATION CUP！">
+        <p><font size="+1">　日時：2018年6月24日<br />
+		　会場：いいもりぷらざ(大阪府大東市)<br /><br />
+		　<a href="pdf/20180624_schedule.pdf" target="_blank">対戦表:全体</a>　<a href="pdf/20180624_junia_a.pdf" target="_blank">対戦表:ジュニアＡクラス･エントリー選手</a><br />　<a href="pdf/20180624_result.pdf" target="_blank">対戦結果</a>　<a href="pdf/20180624_prize.pdf" target="_blank">各賞受賞者</a>　<a href="img/20160624_winner.jpg" target="_blank">勝利者写真</a><br /><br />
+        　●試合前ランキング表：<a href="pdf/20180426_ranking_junior.pdf" target="_blank">ジュニアＡクラス</a>　<a href="pdf/20180426_ranking_adult.pdf" target="_blank">一般クラス</a>
+        <br /><br />
+        　●勝利者写真掲載誌：<a href="img/201812_fightandlife.jpg" target="_blank">「ファイト＆ライフ」2018/12月号</a></font></p></td>
+        </tr>
+		</table>
+		</div>
+        
+        <br />
+    <font size="+2"><b>■『第6回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse"">
+        <tr>
+        <td><img src="img/tbnc/201804_6th_tbnc.jpg" align="left" alt="第六回T.B.NATION CUP！">
+        <p><font size="+1">　日時：2018年4月15日(日)<br />
+		　会場：いいもりぷらざ(大阪府大東市)<br /><br />
+		　<a href="img/TBC_20180415.jpg" target="_blank">対戦表</a>　<a href="img/201804015_result.pdf" target="_blank">対戦結果</a>　<a href="img/20180415_prize.pdf" target="_blank">各賞受賞者</a><br /><br />
+        　●勝利者写真掲載誌：<a href="img/201608_fight_life.jpg" target="_blank">「ファイト＆ライフ」2018/8月号</a></font></p></td>
+        </tr>
+		</table>
+		</div>
+
+        <br />
+    <font size="+2"><b>■『第5回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse"">
+        <tr>
+        <td><img src="img/tbnc/201711_5th_tbnc.jpg" align="left" alt="第五回T.B.NATION CUP！">
+        <p><font size="+1">　日時：2017年11月26日(日)<br />
+		　会場：いいもりぷらざ(大阪府大東市)<br /><br />
+		　<a href="img/5th_tb_cup_match.jpg" target="_blank">対戦表</a>　<a href="img/20171126_2.jpg" target="_blank">対戦結果</a>　<a href="img/20171126_1.jpg" target="_blank">各賞受賞者</a>　<a href="img/20171126_3.jpg" target="_blank">参加団体</a><br /><br />
+        　●勝利者写真掲載誌：<a href="img/201802fightlife.jpg" target="_blank">「ファイト＆ライフ」2018/2月号</a></font></p></td>
+        </tr>
+		</table>
+		</div>
+        
+        <br />
+    <font size="+2"><b>■『第4回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse"">
+        <tr>
+        <td><img src="img/tbnc/tbnc_logo.jpg" width="250" align="left" alt="第四回T.B.NATION CUP！">
+        <p><font size="+1">　日時：2017年6月4日(日)<br />
+		　会場：いいもりぷらざ(大阪府大東市)<br /><br />
+		　<a href="img/5th_tb_cup_match.jpg" target="_blank">対戦表</a>　<a href="pdf/result.pdf" target="_blank">対戦結果</a>　<a href="img/20170604_2.jpg" target="_blank">勝利者一覧</a>　<a href="img/20170604_1.jpg" target="_blank">各賞受賞者</a><br /><br />
+        　●勝利者写真掲載誌：<a href="img/tbcup.jpg" target="_blank">「ファイト＆ライフ」2017/8月号</a></font></p></td>
+        </tr>
+		</table>
+		</div>
+        
+        <br />
+    <font size="+2"><b>■『第3回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse"">
+        <tr>
+        <td><img src="img/tbnc/tbnc_logo.jpg" width="250" align="left" alt="第三回T.B.NATION CUP！">
+        <p><font size="+1">　日時：2017年2月26日(日)<br />
+		　会場：T.B.NATIONジム内特設リング(大阪府大東市)<br /><br />
+		　<a href="pdf/match-result.pdf" target="_blank">対戦結果</a>　<a href="img/20170226.jpg" target="_blank">勝利者一覧</a><br /><br />
+        　●勝利者写真掲載誌：<a href="img/tbnc/201606fightandlife_3rd_tbnc.jpg" target="_blank">「ファイト＆ライフ」2017/6月号</a></font></p></td>
+        </tr>
+		</table>
+        </div>
+        
+        <br />
+    <font size="+2"><b>■『第2回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse"">
+        <tr>
+        <td><img src="img/tbnc/tbnc_logo.jpg" width="250" align="left" alt="第2回T.B.NATION CUP！">
+        <p><font size="+1">　日時：2016年10月16日(日)<br />
+		　会場：T.B.NATIONジム内特設リング(大阪府大東市)<br /></font></p></td>
+        </tr>
+		</table>
+        </div>
+        
+        <br />
+    <font size="+2"><b>■『第1回 T.B.NATION CUP！』■</b></font>
+		<div align="center">
+        <table width="1000" cellspacing="0" cellpadding="5" style="border-collapse: collapse"">
+        <tr>
+        <td><img src="img/tbnc/1st_tbc_img.jpg" align="left" alt="第1回T.B.NATION CUP！">
+        <p><font size="+1">　日時：2014年10月26日(日)<br />
+		　会場：T.B.NATIONジム内特設リング(大阪府大東市)<br /></font></p></td>
+        </tr>
+		</table>
+		</div>
+        <br /><br />
+        
+	</div>
+</div>
+
+<div class="intro">
+	<!--<div id="personal">
+        <a name="personal"></a>
+    <font size="+2" style="margin-left:250px;"><b>●パーソナルトレーニングコース</b></font>
+		<div align="center">
+        <table width="520" bgcolor="#81F79F" border="1" cellspacing="0" cellpadding="5"
+ bordercolor="#000000" style="border-collapse: collapse">
+        <tr>
+        <td><strong>＊60日完全集中コース：￥250.000-</strong><br />
+			＊入会金なし<br />
+			　週3回(全20回)：1レッスン90分<br />
+            　トレーニング後のコンディショニングマッサージあり<br />
+			＊食事・徹底サポート</b>
+			</font></p>
+        </td>
+        </tr>
+        <tr>
+        <td><p><font size="+2"><strong>【回数券購入コース】</strong></font><br>
+＊食事サポートは行いませんが、ご相談にはお応えさせて頂きます。<br>
+＊回数券となります(使用期限は購入日より２ヶ月)<br>
+
+<br>
+<font size="+1"><b>＊ビジター様</b><br />
+			・1回　￥7,000-<br>
+            ・10回+1回  ￥70,000-<br>
+(10回お申込みで1回分サービスさせて抱きます。)<br /><br />
+			<b>＊T.B Nation会員様</b><br />
+			・1回　￥6,000-<br>
+            ・10回+1回  ￥60,000-<br>
+(10回お申込みで1回分サービスさせて頂きます。)<br /></b></font>
+            </p></td>
+        </tr>
+        </table>
+		</div>
+        
+        
+        <br /><br />
+        -->
+     <!--<a name="ldg"></a>
+    <font size="+2"><b>●特別トレーナー紹介</b></font>
+		<div align="center">
+        <table width="1000" bgcolor="#DFFCFF" border="1" cellspacing="0" cellpadding="5"
+ bordercolor="#000000" style="border-collapse: collapse">
+        <tr>
+        <td><p><font size="+1">
+			T.B.NATIONのキックボクシングクラスのサポートトレーナーとして、<br />
+レジェンド・ドラゴンジムのTOMOYUKI会長を迎えました。<br /><br />
+
+<img src="img/class/nishikawa_1.png" align="right" alt="TOMOYUKI会長">
+
+<strong>【レジェンド・ドラゴンジム TOMOYUKI（西川智之）会長プロフィール】</strong><br />
+
+国際ボクシングWBC・ボクシングアジアウェルター級王者、NIJF・ウェルター級王者、ムエタイオープン・ウェルター級世界王者、国際チャクリキ ミドル級王者、元ラジャダムナムスタジアム認定4位。<br />
+これまでに有名K-1選手と多数対決。あのブアカーオ・ポープラムックとムエタイ本場タイにて対戦し、日本人で唯一初めての判定決着に持ち込む（下段に掲載している動画をご覧ください）。<br />
+</font></p>
+<img src="img/class/nishikawa_2.png" align="right" alt="TOMOYUKI会長"></td>
+        </tr>
+        <tr>
+        <td><div align="center">
+        	<p><font size="+1">
+			<strong>*ブアカーオ・ポープラムックとの対戦</strong><br />
+			<iframe width="560" height="315" src="https://www.youtube.com/embed/Cl6Mz2oGQ7E?rel=0" frameborder="0" allowfullscreen></iframe><br /><br />
+			<strong>*中国最大級格闘技大会「武林風」での試合</strong><br />
+            <iframe width="560" height="315" src="https://www.youtube.com/embed/NDSN1ph74Ec?rel=0" frameborder="0" allowfullscreen></iframe></font></p></div>
+		</td>
+        </tr>
+        </table>
+	  
+        
+				
+      </div>-->
+</div>   
+	
+
+     
+     <br /><br />
+     
+     <div align="center"><a href="https://www.itsuaki.com/yoyaku/webreserve/menusel?str_id=5893834052&stf_id=0" target="_blank"><img src="img/reservation.png" alt="予約はこちら"></a></div>
+     <br /><br />
+     
+     <div align="center">
+     <a href="qa.html"><img src="img/button_Q-A.jpg" width="300" height="40" alt="よくある質問" /></a>
+          </div>
+     <br />
+     <div align="right">
+     <p><a href="#"><b>↑このページのトップに戻る</b></a></p>
+     </div>
+
+	<div class="footer">
+    	<div class="footer_site">
+        	<p><a href="index.html">トップ</a> | <a href="class_time.html">クラス紹介/タイムスケジュール</a> | <a href="tbnc.html">T.B.NATION CUP!</a> | <a href="access.html">アクセスマップ</a> | <a href="flow.html">体験から入会の流れ</a> | <a href="introspection.html">施設紹介</a> | <a href="qa.html">Ｑ＆Ａ </a> | <a href="contact.html">お問い合わせ</a><!-- | <a href="privacy_policy.html">プライバシーポリシー</a> | <a href="link.html">リンク</a>--></p>
+      </div><!--footer_site end-->
+        <div class="toumei"><img src="img/toumei.gif" alt="" width="800" height="1"></div>    
+        <div class="footer_rain"><img src="img/shita.jpg" alt=""></div>    	<div class="zyusho">
+			<p>【T.B. NATION】大東・キックボクシング・ジム・フィットネス・総合格闘技・エクササイズ・ダイエット・健康維持</p>
+        	<p>大阪府大東市三箇5-6-50&nbsp;　TEL 072-813-5260 </p>
+        </div><!--zyusho end-->
+    </div><!--fotter end-->
+
+</div><!--wrapper end-->
+</body>
+</html>
