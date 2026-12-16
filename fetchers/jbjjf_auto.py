@@ -203,8 +203,8 @@ def sheet(info, eid, date, sid, pub, ts, dayk, used, bouts, gyms, mats):
         for b in bb:
             if b['round'] == '決勝':   # 決勝の勝者は記事の表彰台と照らす
                 w = b['f1'] if b['winner'] == '1' else b['f2']
-                # 表の区分の見出しにある「優勝」でもよい（記事の読み方は空白のあるローマ字の名前を途中で切るので、外国の選手の決勝が抜けていた。作業G 2026-12-16）
-                if norm(w) not in (info['champ'].get(norm(b['division'])), norm(b.get('champ'))):
+                # 記事から優勝が読めない区分だけ、表の見出しの「優勝」と照らす（記事の読み方は空白のあるローマ字の名前を途中で切るので、外国の選手の決勝が抜けていた。作業G 2026-12-16）
+                if norm(w) != (info['champ'].get(norm(b['division'])) or norm(b.get('champ'))):
                     continue
             div = b['division'] + (f"（{b['weight']}）" if b['weight'] else '')
             mno = int(b['match_no']) + 10000 * dayk

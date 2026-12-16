@@ -123,6 +123,12 @@ def have(url, name, year):
     return out
 
 
+def same_name(a, b):
+    """同じ名前か。ローマ字の名前は「名 姓」「姓 名」の順の違いも同じとみる。"""
+    a, b = ja.norm(a).lower(), ja.norm(b).lower()
+    return bool(a) and (a == b or (a.isascii() and b.isascii() and len(a) > 5 and sorted(a) == sorted(b)))
+
+
 def champs(raw):
     """表の CSV の区分の見出しの下の「優勝」の名前。{区分: 名前}"""
     out, div = {}, ''
@@ -162,7 +168,13 @@ def one(url):
     # 同じ日の2つの大会が1つのスプレッドシートに入っていることがある（第8回全日本オープンと第13回全日本ノービスオープン 2022 など）。
     # 記事の表彰台にある区分だけを使う（作業G 2026-12-16。ほかの大会の試合が混ざるのを防ぐ）
     divs = {ja.norm(d) for d in re.findall(r'(\S+?(?:級|クラス|オープン))\s*優\s*勝', ja.text(h))}
-    divs |= {ja.norm(re.sub(r'[（(].*', '', r[0])) for r in ja.jp.parse(ja.jp.lines_of_html(h))}
+    prow = ja.jp.parse(ja.jp.lines_of_html(h))
+    divs |= {ja.norm(re.sub(r'[（(].*', '', r[0])) for r in prow}
+    # 記事の表彰台の優勝（空白のあるローマ字の名前も全部）。表の「優勝」より記事（公式結果）を優先し、違う区分は入れない
+    first = collections.defaultdict(set)
+    for r in prow:
+        if str(r[1]) == '1':
+            first[ja.norm(re.sub(r'[（(].*', '', r[0]))] |= {ja.norm(x).lower() for x in (r[2], r[3]) if x}
     for sid in sheets:
         pub = f'https://docs.google.com/spreadsheets/d/{ja.dd(sid)}/pubhtml'
         ts = ja.tabs(fetch(pub) or '')
@@ -198,7 +210,8 @@ def one(url):
             for b in bb:   # 決勝の勝者が記事の優勝者と合わない区分は、区分ごと入れない
                 if b['final']:
                     w = b['f1'] if b['winner'] == '1' else b['f2']
-                    if not ja.norm(w) or ja.norm(w) not in (ja.norm(info['champ'].get(ja.norm(b['division']), '')), ja.norm(b.get('champ'))):
+                    art = first.get(ja.norm(b['division'])) or {ja.norm(info['champ'].get(ja.norm(b['division']), '')).lower()} - {''}
+                    if not ja.norm(w) or (not any(same_name(w, x) for x in art) if art else ja.norm(w) != ja.norm(b.get('champ'))):
                         badd.add(b['division'])
             nbad += len(badd)
             for b in bb:

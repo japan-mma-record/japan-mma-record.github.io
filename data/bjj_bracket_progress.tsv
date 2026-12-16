@@ -1,4 +1,12 @@
 団体	大会id	日付	大会名	試合数	出典	状態	調べた日
+btbrasil	-	2006〜2026	ブラジルブログの全記事（月の一覧から）を機械で照らし直した	230	btbrasil.livedoor.biz/archives/YYYY-MM.html	fetchers/bjj_article_scan.py で、記事に勝ち負けがあるのに抜けていた試合を足した（決まり手も約190試合）。読み終わった	2026-12-16
+jbjjf	-	2021-09〜2026-12	JBJJF の Google スプレッドシートの表188大会を読み直した	792	jbjjf.com の【公式結果】の記事からつながる表	外国の選手の優勝した2人・3人の区分、印の空いた決勝、あとで書き足された区分。毎日の自動（jbjjf.yml）にも入れた	2026-12-16
+bullterrier	-	2007〜2022	ブルテリアの公式ブログの記事の文	0	bjj.livedoor.biz/archives/YYYY-MM.html	bjj_article_scan.py で見た。抜けは0	2026-12-16
+ire・paraestra・pancrase_catch・infight_japan・strapple・asjjf	jf0350ce6・j801872cc・j3b289011・jf4b04eef・j66ce1cf7・j664970d0	2004〜2017	IRE vol.2・キング・オブ・パラエストラ東京2012・第1回キャッチレスリング・群馬オープン2010・漢祭り2014・DUMAU TOKYO TEAM CHAMPIONSHIP 2012	49	note.com/muratatakumi/n/n1bc57c77576f・btbrasil.livedoor.biz・boutreview.com/data/reports/040125pancrase.html	大会の出典のページを見直して見つけた	2026-12-16
+（調べて試合が無かった）	-		入賞者だけの大会の出典のページ 約400	0	各大会の出典（機械で ○×・vs・点数の行を探した）	上の大会のほかは順位だけ。高谷杯2022・2023は全試合があるが名字だけ	2026-12-16
+adcc	j52674577	2025-12-28	ADCC ALL JAPAN CHAMPIONSHIP TOKYO 2025 の全試合	0	smoothcomp.com/jp/event/26706/schedule/matchlist	出典なし：読めない（Actions からも WebFetch からも断られる）	2026-12-16
+（作業D・H へ）	j5e73f13c・e08535	2008-06-15・2022-03-06	公式の優勝と記事の優勝の食い違い		btbrasil.livedoor.biz/archives/55078797.html・jiujitsunavi.com	デラヒーバ2008大阪 紫帯フェザー級（公式：宇原浩一、記事：林克芳）・第11回関西オープン マスター4茶帯フェザー級（公式：谷川雅春、記事：西山英典）	2026-12-16
+jbjjf	je7fdf2bb・jed121736 ほか		次に見るとよいもの		jiujitsunavi.com（残りの記事）・mmaplanet.jp・jiujitsunerd.jp	bjj_article_scan.py と同じやり方で「2人が同じ行に出てくる、決まり手の空いた試合」を探す	2026-12-16
 paraestra	jed6e2e92・j20b2ffbd	2003-11-23・24	カンペオナート・ジャポネーズ2003	141	http://paraestra.com/y4-campeonato03.html（組み合わせの画像31枚 tournament/…gif）・y5-campeonato03.html	組み合わせと順位から決勝・準決勝。前から入っていた決勝10試合と勝者は全部同じ。表と順位の人が違う区分（アダルト青帯ペサディシモ級・茶帯アブソルート級など）は入れていない	2026-12-16
 paraestra	j488ed917・jed134428・jd018ba85	2004-04-25・29・05-02	コパ・パレストラ イースト2004	89	http://www.paraestra.com/y2-copaeast04.html（組み合わせの画像17枚）・y3-copaeast04.html	組み合わせと順位から決勝・準決勝。マスター白帯レーヴィ級は表と順位の人が違うので入れていない	2026-12-16
 paraestra	j533ccaec	2004-02-29	コパ・パレストラ 全日本修斗グラップリング選手権大会2004	61	http://paraestra.com/y5-copaalljapan04.html（結果入りの表の画像5枚）	全試合がそろった（同門の決勝1試合と欠場を除く）	2026-12-16
@@ -85,7 +93,7 @@ adcc	je0f9c318	2017-03-05	ADCC Asian & Oceania Championship 2017	21	http://adccj
 adcc	j52674577	2025-12-28	ADCC ALL JAPAN CHAMPIONSHIP TOKYO 2025	2	https://www.jiujitsunerd.jp/blog/adcc-all-japan-2025/	優勝の樋口翔己のインタビューから準決勝・決勝を入れた。ほかの区分の表は見つかっていない	2026-12-16
 （決まり手）	-	2025-08〜2026-12	JBJJF・IBJJF・SJJIF などの大会の決まり手	23	jiujitsunerd.jp の全413記事（wp-json）	文に決まり手が書かれた試合だけ data/fixes.tsv に足した。国内の大会は見終わった。海外のグランドスラムの日本の選手の試合は次の回	2026-12-16
 ibjjf	jc70fe664・j41110a28・jf1c5c366・jbd181499・jf9683e34・ja530f7bd	2026-01〜2026-11	IBJJF の海外の大会（パン・ブラジレイロ・ヨーロピアン・パンパシフィック・ヨーロピアンノーギ 2026）の日本の選手の試合	29	jiujitsunerd.jp の記事（ibjjf-pan2026-3rd・b438-…・767a788cefa・bf30e6166f5・0rqwpazn・6cinrxmn・va2az5bb・0qod5r4m）	記事の文に相手の名前と勝ち負けが書かれた試合だけ。パンパシフィックの2大会は新しく足した（入賞者は作業D へ）。2024・2025年のムンジアルなどの記事はまだ見ていない	2026-12-16
-（まとめ）	-	2026-12-16	団体ごとの試合が入っている大会数／大会数	150826	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	asjjf 501/754・jbjjf 529/723・ibjjf 77/249・paraestra 41/59・bullterrier 52/59・shooto_grappling 53/55・bjj_local 34/54・sjjjf 44/53・newaza_world 29/52・gi_amateur 26/48・jjfj 25/48・grappling_tour 18/45・combat_wrestling 26/43・strapple 16/33・aji_gifu 3/29・legnum_jam 27/27・las_conchas 21/22・dellariva 15/21・splash 17/20・sjjif 6/20・dnet 15/18・ajp_world 6/17・kok 17/17・jiujitsu_fighters 0/15・bjj_overseas 0/14・jiujitsu_priest 13/13・peace_cup 0/13・pancrase_catch 11/12・pod_grappling 9/11・reversal 7/10・matsuri 9/9・ajp_tokyo 7/9・nbjc 4/8・infight_japan 3/8・copa_ifproject 4/8・barbosa 0/7・zst_grappling 6/7・ippon_jamboree 2/7・barikata 7/7・jlt 7/7・lutador 5/6・amizade 0/6・alma 0/6・copa_amizade 0/6・para_higashiosaka 5/6・s_one 6/6・ire 4/6・grapplers_game 5/5・nikunofujita 3/5・osaka_open_bjj 0/5・gladiator_cup 0/5・okinawa_invitational 1/5	2026-12-16
+（まとめ）	-	2026-12-16	団体ごとの試合が入っている大会数／大会数	151290	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	asjjf 501/754・jbjjf 529/723・ibjjf 77/497・paraestra 45/64・bullterrier 52/59・shooto_grappling 53/55・bjj_local 34/54・sjjjf 44/53・newaza_world 29/52・gi_amateur 26/48・jjfj 27/48・grappling_tour 18/45・combat_wrestling 27/44・strapple 17/33・aji_gifu 3/29・legnum_jam 27/27・las_conchas 21/22・dellariva 16/21・splash 17/21・sjjif 6/20・ajp_world 6/18・dnet 15/18・kok 17/17・jiujitsu_fighters 0/15・bjj_overseas 0/14・jiujitsu_priest 13/13・peace_cup 0/13・pancrase_catch 12/12・pod_grappling 9/11・reversal 7/10・matsuri 9/9・ajp_tokyo 7/9・nbjc 4/8・infight_japan 4/8・copa_ifproject 4/8・barbosa 0/7・zst_grappling 6/7・ippon_jamboree 2/7・barikata 7/7・jlt 7/7・lutador 5/6・amizade 0/6・alma 0/6・copa_amizade 0/6・para_higashiosaka 5/6・s_one 6/6・ire 5/6・roll_festival 5/5・grapplers_game 5/5・nikunofujita 3/5・osaka_open_bjj 0/5・gladiator_cup 0/5・okinawa_invitational 1/5	2026-12-16
 agot	e20123	2010-01-24	AGOT（アマチュアグラップルオープントーナメント）2010年1月	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 aji_gifu	e19971	2008-12-14	コパ・アジサプリメント（黒帯無差別級賞金トーナメント）	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 aji_gifu	e19972	2009-08-02	コパ・アイチオープン（黒帯無差別級賞金トーナメント）	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -109,31 +117,31 @@ asjjf	e20124	2007-08-19	DUMAU グラップリング北関東トーナメント�
 asjjf	j40c33489	2009-12-13	DUMAU JIU JITSU JAPAN CUP 2009	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jd65f18fb	2010-02-21	コパ・ドゥマウ 2010	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	je2f51391	2010-05-02	DUMAUインターナショナルブラジリアン柔術カップ	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	jee7a9e2c	2010-10-03	DUMAU OPEN JIU JITSU CHAMPIONSHIP 2010	14	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j329e9d0e	2010-12-26	DUMAU JAPAN OPEN JIU JITSU CHAMPIONSHIP 2010	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j0b0a5132	2011-02-20	DUMAU JIU JITSU TOKYO CHAMPIONSHIP 2011	25	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j39e7f0fd	2011-02-27	VIII COPA DUMAU DE JIU JITSU 2011	20	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j770d862e	2011-05-03	DUMAU TOKYO OPEN JIU JITSU CHAMPIONSHIP 2011	34	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j03b3a1aa	2011-07-31	DUMAU JIU JITSU CHAMPIONSHIP 2011・DUMAU GRAPPLING LEAGUE KITA KANTO CHAMPIONSHIP 2011	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j192f358a	2011-08-21	DUMAU JIU JITSU KANSAI CHAMPIONSHIP 2011	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	jee7a9e2c	2010-10-03	DUMAU OPEN JIU JITSU CHAMPIONSHIP 2010	19	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j329e9d0e	2010-12-26	DUMAU JAPAN OPEN JIU JITSU CHAMPIONSHIP 2010	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j0b0a5132	2011-02-20	DUMAU JIU JITSU TOKYO CHAMPIONSHIP 2011	26	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j39e7f0fd	2011-02-27	VIII COPA DUMAU DE JIU JITSU 2011	21	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j770d862e	2011-05-03	DUMAU TOKYO OPEN JIU JITSU CHAMPIONSHIP 2011	36	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j03b3a1aa	2011-07-31	DUMAU JIU JITSU CHAMPIONSHIP 2011・DUMAU GRAPPLING LEAGUE KITA KANTO CHAMPIONSHIP 2011	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j192f358a	2011-08-21	DUMAU JIU JITSU KANSAI CHAMPIONSHIP 2011	16	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jf6d81ea3	2011-10-01	DUMAU OPEN JIU JITSU CHAMPIONSHIP 2011	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	jc6a0ac66	2011-11-27	DUMAU JAPAN OPEN JIU JITSU CHAMPIONSHIP 2011	31	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j0a6a2e4c	2011-12-25	DUMAU JIU JITSU JAPAN CUP 2011	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j571585f2	2012-02-12	DUMAU KANSAI OPEN 2012	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	jf15f35d5	2012-02-19	IX COPA DUMAU DE JIU JITSU 2012	11	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	jc6a0ac66	2011-11-27	DUMAU JAPAN OPEN JIU JITSU CHAMPIONSHIP 2011	36	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j0a6a2e4c	2011-12-25	DUMAU JIU JITSU JAPAN CUP 2011	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j571585f2	2012-02-12	DUMAU KANSAI OPEN 2012	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	jf15f35d5	2012-02-19	IX COPA DUMAU DE JIU JITSU 2012	14	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j0fdedf4f	2012-02-26	DUMAU JIU JITSU TOKYO CHAMPIONSHIP 2012（DUMAU TOKYO OPEN 2012・2月）	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	jeb2aaa42	2012-05-04	DUMAU TOKYO OPEN JIU JITSU CHAMPIONSHIP 2012	28	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	jeb2aaa42	2012-05-04	DUMAU TOKYO OPEN JIU JITSU CHAMPIONSHIP 2012	32	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j4c60773d	2012-05-13	DUMAU SOUTH JAPAN JIU JITSU CHAMPIONSHIP 2012	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j2017085b	2012-07-01	DUMAU NORTH EAST CHAMPIONSHIP 2012	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j2017085b	2012-07-01	DUMAU NORTH EAST CHAMPIONSHIP 2012	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j0cd58892	2012-08-19	DUMAU KANSAI JIU JITSU CHAMPIONSHIP 2012	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j99843f53	2012-08-26	DUMAU JIU JITSU CHAMPIONSHIP 2012	25	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j664970d0	2012-09-16	DUMAU CHALLENGE TOKYO 2012	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	ja551f6c7	2012-10-20	DUMAU PRO CHALLENGE 2012	17	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j99843f53	2012-08-26	DUMAU JIU JITSU CHAMPIONSHIP 2012	29	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j664970d0	2012-09-16	DUMAU CHALLENGE TOKYO 2012	35	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	ja551f6c7	2012-10-20	DUMAU PRO CHALLENGE 2012	20	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j9b57e44d	2012-12-16	DUMAU SOUTH JAPAN OPEN JIU JITSU CHAMPIONSHIP 2012	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j72969302	2012-12-23	DUMAU JIU JITSU JAPAN CUP 2012	21	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	jeefb4b41	2013-02-10	DUMAU JIU JITSU TOKYO CHAMPIONSHIP 2013	14	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	jea0cb1f4	2013-02-17	X COPA DUMAU DE JIU JITSU 2013	26	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j2094aecd	2013-04-28	DUMAU TOKYO OPEN JIU JITSU CHAMPIONSHIP 2013	42	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	jeefb4b41	2013-02-10	DUMAU JIU JITSU TOKYO CHAMPIONSHIP 2013	15	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	jea0cb1f4	2013-02-17	X COPA DUMAU DE JIU JITSU 2013	29	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j2094aecd	2013-04-28	DUMAU TOKYO OPEN JIU JITSU CHAMPIONSHIP 2013	48	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j7c5b2972	2013-05-03	DUMAU SOUTH JAPAN JIU JITSU CHAMPIONSHIP 2013	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jd6e1d484	2013-05-05	DUMAU INTERNATIONAL JIU JITSU CHAMPIONSHIP 2013	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jbeb56561	2013-06-16	DUMAU NORTH EAST JAPAN CHAMPIONSHIP 2013	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -155,7 +163,7 @@ asjjf	j063ffb45	2014-06-29	ASJJF ジャパンオープン2014	21	サイトのデ
 asjjf	j0c73ac4a	2014-07-20	DUMAU JIU JITSU CHAMPIONSHIP 2014	39	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jdbd9fd69	2014-08-24	DUMAU KANSAI JIU JITSU CHAMPIONSHIP 2014	44	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jfa6f3ea3	2014-09-14	DUMAU CHALLENGE JIU JITSU CHAMPIONSHIP 2014	37	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j41f34c00	2014-09-21	DUMAU OPEN JIU JITSU CHAMPIONHIP 2014	55	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j41f34c00	2014-09-21	DUMAU OPEN JIU JITSU CHAMPIONHIP 2014	56	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jc9bcbd29	2014-10-19	ASJJF アジアオープン GI & NO-GI 2014	11	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j6ae14352	2014-11-16	DUMAU JAPAN OPEN JIU JITSU CHAMPIONSHIP 2014	20	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jb60f4f09	2014-12-07	DUMAU KIDS JIU JITSU JAPAN CUP 2014	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -167,17 +175,17 @@ asjjf	ja564ae2c	2015-03-01	DUMAU KANSAI OPEN JIU JITSU CHAMPIONSHIP 2015	26	サ�
 asjjf	j46caf80a	2015-04-19	DUMAU TOKYO OPEN JIU JITSU CHAMPIONSHIP 2015	29	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jbaa686bf	2015-05-03	DUMAU INTERNATIONAL JIU JITSU CHAMPIONSHIP 2015	55	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jc76cb007	2015-05-17	DUMAU SOUTH JAPAN JIU JITSU CHAMPIONSHIP 2015	22	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	jffdeac55	2015-06-14	ASJJF JAPAN OPEN 2015	26	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	jffdeac55	2015-06-14	ASJJF JAPAN OPEN 2015	27	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j8c65e678	2015-08-02	DUMAU NORTHEAST JAPAN JIU JITSU CHAMPIONSHIP 2015	22	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j24256823	2015-08-09	DUMAU OKINAWA INTERNATIONAL OPEN 2015	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j454e6772	2015-08-16	DUMAU JIU JITSU CHAMPIONSHIP 2015	31	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j24256823	2015-08-09	DUMAU OKINAWA INTERNATIONAL OPEN 2015	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j454e6772	2015-08-16	DUMAU JIU JITSU CHAMPIONSHIP 2015	30	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j818beb5c	2015-08-23	DUMAU KANSAI JIU JITSU CHAMPIONSHIP 2015	34	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j6527e86f	2015-09-19	ASJJF - DUMAU JIU JITSU JAPAN GRAND PRIX 2015	25	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j0dd2d7de	2015-10-18	ASJJF - DUMAU OPEN JIU JITSU CHAMPIONSHIP 2015	53	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jdec3d07c	2015-10-31	ASJJF - 2015 MASTERS OPEN JIU JITSU CHAMPIONSHIP	35	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j5825ad6e	2015-11-29	ASJJF - DUMAU JAPAN OPEN JIU JITSU CHAMPIONSHIP 2015	40	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j74c6acb2	2015-12-13	ASJJF - DUMAU KIDS JIU JITSU JAPAN CUP 2015	15	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j8fdbe37d	2015-12-20	ASJJF - DUMAU JIU JITSU JAPAN CUP 2015	24	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j8fdbe37d	2015-12-20	ASJJF - DUMAU JIU JITSU JAPAN CUP 2015	25	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	ja7e97028	2015-12-20	DUMAU SOUTH JAPAN OPEN JIU JITSU CHAMPIONSHIP 2015	19	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j70321055	2015-12-27	ASJJF 2015 WEST JAPAN JIU JITSU CHAMPIONSHIP	21	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j2ea74a02	2016-02-14	ASJJF - DUMAU TOKYO OPEN JIU JITSU CHAMPIONSHIP 2016	47	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -348,7 +356,7 @@ asjjf	j1b583730	2020-02-23	ASJJF TOKYO INTERNATIONAL KIDS JIU JITSU CHAMPIONSHIP
 asjjf	j2661d990	2020-02-23	ASJJF TOKYO INTERNATIONAL NO-GI CHAMPIONSHIP 2020 (東京国際ノーギ柔術チャンピオンシップ)	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jbcb7404d	2020-02-23	ASJJF TOKYO INTERNATIONAL JIU JITSU CHAMPIONSHIP 2020 (東京国際柔術チャンピオンシップ)	43	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jdfb30e1c	2020-02-23	ASJJF TOKYO INTERNATIONAL MASTERS JIU JITSU CHAMPIONSHIP 2020 (東京国際マスター柔術チャンピオンシップ)	46	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	m1585	2020-11-22	ASJJF Dumau International Jiu Jitsu Championship 2020 (第16回ドゥマウインターナショナル柔術チャンピオンシップ)	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	m1585	2020-11-22	ASJJF Dumau International Jiu Jitsu Championship 2020 (第16回ドゥマウインターナショナル柔術チャンピオンシップ)	14	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	m1577	2021-04-04	ASJJF Tokyo Spring International No-gi Championship 2021 (東京春季ノーギ柔術大会 2021)	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	m1578	2021-04-04	ASJJF Tokyo Spring International Jiu Jitsu Championship 2021 (東京春季柔術大会 2021)	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	jf0a8a847	2021-04-18	プレ柔術甲子園	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -357,7 +365,7 @@ asjjf	m1574	2021-07-17	ASJJF Dumau International Nogi Championship 2021 (ドゥ�
 asjjf	j5e38d281	2021-10-02	ASJJF Asian Open Jiu Jitsu Championship 2021	27	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	ja26a4501	2021-10-02	ASJJF Asian Open No-gi Championship 2021	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j0834d0da	2021-10-16	第4回 全日本柔術マスター選手権	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	j5bee00bd	2021-10-16	第4回 全日本柔術選手権	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	j5bee00bd	2021-10-16	第4回 全日本柔術選手権	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	m1564	2021-11-21	ASJJF Japan Cup Kids 2021	26	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j0eeafcea	2021-11-28	NEXUS Games Jiu Jitsu Championship - Vol.5	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	j1b6f2ae4	2021-11-28	NEXUS Games No-gi Championship - Vol.5	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -459,7 +467,7 @@ asjjf	as1605	2025-02-23	Kansai International Jiu Jitsu Championship 2025	405	サ
 asjjf	as1606	2025-02-23	Kansai International No-gi Championship 2025	32	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	m1381	2025-03-08	2025 Marianas Pro Nagoya (gi Tournament)	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	as1617	2025-03-09	Asia Kids Jiu Jitsu Championship 2025	188	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-asjjf	as1619	2025-03-09	Asia Masters Jiu Jitsu Championship 2025	189	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+asjjf	as1619	2025-03-09	Asia Masters Jiu Jitsu Championship 2025	188	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	as1615	2025-03-16	Shikoku Jiu Jitsu Championship 2025	112	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	as1620	2025-03-16	Shikoku No-gi Championship 2025	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 asjjf	as1696	2025-03-23	Little Samurai Jiu Jitsu Kids Cup 2025	95	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -650,24 +658,24 @@ bjj_riddim	e19967	2008-03-20	BJJ riddim 2 BULL TERRIER JAM	46	サイトのデー
 borderless	ja83d86de	2009-01-24	ボーダーレスカップ2009（主な優勝者）	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	bv060702	2006-07-02	第2回コパ・ブルテリア・オープントーナメント	27	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	jd39c4a9e	2008-11-02	コパ・ブルテリア・ジュニオール2008	17	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	j092b40b9	2011-08-14	ブルテリアオープン2011	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	jdf10adde	2012-07-08	COPA BULL TERRIER 2012	32	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	j092b40b9	2011-08-14	ブルテリアオープン2011	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	jdf10adde	2012-07-08	COPA BULL TERRIER 2012	35	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	jbea03127	2012-11-23	ブルテリアオープン2013 in 浜松	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j955869ff	2013-06-16	コパブルテリアジュニオール2013	40	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j75ded6a3	2013-07-07	COPA BULL TERRIER 2013	19	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j4bc53bb5	2013-12-28	ブルテリアオープン2013	31	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	j450aa612	2014-08-30	COPA BULL TERRIER 2014	40	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	j0cd7dc81	2014-12-07	BULL TERRIER OPEN 2014	54	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	j450aa612	2014-08-30	COPA BULL TERRIER 2014	41	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	j0cd7dc81	2014-12-07	BULL TERRIER OPEN 2014	55	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	je18149d3	2014-12-13	BULL TERRIER KIDS OPEN 2014	40	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	jc52aaa3e	2015-07-04	COPA BULL TERRIER 2015	39	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	jd742da6e	2015-11-28	BULL TERRIER OPEN 2015	97	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j2111bc0a	2015-12-26	BULL TERRIER KIDS OPEN 2015	44	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	jb70e7a74	2016-04-03	BULL TERRIER JR OPEN 2016	75	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	j14e35b60	2016-07-31	COPA BULL TERRIER 2016	339	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	j14863204	2016-11-19	BULL TERRIER OPEN 2016	144	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	j14e35b60	2016-07-31	COPA BULL TERRIER 2016	342	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	j14863204	2016-11-19	BULL TERRIER OPEN 2016	145	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j463aeca8	2016-11-26	BULL TERRIER OPEN 2016（子供の部）	52	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	j66176d5d	2017-04-16	COPA BULL TERRIER JR 2017	57	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	j8a2567fe	2017-08-20	COPA BULL TERRIER 2017	344	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	j66176d5d	2017-04-16	COPA BULL TERRIER JR 2017	58	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	j8a2567fe	2017-08-20	COPA BULL TERRIER 2017	345	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	je38cc6a8	2017-11-19	BULL TERRIER KIDS OPEN 2017	89	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j64b64636	2017-12-03	BULL TERRIER OPEN 2017	56	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j3c63ac4b	2018-03-17	コパブルテリアJR2018	116	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -675,9 +683,9 @@ bullterrier	j74de9837	2018-08-12	COPA BULL TERRIER 2018	309	サイトのデー�
 bullterrier	j0c88eca6	2018-11-24	BULL TERRIER OPEN 2018	93	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j1be0b2c6	2018-12-22	BULL TERRIER KIDS OPEN 2018	66	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j48e85647	2019-03-31	コパブルテリアJR2019	96	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	j366d459e	2019-08-11	COPA BULL TERRIER 2019	301	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	j366d459e	2019-08-11	COPA BULL TERRIER 2019	302	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	jbb52d098	2019-11-23	BULL TERRIER KIDS OPEN 2019	120	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	jc437c54a	2019-12-01	BULL TERRIER OPEN 2019	142	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	jc437c54a	2019-12-01	BULL TERRIER OPEN 2019	144	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j7b4586f0	2020-12-13	コパブルテリアJR2020	65	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	jdc22618e	2022-07-17	COPA BULL TERRIER JR 2022	116	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j5f8b4c3b	2022-11-12	ブルテリアキッズオープン2022	66	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -685,7 +693,7 @@ bullterrier	jffbe38da	2022-12-10	BULL TERRIER OPEN 2022	86	サイトのデータ
 bullterrier	je4ba1ece	2023-04-16	コパブルテリアジュニア2023	104	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j002d2b15	2023-12-03	BULL TERRIER OPEN 2023	72	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	jb17a59c6	2023-12-24	BULL TERRIER KIDS OPEN 2023	32	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-bullterrier	j4ab21285	2024-03-24	COPA BULL TERRIER JR 2024	102	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+bullterrier	j4ab21285	2024-03-24	COPA BULL TERRIER JR 2024	103	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j0da48a9d	2024-08-10	コパブルテリア2024キッズの部	61	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 bullterrier	j767003be	2024-08-10	コパブルテリア2024大人の部	105	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり・入賞者と食い違い1件：マスター2紫帯 ライトフェザー級 優勝 窪田恵充 が表で負けている（試合は1つだけ）	2026-12-16
 bullterrier	jae41c063	2024-10-27	ブルテリアキッズオープン2024	32	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -707,6 +715,7 @@ combat_wrestling	j86f5eaa4	1995-03-20	第1回全日本コンバットレスリ�
 combat_wrestling	j96959dec	1996-03-20	第2回全日本コンバットレスリング選手権大会	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 combat_wrestling	j48b0d72d	1997-03-16	第3回全日本コンバットレスリング選手権大会	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 combat_wrestling	j8b14b466	1999-03-21	第5回全日本コンバットレスリング選手権大会	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+combat_wrestling	e27301	1999-10-03	コンバットレスリング ワンマッチ大会	18	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 combat_wrestling	jd9113d4f	2000-11-26	第4回全日本コンバットレスリングオープン選手権大会	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 combat_wrestling	j478cc1ec	2001-03-20	第7回全日本コンバットレスリング選手権大会	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 combat_wrestling	jb495db21	2001-10-28	第1回コンバットレスリング セントラルオープン選手権大会	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -729,12 +738,12 @@ combat_wrestling	j80db845f	2022-11-27	第5回コンバットレスリング ア�
 combat_wrestling	j953160c1	2023-06-25	木口宣昭杯 第6回コンバットレスリング アジア選手権大会	15	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 combat_wrestling	jd08f5a58	2024-08-04	第7回コンバットレスリング アジア選手権大会	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 copa_alavanca	j141802e3	2021-07-04	COPA ALAVANCA 2021（一心柔術vsアラバンカ ジム対抗戦）	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-copa_alliance	jc5ba35ea	2010-10-31	COPA ALLIANCE 2010	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+copa_alliance	jc5ba35ea	2010-10-31	COPA ALLIANCE 2010	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 copa_de_saitama	j93a1be6a	2010-02-28	さいたまオープン 2010（テンサイ柔術アカデミー・インファイト共催）	11	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 copa_de_saitama	jc828b78e	2011-02-06	埼玉オープン2011	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 copa_de_saitama	j1019e54a	2012-11-18	COPA DE SAITAMA JIU-JITSU AND GRAPPLING 2012	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 copa_ifproject	je83d1540	2012-09-08	adidas CUP 2012 West JAPAN	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-copa_ifproject	jcd6819fb	2012-09-09	adidas CUP 2012 East JAPAN	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+copa_ifproject	jcd6819fb	2012-09-09	adidas CUP 2012 East JAPAN	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 copa_ifproject	e20005	2013-12-08	COPA IF-PROJECT 2013	11	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 copa_ifproject	j470be92d	2014-05-25	ヘイゾン・グレイシーカップ 2014（IF-PROJECT 主催）	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 copa_jft	j862d2d12	2007-02-11	コパJFTオープン2007	43	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -745,8 +754,9 @@ dellariva	j5f34d27a	2007-06-09	デラヒーバカップ2007 関東大会（初�
 dellariva	jcb4f5df7	2007-06-10	デラヒーバカップ2007 関東大会（2日目）	18	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 dellariva	j546d2aa7	2007-06-16	デラヒーバカップ2007 広島大会	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 dellariva	jae82c9b4	2007-06-17	デラヒーバカップ2007 関西大会	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-dellariva	j3015f1a1	2008-06-22	デラヒーバカップ2008 東京大会	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-dellariva	j54efba70	2009-10-24	デラヒーバカップ2009 東京大会 初日	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+dellariva	j5e73f13c	2008-06-15	デラヒーバカップ2008 大阪大会	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+dellariva	j3015f1a1	2008-06-22	デラヒーバカップ2008 東京大会	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+dellariva	j54efba70	2009-10-24	デラヒーバカップ2009 東京大会 初日	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 dellariva	j885a6b70	2009-10-25	デラヒーバカップ2009 東京大会 2日目 イサミ杯	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 dellariva	e19789	2009-10-31	デラヒーバカップ2009 大阪大会 初日（ノーギ）	20	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 dellariva	j8e3825dc	2009-11-01	デラヒーバカップ2009 大阪大会 2日目 ISAMI杯	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -792,7 +802,7 @@ gi_amateur	j1e18f721	2007-07-08	GiアマチュアBJJ＆グラップリングオ�
 gi_amateur	j262ed5f0	2007-09-02	Giアマチュアグラップリング関東大会2007	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 gi_amateur	e20018	2008-03-20	GiアマチュアBJJ＆グラップリングオープントーナメント2008関東大会（3月20日）	13	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 gi_amateur	e20019	2008-03-23	GiアマチュアBJJ＆グラップリングオープントーナメント2008関東大会（3月23日）	17	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-gi_amateur	e20020	2009-05-04	Giグラップリング＆Gi2009関東予選（Giアマオープン）	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+gi_amateur	e20020	2009-05-04	Giグラップリング＆Gi2009関東予選（Giアマオープン）	11	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 gi_amateur	j94b28d80	2010-03-28	Gi2010予選（BJJ無差別級・NO-Giミドル級トーナメントほか）	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 gi_amateur	j02719718	2014-08-31	Giアマチュア九州大会2014／GroundImpact SOUTH JAPAN OPEN 2014（IF-PROJECT 主催）	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 gi_amateur	j74765346	2015-11-29	Giアマチュア北海道大会2015（IF-PROJECT 主催）	13	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -834,12 +844,12 @@ ibjjf	jf72cb430	2004	Pan Jiu-Jitsu IBJJF Championship 2004	6	サイトのデー�
 ibjjf	ja01f78a1	2007	World Jiu-Jitsu No-Gi IBJJF Championship 2007	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	jac1f1e54	2007	World Jiu-Jitsu IBJJF Championship 2007	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	jbb6babec	2008-11-29	Asian Jiu-Jitsu IBJJF Championship 2008	39	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-ibjjf	ja8d42d83	2010-09-11	Asian Open Jiu-Jitsu Championship 2010	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+ibjjf	ja8d42d83	2010-09-11	Asian Open Jiu-Jitsu Championship 2010	13	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	je97e3648	2012	Master International Jiu-Jitsu IBJJF Championship 2012	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	jce7d4592	2012-01-26	European IBJJF Jiu-Jtsu Championship 2012	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	j1fa00700	2012-06-01	World IBJJF Jiu-Jitsu Championship 2012	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	j98517544	2012-10-13	Asian Open Jiu-Jitsu Championship 2012	40	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-ibjjf	jb1c2c6ad	2013-01-24	European IBJJF Jiu-Jitsu Championship 2013	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+ibjjf	jb1c2c6ad	2013-01-24	European IBJJF Jiu-Jitsu Championship 2013	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	j470b48e8	2013-03-20	Pan IBJJF Jiu-Jitsu Championship 2013	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	j570a957d	2013-10-06	World Master IBJJF Jiu-Jitsu Championship 2013	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	ja89ed83c	2013-10-26	Asian Jiu-Jitsu IBJJF Championship 2013	32	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -858,7 +868,7 @@ ibjjf	j608b6408	2017-01-22	European IBJJF Jiu-Jitsu Championship 2017	7	サイ�
 ibjjf	j5e6335d4	2017-03-20	Pan IBJJF Jiu-Jitsu Championship 2017	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	j332766d2	2017-04-16	Japanese National IBJJF Jiu-Jitsu Championship 2017	14	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	j5c061352	2017-06-06	World IBJJF Jiu-Jitsu Championship 2017	23	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-ibjjf	j05667cbb	2017-09-08	Asian Jiu-Jitsu IBJJF Championship 2017	32	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+ibjjf	j05667cbb	2017-09-08	Asian Jiu-Jitsu IBJJF Championship 2017	33	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	jaf758ca0	2017-12-16	World IBJJF Jiu-Jitsu No-Gi Championship 2017	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	j192ca671	2018-01-21	European IBJJF Jiu-Jitsu Championship 2018	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ibjjf	j989bf578	2018-03-08	Pan IBJJF Jiu-Jitsu Championship 2018	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -909,12 +919,14 @@ ibjjf	ib3167	2026-12-06	Asian Kids IBJJF Jiu-Jitsu Championship 2026	361	サイ�
 ibjjf	ib3033	2026-12-12	World IBJJF Jiu-Jitsu No-Gi Championship 2026	11	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ikkiuchi	e19776	2014-08-24	一騎討	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ikkiuchi	e19777	2015-05-17	第2回 一騎討	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+infight_japan	jf4b04eef	2010-10-31	群馬オープン2010（INFIGHT JAPAN・TENSAI JIU-JITSU ACADEMY 主催）	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 infight_japan	j19e81024	2013-08-25	群馬オープン2013（INFIGHT JAPAN 主催）	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 infight_japan	jcb55e303	2014-04-06	COPA DE GUNMA BJJ & GRAPPLING 2014（INFIGHT JAPAN 主催）	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 infight_japan	j89aaddc5	2015-03-15	COPA DE SAITAMA JIU JITSU & NOGI 2015（INFIGHT JAPAN 主催）	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ippon_jamboree	e20902	2014-09-20	IPPONジャンボリー1（柔術の団体戦）	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ippon_jamboree	e20907	2018-04-08	IPPONジャンボリー6・IPPONジャンボリー燻し銀1（柔術の団体戦）	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ire	e20127	2017-03-05	IRE ～Imanari Roll Ecstasy～（第1回、今成正和 プロデュース）	14	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+ire	jf0350ce6	2017-08-13	IRE vol.2（今成正和 主催）	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ire	e19818	2021-08-14	IRE（imanari roll ecstasy）vol.5	36	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ire	e19816	2022-01-10	IRE Vol.6（今成正和 主催）	11	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 ire	e19820	2022-01-10	IRE（今成ロール・エクスタシィ）produced by 高橋“SUBMISSION”雄己	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -922,9 +934,9 @@ jbjjf	j86cf41ca	1998-08-16	第1回 全日本ブラジリアン柔術選手権大
 jbjjf	j4ca8c6d0	2002-05-31	第3回 全日本ブラジリアン柔術選手権大会	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j5d1dd5f2	2004-06-12	第5回 全日本ブラジリアン柔術選手権大会	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j8b971355	2005-08-13	第6回 全日本ブラジリアン柔術選手権大会	23	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	jf0472688	2007-07-15	第8回 全日本ブラジリアン柔術選手権大会	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	j53cf5377	2007-08-12	第1回 全日本マスターズ柔術選手権大会	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	j96f83f67	2007-10-21	第1回 関東柔術選手権	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	jf0472688	2007-07-15	第8回 全日本ブラジリアン柔術選手権大会	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	j53cf5377	2007-08-12	第1回 全日本マスターズ柔術選手権大会	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	j96f83f67	2007-10-21	第1回 関東柔術選手権	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jae2df9f6	2007-10-28	第1回 九州柔術選手権	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jec82f1e5	2007-11-03	第1回 関西柔術選手権	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j4d67bf45	2007-12-23	第1回 全日本ブラジリアン柔術オープントーナメント	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -938,19 +950,19 @@ jbjjf	j301bda97	2008-09-20	第2回 関東柔術選手権	11	サイトのデー�
 jbjjf	jbbbc5a6e	2008-09-20	第1回 関東ノーギ柔術オープン	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jbe8c06ed	2008-12-23	第1回 全日本ノーギ柔術オープントーナメント	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j885a3ff7	2009-02-08	第3回 全日本柔術新人選手権大会	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	ja49cf194	2009-04-12	第10回 全日本ブラジリアン柔術選手権大会	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	j6c704b42	2009-08-09	第3回 全日本マスターズ柔術選手権大会	18	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	ja49cf194	2009-04-12	第10回 全日本ブラジリアン柔術選手権大会	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	j6c704b42	2009-08-09	第3回 全日本マスターズ柔術選手権大会	19	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	ja10ba7fb	2009-11-28	第1回 東京国際柔術オープントーナメント	48	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j2b0afafa	2009-12-19	第2回 全日本ノーギ柔術オープントーナメント	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jd268dd85	2010-02-14	第4回 全日本柔術新人選手権大会	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jc9da9e07	2010-04-18	第11回 全日本ブラジリアン柔術選手権大会	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	j0753e193	2010-08-08	第4回 全日本マスター柔術選手権大会	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	j0753e193	2010-08-08	第4回 全日本マスター柔術選手権大会	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j4a90a0aa	2010-11-28	第2回 東京国際柔術オープントーナメント	17	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j41ff51d6	2011-05-21	第5回 全日本マスター柔術選手権大会	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	j1d50f504	2011-08-07	第12回 全日本ブラジリアン柔術選手権大会	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	jfb317cb5	2011-10-01	第3回 東京国際柔術オープントーナメント	25	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	j1241e4fe	2012-03-25	第6回 全日本マスター柔術選手権大会	15	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	jcf2c1b96	2013-07-28	第14回 全日本ブラジリアン柔術選手権大会	40	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	j1d50f504	2011-08-07	第12回 全日本ブラジリアン柔術選手権大会	13	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	jfb317cb5	2011-10-01	第3回 東京国際柔術オープントーナメント	27	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	j1241e4fe	2012-03-25	第6回 全日本マスター柔術選手権大会	17	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	jcf2c1b96	2013-07-28	第14回 全日本ブラジリアン柔術選手権大会	44	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j382f7562	2014-03-23	第8回 全日本マスター柔術選手権大会	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j99cee192	2014-04-20	第8回 関東柔術選手権	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j98b41dcd	2014-06-22	第15回 全日本ブラジリアン柔術選手権大会	19	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -962,9 +974,9 @@ jbjjf	jf758bc6d	2014-09-15	第4回 全日本ブラジリアン柔術オープン
 jbjjf	e09045	2014-11-24	第7回 東北柔術選手権	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j57b58d2a	2015-02-22	第9回 全日本マスター柔術選手権大会	19	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j2f8f61db	2015-05-31	第9回 関東柔術選手権	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	ja1bb224e	2015-06-28	第3回 東日本柔術選手権大会	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	ja1bb224e	2015-06-28	第3回 東日本柔術選手権大会	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	ja4eed004	2015-06-28	第4回 全日本ノーギ柔術選手権	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	j44b2f40d	2015-07-19	第16回 全日本ブラジリアン柔術選手権大会	23	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	j44b2f40d	2015-07-19	第16回 全日本ブラジリアン柔術選手権大会	25	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jf3b67fbb	2015-11-08	第8回 東北柔術選手権	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jf272c0bb	2015-11-15	第3回 西日本柔術選手権大会	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j77b76af5	2015-11-21	第12回 九州ノーギ柔術オープン	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1026,7 +1038,7 @@ jbjjf	j4c70b86a	2017-07-16	GroundImpact North JAPAN 2017	39	サイトのデー�
 jbjjf	j85f0e32c	2017-07-17	第1回西日本柔術新人選手権	39	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jd16b9eaf	2017-07-22	第11回全日本キッズ柔術選手権	136	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j692d6e62	2017-08-06	第9回ノービス柔術オープントーナメント	60	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	jad5c015d	2017-08-06	第18回全日本ブラジリアン柔術選手権	117	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	jad5c015d	2017-08-06	第18回全日本ブラジリアン柔術選手権	118	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j5e83230d	2017-09-23	第1回小田原柔術オープントーナメント	108	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j651c57c9	2017-09-23	第10回東北柔術選手権	50	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jc9fc8cc9	2017-09-23	第10回東北ノーギ柔術オープントーナメント	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1101,7 +1113,7 @@ jbjjf	ja5d296ef	2018-07-22	第12回全日本キッズ柔術選手権	185	サイ�
 jbjjf	j443ad97b	2018-08-04	第1回全日本ノービスノーギ柔術オープントーナメント	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jd4c71f70	2018-08-04	第1回全日本キッズノーギ柔術オープントーナメント	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jd8856964	2018-08-04	第10回全日本ノービス柔術オープントーナメント	41	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	j85a0edfa	2018-08-05	第19回全日本ブラジリアン柔術選手権	124	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	j85a0edfa	2018-08-05	第19回全日本ブラジリアン柔術選手権	126	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j3d056f9e	2018-08-26	第2回沖縄ノーギ柔術オープントーナメント	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j87347b89	2018-08-26	第2回沖縄柔術選手権	26	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j85bd0adb	2018-09-02	GroundImpact North JAPAN 2018	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1110,7 +1122,7 @@ jbjjf	j4fada504	2018-09-16	第11回関西柔術選手権	94	サイトのデー�
 jbjjf	jc3494bc1	2018-09-16	第11回東北柔術選手権	65	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j44a8f349	2018-09-23	第1回東日本キッズノーギ柔術オープントーナメント	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j59bb3787	2018-09-23	第9回中国柔術選手権	45	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	j7a1d19eb	2018-09-23	第1回東日本キッズ柔術オープントーナメント	47	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	j7a1d19eb	2018-09-23	第1回東日本キッズ柔術オープントーナメント	48	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jad0f6593	2018-10-07	第10回四国柔術選手権	54	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j38617aee	2018-10-14	第4回全日本キッズ柔術オープントーナメント	39	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	ja827ba21	2018-10-14	第1回東海柔術選手権	51	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1150,7 +1162,7 @@ jbjjf	j345b837c	2019-02-16	第1回東海柔術オープントーナメント/第
 jbjjf	je68e9b42	2019-02-16	第2回中部柔術オープントーナメント/第3回中部キッズ柔術オープントーナメント	56	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j13ccab59	2019-02-17	第2回四国柔術オープントーナメント	26	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	je5ce0bf4	2019-02-22	第7回東京柔術オープントーナメント	46	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	j7a44b099	2019-02-23	第13回全日本マスター柔術選手権	433	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	j7a44b099	2019-02-23	第13回全日本マスター柔術選手権	434	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j290ae82a	2019-03-02	第2回関東キッズ柔術オープントーナメント	27	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j3fdf798c	2019-03-02	第12回関東柔術オープントーナメント	63	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j7ffe7488	2019-03-02	大阪国際柔術選手権2019	85	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1182,7 +1194,7 @@ jbjjf	jd7130301	2019-07-21	修斗杯柔術選手権2019 関西	88	サイトの�
 jbjjf	jd45a66c8	2019-07-28	第1回沖縄柔術オープントーナメント	26	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jca6c06d5	2019-08-03	第11回全日本ノービス柔術オープントーナメント	60	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jda73cf11	2019-08-03	第13回全日本キッズ柔術選手権	217	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	jb3af3764	2019-08-04	第20回全日本ブラジリアン柔術選手権	136	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	jb3af3764	2019-08-04	第20回全日本ブラジリアン柔術選手権	138	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jdf0f5def	2019-08-17	FULLFORCE CUP JIU-JITSU OPEN 03	173	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j2de50223	2019-08-25	第1回東日本柔術オープントーナメント	85	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jd8217f64	2019-08-25	第2回東日本キッズ柔術オープントーナメント	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1218,7 +1230,7 @@ jbjjf	j92b1f2e6	2019-12-08	広島国際柔術選手権2019	20	サイトのデー
 jbjjf	j4f431ddb	2019-12-15	FULLFORCE CUP JIU-JITSU OPEN 04	157	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jf0173e58	2019-12-22	第3回沖縄柔術選手権	15	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j2745bd69	2019-12-30	第1回令和杯柔術選手権	88	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	ja829eaa0	2020-01-26	フルッタフルッタ柔術カップ2020	211	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	ja829eaa0	2020-01-26	フルッタフルッタ柔術カップ2020	212	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j73f5c39a	2020-02-02	PANCRASE JIU-JITSU CUP 2020 FUKUOKA	65	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j8742bb2d	2020-02-09	FULLFORCE CUP JIU-JITSU OPEN 05	109	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j1ffb0a43	2020-02-16	第2回山陽柔術選手権	24	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1238,7 +1250,7 @@ jbjjf	j7a1a7be1	2021-07-22	第8回東日本柔術選手権	236	サイトのデ�
 jbjjf	jf07df865	2021-07-23	第13回関西柔術選手権	120	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j25fb07e3	2021-07-25	第4回北日本柔術選手権	23	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j1d822909	2021-08-01	第8回中部柔術選手権	90	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	jed121736	2021-08-08	第22回全日本ブラジリアン柔術選手権	121	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	jed121736	2021-08-08	第22回全日本ブラジリアン柔術選手権	122	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j9f33662d	2021-08-22	第14回関東柔術選手権	146	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	j98d85b55	2021-09-04	第12回全日本ノービス柔術オープントーナメント	29	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	jede04d39	2021-09-04	第9回全日本ノーギ柔術選手権	70	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1259,7 +1271,7 @@ jbjjf	e08530	2022-04-09	第23回全日本ブラジリアン柔術選手権	403	�
 jbjjf	e08529	2022-04-23	第2回東日本柔術オープントーナメント	180	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08528	2022-04-24	第2回西日本柔術オープントーナメント	183	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08527	2022-04-30	第7回全日本ノーギ柔術オープントーナメント	148	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	e09055	2022-05-01	第14回全日本キッズ柔術選手権	184	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	e09055	2022-05-01	第14回全日本キッズ柔術選手権	197	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08526	2022-05-08	第6回南日本柔術選手権	84	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08524	2022-05-21	第9回東日本柔術選手権	419	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08523	2022-05-22	第1回東日本ノーギ柔術選手権	36	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1308,7 +1320,7 @@ jbjjf	e08473	2023-06-17	第13回四国柔術選手権	159	サイトのデータ�
 jbjjf	e08475	2023-06-17	第8回四国ノーギ柔術オープントーナメント	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08472	2023-06-25	第7回南日本柔術選手権	54	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08471	2023-07-02	第12回中国柔術選手権	180	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	e09054	2023-07-17	第15回全日本キッズ柔術選手権	234	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	e09054	2023-07-17	第15回全日本キッズ柔術選手権	240	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08470	2023-07-22	GroundImpact 2023 WEST	143	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08469	2023-08-06	GroundImpact 2023 EAST	363	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08467	2023-08-26	第11回全日本ノーギ柔術選手権	238	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1348,7 +1360,7 @@ jbjjf	e08429	2024-07-21	GroundImpact 2024 EAST	101	サイトのデータ（build
 jbjjf	e08428	2024-07-27	第16回関西柔術選手権	233	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08426	2024-08-03	第7回全日本マスター柔術オープントーナメント	384	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08425	2024-08-20	第11回東京柔術オープントーナメント	138	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	e09053	2024-08-21	第16回全日本キッズ柔術選手権	214	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	e09053	2024-08-21	第16回全日本キッズ柔術選手権	227	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08424	2024-08-31	第2回全日本無差別級柔術選手権	31	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08423	2024-09-01	修斗杯柔術選手権2024 横浜	269	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08422	2024-09-07	第8回南日本柔術選手権	77	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1371,7 +1383,7 @@ jbjjf	e08403	2024-12-28	第17回関東柔術選手権	315	サイトのデータ�
 jbjjf	e08365	2025-02-28	第19回全日本マスター柔術選手権	1203	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08400	2025-03-16	福岡国際柔術選手権2025	128	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08399	2025-03-30	第12回関西柔術オープントーナメント	270	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	e09052	2025-04-06	第17回全日本キッズ柔術選手権	149	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	e09052	2025-04-06	第17回全日本キッズ柔術選手権	157	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08398	2025-04-12	第16回全日本ノービス柔術オープントーナメント	244	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08397	2025-04-13	第10回全日本ノーギ柔術オープントーナメント	140	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08396	2025-04-18	第12回東京柔術オープントーナメント	31	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1414,7 +1426,7 @@ jbjjf	e09050	2026-04-05	第8回全日本キッズ柔術オープントーナメ�
 jbjjf	e08343	2026-04-11	Kingz Cup Jiu Jitsu Open Tournament 2026	272	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08342	2026-04-18	第14回東北柔術選手権	62	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08339	2026-05-02	第20回全日本マスター柔術選手権	800	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	e08341	2026-05-06	第20回全日本マスター柔術選手権	398	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	e08341	2026-05-06	第20回全日本マスター柔術選手権	399	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08338	2026-05-16	修斗杯柔術選手権2026 東京	140	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08337	2026-05-17	PANCRASE JIU-JITSU CUP 2026 EAST	95	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08336	2026-05-24	第18回関西柔術選手権	250	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1426,7 +1438,7 @@ jbjjf	e08331	2026-07-04	ヒカルド･デラヒーバ杯 2026	214	サイトの�
 jbjjf	e08330	2026-07-19	第19回関東柔術選手権	283	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08329	2026-07-20	前田光世杯柔術選手権2026	104	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08328	2026-07-26	第16回北海道柔術選手権	195	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	e09049	2026-08-05	第18回全日本キッズ柔術選手権	100	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	e09049	2026-08-05	第18回全日本キッズ柔術選手権	101	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08327	2026-08-06	第13回東京柔術オープントーナメント	87	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08326	2026-08-11	DEVILOCK CUP 2026	223	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08324	2026-08-22	第27回全日本ブラジリアン柔術選手権	625	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1443,10 +1455,10 @@ jbjjf	e08314	2026-10-31	修斗杯柔術選手権2026 大阪	104	サイトのデ�
 jbjjf	e08311	2026-11-07	第10回南日本柔術選手権	84	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり・入賞者と食い違い1件：マスター5黒帯 オープンクラス 優勝 坂東澄保 が表で負けている（試合は1つだけ）	2026-12-16
 jbjjf	e08313	2026-11-07	第1回南日本ノーギ柔術選手権	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e08310	2026-11-14	第3回令和杯柔術選手権	146	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	e09047	2026-11-21	第2回西日本ノーギ柔術選手権	22	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	e09047	2026-11-21	第2回西日本ノーギ柔術選手権	23	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jbjjf	e09048	2026-11-21	第5回西日本キッズ柔術選手権	19	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	e09061	2026-11-21	第13回西日本柔術選手権	227	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jbjjf	jb73834	2026-12-13	第14回全日本ノーギ柔術選手権	286	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	e09061	2026-11-21	第13回西日本柔術選手権	233	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jbjjf	jb73834	2026-12-13	第14回全日本ノーギ柔術選手権	298	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jhood	j17364dae	2024-12-21	JHOOD DEVILOCK MASTER CUP 2024	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jiu_fight	e19001	2026-08-09	Jiu Fight	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jiujitsu_gig	pa030915	2003-09-15	JIU-JITSU GIG Vol.3	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1462,31 +1474,33 @@ jiujitsu_priest	e19788	2014-09-28	TOKYO IPPON FESTIVAL 2014	5	サイトのデー
 jiujitsu_priest	j0b414f5e	2015-01-12	Jiu Jitsu Priest CUP 2015 TOKYO（初日）	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jiujitsu_priest	j36dd3da3	2015-01-18	Jiu Jitsu Priest CUP 2015 TOKYO（2日目）	13	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jiujitsu_priest	j0efd0df4	2015-04-26	Jiu Jitsu Priest CUP 2015 SENDAI	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jiujitsu_priest	e19806	2017-08-13	柔術プリースト300回記念大会 RAM IT DOWN	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	jf7eadff6	2008-07-20	全日本柔術大会	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	j6f6f70df	2008-10-13	ジャパン・オープン柔術大会2008	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	jcb54e4a7	2009-03-01	2009年 世界プロ柔術選手権大会・アジア予選大会	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jiujitsu_priest	e19806	2017-08-13	柔術プリースト300回記念大会 RAM IT DOWN	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j21202922	2008-05-05	ヒクソン・グレイシー杯国際柔術大会2008	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	jf7eadff6	2008-07-20	全日本柔術大会	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j6f6f70df	2008-10-13	ジャパン・オープン柔術大会2008	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	jcb54e4a7	2009-03-01	2009年 世界プロ柔術選手権大会・アジア予選大会	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	je2874199	2009-06-28	ヒクソン・グレイシー杯国際柔術大会2009	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	ja7eee211	2009-11-15	全日本柔術選手権大会2009	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	jbb54402b	2010-03-21	アブダビプロ柔術アジア予選 2010	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	jbff6feb8	2010-08-01	全日本柔術選手権大会2010	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	jb119e928	2010-11-20	ヒクソン・グレイシー杯国際柔術大会2010	22	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	j025a4a6b	2011-06-19	イースト・ジャパン2011	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	j68ee5af2	2011-10-08	ワールドプロ日本予選2012	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	j86bb95f1	2011-10-23	ヒクソン・グレイシー杯国際柔術大会2011	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	j1b21197c	2011-12-10	全日本柔術選手権2011	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	jbff6feb8	2010-08-01	全日本柔術選手権大会2010	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	jb119e928	2010-11-20	ヒクソン・グレイシー杯国際柔術大会2010	25	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j025a4a6b	2011-06-19	イースト・ジャパン2011	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j68ee5af2	2011-10-08	ワールドプロ日本予選2012	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j86bb95f1	2011-10-23	ヒクソン・グレイシー杯国際柔術大会2011	14	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j1b21197c	2011-12-10	全日本柔術選手権2011	14	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	j571064ff	2012-06-24	イースト・ジャパン2012	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j66d242a3	2012-08-04	ヒクソン・グレイシー杯国際柔術大会2012	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	jaca094e1	2013-02-03	アブダビワールドプロ柔術 日本予選 2013	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	j4512c2e7	2013-11-17	ヒクソン・グレイシー杯国際柔術大会2013	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j4512c2e7	2013-11-17	ヒクソン・グレイシー杯国際柔術大会2013	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	jf6a678c1	2014-02-08	WORLD PRO JAPAN TRIAL 2014（アブダビワールドプロ柔術 日本予選 2014）	13	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	j27034974	2014-11-24	ヒクソン・グレイシー杯国際柔術大会2014	19	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	jaa13c5c3	2015-08-29	アブダビグランドスラム東京 2015（UAEJJ / JJFJ 主催）	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	jae8b26f7	2015-12-19	ALL JAPAN 2015（JJFJ全日本選手権大会2015）	15	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	j7967a592	2016-07-10	ヒクソン・グレイシー杯国際柔術大会2016	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	j6ff06d1c	2016-10-01	全日本柔術選手権2016	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	jae8b26f7	2015-12-19	ALL JAPAN 2015（JJFJ全日本選手権大会2015）	17	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j7967a592	2016-07-10	ヒクソン・グレイシー杯国際柔術大会2016	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j6ff06d1c	2016-10-01	全日本柔術選手権2016	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	jaf993437	2016-10-23	アブダビグランドスラム東京 2016	33	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	j886d19c2	2017-06-17	NAGOYA INTERNATIONAL PRO 2017 / WEST JAPAN	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-jjfj	j022fec82	2018-02-11	RICKSON GRACIE CUP 2018（ヒクソン・グレイシー杯）	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+jjfj	j022fec82	2018-02-11	RICKSON GRACIE CUP 2018（ヒクソン・グレイシー杯）	14	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjfj	j4b84e2fe	2019-10-05	全日本選手権2019	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjif	e26001	2026-10-01	第20回アジア競技大会 柔術 1日目（男子62kg級・男子69kg級・女子48kg級）	87	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 jjif	e26002	2026-10-02	第20回アジア競技大会 柔術 2日目（男子77kg級・男子94kg級・女子52kg級）	72	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1517,8 +1531,8 @@ kok	j53a28525	2026-05-10	KOK 白帯全日本キッズ柔術選手権2026	58	サ�
 kok	j5acaab75	2026-09-13	KOK DEGI KIDS 2026	67	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 las_conchas	e19798	2012-11-11	COPA Las Conchas 2012 黒帯スーパーファイト	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 las_conchas	jb65eef91	2012-11-11	COPA Las Conchas 2012	13	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-las_conchas	j8011f3b1	2013-03-10	COPA Las Conchas 2013	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-las_conchas	j965261ec	2014-03-30	COPA Las Conchas 2014	29	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+las_conchas	j8011f3b1	2013-03-10	COPA Las Conchas 2013	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+las_conchas	j965261ec	2014-03-30	COPA Las Conchas 2014	30	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 las_conchas	jebb03bad	2014-10-13	WHITE RIOT 2014（白帯限定大会）	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 las_conchas	j38b32fb7	2014-12-14	BLUE DESTINY 2014（青帯限定大会）	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 las_conchas	j7ab674c5	2015-05-10	COPA Las Conchas 2015	16	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1527,7 +1541,7 @@ las_conchas	j378cecf4	2015-11-08	BLUE DESTINY 2015（青帯限定大会）	9	サ
 las_conchas	e19803	2016-01-31	COPA Las Conchas 2016 スーパーファイト	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 las_conchas	j50705717	2016-01-31	COPA Las Conchas 2016	25	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 las_conchas	j1151ff3e	2016-04-10	WHITE RIOT 2016（白帯限定大会）	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-las_conchas	j442e13dd	2016-09-03	BLUE DESTINY 2016（青帯限定大会）	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+las_conchas	j442e13dd	2016-09-03	BLUE DESTINY 2016（青帯限定大会）	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 las_conchas	jda5d8c8f	2017-04-02	WHITE RIOT 2017（白帯限定大会）	9	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 las_conchas	j044c92f8	2017-07-23	BLUE DESTINY 2017（青帯限定大会）	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 las_conchas	j2c4a45c5	2017-11-26	Las Estrellas de Jiu Jitsu 2017（ラス・エストレージャス・デ・ジウジツ）	24	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1577,7 +1591,7 @@ matsuri	e19786	2015-11-01	プロ柔術MATSURI 第7戦 〜Exodus〜	18	サイト�
 matsuri	e19995	2016-11-03	プロ柔術MATSURI 第8戦 〜あの日見たパスの名前を僕達はまだ知らない。〜	20	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 matsuri	e19780	2017-10-01	プロ柔術MATSURI 第9戦 〜SYNECDOCHE（シネクドキ）〜	17	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 matsuri	e19802	2018-11-04	プロ柔術MATSURI 第10戦 ゴールデン関西柔術劇場	20	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-mega_fight	jfa38f56a	2011-09-18	MEGA FIGHT JIU JITSU CHAMPIONSHIP 2011	14	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+mega_fight	jfa38f56a	2011-09-18	MEGA FIGHT JIU JITSU CHAMPIONSHIP 2011	16	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 mild_cup	j7ba409d3	2015-08-08	マイルドカップ	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 mild_cup	e19997	2016-10-30	第2回マイルドカップ（女性限定の柔術大会）	22	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 nagasaki_bjj	e19999	2014-09-20	第1回 長崎BJJ＆ノーギチャレンジ	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1622,6 +1636,7 @@ nikunofujita	j09b07b47	2014-06-01	NFC4 肉のふじたカップ	13	サイトの�
 nikunofujita	j3ee94061	2015-06-14	NFC5 肉のふじたカップ2015	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 nikunofujita	j5d4efe94	2019-12-14	肉のふじたチャレンジNFC12	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 okinawa_invitational	e19982	2026-11-21	Okinawa Invitational 5	1	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+pancrase_catch	j3b289011	2004-01-25	第1回プロ・アマオープン キャッチレスリングトーナメント	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 pancrase_catch	e19943	2005-01-30	第2回プロ・アマオープン キャッチレスリングトーナメント	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 pancrase_catch	bv050703	2005-07-03	第3回プロ・アマオープン キャッチレスリングトーナメント	25	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 pancrase_catch	bv060226	2006-02-26	第4回プロ・アマオープン キャッチレスリングトーナメント	50	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1671,13 +1686,17 @@ paraestra	j499731a3	2007-09-16	柔術団体対抗戦 其の五	52	サイトの�
 paraestra	j3e1f6b05	2007-09-30	柔術団体対抗戦/五人戦 其の壱	17	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 paraestra	jf8b8977b	2009-01-18	柔術団体対抗戦・四国 其の一/パラエストラ愛媛 vs チーム一領具足	26	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 paraestra	j00703fdc	2010-02-14	柔術団体対抗戦・四国 其の二/チーム一領具足 vs パラエストラ愛媛	31	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+paraestra	j801872cc	2012-12-22	キング・オブ・パラエストラ東京・柔術トーナメント2012（道場内トーナメント）	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 paraestra	e24009	2013-12-22	パラエストラ大阪10周年記念大会（交流戦）	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 paraestra	j95418a6c	2014-05-04	2014団体交流戦	19	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 paraestra	jaedc9c66	2014-05-25	第2回VILLAGE FIGHT	15	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 paraestra	j607b4030	2015-03-22	グラスコ&パラエストラ 団体交流戦	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+paraestra	j31d1f120	2017-07-09	コパ・パラエストラ・サウス・ジャパン 2017	47	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 paraestra	j0ef30028	2017-09-18	昼柔術CUP	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 paraestra	j4f840965	2018-01-08	ザ・ゴールドエクスペリエンス ジェネシス	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+paraestra	jc9a2ab48	2018-07-22	コパ・パラエストラ・サウス・ジャパン 2018	25	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 paraestra	j82df4fbb	2019-05-05	第6回 パラエストラ&グラスコ 定期戦	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+paraestra	j437f9ecb	2019-07-21	コパ・パラエストラ・サウス・ジャパン 2019	70	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 paraestra	j8ec1804c	2021-06-06	パラエストラ関西グループ・柔術&グラップリングワンマッチ大会	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 pod_grappling	jcf39c893	2012-05-19	第4回PODグラップリング大会	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 pod_grappling	j97f34d62	2012-06-16	第5回PODグラップリング大会	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1689,7 +1708,7 @@ pod_grappling	jed84bf3e	2013-09-01	G-FIGHT.12 PLUS（PODグラップリング大
 pod_grappling	jd4d0a9d7	2013-09-29	G-FIGHT.13（PODグラップリング大会）	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 pod_grappling	jeac160d1	2013-11-17	G-FIGHT.14 2013無差別級オープントーナメント（PODグラップリング大会）	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 rebels_ex	e19783	2010-07-19	REBELS-EX	11	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-redips	jcb613391	2009-06-21	COPA REDIPS 2009	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+redips	jcb613391	2009-06-21	COPA REDIPS 2009	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 redips	j11c749a5	2010-09-19	COPA REDIPS 2010	19	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 reversal	e19930	2004-11-28	COPA reversal 2004 - FESTA DO JIU-JITSU -	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 reversal	e19814	2008-08-06	青空柔術 in サマフェス '08	41	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1703,6 +1722,7 @@ roll_festival	e19799	2008-03-02	ROLL FESTIVAL（女子だけの柔術・グラ�
 roll_festival	e24030	2009-03-29	ROLL FESTIVAL Ⅱ（MO-GI 2009）（女子だけの柔術・グラップリング大会）	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 roll_festival	e19973	2010-04-25	ROLL FESTIVAL Ⅲ（女子だけの柔術・グラップリング ワンマッチ大会）	24	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 roll_festival	e19791	2011-04-24	ROLL FESTIVAL (MO-GI2011)（女子だけの柔術・グラップリング大会）	20	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+roll_festival	e24154	2013-04-21	ROLL FESTIVAL Ⅴ（女子だけの柔術・グラップリング ワンマッチ大会）	12	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 rolls_gracie_cup	e19774	2015-10-04	Rolls Gracie CUP 2015	4	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 s_one	j831cdae1	2016-03-06	S-ONE 01〜四国BJJ GI&NO−GIワンマッチ大会〜	17	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 s_one	j6fdc031f	2017-04-30	S-ONE 04(エスワン04)	11	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1806,7 +1826,7 @@ sjjjf	j5faa9b49	2019-11-03	第2回 全日本柔術選手権(SJJJF 2nd ALL JAPAN 
 sjjjf	ja5326b2f	2019-11-03	第2回 全日本柔術マスター選手権(SJJJF 2nd ALL JAPAN JIU JITSU MASTERS CHAMPIONSHIP 2019)	77	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 sjjjf	jdfc3ad51	2020-02-09	SJJJF OKINAWA JIU JITSU CHAMPIONSHIP 2020	49	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 sjjjf	j80eca642	2020-11-08	第3回 全日本柔術選手権(sjjjf 3rd All Japan Jiu Jitsu Championship 2020)	13	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
-sjjjf	j400d28e9	2021-04-18	SJJJF Ranking Circuit Tokyo 2021	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+sjjjf	j400d28e9	2021-04-18	SJJJF Ranking Circuit Tokyo 2021	8	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 sjjjf	jc3b804bf	2021-04-18	柔術甲子園（SJJJF 2021年4月18日）	7	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 sjjjf	m1549	2022-04-16	SJJJF Japanese Open Jiu Jitsu Championship 2022	10	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 sjjjf	as1593	2024-09-15	SJJJF 7th All Japan Jiu Jitsu Championship	433	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
@@ -1851,6 +1871,7 @@ strapple	e19993	2010-06-27	クロスオーバー vol.4（ストライプル）	1
 strapple	e24130	2010-12-22	漢祭り2010（ストライプル早稲田）	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 strapple	e24131	2012-12-26	漢祭り2012 〜男雄漢比較べ〜（ストライプル早稲田）	6	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 strapple	e24132	2013-12-25	漢祭り2013 〜十周年大会〜（ストライプル早稲田）	2	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
+strapple	j66ce1cf7	2014-12-23	漢祭り2014（ストライプル早稲田）	3	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 triforce_challenge	e19998	2015-05-10	トライフォース・チャレンジ vol.7（TFC7）スーパーファイト	5	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 triforce_challenge	e20121	2026-01-11	ノーギトライフォースチャレンジ（ノーギTFC）vol.1	30	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
 triforce_challenge	e20122	2026-09-22	トライフォースチャレンジノーギ（TFCノーギ）Vol.2	23	サイトのデータ（build のあと bjj_bracket_check.py で数えた）	試合あり（入賞者と食い違いなし）	2026-12-16
