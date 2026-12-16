@@ -1,7 +1,7 @@
 """ブラジルブログの「主な結果」の記事（漢字・カタカナの名前）と、公式結果（ローマ字の名前）を突き合わせて、data/en_links_manual.tsv に足す候補を出す。（作業D 16回目 2026-12-16）
 
 ASJJF・SJJJF・SJJIF・IBJJF の公式結果はローマ字の名前だけ。記事は同じ大会の上位の区分を漢字で書いている。
-同じ大会（記事の日付の3日前まで）・同じ区分・同じ順位で、名前の読み（pykakasi、または漢字1字ずつの読み）がローマ字と合う人が1人だけのときだけ「同じ人」とする。
+同じ大会（記事の日付の12日前まで。SJJIF ワールドのように記事が続く大会がある）・同じ区分・同じ順位で、名前の読み（pykakasi、または漢字1字ずつの読み）がローマ字と合う人が1人だけのときだけ「同じ人」とする。
 
 自動：btb_links.yml（毎週月・木）が `python3 fetchers/btb_links.py --auto` を動かし、今月と先月の記事でつながった人を
 data/auto/btb_links/links.tsv に足す（en_links.py が en_links_manual.tsv の次に見る）。
@@ -150,7 +150,7 @@ def links(arts, log=sys.stderr):
     for u, D, lines in arts:
         title = next((x for x in lines if '結果】' in x or '主な結果' in x), '')
         rows = btbrasil_podium.parse([f'【{x[1:]}】' if x.startswith('■') and '帯' in x else x for x in lines])
-        evs = [e for k in range(-4, 1) for e in day.get((D + datetime.timedelta(k)).isoformat(), [])]
+        evs = [e for k in range(-12, 1) for e in day.get((D + datetime.timedelta(k)).isoformat(), [])]
         print('記事', u, D, title[:60], len(rows), [e[1] for e in evs], file=log)
         for div, pl, nm, team in rows:
             c = canon(div)
@@ -162,6 +162,8 @@ def links(arts, log=sys.stderr):
                     if x[1] == pl and k[:2] == c[:2] and (not c[3] or k[3] == c[3]) and (not c[2] or k[2] == c[2] or 'キッズ' in c[2] and 'キッズ' not in k[2]) and (eng or k[4]) == ng0:
                         cand.append(x)
             nm2 = re.sub(r'\s', '', nm)
+            if not JP.search(nm):
+                continue
             if any(x[4].replace(' ', '') == nm2 for x in cand):
                 n[0] += 1
                 continue
@@ -176,10 +178,24 @@ def links(arts, log=sys.stderr):
     return out
 
 
+# 記事の書き間違いなどで、つなぐと名前がおかしくなる人（名前の鍵）
+NG = {'minami tsuzuruki', 'iwamatsu toshiro', 'bellotti luca', 'moises tsukayama', 'cheon joo', 'cheon jungho', 'noba rafael', 'francisco tuchia'}
+
+
+def nkey(s):
+    return ' '.join(sorted(re.findall('[a-z]+', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())))
+
+
 def rows_of(out):
     """en_links_manual.tsv と同じ列の行。記事どうしで名前が食い違う人は入れない。"""
     r = []
+    tot = collections.defaultdict(collections.Counter)   # 同じローマ字の名前に記事の書き方が2通り（「カレン」「ケルレン」）あれば、多い方にそろえる
+    for (en, t), v in out.items():
+        for ja, us in v.items():
+            tot[nkey(en)][ja] += len(us)
     for (en, t), v in sorted(out.items()):
+        if nkey(en) in NG or len(v) == 1 and tot[nkey(en)][next(iter(v))] < max(tot[nkey(en)].values()):
+            continue
         if len(v) > 1:
             continue
         ja, us = next(iter(v.items()))
@@ -222,7 +238,7 @@ def auto():
             arts.append((u, datetime.date(*map(int, date.split('-'))), [title] + clean(page[m.start() if m else 0:])))
     old = list(csv.reader(open(AUTO, encoding='utf-8'), delimiter='\t'))[1:] if os.path.exists(AUTO) else []
     new = {(r[0], r[1]): r for r in rows_of(links(arts))}
-    new.update({(r[0], r[1]): r for r in old})
+    new.update({(r[0], r[1]): r for r in old if JP.search(r[2]) and nkey(r[0]) not in NG})
     os.makedirs(os.path.dirname(AUTO), exist_ok=True)
     with open(AUTO, 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
