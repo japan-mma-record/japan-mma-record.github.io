@@ -19,6 +19,7 @@ import html as H
 import os
 import re
 import sys
+import time
 import unicodedata
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -153,7 +154,11 @@ def main():
     if not urls:
         ok = 0
         for u in LIST:
-            t = fetch(u)
+            for k in range(3):   # ときどき中身の無いページが返るので、読み直す
+                t = fetch(u)
+                if 'Organized By' in t:
+                    break
+                time.sleep(15)
             ok += 'Organized By' in t
             if 'Organized By' not in t:
                 print('一覧が読めない:', u, len(t), repr(re.sub(r'\s+', ' ', ' '.join(plain(t)))[:300]))
