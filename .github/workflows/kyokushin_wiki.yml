@@ -1,0 +1,19 @@
+name: 極真空手の大会と選手の Wikipedia の記事を集める（手動・調べもの用）
+# 取り出し方：ログの BEGIN から END の行をつなげて base64 -d | xz -d（作業K）
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: fetchers
+      - run: python3 fetchers/kyokushin_wiki.py /tmp/k.json
+      - run: |
+          echo BEGIN
+          xz -9e -c /tmp/k.json | base64 -w 4000
+          echo END
