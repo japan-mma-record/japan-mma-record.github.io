@@ -643,7 +643,7 @@ def by_reading(bout_out, podium, pages, name, gkey, dates, keep=()):
         if len(c) != 1:
             continue
         b = next(iter(c))
-        if b not in name or (not ja and len(ev[b]) < len(ev[a])) or {x[0] for x in ev[a]} & {x[0] for x in ev[b]}:
+        if b not in name or (not ja and b not in keep and len(ev[b]) < len(ev[a])) or {x[0] for x in ev[a]} & {x[0] for x in ev[b]}:
             continue
         u = dict(ev[b])
         u.update(ev[a])

@@ -3653,7 +3653,9 @@ def main():
     # ローマ字だけの小さい選手ページ（5件以下）を、同じ読みのローマ字・同じジムの選手のページにつなぐ（bjjsame.by_reading。作業H 2026-12-16 7回目）
     _rmap = bjjsame.by_reading(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey, _dt, set(SPLITID))
     _merge(_rmap)
-    print(f'同じ読みのローマ字・同じジムの選手ページを1つにまとめた: {len(_rmap)}')
+    _rmap2 = bjjsame.by_reading(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey, _dt, set(SPLITID))   # 1回目でまとまって、つなぎ先が1人に決まった人（作業H 12回目）
+    _merge(_rmap2)
+    print(f'同じ読みのローマ字・同じジムの選手ページを1つにまとめた: {len(_rmap) + len(_rmap2)}')
     # ASJJF・SJJIF の結果で20字で切れた名前（「Dantas Lima Felipe ..」）を、同じ選手のほかの大会の切れていない名前にする（bjjsame.cut_names。作業H 2026-12-16 12回目）
     _cmap, _cful = bjjsame.cut_names(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey, _dt, set(SPLITID))
     _merge(_cmap)
