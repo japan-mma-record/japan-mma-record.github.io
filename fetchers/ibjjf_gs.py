@@ -38,6 +38,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
@@ -88,7 +89,8 @@ def norm(s):
 
 
 def name_key(s):
-    return ' '.join(sorted(re.findall(r'[a-z]+', re.sub(r'\(.*?\)', '', norm(s)).lower())))
+    t = unicodedata.normalize('NFKD', re.sub(r'\(.*?\)', '', norm(s)).lower())   # 「Guimarães」と「Guimaraes」を同じにする（17回目）
+    return ' '.join(sorted(re.findall(r'[a-z]+', re.sub('[\u0300-\u036f]', '', t))))
 
 
 def romaji_name(s):
@@ -102,7 +104,9 @@ KOREAN = set('ha cho son seo ko noh no lee kim park pak choi jung jeong jeon bae
 
 
 # 日本語のローマ字の音にも読める、海外の支部の選手（結果を見て確かめた分）
-OVERSEAS_NG = {"jason mondigo", "calvin chua"}   # name_key の形（語を ABC 順に並べた小文字）
+OVERSEAS_NG = {"jason mondigo", "calvin chua",
+               # ブラジルの Infight JJ の選手（INFIGHT JAPAN も2026年からは公式で「Infight JJ」と書かれる。17回目）
+               "andre araujo da felipe silva", "ruan santana", "da felipe gois joao silva", "da felipe luiz silva"}   # name_key の形（語を ABC 順に並べた小文字）
 
 
 def overseas_ok(name_en, team):
@@ -389,7 +393,7 @@ def rows_for(n, name, year, page, teams, ev, have, jpnames, mdate, km=None, ath=
         ja = athlete(nm, tm, ath)
         k = name_key(nm)
         if not ja:
-            ok = bool(tier) and (k in jpnames or romaji_name(nm) or in_japan(nm, teams))   # 所属が日本のジムでも、海外の支部の選手がいるので名前でも確かめる（作業D 2026-12-15）
+            ok = bool(tier) and k not in OVERSEAS_NG and (k in jpnames or romaji_name(nm) or in_japan(nm, teams))   # 所属が日本のジムでも、海外の支部の選手がいるので名前でも確かめる（作業D 2026-12-15）
             if not ok and tier == 'A' and initial_name(nm):
                 ok = True
             elif ok and not GS.match(name) and not overseas_ok(nm, tm):
