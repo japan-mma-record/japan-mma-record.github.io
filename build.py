@@ -2962,6 +2962,9 @@ def main():
     for e in ev:
         e['name_full'] = e['name']
         e['name'] = strip_sponsor(e['name'])
+        # THE ACE（Lemino修斗が 2027年1月22日の大会から独立した団体。管理者の指示 2026-12-16）は、修斗とは別の団体にする
+        if e['date'] >= '2027-01-22' and re.search(r'THE ACE|Lemino修斗|Lemino ?Shooto', e['name'], re.I):
+            e['promotion'] = 'the_ace'
     ev_list = [[e['event_id'], e['date'], e['promotion'], e['name'], e.get('venue', ''),
                 [s for s in (e.get('sources') or '').split(' ') if s], len(bouts[e['event_id']])] for e in ev]
     # 世界の団体・グラップリングの大会には、出場した日本人選手の名前を添える（一覧で見つけやすくするため）
