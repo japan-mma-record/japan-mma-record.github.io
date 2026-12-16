@@ -3,7 +3,8 @@
 1大会しか残っていなかった）ので、開かれる前に毎週読んでためておく。GitHub Actions（ibjjf_gs.yml、毎週火曜）で ibjjf_gs.py のあとに動く。
 
 やること：
-  1. 公式の大会の予定（https://ibjjf.com/events/championships）から、大会ページの住所（/events/<大会名-年>）を集める。
+  1. 予定のページ（/events/championships）の一覧は JavaScript でしか読めないので、この5年に日本の選手の入賞があった大会と
+     日本の大会の名前に、今年と来年を付けて住所を作る。結果がもう出ている大会はとばす。
   2. まだ読んでいない大会と、大会が近い（60日以内）大会を開き、「August 29th - 30th, 2024」の形の日付と、「Location」の見出しの後の会場・市・国を読む。
      住所の年と日付の年が違うときは使わない。
   3. data/auto/ibjjf_gs/pages.tsv（slug, start, end, venue, checked）に書く。一度書いた大会は、ページが消えても残す。
@@ -26,8 +27,6 @@ import ibjjf_gs as G  # noqa: E402
 
 OUT = os.path.join(G.OUT, 'pages.tsv')
 COLS = ['slug', 'start', 'end', 'venue', 'checked']
-# 予定のページ。大会の一覧は JavaScript で読み込まれるので、ページの中に書かれた読み込み先（/api/….json など）も開く
-CAL = ['https://ibjjf.com/events/championships', 'https://ibjjf.com/events/calendar', 'https://ibjjf.com/api/v1/events/upcomings.json']
 MON = {m.lower(): i for i, m in enumerate('January February March April May June July August September October November December'.split(), 1)}
 MAX_MIN = 45
 COUNTRY = {'United States of America': 'USA', 'United States': 'USA', 'United Kingdom': 'UK'}
@@ -91,7 +90,7 @@ def parse(page):
 
 def get(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; JapanMMARecordBot/1.0; +https://japan-mma-record.github.io/)', 'Accept-Language': 'en',
-                                               'Accept': 'application/json' if url.endswith('.json') else 'text/html,*/*'})
+                                               'Accept': 'text/html,*/*'})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.read().decode('utf-8', 'replace'), 200
@@ -101,9 +100,11 @@ def get(url):
         time.sleep(1.5)
 
 
-def upcoming(page):
-    """予定のページ（または読み込み先の JSON）のリンクから、大会ページの住所の最後（大会名-年）。"""
-    return list(dict.fromkeys(re.findall(r'/events/([a-z0-9-]+-20\d\d)(?=[/?#"\'\s<]|$)', page.replace('\\/', '/'))))
+def targets(lst, japan, year):
+    """これからの大会かもしれない (大会名, 年)。lst は結果の一覧の (番号, 名前, 年)、japan は日本の選手の入賞があった大会の番号。"""
+    done = {(n, y) for _, n, y in lst}
+    names = list(dict.fromkeys(n for e, n, y in lst if int(y) >= year - 5 and (e in japan or re.search(r'\b(Asian?|Japan|Japanese|Tokyo|Nagoya|Osaka)\b', n))))
+    return [(n, str(y)) for n in names for y in (year, year + 1) if (n, str(y)) not in done]
 
 
 def by_slug(path=OUT):
@@ -118,30 +119,32 @@ def find(name, year, pages):
 def main():
     old = {r['slug']: r for r in G.read_tsv(OUT)}
     today, t0, n, bad = datetime.date.today(), time.time(), 0, 0
-    cal = []
-    for u in CAL:
-        page, code = get(u)
-        got = upcoming(page)
-        cal += [x for x in got if x not in cal]
-        print(u, code, len(page), len(got))
-        if not got and page:   # 予定の読み込み先が変わったときに直せるように、それらしい住所を出す
-            print('  ??', sorted(set(re.findall(r'["\'](/?[^"\'\s<>]*(?:api|json|upcoming|calendar|championship)[^"\'\s<>]*)["\']', page)))[:40], page[:300] if u.endswith('json') else '')
-    print(len(cal), 'upcoming events')
-    for s in cal:
-        o = old.get(s)
-        if o and o['start'] and (datetime.date.fromisoformat(o['start']) - today).days > 60:
+    japan = {m.group(1) for p in (os.path.join(G.DATA, 'podium.tsv'), os.path.join(G.OUT, 'podium.tsv')) for r in G.read_tsv(p)
+             for m in [re.search(r'ibjjf\.com/events/(\d+)/results', r.get('source_url') or '')] if m}
+    page, code = get(G.LIST)
+    tg = targets(list(re_events(page)), japan, today.year)
+    print(len(tg), 'names to look for')
+    for name, year in tg:
+        ss = slugs(name, year)
+        o = next((old[s] for s in ss if s in old), None)
+        if o and (datetime.date.fromisoformat(o['start']) - today).days > 60 or o and o['end'] < today.isoformat():
             continue
         if time.time() - t0 > MAX_MIN * 60:
             print('time up')
             break
-        url = f'https://ibjjf.com/events/{s}'
-        page, code = get(url)
+        for s in ss:
+            url = f'https://ibjjf.com/events/{s}'
+            page, code = get(url)
+            if page or code in (403, 429):
+                break
         if code in (403, 429):
             print('refused', code, url)   # 断られたら、無理に続けない
             break
-        got = parse(page) if page else None
-        if not (got and s[-4:] in (got[0][:4], got[1][:4])):
-            if page and bad < 5:   # 書き方が変わったときに直せるように、はじめの5つだけ出す
+        if not page:
+            continue
+        got = parse(page)
+        if not (got and year in (got[0][:4], got[1][:4])):
+            if bad < 5:   # 書き方が変わったときに直せるように、はじめの5つだけ出す
                 bad += 1
                 print('??', url, lines(page)[:40])
             continue
@@ -153,6 +156,14 @@ def main():
         w.writeheader()
         w.writerows(sorted(old.values(), key=lambda r: (r['start'], r['slug'])))
     print('read', n, '/', len(old))
+
+
+def re_events(page):
+    """結果の一覧の全部の大会の (番号, 名前, 年)。"""
+    for a in re.findall(r'<a[^>]*class="event-year-result"[^>]*>', page):
+        n, y, u = re.search(r'data-n="([^"]*)"', a), re.search(r'data-y="(\d{4})"', a), re.search(r'/events/(\d+)/results"', a)
+        if n and y and u:
+            yield u.group(1), G.norm(n.group(1)), y.group(1)
 
 
 if __name__ == '__main__':
