@@ -205,8 +205,9 @@ def main():
             print('結果の PDF がまだ無い', n, d)
             continue
         pg = '\n'.join(A.page_lines(raw))
-        v = re.search(r'【会場】\s*([^\n]+)', pg) or re.search(r'会\s*場\s*[:：]\s*([^\n]+)', pg)
+        v = re.search(r'【会場】\s*([^\n]+)', pg) or re.search(r'会\s*場\s*[:：]\s*([^\n]+)', pg) or re.search(r'開催場所\s*\n([^\n]+)', pg)
         v = re.sub(r'\s*[（(].*$', '', v[1]).strip() if v else ''
+        v = '愛知・' + v if v.startswith('若宮') else v
         print(d, n, v, len(rows), '試合 読めない', len(bad), bad[:8])
         E[n] = dict(sb_id=n, date='%s-%s-%s' % (d[:4], d[4:6], d[6:]), name='NAGOYA FIGHT FES Vol.%s（ナゴヤファイトフェス）' % n[3:] if n.startswith('nff') else 'STRIKING CHALLENGE %s' % n[3:], venue=v, url=u)
         B[n] = [dict(r, sb_id=n, match_no=str(i)) for i, r in enumerate(rows, 1)]

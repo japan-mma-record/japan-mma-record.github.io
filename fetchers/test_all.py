@@ -1814,6 +1814,27 @@ assert [(x['match_no'], x['title'], x['fighter1'], x['gym1'], x['fighter2'], x['
 print('BRIDGE ok')
 
 # ファイターズスピリッツの大会レポート（ama_kick.yml。作業E 16回目）
+import k1_ama as _k1a   # noqa: E402  K-1アマチュア（作業E 17回目）
+_ls = [x for x in read('k1_ama_30.txt').split('\n') if x]
+_m, (_b, _bad) = _k1a.meta(_ls, '30'), _k1a.parse_text(_ls)
+assert _m[:3] == ('第19回K-1アマチュア～全日本大会予選トーナメント(キッズ・ジュニア)&交流大会～', '2017-10-22', '東京・GENスポーツパレス') and len(_b) >= 19 and not _bad, (_m, len(_b), _bad)
+assert _k1a.method('0-3', '2') == '判定3-0' and _k1a.method('P1-0', '1') == 'ポイント判定1-0' and _k1a.method('不戦勝', '1') is None and _k1a.method('2-2', 'draw') == '引き分け（ポイント判定2-2）'
+assert _k1a.DASH.match('×香村一吹－○斎須清春')
+try:
+    import pdfplumber   # noqa: F401  PDF を読む道具が無い所（ふだんの公開のテスト）では飛ばす
+except ImportError:
+    pdfplumber = None
+if pdfplumber:
+    _b, _bad = _k1a.parse_pdf(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'k1_ama_165_4.pdf'), 'rb').read())
+    assert [(x['fighter1'], x['gym1'], x['fighter2'], x['winner'], x['method']) for x in _b][:2] == [('佐藤有希', 'テツジム', '松尾千歳', '1', 'KO'), ('本郷浩司', 'K-1ジム五反田', '韋奕明', '1', '判定2-1')] and not _bad, (_b, _bad)
+    _b, _bad = _k1a.parse_pdf(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'k1_ama_120_8.pdf'), 'rb').read())
+    assert [(x['title'][-2:], x['fighter1'], x['fighter2'], x['winner']) for x in _b] == [('決勝', '陰山徠也', '西脇櫂', '2'), ('決勝', '石原蓮琉弥', '西脇櫂', '1')], _b
+print('k1_ama ok')
+import jmmaf as _jm   # noqa: E402  アマチュアパンクラスの PDF（作業E 17回目）
+assert _jm.method('2R0:26 TKO') == ('TKO', '2', '0:26') and _jm.method('2R UD') == ('判定3-0', '2', '') and _jm.method('0:46 RNC') == ('一本（リアネイキッドチョーク）', '', '0:46') and _jm.method('WO') is None
+_b, _bad = _jm.onematch([(0, 0, 1 * 20, 'YouthCルール'), (300, 0, 20, '3分1R'), (0, 0, 40, '44kg'), (0, 0, 60, '河合晴太（禅道会横浜）1:22アームバー◯栗田渉結（R-BLOOD）'), (0, 0, 80, '福原陽万（THE BLACKBELT JAPAN）◯判定3-0吳宗修（Koculture）')], {})
+assert [(x['fighter1'], x['fighter2'], x['gym2'], x['winner'], x['method'], x['round'], x['time']) for x in _b] == [('河合晴太', '栗田渉結', 'R-BLOOD', '2', '一本（アームバー）', '1', '1:22'), ('福原陽万', '吳宗修', 'Koculture', '1', '判定3-0', '1', '')] and not _bad, (_b, _bad)
+print('jmmaf ok')
 import fighters_spirits as _fs   # noqa: E402
 _d, _v, _b, _x = _fs.parse('\n'.join(['■日時：2099年3月3日（日）', '■会場：ソフィア・堺', '■住所：大阪府堺市中区深井清水町1426', 'メインイベント1 AJKN日本ウェルター級（-67.5kg）3分3R 延長1R', '×狂介（M-BLOW／初代Ｗclutchウェルター級王者）', '〇ヤコブ・フォン・ゼンガー（Brazilian Thai Chile）', '1R TKO（レフェリーストップ）', '1ラウンド狂介は圧を掛ける。',
                                    '第2試合 AJKNヘビー級王座決定戦 3分3R 延長1R', '×甲山つよし（COMRADE）', '〇乙川 豊（BOSS GYM）', '判定0-1（28-29、29-29、29-29）、延長0-3（7-10、7-10、7-10）', '第1試合 -55kg', '△丙（A）', '△丁(B)', '判定1-1', 'オープニング', '-戊（A）', '-己（B）', '※エキシビションマッチにより勝敗なし。']), '', '')
