@@ -29,6 +29,9 @@ OUT = os.path.join(G.OUT, 'pages.tsv')
 COLS = ['slug', 'start', 'end', 'venue', 'checked']
 MON = {m.lower(): i for i, m in enumerate('January February March April May June July August September October November December'.split(), 1)}
 MAX_MIN = 45
+COUNTRIES = set('''United States of America|United States|United Kingdom|Brazil|Portugal|Spain|France|Germany|Italy|Switzerland|Austria|Netherlands|Belgium|Sweden|Norway|Denmark|
+Finland|Poland|Ireland|Greece|Hungary|Czech Republic|Canada|Mexico|Chile|Argentina|Colombia|Peru|Australia|New Zealand|Japan|South Korea|Korea, Republic of|Korea|Philippines|
+Malaysia|Singapore|Thailand|Indonesia|Vietnam|Taiwan|China|Hong Kong|India|United Arab Emirates|South Africa|Israel|Turkey|Guam'''.replace('\n', '').split('|'))
 COUNTRY = {'United States of America': 'USA', 'United States': 'USA', 'United Kingdom': 'UK'}
 
 
@@ -40,7 +43,9 @@ def slug(name):
 
 def slugs(name, year):
     a = slug(f'{name} {year}')
-    return list(dict.fromkeys([a, a.replace('-ibjjf', '', 1)]))
+    # 公式の名前は「IBJJF Jiu-Jitsu」と「Jiu-Jitsu IBJJF」の両方の順番がある
+    b = a.replace('ibjjf-jiu-jitsu', 'jiu-jitsu-ibjjf') if 'ibjjf-jiu-jitsu' in a else a.replace('jiu-jitsu-no-gi-ibjjf', 'ibjjf-jiu-jitsu-no-gi').replace('jiu-jitsu-ibjjf', 'ibjjf-jiu-jitsu')
+    return list(dict.fromkeys([a, b, a.replace('-ibjjf', '', 1)]))
 
 
 def lines(page):
@@ -74,17 +79,12 @@ def parse(page):
         return None
     ven = ''
     if i is not None:
-        loc = []
-        for x in ls[i + 1:i + 9]:
-            if re.match(r'(?i)(relevant dates|registration|information|event|schedule|map|see |view |open |get |contact)', x):
-                break
-            loc.append(x.strip(' ,-'))
-        # 会場の名前 / 住所 / 市 / 州 - 郵便番号 / 国 の順
-        loc = [x for x in loc if x]
-        if len(loc) >= 3 and not re.search(r'\d', loc[-1]):
-            name, country = loc[0], COUNTRY.get(loc[-1], loc[-1])
-            city = next((x for x in loc[2:-1] if not re.search(r'\d', x)), '')
-            ven = f'{name}（{", ".join(x for x in (city, country) if x)}）'
+        # 会場の名前 / 住所 / 市 / 州 - 郵便番号 / 国 の順。国の名前のある行までを読む
+        loc = [x.strip(' ,-') for x in ls[i + 1:i + 14]]
+        k = next((j for j, x in enumerate(loc) if x in COUNTRIES), None)
+        if k and k >= 2:
+            city = next((x for x in loc[2:k] if not re.search(r'\d', x)), '')
+            ven = f'{loc[0]}（{", ".join(x for x in (city, COUNTRY.get(loc[k], loc[k])) if x)}）'
     return d[0], d[1], ven
 
 
@@ -127,7 +127,7 @@ def main():
     for name, year in tg:
         ss = slugs(name, year)
         o = next((old[s] for s in ss if s in old), None)
-        if o and (datetime.date.fromisoformat(o['start']) - today).days > 60 or o and o['end'] < today.isoformat():
+        if o and o['venue'] and (datetime.date.fromisoformat(o['start']) - today).days > 60 or o and o['end'] < today.isoformat():
             continue
         if time.time() - t0 > MAX_MIN * 60:
             print('time up')
@@ -151,6 +151,11 @@ def main():
         old[s] = {'slug': s, 'start': got[0], 'end': got[1], 'venue': got[2], 'checked': today.isoformat()}
         n += 1
         print(s, got)
+        if not got[2] and bad < 5:
+            bad += 1
+            ls = lines(page)
+            i = next((i for i, x in enumerate(ls) if 'location' in x.lower()), 0)
+            print('  ?? venue', ls[i:i + 16])
     with open(OUT, 'w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, COLS, delimiter='\t', lineterminator='\n')
         w.writeheader()

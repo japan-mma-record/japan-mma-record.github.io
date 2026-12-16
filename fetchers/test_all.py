@@ -1989,7 +1989,7 @@ print('日本の選手の海外の試合 ok')
 import ibjjf_pages as _gp
 assert _gp.dates('August 29th - 30th, 2024') == ('2024-08-29', '2024-08-30') and _gp.dates('October 25th, 2024') == ('2024-10-25', '2024-10-25')
 assert _gp.dates('May 31st - June 3rd, 2018') == ('2018-05-31', '2018-06-03') and _gp.dates('December 31st - January 2nd, 2020') == ('2019-12-31', '2020-01-02') and _gp.dates('Registration until June 3rd, 2018') is None
-assert _gp.slugs('Master International Jiu-Jitsu IBJJF Championship \u2013 North America', '2024') == ['master-international-jiu-jitsu-ibjjf-championship-north-america-2024', 'master-international-jiu-jitsu-championship-north-america-2024']
+assert _gp.slugs('Master International Jiu-Jitsu IBJJF Championship \u2013 North America', '2024') == ['master-international-jiu-jitsu-ibjjf-championship-north-america-2024', 'master-international-ibjjf-jiu-jitsu-championship-north-america-2024', 'master-international-jiu-jitsu-championship-north-america-2024']
 assert _gp.slugs('São Paulo International Open IBJJF Jiu-Jitsu Championship', '2023')[0] == 'sao-paulo-international-open-ibjjf-jiu-jitsu-championship-2023'
 assert _gp.parse('<h1>x</h1><p>June 28th - 30th, 2024</p><b>3</b><h3>Location</h3><p>Chiba Port Arena</p><p>1-20 Tonyacho, Chuo Ward</p><p>Chiba</p><p>260-0025</p><p>Japan</p><h3>RELEVANT DATES</h3><p>June 1st, 2024</p>') == ('2024-06-28', '2024-06-30', 'Chiba Port Arena（Chiba, Japan）')
 assert _gp.targets([('1', 'London Open', '2025'), ('2', 'Rio Open', '2026'), ('3', 'Asian X', '2026')], {'1'}, 2026) == [('London Open', '2026'), ('London Open', '2027'), ('Asian X', '2027')]
