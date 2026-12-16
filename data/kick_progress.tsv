@@ -112,5 +112,5 @@ Wikipedia の戦績表の日付の間違いで二重だった大会（119回目�
 パラエストラの公式ブログの「試合結果/打撃系」607記事（121回目）	約140	約600	2012-2026	http://blog.livedoor.jp/paraestra_news/archives/cat_50026494.html	core/events.tsv の e25003〜e25302・data/gap_bouts	KAMINARIMON・アマチュアREBELS・KNOCK OUT アマ・K-1アマチュア・Stand up アマ・Queen’s Fight・四国アマチュアキック などのアマチュアの大会。パラエストラの選手の試合だけ（大会の全部ではない）
 NAGOYA KICK（KCJ）の公式の大会データベース（作業I から作業A へ）	27（うちサイトに14）		2007-2012	http://kickcentral.jp/db/events/ （大会ごとは db/events/event/1〜27）	まだ取り込んでいない	2008年10月・12月、2010年12月〜2012年3月などの13大会がサイトに無い。textdump.yml で読める
 小国ジムの選手の全結果（作業I から作業A へ）			2000-2004	https://ogunigym.com/result2.htm	まだ照らしていない	2000年7月〜2004年11月の NJKF などの試合（日付・試合番号・階級・相手・所属・決まり手）。textdump.yml で読める
-日本の選手の海外のキック・ムエタイの試合（124回目）	約600	約660	1997-2026	日本語版 Wikipedia の戦績表・英語版 Wikipedia の戦績表（data/enwiki_kick/overseas.tsv）	build.py の add_overseas_kick（毎月自動）	団体 overseas_kick。アマチュア・エキシビション・相手の名前の無い試合は入れない。ONE は公式の大会に全部ある
+日本の選手の海外のキック・ムエタイの試合（124回目）	約700	約920	1997-2026	eFight（8,586本）・BOUTREVIEW（3,800本）・GBR の目次（2004〜2012年）の海外の結果の記事、日本語版・英語版 Wikipedia の戦績表	fetchers/overseas_news.py（毎週）・enwiki_overseas.py（毎月）→ build.py の add_overseas_kick	団体 overseas_kick。アマチュア・エキシビション・相手の名前の無い試合は入れない。ONE は公式の大会に全部ある
 Wikipedia の戦績表にだけあった国内のキックの大会（124回目）	約60	約75	2003-2023	data/sb_wiki/rows.tsv	core/events.tsv の e29001〜・data/gap_bouts	Wikipedia の日付の書き間違い・別のリングネームの二重は外した。団体のキーが無い小さな大会は kick_other（そのほかのキックの大会）に入れた

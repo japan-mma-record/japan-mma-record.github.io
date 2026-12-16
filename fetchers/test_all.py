@@ -1897,6 +1897,16 @@ assert _eo.parse(_T) == [['2016-11-19', 'win', 'Eddy Nait Slimani', 'Eddy Nait S
 _s = lambda n, sc: ['e1', n, '/events/A', '/f/a', '/f/b', '', sc]
 assert sherdog_match.drop_stray([_s(1, 1.9), _s(2, 1.8), ['e1', 3, '/events/B', '/f/c', '/f/d', '', 1.37]])[1] == [['e1', 3, '/events/B', '/f/c', '/f/d', '', 1.37]]
 assert sherdog_match.drop_stray([['e2', 3, '/events/B', '/f/c', '/f/d', '', 1.37]])[1] == []
+import overseas_news as _on   # noqa: E402
+assert _on.side('カイト・ウォーワンチャイ', '=福田海斗/キングムエ/プロムエタイ協会フライ級王者') == ('福田海斗', 'キングムエ', True)
+assert _on.side('オーサキ・オオイシジム', '21=大崎一貴/OISHI GYM') == ('大崎一貴', 'OISHI GYM', True) and _on.side('フォン・レイ', '24=中国') == ('フォン・レイ', '', False)
+assert _on.side('健太', '30=E.S.G/WBCムエタイ日本ウェルター級王者') == ('健太', 'E.S.G', True) and _on.side('ゴンナパー・シリモンコン', 'タイ/ラジャダムナン王者')[2] is False
+_AR = {'link': 'https://efight.jp/result-20180311_281523', 'date': '2018-03-11T20:00:00', 'content': {'rendered': '<p>「Kunlun Fight 70」<br />2018年3月11日(日・現地時間)中国・三亜(サンヤ)マングローブツリーリゾートホテル</p><p>▼第10試合 Super Fight -66kg Kickboxing 3分3R<br />'
+                                                                                                           '〇健太(30=E.S.G/WBCムエタイ日本ウェルター級王者)<br />判定2-1 ※30-29、30-29、29-30<br />●フォン・レイ(24=中国)</p>'}}
+_ro = _on.rows_of(_AR)
+assert [(r['date'], r['event'], r['fighter1'], r['gym1'], r['fighter2'], r['winner'], r['method']) for r in _ro] == [('2018-03-11', 'Kunlun Fight 70', '健太', 'E.S.G', 'フォン・レイ', '1', '判定2-1')], _ro
+assert _on.rows_of(dict(_AR, content={'rendered': _AR['content']['rendered'].replace('中国・三亜(サンヤ)マングローブツリーリゾートホテル', '東京・後楽園ホール')})) == []   # 日本の大会は入れない
+assert _on.TITLE.search('【海外ムエタイ】福田海斗がラジャダムナンで') and not _on.TITLE.search('【RISE】原口健飛が勝利')
 _keep124 = _b124.DATA
 with _tf124.TemporaryDirectory() as _td:
     def _w(p, head, *rows):

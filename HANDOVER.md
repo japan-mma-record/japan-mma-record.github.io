@@ -69,6 +69,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
 | 日本の選手の海外のキックの試合（enwiki_overseas.yml。作業A 124回目、2026年12月16日から） | 毎月3日 4:25 | fetchers/enwiki_overseas.py（英語版 Wikipedia の日本のキック・ムエタイの選手の記事の戦績表。会場の欄で海外の試合と分かるものを data/enwiki_kick/overseas.tsv に、日本での試合は突き合わせ用に domestic.tsv に書く）→ build.py の add_overseas_kick が、日本語版 Wikipedia の戦績表（sb_wiki.yml）と合わせて団体 overseas_kick の大会（番号 ovk＋日付）にする | data/enwiki_kick/overseas.tsv・domestic.tsv | あり（戦績表の読み取りと、大会への入れ方） |
+| 日本の選手の海外のキックの試合（eFight・BOUTREVIEW の記事。overseas_news.yml。作業A 124回目、2026年12月16日から） | 毎週木曜 5:35（予備：土曜 20:25） | fetchers/overseas_news.py（試合結果の記事のうち、題名が海外の試合らしいもの〔TITLE〕を読み、会場が海外で日本の選手が出た試合だけを足す。前からある行は変えない。RWS・ラジャダムナン・ルンピニー・GLORY・武林風・クンルンファイトなど。新しいリングネームの選手の本名は RING に足す） | data/overseas_news/bouts.tsv（build.py の add_overseas_kick が Wikipedia より先に使う。所属もここから） | あり（記事の読み取り・日本の大会を入れないこと） |
 | 日本の選手の海外の総合の試合（作業A 124回目） | 毎回の build.py | build.py の add_sherdog_overseas（海外の記録サイトの選手のページ data/sherdog/fighters.tsv から、国籍が日本の選手の日本の外での試合を、団体 overseas_mma の大会〔番号 sd＋あちらの番号〕にする。sherdog.yml が選手のページを読み直すたびに増える） | （作るだけ） | あり |
 | 毎日のSNS投稿（xpost.yml） | 毎日 3:07・5:37・7:07（最初の回だけ投稿を予約） | xpost.py（Buffer の鍵が切れたら Actions の画面で「token_only」を付けて手で動かす） | data/xpost_done.txt、data/buffer_token.enc | あり（投稿文の作り方だけ。87回目。Buffer への送信は確かめない） |
 | 選手の SNS（Wikidata）（sns.yml） | 毎月4日 4:20 | fetchers/sns_wikidata.py | data/sns/wikidata.tsv | あり（結果の集め方。82回目） |
@@ -1753,6 +1754,8 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - **日本の選手の海外の総合の試合を、海外の記録サイトの選手のページから自動で足すようにした**（build.py の add_sherdog_overseas。団体「海外のMMA大会（日本の選手の試合だけ）」）。123回目に残した「2008年以降の海外の総合の試合」がこれで全部入った。国籍が日本の選手（国籍が空で、このサイトの名前に漢字・ひらがながある選手も）の、日本の外の大会の試合。大会の番号は sd＋あちらの番号、会場は「韓国 会場, 市」。相手の名前は、このサイトで同じ人と分かっている選手だけ日本語、ほかは英字。
     - 入れないもの：このサイトのほかの大会に前後1日に出ている選手の試合、同じ2人の勝者も同じ試合が前後60日にあるもの（ONE の収録と放送の日の違いなど）、UFC・ONE など全部の試合で載せている団体の大会に前後30日に出ている選手の試合、TUF・Road to UFC: Japan（番組の中のエキシビション）、IMMAF（アマチュアの世界大会）。
   - **日本の選手の海外のキック・ムエタイの試合を自動で足すようにした**（build.py の add_overseas_kick。団体 overseas_kick）。日本語版 Wikipedia の戦績表のうち大会名で海外と分かるもの（_OK_EV。新しい海外の大会のシリーズはここに言葉を足す）と、英語版 Wikipedia の戦績表（会場の欄で分かる。fetchers/enwiki_overseas.py、毎月）を合わせる。日本語版に無い選手の名前は data/enwiki_names.tsv（英語版の記事の名前 → 漢字の名前。このサイトの試合の英語表記で確かめたものだけ）。
+    - さらに、**eFight の試合結果の記事 8,586本・BOUTREVIEW の3,800本の題名**から海外の試合らしい約1,030本を選んで中身を読み（fetchers/overseas_news.py）、**GBR の速報の月別目次（2004〜2012年）** の海外の記事188本も同じ読み方で読んだ（一度だけ。`file` で）。日本の選手の試合 504 が data/overseas_news/bouts.tsv にある（Wikipedia に記事の無い選手・所属・会場も分かる）。前の回までは、日本の大会を探していたので海外の記事は使っていなかった。
+    - 英語版 Wikipedia の国内の試合（data/enwiki_kick/domestic.tsv、約1万行）もサイトと照らした：サイトに無い約1,600行は、ほとんどがアマチュア・ジュニアの試合（相手がローマ字だけ）、日付の書き間違い、リングネームの違い。入れていない。
   - 「海外の…」のようにいろいろな団体の大会を集めた団体（build.py の MIXED）は、同じ日・同じ名前でも1つの大会にまとめない。
   - 抜けていた UFC 307（2024年10月）・UFC on ABC 8（2025年6月）・UFC Fight Night 289（2026年9月）・GLADIATOR 37 などの韓国大会・Brave CF 12・95 を全部の試合で足した（data/site.json の **sherdog_add** に海外の記録サイトの大会の住所を書くと、古い大会でも足される）。
   - リングスの1998年10月23日（第1回FNRカップ Aブロック。前後1日に Rings Holland の大会があるため入っていなかった）・11月20日の勝ち抜き戦・1999年9月15日 BATTLE GENESIS Vol.5 を足した。

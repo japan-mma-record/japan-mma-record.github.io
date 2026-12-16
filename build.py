@@ -468,7 +468,8 @@ _OK_NOTJP = {'張慶軍', '崔龍洙', 'Yasubei榎本', 'セドリック・ド�
 
 def add_overseas_kick(events, bouts):
     """日本の選手の海外のキック・ムエタイの試合のうち、このサイトに無いものを、日本語版 Wikipedia の戦績表（data/sb_wiki・data/fandom_wiki）と
-    英語版 Wikipedia の戦績表（data/enwiki_kick/overseas.tsv。会場の欄があるので海外と分かる。fetchers/enwiki_overseas.py）から、
+    英語版 Wikipedia の戦績表（data/enwiki_kick/overseas.tsv。会場の欄があるので海外と分かる。fetchers/enwiki_overseas.py）と、
+    eFight・BOUTREVIEW の結果の記事（data/overseas_news/bouts.tsv。fetchers/overseas_news.py。所属もある。記事にある試合はこちらを使う）から、
     団体「海外のキック・ムエタイ大会（日本の選手の試合だけ）」（overseas_kick）に足す（2026-12-16・作業A 124回目。毎月の取り込みで自動で増える）。
     日本語版の行は、大会名で海外の大会と分かるもの（_OK_EV）か、英語版に同じ選手の同じ頃の海外の試合があるものだけ。
     その選手か相手が前後1日にこのサイトのどれかの大会に出ている試合・アマチュア・エキシビション・相手の名前の無い試合は入れない。
@@ -522,6 +523,19 @@ def add_overseas_kick(events, bouts):
         en[nk(a)].append(dict(r, a=a, b=pn(r.get('opponent_ja')) or html.unescape(pn(r.get('opponent'))), venue=(c + ' ' + ', '.join(lo[:-1][:2])).strip(), loc=r['location'],
                               ev=html.unescape(re.sub(r',? ?(?:(?:Quarter|Semi)[- ]?finals?|Finals?|Tournament Final)$', '', r.get('event') or '', flags=re.I)).strip(' ,-')))
     todo = []
+    news = collections.defaultdict(dict)   # 選手 → 記事のある日 → 出典
+    for r in read_tsv(os.path.join(DATA, 'overseas_news', 'bouts.tsv')):
+        if not okd(r['date']) or r['winner'] not in ('1', '2', 'draw', 'nc'):
+            continue
+        ks = ids(r['fighter1']) | ids(r['fighter2'])
+        if any(news[k].get(d1(r['date'], q), r['url']) != r['url'] for k in ks for q in (-1, 0, 1)):
+            continue   # 同じ試合がほかの記事にもある
+        for k in ks:
+            news[k][r['date']] = r['url']
+        ti = re.search(r'\S*(?:タイトル|王座|王者)\S*', r['title'])
+        todo.append({'d': r['date'], 'a': r['fighter1'], 'b': r['fighter2'], 'w': r['winner'], 'm': r['method'], 'r': r['round'], 't': r['time'], 'ev': re.sub(r'\s+', ' ', r['event']) or r['venue'], 'venue': r['venue'],
+                     'loc': r['venue'], 'title': ti[0] if ti else '', 'g1': r['gym1'], 'g2': r['gym2'], 'wt': r['title'], 'src': r['url'], 'pri': 0})
+    innews = lambda n, d: any(d1(d, q) in news.get(k, ()) for k in ids(n) for q in (-1, 0, 1))
     for r in wiki_rows() + read_tsv(os.path.join(DATA, 'fandom_wiki', 'rows.tsv')):
         d, raw = r.get('date') or '', r.get('event') or ''
         ev = re.sub(r'\s*【[^】]*】\s*', ' ', raw).strip()
@@ -534,23 +548,23 @@ def add_overseas_kick(events, bouts):
                 or _OK_NG.search(raw) or re.search(r'一本|固め|絞め|チョーク|タップ|ロック|不戦|エキシ|試合前', me):
             continue
         near = [x for x in en.get(nk(a), ()) if abs((datetime.date.fromisoformat(x['date']) - datetime.date.fromisoformat(d)).days) <= 1]
-        if not near and not _OK_EV.search(ev or raw):
+        for x in near:
+            x['ja'] = True
+        if not near and not _OK_EV.search(ev or raw) or innews(a, d) or innews(b0, d):
             continue
         rd, tm = re.search(r'(\d+)R', me), re.search(r'(\d+:\d{2})', me)
         ti = re.search(r'【([^】]*(?:タイトル|王座|王者)[^】]*)】', raw)
         todo.append({'d': d, 'a': a, 'b': b0, 'w': res, 'm': re.sub(r'^時\s*', '', re.sub(r'\d+分\s*\d+R\s*(終了)?\s*|\d+R\s*(終了後?)?\s*|\d+:\d{2}秒?\s*', '', me).strip()).lstrip('+＋').replace('延長R終了 ', '延長').replace('判定（ドロー）', '引き分け').replace('ドロー', '引き分け'), 'r': rd[1] if rd else '', 't': tm[1] if tm else '',
                      'ev': ev or (near[0]['ev'] if near else '') or raw.strip('【】「」 '), 'venue': near[0]['venue'] if near else '', 'loc': near[0]['loc'] if near else '', 'title': ti[1] if ti else '', 'rule': 'ラウェイ' if re.search(r'ラウェイ|LETHWEI|KBZ|LWC|ミャンマー', raw, re.I) else 'キック',
                      'src': r.get('src') or 'https://ja.wikipedia.org/wiki/' + urllib.parse.quote(r['page'].replace(' ', '_'))})
-        for x in near:
-            x['ja'] = True
     for xs in en.values():
         for x in xs:
-            if x.get('ja') or not x['b'] or _OK_NG.search(x['ev']) or x['result'] not in RES or re.match(r'\d+-\d+', x['b']):
+            if x.get('ja') or innews(x['a'], x['date']) or not x['b'] or _OK_NG.search(x['ev']) or x['result'] not in RES or re.match(r'\d+-\d+', x['b']):
                 continue
             todo.append({'d': x['date'], 'a': x['a'], 'b': x['b'], 'w': RES[x['result']], 'm': en_method(html.unescape(x['method'])), 'r': re.sub(r'\D', '', x['round']), 't': x['time'] if re.match(r'\d+:\d\d$', x['time']) else '', 'ev': x['ev'],
                          'venue': x['venue'], 'loc': x['loc'], 'title': '', 'src': 'https://en.wikipedia.org/wiki/' + urllib.parse.quote(x['page'].replace(' ', '_'))})
     new, skip, seen = [], collections.Counter(), {}
-    for x in sorted(todo, key=lambda x: ('en.wikipedia' in x['src'], x['d'], x['ev'], x['a'], x['b'])):   # 日本語版を先に
+    for x in sorted(todo, key=lambda x: (x.get('pri', 2 if 'en.wikipedia' in x['src'] else 1), x['d'], x['ev'], x['a'], x['b'])):   # 日本語版を先に
         up = x['ev'].upper()
         if busy(x['a'], x['d']) or busy(x['b'], x['d']):
             skip['ほかの大会に出ている'] += 1
@@ -576,7 +590,9 @@ def add_overseas_kick(events, bouts):
     new.sort(key=lambda x: (x['d'], x['ev'], x['a'], x['b']))
     for x in new:
         key = nk(x['ev'])
-        g = next((g for g in evs[x['d']] if g['key'] == key or (key and g['key'] and difflib.SequenceMatcher(None, key, g['key']).ratio() >= 0.6)), None)
+        z = x['ev'] + ' ' + x['venue']
+        key = '_rajadamnern' if re.search(r'ラジャダムナン|Ra(?:j|tch)ad[au]mn|\bRWS\b', z, re.I) else '_lumpinee' if re.search(r'ルンピニ|Lumpinee', z, re.I) else key
+        g = next((g for g in evs[x['d']] if g['key'] == key or (key and g['key'] and key[0] != '_' and g['key'][0] != '_' and difflib.SequenceMatcher(None, key, g['key']).ratio() >= 0.6)), None)
         if not g:
             g = {'key': key, 'xs': []}
             evs[x['d']].append(g)
@@ -588,15 +604,23 @@ def add_overseas_kick(events, bouts):
             xs = g['xs']
             events[eid] = {'event_id': eid, 'promotion': 'overseas_kick', 'date': d, 'name': methods.event_name(next((x['ev'] for x in xs if re.search(r'[ぁ-んァ-ヶ一-龥]', x['ev'])), xs[0]['ev'])) or '海外のキックの大会',
                            'venue': next((x['venue'] for x in xs if x['venue']), ''), 'sources': ' '.join(sorted({s for x in xs for s in (x['src'], x.get('src2')) if s})), '_loc': next((x['loc'] for x in xs if x['loc']), '')}
-            if re.search(r'ラジャダムナン|ラジャダムヌン|Rajadamnern|Rajadumnern', events[eid]['name'], re.I):
+            if g['key'] == '_rajadamnern' or re.search(r'ラジャダムヌン', events[eid]['name']):
                 events[eid].update(venue='ラジャダムナン・スタジアム（タイ・バンコク）', _loc=events[eid]['_loc'] or 'Bangkok, Thailand')
-            elif re.search(r'ルンピニ|Lumpinee', events[eid]['name'], re.I):
+            elif g['key'] == '_lumpinee':
                 events[eid].update(venue='ルンピニー・スタジアム（タイ・バンコク）', _loc=events[eid]['_loc'] or 'Bangkok, Thailand')
+            if not events[eid]['venue']:   # 会場の分からない大会は、大会名に書かれた国だけ（「力保健搏擊之夜（香港）」「タイ・パタヤ」）
+                cm = re.search(r'|'.join(sorted({v.split(' ')[0] for v in _OV_COUNTRY.values()} - {'インド'}, key=len, reverse=True)), re.sub(r'タイトル|.*?対抗戦', '', events[eid]['name']))
+                pl = next((v for k, v in (('Prague|Czech', 'チェコ'), (r'\bROME\b|ITALIA', 'イタリア'), ('Latvia', 'ラトビア'), ('SEOUL|BUSAN|KOREA', '韓国'), (r'\bNY\b|ラスベガス', 'アメリカ'), ('Hong Kong', '香港'), ('KUN KHMER|クンクメール', 'カンボジア'),
+                                          ('KBZ|ミャンマー', 'ミャンマー'), ('洛陽|佛山|永州', '中国'), ('Thai Fight Extreme in France', 'フランス')) if re.search(k, events[eid]['name'], re.I)), '')
+                events[eid]['venue'] = pl or cm[0] if cm or pl else 'タイ' if re.search(r'王妃|国王|スッグ|スック|ムエマラソン|ムエタイマラソン|オムノーイ|ランシット|サムロ|クイーンズカップ', events[eid]['name']) else ''
             ne += 1
             for j, x in enumerate(xs):
                 bouts[eid].append({'event_id': eid, 'match_no': str(j + 1), 'fighter1': alias(x['a']), 'fighter2': alias(x['b']), 'fighter1_id': '', 'fighter2_id': '', 'winner': x['w'], 'method': x['m'], 'round': x['r'],
-                                   'time': x['t'], 'weight': '', 'note': '', 'rule': x.get('rule') or 'キック', 'title': x['title'], 'tnote': ''})
-    print(f'日本の選手の海外のキックの試合を Wikipedia の戦績表から足した: {ne}大会 {len(new)}試合（入れなかった試合 {dict(skip)}）')
+                                   'time': x['t'], 'weight': x.get('wt') or '', 'note': '', 'rule': x.get('rule') or 'キック', 'title': x['title'], 'tnote': ''})
+                for n in ('1', '2'):
+                    if x.get('g' + n):
+                        SBGYM.append((eid, str(j + 1), bouts[eid][-1]['fighter' + n], x['g' + n]))
+    print(f'日本の選手の海外のキックの試合を足した: {ne}大会 {len(new)}試合（うち eFight・BOUTREVIEW の記事から {sum(1 for x in new if x.get("pri") == 0)}。入れなかった試合 {dict(skip)}）')
     return new
 
 
