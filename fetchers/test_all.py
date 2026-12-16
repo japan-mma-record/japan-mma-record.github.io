@@ -2039,6 +2039,21 @@ with _tf124.TemporaryDirectory() as _td:
     finally:
         _b124.DATA = _keep124
 print('日本の選手の海外の試合 ok')
+# IBJJF の日本の大会の公式の全入賞者のうち、サイトに足りないもの（fetchers/ibjjf_japan.py・ibjjfjp.py。作業D 2026-12-16）
+import ibjjf_japan as _ijf
+import ibjjfjp as _ijm
+from divja import div_ja as _ijd
+_pg = ("<span class='category'>by category</span><h3 class=\"category mt\">Male / Juvenile / Blue / Feather (64.00kg)</h3><table>"
+       + ''.join(f"<tr><td class='place'>{p}</td><td class='athlete-academy'><div class='athlete-name'>{n}</div><div class='academy-name'>{t}</div></td></tr>"
+                 for p, n, t in ((1, 'K. Iketani', 'Starta'), (2, 'S. Nonaka', 'Ebetsu Jiu-Jitsu'), (3, 'H. Oda', 'Paraestra'))) + '</table>')
+_of = _ijf.rows('3164', 'Japanese National', '2026', _pg)
+assert [(r['division'], r['place'], r['name_en'], r['team']) for r in _of][0] == ('Male / Juvenile / Blue / Feather (64.00kg)', '1', 'K. Iketani', 'Starta') and len(_of) == 3, _of
+_bt = [('ジュブナイル青帯 フェザー級', 'Keiichi Iketani', 'Shimpei Nonaka')]
+assert _ijm.missing(_of, [], _bt, _ijd) == [['ジュブナイル青帯 フェザー級（64.00kg）', '1', 'Keiichi Iketani', 'Starta'], ['ジュブナイル青帯 フェザー級（64.00kg）', '2', 'Shimpei Nonaka', 'Ebetsu Jiu-Jitsu'],
+                                            ['ジュブナイル青帯 フェザー級（64.00kg）', '3', 'H. Oda', 'Paraestra']]
+assert _ijm.missing(_of, [['ジュブナイル青帯 フェザー級', '1', '池谷馨一'], ['ジュブナイル青帯 フェザー級', '2', 'Shimpei Nonaka'], ['ジュブナイル青帯 フェザー級', '3', 'H. Oda']], _bt, _ijd) == []
+print('IBJJF の日本の大会の公式の全入賞者 ok')
+
 # IBJJF の公式の大会ページの日付と会場（fetchers/ibjjf_pages.py。作業D 2026-12-16）
 import ibjjf_pages as _gp
 assert _gp.dates('August 29th - 30th, 2024') == ('2024-08-29', '2024-08-30') and _gp.dates('October 25th, 2024') == ('2024-10-25', '2024-10-25')

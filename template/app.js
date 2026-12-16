@@ -17,6 +17,10 @@ function nameLink(nm, cls){ nm=String(nm||''); if(!nm.trim()) return ''; cls=cls
   if(!NIDX){ NIDX=new Map(); for(const [id,f] of Object.entries(D.fighters)){ for(const n of [f[0],f[1]]){ if(!n) continue; const k=norm(n); if(!k) continue; const a=NIDX.get(k)||[]; if(!a.includes(id)) a.push(id); NIDX.set(k,a); } } }
   const ids=NIDX.get(norm(nm))||[], fs=ids.filter(i=>/^f/.test(i)), pick=fs.length===1?fs[0]:'';
   return pick?`<a class="${cls}" href="#f-${esc(pick)}">${esc(nm)}</a>`:`<a class="${cls}" href="?q=${encodeURIComponent(nm)}">${esc(nm)}</a>`; }
+// 公式の結果がローマ字だけの入賞者・選手も、日本語の名前が分かっていれば「池田海南江（Kanae Ikeda）」と出す（作業D 2026-12-16 21回目）
+const JACH=/[ぁ-んァ-ヶ一-龥]/;
+function jaName(id,n){ const f=id&&D.fighters[id]; return f&&JACH.test(f[0]||'')&&!noLink(f[0])&&n&&!JACH.test(n)?f[0]:''; }
+function bname(id,n){ const j=jaName(id,n); return j?`${j}（${n}）`:n; }
 function flink(id, name){ if(noLink(name)) return `<span class="nb">${esc(name)}</span>`; return id && D.fighters[id] ? `<a class="u nb" href="#f-${esc(id)}">${esc(name)}</a>` : (String(name||'').trim()?`<a class="u nb" href="?q=${encodeURIComponent(name)}">${esc(name)}</a>`:''); }
 // 試合の記録は分けて読む（data/b/<年>.json・data/fb/<xx>.json）。トップや一覧は data/mb.json の要点だけで出す
 const MBROW = x => x ? [0,'',x[0],'',x[1],x[2],x[3],'','','',x[5],'','',x[4]] : null;
@@ -39,7 +43,7 @@ function winnerLine(b){
 function loadPodium(k){ if(!(D.meta.pd||[]).includes(k)) return;
   fetch('pd/'+encodeURIComponent(k)+'.json').then(r=>r.ok?r.json():null).then(ps=>{ const b=document.getElementById('pdbox'); if(!ps||!b) return;
     const PL={'1':'優勝','2':'準優勝','3':'3位'};
-    b.innerHTML=`<h2 class="sec">入賞者</h2><div class="tbl"><table><thead><tr><th>階級</th><th>順位</th><th>選手</th><th>所属</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p[0])}</td><td>${PL[p[1]]||esc(p[1])}</td><td>${flink(p[5],p[2])}</td><td>${esc(p[3])}</td></tr>`).join('')}</tbody></table></div>`; }); }
+    b.innerHTML=`<h2 class="sec">入賞者</h2><div class="tbl"><table><thead><tr><th>階級</th><th>順位</th><th>選手</th><th>所属</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p[0])}</td><td>${PL[p[1]]||esc(p[1])}</td><td>${flink(p[5],bname(p[5],p[2]))}</td><td>${esc(p[3])}</td></tr>`).join('')}</tbody></table></div>`; }); }
 function teamTbl(k){ const ts=(D.meta.teams||{})[k]; if(!ts||!ts.length) return '';
   return `<h2 class="sec">出場チーム</h2><div class="tbl"><table><thead><tr><th>チーム</th><th>メンバー</th><th>成績</th></tr></thead><tbody>${ts.map(t=>`<tr><td>${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td></tr>`).join('')}</tbody></table></div>`; }
 function mainCard(e){ if((D.meta.bjj||[]).includes(e[2])||((D.meta.teams||{})[e[0]]||[]).length) return '';
@@ -189,12 +193,12 @@ function bjjView(k){
     const belts=[...new Set(list.map(d=>{const x=BELTS.find(x=>d.cat.includes(x+'帯')||d.cat.includes(x+'/'));return x||'その他';}))].sort((a,b)=>(BELTS.indexOf(a)<0?99:BELTS.indexOf(a))-(BELTS.indexOf(b)<0?99:BELTS.indexOf(b)));
     const PL={'1':'優勝','2':'準優勝','3':'3位'};
     const card=d=>{ const b=BELTS.find(x=>d.cat.includes(x+'帯')||d.cat.includes(x+'/'))||'その他';
-      const top=d.pd.filter(p=>p[1]==='1').map(p=>p[2]).join('・');
-      const pod=d.pd.length?`<ol class="pod">${d.pd.map(p=>`<li><span class="pl p${esc(p[1])}">${PL[p[1]]||esc(p[1])}</span>${flink(p[5],p[2])}<span class="tm">${esc(p[3]||'')}</span></li>`).join('')}</ol>`:'';
+      const top=d.pd.filter(p=>p[1]==='1').map(p=>jaName(p[5],p[2])||p[2]).join('・');
+      const pod=d.pd.length?`<ol class="pod">${d.pd.map(p=>`<li><span class="pl p${esc(p[1])}">${PL[p[1]]||esc(p[1])}</span>${flink(p[5],bname(p[5],p[2]))}<span class="tm">${esc(p[3]||'')}</span></li>`).join('')}</ol>`:'';
       const mk=x=>{const m=(x[15]||'').match(/MAT(\d+)-(\d+)/);return m?[+m[1],+m[2]]:[99,x[0]||0];}; d.bo.sort((a,b)=>cmpArr(mk(a),mk(b)));
       const bo=d.bo.length?`<ul class="bres">${d.bo.map(x=>{ let A=[x[1],x[2]],B=[x[3],x[4]]; if(x[5]===2)[A,B]=[B,A]; const dec=(x[5]===1||x[5]===2);
-        const ml=(x[15]||'').split('・'); return `<li>${ml[0]?`<span class="mn">${esc(ml[0])}</span>`:''}${dec?'<span class="rs w">WIN</span> ':''}${flink(A[0],A[1])} <span class="def">${dec?'def.':'vs'}</span> ${flink(B[0],B[1])}${x[6]?`<span class="bm">${esc(x[6])}</span>`:''}${ml[1]?`<span class="bm">${esc(ml[1])}</span>`:''}</li>`; }).join('')}</ul>`:'';
-      const names=[...d.pd.map(p=>p[2]+' '+(p[3]||'')),...d.bo.map(x=>x[2]+' '+x[4])].join(' ');
+        const ml=(x[15]||'').split('・'); return `<li>${ml[0]?`<span class="mn">${esc(ml[0])}</span>`:''}${dec?'<span class="rs w">WIN</span> ':''}${flink(A[0],bname(A[0],A[1]))} <span class="def">${dec?'def.':'vs'}</span> ${flink(B[0],bname(B[0],B[1]))}${x[6]?`<span class="bm">${esc(x[6])}</span>`:''}${ml[1]?`<span class="bm">${esc(ml[1])}</span>`:''}</li>`; }).join('')}</ul>`:'';
+      const names=[...d.pd.map(p=>bname(p[5],p[2])+' '+(p[3]||'')),...d.bo.map(x=>bname(x[1],x[2])+' '+bname(x[3],x[4]))].join(' ');
       return `<details class="div" data-belt="${esc(b)}" data-q="${esc((d.cat+' '+d.w+' '+names).toLowerCase())}"><summary><span class="dn">${esc(d.cat)} <b>${esc(d.w)}</b>${d.kg?`<small>（${esc(d.kg)}）</small>`:''}</span><span class="dm">${top?'優勝 '+esc(top):''}${d.bo.length?`　${d.bo.length}試合`:''}</span></summary>${pod}${bo}</details>`; };
     box.innerHTML=`<h2 class="sec">トーナメント（${list.length}）</h2>
       <div class="bjjf"><input type="search" id="bjjq" placeholder="選手名・所属・階級で探す" aria-label="選手名・所属・階級で探す">

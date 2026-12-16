@@ -28,7 +28,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 海外の記録サイトの戦績の取り込み（sherdog.yml） | 6時間ごと | fetchers/sherdog.py → build.py → fetchers/sherdog_match.py | data/sherdog/（fights.tsv・events.tsv・bout_map.tsv など） | あり（大会ページ・選手ページ・突き合わせの部品） |
 | （上の続き）あちらにしか無い日本の大会と、KSW・Cage Warriors・LFA・OKTAGON・ACA の新しい大会（119回目） | 毎回の build.py | build.py の add_sherdog_only（団体の表は data/site.json の sherdog_org_promotions） | （作るだけ。大会番号 sd＋あちらの番号） | あり（同じ団体の前後1日の大会と重なっていないこと） |
 | JBJJF のトーナメント表と入賞者の取り込み（jbjjf.yml） | 毎日 4:33（土・日・祝日は 22:03 も） | fetchers/jbjjf_auto.py（入賞者は jbjjf_podium.py で読む） | data/auto/jbjjf/（events・bouts・gyms・mats・done・podium・podium_done） | あり（結果一覧・記事の読み取り） |
-| IBJJF の日本の大会のトーナメント表の取り込み（ibjjf_bracket.yml） | 毎週火曜 6:23（土・日・祝日は 22:03 も） | fetchers/ibjjf_bracket.py（IBJJF の対戦表のサイト bjjcompsystem.com。アジア選手権・全日本・マスター国際アジア・東京国際などの全試合。対戦表は大会のあと数週間〜数か月で消えるので、消える前に読む。手で試すときは workflow_dispatch の ids に大会番号） | data/auto/ibjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分のページ） |
+| IBJJF の日本の大会のトーナメント表と公式の全入賞者の取り込み（ibjjf_bracket.yml） | 毎週火曜 6:23（土・日・祝日は 22:03 も） | fetchers/ibjjf_japan.py（公式の結果ページの入賞者 → data/auto/ibjjf_japan/podium.tsv）と、fetchers/ibjjf_bracket.py（IBJJF の対戦表のサイト bjjcompsystem.com。アジア選手権・全日本・マスター国際アジア・東京国際などの全試合。対戦表は大会のあと数週間〜数か月で消えるので、消える前に読む。手で試すときは workflow_dispatch の ids に大会番号） | data/auto/ibjjf_bracket/（events・bouts・gyms・mats・done） | あり（区分のページ） |
 | 日本の黒帯の選手の海外の大会・アジア選手権などの試合（bjjheroes.yml。作業G 11回目、2026年12月16日から） | 毎週木曜 5:47 | fetchers/bjjheroes.py（BJJ Heroes の選手のページの戦績表。新しく直された500記事から、去年と今年の試合だけ） | data/auto/bjjheroes/（events・bouts・mats。初めて試合が足されるまではフォルダが無い） | あり（戦績表の読み取り） |
 | IBJJF の海外の大会の日本の選手の入賞（ibjjf_gs.yml） | 毎週火曜 5:47 | fetchers/ibjjf_gs.py（グランドスラムと世界中のオープン・キッズ大会の公式の結果ページ） | data/auto/ibjjf_gs/（podium.tsv・done.tsv・candidates.tsv） | ある |
 | 記事の漢字の名前と公式結果のローマ字の名前の突き合わせ（btb_links.yml） | 毎週月・木 7:20 | fetchers/btb_links.py（ブラジルブログの「主な結果」）→ fetchers/en_links.py | data/auto/btb_links/links.tsv・data/en_links.tsv | ある |
@@ -2118,6 +2118,13 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - ibjjf_gs.py の final_dates：確定した日だけで決まらない大会は、同じ年のノーギ・キッズ・ノービスの部の確定した日を見る（木・金に終わる American National や Jiu-Jitsu CON、あとから結果が直された Boston Summer 2025 など）。手で確かめた大会の日付と比べて、違いは2日以内だった（初日と最後の日の違い）。
   - IBJJF の海外の大会の日付の良い出典：elitesports.com の月ごとの一覧（/blogs/news/ibjjf-bjj-championships-july-2023 など。2023年だけ）、ibjjf.com/news の「The complete guide to …」、flograppling.com の大会のページ。英語版 Wikipedia の「1998年4月1日」は仮の日付なので使わない。
   - 指導者の経歴のページは、Web 検索に出るものはほぼ全部見終わった（見たものは data/bjj_progress.tsv）。jjfj.org の article/1609・1628（ウェスト2010・サウス2010）は題名だけ検索に出るが、今回も読めなかった。
+- 2026年12月16日 作業D 21回目に分かったこと：
+  - **IBJJF の日本の大会の入賞者は、公式の結果ページから自動でも入るようにした**（fetchers/ibjjf_japan.py → data/auto/ibjjf_japan/podium.tsv。ibjjf_bracket.yml の中で、毎週火曜と土・日・祝日の夜）。BJJ MATCH LOG では、2026年12月のジャパニーズナショナルのジュブナイルの区分（39件）が抜けていた。build.py（ibjjfjp.py）は、区分と順位ごとに公式より少ないときだけ、足りない人を足す。公式の頭文字だけの名前（K. Iketani）は、同じ区分のトーナメント表の全部の名前にする。2012年からの29大会は、公式と件数がぴったり合うことを確かめた。
+  - **大会ページの入賞者・試合の名前**：公式の結果がローマ字だけでも、選手ページの名前が日本語なら「池田海南江（Kanae Ikeda）」と出す（template/app.js の bname、build.py の podium_html）。_site/pd/ の中の名前は公式のまま（道具が使うため）。
+  - ASJJF・SJJJF の会場が空の大会には、data/bjj_official/asjjf.tsv（公式の大会一覧）の同じ番号の会場を build.py が入れる。海外の大会（中国・フィリピンなど約80）は公式の一覧を取っていないので空のまま。
+  - IBJJF の海外の大会の会場と日付：**ibjjf.com/news は ?page=1〜75 で全部の題名が出る（831本、2020年〜）**。全部読み終わった。会場が書かれているのは2021年から2024年の初めまでの結果の記事がほとんど。2010〜2014年のマスターインターは graciemag.com、2021年より前の会場は会場ごとの Wikipedia の記事と当時の記事から入れた（data/ibjjf_gs/dates.tsv、番号の無い古い大会は data/event_fixes.tsv）。
+  - 読めないもの：bjjcompfinder.com（機械かどうかの確認が出る）、jits.gg・mikecalimbas.com（robots.txt で断られる）、m.ibjjf.com（閉じている）。digitsu.com の「Dec 1 - 4」「Jan 1 - 31」は仮の日付。
+- 次の回に残したもの（作業D 21回目の終わり）：①会場が空の IBJJF の海外の大会 約300（地名は大会名にある。2024年以降のオープンが多い）と、年だけの日付の大会 約120。②JJFJ・ASJJF の一部だけの大会は、新しい出典が見つかったときだけ。③1月の新しい大会（ヨーロピアン2027、日本の大会）が自動で入ったかの確かめ。
 - 次の回に残したもの（作業D 20回目の終わり）：①JJFJ の一部だけの大会（公式が無くなっていて、残りの出典はほとんど見つからない）。②年だけの日付の大会 約120（1997〜2008年と、2014〜2017年の海外のオープンが多い）。③1月以降の新しい大会の自動の取り込みの確かめ。
 - 次の回に残したもの（作業D 19回目の終わり）：①JJFJ の一部だけの大会は、出場したジムのブログを1つずつ当たるしかない（検索に出るものは見終わった）。②17回目の①③。③ASJJF の残り（パラ・デフなど公式の結果が無い大会）。④1月以降の新しい大会（自動の取り込みの確かめ）。
 - 2026年12月16日 作業D 17回目に分かったこと：

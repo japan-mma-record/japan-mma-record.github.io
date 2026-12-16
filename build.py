@@ -2598,6 +2598,20 @@ def load():
                 nbp[k] += 1
     if nbp:
         print(f'公式のトーナメント表から足した入賞（入賞者の一覧に無い区分）: {sum(nbp.values()):,}件（{len(nbp)}大会）', dict(nbp.most_common(12)))
+    # IBJJF の日本の大会の公式の結果ページの全入賞者（data/auto/ibjjf_japan、fetchers/ibjjf_japan.py）のうち、サイトに足りないもの（ジュブナイルの区分など）を足す（作業D 2026-12-16 21回目）
+    import ibjjfjp
+    _ijp = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'auto', 'ibjjf_japan', 'podium.tsv')):
+        _ijp[r['event']].append(r)
+    nij = collections.Counter()
+    for k, e in list(events.items()):
+        m = re.search(r'ibjjf\.com/events/(\d+)/results', e.get('sources') or '') if e.get('promotion') == 'ibjjf' else None
+        if not m or m.group(1) not in _ijp:
+            continue
+        for d, pl, n, g in ibjjfjp.missing(_ijp[m.group(1)], PODIUM.get(k) or [], [(b.get('weight') or '', b.get('fighter1'), b.get('fighter2')) for b in bouts.get(k, [])], div_ja):
+            PODIUM[k].append([d, pl, n, g, ''])
+            nij[k] += 1
+    print(f'IBJJF の日本の大会の公式の結果から足した入賞（サイトに足りなかったもの）: {sum(nij.values()):,}件', dict(nij))
     # 表彰台から作った大会（j…・m…）にも data/venues.tsv の会場を入れる（上の会場の補いはこれらの大会ができる前に動くため）
     for r in read_tsv(os.path.join(DATA, 'venues.tsv')):
         e = events.get(r.get('event_id'))
@@ -2650,6 +2664,17 @@ def load():
         if not (e.get('venue') or '').strip() and gsven.get(m.group(1)):
             e['venue'] = gsven[m.group(1)]
     print('年だけだった IBJJF の海外の大会に日付を入れた:', ngs)
+    # ASJJF・SJJJF の会場が空の大会に、公式の大会一覧（data/bjj_official/asjjf.tsv、同じ大会番号）の会場を入れる（作業D 2026-12-16 21回目）
+    asven = {m.group(1): r['venue'].strip() for r in read_tsv(os.path.join(DATA, 'bjj_official', 'asjjf.tsv'))
+             for m in [re.search(r'/event\w+/(\d+)$', r.get('url') or '')] if m and (r.get('venue') or '').strip()}
+    nav = 0
+    for e in events.values():
+        if e.get('promotion') in ('asjjf', 'sjjjf', 'sjjif') and not (e.get('venue') or '').strip():
+            v = next((asven[n] for n in re.findall(r'//(?:www\.)?asjjf\.org/main/event\w+/(\d+)', e.get('sources') or '') if n in asven), '')
+            if v:
+                e['venue'] = v
+                nav += 1
+    print('会場が空だった ASJJF・SJJJF の大会に公式の一覧の会場を入れた:', nav)
     for e in events.values():   # 同じ住所が何回も並ぶ出典（まとめた大会で50回など）を1つにする（122回目）
         e['sources'] = ' '.join(dict.fromkeys((e.get('sources') or '').split()))
     # SJJJF（スポーツ柔術日本連盟。ASJJF の日本の連盟）の名前の付いた大会は、SJJJF の大会として出す（作業D 2026-12-14。
@@ -2864,14 +2889,17 @@ def podium_from_bouts(bs):
     if len(semi) == 2:   # 準決勝が2つあるときだけ（3人の区分は、3人目の順位が公式でまちまち）
         out += [(3, p) for p in semi if won[p]]
     return out
-def podium_html(ps):
+def podium_html(ps, fout=None):
     if not ps:
         return ''
+    ja = lambda x: bool(re.search(r'[ぁ-んァ-ヶ一-龥]', x or ''))
     PL = {'1': '優勝', '2': '準優勝', '3': '3位'}
     def nm(p):   # 選手ページ（静的ページがあるのは選手番号 f の選手だけ。名前だけのページはサイト内の画面）
         f = p[5] if len(p) > 5 else ''
         if f and f not in NOLINK_IDS:
-            return f'<a class="u nb" href="{fhref(f)}">{html.escape(p[2])}</a>'
+            n = ((fout or {}).get(f) or [''])[0]   # 公式の結果がローマ字だけでも、日本語の名前が分かっていれば「池田海南江（Kanae Ikeda）」と出す（app.js の bname と同じ。作業D 21回目）
+            t = f'{n}（{p[2]}）' if p[2] and ja(n) and not ja(p[2]) else p[2]
+            return f'<a class="u nb" href="{fhref(f)}">{html.escape(t)}</a>'
         return html.escape(p[2])
     rows = ''.join(f'<tr><td>{html.escape(div_ja(p[0]))}{"（" + p[4] + "人参加）" if len(p) > 4 and p[4] else ""}</td><td>{PL.get(str(p[1]), html.escape(str(p[1])))}</td><td>{nm(p)}</td><td>{html.escape(p[3])}</td></tr>' for p in ps)
     return f'<h2 class="sec">入賞者</h2><div class="tbl"><table><thead><tr><th>階級</th><th>順位</th><th>選手</th><th>所属</th></tr></thead><tbody>{rows}</tbody></table></div>'
@@ -4051,7 +4079,7 @@ def main():
                 f'<main class="wrap"><p class="crumb"><a class="lnk" href="../index.html">トップ</a>　›　<a class="lnk" href="../p/{e["promotion"]}.html">{html.escape(pn)}</a></p>'
                 f'<div class="ph"><div><span class="badge">{html.escape(pn)}</span><h1>{html.escape(e["name"])}</h1><p class="sub">{html.escape(e["date"])}{"（日本時間。現地時間 " + LD[e["event_id"]] + "）" if e["event_id"] in LD else ""}　{html.escape(e.get("venue") or "")}</p></div></div>'
                 f'<div class="tbl"><table><thead><tr><th class="num">No.</th><th>結果</th><th>勝者</th><th>対戦相手</th><th>決まり手</th><th class="num">R・時間</th><th>階級・ルール</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
-                + team_html(teams.get(eid)) + podium_html(PODIUM.get(eid)) +
+                + team_html(teams.get(eid)) + podium_html(PODIUM.get(eid), fout) +
                 f'<p class="src">出典：{src_html}</p></main>' + foot(site, len(ev_list), n_b))
         with open(os.path.join(OUT, 'e', f'{eid}.html'), 'w', encoding='utf-8') as fp:
             fp.write(slim(page))

@@ -31,12 +31,15 @@ jobs:
         if: steps.day.outputs.run == 'true'
         env:
           IBJJF_BRACKET_IDS: ${{ github.event.inputs.ids }}
+      - name: 日本の大会の公式の全入賞者（作業D 2026-12-16）
+        if: steps.day.outputs.run == 'true'
+        run: python3 fetchers/ibjjf_japan.py || echo "公式の入賞者は次の回に"
       - name: 保存
         if: steps.day.outputs.run == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/auto/ibjjf_bracket
+          git add data/auto/ibjjf_bracket data/auto/ibjjf_japan
           git diff --cached --quiet && exit 0
-          git commit -m "IBJJF の日本の大会のトーナメント表を取り込んだ（自動）"
+          git commit -m "IBJJF の日本の大会のトーナメント表と公式の入賞者を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
