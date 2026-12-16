@@ -323,7 +323,7 @@ def wanted(title, name, venue, lines):
 # 大会名の言葉 → 団体のキー（上から順に見る）。どれでもない大会は bjj_local（各地の柔術・グラップリング大会）
 PROMO = [(r'MMA\s*西日本', 'mma_west_japan'), (r'BRAVE-\d|BRAVE \d', 'tohoku_brave'), (r'ADCC', 'adcc'), (r'PEACE ?CUP', 'peace_cup'), (r'CXBJJ', 'cxbjj'), (r'レグナム', 'legnum_jam'), (r'S-?ONE', 's_one'), (r'VALEKATA|バリカタ', 'barikata'),
          (r'THE柔術FIGHTERS', 'jiujitsu_fighters'), (r'白灰キッズカーニバル|新春杯|天皇誕生日杯|キング・オブ・ザ・キッズ|KOK|天下一|ガールズカップ', 'kok'),
-         (r'JHOOD', 'jhood'), (r'COPA ALMA', 'alma'), (r'肉のふじた|NFC', 'nikunofujita'), (r'アミザデ|AMIZADE', 'copa_amizade'),
+         (r'JHOOD', 'jhood'), (r'COPA ALMA', 'alma'), (r'肉のふじた|NFC', 'nikunofujita'), (r'アミザデ|AMIZADE', 'amizade'),
          (r'\bADI|岐阜オープン|GIFU OPEN|愛知オープン|Aichi Open', 'aji_gifu'), (r'コパ・?バルボーザ|バルボーザ|BARBOSA', 'barbosa'),
          (r'GRAPPLERS LEAGUE', 'grapplers_league'), (r'GUNMA|SAITAMA', 'infight_japan'), (r'Priest', 'jiujitsu_priest'), (r'WEEKDAY OPEN', 'jlt'), (r'LAS CONCHAS|WHITE RIOT|LASCON', 'las_conchas'),
          (r'NEWAZA WORLD BJJ|ねわざワールド|[白色]帯カーニバル|品川区グラップリング', 'newaza_world'), (r'柔術新聞杯', 'jiujitsu_shinbun'), (r'(?i)COPA BULL ?TERRIER|コパブルテリア|BULL ?TERRIER|ブルテリア', 'bullterrier'),
