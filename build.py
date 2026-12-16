@@ -1268,6 +1268,8 @@ def load():
                                              # トイカツファイト（トイカツ道場の会員のアマチュア大会。VOL.28〜。fetchers/toikatsu.py、毎週。作業F 14回目）
                                              ('mh_toikatsu', 'toikatsu_fight', 'tkf', 'アマチュア（立ち技）', True),
                                              ('mh_kos', 'king_of_strikers', 'kso', 'キック', True), ('mh_kos_ama', 'king_of_strikers_ama', 'ksa', 'アマチュア（立ち技）', True),
+                                             # 新空手の公式ブログで勝敗の分かる試合（fetchers/shinkarate.py、毎週。作業E 19回目）
+                                             ('mh_shinkarate', 'shinkarate', 'skr', 'キック', True), ('mh_kudo', 'daidojuku', 'kdo', '空道・その他', True),
                                              ('gap_bouts', 'kick_gap', 'gap', 'キック', True)):
         if not URLDATES:
             for p in sorted(glob.glob(os.path.join(DATA, '*', 'events.tsv'))):
@@ -2203,6 +2205,8 @@ def load():
     # ブラジルブログの「【結果】」の記事から自動で読む ART・KIT・ADCC JAPAN などの試合と入賞者（data/auto/btbrasil_local/、fetchers/btbrasil_local.py。作業F 2026-12-15）と、
     # パラエストラのブログの試合結果の記事から自動で読むローカルの大会の試合と入賞者（data/auto/paraestra_news/、fetchers/paraestra_news.py。作業F 2026-12-15）と、
     # IBJJF のグランドスラム大会の公式結果から毎週自動で読む日本の所属の選手の入賞（data/auto/ibjjf_gs/podium.tsv、fetchers/ibjjf_gs.py。作業D 2026-12-15）。
+    # 新空手（全日本新空手道連盟）の公式サイト（1990〜2021年、手で一度）と公式ブログ（毎週）の入賞者（data/shinkarate/podium.tsv、fetchers/shinkarate.py。作業E 2026-12-16）と、
+    # 空道（北斗旗・大道塾。1981年〜）の公式の大会結果の入賞者（data/kudo/podium.tsv、fetchers/kudo.py、毎週。作業E 2026-12-16）と、Stand up アマチュア（data/standup_ama、fetchers/standup_ama.py、毎週）・禅道会のリアルファイティング空手道選手権（data/zendokai_rf、公式の歴代入賞者から手で一度）。この4つの区分は書き直さずそのまま出す
     # 手で入れた data/podium.tsv と同じ大会・区分・順位・名前の行は重ねない
     _pseen = set()
     # JBJJF の2008年の道着の大会の記事には、同じ日のノーギの大会の結果も載っていて（第2回全日本柔術新人 と 第1回全日本ノーギ柔術新人 など）、
@@ -2210,7 +2214,7 @@ def load():
     _ngk = lambda d, pl, n, dv: ((d or '')[:7], str(pl or ''), norm(n).lower(), div_ja(dv))
     _ngs = {_ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) for r in read_tsv(os.path.join(DATA, 'podium.tsv'))
             if r.get('promotion') == 'jbjjf' and 'ノーギ' in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '')}
-    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'adcc_japan', 'podium.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'adcc_japan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkarate', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kudo', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'standup_ama', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'zendokai_rf', 'podium.tsv')):
         if r.get('promotion') == 'jbjjf' and 'ノーギ' not in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '') and \
                 _ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) in _ngs:
             continue
@@ -2242,7 +2246,7 @@ def load():
         _rd = r.get('division') or ''
         if re.search(r'ノーギ|no-?gi', nm, re.I) and not re.search(r'[&＆]\s*no-?gi|no-?gi\s*[&＆]|道着|グラップリング', nm, re.I):
             _rd = re.sub(r'(?i)ノーギ|no-?gi', '', _rd)   # ノーギだけの大会は、区分の「ノーギ」を外す（道着とノーギが両方ある大会だけ「ノーギ…」と分ける。作業D 2026-12-15）
-        PODIUM[k].append([div_ja(_rd), r.get('place', ''), re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', r.get('name_ja') or r.get('name_en', ''), flags=re.I), r.get('team', ''), (r.get('entrants') or '').strip()])
+        PODIUM[k].append([_rd if pr in ('shinkarate', 'daidojuku', 'zendokai_rf', 'stand_up_ama') else div_ja(_rd), r.get('place', ''), re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', r.get('name_ja') or r.get('name_en', ''), flags=re.I), r.get('team', ''), (r.get('entrants') or '').strip()])
     # 柔術の入賞記録（data/matchlog/：BJJ MATCH LOG の全大会。サイトの管理者の了解済みで、出典には各大会の公式ページを書く）
     # 同じ団体・同じ日の大会がすでにあればそこに足し（同じ区分・同じ順位・同じ名前の入賞は重ねない）、なければ新しい大会にする。
     # 選手番号（athlete_id）が同じ入賞は同じ選手としてまとめる（PAID）。
@@ -3360,6 +3364,24 @@ def main():
                 fid = b.get(f'fighter{k}_id')
                 if fid and fid in fout and fid not in SPLITID and fid not in grap[norm(fout[fid][0]).lower()]:
                     grap[norm(fout[fid][0]).lower()].append(fid)
+    # 空道・禅道会・新空手・Stand up アマの入賞者：同じ名前の番号付きの選手が1人だけいて、その人の試合の所属に「大道塾」「禅道会」（団体と同じ流派）か、
+    # 入賞と同じジムがあるときは、その選手のページにつなぐ（岩﨑大河・森直樹・熊谷真尚 など。作業E 2026-12-16）
+    _okf, _okg = collections.defaultdict(list), collections.defaultdict(set)
+    for i in fout:
+        if i.startswith('f'):
+            _okf[norm(fout[i][0]).lower()].append(i)
+    for rows0 in bout_out.values():
+        for r in rows0:
+            for _i, _g in ((r[1], r[16] if len(r) > 16 else ''), (r[3], r[17] if len(r) > 17 else '')):
+                if _i and _i.startswith('f') and _g:
+                    _okg[_i].add(gkey(GNAME(_g)))
+    def okid(pr, key, gym):
+        c = _okf.get(key) or []
+        if pr not in ('daidojuku', 'zendokai_rf', 'shinkarate', 'stand_up_ama') or len(c) != 1 or c[0] in SPLITID:
+            return ''
+        w = {'daidojuku': gkey('大道塾'), 'zendokai_rf': gkey('禅道会')}.get(pr)
+        g = gkey(GNAME(gym)) if gym else ''
+        return c[0] if any((w and w in x) or (g and g == x) for x in _okg[c[0]]) else ''
     # アルファベット表記の入賞者を日本語名の選手につなぐ表（data/en_links.tsv、fetchers/en_links.py で作る。フルネームと所属が同じものだけ）
     ENJA = {(r['promotion'], re.sub(r'\s+', ' ', r['name_en']).strip().lower(), r['team'].strip()): r['name_ja']
             for r in read_tsv(os.path.join(DATA, 'en_links.tsv')) if r.get('name_ja')}
@@ -3448,7 +3470,7 @@ def main():
                 continue
             if not key:
                 continue
-            fid = split_id(nm, p[3] or '', p[0]) or here.get(key) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
+            fid = split_id(nm, p[3] or '', p[0]) or here.get(key) or okid((ev_by_id.get(k) or {}).get('promotion'), key, (p[3] or '').strip()) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
             if fid and fid not in fout:
                 fout[fid] = [fighters.get(fid, nm), '', 1]
             if re.fullmatch(r'[A-Z]\. ?\S+', nm) and not fid.startswith('f'):   # IBJJF がキッズの名前を頭文字だけにしているもの（「J. Choi」など）は、ジムが違えば別の人なので、ジムごとに分ける（作業H 2026-12-16 10回目）

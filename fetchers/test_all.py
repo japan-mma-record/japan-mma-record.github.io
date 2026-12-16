@@ -2157,3 +2157,19 @@ assert _nlo.result('判定3-0', '1', 'ジュニアA 1分半2R') == ('判定3-0',
 import suk_ama as _suk, mondomuyou as _mdm
 assert [_suk.full_time(*_x) for _x in (('B 38kg', '判定3-0'), ('少年A 35kg', '引き分け'), ('B 38kg', '延長判定3-0'), ('65kgトーナメント', '判定3-0'), ('L 64kg', '判定3-0'), ('A 60kg', 'KO'))] == [('2', '1:30'), ('2', '2:00')] + [('', '')] * 4
 assert [_mdm.full_round(*_x) for _x in (('20240212', 'アマチュア キッズ ライト級', '判定3-0'), ('20251221', 'アマチュア キッズ フェザー級', '判定3-0'), ('20251221', 'アマチュア 一般 フェザー級', '引き分け'), ('20990101', 'アマチュア 一般 ライト級', '判定3-0'))] == ['2', '', '2', '']
+
+# 作業E 19回目：新空手の公式ブログ（fetchers/shinkarate.py）と空道連盟の大会結果（fetchers/kudo.py。shinkarate_kudo.yml）
+import shinkarate as _sk, kudo as _kd
+_r = _sk.parse(read('shinkarate_12657888276.html'))
+assert (_r[0], _r[1], len(_r[3]), len(_r[4])) == ('2021-02-20', 'ジュニア新空手交流大会', 17, 8), _r
+assert _r[4][0] == ('1', '新空手ルーキー 幼年部', (True, '趙 乙森', '悟心塾'), (False, '福澤 陽太', '優弥道場'), '判定'), _r[4][0]
+_r = _kd.parse(read('kudo_2016tairyoku.html'))
+assert (_r[0], len(_r[3]), _r[3][0]) == ('2016-05-04', 12, ('女子の部 -215クラス', 1, '渡邊富紀恵', '', '大道塾神戸')), _r
+_r = _kd.parse(read('kudo_2013onematch.html'), {'大道塾草加支部'})
+assert (_r[0], len(_r[4]), _r[4][0]) == ('2013-07-07', 27, ('U13ルール', ('平原隆之介', '大道塾江東'), ('岩崎龍之介', '大道塾大宮西'), '2', '判定', '')), _r
+_r = _kd.parse(read('kudo_2026ota.html'))
+assert (_r[0], len(_r[3]), _r[3][1]) == ('2026-02-01', 30, ('ジュニアA', 2, '江上 漆', '', '大道塾新宿西支部')), _r
+import standup_ama as _su
+_r = _su.parse('<h2><span class="event_cat">試合結果</span>11/29(日)第29回Stand upアマチュアin東京　結果</h2><p>2026年11月29日(日)</p><p>会場：サウス東京ANNEX</p><p>◆Stand upワンマッチ</p><p>Cクラス小学生部-30㎏</p><p>松本 中（TARGET）判定勝ち</p><p>◆Stand upトーナメント</p><p>Bクラス中学生部-55㎏</p><p>優勝 山田 太郎（TARGET）</p><p>準優勝 鈴木 次郎（BAURO）</p></section>', 'https://standup-kick.com/amanews/result/2026/12/01/4904/')
+assert _r[1:4] == ('2026-11-29', '第29回Stand upアマチュアin東京', '東京・ゴールドジムサウス東京アネックス') and [x[1:] for x in _r[4]] == [(1, '山田 太郎', 'TARGET'), (2, '鈴木 次郎', 'BAURO')] and _r[4][0][0] == 'Stand up Bクラス 中学生部-55kg', _r
+print('新空手・空道・Stand up の公式の結果 ok')

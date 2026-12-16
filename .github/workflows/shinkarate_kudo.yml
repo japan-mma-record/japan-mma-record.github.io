@@ -1,0 +1,34 @@
+name: 新空手・空道（北斗旗）・Stand up アマチュアの公式の結果の取り込み
+on:
+  schedule:
+    - cron: '23 21 * * 1'   # 毎週火曜 日本時間 6:23
+    - cron: '47 11 * * 4'   # 毎週木曜 日本時間 20:47（予備。同じ結果になるので2回動いてもよい）
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: shinkarate_kudo
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/shinkarate.py
+      - run: python3 fetchers/kudo.py
+        if: always()
+      - run: python3 fetchers/standup_ama.py
+        if: always()
+      - name: 保存
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/shinkarate data/mh_shinkarate data/kudo data/mh_kudo data/standup_ama
+          git diff --cached --quiet && exit 0
+          git commit -m "新空手・空道（北斗旗）・Stand up アマチュアの大会の結果を取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
