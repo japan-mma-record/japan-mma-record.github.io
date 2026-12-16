@@ -90,7 +90,8 @@ def parse(page):
 
 
 def get(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; JapanMMARecordBot/1.0; +https://japan-mma-record.github.io/)', 'Accept-Language': 'en'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; JapanMMARecordBot/1.0; +https://japan-mma-record.github.io/)', 'Accept-Language': 'en',
+                                               'Accept': 'application/json' if url.endswith('.json') else 'text/html,*/*'})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.read().decode('utf-8', 'replace'), 200
