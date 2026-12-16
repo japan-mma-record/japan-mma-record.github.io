@@ -60,7 +60,7 @@ def lines(pdf):
             for ln in p.extract_text_lines(return_chars=True):
                 cs = [str(c['non_stroking_color']) for c in ln['chars']]
                 r = sum(c == RED for c in cs)
-                b = sum(re.match(r'\(0(?:\.0)?, (?:0(?:\.0)?|0\.4\d+), (?:1(?:\.0)?|0\.7\d+)\)$', c) is not None for c in cs)
+                b = sum(re.match(r'\(0(?:\.0|\.3\d+)?, (?:0(?:\.0)?|0\.[45]\d+), (?:1(?:\.0)?|0\.7\d+)\)$', c) is not None for c in cs)
                 out.append((norm(ln['text']), 'red' if r * 2 > len(cs) else 'blue' if b * 2 > len(cs) else ''))
     return out, flag
 
@@ -73,7 +73,13 @@ ONE = re.compile(r'^([○×△])?\s*(?:\[(?:赤|青)\])?\s*([○×△])?\s*([^()
 def parse(L, flag=False):
     blocks, cur = [], None
     for x, c in L:
+        x = re.sub(r'^(?:\(cid:\d+\))+', '○', x)   # PDF の字の番号だけが出る○（相手の × と合わなければ「印が合わない」になる）
+        x = re.sub(r'上\(cid:\d+\)(?= ?(?:飛真|翔真))', '上栁', x)   # 第9回の PDF で読めない「栁」（第3・8回の PDF に字がある）
         m, o = HEAD.match(x), OPEN.match(x)
+        p = cur['L'][-1][0] if cur and cur['L'] else ''
+        if not flag and not m and not o and (p[:1] in '○×△[' or ' VS ' in p) and p.count('(') > p.count(')') and not re.match(r'^[○×△\[]', x):
+            cur['L'][-1] = (p + (' ' if re.search(r'[A-Za-z]$', p) and re.match('[A-Z]', x) else '') + x, cur['L'][-1][1])   # ジムの名前が次の行に続いているもの
+            continue
         if m or o:
             cur = {'no': m[1] if m else str(900 + int(o[1] or 1)), 'title': (m or o)[2], 'L': [], 'open': bool(o)}
             blocks.append(cur)
@@ -100,7 +106,7 @@ def parse(L, flag=False):
                     f.append((m[3] + ('D' if '引き分け' in y[m.end(3):m.end(3) + 5] else '') + ('!' if '欠場' in m[1] else ''), name(m[1]), gym(m[2])))
                 continue
             m = ONE.match(x)
-            if m and len(f) < 2 and not re.match(r'^(?:U\d|一般|\(|注)', x):
+            if m and len(f) < 2 and not re.match(r'^(?:U\d|一般|\(|注|OVER)', x):
                 f.append(((m[1] or m[2] or {'red': '○', 'blue': '△'}.get(c, '×')) + ('!' if re.search('不戦|欠場|棄権', x) else ''), name(m[3]), gym(m[4])))
             elif not f and not ttl:
                 ttl = x
