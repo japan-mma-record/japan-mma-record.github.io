@@ -1,7 +1,8 @@
-"""動画の説明文などから書き写した「区分・回戦・A vs B」の表 → 勝者の分かる試合（作業G 12回目）。
-使い方：python3 fetchers/yt_lists.py 入力 出力 → 出力は fetchers/bjj_reports_add.py で data/bjj_reports/ に足す。
-入力：「=大会id,大会id|出典の住所」の行のあとに「区分§回戦 \\t A \\t Aのジム \\t B \\t Bのジム」。大会が2日に分かれるときは id を並べる（合う方を選ぶ）。
-勝者：後の回戦にも出ている方、または公式の順位が上の方。両方が食い違うとき・分からないときは入れない。ビルドしたあとの _site を見るので、先に build.py を動かす。"""
+"""動画の説明文・DVD の収録内容などから書き写した「区分・回戦・A vs B」の表 → 勝者の分かる試合（作業G 12回目 2026-12-16）。
+使い方：python3 fetchers/yt_lists.py 入力 出力 → 出力は python3 fetchers/bjj_reports_add.py 出力 [--save] で data/bjj_reports/ に足す。
+入力：「=大会id,大会id|出典の住所|」の行のあとに「区分§回戦 TAB A TAB Aのジム TAB B TAB Bのジム」。大会が2日に分かれるときは id を並べる（合う方を選ぶ）。
+勝者：あとの回戦にも出ている方、または公式の順位が上の方。両方が食い違うとき・分からないときは入れない。
+ビルドしたあとの _site を見るので、先に build.py を動かす。「決勝の相手から」と出た名前は、読みが合うか目で確かめる（合わなければ入れない）。"""
 import sys,re,json,unicodedata,collections,os
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N=lambda s: unicodedata.normalize('NFKC',s or '')
@@ -38,15 +39,16 @@ def part(t):
     b=''.join(k for k,p in(('白','白|White'),('青','青|Blue'),('紫','紫|Purple'),('茶','茶|Brown'),('黒','黒(?!茶)|Black'),('灰','灰|Gr[ae]y'),('オレンジ','オレンジ|Orange'),('黄','黄|Yellow'),('緑','緑|Green')) if re.search(p,t,re.I))
     a=re.search(r'(マスター|シニア|Master|Senior)\s*(\d?)',t,re.I); ag=''
     if a: ag={'master':'マスター','senior':'シニア'}.get(a[1].lower(),a[1])+(a[2] or '')
+    elif re.search('プレミリン|ミリン|インファンティウ|インファント',t): ag=re.search(r'プレミリン|ミリン|インファンティウ|インファント\S*?(?=[白灰黄])',t)[0]
     elif re.search('ジュブナイル|Juvenile',t,re.I): ag='ジュブナイル'
     elif re.search('プレティーン|ジュニアティーン|Junior Teen',t,re.I): ag='ジュニアティーン'
     elif re.search('ティーン|Teen',t,re.I): ag='ティーン'
     else: ag='アダルト'
     w=''
-    for k,p in(('ライトフェザー','ライトフェザー|プルーマ|Light ?Feather'),('ミディアムヘビー','ミディアムヘビー|メイオ ?[ペぺ]サード|Medium Heavy'),('スーパーヘビー','スーパーヘビー|スペルペサード|Super Heavy'),('ウルトラヘビー','ウルトラヘビー'),('ルースター','ルースター|ガロ|Rooster'),('フェザー','フェザー|ペナ|Feather'),('ライト','ライト|レーヴ[ィェ]|Light'),('ミドル','ミドル|メジオ|Middle'),('ヘビー','ヘビー|[ペぺ]サード|Heavy'),('オープンクラス','オープン|アブソ|無差別|Open|Absolute')):
+    for k,p in(('ライトフェザー','ライトフェザー|プルーマ|Light ?Feather'),('ミディアムヘビー','ミディアムヘビー|メイオ ?[ペぺ]サード|Medium Heavy'),('スーパーヘビー','スーパーヘビー|スペルペサード|Super Heavy'),('ウルトラヘビー','ウルトラヘビー|ペサディ[シッ]+モ'),('ルースター','ルースター|ガロ|Rooster'),('フェザー','フェザー|ペナ|Feather'),('ライト','ライト|レーヴ[ィェ]|Light'),('ミドル','ミドル|メジオ|Middle'),('ヘビー','ヘビー|[ペぺ]サード|Heavy'),('オープンクラス','オープン|アブソ|無差別|Open|Absolute')):
         if re.search(p,t,re.I): w=k; break
     if not w:  # KGW
-        m=re.search(r'\+?\d+(?:\.\d+)?\s*kg',t,re.I); w=re.sub(r'\s','',m[0]).lower() if m else ''
+        m=re.search(r'[+＋]?\d+(?:\.\d+)?\s*kg',t,re.I); w=re.sub(r'\s','',m[0]).lower() if m else ''
     return f,ag,b,w
 RN=lambda t:(lambda m:m[0] if m else '')(re.search(r'決勝戦?$|準々決勝|準決勝|[1-5]回戦|3位決定戦|Semi Final|Final|1st round|First Round',re.sub('決1回戦','1回戦',N(t).split('/')[0].strip().rstrip('戦')+('' )),re.I))
 def rnd(t):
@@ -79,10 +81,10 @@ for (e,src,p),L in G.items():
             ro=[n for n,_,_ in D[dv]]+[n for x in bd[dv] for n in(x[2],x[4])]
             sc=sum(max([sim(y,n) for n in ro],default=0)>=2 for r in L for y in(r[1],r[3]))
             best.append((sc,i,dv,D[dv],bd[dv]))
-    best.sort(key=lambda z:-z[0])
+    best.sort(key=lambda z:(-z[0],not z[3]))
     if not best and all(len(pod(i))<10 for i in e.split(',')) and p[2]:
         best=[(1,e.split(',')[0],('女子' if p[0] else '')+p[1]+p[2]+'帯 '+p[3]+('級' if p[3]!='オープンクラス' else ''),[],[])]
-    if not best or best[0][0]==0 and len(best)!=1 or len(best)>1 and best[0][0]==best[1][0]:
+    if not best or best[0][0]==0 and len(best)!=1 or len(best)>1 and best[0][0]==best[1][0] and bool(best[0][3])==bool(best[1][3]):
         st['区分不明']+=len(L); print('? 区分',e,p,[(z[0],z[2]) for z in best[:3]],[(r[0],r[1],r[3]) for r in L]); continue
     sc,i,dv,D,bd=best[0]
     def can(y):
@@ -103,7 +105,7 @@ for (e,src,p),L in G.items():
                 if mp[x][1]in(1,2) and not mp[y][1]: mp[y]=((r2 if mp[x][1]==1 else r1)[0],3-mp[x][1]); print('  決勝の相手から',ev[i][3],dv,y,'=',mp[y][0])
     for r in L:
         rn,a,ga,b,gb,_=r; A,ka=mp[a];B,kb=mp[b]; A=A or a;B=B or b
-        fx=lambda n,o: re.sub(r'\s','',N(n)) if re.search('[一-鿿]',o) and nz(n)==nz(o) else o if nz(n)==nz(o) else n
+        fx=lambda n,o: re.sub(r'\s','',N(n)) if re.search('[一-鿿]',o) and nz(n)==nz(o) else o if nz(n)==nz(o) else re.sub(r'\s','',N(o)) if re.search('[一-鿿]',o) and not re.search('[一-鿿]',n) else n
         A=fx(A,a);B=fx(B,b)
         ex=[x for x in bd if {1 if sim(A,n)>=2 or sim(a,n)>=2 else 2 if sim(B,n)>=2 or sim(b,n)>=2 else 0 for n in(x[2],x[4])}=={1,2}]
         w=0
