@@ -40,7 +40,7 @@ VAR = set(PAIR) | set('藪薮薗菌園嵜寄埼棚梛韋偉濱濵齋齊菊')
 
 
 def nf(s):
-    return unicodedata.normalize('NFKC', s.replace('⾧', '長'))
+    return unicodedata.normalize('NFKC', s.replace('⾧', '長')).replace('‐', '-')
 
 
 def fold(s):
