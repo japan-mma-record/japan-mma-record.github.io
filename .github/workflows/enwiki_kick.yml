@@ -21,10 +21,12 @@ jobs:
           python-version: '3.12'
       - if: ${{ inputs.ja == '1' }}
         run: python3 fetchers/jawiki_old_kick.py
-      - if: ${{ inputs.ja != '1' }}
+      - if: ${{ inputs.ja == '2' }}   # 英語・タイ語・日本語の他の言葉の記事（ログに出すだけ）
+        run: OTHER=1 python3 fetchers/enwiki_kick.py
+      - if: ${{ inputs.ja == '' }}
         run: python3 fetchers/enwiki_kick.py
       - name: 保存
-        if: ${{ inputs.ja != '1' }}
+        if: ${{ inputs.ja == '' }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

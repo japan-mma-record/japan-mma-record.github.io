@@ -66,6 +66,44 @@ def search(lang, q):
     return out
 
 
+LANGS = ['fr', 'de', 'nl', 'es', 'it', 'pt', 'ru', 'uk', 'pl', 'ko', 'zh', 'sv', 'no', 'da', 'fi', 'tr', 'cs', 'hr', 'sr', 'id', 'vi', 'ar', 'fa', 'ro', 'hu', 'el', 'bg']
+JPX = re.compile(r'Japon|Japón|Jap[aã]o|Giappone|Japonia|Japonya|Japonsko|Jepang|Nhật|Япон|Токио|Токіо|Осака|Tokio|Tóquio|日本|東京|东京|大阪|일본|도쿄|오사카|اليابان|ژاپن', re.I)
+
+
+def other():
+    """英語・タイ語・日本語の他の言葉の記事（ログに出すだけ。保存しない）。英語版の記事につながる選手と、その言葉のキックの記事を見る。"""
+    en = sorted(x for x in walk('en', ['Category:Kickboxers', 'Category:Muay Thai practitioners', 'Category:Japanese kickboxers', 'Category:Karateka'], 3) if ':' not in x)
+    P = {}
+    for i in range(0, len(en), 50):
+        cont = {}
+        while True:
+            j = api('en', action='query', prop='langlinks', lllimit='max', titles='|'.join(en[i:i + 50]), redirects=1, **cont)
+            for pg in (j.get('query') or {}).get('pages', []):
+                for l in pg.get('langlinks') or []:
+                    if l['lang'] in LANGS:
+                        P.setdefault(l['lang'], set()).add(l['title'])
+            if 'continue' not in j:
+                break
+            cont = {'llcontinue': j['continue']['llcontinue']}
+    for lang in LANGS:
+        for q in ('kickboxing Tokyo', 'muay thai Tokyo', 'kick-boxing Tokyo', 'кикбоксинг Токио', '킥복싱 도쿄', '킥복싱 일본', '踢拳 東京', '泰拳 東京', 'kickboxing Tokio'):
+            P.setdefault(lang, set()).update(search(lang, q)[:500])
+        pages, n = sorted(x for x in P[lang] if ':' not in x), 0
+        for i in range(0, len(pages), 25):
+            j = api(lang, action='query', prop='revisions', rvprop='content', rvslots='main', titles='|'.join(pages[i:i + 25]), redirects=1)
+            for pg in (j.get('query') or {}).get('pages', []):
+                if not pg.get('revisions'):
+                    continue
+                t = pg['revisions'][0]['slots']['main'].get('content', '')
+                if not re.search(r'kick.?box|muay|кикбокс|кікбокс|муай|킥복싱|무에타이|踢拳|泰拳|自由搏击|savate', t, re.I):
+                    continue
+                for r in re.split(r'\n', t) if lang in ('ko', 'zh') else re.split(r'\n\s*\|-|\n\*|\n\n', t):
+                    if re.search(r'\b19[6-9]\d\b', r[:900]) and len(r) < 1800 and (JPX.search(r) or JP.search(r)):
+                        n += 1
+                        print('ROW', lang, pg['title'], re.sub(r'<ref.*?(</ref>|/>)', '', re.sub(r'\s+', ' ', r)).strip()[:420], sep='\t')
+        print('==', lang, '記事', len(pages), '行', n, flush=True)
+
+
 def date(s):
     m = re.search(r'\b(19[6-9]\d)[-/.](\d{1,2})[-/.](\d{1,2})', s)
     if m:
@@ -124,4 +162,4 @@ def run():
 
 
 if __name__ == '__main__':
-    run()
+    other() if os.environ.get('OTHER') else run()
