@@ -3,7 +3,7 @@
 読む所：「過去の大会記録」（manda-dojo.com/yamato-past-record/）に並ぶ大会の名前・日付と、「試合結果」のリンク先の記事。
 書く所：data/mh_yamato/（「大和〜YAMATO〜N」。団体 yamato_fukuoka）。大会の番号は日付。
 記事の形：「▼第3試合」「【大和KICK55kg級・3分3R】」「◯ 岡崎晃志(NEXT STEP GYM／大和KICK55kg級1位)」「2-1」「✕ 万谷稟月(優志塾平安道場)」。
-  大和20（2020年）だけは「浩志(Weed GYM) ：3ラウンド判定勝ち」「VS」「MEGUMI(BEGINNING)」の形。大和19 は1試合ずつ別の記事なので読まない。
+  大和20（2020年）だけは「浩志(Weed GYM) ：3ラウンド判定勝ち」「VS」「MEGUMI(BEGINNING)」の形。大和19 は1試合ずつ別の記事なので手で入れた（2020-08-23）。
   勝ち負けは印（◯ 判定勝ち・◎ KO勝ち・✕ 負け・△ 引き分け）だけで決める。エキシビション・中止は入れない。
 
 使い方: python3 fetchers/yamato.py [--all]   （ふだんは新しい3大会）

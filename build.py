@@ -1261,6 +1261,8 @@ def load():
                                              ('mh_tempest', 'tempest', 'tmp', 'アマチュア（立ち技）', True),
                                              # IMSA+SUKWANCHAI（WINDY SUPER FIGHT の公式。2024年〜。fetchers/windy.py、毎週。作業A 125回目）
                                              ('mh_imsa', 'imsa', 'ims', 'キック', True),
+                                             # TNT アマチュアキックボクシング（Y'ZD ジム主催、2013年の2大会。手で一度だけ。作業A 125回目）
+                                             ('mh_tnt', 'tnt_ama', 'tnt', 'アマチュア（立ち技）', True),
                                              # 大和〜YAMATO〜（九州。萬田道場の公式。2020年〜。fetchers/yamato.py、毎週。作業A 125回目）
                                              ('mh_yamato', 'yamato_fukuoka', 'ymt', 'キック', True),
                                              ('mh_kos', 'king_of_strikers', 'kso', 'キック', True), ('mh_kos_ama', 'king_of_strikers_ama', 'ksa', 'アマチュア（立ち技）', True),
