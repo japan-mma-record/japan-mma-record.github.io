@@ -10,8 +10,8 @@
   ・K-1甲子園・K-1カレッジの試合は、前から data/k1ama_koshien・k1ama_bracket・k1ama_college にあるので入れない。
   ・「欠場」「不戦」「失格」の試合、印や線から勝った方が決められない試合は入れない（ログに出る）。
 
-  ・R・時間は結果に書かれていない。公式の「ルール対比表」（2023年2月1日・2025年10月3日・2026年5月22日の改正版とも同じ）のワンマッチの試合時間
-    （A 2分2R・B 1分30秒2R・C 1分2R、延長なし）を、2023年2月からの大会の判定・引き分けの試合だけに入れる（full_time。作業B 18回目）。
+  ・R・時間は結果に書かれていない。公式の「ルール対比表」（大会のページの「ルール対比表」の PDF。2020年8月11日〜2026年5月22日の6つの版と、2017年9月の実施要項）の
+    ワンマッチの試合時間（延長なし）を、2017年9月からの大会の判定・引き分けの試合だけに入れる（full_time。作業B 18・20回目）。
     トーナメント（1R＋延長）、ポイント先取・KO・先取の点に届いた試合（途中で終わる）、別のルールの THE MASTERS・ミドル・グランド・プレステージファイトには入れない。
 
 使い方: python3 fetchers/k1_ama.py          まだ読んでいない新しい大会だけ（終わって60日以内で試合の少ない大会は読み直す）
@@ -92,19 +92,55 @@ def nm(s):
     return re.sub(r'[\s　]+', '', N(s)) if re.search(r'[ぁ-んァ-ヶ一-龥]', s) else re.sub(r'\s+', ' ', N(s)).strip()
 
 
-RULE_FROM = '2023-02-01'   # ルール対比表（https://img.k-1.co.jp/pdf/ama/rule_2023.pdf・rule_2025.pdf・202605_all.pdf）。改正されたらここを直す
+RULE_FROM = '2022-04-01'   # ルール対比表（2022年4月1日・11月1日・2023年2月1日〔https://img.k-1.co.jp/pdf/ama/rule_2023.pdf〕・rule_2025.pdf・202605_all.pdf。ワンマッチの時間はどれも同じ）。改正されたらここを直す
 RULE = {'A': ('2', '2:00'), 'B': ('2', '1:30'), 'C': ('2', '1:00')}
+# その前の版（第18回〔2017年9月3日〕の実施要項 https://www.k-1.co.jp/lib/uploads/amadata/29/pdf1YusLFrNk.pdf と、2020年8月11日・2021年9月3日の改正版。どれも同じ。作業B 20回目）
+#   A 2分2R・B 1分30秒2R・C は一般とマスターズ 3分1R、中学生 2分1R、小学生 1分2R。先取の点は一般・マスターズ・中学生の C が7、小学生は技あり2回で KO
+OLD_FROM = '2017-09-01'
+OLD_C = {'一般': ('1', '3:00'), '中学生': ('1', '2:00'), '小学生': ('2', '1:00')}
+# トーナメントは1R＋延長。「延長判定」と書き分けてある（延長の試合が十分にある）大会だけ、書いてない判定を本戦の時間にする
+TOUR = ('2020-01-19', '2020-03-15')
+
+
+def kind(title):
+    """見出し → (一般／中学生／小学生, クラス)。決められないときは None"""
+    t = N(title)
+    if re.search(r'THE ?MASTERS|ミドル|グランド|プレステージ|甲子園|カレッジ|エキシ|[SAB]クラス.*[ABC]クラス', t):
+        return None
+    c = set(re.findall(r'([A-Z])クラス', t))
+    k = {v for p, v in (('チャレンジ|マスターズ|一般', '一般'), ('ジュニア|中学', '中学生'), ('キッズ|小学', '小学生')) if re.search(p, t)}
+    if len(c) != 1 or len(k) != 1 or c - set('ABC'):
+        return None
+    return k.pop(), c.pop()
 
 
 def full_time(date, title, meth):
-    """ワンマッチの判定・引き分け → (R, 時間)。決められないときは ('', '')"""
-    m = re.search(r'(?:^|試合 )(?:チャレンジ|マスターズ|ジュニア|キッズ)(?:（[^）]*）)?\s*([ABC])クラス', title or '')
-    if not m or date < RULE_FROM or 'ワンマッチ' not in title or not re.match(r'判定|ポイント判定|引き分け', meth or ''):
+    """判定・引き分け → (R, 時間)。1R のクラスの KO・先取は R だけ。決められないときは ('', '')"""
+    q, meth = kind(title or ''), meth or ''
+    if not q or date < OLD_FROM:
         return '', ''
-    kid, pts = 'キッズ' in title, max(map(int, re.findall(r'\d+', meth.split('判定')[-1])), default=0)
-    if (kid and (m[1] == 'C' or date < '2026-05-22') and pts >= 3) or (not kid and m[1] == 'C' and pts >= 5):
+    who, c = q
+    dec = re.match(r'判定|ポイント判定|引き分け', meth)
+    if date in TOUR and 'トーナメント' in title:
+        if not re.match(r'判定\d', meth) or re.search('3位', title):
+            return '', ''
+        return '1', '1:30' if who != '一般' else '3:00' if c == 'A' and re.search(r'(?<!準)(?<!準々)決勝', title) else '2:00'
+    if 'ワンマッチ' not in title or 'トーナメント' in title:
+        return '', ''
+    pts = max(map(int, re.findall(r'\d+', meth.split('判定')[-1])), default=0) if dec else 0
+    if date < RULE_FROM:
+        if c != 'C':
+            return RULE[c] if dec and not (who == '小学生' and 'ポイント' in meth and pts >= 2) else ('', '')
+        if who == '小学生':
+            return OLD_C[who] if dec and not ('ポイント' in meth and pts >= 2) else ('', '')
+        if dec and pts < 7:
+            return OLD_C[who]
+        return ('1', '') if dec or re.match(r'T?KO$|ポイント先取', meth) else ('', '')
+    if not dec:
+        return '', ''
+    if (who == '小学生' and (c == 'C' or date < '2026-05-22') and pts >= 3) or (who != '小学生' and c == 'C' and pts >= 5):
         return '', ''   # 先取の点（小学生3・一般と中学生の C クラス5）に届いた試合は、途中で終わっているかもしれない
-    return RULE[m[1]]
+    return RULE[c]
 
 
 # ---- 2020年3月までのページ

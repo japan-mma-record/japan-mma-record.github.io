@@ -8,6 +8,7 @@
 RISE ZERO（プロ）の試合は RISE の公式の結果から入っているので、ここでは入れない。
 
 使い方: python3 fetchers/kaminarimon.py ページのフォルダ（out/番号.html） 住所の一覧のファイル
+        python3 fetchers/kaminarimon.py fill   （空いている R・時間に、クラスごとの試合時間を入れる）
 """
 import os
 import re
@@ -92,7 +93,57 @@ def parse(ls, url):
 NG = {('20100606', '3'), ('20090628', '21'), ('20090614', '3'), ('20090222', '17'), ('20170604', '15'), ('20160228', '2'), ('20150809', '9'), ('20121028', '7')}
 
 
+# R・時間（作業B 20回目）。結果のページには書かれていないので、主催者のクラスごとの試合時間から入れる。ワンマッチに延長は無い（各クラス別ルールの紹介）。
+#   2018年3月まで：2009年の公式の結果のページの見出し（「Cクラス 3分1R/7ポイント制」「Bクラス 2分2R」「中学生Bクラス 1分30秒2R」「マスターBクラス 2分1ラウンド」など）と、
+#     2015年6月7日の大会の公式の募集（https://ameblo.jp/rise-2003/entry-12023753594.html。全クラスの表）。大会に出た選手のジムの記録に R・時間のある 2012〜2017年の試合とも全部合う。
+#   2018年4月15日から：「KAMINARIMONルール一覧（大森GG版）2018年更新」の PDF（公式の「大会情報/8月4日-東京大森大会」から開ける）と、2019年の公式の募集。
+#   2018年1月〜4月14日は、どちらの時間か分からないクラス（C・B・トライアルB）には入れない。福岡大会（RISE WEST）は別のルールなので使わない。
+T21, T22, T132, T31 = ('1', '2:00'), ('2', '2:00'), ('2', '1:30'), ('1', '3:00')
+SAME = {'ジュニアC': T21, '中学生C': T21, 'ジュニアスターティングC': T21, 'ジュニアB': T21, 'ジュニアA': T132, '中学生B': T132, 'マスターズC': T21, 'マスターズB': T21, 'A': T22, '女子A': T22}
+OLD = dict(SAME, **{'C': T31, '女子C': T31, 'トライアルB': T31, '女子トライアルB': T31, 'B': T22, '女子B': T22, '特別B': T22, '高校生B': T22})
+NEW = dict(SAME, **{'C': T21, '女子C': T21, 'トライアルB': T21, '女子トライアルB': T21, 'B': T132})
+NEW2 = dict(NEW, **{'女子B': T132, '高校生B': T132})   # 2018年12月2日の大会から（その前の8か月は出典が無い）
+
+
+def full_time(date, title, meth):
+    """判定・引き分け → (R, 時間)。1R のクラスの KO は R だけ。決められないときは ('', '')"""
+    t = re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', title or '')).replace('アマチュア ', '').strip()
+    m = re.fullmatch(r'(女子|一般)?(ジュニア・?スターティング|ジュニア|中学生|高校生|マスターズ?|特別|トライアル)?([ABC])クラス(女子)?(?:ワンマッチ)?(?: ?(?:[-+〜~]?\d+(?:\.\d)?kg(?:級|契約)?|重量級))?', t)
+    if not m:
+        return '', ''
+    k = ('女子' if m[1] == '女子' or m[4] else '') + (m[2] or '').replace('・', '').replace('マスターズ', 'マスター').replace('マスター', 'マスターズ') + m[3]
+    f = (SAME if '2018-01-01' <= date < '2018-04-15' else OLD if date < '2018-04-15' else NEW if date < '2018-12-02' else NEW2).get(k)
+    if not f:
+        return '', ''
+    if re.match(r'判定|ポイント判定|引き分け', meth or '') and '延長' not in meth:
+        q = [int(x) for x in re.findall(r'\d+', meth.split('ポイント')[-1])] if 'ポイント' in meth and k.endswith('C') else []
+        if 'ポイント' in meth and k.endswith('C') and (len(q) != 2 or abs(q[0] - q[1]) >= 7 or date < '2010-12-01' and max(q) >= 7):
+            return (f[0], '') if f[0] == '1' else ('', '')   # 7点差（2010年までは7点先取）で途中で終わっているかもしれない
+        return f
+    return ('1', '') if f[0] == '1' and re.match(r'T?KO', meth or '') else ('', '')
+
+
+def fill():
+    """python3 fetchers/kaminarimon.py fill … data/mh_kaminarimon/bouts.tsv の空いている R・時間に入れる"""
+    import csv
+    ev = {r['sb_id']: r for r in csv.DictReader(open(os.path.join(OUT, 'events.tsv'), encoding='utf-8'), delimiter='\t')}
+    fn = os.path.join(OUT, 'bouts.tsv')
+    rd = csv.DictReader(open(fn, encoding='utf-8'), delimiter='\t')
+    rs, h, n = list(rd), rd.fieldnames, [0, 0]
+    for r in rs:
+        e = ev[r['sb_id']]
+        x = full_time(e['date'], r['title'], r['method']) if '福岡' not in e['name'] + e['venue'] else ('', '')
+        if x[0] and not r['time'] and r['round'] in ('', x[0]):
+            n[0 if x[1] else 1] += 1
+            r['round'], r['time'] = x
+    with open(fn, 'w', encoding='utf-8', newline='') as f:
+        f.write('\t'.join(h) + '\n' + ''.join('\t'.join(r.get(k) or '' for k in h) + '\n' for r in rs))
+    print('R・時間 %d 試合、R だけ %d 試合' % tuple(n))
+
+
 def main():
+    if sys.argv[1:] == ['fill']:
+        return fill()
     ev, bt = [], []
     for i, u in enumerate((x.strip() for x in open(sys.argv[2], encoding='utf-8')), 1):
         p = urllib.parse.unquote(u)
