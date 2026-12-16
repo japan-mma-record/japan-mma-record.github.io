@@ -1995,5 +1995,7 @@ assert _gp.parse('<h1>x</h1><p>June 28th - 30th, 2024</p><b>3</b><h3>Location</h
 print('IBJJF の大会ページの日付と会場 ok')
 import ibjjf_old as _go
 assert _go.old_events('<a class="event-year-result" data-n="Pan Jiu-Jitsu IBJJF Championship" data-y="2003" href="/events/results/2003-pan-jiu-jitsu-ibjjf-championship">2003</a><a class="event-year-result" data-n="x" data-y="2024" href="/events/9/results">2024</a>') == [('2003-pan-jiu-jitsu-ibjjf-championship', '2003')]
-assert [(r['name_en'], r['why']) for r in _go.rows('s', '2003', _p, _T, set(), set())] == [('Chikara Yoshinaga', 'team'), ('Taro Yamada', 'team' if _gs.team_tier('Splash', _T) else 'romaji')]
+_op = ("<h3 class=\"category mt-4\">Adult / Blue / Male / Light</h3><td class='place'>1</td> <td class='athlete-academy'> <div class='athlete-name'>Taro Yamada</div> <div class='academy-name'>Claudio Franca BJJ</div></td>"
+       "<td class='place'>2</td> <td class='athlete-academy'> <div class='athlete-name'>John Smith</div> <div class='academy-name'>Gracie Barra</div></td>")
+assert [(r['name_en'], r['why'], r['have']) for r in _go.rows('s', '2003', _op, [], set(), set())] == [('Taro Yamada', 'romaji', '')]
 print('IBJJF の昔の結果ページの候補 ok')
