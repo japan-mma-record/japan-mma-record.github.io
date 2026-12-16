@@ -1,6 +1,6 @@
 """取り込みプログラムが、保存してある本物の公式ページ（tests/）を正しく読めるか確かめる。
 公式サイトの作りが変わったときは、新しいページを tests/ に保存し直し、ここの確認も合わせて直す。"""
-import os, sys
+import glob, os, sys
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
 from common import text_lines
 import pancrase, deep, shooto, rizin, grachan, wardog, upcoming
@@ -1518,6 +1518,25 @@ with tempfile.TemporaryDirectory() as _d:
     assert trim_site.trim(_d, 10000)[0] == _t and os.path.exists(_d + '/data/bouts.json')
     _s3, _m3, _g3 = trim_site.trim(_d, _t - 501)
     assert _g3 == {'f/n1.html'} and not os.path.exists(_d + '/data/bouts.json') and os.path.exists(_d + '/f/f1.html') and open(_d + '/sitemap-1.xml').read() == '<url><loc>https://a/f/n2.html</loc></url>'
+# 大きすぎるときは、どのページにも同じ部分を h.js にまとめる（126回目）
+_hd, _ft, _nt = '<header class=top>見出し</header>', '<footer class=ft>下</footer>', '<p class=sub style=font-size:13px>※日本で開かれた大会の戦績です</p>'
+_pg2 = lambda x: f'<html><head><title>{x}</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?a">\n<link rel="stylesheet" href="../style.css">\n</head><body>{_hd}<main>{x}{_nt}</main>{_ft}</body></html>'
+_c = trim_site.parts(_pg2('甲'))
+assert _c['top'] == _hd and _c['foot'] == _ft and _c['note'] == _nt and _c['font']
+assert trim_site.share(_pg2('乙'), _c) == '<html><head><title>乙</title>\n<link rel="stylesheet" href="../style.css">\n<script src=../h.js></script><main>乙<script>N()</script></main><script>F()</script>'
+assert trim_site.share(_pg2('乙').replace('見出し', 'ほか'), _c) == _pg2('乙').replace('見出し', 'ほか')   # 同じでないページはそのまま
+with tempfile.TemporaryDirectory() as _d:
+    os.makedirs(_d + '/f'); os.makedirs(_d + '/e')
+    for _p2 in ('f/n1.html', 'f/f1.html', 'e/e1.html'):
+        open(os.path.join(_d, _p2), 'w').write(_pg2('丙' * 400))
+    _t = trim_site.total(_d)
+    _s4, _m4, _g4 = trim_site.trim(_d, _t - 1)
+    assert not _g4 or _g4 == {'f/n1.html'}
+    assert os.path.exists(_d + '/h.js') and 'h.js' in open(_d + '/e/e1.html').read() and _s4 == trim_site.total(_d), (_s4, trim_site.total(_d))
+# build.py が作る本物のページの形が変わって、まとめられなくなっていないか（いちばん新しい _site があるときだけ）
+for _p2 in glob.glob('_site/f/n*.html')[:1]:
+    _x = open(_p2, encoding='utf-8').read()
+    assert 'h.js' in _x or all(trim_site.parts(_x)[k] for k in ('top', 'foot', 'font')), _p2
 print('htmlslim・trim_site ok')
 # 今後の予定：Fighting NEXUS 公式の年間スケジュールと対戦カード、ゴング格闘技の大会日程（119回目）
 _ns = upcoming.parse_nexus_schedule(read('nexus_schedule.html'))
@@ -1685,6 +1704,17 @@ _l = read('rise_nova_20250914.txt').split('\n')
 _e, _b = rise_nova.parse(_l[1:], _l[0])
 assert _e['date'] == '2025-09-14' and _e['venue'] == '北海道・北ガスアリーナ札幌46' and len(_b) == 46, (_e, len(_b))
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['fighter2'], _b[0]['winner'], _b[0]['method']) == ('秋田桜輝', 'S-ROUND', '池田壮摩', '1', 'KO') and (_b[1]['winner'], _b[1]['method']) == ('2', 'ポイント判定7-4') and _b[2]['winner'] == 'draw', _b[:3]
+# 「第39.5試合」（当日に足された試合）と、KAMINARIMON（RISE Nova の前の名前）・ギーラームエ・アマチュアREBELS の昔の書き方（作業A 126回目）
+_q = rise_nova.parse(['2022年10月9日 東京・大森ゴールドジム大会', '▼第39試合 Cクラス -60㎏', '○甲山 太郎（Aジム）', '【判定 3-0】', '×乙川 次郎（Bジム）', '▼第39.5試合 Bクラス -60㎏', '×丙田 三郎（Cジム）', '【1R TKO】', '○丁野 四郎（Dジム）', '▼第40試合 Bクラス -60㎏', '△甲山 太郎（Aジム）', '【判定 1-0】', '△丁野 四郎（Dジム）'], 'x/y20221009/')[1]
+assert [(x['match_no'], x['winner'], x['method']) for x in _q] == [('39', '1', '判定3-0'), ('5039', '2', 'TKO'), ('40', 'draw', '引き分け（判定1-0）')], _q
+import kaminarimon as _km, killamuay as _kl, rebels_ama as _ra   # noqa: E402
+_e, _q = _km.parse(['≪試合結果≫2009.4.26(sun) ゴールドジムサウス東京アネックス', '▼第1試合 中学生Bクラス -46kg', '× 甲山一磨（AGYM） 【判定 0-3】 乙川翔吾（総合格闘技道場B） ○', '▼Cクラス -60㎏', '○丙田 剛（C）※', 'P 4-2', '×丁野 宏（D）', 'RISE Nova TOP'], 'x/')
+assert _e['date'] == '2009-04-26' and [(x['fighter1'], x['winner'], x['method']) for x in _q] == [('甲山一磨', '2', '判定3-0'), ('丙田剛', '1', 'ポイント判定4-2')], (_e, _q)
+_e, _q = _kl.parse(['ギーラームエ 7', '2022年11月20日（日）ゴールドジムサウス東京アネックス', '第1試合 25kg契約 Bクラス', '甲山 元暉（YKジム） VS 乙川 愛唯（TSK Japan）○', '1RKO', '第2試合 -24kg 1回戦', '○丙田 大空（Cジム）', '丁野 知樹（Dジム）', '3-0'], 'x')
+assert _e['name'] == 'ギーラームエ 7' and [(x['fighter1'], x['winner'], x['method'], x['round']) for x in _q] == [('甲山元暉', '2', 'KO', '1'), ('丙田大空', '1', '判定3-0', '')], (_e, _q)
+assert _ra.result('判定0-0 延長0-3', '2') == ('2', '延長判定3-0', '', '') and _ra.result("KO 2R 1'16", '1') == ('1', 'KO', '2', '1:16') and _ra.result('判定1-0 延長0-0', 'draw')[1] == '引き分け（延長判定0-0）'
+import saenchai_ama as _sa0   # noqa: E402
+assert _sa0.bout(['甲山拓(AGYM) VS 乙川也(BGYM)', '反則負け ○'])[2:] == ('2', '反則') and _sa0.bout(['甲山拓(AGYM) VS 乙川也(BGYM)', '○ 判定 ×'])[2:] == ('1', '判定')
 assert rise_nova.fighter('○大家 晴人 おおや はると KKC越谷 ※') == ('○', '大家晴人', 'KKC越谷') and rise_nova.fighter('×廣瀬龍臣　TSK japan　※') == ('×', '廣瀬龍臣', 'TSK japan')
 import nmf_brave   # 東北格闘技連合会 BRAVE-57 の PDF（左右に分けて読んだ文字）と、BRAVE-28 のブログの本文（作業E 14回目）
 _b = nmf_brave.parse_pdf(read('nmf_brave_57.txt').split('\f==\n'), '57')

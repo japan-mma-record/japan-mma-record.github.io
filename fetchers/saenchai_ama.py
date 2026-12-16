@@ -6,7 +6,11 @@
   階級とクラスは前の行の見出し（「少年部」「Bクラス」「３０Kg」）。見出しが試合の番号の後ろにある大会もある。
   印の無い試合（対戦カードだけ・結果の書き忘れ）と「勝敗なし」は入れない。第51回（2025年12月6日）は対戦カードだけなので入らない。
 
+昔の大会（第36〜50回、2016〜2025年）は別のページ http://www.saenchai-gym.com/amataikai.html にある（作業A 126回目）。大会の日付と名前の書き方が大会ごとに違うので、
+  大会の境目の行を OLD に書いて一度だけ読んだ（`--old 保存したページ`）。第47回（2019年12月1日）は対戦カードだけで結果が無い。書いた大会は毎週の取り込みでも消えない。
+
 使い方: python3 fetchers/saenchai_ama.py [保存したページのファイル]
+       python3 fetchers/saenchai_ama.py --old 保存したページのファイル
 """
 import collections
 import html
@@ -22,10 +26,19 @@ OUT = os.path.join(S.ROOT, 'data', 'mh_saenchai_ama')
 URL = 'http://www.saenchai-gym.com/amataikai2019.html'
 VEN = [('GENスポーツパレス', '東京・GENスポーツパレス'), ('墨田区', '東京・墨田区総合体育館'), ('新宿FACE', '東京・新宿FACE')]
 VENUE = {'2026-12-05': '東京・墨田区総合体育館'}   # ページに会場が書かれていない大会（公式のトップページの日程にある）
-ALIAS = {'中村芹蘭': '中村芹籣', '岡村智憲': '岡村知憲', '井野瀬遙輝': '井野瀬遥輝', '櫻井颯斗': '櫻井颯人'}   # 同じジムで漢字が1字違うもの
+ALIAS = {'中村芹蘭': '中村芹籣', '岡村智憲': '岡村知憲', '井野瀬遙輝': '井野瀬遥輝', '櫻井颯斗': '櫻井颯人',
+         # 作業A 126回目（同じジムで、ほかの大会ではいつも右の書き方）
+         '玉城雅範': '五城雅範', '山下歩夢': '山下夢歩', '戸部汐太': '戸部汐汰', '新井晧太': '新井皓太', '日野原晴美': '日野原晴海', '清水柊煕': '清水柊熙', '櫻井楓人': '櫻井颯人', '田中瑛琉': '田中瑛流', '神野夏樹': '神野夏輝', '中村遙真': '中村遥真', '青柳晉一朗': '青柳晋一朗', '青柳晉一郎': '青柳晋一朗', '氾三士郎': '范三士郎'}   # 同じジムで漢字が1字違うもの
 GYM = [(r'^P\.?K ?ムエタイジム$', 'P.Kムエタイジム'), (r'^TSKJAPAN$', 'TSK JAPAN'), (r'^HIDEGYM$', 'HIDE GYM'), (r'^CYCLONEGYM$', 'CYCLONE GYM'), (r'^BURNINGGYM$', 'BURNING GYM'), (r'^BANGBANGGYM$', 'BANGBANG GYM'), (r'^TRYHARDGYM$', 'TRY HARD GYM'),
        (r'^K-1 ?GYM ?WOLF$', 'K-1 GYM WOLF'), (r'^FLYSKYGYM$', 'FLYSKY GYM'), (r'^AKTGYM$', 'AKT GYM'), (r'^エムトーン$', 'エムトーンジム'), (r'^ラジャサクレック$', 'ラジャサクレックムエタイジム'), (r'^シリラックジャパン$', 'シリラックジャパンムエタイジム'),
        (r'^マイウエイジム$', 'マイウェイジム'), (r'^センチャイムタイジム', 'センチャイムエタイジム'), (r'^KNOCK ?OUT ?クロスポイント大泉$', 'KNOCK OUTクロスポイント大泉'), (r'^RIKIX百合丘$', 'RIKIX百合ヶ丘')]
+OLDURL = 'http://www.saenchai-gym.com/amataikai.html'
+# 昔の大会の（回, 日付, 会場, その大会の始まりの行にある言葉）。新しい順。日付が書かれていない第37・47・48回は、同じ日のプロの大会の日付
+_HK = '東京・ひがしんアリーナ（墨田区総合体育館）'
+OLD = [(50, '2025-03-22', _HK, '^2025年3月22日'), (49, '2024-11-09', _HK, '^MuayThaaiOpen49'), (48, '2024-08-24', _HK, '^MuayThaiOpen48'), (47, '2019-12-01', '東京・新宿FACE', '^MuayThaiOpen47'),
+       (46, '2019-09-29', '東京・新宿FACE', '^2019年9月29日'), (45, '2019-07-28', '東京・新宿FACE', '^MuayThaiOpen45'), (44, '2019-02-24', '東京・新宿FACE', '^MuayThaiOpen44'), (43, '2018-11-25', '東京・新宿FACE', '^MuayThaiOpe43'),
+       (42, '2018-07-22', '東京・新宿FACE', '^MuayThaiOpen42 アマチュア大会対戦表'), (41, '2018-04-30', '東京・新宿FACE', '^2018年4月30日'), (40, '2017-11-26', '東京・新宿FACE', '^2017年11月26日'), (39, '2017-07-09', '東京・新宿FACE', '^2017年7月9日'),
+       (38, '2017-04-02', '東京・新宿FACE', '^MuayThaiOpen38'), (37, '2016-12-25', '東京・ディファ有明', '^MuayThaiOpen37'), (36, '2016-10-02', '東京・新宿FACE', '^MuayThaiOpen36')]
 HEAD = re.compile(r'^(.*?)第?\s*(\d[\d ]*)\s*試合\s*(.*)$')
 MARK = re.compile(r'[〇○◯×]')
 WT = re.compile(r'\d{2}(?:\.\d)?\s*kg(?:級|契約)?|(?:S[・/ ]?)?(?:ミニマム|フライ|バンタム|フェザー|ライトヘビー|ライト|ウ[エェ]ルター|ミドル|ヘビー|クルーザー)級?', re.I)
@@ -44,7 +57,7 @@ def fighter(s):
     if not m:
         return None
     n = re.sub(r'[」」\]]', '', m[1]).strip()
-    g = re.sub(r'\s*\)+\s*$', '', m[2]).strip()
+    g = re.sub(r'\s*\).*$', '', m[2]).strip()
     n = n if re.fullmatch(r"[A-Za-z .\-']+", n) else re.sub(r'\s+', '', n)
     for p, r in GYM:
         if re.search(p, re.sub(r'(?<=[A-Z]) (?=[A-Z])', '', g).upper() if p[1].isascii() and not p.startswith('^(?') else g):
@@ -57,6 +70,15 @@ def bout(buf):
     """1試合分の行：((名前, ジム), (名前, ジム), 勝者, 決まり手, 見出し) か None"""
     t = ' '.join(buf)
     ms = MARK.findall(t)
+    if '反則負け' in t and len(ms) == 1:   # 「反則負け　〇」＝左の選手の反則負け（「〇　反則負け」は右）
+        left = t.index('反則負け') < t.index(ms[0])
+        ms = ['×', '○'] if left else ['○', '×']
+        t = t.replace('反則負け', ' ')
+        dq = True
+    else:
+        dq = False
+    dec = '判定' in t
+    t = t.replace('判定', ' ')
     draw = 'ドロー' in t
     ko = re.search(r'\bT?KO\b(?! ?クロス)', re.sub(r'KNOCK ?OUT', '', t))
     if not draw and sorted(ms) != ['×', '○']:
@@ -71,7 +93,7 @@ def bout(buf):
     if not a or not b or not a[0] or not b[0] or '探し中' in b[0]:
         return None
     w = 'draw' if draw else '1' if ms[0] == '○' else '2'
-    return a, b, w, '引き分け' if draw else ko[0] if ko else ''
+    return a, b, w, '引き分け' if draw else ko[0] if ko else '反則' if dq else '判定' if dec else ''
 
 
 def parse(ls):
@@ -151,11 +173,39 @@ def parse(ls):
     return out
 
 
+def old_sections(ls):
+    """昔の大会のページを大会ごとに分け、見出しの行をそろえて parse() に渡す"""
+    at = [next((i for i, x in enumerate(ls) if re.search(o[3], x)), None) for o in OLD]
+    out = []
+    for n, (no, d, v, _) in enumerate(OLD):
+        a, b = at[n], at[n + 1] if n + 1 < len(OLD) else len(ls)
+        if a is None or b is None or b <= a:
+            print('見つからない大会:', no)
+            continue
+        y, m, dd = d.split('-')
+        sec = [re.sub(r'(?<=[ぁ-んァ-ヶ一-龥])(?=TSKJapan\)$)|(?<=[ぁ-んァ-ヶ一-龥])(?=TSKJapan\) )', '(', x) for x in ls[a:b] if not re.match(r'^MuayThaa?iOpe', x)]
+        for e, rows in parse([f'MuayThaiOpen{no} {y}年{int(m)}月{int(dd)}日'] + sec):
+            rows = [r for r in rows if '不戦勝' not in r['gym2']]
+            seen = set()
+            for r in rows:   # 同じ番号が2回ある大会（第46回の第5試合）
+                while r['match_no'] in seen:
+                    r['match_no'] = str(int(r['match_no']) + 100)
+                seen.add(r['match_no'])
+            out.append((dict(e, venue=v, url=OLDURL), rows))
+    return out
+
+
 def main():
+    if sys.argv[1:2] == ['--old']:
+        return write(old_sections(text(open(sys.argv[2], encoding='utf-8', errors='replace').read())))
     pg = open(sys.argv[1], encoding='utf-8', errors='replace').read() if len(sys.argv) > 1 else S.get(URL)
+    write(parse(text(pg)))
+
+
+def write(got):
     old = collections.Counter(b['sb_id'] for b in S.read(os.path.join(OUT, 'bouts.tsv')))
     oldv = {e['sb_id']: e['venue'] for e in S.read(os.path.join(OUT, 'events.tsv'))}
-    res = [(e, b) for e, b in parse(text(pg)) if len(b) >= 5 and len(b) >= old[e['sb_id']] * 0.8]   # 急に少なくなったときは前の試合を残す
+    res = [(e, b) for e, b in got if len(b) >= 5 and len(b) >= old[e['sb_id']] * 0.8]   # 急に少なくなったときは前の試合を残す
     if not res:
         sys.exit('試合が1つも読めなかった（ページの形が変わった？）: ' + URL)
     for e, _ in res:

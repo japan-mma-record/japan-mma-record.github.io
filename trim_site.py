@@ -5,10 +5,13 @@ update.yml の「サイトを作る」のあとで動く。ふだん（LIMIT よ
   1. data/bouts.json … data/b/<年>.json と同じ中身を1つにまとめたもの。画面は使っていない（xpost.py は無ければ data/b/ を読む）
   2. 名前だけの選手（番号 n…）の静的ページの <head> の中の、画面に出ない検索エンジン・共有カード向けの書き足し（構造化データと、title・description・
      canonical と同じことをもう一度書いている og:description・og:type・og:url）。ページの見え方は変わらない。共有カードは description を使う（123回目）
-  3. それでも超えるとき：名前だけの選手（番号 n…）の静的ページ f/n….html を、小さい（試合の少ない）ものから。
+  3. どのページにもまったく同じものが入っている上の見出し（ロゴ・メニュー・検索の欄）・下の欄・フォントの読み込みと、選手ページの「※日本で開かれた大会…」の
+     注意書きを、1つの小さなファイル h.js にまとめて、各ページはそれを読む（126回目）。ブラウザーで見える画面はまったく同じ。
+     まず名前だけの選手のページ、まだ超えるときは残りの静的ページ（f・e・p）も。1ページ 約2KB 減る
+  4. それでも超えるとき：名前だけの選手（番号 n…）の静的ページ f/n….html を、小さい（試合の少ない）ものから。
      そのページへのリンクは 404.html がサイト内の選手の画面（index.html#f-番号）に移すので、今までどおり見られる。サイトマップからも外す
 使い方: python3 trim_site.py [_site]"""
-import glob, os, re, sys
+import glob, json, os, re, sys
 
 LIMIT = 1_045_000_000
 
@@ -26,6 +29,35 @@ def lean(page):
     for r in _LEAN:
         h = r.sub('', h)
     return h + page[max(i, 0):]
+
+
+_TOP = re.compile(r'</head><body>(<header class=top>.*?</header>)', re.S)
+_FOOT = re.compile(r'<footer class=ft>.*?</footer>', re.S)
+_FONT = re.compile(r'<link rel="stylesheet" href="https://fonts\.googleapis[^"]*">\n')
+_NOTE = re.compile(r'<p class=sub style=[^ >]*>※日本で開かれた大会[^<]*</p>')
+
+
+def parts(page):
+    """どのページにも同じ部分（上の見出し・下の欄・フォント・注意書き）を取り出す。無いものは空"""
+    g = lambda r, n=0: (lambda m: m[n] if m else '')(r.search(page))
+    return {'top': g(_TOP, 1), 'foot': g(_FOOT), 'font': g(_FONT), 'note': g(_NOTE)}
+
+
+def shared_js(c):
+    q = lambda t: json.dumps(t, ensure_ascii=False).replace('</', '<\\/')
+    return (f'document.write({q(c["font"] + "</head><body>" + c["top"])});\n'
+            f'function F(){{document.write({q(c["foot"])})}}\nfunction N(){{document.write({q(c["note"])})}}\n')
+
+
+def share(page, c):
+    """同じ部分を h.js の読み込みに置きかえる。少しでも違うページは、そのまま返す"""
+    a = '</head><body>' + c['top']
+    if not c['top'] or not c['foot'] or page.count(a) != 1 or page.count(c['foot']) != 1 or page.index(a) > page.index(c['foot']):
+        return page
+    page = page.replace(c['font'], '', 1) if c['font'] else page
+    page = page.replace(a, '<script src=../h.js></script>').replace(c['foot'], '<script>F()</script>')
+    page = page.replace('</body></html>', '')   # HTML の決まりで書かなくてよい
+    return page.replace(c['note'], '<script>N()</script>') if c['note'] else page
 
 
 def trim(d, limit=LIMIT):
@@ -49,6 +81,29 @@ def trim(d, limit=LIMIT):
         if n:
             size -= n
             msg.append(f'名前だけの選手の静的ページの、画面に出ない書き足し {n / 1e6:,.0f}MB を省いた')
+    c = None
+    for label, pats in (('名前だけの選手の静的ページ', ('f/n*.html',)), ('そのほかの静的ページ', ('f/[!n]*.html', 'e/*.html', 'p/*.html'))):
+        ps = sorted(p for pat in pats for p in glob.glob(os.path.join(d, pat))) if size > limit else []
+        n = 0
+        for p in ps:
+            x = open(p, encoding='utf-8', newline='').read()
+            if c is None:
+                c = parts(x)
+                if not (c['top'] and c['foot']):
+                    c = None
+                    continue
+                js = shared_js(c)
+                with open(os.path.join(d, 'h.js'), 'w', encoding='utf-8', newline='') as fp:
+                    fp.write(js)
+                size += len(js.encode())
+            y = share(x, c)
+            if y != x:
+                n += len(x.encode()) - len(y.encode())
+                with open(p, 'w', encoding='utf-8', newline='') as fp:
+                    fp.write(y)
+        if n:
+            size -= n
+            msg.append(f'{label}の、どのページにも同じ部分 {n / 1e6:,.0f}MB を h.js にまとめた（画面は同じ）')
     if size > limit:
         for s, p in sorted((os.path.getsize(p), p) for p in glob.glob(os.path.join(d, 'f', 'n*.html'))):
             os.remove(p)

@@ -22,7 +22,7 @@ OUT = os.path.join(S.ROOT, 'data', 'mh_rise_nova')
 TOP = 'https://rise-rc.com/rise-nova/result/'
 YEARS = ['2026%e5%b9%b4', '2025%e5%b9%b4', 'year2024', 'year2023', 'year2022', 'year2021', 'year2020']
 DATEFIX = {'20211121eniwa': '2021-11-21'}   # ページの「12月5日」は同じ日の東京大会の書き写し。住所は 20211121、同じ会場の BOUT43 が11月21日（北海道新聞 article/619077）
-HEAD = re.compile(r'^[▼■▽]\s*(.*?)第\s*(\d+)\s*試合\s*(.*)$')
+HEAD = re.compile(r'^[▼■▽]\s*(.*?)第\s*(\d+)([.．]\d)?\s*試合\s*(.*)$')   # 「第39.5試合」（当日に足された試合）もある（作業A 126回目）
 
 
 def z(s):
@@ -117,10 +117,10 @@ def parse(ls, url):
         if h:
             flush()
             n = int(unicodedata.normalize('NFKC', h[2]))
-            if n <= last:
+            if n < last or n == last and not h[3]:
                 base += 200
             last = n
-            cur = {'no': base + n, 't': z(h[1] + ' ' + h[3]), 'f': [], 'r': ''}
+            cur = {'no': base + n + (5000 if h[3] else 0), 't': z(h[1] + ' ' + h[4]), 'f': [], 'r': ''}
             continue
         y = z(x)
         if re.match(r'^【(?:第?[\d一二三四]部)】', y):
