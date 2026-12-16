@@ -901,7 +901,7 @@ def load():
     _PMERGE = {}
     for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')):
         e = events.get(r.get('event_id'))
-        if not e and r.get('field') == 'merge' and r.get('value') in events:
+        if not e and r.get('field') == 'merge' and (r.get('value') in events or (r.get('value') or '')[:1] == 'j' == r['event_id'][:1]):   # まとめ先も j… の大会のときは、data/podium.tsv で先に作られていればまとめる（作業D 19回目）
             _PMERGE[r['event_id']] = r['value']   # 入賞者だけの大会（番号が j… で、このあと data/podium.tsv から作る大会）を、試合のある同じ大会にまとめる（作業G 2026-12-16）
         elif not e:
             EVFIXMISS.append(r)
