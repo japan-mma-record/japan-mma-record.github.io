@@ -7,6 +7,9 @@ on:
       all:
         description: '1 なら全部の年の大会を読み直す'
         default: '0'
+      new:
+        description: '1 なら、まだ読んでいない大会だけを読む（done.tsv から行を消した大会も）'
+        default: '0'
 permissions:
   contents: write
 concurrency:
@@ -24,6 +27,7 @@ jobs:
       - run: python3 fetchers/ibjjf_gs.py
         env:
           IBJJF_GS_ALL: ${{ github.event.inputs.all }}
+          IBJJF_GS_NEW: ${{ github.event.inputs.new }}
       - name: 保存
         run: |
           git config user.name 'github-actions[bot]'

@@ -28,7 +28,7 @@ tier B の所属（日本にも海外にも同じ名前のあるジム）は、�
 海外のジムの所属で出た日本の選手（AOJ・Alliance などで練習している選手）は、data/ibjjf_gs/japan_athletes.tsv（name_en, name_ja, team, source）に
 書いた名前と所属（前方一致）か、data/en_links.tsv で漢字の名前の選手につながっている名前と所属のときだけ入れる。書く候補は data/auto/ibjjf_gs/candidates.tsv（名前は日本の大会の入賞者と同じで、所属が日本のジムでない入賞）に出る。
 読み方を変えたら SCAN を1つ上げると、古い読み方で読んだ大会を少しずつ（1回 MAX_MIN 分まで）読み直す。
-使い方: python3 fetchers/ibjjf_gs.py
+使い方: python3 fetchers/ibjjf_gs.py（IBJJF_GS_NEW=1 で、done.tsv に無い大会だけを読む）
 """
 import collections
 import csv
@@ -424,6 +424,9 @@ def main():
     this = datetime.date.today().year
     lst = events(fetch(LIST))
     print(len(lst), 'grand slam events')
+    if os.environ.get('IBJJF_GS_NEW') == '1':   # まだ読んでいない大会（done.tsv に無い大会）と読み直す大会だけ（今年と去年の読み直しをとばす。17回目）
+        lst = [x for x in lst if x[0] not in done or x[0] in again]
+        print(len(lst), 'not read yet')
     res = {}
     for n, name, year in lst:
         if not allm and n in done and n not in again and int(year) < this - 1 and (
