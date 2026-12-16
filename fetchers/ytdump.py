@@ -20,7 +20,7 @@ def listing(urls):
 
 def page(vid):
     """動画のページの題名・日付・説明文"""
-    rq = urllib.request.Request(f'https://www.youtube.com/watch?v={vid}&hl=en&gl=JP', headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept-Language': 'en'})
+    rq = urllib.request.Request(f'https://www.youtube.com/watch?v={vid}&hl=ja&gl=JP', headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept-Language': 'ja'})
     h = urllib.request.urlopen(rq, timeout=40).read().decode('utf-8', 'replace')
     d = dict(id=vid)
     m = re.search(r'"attributedDescription(?:BodyText)?":\{"content":("(?:[^"\\]|\\.)*")', h)
