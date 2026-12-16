@@ -1,0 +1,28 @@
+name: 日本のキックの選手の海外の試合（英語版 Wikipedia）
+on:
+  schedule:
+    - cron: '25 19 2 * *'   # 毎月2日の夜（日本時間 3日 4:25）
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: enwiki-overseas
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetchers/enwiki_overseas.py
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/enwiki_kick/overseas.tsv
+          git diff --cached --quiet && exit 0
+          git commit -m "日本のキックの選手の海外の試合を英語版 Wikipedia から取り込んだ（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
