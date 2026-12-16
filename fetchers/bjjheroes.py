@@ -10,7 +10,7 @@ data/bjj_reports/ に入れた。ここで読むのは、そのあとに書き�
   - 大会は、入賞者のある大会（data/podium.tsv・data/auto/ibjjf_gs/podium.tsv）か、試合のもう入っている大会の中から、年と名前で1つに決まるものだけ。決まらない試合は入れない（画面に出すだけ）。
   - 同じ大会に同じ2人の試合がもうあれば入れない。同じ階級の同じ回戦に同じ人が2回出てくるもの・勝ち抜きで2回負けているものも入れない。
 書く所：data/auto/bjjheroes/（events・bouts・mats。data/bjj_reports と同じ形で build.py が読む）。前の回の試合は消さずに足すだけ。
-手で試す：BJJHEROES_DIR=<wp-json を保存したフォルダ> python3 fetchers/bjjheroes.py --dry
+手で試す：BJJHEROES_DIR=<wp-json を保存したフォルダ> python3 fetchers/bjjheroes.py --dry（BJJHEROES_SINCE=<年> で、その年からの試合を全部見る）
 """
 import collections
 import csv
@@ -41,13 +41,18 @@ MA = ['date', 'fighter1', 'fighter2', 'division', 'label']
 COMP = [
     (r'^World Champ\.?$', r'^World (IBJJF )?Jiu-Jitsu', 0), (r'^(NoGi Worlds?|World NoGi|No Gi Worlds)$', r'^World .*No[- ]Gi', 1),
     (r'^(Pan American|Pan Champ\.?)$', r'^Pan (IBJJF )?Jiu-Jitsu', 0), (r'^(European Open|European|European Champ)$', r'^European', 0),
-    (r'^Euro(pean)? NoGi$', r'^European', 1), (r'^Brasileiro$', r'^Campeonato Brasileiro de Jiu-Jitsu|^Campeonato Brasileiro IBJJF', 0),
+    (r'^Euro(pean)? (NoGi|NOGI|NG)$', r'^European', 1), (r'^(NoGi Pan|Pan NoGi)$', r'^Pan (IBJJF )?Jiu-Jitsu', 1), (r'^Brasileiro$', r'^Campeonato Brasileiro de Jiu-Jitsu|^Campeonato Brasileiro IBJJF', 0),
     (r'^(Asian Open|Asian Champ)$', r'^Asian (Jiu-Jitsu )?IBJJF|^Asian Jiu-Jitsu', 0), (r'^Japan(ese)? Nat.*$', r'^Japanese National', 0),
     (r'^American Nat(s|\.)$', r'^American National', 0), (r'^American N(GN|NG)$', r'^American National', 1),
     (r'^Pan Pac(ific)?$', r'^Pan Pacific', 0), (r'^Pan Pac(ific)? (NoGi|NG)$', r'^Pan Pacific', 1),
     (r'^ADCC (AO Trials|AOT 2|Trials AO|AUS Trials|AU TRL|Asia Trials)$', r'^ADCC アジア', 0),
     (r'^World Pro\.?$|^AJP World Pro$', r'^アブダビ・ワールドプロ柔術 20', 0), (r'^(ADGS|Grand Slam) TYO$', r'^アブダビグランドスラム東京', 0),
 ]
+# IBJJF の都市ごとのオープン（「LA Winter O」「Houston FNGO」など）の略称
+CITY = {'NY': 'New York', 'NYC': 'New York', 'SD': 'San Diego', 'SDiego': 'San Diego', 'SP': 'São Paulo', 'LA': 'Los Angeles', 'OC': 'Orange County', 'OCounty': 'Orange County', 'SJose': 'San Jose', 'S Jose': 'San Jose',
+        'N. Haven': 'New Haven', 'NHaven': 'New Haven', 'NJersey': 'New Jersey', 'NOrleans': 'New Orleans', 'N. Orleans': 'New Orleans', 'Rio': 'Rio de Janeiro', 'Sacramento': 'Sacramento'}
+OPEN = re.compile(r'^(.+?) ?(Winter|Spring|Summer|Fall|WI?|SP|SO?M|F)? ?(NGO?|No ?Gi Open|Open|O)$')
+SEASON = {'W': 'Winter', 'WI': 'Winter', 'SP': 'Spring', 'SM': 'Summer', 'SOM': 'Summer', 'F': 'Fall'}
 JAPAN = re.compile(r'^(Asian|Japanese National|アブダビグランドスラム東京)')
 STAGE = {'F': '決勝', 'SF': '準決勝', '4F': '準々決勝', 'R1': '1回戦', 'R2': '2回戦', 'R3': '3回戦', 'RR': 'リーグ戦', '3RD': '3位決定戦', '3PLC': '3位決定戦', 'RPC': '敗者復活戦'}
 MEN = {'57': 'ルースター級', '58': 'ルースター級', '64': 'ライトフェザー級', '70': 'フェザー級', '76': 'ライト級', '82': 'ミドル級', '88': 'ミディアムヘビー級', '94': 'ヘビー級', '100': 'スーパーヘビー級', 'O100': 'ウルトラヘビー級'}
@@ -214,6 +219,12 @@ def find(comp, year, evs):
             c = [k for k, e in evs.items() if e['date'][:4] == year and re.search(b, e['name']) and bool(re.search(r'no[- ]gi', e['name'], re.I)) == bool(ng)
                  and not re.search(r'Master|マスター|Kids|キッズ|Novice|Crian|age 4|Sem Kimono|Para|Juvenile', e['name'])]
             return (c, ng) if c and len({norm_name(evs[k]['name']) for k in c}) == 1 else ([], ng)
+    m = OPEN.match(comp)
+    if m:   # 季節は、略称と大会名のどちらにも同じものがあるか、どちらにも無いときだけ（同じ年の別の季節の大会に付けないように）
+        city, sea, ng = CITY.get(m[1], m[1]), SEASON.get(m[2], m[2]), int(m[3].startswith('N'))
+        c = [k for k, e in evs.items() if e['promotion'] == 'ibjjf' and e['date'][:4] == year and re.match(re.escape(city) + r'\b', e['name'], re.I) and 'Open' in e['name'] and bool(re.search(r'no[- ]gi', e['name'], re.I)) == bool(ng)
+             and not re.search(r'Master|Kids|Novice', e['name']) and (re.findall(r'Winter|Spring|Summer|Fall', e['name']) or [None])[0] == sea]
+        return (c, ng) if c and len({norm_name(evs[k]['name']) for k in c}) == 1 else ([], ng)
     return [], 0
 
 
@@ -280,9 +291,18 @@ def main():
     print('記事', len(posts), '戦績表の試合', n)
     assert n > 1000, '戦績表がほとんど読めない（サイトの形が変わった？）'
     y = datetime.date.today().year
-    years = {str(y), str(y - 1)}
+    years = {str(x) for x in range(int(os.environ.get('BJJHEROES_SINCE') or y - 1), y + 1)}
     names, evs = Names(read(os.path.join(DATA, 'bjjheroes', 'names.tsv'))), events()
     have = collections.defaultdict(list)
+    # 手で入れた大会（data/core）は番号が違うので、団体と日付が同じ大会の試合とも照らす（同じ試合を二重に入れないため）
+    day = collections.defaultdict(list)
+    for k, e in evs.items():
+        if len(e['date']) == 10:
+            day[(e['promotion'], e['date'])].append(k)
+    core = {r['event_id']: day[(r['promotion'], r['date'])] for r in read(os.path.join(DATA, 'core', 'events.tsv')) if (r['promotion'], r['date']) in day}
+    for r in read(os.path.join(DATA, 'core', 'bouts.tsv')):
+        for k in core.get(r['event_id'], ()):
+            have[k].append((names.get(r['fighter1']), names.get(r['fighter2'])))
     for f in ['bjj_reports/bouts.tsv', 'core/bouts.tsv'] + ['auto/%s/bouts.tsv' % d for d in ('ibjjf_bracket', 'btbrasil_local', 'bjjheroes', 'adcc_japan')]:
         for r in read(os.path.join(DATA, f)):
             if r['event_id'] in evs:

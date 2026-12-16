@@ -328,7 +328,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - **海外の大会に出た日本の黒帯の選手の試合（作業G 11回目 2026年12月16日）**：
   - **BJJ Heroes の全2,906記事（約6万5千試合の戦績表）を WordPress の一覧（www.bjjheroes.com/wp-json/wp/v2/posts?per_page=100&_fields=id,title,content&page=N）で読み終えた**。日本の選手の試合と日本の大会の試合を data/bjj_reports/ に入れ、入賞者だけだった大会に試合が付いた。新しい分は bjjheroes.yml が毎週足す。
   - 選手のローマ字と日本語名の表は data/bjjheroes/names.tsv（name_en, name, sex, kind）。**漢字を確かめた人だけ**。新しい日本の選手が出たら、ほかの出典で漢字を確かめてから1行足す（足さなくても、ローマ字のまま入る）。
-  - 大会は略称（「World Champ.」など）と年だけなので、fetchers/bjjheroes.py の COMP で1つに決まる大会だけ入れる。決まらなかったもの（Polaris 33・34、AIGA、The Crown、F2W、LA Winter Open、グランドスラムのマイアミ2022・アブダビ2024 など）は入れていない。自動の実行の記録の最後に「入れなかった試合」として出る。
+  - 大会は略称（「World Champ.」など）と年だけなので、fetchers/bjjheroes.py の COMP で1つに決まる大会だけ入れる。IBJJF の都市のオープン（「SJose Open」「Houston FNGO」など）は、都市・季節・ノーギが全部同じ大会が1つだけのときに入れる（find の OPEN・CITY）。`BJJHEROES_SINCE=<年>` で古い年も見直せる。決まらなかったもの（Polaris 33・34、AIGA、The Crown、F2W、LA Winter Open、グランドスラムのマイアミ2022・アブダビ2024 など）は入れていない。自動の実行の記録の最後に「入れなかった試合」として出る。
   - GRACIEMAG（graciemag.com、日本の選手の名前で探した1,136記事）と digitsu.com（大会199ページ）も読み終えた。サクラメント2026の丹羽飛龍の試合は出典どうしが食い違うので入れていない。
   - ADCC 本戦・公式の表が入っている全日本・グランドスラム東京2019・2024・CJI には足していない（公式の表と二重になるため）。
   - robots.txt で Claude を断っているので読まないサイトに flograppling.com・jitsmagazine.com を足す。bjjmetrics.com は 403。

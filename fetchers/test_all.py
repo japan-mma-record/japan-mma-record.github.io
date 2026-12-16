@@ -2014,6 +2014,9 @@ _be = {'j1': {'promotion': 'ibjjf', 'date': '2026-10-01', 'name': 'Asian Jiu-Jit
 _br, _bs = _bh.build([_bp], {'2026'}, _bn, _be, {})
 assert [(k, d['w'], d['l'], d['m'], dv, d['st']) for k, e, d, dv, ru in _br] == [('j1', '山田太郎', 'Bob Smith', '一本（バックチョーク）', 'アダルト黒帯 ライト級', 'SF'), ('j1', 'Carlos Pereira', '山田太郎', 'ポイント4-2', 'アダルト黒帯 ライト級', 'F')], _br
 assert len(_bh.build([_bp], {'2026'}, _bn, _be, {'j1': [('Carlos Pereira', '山田太郎')]})[0]) == 1 and dict(_bs) == {('Polaris 99', '2026'): 1}   # もう入っている試合は足さない
+_bo = {k: {'promotion': 'ibjjf', 'date': '2026', 'name': n, 'source': ''} for k, n in (('a', 'San Jose International Open IBJJF Jiu-Jitsu Championship 2026'), ('b', 'San Jose Spring International Open IBJJF Jiu-Jitsu Championship 2026'),
+                                                                                          ('c', 'Houston Fall International Open IBJJF Jiu-Jitsu No-Gi Championship 2026'))}
+assert [_bh.find(c, '2026', _bo) for c in ('SJose Open', 'SJose SPO', 'Houston FNGO', 'Houston FO', 'Polaris 33')] == [(['a'], 0), (['b'], 0), (['c'], 1), ([], 0), ([], 0)]   # 季節とノーギまで同じ大会だけ
 print('BJJ Heroes の戦績表 ok')
 
 # 作業A 125回目：BOM 公式の結果ページ（fetchers/bom.py）
