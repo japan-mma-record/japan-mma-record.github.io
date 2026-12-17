@@ -217,6 +217,8 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 
 ## 11. 出典の結果ページと照らし合わせて直すときの注意
 
+- **web.archive.org（Wayback Machine）と Tapology は使ってよい**（前は使わない決まりだったが、管理者が2026年12月17日に撤廃した）。もう無いサイトの昔のページは http://web.archive.org/cdx/search/cdx?url=（サイト）&matchType=domain&output=text&filter=statuscode:200&collapse=urlkey&fl=timestamp,original,mimetype で一覧を、http://web.archive.org/web/（日時）id_/（元のURL）で中身を取れる（GitHub Actions から。続けて取ると止められるので少しずつ）。サイトの画面に「Tapology」「Sherdog」という語を出さない決まりは、そのまま。
+
 - `data/fixes.tsv` は、大会を1つにまとめる前（`data/event_fixes.tsv` の merge の前）の大会番号で試合を選びます。まとめられて消えた大会番号を書くと効きません。まとめ先の大会番号を書いてください。
 - 同じ大会で試合番号が重なっていることがあります（第1部・第2部など）。そのときは試合番号でなく「name:選手名」で試合を選んでください。試合番号で選ぶと、同じ番号の別の試合まで書き換わります。
 - 「未確定」の印は `note` 列の `uncertain` です。fixes.tsv で `note` を空にすると外れます。
