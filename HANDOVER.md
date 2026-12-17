@@ -2194,6 +2194,12 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 次の回に残したもの（作業D 11回目の終わり）：①ASJJF の残り（パラ・デフの部、Gifu Open 2021、King of the Island 2023、Meisho Tech Cup 2022 など。公式の結果は読めない。ジムの記事を extended の検索で探す）。②JJFJ の一部だけの大会（ジムの年ごとの結果のページをもっと探す）と、日付の分からない大会（2008〜2018年の8大会）。③DUMAU の2007〜2009年のほかの大会。
 - 10回目の終わりに残っていたもの：①ASJJF の残り33・SJJJF の残り2・SJJIF の残り9・JJFJ の残り7（公式の結果がログインの画面か閉じている。別の出典もまだ見つからない）。②2020年以降の ASJJF の大会は BJJ MATCH LOG だけが出典なので、公式の件数とは比べられていない。③DUMAU・JJFJ の試合レポートの記事にだけある表彰台は全部比べて入れ終わった。
 
+- **JJFJ の公式結果は web.archive.org にほぼ残っていた（2026-12-17 作業3 1回目。前の「jjfj.org は閉じていて読めない」は古い）**。`http://web.archive.org/cdx/search/cdx?url=jjfj.org&matchType=domain&…` で記事 627本・大会表の HTML 約450・画像 775 が見つかる（robots.txt は全部許可）。取得は peek.yml（枝 probe-web-3、出力は probe-web-3-out）。1本ずつ5秒あけて読む（同時に3本読むと途中から断られる。断られたら70秒待ってやり直す）。
+  - 読み取り：fetchers/jjfj_articles.py（記事 → 区分・順位・名前・所属）、fetchers/jjfj_merge.py（今ある入賞と照らして data/podium.tsv に入れる。使い方はファイルの初め。EV＝記事番号と大会、FORCE＝手で確かめた同じ人、DROP＝公式と食い違うので消した行）。記事 414「RICKSON GRACIE CUP RESULTS」は2008年の大会（更新日は2009年7月だが、優勝者がブラジルブログの2008年の記事と同じ）。
+  - 公式の名前はローマ字（「姓 名」と「名 姓」が混ざる）。漢字は同じ大会・同じ区分・同じ順位のブログの入賞と合う人と、en_links.py（読みと所属が同じ人）だけ。ボヤデーロ・サンタナ＝Ota Giedre（ボンサイ。6大会で順位が同じ）。
+  - 保存が無い記事：585・994・1045・1185・1205・1746・1750・1925・2180〜2184・2188・2223〜2228・2377・2639〜2644・2712・3137〜3141（全日本2016）・3187・3219。2017年からの結果の記事（3272・3321・3342・3391・3436・3462・3475・3487・3500）は保存があるが、中身は smoothcomp（読まない）か UAEJJF の結果のページ（events.uaejjf.org/event/6＝東京インターナショナルプロ2017、7＝名古屋2017、185＝ジャパン・ナショナルプロ2019。まだ見ていない）へのリンクだけ。
+  - 次にできること：大会表の HTML（events/eastjapan2013・rgc2013・rgc2016・japantrials2014・RGC2010/tournamentpro・alljapan2010/TournamentPro.html。大会の前の対戦表で、勝ち上がりは書かれていない）と公式の順位を、fetchers/jbjjf_old_bracket.py と同じやり方で合わせれば試合が入れられる。
+
 ### 作業F（柔術・グラップリングのローカル大会とプロ興行の担当。2026年12月14日から3時間ごと。進み具合は data/bjj_local_progress.tsv）
 - 6団体（JBJJF・ASJJF・SJJJF・IBJJF・SJJIF・JJFJ）以外の日本の大会。入賞者は data/podium.tsv、ワンマッチの試合は data/core/events.tsv・bouts.tsv。主催ごとに団体キーを作り data/promotions.tsv と data/site.json の bjj_promotions（試合のある興行は grappling_promotions でもよい）に足す。
 - 主な出典：ブラジルブログ（btbrasil.livedoor.biz）の結果の記事（カテゴリ「Las Conchas」cat_50248049・「その他の大会」cat_50245675・「ART」・「KIT」など）、主催の公式結果（ねわざワールド・ブルテリア・KOK・Level-G・スプラッシュ〔グラップリングツアー〕・paraestra.com）、ジムの大会結果のページ（草柔会岩手 hp-ez.com/hp/soujiukai/page7/）。
