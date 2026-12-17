@@ -37,12 +37,15 @@ jobs:
           buf = io.BytesIO()
           tf = tarfile.open(fileobj=buf, mode='w:gz')
           t0 = time.time()
-          last = {}
+          last, stop = {}, set()
           for n, u in enumerate(urls):
               if time.time() - t0 > 3000:
                   print('時間切れ', u)
                   break
               host = u.split('/')[2]
+              if host in stop:   # 断られた（429）サイトには、その回はもう行かない（作業4 2026-12-18）
+                  print('SKIP', u)
+                  continue
               time.sleep(max(0, float(os.environ.get('DELAY') or 1) - (time.time() - last.get(host, 0))))
               try:
                   r = op.open(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0'}), timeout=60)
@@ -50,6 +53,8 @@ jobs:
                   hd = r.headers.get('Content-Type') or ''
               except Exception as e:
                   print('ERR', u, e)
+                  if getattr(e, 'code', 0) == 429 or 'refused' in str(e):
+                      stop.add(host)
                   last[host] = time.time()
                   continue
               last[host] = time.time()
