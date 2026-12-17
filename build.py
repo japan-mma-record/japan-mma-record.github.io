@@ -3413,6 +3413,7 @@ def main():
             if fid0:
                 out.append(fid0)
         return out
+    SAMEGYM = {(r['event_id'], r['match_no']): (r['gym1'], r['gym2']) for r in read_tsv(os.path.join(DATA, 'samename_gyms.tsv'))}
     nteam = 0
     for e in ev:
         rows = []
@@ -3431,6 +3432,9 @@ def main():
                 _x = [GYM.get((b['_oeid'], str(b['_ono']).strip(), re.sub(r'\s', '', b[f'fighter{k}'] or ''))) for k in (1, 2)]
                 ngx[0] += bool(_x[0] and g1 and gkey(_x[0]) != gkey(g1)) + bool(_x[1] and g2 and gkey(_x[1]) != gkey(g2))
                 g1, g2 = _x[0] or g1, _x[1] or g2
+            # 同じ名前の2人の試合は、名前で引く gyms.tsv では所属が両方同じになるので、data/samename_gyms.tsv の所属を使う（作業1 2回目）
+            if (e['event_id'], str(b.get('match_no') or '')) in SAMEGYM:
+                g1, g2 = SAMEGYM[(e['event_id'], str(b.get('match_no') or ''))]
             # data/bout_ids.tsv で名前を直した選手は、直す前の名前の data/gyms.tsv の行も探す（87回目）
             if b.get('_orig1'):
                 g1 = g1 or gym_of(e['event_id'], b.get('match_no'), b['_orig1']) or (gym_of(b['_oeid'], b.get('_ono'), b['_orig1']) if b.get('_oeid') and b['_oeid'] != e['event_id'] else '')
