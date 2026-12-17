@@ -28,6 +28,7 @@ import csv, collections, difflib, json, os, re, sys, unicodedata
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 import bjjsame
+import ibjjfjp
 from divja import div_ja
 DATA = os.path.join(HERE, 'data')
 JP = re.compile(r'[ぁ-んァ-ヶ一-龥々]')
@@ -162,7 +163,7 @@ def main():
     for r in tsv('podium.tsv') + tsv('auto/jbjjf/podium.tsv') + tsv('auto/bullterrier/podium.tsv') + tsv('auto/ibjjf_gs/podium.tsv') + tsv('auto/paraestra_news/podium.tsv') + tsv('auto/btbrasil_local/podium.tsv') + tsv('auto/levelg/podium.tsv') + tsv('auto/adcc_japan/podium.tsv'):   # 自動で取り込む大会も全部見る（作業H 2026-12-15 6回目）
         recs.append(((r.get('date') or ''), r.get('division') or ''))
         # name_ja の列にローマ字の名前が入っている出典（ブルテリアのブログなど）は、ローマ字の名前として扱う。日本語の名前のつもりで飛ばしていた（作業H 2026-12-15 3回目）
-        ja, en = (r.get('name_ja') or '').strip(), (r.get('name_en') or '').strip()
+        ja, en = (r.get('name_ja') or '').strip(), ibjjfjp.clean(r.get('name_en'))   # 「(repetido 123)」の印を外す。付いたままで約100人がつながらなかった（作業2 2026-12-17）
         if ja and not JP.search(ja):
             ja, en = '', ja
         rows.append((r.get('promotion') or 'jbjjf', ja, en, (r.get('team') or '').strip()))
@@ -174,10 +175,18 @@ def main():
     mdt.update({r['tid']: r['date'] for r in tsv('matchlog/dates.tsv')})
     g1 = collections.Counter((r['tid'], r.get('division')) for r in tsv('matchlog/podium.tsv') if str(r.get('place')) == '1')
     for r in tsv('matchlog/podium.tsv'):
-        n = (r.get('name') or '').strip()
+        n = ibjjfjp.clean(re.sub(r'^#+\s*', '', r.get('name') or ''))
         # 1つの区分に優勝が3人以上いるのは、区分の見出しの読み落とし（男の子が「女子ティーン1黄帯」になっている など）なので、流れの確かめには使わない（作業H 2026-12-16 10回目）
         recs.append((mdt.get(r['tid'], ''), '' if g1[r['tid'], r.get('division')] > 2 else r.get('division') or ''))
         rows.append((fed.get(r['tid'], 'jbjjf'), n if JP.search(n) else '', '' if JP.search(n) else n, (r.get('team') or '').strip()))
+    # IBJJF の日本の大会の公式の全入賞者（data/auto/ibjjf_japan）。matchlog に無い名前・所属の書き方が約2,300件あり、読んでいなかったのでつながらなかった（作業2 2026-12-17）。
+    # 日付は年だけ（同じ入賞が matchlog にもあるので、同じ日の同じ区分に2人とも出たと数えないように）
+    _ml = {(name_key(en), t.lower()) for _, _, en, t in rows if en}
+    for r in tsv('auto/ibjjf_japan/podium.tsv'):
+        en, t = ibjjfjp.clean(r.get('name_en')), (r.get('team') or '').strip()
+        if en and (name_key(en), t.lower()) not in _ml:
+            recs.append((r.get('year') or '', r.get('division') or ''))
+            rows.append(('ibjjf', '', en, t))
     # 日本語名の選手：名前ごとに、使った所属と、JBJJF の公式結果に載ったローマ字
     jp = collections.defaultdict(lambda: {'teams': set(), 'en': set()})
     for p, ja, en, t in rows:

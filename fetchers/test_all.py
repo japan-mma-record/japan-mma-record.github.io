@@ -2041,6 +2041,8 @@ with _tf124.TemporaryDirectory() as _td:
 print('日本の選手の海外の試合 ok')
 # IBJJF の日本の大会の公式の全入賞者のうち、サイトに足りないもの（fetchers/ibjjf_japan.py・ibjjfjp.py。作業D 2026-12-16）
 import ibjjf_japan as _ijf
+import ibjjfjp as _ijc   # 公式の重複登録の印を名前から外す（作業2 2026-12-17）
+assert [_ijc.clean(x) for x in ('SEIJI II (repetido 194023)', 'brogan walker (repetido 65427) (DUPLICATED 65427)', 'Edd Lacuata(REPETIDO 187927)', 'Heiva AH-MIN (Repetido: 219718)', 'Ken Abe', '')] == ['SEIJI II', 'brogan walker', 'Edd Lacuata', 'Heiva AH-MIN', 'Ken Abe', '']
 import ibjjfjp as _ijm
 from divja import div_ja as _ijd
 _pg = ("<span class='category'>by category</span><h3 class=\"category mt\">Male / Juvenile / Blue / Feather (64.00kg)</h3><table>"

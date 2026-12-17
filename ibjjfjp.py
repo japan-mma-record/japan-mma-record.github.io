@@ -4,6 +4,11 @@ import re
 import unicodedata
 
 
+def clean(n):
+    """IBJJF の結果ページの、選手の登録の重複の印（「(repetido 216340)」「(REPETIDO 1) (DUPLICATED 1)」「(Repetido: 2)」「(repitido 3)」）を名前から外す（作業2 2026-12-17）"""
+    return re.sub(r'\s*\(?\s*(?:DUPLICATED?|REP[EI]TIDO)\b[^()]*\)?', '', n or '', flags=re.I).strip()
+
+
 def toks(s):
     return re.findall(r'[a-z]+', unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode().lower())
 
@@ -32,7 +37,7 @@ def missing(official, have, bouts, div):
         H[bare(p[0]), str(p[1])].append(p[2])
     for r in official:
         d = div(r['division'])
-        O.setdefault((bare(d), str(r['place'])), []).append((d, r['name_en'], r.get('team') or ''))
+        O.setdefault((bare(d), str(r['place'])), []).append((d, clean(r['name_en']), r.get('team') or ''))
     for d, a, b in bouts:
         B[bare(div(d))] |= {x for x in (a, b) if x}
     out = []

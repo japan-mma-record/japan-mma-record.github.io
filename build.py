@@ -15,6 +15,7 @@ Pythonの標準機能だけで動きます（追加のインストールは不�
 import csv, functools, json, glob, os, re, sys, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
 import methods
 import bjjsame
+import ibjjfjp
 import tzlocal
 import venues
 import sdperson, gymperson
@@ -2290,7 +2291,7 @@ def load():
         #   この形の行は区分も読み違えていることが多い〔キッズの入賞が「女子アダルト青帯アブソルート級」になっている〕ので、印を付けておき、
         #   下で data/podium.tsv の同じ大会・同じ順位・同じ名前・同じ所属の入賞があれば、区分が違っても同じ入賞として重ねない）
         _n0 = r.get('name') or ''
-        _n1 = re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', re.sub(r'^#+\s*', '', _n0), flags=re.I)   # IBJJF の結果ページの選手の登録の印も外す
+        _n1 = ibjjfjp.clean(re.sub(r'^#+\s*', '', _n0))   # IBJJF の結果ページの選手の登録の印も外す
         _mj = re.match(r'^([ぁ-んァ-ヶー一-龥々\uf900-\ufaff・･\s　]*[ぁ-んァ-ヶー一-龥々\uf900-\ufaff][ぁ-んァ-ヶー一-龥々\uf900-\ufaff・･\s　]*?)[\s　]+[A-Za-zＡ-Ｚａ-ｚ][A-Za-zＡ-Ｚａ-ｚ .　\'’\-]+$', _n1)
         if _mj and len(re.sub(r'[\s　・･]', '', _mj.group(1))) >= 2:
             _n1 = _mj.group(1).strip()
@@ -2618,7 +2619,6 @@ def load():
     if nbp:
         print(f'公式のトーナメント表から足した入賞（入賞者の一覧に無い区分）: {sum(nbp.values()):,}件（{len(nbp)}大会）', dict(nbp.most_common(12)))
     # IBJJF の日本の大会の公式の結果ページの全入賞者（data/auto/ibjjf_japan、fetchers/ibjjf_japan.py）のうち、サイトに足りないもの（ジュブナイルの区分など）を足す（作業D 2026-12-16 21回目）
-    import ibjjfjp
     _ijp = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'auto', 'ibjjf_japan', 'podium.tsv')):
         _ijp[r['event']].append(r)
