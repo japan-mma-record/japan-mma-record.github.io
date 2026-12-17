@@ -454,6 +454,8 @@ def parse(src):
                 if jp and not r['date']:
                     print('日付が読めない', t, r['note'])
                 continue
+            if any(re.search(r'\[\[Category:[^\]|]*女子ボクサー', allp.get(q, '')) for q in (t, r['olink'])):   # 「WBA世界〇〇級」とだけ書かれた女子の試合
+                r['T'] = dict(r['T'], w=True)
             r.update(jp=jp, ojp=ojp)
             r['opp'] = alias0.get(r['opp'], r['opp'])
             rows.append(r)
