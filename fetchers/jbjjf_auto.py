@@ -42,6 +42,7 @@ COLS = {
     'gyms.tsv': ['event_id', 'match_no', 'name', 'gym', 'source'],
     'mats.tsv': ['date', 'fighter1', 'fighter2', 'division', 'label'],
     'done.tsv': ['url', 'status'],
+    'readings.tsv': ['name_ja', 'reading', 'source_url'],   # 表の「漢字 ローマ字」
     'podium.tsv': ['promotion', 'date', 'event_name_ja', 'division', 'place', 'name_ja', 'name_en', 'team', 'source_url', 'venue', 'entrants'],
     'podium_done.tsv': ['url', 'status'],
 }
@@ -185,12 +186,29 @@ def one(url, info):
     return f'ok:{len(bouts)}'
 
 
+def romaji(raw):
+    """トーナメント表の「関原翔 Sho Sekihara」から（漢字の名前, 読み〔小文字のローマ字〕）を取る。入賞していない選手も全員いる（作業2 2026-12-17）。
+    data/auto/jbjjf/readings.tsv に書き、fetchers/en_links.py がローマ字の選手を日本語の名前につなぐのに使う"""
+    out = []
+    J = 'ぁ-んァ-ヶ一-鿿々ー﨑𠮷'
+    for row in csv.reader(raw.splitlines()):
+        for c in row:
+            m = re.fullmatch(rf"([{J}][{J}・ ]*[{J}]) ([A-Za-z][A-Za-z'\-.]*(?: [A-Za-z'\-.]+)+)", re.sub(r'^(?:※|＊|\*|キャンセル|欠場|失格|棄権|\s)+', '', unicodedata.normalize('NFKC', c)).strip())
+            if m:
+                x = (re.sub(r'\s', '', m[1]), m[2].lower())
+                if len(x[0]) >= 3 and x not in out:
+                    out.append(x)
+    return out
+
+
 def sheet(info, eid, date, sid, pub, ts, dayk, used, bouts, gyms, mats):
     """1つのスプレッドシートの全タブを読み、試合・所属・マットを足す。"""
     for tname, gid in ts:
         raw = fetch(f'https://docs.google.com/spreadsheets/d/{dd(sid)}/pub?gid={gid}&single=true&output=csv')
         if not raw:
             continue
+        have = {(r['name_ja'], r['reading']) for r in read('readings.tsv')}
+        add('readings.tsv', [{'name_ja': n, 'reading': r, 'source_url': f'{pub}?gid={gid}&single=true'} for n, r in romaji(raw) if (n, r) not in have])
         with tempfile.NamedTemporaryFile('w', suffix='.csv', delete=False, encoding='utf-8') as fp:
             fp.write(raw)
             path = fp.name

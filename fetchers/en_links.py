@@ -228,7 +228,8 @@ def main():
     # 大会の公式ページに名前と読み（かな・ローマ字）が並んで載っている選手（King of Kids・ブルテリアのキッズ大会・デラヒーバカップなど。
     # data/bjj_readings.tsv：name_ja, reading〔姓 名〕, source_url。作業H 2026-12-15 5回目）。JBJJF の公式結果のローマ字と同じに使う
     nr = 0
-    for r in tsv('bjj_readings.tsv'):
+    # data/auto/jbjjf/readings.tsv：JBJJF の公式のトーナメント表（2021年〜）の「漢字 ローマ字」。入賞していない選手も全員（作業2 2026-12-17）
+    for r in tsv('bjj_readings.tsv') + tsv('auto/jbjjf/readings.tsv'):
         k = re.sub(r'[\s　・･]', '', r.get('name_ja') or '')
         if k in jp and r.get('reading'):
             jp[k]['en'].add(name_key(r['reading'])); nr += 1
