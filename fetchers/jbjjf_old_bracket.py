@@ -36,7 +36,7 @@ def gkey(s):
 
 def dkey(s):
     """区分の名前をそろえる（「アダルト 黒帯 フェザー級（-70kg）」と「アダルト黒帯フェザー級」を同じにする）"""
-    s = re.sub(r'\(.*?\)', '', nk(s))
+    s = re.sub(r'\(.*?\)', '', nk(s)).replace('ぺ', 'ペ').replace('アブソリュート', 'アブソルート')   # 2007年の表と結果の書き方のゆれ
     s = re.sub(r'^ADCC\s+(?=[-+]\d)', '', s)   # 2017年の表の「ADCC -65.9kg級」（結果の記事は「-65.9kg級」）
     s = re.sub(r'^(男子)', '', s.replace('無差別級', 'オープンクラス').replace('オープンクラス級', 'オープンクラス').replace('アブソルート級', 'オープンクラス'))
     return re.sub(r'[\s/・|]', '', s)
@@ -122,6 +122,12 @@ def entry(path):
     return out
 
 
+def hand(path):
+    """ほかの道具や目で読んだ表（[[区分, [名前…], 勝ち上がりの木か null, 「1回戦の敗者」の枠の位置か null], …]。作業M 2026-12-17。文字を取り出せない PDF・昔の HTML の表に使う）"""
+    tup = lambda x: tuple(tup(y) for y in x) if isinstance(x, list) else x
+    return [(d, len(n), [(i, nk(x), f'？{i}') for i, x in enumerate(n)], slot, ('T', tup(tr)) if tr and slot is None else None) for d, n, tr, slot in json.load(open(path, encoding='utf-8'))]
+
+
 def same(chart, ja, en):
     """表の「橋本知之 Tomoyuki Hashimoto」と入賞者の名前（日本語／ローマ字）が同じか"""
     c = nkey(chart)
@@ -192,13 +198,13 @@ def main():
     T = collections.Counter()
     res = collections.OrderedDict()
     log = []
-    for f in sorted(glob.glob(os.path.join(sys.argv[1], '*.pdf')) + glob.glob(os.path.join(sys.argv[1], '*.htm'))):
+    for f in sorted(glob.glob(os.path.join(sys.argv[1], '*.pdf')) + glob.glob(os.path.join(sys.argv[1], '*.htm')) + glob.glob(os.path.join(sys.argv[1], '*__*.json'))):
         base, ext = os.path.splitext(os.path.basename(f))
         y, slug, fn = base.split('__')
         if f'{y}/{slug}/{fn}{ext}' in done:
             continue
         try:
-            ch = charts(f) if ext == '.pdf' else entry(f)
+            ch = charts(f) if ext == '.pdf' else hand(f) if ext == '.json' else entry(f)
         except Exception as e:
             print(base, '読めない', e)
             continue
