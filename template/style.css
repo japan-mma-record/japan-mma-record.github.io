@@ -234,3 +234,39 @@ ul.bres .mn{display:inline-block;min-width:6.2em;font-size:12px;font-family:var(
 #cchips a[aria-current="true"]{background:var(--red,#e0301e);border-color:var(--red,#e0301e);color:#fff}
 /* 大会ページの選手の所属（1試合ごとに書いていた見た目の指定を、ここにまとめて大会ページを小さくした） */
 small.gy{color:var(--fg3);font-size:12px}
+
+/* 競技の切り替えと、団体の一覧（2026-12-17） */
+.gch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px}
+.gch button{min-height:44px;padding:0 18px;border:1px solid var(--line2);background:var(--bg2);color:var(--fg2);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.gch button:hover{border-color:var(--red2)}
+.gch button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--onred)}
+.fsearch + .gch{margin:16px 0 0}
+#gtop .sec:first-child{margin-top:0}
+#gtop + .sec{margin-top:80px}
+.pt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:16px;background:var(--line);border:1px solid var(--line)}
+.pt a{background:var(--bg2);padding:14px 16px;min-width:0}
+.pt a:hover{background:var(--hover)}
+.pt b{display:block;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.pt span{font-size:13px;color:var(--fg3)}
+.cap{margin:0 0 10px;font-size:13px;color:var(--fg2)}
+#plist>.cap:first-child{margin-top:24px}
+#plist>h2.sec:first-child{margin-top:28px}
+#plist .pgrid{margin-top:8px}
+.pf{border-bottom:1px solid var(--line)}
+.pf:first-of-type{margin-top:24px}
+.pf summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none}
+.pf summary::-webkit-details-marker{display:none}
+.pf summary::before{content:'＋';color:var(--red2);font-weight:700}
+.pf[open] summary::before{content:'－'}
+.pf summary b{font-size:16px}
+.pf summary span{margin-left:auto;font-size:13px;color:var(--fg3)}
+.pf[open]{padding-bottom:18px}
+@media (max-width:640px){
+  .gch{gap:4px}
+  .gch button{flex:1 1 auto;padding:0 5px;font-size:13px}
+  .pt{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pt a{padding:11px 12px}
+  .pt b{font-size:15px}
+  .pgrid a{padding:10px 14px}
+  .pgrid b{font-size:15px}
+}

@@ -73,11 +73,36 @@ function buildIndex(){
   }); }
 }
 
+/* 競技の切り替え（管理者の指示 2026-12-17：団体が増えてトップと団体のページが見にくい）。トップと団体のページで、選んだ競技のものだけを出す */
+const GEN=[['mma','MMA'],['kick','キック'],['bjj','柔術'],['box','ボクシング・空手'],['ama','アマチュア']];
+const GKEY='jfr-genre'; let gNow='mma'; try { const g=localStorage.getItem(GKEY); if(GEN.some(x=>x[0]===g)) gNow=g; } catch(e) {}
+// トップに出す8団体。ここに無い団体は「全〇団体」から
+const GTOP={ mma:['rizin','shooto','deep','pancrase','deep_jewels','grachan','ufc','one'], kick:['k1','krush','rise','knockout','shoot_boxing','njkf','new_japan_kickboxing','nkb'],
+  bjj:['jbjjf','ibjjf','asjjf','sjjjf','jjfj','adcc','quintet','paraestra'], box:['boxing_world','kyokushin','shinkyokushin'],
+  ama:['shooto_ama','deep_ama','jmmaf','shinkarate','k1_ama','rise_ama','shoot_boxing_ama','next_level_kick'] };
+let GMAP=null;
+function genre(k){ if(!GMAP){ GMAP=new Map(); const put=(a,g)=>(a||[]).forEach(x=>GMAP.set(x,g)); put(D.meta.standup,'kick'); put(D.meta.grappling,'bjj'); put(D.meta.bjj,'bjj'); put(D.meta.amateur,'ama'); put(['boxing_world',...KARATE],'box'); } return GMAP.get(k)||'mma'; }
+function gname(g){ return GEN.find(x=>x[0]===g)[1]; }
+function gchips(){ return `<div class="gch" role="group" aria-label="競技の切り替え">${GEN.map(([k,n])=>`<button type="button" data-g="${k}" aria-pressed="${k===gNow}">${n}</button>`).join('')}</div>`; }
 /* ---------- 画面 ---------- */
+function topGantt(){ const y0=1989, y1=new Date().getFullYear(), span1=y1+1, by=Object.fromEntries(promoStats().map(p=>[p.k,p]));
+  return GTOP[gNow].filter(k=>by[k]).map(k=>by[k]).sort((a,b)=>a.a-b.a||b.n-a.n).map(p=>{ const on = p.b>=y1-1; const L=(Math.max(p.a,y0)-y0)/(span1-y0)*100, W=(p.b+1-Math.max(p.a,y0))/(span1-y0)*100;
+    return `<a class="g row" href="#${pkey(p.k)}"><span class="n">${esc(pls(p.k))}</span><span class="t"><span class="${on?'on':''}" style="left:${L.toFixed(2)}%;width:${W.toFixed(2)}%"></span></span><span class="c">${p.a}–${on?'':p.b}　${fmt(p.n)}大会</span></a>`; }).join(''); }
+function pls(k){ return pl(k).replace(/（.*）$/,''); }   // 団体名の後ろの説明の（ ）を外した短い名前
+function topGenre(){
+  const today = new Date().toISOString().slice(0,10);
+  const latest = D.events.filter(e => e[1] <= today && genre(e[2])===gNow).slice(-8).reverse();
+  const all = promoStats().filter(p=>genre(p.k)===gNow), by = Object.fromEntries(all.map(p=>[p.k,p]));
+  return `<section class="sec"><div class="sh"><h2>最新の結果</h2><a class="aside lnk" href="#events">すべての大会 →</a></div>
+      ${latest.map(e=>{ const bj=(D.meta.bjj||[]).includes(e[2]); const b=bj?null:mainBout(e[0]); return `<a class="res row" href="#e-${esc(e[0])}"><span class="dt">${esc(e[1].replace(/-/g,'.'))}</span><span class="ev"><small>${esc(pl(e[2]))}</small><b>${esc(evn(e))}</b></span><span class="mb">${bj?'':winnerLine(b)}</span><span class="mt">${esc(b?[b[6],rt(b)].filter(Boolean).join(' '):'')}</span></a>`; }).join('')}
+    </section>
+    <section class="sec"><div class="sh"><h2>${gname(gNow)}の団体</h2><a class="aside lnk" href="#promotions">全${all.length}団体 →</a></div>
+      <div class="pt">${GTOP[gNow].filter(k=>by[k]).map(k=>`<a href="#${pkey(k)}"><b>${esc(pls(k))}</b><span>${fmt(by[k].n)}大会</span></a>`).join('')}</div></section>
+    ${onThisDay()}`;
+}
 function vTop(){
   const today = new Date().toISOString().slice(0,10);
   const past = D.events.filter(e => e[1] <= today);
-  const latest = past.slice(-8).reverse();
   const nb = D.events.reduce((s,e)=>s+e[6],0);
   const yrs = {}; D.events.forEach(e=>{ const y=+e[1].slice(0,4); yrs[y]=(yrs[y]||0)+1; });
   const y0 = 1989, y1 = new Date().getFullYear(); const max = Math.max(...Object.values(yrs));
@@ -85,10 +110,7 @@ function vTop(){
   for(let y=y0;y<=y1;y++){ const c=yrs[y]||0, h=Math.round(c/max*100), mk=MARKS[y];
     bars += `<div class="c${mk?' mk':''}"><div class="b" style="height:${h}%"></div>${mk?`<span class="lab" style="bottom:calc(${h}% + 10px)">${esc(mk)}</span>`:''}<span class="tip">${y}年 ${c}大会</span></div>`;
     lbl += `<span style="visibility:${(y%5===0||y===y0||y===y1)?'visible':'hidden'}">${y}</span>`; }
-  const LS = new Set(D.meta.listed || []); const P = promoStats().filter(p=>!LS.size||LS.has(p.k)).sort((a,b)=>b.n-a.n).slice(0,16).sort((a,b)=>a.a-b.a || b.n-a.n);
   const span1 = y1+1;
-  const gantt = P.map(p=>{ const on = p.b>=y1-1; const L=(p.a-y0)/(span1-y0)*100, W=(p.b+1-p.a)/(span1-y0)*100;
-    return `<a class="g row" href="#${pkey(p.k)}"><span class="n">${esc(pl(p.k))}</span><span class="t"><span class="${on?'on':''}" style="left:${L.toFixed(2)}%;width:${W.toFixed(2)}%"></span></span><span class="c">${p.a}–${on?'':p.b}　${fmt(p.n)}大会</span></a>`; }).join('');
   const ticks = [1989,1995,2000,2005,2010,2015,2020,y1].map(y=>{ const L=((y===y1?y+1:y)-y0)/(span1-y0)*100; const tx = y===y0?'0':y===y1?'-100%':'-50%';
     return `<span style="left:${L.toFixed(2)}%;transform:translateX(${tx})">${y}</span>`; }).join('');
   const up = D.upcoming.filter(u=>u.d>=today);
@@ -113,24 +135,21 @@ function vTop(){
     ${upc.length?`<div class="cards">${upc.map(u=>`<a href="#upcoming"><p class="d">${esc(dshort(u.d))}</p><p class="n">${esc(u.n)}</p><p class="m">${u.m?esc(u.m.f1+' vs '+u.m.f2):esc(u.v)}</p></a>`).join('')}</div>`:''}
   </div></section>`:''}
   <main class="wrap">
-    <section class="sec"><div class="sh"><h2>最新の結果</h2><a class="aside lnk" href="#events">すべての大会 →</a></div>
-      ${latest.map(e=>{ const bj=(D.meta.bjj||[]).includes(e[2]); const b=bj?null:mainBout(e[0]); return `<a class="res row" href="#e-${esc(e[0])}"><span class="dt">${esc(e[1].replace(/-/g,'.'))}</span><span class="ev"><small>${esc(pl(e[2]))}</small><b>${esc(evn(e))}</b></span><span class="mb">${bj?'':winnerLine(b)}</span><span class="mt">${esc(b?[b[6],rt(b)].filter(Boolean).join(' '):'')}</span></a>`; }).join('')}
-    </section>
-    ${onThisDay()}
+    ${gchips()}
+    <div id="gtop">${topGenre()}</div>
     <section class="sec"><div class="sh"><h2>${y1-y0+1}年の歩み</h2><span class="aside" style="font-weight:500">年ごとの大会数</span></div>
       <div class="chart"><div class="in"><div class="bars">${bars}</div><div class="yrs">${lbl}</div></div></div></section>
     <section class="sec"><div class="sh"><h2>団体の系譜</h2><a class="aside lnk" href="#promotions">すべての団体 →</a></div>
-      <div class="gantt"><div class="in">${gantt}<div class="axis"><span style="width:128px"></span><span class="t">${ticks}</span><span style="width:170px"></span></div></div></div></section>
+      <div class="gantt"><div class="in"><div id="ggantt">${topGantt()}</div><div class="axis"><span style="width:128px"></span><span class="t">${ticks}</span><span style="width:170px"></span></div></div></div></section>
   </main>`;
 }
-/* 何年前の今日の大会（柔術・グラップリングの大会は除く。日付は見ている人のパソコン・スマホの日付） */
+/* 何年前の今日の大会（選んだ競技のもの。日付は見ている人のパソコン・スマホの日付） */
 function onThisDay(){
   const now = new Date(), y = now.getFullYear(), md = String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  const skip = new Set([...(D.meta.bjj||[]), ...(D.meta.grappling||[])]);
-  const list = D.events.filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e[1]) && e[1].slice(5)===md && +e[1].slice(0,4) < y && !skip.has(e[2]))
+  const list = D.events.filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e[1]) && e[1].slice(5)===md && +e[1].slice(0,4) < y && genre(e[2])===gNow)
     .sort((a,b) => b[1].localeCompare(a[1]) || (b[6]-a[6]));
   if(!list.length) return '';
-  const row = e => { const b = mainBout(e[0]); const ago = y - +e[1].slice(0,4);
+  const row = e => { const b = (D.meta.bjj||[]).includes(e[2]) ? null : mainBout(e[0]); const ago = y - +e[1].slice(0,4);
     return `<a class="res row" href="#e-${esc(e[0])}"><span class="dt">${ago}年前<br><small style="font-size:12px;color:var(--fg3)">${esc(e[1].slice(0,4))}年</small></span><span class="ev"><small>${esc(pl(e[2]))}</small><b>${esc(evn(e))}</b></span><span class="mb">${winnerLine(b)}</span><span class="mt">${esc(b?[b[6],rt(b)].filter(Boolean).join(' '):'')}</span></a>`; };
   const N = 8, first = list.slice(0,N), rest = list.slice(N);
   return `<section class="sec"><div class="sh"><h2>あの日の大会　<span style="font-size:.7em;font-weight:500">${now.getMonth()+1}月${now.getDate()}日</span></h2><span class="aside" style="font-weight:500">${list.length}大会</span></div>
@@ -420,25 +439,43 @@ function vEvents(){
     <div class="list">${out}</div></main>`;
 }
 const KARATE=['kyokushin','shinkyokushin'];   // 空手の団体（作業K 2026-12-17）
-function vPromotions(){
-  const all = promoStats(), by = Object.fromEntries(all.map(p=>[p.k,p]));
-  const W = (D.meta.world||[]).filter(k=>by[k]), G = (D.meta.grappling||[]).filter(k=>by[k]), F = (D.meta.first||[]).filter(k=>by[k]), B = (D.meta.bjj||[]).filter(k=>by[k]), S = (D.meta.standup||[]).filter(k=>by[k]), A = (D.meta.amateur||[]).filter(k=>by[k]);
-  const other = new Set([...W,...G,...F,...B,...S,...A]);
-  const JP = [...F.map(k=>by[k]), ...all.filter(p=>!other.has(p.k)).sort((a,b)=>b.n-a.n)];
-  const card = p=>`<a href="#${pkey(p.k)}"><b>${esc(pl(p.k))}</b><span>${p.a}–${p.b}年　${fmt(p.n)}大会${p.bo?`・${fmt(p.bo)}試合`:''}${((D.meta.pdn||{})[p.k])?`・入賞${fmt(D.meta.pdn[p.k])}件`:''}</span></a>`;
-  const sec = (t,arr,note)=> arr.length ? `<h2 class="sec">${t}</h2>${note?`<p class="sub" style="font-size:13px;margin:0 0 10px">${note}</p>`:''}<div class="pgrid">${arr.map(card).join('')}</div>` : '';
-  return `<main class="wrap"><div class="sh"><h1>団体</h1><span class="aside" style="font-weight:500">${all.length}団体</span></div>
-    ${(()=>{ const d=new Date(); d.setFullYear(d.getFullYear()-1); const cut=d.toISOString().slice(0,10);   // 最後の大会から1年空いたら過去の団体（管理者の指示 2026-12-16）
-      const isAct=p=>p.next || (p.last||'')>=cut; const act=JP.filter(isAct), past=JP.filter(p=>!isAct(p)).sort((a,b)=>(b.last||'').localeCompare(a.last||'')||b.n-a.n);
-      return sec('日本の団体（活動中）', act, `この1年（${cut.replace(/-/g,'.')}以降）に大会を開いた団体と、今後の予定に大会がある団体`)+sec('日本の団体（過去の団体）', past, `最後の大会から1年以上たっている団体。最後の大会が新しい順`); })()}
-    ${sec('世界の主要団体', W.map(k=>by[k]), '日本人選手が出た試合と、日本で開かれた大会の試合です')}
-    ${sec('アマチュア', A.map(k=>by[k]), '総合格闘技と立ち技（キック・シュートボクシングなど）のアマチュア大会です')}
-    ${sec('立ち技', S.filter(k=>!A.includes(k)&&!KARATE.includes(k)).map(k=>by[k]), 'MMAの戦績には数えません')}
-    ${sec('空手', KARATE.filter(k=>by[k]).map(k=>by[k]), '極真会館と新極真会の全日本選手権・世界選手権（オープン・ウエイト制・女子）の入賞者と試合です。MMAの戦績には数えません')}
-    ${(()=>{ const BJ=['jbjjf','ibjjf'].filter(k=>by[k]), rest=G.concat(B).filter(k=>!BJ.includes(k));   // ブラジリアン柔術の連盟は別の見出しにする（管理者の指示 2026-12-15）
-      return sec('ブラジリアン柔術', BJ.map(k=>by[k]), '日本ブラジリアン柔術連盟（JBJJF）と国際ブラジリアン柔術連盟（IBJJF）の大会の入賞者とトーナメント表です。MMAの戦績には数えません')
-        + sec('柔術・グラップリング', rest.map(k=>by[k]), 'プロ柔術（KIT・ART・IF-PROJECT Gi）、DEEP Xなどの組み技の大会、柔術の大会です。柔術の大会は、大人の部の入賞者とトーナメント表が残っている試合を載せています。MMAの戦績には数えません'); })()}</main>`;
+let pQ='';
+function pcard(p,tag){ return `<a href="#${pkey(p.k)}"><b>${esc(pl(p.k))}</b><span>${tag?`${gname(genre(p.k))}　`:''}${p.a}–${p.b}年　${fmt(p.n)}大会${p.bo?`・${fmt(p.bo)}試合`:''}${((D.meta.pdn||{})[p.k])?`・入賞${fmt(D.meta.pdn[p.k])}件`:''}</span></a>`; }
+function pList(){
+  const all = promoStats(), grid = (a,tag)=>`<div class="pgrid">${a.map(p=>pcard(p,tag)).join('')}</div>`;
+  const q = norm(pQ.normalize('NFKC').trim());
+  if(q){ const hit = all.filter(p=>norm(pl(p.k)).includes(q) || norm(p.k.replace(/_/g,'')).includes(q)).sort((a,b)=>b.n-a.n);   // しぼり込みは、どの競技の団体でも出す
+    return `<p class="cap" aria-live="polite">「${esc(pQ.trim())}」の団体　${hit.length}件（すべての競技から）</p>${hit.length?grid(hit,true):'<p class="note">見つかりませんでした。別の書き方（英語・カタカナなど）でも試してください。</p>'}`; }
+  const A = all.filter(p=>genre(p.k)===gNow);
+  const sec = (t,a,note)=> a.length ? `<h2 class="sec">${t}</h2>${note?`<p class="cap">${note}</p>`:''}${grid(a)}` : '';
+  const fold = (t,a,note)=> a.length ? `<details class="pf"><summary><b>${t}</b><span>${a.length}団体</span></summary>${note?`<p class="cap">${note}</p>`:''}${grid(a)}</details>` : '';
+  if(gNow==='box') return sec('ボクシング', A.filter(p=>!KARATE.includes(p.k)), '日本人選手の世界タイトルマッチです。MMAの戦績には数えません')
+    + sec('空手', KARATE.map(k=>A.find(p=>p.k===k)).filter(Boolean), '極真会館と新極真会の全日本選手権・世界選手権（オープン・ウエイト制・女子）の入賞者と試合です。MMAの戦績には数えません');
+  const d=new Date(); d.setFullYear(d.getFullYear()-1); const cut=d.toISOString().slice(0,10);   // 最後の大会から1年空いたら過去の団体（管理者の指示 2026-12-16）
+  const world = gNow==='mma' ? (D.meta.world||[]) : [], fed = gNow==='bjj' ? ['jbjjf','ibjjf'] : [];   // ブラジリアン柔術の連盟は別の見出しにする（管理者の指示 2026-12-15）
+  const W = world.map(k=>A.find(p=>p.k===k)).filter(Boolean), J = fed.map(k=>A.find(p=>p.k===k)).filter(Boolean);
+  const rest = A.filter(p=>!world.includes(p.k)&&!fed.includes(p.k)), isAct = p=>p.next || (p.last||'')>=cut, rank = p=>{ const i=GTOP[gNow].indexOf(p.k); return i<0?99:i; };
+  const act = rest.filter(isAct).sort((a,b)=>rank(a)-rank(b)||b.n-a.n), past = rest.filter(p=>!isAct(p)).sort((a,b)=>(b.last||'').localeCompare(a.last||'')||b.n-a.n);
+  const note = {mma:'',kick:'MMAの戦績には数えません',bjj:'MMAの戦績には数えません',ama:'総合格闘技と立ち技のアマチュア大会です'}[gNow];
+  return sec('ブラジリアン柔術', J, '日本ブラジリアン柔術連盟（JBJJF）と国際ブラジリアン柔術連盟（IBJJF）の大会の入賞者とトーナメント表です。MMAの戦績には数えません')
+    + sec(gNow==='bjj'?'柔術・グラップリング（活動中）':gNow==='mma'?'日本の団体（活動中）':'活動中の団体', act.slice(0,10), note)
+    + fold('活動中のほかの団体', act.slice(10), 'この1年に大会を開いた団体と、今後の予定に大会がある団体')
+    + fold('世界の主要団体', W, '日本人選手が出た試合と、日本で開かれた大会の試合です')
+    + fold('過去の団体', past.filter(p=>p.n>3), '最後の大会から1年以上たっている団体。最後の大会が新しい順')
+    + fold('過去の団体（1〜3大会だけ）', past.filter(p=>p.n<=3), '最後の大会から1年以上たっている団体。最後の大会が新しい順');
 }
+function vPromotions(){
+  return `<main class="wrap"><div class="sh"><h1>団体</h1><span class="aside" style="font-weight:500">${promoStats().length}団体</span></div>
+    <div class="fsearch"><input id="pq" type="search" value="${esc(pQ)}" placeholder="団体の名前でしぼり込む　例：DEEP" autocomplete="off" aria-label="団体の名前でしぼり込む"></div>
+    ${gchips()}<div id="plist">${pList()}</div></main>`;
+}
+// 競技のボタン：ページの位置はそのままで、中身だけを入れ替える
+document.addEventListener('click', ev=>{ const b=ev.target.closest&&ev.target.closest('.gch button'); if(!b) return;
+  gNow=b.dataset.g; try { localStorage.setItem(GKEY,gNow); } catch(e) {}
+  document.querySelectorAll('.gch button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.g===gNow));
+  if($('#gtop')){ $('#gtop').innerHTML=topGenre(); $('#ggantt').innerHTML=topGantt(); }
+  if($('#plist')){ pQ=''; $('#pq').value=''; $('#plist').innerHTML=pList(); } });
+document.addEventListener('input', ev=>{ if(ev.target.id==='pq'){ pQ=ev.target.value; $('#plist').innerHTML=pList(); } });
 function vPromotion(key){
   const p = Object.keys(D.meta.plabel).find(k=>k.replace(/_/g,'-')===key||k===key); if(!p) return notFound();   // 「_」の書き方のリンク（#p-shoot_boxing）でも開く
   const ev = D.events.filter(e=>e[2]===p).slice().reverse();
