@@ -2681,6 +2681,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 
 - 大会ごとの状態・読んだ出典・入れなかったものは data/ajp_progress.tsv。団体は ajp_tokyo（日本の大会。JJFJ と共催の時期は jjfj）と ajp_world（海外。日本の選手の入賞だけ）。
 - **公式の結果ページは web.archive.org に残っている（作業4 2026-12-17）**：ajptour.com/en/event/<番号>/results（約370大会）・/bracket/<番号>（対戦表）・uaejjf.org/event/ajaxResults/<番号>（2014〜2017年）。textdump.yml（links=html、delay=12 以上。それより速いと 429 で半分しか取れない）で取り、fetchers/ajp_wayback.py で読む（入賞の国旗・所属も出る。中身が gzip のままのページがある）。2025年以降の保存ページは結果が JavaScript で中身が無い。日本の8大会はこれで全区分がそろった。
+- **対戦表を読む道具（作業4 2026-12-18）**：fetchers/ajp_bracket.py（使い方はファイルの頭）。保存サイトの残りの住所は data/ajp_wayback_left.txt（上の30件を先に。1回30件まで）。textdump.yml は、429 で断られたサイトにはその回もう行かない（ログに SKIP と出る）ようにした。前に取ったページは、Actions のその回のログに残っている（BEGIN〜END）ので、取り直す前に見る。
 - 公式（ajptour.com・smoothcomp）は、robots.txt では読んでよいが、続けて読むと 403 で断られる。結果のページは読めないので、自動の取り込みは作っていない。管理者がブラウザで結果のページを保存すれば入れられる（番号は ajp_progress.tsv）。
 - 見つかる入賞は、ブラジルブログの記事とジムの結果・指導者紹介のページだけ。PATO STUDIO（patosbjj.jp）の記事から、一覧に無かった2017年7月1日のジャパン・ナショナルプロが見つかった。
 - **AJP のローマ字の選手を日本語の選手ページにつないだ（作業4 2026-12-17 2回目）**：en_links.py の読みで、サイトの日本語名の全員（カタカナの名前は子音の形でも）と比べ、ジムか公式のローマ字・帯・年齢・階級が合う人だけ data/en_links_manual.tsv に書いた。AXIS の名前で出ている人は、系列のジム（AMBITIOUS・ストロングスピリット・千鳥）の人のことがある。Rocha Toyokawa は EVOX、Clube De Jiu-Jitsu は CDJJ、SUPER TEAM JIU-JITSU はパラ柔術の選手の集まり。残りは候補がいない（同じ照らし合わせは繰り返さなくてよい）。
