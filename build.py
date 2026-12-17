@@ -2960,7 +2960,7 @@ def head(site, title, desc, path, css_prefix='', ld=None):
 <link rel="canonical" href="{html.escape(url)}">
 {'' if path.startswith('f/') else f'<link rel="alternate" type="application/rss+xml" title="本日の大会・過去のこの日の大会" href="{site["base_url"].rstrip("/")}/onthisday.xml">' + chr(10)}<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{html.escape(url)}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+{'' if path.startswith('f/n') else f'<meta property="og:image" content="{site["base_url"].rstrip("/")}/card.png"><meta name="twitter:card" content="summary_large_image">' + chr(10)}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="{css_prefix}style.css">
 {ldh}</head><body>'''
@@ -4149,6 +4149,7 @@ def main():
     # トップ（検索・一覧つきのページ）
     shutil.copy(os.path.join(TPL, 'style.css'), os.path.join(OUT, 'style.css'))
     shutil.copy(os.path.join(TPL, 'app.js'), os.path.join(OUT, 'app.js'))
+    shutil.copy(os.path.join(TPL, 'card.png'), os.path.join(OUT, 'card.png'))   # X などにリンクを貼ったときに出る画像（1200×630）
     # Buffer の許可（OAuth）を出す1回きりのページ（人の手なしで鍵を新しくし続けるための最初の許可）
     if os.path.exists(os.path.join(TPL, 'buffer-oauth.html')):
         shutil.copy(os.path.join(TPL, 'buffer-oauth.html'), os.path.join(OUT, 'buffer-oauth.html'))
