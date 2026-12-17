@@ -502,7 +502,11 @@ function vFighters(){
 function fcards(ids){ return ids.map(id=>{ const f=D.fighters[id]; return `<a href="#f-${esc(id)}"><b>${esc(f[0]||f[1])}</b><span>${f[0]?esc(f[1])+'　':''}${(D.fighters[id][4]||0)?(D.fighters[id][4])+'試合':''}${f[3]?`${(D.fighters[id][4]||0)?'・':''}入賞${f[3]}回`:''}</span></a>`; }).join('') || '<p class="note" style="background:var(--bg);margin:0;padding:16px">見つかりませんでした。</p>'; }
 const norm = s => String(s||'').toLowerCase().replace(/[\s・･．.　\-]/g,'').replace(/[ぁ-ゖ]/g, c=>String.fromCharCode(c.charCodeAt(0)+0x60));
 function searchFighters(q){ const n=norm(q); if(!n) return [];
-  return Object.keys(D.fighters).filter(id=>{ const f=D.fighters[id]; return norm(f[0]).includes(n)||norm(f[1]).includes(n); })
+  // ローマ字は「名字 名前」「名前 名字」のどちらの順でも見つかるように、空白で区切った語がすべて含まれていれば当たりにする
+  const toks=String(q).trim().split(/[\s　]+/).map(norm).filter(Boolean);
+  return Object.keys(D.fighters).filter(id=>{ const f=D.fighters[id]; const a=norm(f[0]), b=norm(f[1]);
+    if(a.includes(n)||b.includes(n)) return true;
+    return toks.length>1 && (toks.every(t=>a.includes(t)) || toks.every(t=>b.includes(t))); })
     .sort((a,b)=>(D.fighters[b][4]||0)-(D.fighters[a][4]||0)).slice(0,60); }
 function vSearch(){
   const n = norm(query);
