@@ -254,6 +254,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - **2007〜2016年の JBJJF の表は web.archive.org に残っている（作業M 2026年12月17日。それまで「もう無い」と書いていたもの）**：
   - 旧公式サイト bjjfj.com（2007〜2012年）：区分ごとの表（Excel から書き出した HTML。`/to/2007/…`・`/all_jpn_open07/…`・`/tournament/<年>/<大会>/Adult_Blue_Pena.htm` など約170ページ）。`fetchers/bjjfj_html.py` が罫線から勝ち上がりの木を作り、`fetchers/jbjjf_old_bracket.py` が公式の順位と合わせて決勝・準決勝を決める。
   - jbjjf.com/tournament/<年>/<大会>/t.pdf（2014〜2016年の9大会）と entry_list2.htm（2012〜2016年）。第9回関東（2015-05-31）の PDF だけは文字を取り出せないので、画像を目で読んだ（jbjjf_old_bracket.py は「[[区分, [名前…], 木か null, 敗者の枠か null], …]」の JSON も読める）。
+  - 応答が無くて取れなかった区分のページ17件は data/jbjjf_old_bracket/todo.txt。旧サイトの結果のページ（/result/<年>/…、129件を確認）は今の公式の結果と同じで、抜けは無かった。
   - 一覧：http://web.archive.org/cdx/search/cdx?url=bjjfj.com&matchType=host&output=text&filter=statuscode:200&collapse=urlkey&fl=timestamp,original,mimetype,length（1,983件）と、url=jbjjf.com/tournament/*（256件）。保存されていない区分のページは無い。続けて速く取ると止められるので、1件ずつ数秒あける（枝 probe-web-m の peek.yml、urls に file:probe/urls.txt）。
   - **公式の結果は、参加2人の区分では優勝だけを載せて準優勝を載せていない**（2008〜2015年。「※」が付くのは参加1人の優勝）。この時期の入賞者が少なく見えるのはこのため。表やエントリーリストで相手の名前は分かるが、相手が当日欠場でも「※」の付かない例（第5回東京オープン 2014-01-26 アダルト紫帯フェザー級。専門ブログに「相手が当日欠場」）があるので、優勝だけの区分から試合を作ることはしていない。
   - 公式サイトの昔の結果は、WordPress の一覧（www.jbjjf.com/wp-json/wp/v2/posts?per_page=100&page=1&before=2017-02-01T00:00:00&orderby=date&order=asc&_fields=id,date,link,title,content,categories）で全部一度に読める。
