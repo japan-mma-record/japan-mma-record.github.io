@@ -539,6 +539,14 @@ def main():
                 out[key] = (c[0], hit[0]); st['ほかの競技の試合の名前と読み・所属が同じ'] += 1
                 if os.environ.get('EN_DEBUG'):
                     print('ほか', *key, *c, hit[0], sep='\t')
+    # 同じ名前・同じ所属の書き方なら、どの団体の入賞でも同じ人。片方の団体だけつながると、その入賞が先に日本語名の人の流れに入り、
+    # 「同じ日の同じ区分に2人とも出ている」とみなされて、もう片方（AJP など）がつながらなかった（作業4 2026-12-17）
+    same_nt = collections.defaultdict(set)
+    for (p, n, t), v in out.items():
+        same_nt[name_key(n), t].add(v)
+    for key, nk, *_ in pend:
+        if key not in out and key[2] and len({root(_nm(j)) for j, _ in same_nt.get((nk, key[2]), ())}) == 1:
+            out[key] = sorted(same_nt[nk, key[2]])[0]; st['ほかの団体で同じ名前・所属がつながっている'] += 1
     st['つながらない'] += sum(1 for key, _, _ in rest if key not in out)
     with open(os.path.join(DATA, 'en_links.tsv'), 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
