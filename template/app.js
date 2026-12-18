@@ -74,7 +74,7 @@ function buildIndex(){
 }
 
 /* 競技の切り替え（管理者の指示 2026-12-17：団体が増えてトップと団体のページが見にくい）。トップと団体のページで、選んだ競技のものだけを出す */
-const GEN=[['mma','MMA'],['kick','キック'],['bjj','柔術'],['box','ボクシング・空手'],['ama','アマチュア']];
+const GEN=[['mma','MMA'],['bjj','柔術'],['kick','キック'],['box','ボクシング・空手'],['ama','アマチュア']];
 const GKEY='jfr-genre'; let gNow='mma'; try { const g=localStorage.getItem(GKEY); if(GEN.some(x=>x[0]===g)) gNow=g; } catch(e) {}
 // トップに出す8団体。ここに無い団体は「全〇団体」から
 const GTOP={ mma:['rizin','shooto','deep','pancrase','deep_jewels','grachan','ufc','one'], kick:['k1','krush','rise','knockout','shoot_boxing','njkf','new_japan_kickboxing','nkb'],
@@ -120,7 +120,7 @@ function vTop(){
   <section class="hero"><p class="bgnum" aria-hidden="true">1989—${y1}</p><div class="wrap">
     <p class="eyebrow">EVERY FIGHT SINCE 1989</p>
     <h1>日本の格闘技、<br><em>全試合。</em></h1>
-    <p class="lead">総合格闘技・キックボクシング・柔術・グラップリング。修斗の旗揚げから今週末の大会まで、勝敗・決まり手・時間を、公式記録と当時の報道で確かめ、出典つきで一試合ずつ残しています。</p>
+    <p class="lead">総合格闘技・柔術・グラップリング・キックボクシング。修斗の旗揚げから今週末の大会まで、勝敗・決まり手・時間を、公式記録と当時の報道で確かめ、出典つきで一試合ずつ残しています。</p>
     <form class="bigsearch" id="bform" role="search"><label for="bq" style="position:absolute;left:-9999px">選手名・大会名で検索</label>
       <input id="bq" type="search" placeholder="選手名・大会名で検索　例：桜庭和志、PRIDE.1" autocomplete="off"><button type="submit">検索</button></form>
     <div class="stats">
