@@ -1,0 +1,39 @@
+name: JBJJF の昔のトーナメント表から選手の読みを取る（手動・1回だけ）
+# 2016〜2021年の表（PDF）とエントリーリストの「漢字 ローマ字」を data/auto/jbjjf/readings.tsv に足す（fetchers/jbjjf_old_readings.py。作業3 2026-12-18）
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: '読む表の数（空なら全部）'
+        required: false
+        default: ''
+      show:
+        description: 'yes なら各表の最初の行を出すだけで書かない'
+        required: false
+        default: 'no'
+permissions:
+  contents: write
+concurrency:
+  group: jbjjf_old_readings
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pdfplumber
+      - run: python3 fetchers/jbjjf_old_readings.py ${{ github.event.inputs.count }} ${{ github.event.inputs.show == 'yes' && '--show' || '' }}
+      - name: 保存
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/auto/jbjjf/readings.tsv data/jbjjf_old_bracket/readings_done.tsv
+          git diff --cached --quiet && exit 0
+          git commit -m "JBJJF の昔のトーナメント表から選手の読みを足した（手動で動かす取り込み）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
