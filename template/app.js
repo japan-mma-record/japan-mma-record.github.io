@@ -74,14 +74,14 @@ function buildIndex(){
 }
 
 /* 競技の切り替え（管理者の指示 2026-12-17：団体が増えてトップと団体のページが見にくい）。トップと団体のページで、選んだ競技のものだけを出す */
-const GEN=[['mma','MMA'],['bjj','柔術'],['kick','キック'],['box','ボクシング・空手'],['ama','アマチュア']];
+const GEN=[['mma','MMA'],['bjj','柔術'],['kick','キック'],['box','ボクシング'],['karate','空手'],['ama','アマチュア']];
 const GKEY='jfr-genre'; let gNow='mma'; try { const g=localStorage.getItem(GKEY); if(GEN.some(x=>x[0]===g)) gNow=g; } catch(e) {}
 // トップに出す8団体。ここに無い団体は「全〇団体」から
 const GTOP={ mma:['rizin','shooto','deep','pancrase','deep_jewels','grachan','ufc','one'], kick:['k1','krush','rise','knockout','shoot_boxing','njkf','new_japan_kickboxing','nkb'],
-  bjj:['jbjjf','ibjjf','asjjf','sjjjf','jjfj','adcc','quintet','paraestra'], box:['boxing_world','kyokushin','shinkyokushin'],
+  bjj:['jbjjf','ibjjf','asjjf','sjjjf','jjfj','adcc','quintet','paraestra'], box:['boxing_world'], karate:['kyokushin','shinkyokushin','daidojuku'],
   ama:['shooto_ama','deep_ama','jmmaf','shinkarate','k1_ama','rise_ama','shoot_boxing_ama','next_level_kick'] };
 let GMAP=null;
-function genre(k){ if(!GMAP){ GMAP=new Map(); const put=(a,g)=>(a||[]).forEach(x=>GMAP.set(x,g)); put(D.meta.standup,'kick'); put(D.meta.grappling,'bjj'); put(D.meta.bjj,'bjj'); put(D.meta.amateur,'ama'); put(['boxing_world',...KARATE],'box'); } return GMAP.get(k)||'mma'; }
+function genre(k){ if(!GMAP){ GMAP=new Map(); const put=(a,g)=>(a||[]).forEach(x=>GMAP.set(x,g)); put(D.meta.standup,'kick'); put(D.meta.grappling,'bjj'); put(D.meta.bjj,'bjj'); put(D.meta.amateur,'ama'); put(['boxing_world'],'box'); put(KARATE,'karate'); } return GMAP.get(k)||'mma'; }
 function gname(g){ return GEN.find(x=>x[0]===g)[1]; }
 function gchips(){ return `<div class="gch" role="group" aria-label="競技の切り替え">${GEN.map(([k,n])=>`<button type="button" data-g="${k}" aria-pressed="${k===gNow}">${n}</button>`).join('')}</div>`; }
 /* ---------- 画面 ---------- */
@@ -438,7 +438,7 @@ function vEvents(){
     <div class="chips" id="ychips">${years.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===evYear}">${y}</button>`).join('')}</div>
     <div class="list">${out}</div></main>`;
 }
-const KARATE=['kyokushin','shinkyokushin'];   // 空手の団体（作業K 2026-12-17）
+const KARATE=['kyokushin','shinkyokushin','daidojuku'];   // 空手の団体（作業K 2026-12-17。空道は空手に入れる：ユーザーの指示 2026-12-19）
 let pQ='';
 function pcard(p,tag){ return `<a href="#${pkey(p.k)}"><b>${esc(pl(p.k))}</b><span>${tag?`${gname(genre(p.k))}　`:''}${p.a}–${p.b}年　${fmt(p.n)}大会${p.bo?`・${fmt(p.bo)}試合`:''}${((D.meta.pdn||{})[p.k])?`・入賞${fmt(D.meta.pdn[p.k])}件`:''}</span></a>`; }
 function pList(){
@@ -449,8 +449,8 @@ function pList(){
   const A = all.filter(p=>genre(p.k)===gNow);
   const sec = (t,a,note)=> a.length ? `<h2 class="sec">${t}</h2>${note?`<p class="cap">${note}</p>`:''}${grid(a)}` : '';
   const fold = (t,a,note)=> a.length ? `<details class="pf"><summary><b>${t}</b><span>${a.length}団体</span></summary>${note?`<p class="cap">${note}</p>`:''}${grid(a)}</details>` : '';
-  if(gNow==='box') return sec('ボクシング', A.filter(p=>!KARATE.includes(p.k)), '日本人選手の世界タイトルマッチです。MMAの戦績には数えません')
-    + sec('空手', KARATE.map(k=>A.find(p=>p.k===k)).filter(Boolean), '極真会館と新極真会の全日本選手権・世界選手権（オープン・ウエイト制・女子）の入賞者と試合です。MMAの戦績には数えません');
+  if(gNow==='box') return sec('ボクシング', A, '日本人選手の世界タイトルマッチです。MMAの戦績には数えません');
+  if(gNow==='karate') return sec('空手', KARATE.map(k=>A.find(p=>p.k===k)).filter(Boolean).concat(A.filter(p=>!KARATE.includes(p.k))), '極真会館と新極真会の全日本選手権・世界選手権（オープン・ウエイト制・女子）と、空道（北斗旗・大道塾）の入賞者と試合です。MMAの戦績には数えません');
   const d=new Date(); d.setFullYear(d.getFullYear()-1); const cut=d.toISOString().slice(0,10);   // 最後の大会から1年空いたら過去の団体（管理者の指示 2026-12-16）
   const world = gNow==='mma' ? (D.meta.world||[]) : [], fed = gNow==='bjj' ? ['jbjjf','ibjjf'] : [];   // ブラジリアン柔術の連盟は別の見出しにする（管理者の指示 2026-12-15）
   const W = world.map(k=>A.find(p=>p.k===k)).filter(Boolean), J = fed.map(k=>A.find(p=>p.k===k)).filter(Boolean);
