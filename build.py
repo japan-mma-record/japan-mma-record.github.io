@@ -1525,10 +1525,17 @@ def load():
     # 大会の id：同じ日・同じ会場の世界戦の大会（bx＋日付）があればそこに入れる。無ければ 団体の頭（bj・bo・bs）＋日付（同じ日に別の会場なら -2・-3）。
     # 世界戦の大会に入った試合は、世界戦の勝ち負け（下の bxw）には数えない（'_bxo'）。MMA の戦績には数えない（ルールは「ボクシング」）
     _vk = lambda v: re.sub(r'[\s・　]', '', v or '')
+    _seen = {}   # 日本王座と OPBF の統一戦などは両方の表にあるので1試合にまとめ、題を「OPBF東洋太平洋・日本〇〇級…」にする
     for _pk, _hd in (('boxing_japan', 'bj'), ('boxing_opbf', 'bo'), ('boxing_shinjinou', 'bs')):
         _no = collections.Counter()
         for r in read_tsv(os.path.join(DATA, _pk, 'bouts.tsv')):
             d, v = r['date'], r.get('venue') or ''
+            _key = (d, frozenset((norm(r['fighter1']), norm(r['fighter2']))))
+            if _key in _seen:
+                _b = _seen[_key]
+                if _pk == 'boxing_opbf' and 'OPBF' not in _b['title']:
+                    _b['title'] = 'OPBF東洋太平洋・' + _b['title']
+                continue
             eid = ''
             for k in ['bx' + d] + [f'bx{d}-{i}' for i in range(2, 5)]:   # 世界戦の大会（会場が空なら、その日に世界戦の大会が1つだけのとき）
                 e = events.get(k)
@@ -1554,6 +1561,7 @@ def load():
             _no[eid] += 1
             bouts[eid].append({'event_id': eid, 'match_no': str(100 + _no[eid]) if eid.startswith('bx') else str(_no[eid]), 'fighter1': r['fighter1'], 'fighter2': r['fighter2'], 'fighter1_id': '', 'fighter2_id': '', 'winner': r['winner'], 'method': r['method'],
                                'round': r['round'], 'time': r['time'], 'weight': r['weight'], 'note': '', 'rule': 'ボクシング', 'title': r['title'], 'tnote': r.get('tnote') or '', '_bxo': _pk})
+            _seen[_key] = bouts[eid][-1]
     for k, (e, L) in _late.items():   # 修斗クロニクルに無い、同じ大会の中の柔術の試合（パラエストラのブログ）
         if k in events and L:
             events[k]['sources'] = ' '.join(dict.fromkeys(((events[k].get('sources') or '') + ' ' + (e.get('sources') or '')).split()))
