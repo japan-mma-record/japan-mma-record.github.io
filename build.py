@@ -1521,6 +1521,39 @@ def load():
             e['sources'] += ' ' + r['url']
         bouts[e['event_id']].append({'event_id': e['event_id'], 'match_no': r['match_no'], 'fighter1': r['fighter1'], 'fighter2': r['fighter2'], 'fighter1_id': '', 'fighter2_id': '', 'winner': r['winner'], 'method': r['method'],
                                      'round': r['round'], 'time': r['time'], 'weight': r['weight'], 'note': '', 'rule': 'ボクシング', 'title': r['title'], 'tnote': r['tnote'], '_bx': r['title'], '_champ': r['champ'], '_jp': r['jp']})
+    # ボクシングの日本タイトルマッチ・東洋太平洋（OPBF）タイトルマッチ・全日本新人王戦（data/boxing_japan/・boxing_opbf/・boxing_shinjinou/ の bouts.tsv。作業4・作業2 2026-12-19）。
+    # 大会の id：同じ日・同じ会場の世界戦の大会（bx＋日付）があればそこに入れる。無ければ 団体の頭（bj・bo・bs）＋日付（同じ日に別の会場なら -2・-3）。
+    # 世界戦の大会に入った試合は、世界戦の勝ち負け（下の bxw）には数えない（'_bxo'）。MMA の戦績には数えない（ルールは「ボクシング」）
+    _vk = lambda v: re.sub(r'[\s・　]', '', v or '')
+    for _pk, _hd in (('boxing_japan', 'bj'), ('boxing_opbf', 'bo'), ('boxing_shinjinou', 'bs')):
+        _no = collections.Counter()
+        for r in read_tsv(os.path.join(DATA, _pk, 'bouts.tsv')):
+            d, v = r['date'], r.get('venue') or ''
+            eid = ''
+            for k in ['bx' + d] + [f'bx{d}-{i}' for i in range(2, 5)]:   # 世界戦の大会（会場が空なら、その日に世界戦の大会が1つだけのとき）
+                e = events.get(k)
+                if e and (_vk(e['venue']) and _vk(v) and (_vk(v) in _vk(e['venue']) or _vk(e['venue']) in _vk(v)) or not v and 'bx' + d + '-2' not in events):
+                    eid = k
+                    break
+            if not eid:
+                for i in range(1, 6):
+                    k = _hd + d + ('' if i == 1 else f'-{i}')
+                    if k not in events:
+                        events[k] = {'event_id': k, 'promotion': _pk, 'date': d, 'name': r.get('event') or f"{r['fighter1']} vs {r['fighter2']}（{r['title']}）", 'venue': v, 'sources': r['url'], '_offsrc': k}
+                    if _vk(events[k]['venue']) == _vk(v) or not v or not events[k]['venue']:
+                        eid = k
+                        if v and not events[k]['venue']:
+                            events[k]['venue'] = v
+                        break
+            if not eid:
+                continue
+            e = events[eid]
+            for u in r['url'].split():
+                if u not in e['sources'].split():
+                    e['sources'] += ' ' + u
+            _no[eid] += 1
+            bouts[eid].append({'event_id': eid, 'match_no': str(100 + _no[eid]) if eid.startswith('bx') else str(_no[eid]), 'fighter1': r['fighter1'], 'fighter2': r['fighter2'], 'fighter1_id': '', 'fighter2_id': '', 'winner': r['winner'], 'method': r['method'],
+                               'round': r['round'], 'time': r['time'], 'weight': r['weight'], 'note': '', 'rule': 'ボクシング', 'title': r['title'], 'tnote': r.get('tnote') or '', '_bxo': _pk})
     for k, (e, L) in _late.items():   # 修斗クロニクルに無い、同じ大会の中の柔術の試合（パラエストラのブログ）
         if k in events and L:
             events[k]['sources'] = ' '.join(dict.fromkeys(((events[k].get('sources') or '') + ' ' + (e.get('sources') or '')).split()))
@@ -2059,7 +2092,7 @@ def load():
     for k in bouts:
         e = events.get(k) or {}
         for b in bouts[k]:
-            if b.get('_bx'):   # ボクシングの世界戦は、取り込んだ題をそのまま使う
+            if b.get('_bx') or b.get('_bxo'):   # ボクシングの世界戦・日本王座などは、取り込んだ題をそのまま使う
                 continue
             b['title'], b['tnote'] = titles.get((e.get('date'), frozenset((norm(b['fighter1']), norm(b['fighter2'])))), ('', ''))
     # 空欄だったラウンド・時間・階級を、資料で確かめた値で埋める（data/fills.tsv：promotion, date, fighter1_ja, fighter2_ja, field, value）
@@ -3094,7 +3127,7 @@ def main():
             _bxhit[norm(n)].append(fid)
     for e in ev:
         for b in bouts[e['event_id']]:
-            for k in ('1', '2') if b.get('_bx') else ():
+            for k in ('1', '2') if b.get('_bx') or b.get('_bxo') else ():   # 日本王座・OPBF・新人王も同じ（作業4）
                 n = norm(b[f'fighter{k}'])
                 if n in _bxsame:
                     h = sorted(_bxhit[n], key=lambda x: (not x.startswith('f'), x))
@@ -4560,7 +4593,7 @@ def main():
             ok = 'o'
             ama = e.get('promotion') in (site.get('amateur_promotions') or [])
             c1 = 0 if (b.get('rule') or ama) else 1          # 柔術・グラップリング・エキシビション・アマチュアは戦績に数えない
-            x1 = e.get('promotion') == 'boxing_world'   # ボクシングの世界戦はキックの戦績と分けて数える（作業J）
+            x1 = e.get('promotion') == 'boxing_world' and not b.get('_bxo')   # ボクシングの世界戦はキックの戦績と分けて数える（作業J）
             if x1:
                 bxw[{str(side): '勝', 'draw': '分', 'nc': '無効試合'}.get(win, '敗')] += 1
             k1 = 1 if (not ama and not x1 and b.get('rule') in ('キック', 'ボクシング', 'ラウェイ') and not AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))) else 0   # プロの大会の中のアマチュアの試合も数えない（107回目）

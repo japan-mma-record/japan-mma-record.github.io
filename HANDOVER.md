@@ -87,6 +87,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 団体公式の YouTube 動画の一覧の取り込み（yt_videos.yml） | 毎週木曜 4:50 | fetchers/yt_videos.py（yt-dlp） | data/yt/list.tsv | あり（読めた動画が前の半分より少ない団体は前の一覧を残す守り）。yt-dlp が YouTube の変化に追いつけば直る。失敗しても動画のリンクが増えないだけ |
 | Wikipedia の戦績表の取り込み（sb_wiki.yml） | 毎月1日 4:40 | fetchers/sb_wiki.py | data/sb_wiki/rows.tsv | あり（宍戸大樹の記事の表） |
 | ボクシングの日本人の世界タイトルマッチ（boxing_wiki.yml。作業J、2026年12月17日から） | 毎週木曜 5:50 | fetchers/boxing_wiki.py（日本語版 Wikipedia の日本のボクサーと相手の世界王者の記事の戦績表。会場・時間・判定の内訳は英語版も見る） | data/boxing/ | あり（戦績表の行・英語版の表・会場） |
+| ボクシングの日本タイトルマッチ（同じ boxing_wiki.yml の中。作業4、2026年12月19日から） | 毎週木曜 5:50 | fetchers/boxing_japan.py（世界戦と同じ記事の戦績表の備考の「日本〇〇級タイトルマッチ・王座決定戦・防衛」の行。boxing_wiki.py の読み方を import して使う。女子は JBC が公認した2008年から。両方の記事にある試合は1つにまとめ、勝敗が食い違えば入れない。手で足す行は data/boxing_japan/manual.tsv、読まない行は skip.tsv〔page, date〕） | data/boxing_japan/bouts.tsv（1試合1行：date, venue, fighter1, fighter2, winner, method, round, time, weight, title, tnote, url） | なし |
 | 日本の選手の海外のキックの試合（enwiki_overseas.yml。作業A 124回目、2026年12月16日から） | 毎月3日 4:25 | fetchers/enwiki_overseas.py（英語版 Wikipedia の日本のキック・ムエタイの選手の記事の戦績表。会場の欄で海外の試合と分かるものを data/enwiki_kick/overseas.tsv に、日本での試合は突き合わせ用に domestic.tsv に書く）→ build.py の add_overseas_kick が、日本語版 Wikipedia の戦績表（sb_wiki.yml）と合わせて団体 overseas_kick の大会（番号 ovk＋日付）にする | data/enwiki_kick/overseas.tsv・domestic.tsv | あり（戦績表の読み取りと、大会への入れ方） |
 | 日本の選手の海外のキックの試合（eFight・BOUTREVIEW の記事。overseas_news.yml。作業A 124回目、2026年12月16日から） | 毎週木曜 5:35（予備：土曜 20:25） | fetchers/overseas_news.py（試合結果の記事のうち、題名が海外の試合らしいもの〔TITLE〕を読み、会場が海外で日本の選手が出た試合だけを足す。前からある行は変えない。RWS・ラジャダムナン・ルンピニー・GLORY・武林風・クンルンファイトなど。新しいリングネームの選手の本名は RING に足す） | data/overseas_news/bouts.tsv（build.py の add_overseas_kick が Wikipedia より先に使う。所属もここから） | あり（記事の読み取り・日本の大会を入れないこと） |
 | 日本の選手の海外の総合の試合（作業A 124回目） | 毎回の build.py | build.py の add_sherdog_overseas（海外の記録サイトの選手のページ data/sherdog/fighters.tsv から、国籍が日本の選手の日本の外での試合を、団体 overseas_mma の大会〔番号 sd＋あちらの番号〕にする。sherdog.yml が選手のページを読み直すたびに増える） | （作るだけ） | あり |
@@ -2687,3 +2688,9 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - **AJP のローマ字の選手を日本語の選手ページにつないだ（作業4 2026-12-17 2回目）**：en_links.py の読みで、サイトの日本語名の全員（カタカナの名前は子音の形でも）と比べ、ジムか公式のローマ字・帯・年齢・階級が合う人だけ data/en_links_manual.tsv に書いた。AXIS の名前で出ている人は、系列のジム（AMBITIOUS・ストロングスピリット・千鳥）の人のことがある。Rocha Toyokawa は EVOX、Clube De Jiu-Jitsu は CDJJ、SUPER TEAM JIU-JITSU はパラ柔術の選手の集まり。残りは候補がいない（同じ照らし合わせは繰り返さなくてよい）。
 - **en_links.py の直し（同じ回）**：同じ名前・同じ所属の書き方でも、団体が違うと片方しかつながらないことがあった（先につながった団体の入賞が「同じ日の同じ区分」と数えられていた）。1つの団体でつながれば、ほかの団体でもつながるようにした（約100組増えた）。
 - グランドスラム東京2019 は、同じ記事の入賞が「女子茶/黒帯」と「女子アダルト茶/黒帯」などの2通りで二重に入っていたので1つにした。
+
+## ボクシングの日本タイトル・OPBF・新人王の大会の id（作業4 2026-12-19）
+- data/boxing_japan/・boxing_opbf/・boxing_shinjinou/ の bouts.tsv（列は上の boxing_japan と同じ。event 列があれば大会名に使う）を build.py がまとめて読む。
+- 同じ日に世界戦の大会（bx＋日付、-2 など）があり、会場が同じ（どちらかの書き方がもう一方に含まれる）か、会場が空でその日の世界戦の大会が1つだけなら、その大会に入れる（試合番号は101から）。世界戦の勝ち負け（選手ページの「世界タイトルマッチ 〇勝〇敗」）には数えない。
+- 無ければ、団体の頭（日本王座 bj・OPBF bo・新人王 bs）＋日付の大会を作る。同じ日・同じ団体で会場が違えば -2・-3。会場が空の行は、その日の同じ団体の最初の大会に入る。
+- 新人王（作業2）も同じ列で data/boxing_shinjinou/bouts.tsv に書けば、ほかに直すところは無い。

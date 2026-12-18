@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""ボクシングの日本タイトルマッチ（JBC 公認の日本王座。決定戦・暫定・女子を含む）を、日本語版 Wikipedia の選手の記事の戦績表から読む（作業4 2026-12-19）。
+記事の集め方は世界戦の取り込み（fetchers/boxing_wiki.py の fetch）と同じものを使う（boxing_wiki.py は直さない）。
+
+  python3 fetchers/boxing_japan.py parse <フォルダ>   … <フォルダ>/pages.json・more.json（boxing_wiki.py fetch が作るもの）から data/boxing_japan/bouts.tsv を作る
+
+data/boxing_japan/bouts.tsv の列：date, venue, fighter1, fighter2, winner（1・2・draw・nc）, method, round, time, weight, title, tnote, url
+  - 1試合に1行。両方の選手の記事に載っている試合は1つにまとめ、勝敗が食い違うものは入れない（skip.tsv・manual.tsv で手で直す）。
+  - 大会は build.py が作る：同じ日・同じ会場の世界戦の大会（bx＋日付）があればそこに、無ければ bj＋日付。
+  - data/boxing_japan/manual.tsv（同じ列）に手で足した行は、そのまま足す。skip.tsv（page, date）は読まない行。
+"""
+import json, os, re, sys, datetime, urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import boxing_wiki as W   # noqa: E402
+
+ROOT = W.ROOT
+D = os.path.join(ROOT, 'data', 'boxing_japan')
+COLS = ['date', 'venue', 'fighter1', 'fighter2', 'winner', 'method', 'round', 'time', 'weight', 'title', 'tnote', 'url']
+# 「日本スーパーフライ級タイトルマッチ」「OPBF・日本フェザー級王座決定戦」「日本・東洋太平洋ライト級王座統一戦」「日本女子ミニマム級王座獲得」
+JT = re.compile(r'(?<![全西東])日本(?:[・／/&＆]?(?:OPBF|東洋太平洋|WBOアジアパシフィック|WBO-?AP))*[・ ]?(女子)?(暫定)?(' + W.DV + r')級(?!(?:[^ 　]*)(?:挑戦者決定|最強挑戦者|ユース|新人王|トーナメント))(暫定)?([^ 　/／]*)')
+JDEF = re.compile(r'日本(?:[^ 　]{0,12}?)(?:王座)?(初防衛|防衛\s*(\d+|[①-⑩])|防衛失敗|王座陥落|王座返上)')
+
+
+def note_of(a):
+    return W.plain('|'.join(a[7:])).strip('| ').replace('防衛①', '防衛1')
+
+
+def jtitle(note, held):
+    """備考の欄から日本王座の試合を読む。無ければ None"""
+    if re.search(r'日本ユース|挑戦者決定戦|最強挑戦者決定|新人王|A級トーナメント|B級', note) and not re.search(r'日本(?:女子)?(?:暫定)?' + W.DV + r'級(?:暫定)?(?:王座|タイトル)', note.replace('日本ユース', '')):
+        return None
+    m = JT.search(note)
+    if m and re.search(r'ユース$', note[:m.start()]):
+        m = None
+    if m:
+        div = W.SAME.get(m[3], m[3])
+        return {'div': div, 'w': bool(m[1]), 'interim': bool(m[2] or m[4]), 'tail': m[5] or ''}
+    d = JDEF.search(note)
+    if d and held:
+        return dict(held, tail=d[0])
+    return None
+
+
+def bouts_of(page, x):
+    held, out = None, []
+    for a in W.tpl(x):
+        note, wl = note_of(a), a[2]
+        r = '1' if re.search(r'Yes2|☆|○', wl) and not re.search('No2|★', wl) else '2' if re.search(r'No2|★|●', wl) else 'draw' if re.search(r'△|分|[Dd]raw', wl) else ''
+        if not r and re.search('NC|無効', W.plain(a[4])):
+            r = 'nc'
+        T = jtitle(note, held)
+        if not T or T['w'] and W.jdate(a[1]) < '2008':   # 女子の日本王座は JBC が女子を公認した2008年から（それより前は日本女子ボクシング協会の王座）
+            continue
+        rt = W.plain(a[3])
+        m = re.match(r'(\d+)\s*R\s*(?:(\d+)\s*[:：]\s*(\d+))?\s*(終了)?', rt)
+        lk = re.match(r'\s*(?:\{\{[^{}]*\}\}\s*)?\[\[([^\]|#]+)', a[5])   # 名前の前のリンクだけ（「名前（[[ジム]]）」のジムは取らない）
+        dm = re.search(r'防衛\s*(\d+|[①-⑩])', note)
+        out.append({'page': page, 'date': W.jdate(a[1]), 'res': r, 'method': W.plain(a[4]), 'round': m[1] if m else '', 'time': f'{int(m[2])}:{int(m[3]):02d}' if m and m[2] else '',
+                    'end': bool(m and m[4]) or rt.endswith('終了'), 'opp': re.sub(r'\s*[（(].*', '', W.plain(a[5])).strip(' 　'), 'olink': lk[1].strip() if lk else '',
+                    'T': T, 'note': note, 'def': W.CIR.get(dm[1], dm[1]) if dm else ('1' if '初防衛' in note else ''), 'gain': bool(re.search(r'王座獲得|獲得', note)), 'lost': bool(re.search('陥落|防衛失敗', note))})
+        if r == '1':
+            held = {'div': T['div'], 'w': T['w'], 'interim': T['interim']}
+        elif r == '2' and out[-1]['lost']:
+            held = None
+        if re.search(r'日本[^ 　]{0,12}王座返上', note):
+            held = None
+    return out
+
+
+def parse(src):
+    P = json.load(open(os.path.join(src, 'pages.json'), encoding='utf-8'))
+    M = json.load(open(os.path.join(src, 'more.json'), encoding='utf-8'))
+    allp = dict(M['ja2']); allp.update(P)
+    today = datetime.date.today().isoformat()
+    alias = {r['name']: r['to'] for r in W.read_tsv(os.path.join(ROOT, 'data', 'boxing', 'names.tsv'))}
+    nm = lambda t: alias.get(re.sub(r'\s*[（(].*', '', t), re.sub(r'\s*[（(].*', '', t))
+    skip = {(r['page'], r['date']) for r in W.read_tsv(os.path.join(D, 'skip.tsv'))}
+    rows = []
+    for t, x in allp.items():
+        if not re.search(r'ボクサー|ボクシング', x[:3000] + x[-3000:]):
+            continue
+        for r in bouts_of(t, x):
+            if r['date'] < '2008' and re.search(r'\[\[Category:[^\]|]*女子ボクサー', x):
+                continue   # 2008年より前の女子の王座は JBC の日本王座ではない
+            if r['date'] and r['date'] <= today and r['res'] and (t, r['date']) not in skip:
+                rows.append(r)
+    rows.sort(key=lambda r: (r['date'], r['page']))
+    B = []
+    for r in rows:
+        a = nm(r['page'])
+        b = nm(r['olink']) if r['olink'] in allp else r['opp']
+        # 相手の記事の同じ試合（相手の書き方が違っても、同じ日・同じ階級でこの選手が相手として出ていれば同じ試合。例：クレイジー・キム＝金山俊治）
+        hit = next((v for v in B if W.days(v['date'], r['date']) <= 2 and W.nk(a) == W.nk(v['b']) and (W.nk(b) == W.nk(v['a']) or W.nk(r['opp']) == W.nk(v['a']) or v['rows'][0]['T']['div'] == r['T']['div'])), None)
+        if hit:
+            hit['rows'].append(r)
+            hit['b'] = a   # 記事の名前にそろえる
+            continue
+        if any(W.days(v['date'], r['date']) <= 2 and W.nk(a) == W.nk(v['a']) and W.nk(b) == W.nk(v['b']) for v in B):
+            continue   # 同じ記事に同じ試合が2行（脚注の書き方違いなど）
+        B.append({'date': r['date'], 'a': a, 'b': b, 'rows': [r]})
+    I = W.prose_index(allp)
+    byname = {W.nk(t): t for t in allp}
+    out, bad = [], 0
+    for v in B:
+        r = v['rows'][0]
+        win = r['res']
+        ok = True
+        for q in v['rows'][1:]:
+            w = {'1': '2', '2': '1'}.get(q['res'], q['res'])
+            if w != win:
+                print('!! 勝敗の食い違い', v['date'], v['a'], v['b'], win, q['res'])
+                ok = False
+            for k in ('round', 'time'):
+                if not r[k] and q[k] and (k == 'round' or q['round'] == r['round']):
+                    r[k] = q[k]
+            if not re.search(r'\d', r['method']) and re.search(r'\d', q['method']):
+                r['method'] = q['method']
+        if not ok:
+            bad += 1
+            continue
+        T = r['T']
+        notes = ' '.join(q['note'] for q in v['rows'])
+        kind = '王座統一戦' if '統一戦' in notes else '王座決定戦' if re.search(r'(?<!挑戦者)決定戦', notes) else 'タイトルマッチ'
+        title = '日本' + ('女子' if T['w'] else '') + T['div'] + '級' + ('暫定' if T['interim'] else '') + kind
+        tn = ''
+        if win in ('1', '2'):
+            wr = next((q for q in v['rows'] if q['res'] == '1'), None)
+            lr = next((q for q in v['rows'] if q['res'] == '2'), None)
+            wn = v['a'] if win == '1' else v['b']
+            if wr and wr['def']:
+                tn = f'{wn}が' + ('初防衛' if wr['def'] == '1' else f"{wr['def']}度目の防衛")
+            elif kind == '王座決定戦' or (wr and wr['gain']) or (lr and lr['lost']):
+                tn = f'{wn}が王座獲得'
+        method = W.mname(r['method'], win, None)
+        if r['end'] and method in ('TKO', 'KO') and r['round']:
+            method += f"（{r['round']}R終了）"
+        ss = [s for t in (r['page'], byname.get(W.nk(v['b']), '')) for s in I.get((t, v['date']), [])]
+        pages = [q['page'] for q in v['rows']]
+        out.append({'date': v['date'], 'venue': W.prose_venue(ss), 'fighter1': v['a'], 'fighter2': v['b'], 'winner': win, 'method': method, 'round': r['round'], 'time': r['time'],
+                    'weight': T['div'] + '級', 'title': title, 'tnote': tn, 'url': ' '.join('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(p.replace(' ', '_')) for p in pages)})
+    man = W.read_tsv(os.path.join(D, 'manual.tsv'))
+    for m in man:
+        if any(W.days(o['date'], m['date']) <= 2 and {W.nk(m['fighter1']), W.nk(m['fighter2'])} == {W.nk(o['fighter1']), W.nk(o['fighter2'])} for o in out):
+            print('手で足した行は、もう記事の戦績表にある', m['date'], m['fighter1'], m['fighter2'])
+            continue
+        out.append({c: m.get(c, '') for c in COLS})
+    out.sort(key=lambda o: (o['date'], o['fighter1']))
+    old = W.read_tsv(os.path.join(D, 'bouts.tsv'))
+    if len(out) < len(old) * 0.97:
+        raise SystemExit(f'!!! 読めた試合が前より大きく少ないので書き込まない（{len(old)} → {len(out)}）')
+    os.makedirs(D, exist_ok=True)
+    with open(os.path.join(D, 'bouts.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        fp.write('\t'.join(COLS) + '\n')
+        for o in out:
+            fp.write('\t'.join(str(o[c]).replace('\t', ' ').replace('\n', ' ') for c in COLS) + '\n')
+    print('日本タイトルマッチ', len(out), '勝敗の食い違いで外した', bad, '会場が空', sum(not o['venue'] for o in out))
+
+
+if __name__ == '__main__':
+    if len(sys.argv) >= 3 and sys.argv[1] == 'parse':
+        parse(sys.argv[2])
+    else:
+        print(__doc__)
