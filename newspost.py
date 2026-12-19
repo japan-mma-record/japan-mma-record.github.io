@@ -14,7 +14,6 @@ Buffer 経由で X に予約投稿する（xpost.py と同じ Buffer の鍵を�
 記録: data/news_posted.tsv（投稿した記事。同じ記事を2回出さない）、data/news_done.txt（その日に予約し終えた印）
 """
 import datetime, email.utils, html, json, os, re, subprocess, sys, time, urllib.request
-import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JST = datetime.timezone(datetime.timedelta(hours=9))
@@ -29,7 +28,8 @@ FEEDS = [
 ]
 SLOTS = [12, 18, 21]          # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで
 MAX_AGE_H = 48                # これより古い記事は出さない
-MODELS = ['openai/gpt-4.1', 'openai/gpt-4.1-mini']   # 1つ目が使えないとき（1日の回数切れなど）は2つ目
+MODELS = ['openai/gpt-4.1', 'openai/gpt-4.1-mini']
+AI_URLS = ['https://models.github.ai/inference/chat/completions', 'https://models.inference.ai.azure.com/chat/completions']   # 1つ目が使えないとき（1日の回数切れなど）は2つ目
 POSTED = os.path.join(HERE, 'data', 'news_posted.tsv')
 DONE = os.path.join(HERE, 'data', 'news_done.txt')
 PREVIEW = os.path.join(HERE, 'data', 'news_preview.txt')
@@ -59,25 +59,33 @@ def parse_date(s):
     return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
 
 
+def tag(block, name):
+    m = re.search(r'<' + name + r'(?:\s[^>]*)?>(.*?)</' + name + r'>', block, re.S)
+    if not m:
+        return ''
+    v = m.group(1).strip()
+    c = re.fullmatch(r'<!\[CDATA\[(.*)\]\]>', v, re.S)
+    return c.group(1) if c else v
+
+
 def read_feeds(max_age_h=MAX_AGE_H):
-    ns = {'content': 'http://purl.org/rss/1.0/modules/content/', 'a': 'http://www.w3.org/2005/Atom'}
+    """RSS を読む。形の崩れた RSS もあるので、XML として読まず <item> ごとに文字で読む"""
     now = datetime.datetime.now(datetime.timezone.utc)
     out = []
     for src, url in FEEDS:
         try:
-            raw = fetch(url).lstrip()   # 頭に空行があるRSS（BJJEE）も読む
-            root = ET.fromstring(raw)
+            text = fetch(url).decode('utf-8', 'replace')
         except Exception as ex:
             print(f'{src}: 読めなかった（{ex}）')
             continue
         n = total = 0
         newest = None
-        for it in root.iter('item'):
-            link = (it.findtext('link') or '').strip()
-            title = strip_tags(it.findtext('title'))
-            d = parse_date(it.findtext('pubDate'))
-            body = strip_tags(it.findtext('content:encoded', namespaces=ns) or it.findtext('description'))
-            cats = [strip_tags(c.text) for c in it.findall('category') if c.text]
+        for block in re.findall(r'<item[\s>].*?</item>', text, re.S):
+            link = html.unescape(strip_tags(tag(block, 'link')))
+            title = strip_tags(tag(block, 'title'))
+            d = parse_date(strip_tags(tag(block, 'pubDate')))
+            body = strip_tags(tag(block, 'content:encoded') or tag(block, 'description'))
+            cats = [strip_tags(re.sub(r'^<!\[CDATA\[|\]\]>$', '', c.strip())) for c in re.findall(r'<category[^>]*>(.*?)</category>', block, re.S)]
             total += 1
             if d and (not newest or d > newest):
                 newest = d
@@ -128,9 +136,11 @@ def ask_ai(messages):
     if not tok:
         raise RuntimeError('GITHUB_TOKEN が無い（GitHub Actions の中で動かす）')
     last = None
-    for model in MODELS:
+    for base, model in [(b, m) for m in MODELS for b in AI_URLS]:
+        if 'azure' in base:
+            model = model.split('/')[-1]
         body = {'model': model, 'messages': messages, 'temperature': 0.3, 'response_format': {'type': 'json_object'}}
-        req = urllib.request.Request('https://models.github.ai/inference/chat/completions', method='POST',
+        req = urllib.request.Request(base, method='POST',
                                      data=json.dumps(body).encode(),
                                      headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json',
                                               'Accept': 'application/vnd.github+json'})
@@ -143,13 +153,15 @@ def ask_ai(messages):
                     m = re.search(r'\{.*\}', c, re.S)   # ```json … ``` で囲まれて返ることがある
                     res = json.loads(m.group(0) if m else c)
                 except Exception as ex:
-                    raise RuntimeError(f'答えが読めない（{ex}）: {raw[:400]}')
+                    raise RuntimeError(f'答えが読めない（{ex}）: 状態 {r.status} {dict(r.headers).get("Content-Type")} {raw[:300]!r} OK')
                 print('AI:', model)
                 return res
             except Exception as ex:
                 last = ex
                 detail = ex.read().decode('utf-8', 'replace')[:400] if hasattr(ex, 'read') else ''
-                print(f'AI（{model}）に失敗: {ex} {detail}')
+                print(f'AI（{model}・{base}）に失敗: {ex} {detail}')
+                if 'OK' in str(ex)[-5:]:
+                    break
                 time.sleep(10 * (i + 1))
     raise RuntimeError(f'AI が使えなかった: {last}')
 
