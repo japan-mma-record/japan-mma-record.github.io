@@ -548,6 +548,19 @@ def main():
         if key not in out and key[2] and len({root(_nm(j)) for j, _ in same_nt.get((nk, key[2]), ())}) == 1:
             out[key] = sorted(same_nt[nk, key[2]])[0]; st['ほかの団体で同じ名前・所属がつながっている'] += 1
     st['つながらない'] += sum(1 for key, _, _ in rest if key not in out)
+    if os.environ.get('EN_CAND'):
+        G = collections.defaultdict(set)
+        for k in jp:
+            if k not in RD: RD[k] = readings(k)
+            for w in RD[k]: G[w].add(root(k))
+        with open(os.environ['EN_CAND'], 'w') as f:
+            for key, nk, want in rest:
+                if key in out: continue
+                c = {x for x in G.get(want, ()) if fits(nk, key[2], x)}
+                if len(c) == 1:
+                    k = next(iter(c))
+                    a = sorted(conv(ER[(nk, key[2])])); b = sorted(_cj.get(k) or conv(JR.get(k, ())))
+                    f.write('\t'.join([str(len(a)), *key, k, ' / '.join(sorted(jp.get(k, {'teams': ()})['teams']))[:200], ' | '.join(f'{d} {p} {v}' for d, p, v in a)[:300], ' | '.join(f'{d} {p} {v}' for d, p, v in b)[:400]]) + '\n')
     with open(os.path.join(DATA, 'en_links.tsv'), 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['promotion', 'name_en', 'team', 'name_ja', 'team_ja'])
