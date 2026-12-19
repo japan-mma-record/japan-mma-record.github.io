@@ -2702,3 +2702,4 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 ## 作業6（MMA・キックの空欄。2026-12-19 から）
 - R・時間の埋め方（2026-12-19 1回目）：ビルドのあと `python3 fetchers/rule_fill_pages.py --urls 2>urls.txt` で「R・時間の空いた判定の試合の出典で、まだ probe に取っていないページ」の一覧を出し（KO などの試合の出典は _site の events.json から自分で数えた）、多い順に約150ページずつ probe-web-b の probe/urls.txt に書いてプッシュ（サイトを交互に並べる）。終わったら `rule_fill_pages.py`・`group_rule_pages.py`・`rt_fill_pages.py --all` を回し、同じ試合・同じ列の重なりと食い違いを除いて data/fixes.tsv に足す（時間「0:00」は入れない）。
 - 外したもの：新極真会・極真会館の記録（空手で R・時間が無い）、Wikipedia（rt_fill_wiki.py の受け持ち・日本語版は 429）、prowrestlingdata.com（遅い）、bout.fandom.com（403）、ku-do.or.jp（403 が多い）。**bridge.getover.jp は 12月19日の3回目の取得から 403**（その日はやめた）。muay-thai-pck.com の聖域の結果は KO が「ＫＯ３Ｒ」だけで時間が無い。
+- **一覧には大会の出典の web.archive.org の住所も混ざる**。保存サイトの当番の日でなければ、probe に書く前に必ず除く（12月19日の1回目は除き忘れて2枚取ってしまった）。ogunigym.com は応答が止まり、probe の30分の制限で全部が取れなくなった（1枚ずつ外して取り直した）。
