@@ -25,6 +25,7 @@ JDEF = re.compile(r'日本(?:[^ 　]{0,12}?)(?:王座)?(初防衛|防衛\s*(\d+|
 OT = re.compile(r'(?:OPBF|東洋太平洋)(?:[・／/&＆ ]?(?:日本|WBOアジアパシフィック|WBO-?AP|東洋太平洋))*[・ ]?(女子)?(暫定)?(シルバー)?(' + W.DV + r')級(?!(?:[^ 　]*)(?:挑戦者決定|最強挑戦者|ユース|トーナメント))(暫定|シルバー)?([^ 　/／]*)')
 ODEF = re.compile(r'(?:OPBF|東洋太平洋)(?:[^ 　]{0,12}?)(?:王座)?(初防衛|防衛\s*(\d+|[①-⑩])|防衛失敗|王座陥落|王座返上)')
 CFG = {'kind': 'japan'}
+VEN2 = re.compile(r'(?:^|[、。\s「」を])([^\s、。「」『』（）()をにはがの]{2,20}?(?:ホール|体育館|アリーナ(?:大阪|立川立飛)?|国技館|競技場|ユリックス|ドーム|会館|コロシアム|コロセウム|球場|スケート場|公会堂|講堂|会場|プラザ|センター))(?:（[^）]*）)?(?:第[一二12]競技場)?(?:で|にて|において)(?!勝|敗)')
 
 
 def tpl2(x):
@@ -207,6 +208,8 @@ def parse(src):
         e = W.enloc(n['loc'], v['date']) if n and n['loc'] else ''
         pv = W.prose_venue(ss)
         ven = (e if e in W.KNOWN else '') or pv or e
+        if not ven:   # 文の途中の「〇〇（体育館・ホール…）で」（例「阿部との指名試合を宗像ユリックスで行い」。作業5 2026-12-19）
+            ven = next((m[1] for q in ss for m in [VEN2.search(re.split(r'\d+月\s?\d+日|翌', q[:160])[0])] if m and not re.search(r'王者|王座|対戦|挑戦|選手|ジム|同|地元の|母校|の$', m[1])), '')
         ven = W.jploc_pref(ven, [n['loc']] if n and n['loc'] else []) if ven else ''
         out.append({'date': v['date'], 'venue': ven, 'fighter1': v['a'], 'fighter2': v['b'], 'winner': win, 'method': method, 'round': r['round'], 'time': r['time'],
                     'weight': T['div'] + '級', 'title': title, 'tnote': tn, 'url': ' '.join('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(p.replace(' ', '_')) for p in pages),
