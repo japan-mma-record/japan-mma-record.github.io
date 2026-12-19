@@ -151,11 +151,14 @@ def parse(src):
     byname = {W.nk(t): t for t in allp}
     GI = G.index(allp)   # 所属：相手の記事の戦績表の「名前（ジム）」・国籍の欄、王者一覧の所属（在位の間）。無ければ本人の記事の頭の「〇〇ジム所属」（ジムを移っていない人だけ）
     GR = G.reigns(allp)
+    GM = W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'gyms_manual.tsv'))
     print('王者一覧の所属が戦績表と食い違うので使わない人', len(G.reign_bad(GI, GR)))
     _og = {}
 
     def gym(name, page, date):
         g = G.gym_of(GI, date, [name, page], CFG['kind'])
+        if not g:   # 記事の本文を読んで手で書いた所属の期間（data/boxing_japan/gyms_manual.tsv。作業5 2026-12-19）
+            g = next((m['gym'] for m in GM if W.nk(m['name']) in {W.nk(name), W.nk(re.sub(r'\s*\(.*', '', page or ''))} and m['from'] <= date <= m['to']), '')
         if not g or g in G.COUNTRY:   # 王者一覧の「所属」（その王座の在位のとき）
             g = G.reign_gym(GR, date, [name, page]) or g
         if g or not page or page not in allp:
