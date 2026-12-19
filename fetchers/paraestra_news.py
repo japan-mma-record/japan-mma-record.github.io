@@ -389,6 +389,8 @@ def site():
         if 'paraestra_news' in f:
             continue
         for r in rd(f):
+            if 'promotion' not in r or 'event_name_ja' not in r:   # data/auto/ibjjf_japan/podium.tsv など、列の違う表は読まない
+                break
             get((r['promotion'], r['date'], r['event_name_ja']))['who'].add(key(r['name_ja'] or r.get('name_en') or ''))
     ev = {}
     for f in (['core', 'events.tsv'], ['bjj_reports', 'events.tsv'], ['auto', 'btbrasil_local', 'events.tsv'], ['auto', 'bullterrier_bracket', 'events.tsv']):
