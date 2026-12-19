@@ -61,6 +61,54 @@ J.jtitle = jtitle   # bouts_of が使う読み方を差し替える
 bouts_of = J.bouts_of
 
 
+def index_cn(allp):
+    """相手の記事の戦績表で、所属が国籍の欄に書かれた行（「{{JPN}}（新日本カスガ）」「{{JPN}}<br />（真正）」）を読む（作業6 2026-12-20）。
+       boxing_gym.index は名前の欄の括弧だけを読むので、その足りない分。所属と読むのは、日本の国旗の相手の欄に出てくる書き方（国名・肩書きを除く）だけ"""
+    rows = []
+    for t, x in allp.items():
+        if not re.search(r'ボクサー|ボクシング', x[:3000] + x[-3000:]):
+            continue
+        for a in W.tpl(x):
+            if len(a) < 7:
+                continue
+            d = W.jdate(a[1])
+            if not d:
+                continue
+            name, link, par = G.split_cell(a[5])
+            c = re.sub(r'<ref[^>/]*/>|<ref[^>]*>.*?</ref>|<!--.*?-->', '', a[6], flags=re.S)
+            m = re.fullmatch(r'[（(]([^（）()]*)[）)]', W.plain(re.sub(r'\{\{[^{}]*\}\}', '', c)).strip())
+            rows.append((d, G.keys(name, link), par, m[1].strip() if m else '', G.country(a[6]), t, name))
+    gyms = {g for r in rows if r[4] == '日本' for g in (r[2], r[3]) if g and g not in G.COUNTRY and not G.NOTGYM.search(g)}
+    I = {}
+    for d, ks, par, cp, cn, t, name in rows:
+        g = W.plain(cp)
+        if g in gyms:
+            for k in ks:
+                I.setdefault((d, k), []).append((G.gname(g), t, name))
+    return I
+
+
+def gym_cn(GC, allp, date, names):
+    """index_cn から、その日のその選手の所属。出典が食い違えば空。出典の記事の本文に同じ選手が別の括弧で書かれていても空（例：橋本久三 晴美/晴海）"""
+    import datetime
+    hits = []
+    for dd in (0, -1, 1):
+        d = (datetime.date.fromisoformat(date) + datetime.timedelta(days=dd)).isoformat()
+        for k in G.keys(*names):
+            hits += GC.get((d, k), [])
+        if hits:
+            break
+    gs = {g for g, t, n in hits}
+    if len(gs) != 1:
+        return ''
+    g = gs.pop()
+    for _, t, n in hits:
+        other = {G.gname(W.plain(p)) for p in re.findall(re.escape(n) + r'(?:\]\])?\s*[（(]([^（）()]{1,30})[）)]', allp.get(t, ''))}
+        if other - {g}:
+            return ''
+    return g
+
+
 def parse(src):
     P = json.load(open(os.path.join(src, 'pages.json'), encoding='utf-8'))
     M = json.load(open(os.path.join(src, 'more.json'), encoding='utf-8'))
@@ -112,8 +160,16 @@ def parse(src):
     GM = W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'gyms_manual.tsv'))
     print('王者一覧の所属が戦績表と食い違うので使わない人', len(G.reign_bad(GI, GR)))
     _og = {}
+    GC = index_cn(allp)   # 相手の記事の戦績表の国籍の欄の「{{JPN}}（ジム）」（作業6 2026-12-20）
+    SM = {(m['date'], W.nk(re.sub(r'\s*\(.*', '', m['fighter']))): m['gym'] for m in W.read_tsv(os.path.join(D, 'gyms_manual.tsv'))}
 
     def gym(name, page, date):
+        g = SM.get((date, W.nk(re.sub(r'\s*\(.*', '', name or ''))))   # 記事の本文を読んで手で書いた新人王戦のときの所属（data/boxing_shinjinou/gyms_manual.tsv。作業6 2026-12-20）
+        if g:
+            return g
+        return gym0(name, page, date) or gym_cn(GC, allp, date, [name, page])
+
+    def gym0(name, page, date):
         g = G.gym_of(GI, date, [name, page], CFG['kind'])
         if not g:   # 記事の本文を読んで手で書いた所属の期間（data/boxing_japan/gyms_manual.tsv。作業5 2026-12-19）
             g = next((m['gym'] for m in GM if W.nk(m['name']) in {W.nk(name), W.nk(re.sub(r'\s*\(.*', '', page or ''))} and m['from'] <= date <= m['to']), '')
