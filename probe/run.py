@@ -14,7 +14,7 @@ def g(a):
     i,u=a
     if True:
         import time; time.sleep(12)
-    r=subprocess.run(['curl','-sL','--max-time','180',''-A',UA,'-w','%{http_code} %{url_effective}','-o',f'out/{i}.bin',u],capture_output=True,text=True).stdout
+    r=subprocess.run(['curl','-sL','--max-time','180','-A',UA,'-w','%{http_code} %{url_effective}','-o',f'out/{i}.bin',u],capture_output=True,text=True).stdout
     return i,u,r
 with cf.ThreadPoolExecutor(1) as ex:
     with open('out/index.tsv','w') as f:
