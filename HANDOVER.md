@@ -2698,3 +2698,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - **記事の本文から足した試合（作業5 2026-12-19）**：戦績表の無い選手の記事の来歴の文（「〇年〇月〇日、日本〇〇級王者△△に挑戦し、10回判定勝ちで王座を獲得」など）から読んだ試合は data/boxing_japan/manual.tsv・data/boxing_opbf/manual.tsv に書いた（1行ずつ文を読んで確かめたもの。相手の名前は記事に書かれたとおり。名字だけ・決まり手だけで相手の分からない文は入れていない）。毎週の boxing_wiki.yml の parse がこの行を足し、のちに戦績表に同じ試合が載れば表の行を使う（「手で足した行は、もう記事の戦績表にある」と出る）。
 - boxing_japan.py の直し（作業5）：戦績表の行の閉じ（}}）のあとの同じ行の文（例「}}日本スーパーフライ級暫定王座決定戦」）も備考として読む。暫定王者が統一戦に勝ったあとの防衛戦は「暫定」と書かない。
 - 調べもの：boxing_wiki.yml を dump=1 で動かした回のログ（BEGIN〜END を base64 -d | xz -d）に pages.json・more.json がそのまま残る（19日 6:39 の回 50393870930）。ワークフローを新しく動かせないときは、gh api で前の回のログを読んで手元で `python3 fetchers/boxing_japan.py parse <フォルダ>` を試せる。
+
+## 作業6（MMA・キックの空欄。2026-12-19 から）
+- R・時間の埋め方（2026-12-19 1回目）：ビルドのあと `python3 fetchers/rule_fill_pages.py --urls 2>urls.txt` で「R・時間の空いた判定の試合の出典で、まだ probe に取っていないページ」の一覧を出し（KO などの試合の出典は _site の events.json から自分で数えた）、多い順に約150ページずつ probe-web-b の probe/urls.txt に書いてプッシュ（サイトを交互に並べる）。終わったら `rule_fill_pages.py`・`group_rule_pages.py`・`rt_fill_pages.py --all` を回し、同じ試合・同じ列の重なりと食い違いを除いて data/fixes.tsv に足す（時間「0:00」は入れない）。
+- 外したもの：新極真会・極真会館の記録（空手で R・時間が無い）、Wikipedia（rt_fill_wiki.py の受け持ち・日本語版は 429）、prowrestlingdata.com（遅い）、bout.fandom.com（403）、ku-do.or.jp（403 が多い）。**bridge.getover.jp は 12月19日の3回目の取得から 403**（その日はやめた）。muay-thai-pck.com の聖域の結果は KO が「ＫＯ３Ｒ」だけで時間が無い。
