@@ -1521,6 +1521,10 @@ def load():
             e['sources'] += ' ' + r['url']
         bouts[e['event_id']].append({'event_id': e['event_id'], 'match_no': r['match_no'], 'fighter1': r['fighter1'], 'fighter2': r['fighter2'], 'fighter1_id': '', 'fighter2_id': '', 'winner': r['winner'], 'method': r['method'],
                                      'round': r['round'], 'time': r['time'], 'weight': r['weight'], 'note': '', 'rule': 'ボクシング', 'title': r['title'], 'tnote': r['tnote'], '_bx': r['title'], '_champ': r['champ'], '_jp': r['jp']})
+        # 所属（日本人・日本のジムの選手はジム名、世界戦・OPBF の海外の選手は国名。列 gym1・gym2。管理者の指示 2026-12-19）
+        for _n in ('1', '2'):
+            if r.get('gym' + _n):
+                SBGYM.append((e['event_id'], str(r['match_no']), r['fighter' + _n], r['gym' + _n]))
     # ボクシングの日本タイトルマッチ・東洋太平洋（OPBF）タイトルマッチ・全日本新人王戦（data/boxing_japan/・boxing_opbf/・boxing_shinjinou/ の bouts.tsv。作業4・作業2 2026-12-19）。
     # 大会の id：同じ日・同じ会場の世界戦の大会（bx＋日付）があればそこに入れる。無ければ 団体の頭（bj・bo・bs）＋日付（同じ日に別の会場なら -2・-3）。
     # 世界戦の大会に入った試合は、世界戦の勝ち負け（下の bxw）には数えない（'_bxo'）。MMA の戦績には数えない（ルールは「ボクシング」）
@@ -1562,6 +1566,9 @@ def load():
             bouts[eid].append({'event_id': eid, 'match_no': str(100 + _no[eid]) if eid.startswith('bx') else str(_no[eid]), 'fighter1': r['fighter1'], 'fighter2': r['fighter2'], 'fighter1_id': '', 'fighter2_id': '', 'winner': r['winner'], 'method': r['method'],
                                'round': r['round'], 'time': r['time'], 'weight': r['weight'], 'note': '', 'rule': 'ボクシング', 'title': r['title'], 'tnote': r.get('tnote') or '', '_bxo': _pk})
             _seen[_key] = bouts[eid][-1]
+            for _n in ('1', '2'):   # 所属（ジム名、海外の選手は国名。列 gym1・gym2）
+                if r.get('gym' + _n):
+                    SBGYM.append((eid, bouts[eid][-1]['match_no'], r['fighter' + _n], r['gym' + _n]))
     for k, (e, L) in _late.items():   # 修斗クロニクルに無い、同じ大会の中の柔術の試合（パラエストラのブログ）
         if k in events and L:
             events[k]['sources'] = ' '.join(dict.fromkeys(((events[k].get('sources') or '') + ' ' + (e.get('sources') or '')).split()))
