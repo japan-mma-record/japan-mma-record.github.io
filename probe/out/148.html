@@ -1,1433 +1,475 @@
-<!DOCTYPE html>
-<html lang="ja" itemscope itemtype="http://schema.org/Blog">
-<head><script>
-window.dataLayer = window.dataLayer || [];
-dataLayer.push({
-'role': 'jp','division': '0','device': 'pc','blogid': '4612125','parent_category': '6','category': '10', 'blogtitle': 'è¶Šå¾Œé¢¨ç¥ç¥­ã‚Šãƒ–ãƒ­ã‚°(æœ€æ–°æƒ…å ±)'
-});
-</script>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-KN4G59GG');</script>
-<!-- End Google Tag Manager -->
-
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<meta http-equiv="Content-Style-Type" content="text/css" />
-<meta http-equiv="Content-Script-Type" content="text/javascript" />
-<link rel="shortcut icon" type="image/vnd.microsoft.icon" href="https://livedoor.blogimg.jp/philok_n/imgs/0/b/favicon.ico" />
-<link rel="icon" href="https://livedoor.blogimg.jp/philok_n/imgs/0/b/0bcb51c2.jpg" />
-<link rel="preload" href="https://parts.blog.livedoor.jp/css/template.css?v=20250307" type="text/css" as="style" />
-<link rel="preload" href="https://parts.blog.livedoor.jp/css/comment2/heart.css?v=20180704" type="text/css" as="style" />
-<link rel="preload" href="https://parts.blog.livedoor.jp/css/comment2/icon.css?v=20180704" type="text/css" as="style" />
-<link rel="preload" href="http://blog.livedoor.jp/philok_n/site.css?_=20261214214340" type="text/css" as="style" />
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/template.css?v=20250307" type="text/css" />
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/comment2/heart.css?v=20180704" type="text/css" />
-<link rel="stylesheet" href="https://parts.blog.livedoor.jp/css/comment2/icon.css?v=20180704" type="text/css" />
-<link rel="stylesheet" href="http://blog.livedoor.jp/philok_n/site.css?_=20261214214340" type="text/css" /><link rel="alternate" type="application/rss+xml" title="RSS" href="http://blog.livedoor.jp/philok_n/index.rdf" />
-<link rel="alternate" type="application/atom+xml" title="Atom" href="http://blog.livedoor.jp/philok_n/atom.xml" /><link rel="canonical" href="http://blog.livedoor.jp/philok_n/archives/10708627.html" />
-<link rel="mixi-check-alternate" media="mixi-device-mobile" type="text/html" href="http://blog.livedoor.jp/philok_n/archives/10708627.html" />
-<link rel="mixi-check-alternate" media="mixi-device-smartphone" type="text/html" href="http://blog.livedoor.jp/philok_n/archives/10708627.html" />
-<script src="https://parts.blog.livedoor.jp/js/jquery-3.7.1.min.js"></script>
-
-<meta name="description" content="[ç¬¬ï¼‘è©¦åˆ]è¶Šå¾Œè’æ³¢æŸ”è¡“ã€€ãƒ©ã‚¤ãƒˆãƒ•ã‚§ã‚¶ãƒ¼ç´šç´š3åˆ†2Rã€‡ç´«ç«¹ç²å¤®å¥ˆã—ã¡ãã‚ŒãŠãª(ã‚¢ã‚¸ã‚«ã‚¿ãƒ³BJJ)åˆ¤å®š3-0âœ–æ–‰è—¤é™½å¹³(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½Aï¼šå¤§ä¹…ä¿20-19Bï¼šæ¨ªå±± 20-18Cï¼šè—¤çŸ³ 20-18[ç¬¬ï¼’è©¦åˆ]MMAãƒ•ã‚§ã‚¶ãƒ¼ç´š65.8ï½‹ï½‡3åˆ†2Rã€‡å‚äº•æ˜Ÿå¿—ã•ã‹ã„ã›ã„ã˜(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)Sï¼‘R2:" />
-<meta property="description" content="[ç¬¬ï¼‘è©¦åˆ]è¶Šå¾Œè’æ³¢æŸ”è¡“ã€€ãƒ©ã‚¤ãƒˆãƒ•ã‚§ã‚¶ãƒ¼ç´šç´š3åˆ†2Rã€‡ç´«ç«¹ç²å¤®å¥ˆã—ã¡ãã‚ŒãŠãª(ã‚¢ã‚¸ã‚«ã‚¿ãƒ³BJJ)åˆ¤å®š3-0âœ–æ–‰è—¤é™½å¹³(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½Aï¼šå¤§ä¹…ä¿20-19Bï¼šæ¨ªå±± 20-18Cï¼šè—¤çŸ³ 20-18[ç¬¬ï¼’è©¦åˆ]MMAãƒ•ã‚§ã‚¶ãƒ¼ç´š65.8ï½‹ï½‡3åˆ†2Rã€‡å‚äº•æ˜Ÿå¿—ã•ã‹ã„ã›ã„ã˜(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)Sï¼‘R2:" />
-<meta property="og:type" content="article" />
-<meta property="og:title" content="å…¬å¼è©¦åˆçµæœ11/26è¶Šå¾Œç§‹é¢¨ä¹ƒé™£ : è¶Šå¾Œé¢¨ç¥ç¥­ã‚Šãƒ–ãƒ­ã‚°(æœ€æ–°æƒ…å ±)" />
-<meta property="og:description" content="[ç¬¬ï¼‘è©¦åˆ]è¶Šå¾Œè’æ³¢æŸ”è¡“ã€€ãƒ©ã‚¤ãƒˆãƒ•ã‚§ã‚¶ãƒ¼ç´šç´š3åˆ†2Rã€‡ç´«ç«¹ç²å¤®å¥ˆã—ã¡ãã‚ŒãŠãª(ã‚¢ã‚¸ã‚«ã‚¿ãƒ³BJJ)åˆ¤å®š3-0âœ–æ–‰è—¤é™½å¹³(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½Aï¼šå¤§ä¹…ä¿20-19Bï¼šæ¨ªå±± 20-18Cï¼šè—¤çŸ³ 20-18[ç¬¬ï¼’è©¦åˆ]MMAãƒ•ã‚§ã‚¶ãƒ¼ç´š65.8ï½‹ï½‡3åˆ†2Rã€‡å‚äº•æ˜Ÿå¿—ã•ã‹ã„ã›ã„ã˜(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)Sï¼‘R2:" />
-<meta property="og:url" content="http://blog.livedoor.jp/philok_n/archives/10708627.html" />
-<meta property="og:site_name" content="è¶Šå¾Œé¢¨ç¥ç¥­ã‚Šãƒ–ãƒ­ã‚°(æœ€æ–°æƒ…å ±)" />
-<meta property="og:locale" content="ja_JP" />
-<meta property="og:image" content="https://livedoor.blogimg.jp/philok_n/imgs/f/7/f7643704.jpg" />
-
-<meta name="robots" content="max-image-preview:large" />
-<meta name="twitter:site" content="@qupirokutetesu" />
-<meta name="twitter:title" content="å…¬å¼è©¦åˆçµæœ11/26è¶Šå¾Œç§‹é¢¨ä¹ƒé™£ : è¶Šå¾Œé¢¨ç¥ç¥­ã‚Šãƒ–ãƒ­ã‚°(æœ€æ–°æƒ…å ±)" />
-<meta name="twitter:description" content="[ç¬¬ï¼‘è©¦åˆ]è¶Šå¾Œè’æ³¢æŸ”è¡“ã€€ãƒ©ã‚¤ãƒˆãƒ•ã‚§ã‚¶ãƒ¼ç´šç´š3åˆ†2Rã€‡ç´«ç«¹ç²å¤®å¥ˆã—ã¡ãã‚ŒãŠãª(ã‚¢ã‚¸ã‚«ã‚¿ãƒ³BJJ)åˆ¤å®š3-0âœ–æ–‰è—¤é™½å¹³(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½Aï¼šå¤§ä¹…ä¿20-19Bï¼šæ¨ªå±± 20-18Cï¼šè—¤çŸ³ 20-18[ç¬¬ï¼’è©¦åˆ]MMAãƒ•ã‚§ã‚¶ãƒ¼ç´š65.8ï½‹ï½‡3åˆ†2Rã€‡å‚äº•æ˜Ÿå¿—ã•ã‹ã„ã›ã„ã˜(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)Sï¼‘R2:" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image:src" content="https://livedoor.blogimg.jp/philok_n/imgs/f/7/f7643704.jpg" />
-<link rel="alternate" media="handheld" type="application/xhtml+xml" href="http://blog.livedoor.jp/philok_n/" />
-
-<title>å…¬å¼è©¦åˆçµæœ11/26è¶Šå¾Œç§‹é¢¨ä¹ƒé™£ : è¶Šå¾Œé¢¨ç¥ç¥­ã‚Šãƒ–ãƒ­ã‚°(æœ€æ–°æƒ…å ±)</title>
-<script src="https://parts.blog.livedoor.jp/js/emoji.js"></script>
-<script src="https://parts.blog.livedoor.jp/js/misc.js?v=20190710"></script>
-<!--[if lt IE 9]>
-<script src="https://parts.blog.livedoor.jp/js/html5.js"></script>
-<![endif]-->
-<script src="https://parts.blog.livedoor.jp/js/usr/import.js"></script>
-<script async type="text/javascript" src="https://cdp.livedoor.com/client.js?id=GKWANY"></script>
-<script>
-  window.livedoorCdpRequest = window.livedoorCdpRequest || [];
-  window.livedoorCdpRequest.push({
-    method: 'pageview',
-    data: {'blogid': '4612125','category': '10','device': 'pc','division': '0','parent_category': '6','pattern': 'article','role': 'jp','taglist': ''}
-  });
-</script>
-<script type="application/javascript" src="//anymind360.com/js/20213/ats.js"></script>
-
-
-<meta name="referrer" content="always">
-<meta name="referrer" content="unsafe-url">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ja" lang="ja">
+<head>
+<meta http-equiv="content-type" content="text/html;charset="shift_jis" />
+<meta http-equiv="content-script-type" content="text/javascript" />
+<meta http-equiv="content-style-type" content="text/css" />
+<title>–¼ŒÃ‰®ƒLƒbƒNƒ{ƒNƒVƒ“ƒO^ƒAƒ}ƒ`ƒ…ƒA‘å‰ï^BRIDGE^BRIDGE one match challenge-EX48 Œ‹‰Ê@MVP ƒxƒXƒgƒeƒNƒjƒbƒNÜ</title>
+<meta name="description" content="–¼ŒÃ‰®ƒLƒbƒNƒ{ƒNƒVƒ“ƒO‚Ìƒ}ƒ`ƒ…ƒA‘å‰ïBRIDGE‚ÌˆÄ“à‚âĞ‰î‚Å‚·B" />
+<meta name="keywords" content="ƒLƒbƒNƒ{ƒNƒVƒ“ƒO,–¼ŒÃ‰®,ƒAƒ}ƒ`ƒ…ƒA‘å‰ï" />
+<link rel="stylesheet" href="http://www.getover.jp/001blog01/import.css" type="text/css" />
+<link rel="alternate" href="http://bridge.getover.jp/index.rdf" type="application/rss+xml" title="RSS" />
 
 </head>
-<body class="default_2012 page-article layout-1col">
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KN4G59GG"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) --><script type="text/javascript"><!--
-var ld_blog_vars = {
-  provider_id : '1',
-  provider_name : 'livedoor',
-  id : '4612125',
-  name : 'philok_n',
-  charset : 'utf8',
-  url : 'http://blog.livedoor.jp/philok_n/',
-  title : 'è¶Šå¾Œé¢¨ç¥ç¥­ã‚Šãƒ–ãƒ­ã‚°(æœ€æ–°æƒ…å ±)',
-  blog_design: {
-      version: 1
-  },
-  blog_category: {
-    id: '10',
-    permalink: 'https://blog.livedoor.com/category/10/',
-    name: 'ã‚¹ãƒãƒ¼ãƒ„(ç·åˆ) > æ ¼é—˜æŠ€',
-    is_adult : 0,
-    is_gambling : 0,
-    hierarchy: [{ id: '6', name: 'ã‚¹ãƒãƒ¼ãƒ„(ç·åˆ)', permalink: 'https://blog.livedoor.com/category/6/' },{ id: '10', name: 'æ ¼é—˜æŠ€', permalink: 'https://blog.livedoor.com/category/10/' }]
-  },
-  current_page : {
-    type : 'article',    page : ''
-  },
-  articles : [ {
-       id : '10708627',
-       permalink : 'http://blog.livedoor.jp/philok_n/archives/10708627.html',
-       title : 'å…¬å¼è©¦åˆçµæœ11/26è¶Šå¾Œç§‹é¢¨ä¹ƒé™£',
-       categories : [ { id:'', name:'', permalink:'' }, { id:'', name:'', permalink:'' } ],
-       date : '2023-11-26 15:05:42'
-}   ]
-};
-//-->
-</script><div id="analyzer_tags" style="display:none">
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/c2.js?v=20191010"></script>
-<script type="text/javascript">blog_counter('philok_n', 4612125, 'http://blog.livedoor.jp/philok_n/')</script>
-</div><script type="text/javascript" src="https://parts.blog.livedoor.jp/js/smartphone.js?v=20200824"></script>
-<script type="text/javascript" src="http://blog.livedoor.jp/philok_n/settings/header.js?v=20230927"></script><script type="text/javascript" src="http://blog.livedoor.jp/philok_n/settings/ad.js"></script>
-<script type="text/javascript">
-var palette_src = 'https://parts.blog.livedoor.jp/img/emoji/2/palette.png';
-if (typeof IMAGE_CACHE == 'object' && IMAGE_CACHE['emoji_palette']) IMAGE_CACHE['emoji_palette'].src = palette_src;
-</script>
-
-<!-- Blog Common Header // -->
-<!-- // Blog Common Header -->
-
-
-<div id="wrapper">
-
-<div id="container">
-
-<!-- ãƒ–ãƒ­ã‚°ã‚¿ã‚¤ãƒˆãƒ«ã€èª¬æ˜ -->
-<header id="blog-header">
-    <div id="blog-header-inner">
-        <h1 id="blog-title"><a href="http://blog.livedoor.jp/philok_n/">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Šãƒ–ãƒ­ã‚°(æœ€æ–°æƒ…å ±)</a></h1>
-        <p id="blog-description">æ–°æ½Ÿç™ºï¼ãƒ—ãƒ­ä¿®æ–—å…¬å¼æˆ¦ã€‚ä¿®æ–—/ç·åˆæ ¼é—˜æŠ€ï¼ˆï¼­ï¼­ï¼¡ï¼‰ã€ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã€æŸ”è¡“ã€ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ã®è©¦åˆã§ã™ã€‚</p>
-    </div>
-</header>
-<!-- /ãƒ–ãƒ­ã‚°ã‚¿ã‚¤ãƒˆãƒ«ã€èª¬æ˜ -->
+<body><script type="text/javaScript">seesaa_site_id = 'bridge'; seesaa_floating = false;</script>
+<div id="iphone-link" style="display:none; font-family: sans-serif; padding: 10px 0; width: 100%; color: #FFF; background: #333; min-height: 60px; line-height: 40px; box-sizing: border-box; font-size: 24px; font-weight: 700; text-decoration:none;"><a href="javascript:document.cookie='force_pc=0; max-age=15768000; path=/'; document.cookie='force_sp=1; max-age=15768000; path=/'; document.location='/?from_pc'" style="display: block; width: 100%; text-decoration: none; color: #FFF;">ƒXƒ}[ƒgƒtƒHƒ“ê—pƒy[ƒW‚ğ•\¦</a></div>
+<script type="text/javascript"><!--
+if ((0 <= navigator.userAgent.indexOf('iPhone')) || (0 <= navigator.userAgent.indexOf('Android'))) { document.getElementById('iphone-link').style.display = 'block'; }
+//--></script>
 
 
 
-<div id="content">
+<div id="all001">
+<div id="all002">
+<div id="all003">
+<div id="all004">
+<div id="all005">
 
-<div id="main">
-<div id="main-inner">
+
+
+<div id="header">
+<p><img src="http://www.getover.jp/001blog01/img/header.jpg" width="780" height="130" alt="" /></p>
+</div>
+
+<div id="base01">
+<div id="base02">
+<div id="base03">
+<div id="base04">
+
+
+
+<div id="pgmn01">
+<div id="pgmn02">
+<div id="pgmn03">
+<!--¥ƒy[ƒWƒƒCƒ“#################-->
+
+<div id="c11">
+<p class="p11"><a href="http://www.getover.jp/pdf/bridge_rule.pdf" target="_blank"><img src="http://www.getover.jp/001blog01/img/banner-rule.gif" /></a></p>
+</div>
+
+
+<!-- Content -->
+
+<!--¥ƒy[ƒWƒiƒr###################-->
+
+<div class="navi">
+<a href="http://bridge.getover.jp/article/191492375.html">&lt;&lt;</a> <a href="http://bridge.getover.jp/article/191492375.html">BRIDGE one match challenge EX-48 ‘ÎíƒJ[ƒh</a> | 
+<a href="http://bridge.getover.jp/">BRIDGEƒgƒbƒv£</a>
+ | <a href="http://bridge.getover.jp/article/191502477.html">BRIDGE—ğ‘ã‰¤Òˆê——@2025”N9Œ29“úXV</a> <a href="http://bridge.getover.jp/article/191502477.html">&gt;&gt;</a>
+</div>
+
+
+
+
+
+<!--£ƒy[ƒWƒiƒr###################-->
+
+<!--¥‹L–###################-->
+
+
+<div class="blog">
 
 <!--
 <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-         xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
+         xmlns:Trackback="http://madskills.com/public/xml/rss/module/Trackback/"
          xmlns:dc="http://purl.org/dc/elements/1.1/">
 <rdf:Description
-    rdf:about="http://blog.livedoor.jp/philok_n/archives/10708627.html"
-    trackback:ping="http://trackback.blogsys.jp/livedoor/philok_n/10708627"
-    dc:title="å…¬å¼è©¦åˆçµæœ11/26è¶Šå¾Œç§‹é¢¨ä¹ƒé™£"
-    dc:identifier="http://blog.livedoor.jp/philok_n/archives/10708627.html"
-    dc:subject=""
-    dc:description="[ç¬¬ï¼‘è©¦åˆ]è¶Šå¾Œè’æ³¢æŸ”è¡“ã€€ãƒ©ã‚¤ãƒˆãƒ•ã‚§ã‚¶ãƒ¼ç´šç´š3åˆ†2Rã€‡ç´«ç«¹ç²å¤®å¥ˆã—ã¡ãã‚ŒãŠãª(ã‚¢ã‚¸ã‚«ã‚¿ãƒ³BJJ)åˆ¤å®š3-0âœ–æ–‰è—¤é™½å¹³(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½Aï¼šå¤§ä¹…ä¿20-19Bï¼šæ¨ªå±± 20-18Cï¼šè—¤çŸ³ 20-18[ç¬¬ï¼’è©¦åˆ]MMAãƒ•ã‚§ã‚¶ãƒ¼ç´š65.8ï½‹ï½‡3åˆ†2Rã€‡å‚äº•æ˜Ÿå¿—ã•ã‹ã„ã›ã„ã˜(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)Sï¼‘R2:"
-    dc:creator="philok_n"
-    dc:date="2023-11-26T15:05:42+09:00" />
+    rdf:about="http://bridge.getover.jp/article/191502464.html"
+    trackback:ping="http://blog.sakura.ne.jp/tb/191502464"
+    dc:title="BRIDGE one match challenge-EX48 Œ‹‰Ê@MVP ƒxƒXƒgƒeƒNƒjƒbƒNÜ"
+    dc:identifier="http://bridge.getover.jp/article/191502464.html"
+    dc:description="1 th. BRIDGE@|25‡s‹‰@ƒ^ƒCƒgƒ‹ƒ}ƒbƒ`@Œ»BRIDGE25‡s‹‰‰¤Ò&times;™‰Y@‘“ 9Î PROTEAN ”»’è ‘º“c@‰lˆË“l 10Î u‘º“¹ê’†ìZ¦‘º“c@‰lˆË“l‘Iè‚ª‘æ12‘ãBRIDGE-25kg‹‰Vƒ`ƒƒƒ“ƒsƒIƒ“2 th. ƒWƒ…ƒjƒA@BƒNƒ‰ƒX@55.0kgŒ_–ñ@@Z™‰Y@„¸ 13Î PROTEAN ”»’è Ä“c@˜@‘é 13Î ƒtƒŠ[&times;3 nd. ƒWƒ…ƒjƒA@AƒNƒ‰ƒX@25.0kgŒ_–ñ&times;R‰º@m‹B 10Î LEGEND@GYM 2•ª2R Îì@‘é‘¾˜Y 10Î TEAM@.."
+    dc:creator="bridge"
+    dc:subject="BRIDGEî•ñ"
+    dc:date="2025-09-29T22:15:01+09:00"
+/>
 </rdf:RDF>
 -->
-<div id="ad_rs" class="ad_rs_b"></div>
-<!-- è¨˜äº‹å…¨ä½“ -->
-<article class="article first-article" itemscope itemtype="http://schema.org/BlogPosting">
-<!-- è¨˜äº‹ãƒ˜ãƒƒãƒ€ãƒ¼ã€è¨˜äº‹ã‚¿ã‚¤ãƒˆãƒ« -->
-<header class="article-header">
-    <h1 class="article-title" itemprop="name">
-      <a href="http://blog.livedoor.jp/philok_n/archives/10708627.html" itemprop="url">å…¬å¼è©¦åˆçµæœ11/26è¶Šå¾Œç§‹é¢¨ä¹ƒé™£</a>
-    </h1>
-    <p class="article-date">
-      <time datetime="2023-11-26T15:05:42+09:00" itemprop="datePublished">
-        2023/11/26
-      </time>
-    </p>
-    
-</header>
-<!-- /è¨˜äº‹ãƒ˜ãƒƒãƒ€ãƒ¼ã€è¨˜äº‹ã‚¿ã‚¤ãƒˆãƒ« -->
 
-<!-- è¨˜äº‹æœ¬æ–‡ -->
-<div class="article-body" itemprop="articleBody">
-    <div class="article-body-inner">
 
-    <p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">[ç¬¬ï¼‘è©¦åˆ]è¶Šå¾Œè’æ³¢æŸ”è¡“ã€€ãƒ©ã‚¤ãƒˆãƒ•ã‚§ã‚¶ãƒ¼ç´šç´š3åˆ†2R</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">ã€‡ç´«ç«¹ç²å¤®å¥ˆã—ã¡ãã‚ŒãŠãª(ã‚¢ã‚¸ã‚«ã‚¿ãƒ³BJJ)</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">åˆ¤å®š3-0<br />âœ–æ–‰è—¤é™½å¹³(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½<br  style="margin: 0px; padding: 0px;">Aï¼šå¤§ä¹…ä¿20-19<br  style="margin: 0px; padding: 0px;">Bï¼šæ¨ªå±± 20-18<br  style="margin: 0px; padding: 0px;">Cï¼šè—¤çŸ³ 20-18<br /><br /></p><p  style="margin-bottom: 0cm;" lang="ja-JP">[ç¬¬ï¼’è©¦åˆ]MMAãƒ•ã‚§ã‚¶ãƒ¼ç´š65.8ï½‹ï½‡3åˆ†2R</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">ã€‡å‚äº•æ˜Ÿå¿—ã•ã‹ã„ã›ã„ã˜(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">Sï¼‘R2:36<br />âœ–ã‚±ãƒ³ãƒˆæ³°ã‘ã‚“ã¨ãŸã„(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)<br />â€»è…•ã²ã—ãåå­—å›ºã‚<br /><br /></p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">[ç¬¬ï¼“è©¦åˆ]è¶Šå¾Œè’æ³¢ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°73.5kgç´š3åˆ†2R</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">â–³ç´«ç«¹ç²å¤®å¥ˆã—ã¡ãã‚ŒãŠãª(ã‚¢ã‚¸ã‚«ã‚¿ãƒ³BJJ)<br />åˆ¤å®š1-1</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">â–³ä¼Šè—¤å¤§è²´ã„ã¨ã†ã²ã‚ã(æ–°ç™ºç”°æ¶ˆé˜²æŸ”è¡“ã‚¯ãƒ©ãƒ–)ã€€<br />ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½<br  style="margin: 0px; padding: 0px;">Aï¼šè‰æŸ³19-19<br  style="margin: 0px; padding: 0px;">Bï¼šæ¨ªå±± 19-20<br  style="margin: 0px; padding: 0px;">Cï¼šè—¤çŸ³ 20-18<br /><br /></p><p  style="margin-bottom: 0cm;">[ç¬¬ï¼”è©¦åˆ]è¶Šå¾Œè’æ³¢ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°61.5kgç´š3åˆ†2R</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">Ã—ä½è—¤åŒ ã•ã¨ã†ãŸãã¿(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">Sï¼’R0:20<br />ã€‡å¡©é‡è°·é™½å¤§ã—ãŠã®ã‚„ã‚ˆã†ãŸ(ãƒ•ã‚¡ã‚¤ãƒ†ã‚£ãƒ³ã‚°ãƒ©ãƒœæ–°æ½Ÿ)<br />â€»è…•ã²ã—ãåå­—å›ºã‚<br /><br /></p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">[ç¬¬ï¼•è©¦åˆ]è¶Šå¾Œè’æ³¢æŸ”è¡“ã€€ãƒ©ã‚¤ãƒˆç´š3åˆ†2R</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">â–³ç”°æ¾¤è£•æ¨¹ãŸã–ã‚ã‚†ã†ã(ãƒ•ã‚¡ã‚¤ãƒ†ã‚£ãƒ³ã‚°ãƒ©ãƒœæ–°æ½Ÿ)</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">åˆ¤å®š1-1<br />â–³æ˜Ÿæ³°è¼ã»ã—ãŸã„ã(ãƒ–ãƒ¬ã‚¤ãƒ–ãƒãƒ¼ãƒˆ)</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½<br  style="margin: 0px; padding: 0px;">Aï¼šå¤§ä¹…ä¿20-19<br  style="margin: 0px; padding: 0px;">Bï¼šæ¨ªå±± 19-20<br  style="margin: 0px; padding: 0px;">Cï¼šè—¤çŸ³ 20-20<br /><br /></p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">[ç¬¬ï¼–è©¦åˆ]è¶Šå¾Œè’æ³¢ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°61.5kgç´š3åˆ†2R</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">Ã—æ¸¡é‚Šæ™‹ä»‹ã‚ãŸãªã¹ã—ã‚“ã™ã‘(ãƒ•ã‚¡ã‚¤ãƒ†ã‚£ãƒ³ã‚°ãƒ©ãƒœæ–°æ½Ÿ)</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">S1R1:20<br />ã€‡é½Šè—¤å¤§æ¨¹ã•ã„ã¨ã†ã ã„ã(ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ)<br />â€»ãƒ’ã‚¶åå­—å›ºã‚</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP"><br /></p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">[ç¬¬ï¼—è©¦åˆ]è¶Šå¾Œè’æ³¢ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°73.5kgç´š3åˆ†2R</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">â–³ç´«ç«¹ç²å¤®å¥ˆã—ã¡ãã‚ŒãŠãª(ã‚¢ã‚¸ã‚«ã‚¿ãƒ³BJJ)</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">åˆ¤å®š1-0<br />â–³ç”°æ¾¤è£•æ¨¹ãŸã–ã‚ã‚†ã†ã(ãƒ•ã‚¡ã‚¤ãƒ†ã‚£ãƒ³ã‚°ãƒ©ãƒœæ–°æ½Ÿ)<br />ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½<br  style="margin: 0px; padding: 0px;">Aï¼šè‰æŸ³20-19<br  style="margin: 0px; padding: 0px;">Bï¼šæ¨ªå±± 19-19<br  style="margin: 0px; padding: 0px;">Cï¼šè—¤çŸ³ 19-19<br /><br /></p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">[ç¬¬ï¼˜è©¦åˆ]è¶Šå¾Œè’æ³¢æŸ”è¡“ã€€ãƒ©ã‚¤ãƒˆç´š3åˆ†2R</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">ã€‡æ˜Ÿæ³°è¼ã»ã—ãŸã„ã(ãƒ–ãƒ¬ã‚¤ãƒ–ãƒãƒ¼ãƒˆ)ã€€</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">åˆ¤å®š3-0<br />Ã—ä¼Šè—¤å¤§è²´ã„ã¨ã†ã²ã‚ã(æ–°ç™ºç”°æ¶ˆé˜²æŸ”è¡“ã‚¯ãƒ©ãƒ–)ã€€<br />ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½<br  style="margin: 0px; padding: 0px;">Aï¼šå¤§ä¹…ä¿20-19<br  style="margin: 0px; padding: 0px;">Bï¼šæ¨ªå±± 20-17<br  style="margin: 0px; padding: 0px;">Cï¼šè—¤çŸ³ 20-18<br /><br /></p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">[ç¬¬ï¼™è©¦åˆ]è¶Šå¾Œè’æ³¢ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°67.5kgç´š3åˆ†2R</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">ã€‡ç´«ç«¹ç²å¤®å¥ˆã—ã¡ãã‚ŒãŠãª(ã‚¢ã‚¸ã‚«ã‚¿ãƒ³BJJ)</p><p  style="margin-bottom: 0cm; padding: 0cm; border: none;" lang="ja-JP">åˆ¤å®š3-0<br />Ã—æµ…é‡ç¬ã‚ã•ã®ã—ã‚…ã‚“(SAI-GYM)<br />ï¼»ã‚¸ãƒ£ãƒƒã‚¸ï¼½<br  style="margin: 0px; padding: 0px;">Aï¼šè‰æŸ³20-18<br  style="margin: 0px; padding: 0px;">Bï¼šæ¨ªå±± 20-18<br  style="margin: 0px; padding: 0px;">Cï¼šè—¤çŸ³ 20-18<span  style="color: rgb(0, 0, 0);"><span  style="font-family: &quot;BIZ UDPæ˜æœ Medium&quot;, serif;"><br /></span></span><span  style="color: rgb(0, 0, 0);"><span  style="font-family: &quot;BIZ UDPæ˜æœ Medium&quot;, serif;"><span  style="font-size: 100%;"><br /><br /><br /></span></span></span></p>
-    </div>
-    <div id="ldblog_related_articles_0e38962a">
+<h2 class="date">2025”N09Œ29“ú</h2>
 
-<div class="related-articles ldblog_related_articles_0e38962a" data-category-id="00000" data-article-rows="5">
-<h3>ã‚«ãƒ†ã‚´ãƒªãªã—ã®ä»–ã®è¨˜äº‹</h3>
-<ul id="ldblog_related_articles_0e38962a_00000"></ul>
+<div class="blogbody">
+<h3 class="title"><a href="http://bridge.getover.jp/article/191502464.html" class="title">BRIDGE one match challenge-EX48 Œ‹‰Ê@MVP ƒxƒXƒgƒeƒNƒjƒbƒNÜ</a></h3>
+
+<div class="text">
+<p>
+
+1 th. BRIDGE@|25‡s‹‰@ƒ^ƒCƒgƒ‹ƒ}ƒbƒ`@<br />Œ»BRIDGE25‡s‹‰‰¤Ò<br />&times;™‰Y@‘“ 9Î PROTEAN ”»’è ‘º“c@‰lˆË“l 10Î u‘º“¹ê’†ìZ<br /><br />¦‘º“c@‰lˆË“l‘Iè‚ª‘æ12‘ãBRIDGE-25kg‹‰Vƒ`ƒƒƒ“ƒsƒIƒ“<br /><br />2 th. ƒWƒ…ƒjƒA@BƒNƒ‰ƒX@55.0kgŒ_–ñ@@<br />Z™‰Y@„¸ 13Î PROTEAN ”»’è Ä“c@˜@‘é 13Î ƒtƒŠ[&times;<br /><br />3 nd. ƒWƒ…ƒjƒA@AƒNƒ‰ƒX@25.0kgŒ_–ñ<br />&times;R‰º@m‹B 10Î LEGEND@GYM 2•ª2R Îì@‘é‘¾˜Y 10Î TEAM@SYK›<br /><br />4 th. ƒWƒ…ƒjƒA@AƒNƒ‰ƒX@29.0kgŒ_–ñ<br />&times;[’Ã@ØX‰Ô 10Î ^÷ƒWƒ€AICHI ”»’è Šâ“c@“V”n 10Î Re‚‚ootZ<br /><br />6 th. ƒWƒ…ƒjƒA@BƒNƒ‰ƒX@31.0kgŒ_–ñ@@<br />¢‹àq@—D˜Ò 9Î GETOVER ƒhƒ[@ ‚“c@“o–î 10Î TEAM@TMT¢<br /><br />7 th. ƒWƒ…ƒjƒA@AƒNƒ‰ƒX@31.0kgŒ_–ñ<br />¢‹àq@Œ‹—® 12Î GETOVER ƒhƒ[ ‰œ“c@ŠC‰¹ 9Î kyoto SEIKENKAI¢<br /><br />8 th. ƒWƒ…ƒjƒA@AƒNƒ‰ƒX@33.0kgŒ_–ñ<br />¢¼‰º@—Û 11Î R“¹ê ƒhƒ[ [’Ã@’q÷ 12Î ^÷ƒWƒ€AICHI¢<br /><br />9 th. ƒWƒ…ƒjƒA@AƒNƒ‰ƒX@40.0kgŒ_–ñƒGƒLƒVƒrƒWƒ‡ƒ“ƒ}ƒbƒ`<br />•l“c@œq‰ë 14Î LEGEND@GYM 2•ª2R ¼‰º@—®ãÄ@R“¹ê<br /><br />10 th. ƒWƒ…ƒjƒA@AƒNƒ‰ƒX@44.5kgŒ_–ñ<br />ZÔâ@’C“l 13Î LEGEND@GYM ”»’è —é–Ø@Œd‹ó 14Î ^÷ƒWƒ€AICHI&times;<br /><br />11 th. ƒWƒ…ƒjƒA@BƒNƒ‰ƒX@48.0kgŒ_–ñ@@<br />&times;‘å’Î@‘tãÄ 12Î •—ƒWƒ€ 1RKO –å˜e@’‘× 13Î kyoto SEIKENKAI<br /><br />ƒŠƒ“ƒOƒ`ƒFƒbƒNEƒJƒƒ‰ƒ`ƒFƒbƒN@10•ªŠÔ<br /><br />12 th. —qƒNƒ‰ƒX@54.0‡sŒ_–ñ<br />&times;_–ì@•‘ 24Î GETOVER ”»’è V’J@‰Àq 21Î ^÷ƒWƒ€AICHIZ<br /><br />13 st. ˆê”ÊBƒNƒ‰ƒX@52.0‡sŒ_–ñ<br />•l“c@—D‰ë 15Î LEGEND@GYM 2RTKO ²–ì@˜a÷ 17Î GETOVER&times;<br /><br />14 th. ˆê”ÊBƒNƒ‰ƒX@SƒtƒFƒU[‹‰@58.97‡sŒ_–ñ<br />&times;ˆÉ‰êã@‹ó 27Î LEGEND@GYM ”»’è ã–ì@ƒ–í 40Î ƒ€ƒGƒ^ƒCƒtƒ@ƒCƒeƒBƒ“ƒOƒAƒJƒfƒ~[Z<br /><br />15 th. ˆê”ÊBƒNƒ‰ƒX@Sƒoƒ“ƒ^ƒ€‹‰@55.34‡sŒ_–ñ<br />&times;ŠÛR@—½³ 17Î CIKIƒWƒ€ 1RTKO ’Å–¼@—zÆ 16Î GETOVER<br /><br />16 th. ƒ}ƒXƒ^[ƒYƒNƒ‰ƒX@ƒoƒ“ƒ^ƒ€‹‰@53.52‡sŒ_–ñ<br />_•Û@‘ñ–ç 35Î ƒLƒbƒNm 1RTKO â–ì@—’q 49Î GETOVER&times;<br /><br />17 th. ˆê”ÊBƒNƒ‰ƒX@ƒtƒFƒU[‹‰@57.15‡sŒ_–ñ<br />—é–Ø@—I“l 24Î TEAM@SYK 2•ª2R “c“‡@‹P“T 19Î Eee TEAM&times;<br /><br />18 th. ˆê”ÊBƒNƒ‰ƒX@ƒtƒFƒU[‹‰@57.15‡sŒ_–ñ<br />›²X–Ø@á©•½ 28Î ƒLƒbƒNm 2•ª2R ‹ã˜©@—´u 18Î ƒtƒŠ[&times;<br /><br />19 th. ˆê”ÊBƒNƒ‰ƒX@Sƒ‰ƒCƒg‹‰@63.5‡sŒ_–ñ<br />›‰i•ô@•–l 26Î ^÷ƒWƒ€AICHI 2•ª2R ì’[@Œd 31Î Eee TEAM&times;<br /><br />20 th. ˆê”ÊBƒNƒ‰ƒX@ƒEƒFƒ‹ƒ^[‹‰@66.68‡sŒ_–ñ<br />&times;•Ÿ–{@N‰î 24Î “ßŒÃ–ìƒLƒbƒN ”»’è ”~“c@Œ[ 27Î ZERO ONE GYMZ<br /><br />21 th. ˆê”ÊBƒNƒ‰ƒX@ƒwƒr[‹‰@72.57‡sˆÈãŒ_–ñ<br />&times;R–{@_i 44Î Ši‹Z‰ïƒAƒjƒ}ƒ‹ƒnƒEƒX  “à–ì@éD‰î 17Î ƒCƒ“ƒXƒpƒCƒAS<br /><br />22 th. ˆê”ÊAƒNƒ‰ƒX@Sƒoƒ“ƒ^ƒ€‹‰@55.34‡sŒ_–ñ<br />Œ»BRIDGEƒoƒ“ƒ^ƒ€‹‰‰¤Ò<br />¢‘å¼@½ 37Î ƒLƒbƒNm ƒhƒ[ ‰Á“¡@„ŒÈ 23Î ƒCƒ“ƒXƒpƒCƒAS¢<br /><br />23 th. ˆê”ÊAƒNƒ‰ƒX@ƒ‰ƒCƒg‹‰@63.5‡sŒ_–ñ<br />Z”ö“¡@L 29Î ZERO ONE GYM ”»’è ˆÉ‰êã@‹ó 27Î LEGEND@GYM&times;<br /><br />24 th. ˆê”ÊAƒNƒ‰ƒX@ƒwƒr[‹‰@72.57‡sˆÈãŒ_–ñ<br />&times;Šâú±@‘ô–ç 38Î ƒLƒbƒNm ”»’è ’|“à@—´á 25Î ‘åX“¹ê<br /><br />25 th. BRIDGE@|50‡s‹‰@ƒ^ƒCƒgƒ‹ƒ}ƒbƒ`@<br />Œ»BRIDGE50‡s‹‰‰¤Ò<br />¢Š‹Œ´@‘åŠC 14Î LEGEND@GYM ƒhƒ[ R’†@Œ«Ÿ˜Y 14Î TEAM@SYK¢<br /><br />¦Š‹Œ´‘åŠC‘Iè‚ª‰–h‰q‚É¬Œ÷<a name="more"></a>
+
+
+<img src="http://www.getover.jp/001blog01/img/blank.gif" width="1" height="1" alt="" class="clear" />
+</p>
+</div>
+
+
+<p class="posted">
+posted by bridge at 22:15
+
+
+| <a href="http://bridge.getover.jp/article/191502464.html#comment">Comment(0)</a>
+| <a href="http://bridge.getover.jp/article/191502464.html#trackback">TrackBack(0)</a>
+| <a href="http://bridge.getover.jp/category/702882-1.html">BRIDGEî•ñ</a>
+</p>
+
+
 </div>
 </div>
-<script type="text/html" id="ldblog_related_articles_0e38962a_tmpl">
-<% for(var i=0,l=articles.length;i<l;i++) {%><% if(i>=rows) break; %>
-<li><a href="<%=articles[i].permalink%>"><%=articles[i].title%></a></li>
-<% } %>
-</script>
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/js/related_articles.js?t=20180221"></script>
-<script type="text/javascript">
-(function(){
-RelatedArticles.load('ldblog_related_articles_0e38962a', '10708627');
-})();
-</script>
-    
+
+<!--£‹L–###################-->
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="comments">
+<div class="combox">
+<a name="comment"></a>
+<p class="tsb01">‚±‚Ì‹L–‚Ö‚ÌƒRƒƒ“ƒg</p>
 
 </div>
-<!-- /è¨˜äº‹æœ¬æ–‡ -->
 
-<!-- è¨˜äº‹ãƒ•ãƒƒã‚¿ãƒ¼ã€ã‚«ãƒ†ã‚´ãƒªã€ã‚³ãƒ¡ãƒ³ãƒˆã€ã‚½ãƒ¼ã‚·ãƒ£ãƒ«ãƒœã‚¿ãƒ³ -->
-<footer class="article-footer">
-    <ul class="article-meta">
-        
-        <li class="article-comment-count">
-            <dl><dt>ã‚³ãƒ¡ãƒ³ãƒˆæ•°:</dt><dd><a href="http://blog.livedoor.jp/philok_n/archives/10708627.html#comments">0 ã‚³ãƒ¡ãƒ³ãƒˆ</a></dd></dl>
-        </li>
-        
-        
-        <li class="article-author">by <span itemprop="author">philok_n</span></li>
-    </ul>
-    <div class="article-social-btn">
-<div class="line-it-button" data-lang="ja" data-type="share-a" data-url="http://blog.livedoor.jp/philok_n/archives/10708627.html" style="display: none;" data-ver="3" data-color="default" data-size="small" data-count="false"></div>
-<script src="https://d.line-scdn.net/r/web/social-plugin/js/thirdparty/loader.min.js" async="async" defer="defer"></script>
-<div class="line-it-button" data-lang="ja" data-type="like" data-url="http://blog.livedoor.jp/philok_n/archives/10708627.html" data-share="true" style="display: none;"></div>
-<script src="https://d.line-scdn.net/r/web/social-plugin/js/thirdparty/loader.min.js" async="async" defer="defer"></script>
-    <script charset="utf-8" type="text/javascript">        document.write('<a href="https://x.com/share" class="twitter-share-button"  data-url="http://blog.livedoor.jp/philok_n/archives/10708627.html" data-text="å…¬å¼è©¦åˆçµæœ11/26è¶Šå¾Œç§‹é¢¨ä¹ƒé™£ - è¶Šå¾Œé¢¨ç¥ç¥­ã‚Šãƒ–ãƒ­ã‚°(æœ€æ–°æƒ…å ±)" data-lang="ja">Tweet</a>');
-        var btn = document.getElementsByClassName('twitter-share-button');
-        var el  = document.createElement('script');
-        el.charset = 'utf-8';
-        el.type = 'text/javascript';
-        el.src = 'https://platform.twitter.com/widgets.js';
-        btn[0].parentNode.insertBefore(el, btn[0].nextSibling);
-    </script>
-    <a class="tumblr-share-button" data-color="blue" data-notes="right" href="https://embed.tumblr.com/share"></a> <script>!function(d,s,id){var js,ajs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="https://assets.tumblr.com/share-button.js";ajs.parentNode.insertBefore(js,ajs);}}(document, "script", "tumblr-js");</script>
-        <iframe src="https://clap.blogcms.jp/livedoor/philok_n/10708627/button_pc" scrolling="no" frameborder="0" style="border:none; overflow:hidden; height:22px;" allowTransparency="true" width="500px" data-article-id="10708627"></iframe>
-        <script type="text/javascript">if (!window['flgAddMessageListener']) { (function() { window.addEventListener('message', function(message) { if (message.origin !== 'https://clap.blogcms.jp') { return; } var tmp = message.data.split(/:/);var articleId = tmp[0]; var width = tmp[1]; var iframes = document.getElementsByTagName('iframe'); for (var i = 0; i < iframes.length; i++) { var iframe = iframes[i]; if (iframe.getAttribute('data-article-id') !== articleId) { continue; } iframe.setAttribute('width', width+'px'); } }, false); })(); flgAddMessageListener = true; }</script>
+<div class="combox">
+<p class="tsb01">ƒRƒƒ“ƒg‚ğ‘‚­</p>
+<form action="http://bridge.getover.jp/pages/user/comments2/regist/input" method="post">
+<div class="combody2">
+<p class="fomt">‚¨–¼‘O: </p>
+<input type="text" name="article_child__writer" size="50" value="" />
+<p class="fomt">ƒ[ƒ‹ƒAƒhƒŒƒX: </p>
+<input type="text" name="article_child__email" size="50" value="" />
+<p class="fomt">ƒz[ƒ€ƒy[ƒWƒAƒhƒŒƒX: </p>
+<input type="text" name="article_child__homepage" size="50" value="" />
+<p class="fomt">ƒRƒƒ“ƒg: </p>
+<textarea name="article_child__body" rows="10" cols="45"></textarea>
 
-    </div>
-</footer>
-<!-- /è¨˜äº‹ãƒ•ãƒƒã‚¿ãƒ¼ã€ã‚«ãƒ†ã‚´ãƒªã€ã‚³ãƒ¡ãƒ³ãƒˆã€ã‚½ãƒ¼ã‚·ãƒ£ãƒ«ãƒœã‚¿ãƒ³ -->
-<div id="ad2"></div>
-
-<!-- Article Pager // -->
-  <div class="pager article-pager-type2">
-    <div class="pager-inner">
-    <div class="article-pager-outer">
-    <ul class="article-pager"><li class="prev"><a href="http://blog.livedoor.jp/philok_n/archives/10707671.html" title="å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰/è©¦åˆé †æ±ºå®šã€€11.26è¶Šå¾Œç§‹é¢¨ä¹ƒé™£">&lt; å‰ã®è¨˜äº‹</a></li><li class="next both"><a href="http://blog.livedoor.jp/philok_n/archives/10709402.html" title="å…¨è©¦åˆå‹•ç”»â–¡11/26è¶Šå¾Œç§‹é¢¨ä¹ƒé™£">æ¬¡ã®è¨˜äº‹ &gt;</a></li>    </ul>
-    </div>
-    </div>
-  </div>
-<!-- // Article Pager -->
-
-
-<div id="article-options">
-
-
-<section id="comments">
-<h1 class="article-option-title">ã‚³ãƒ¡ãƒ³ãƒˆ</h1>
-			<a name="comments"></a>
-<div class="article-option" id="comment-form">    <div class="comment-auth-announcement">
-        <div class="loginoff" id="comment-login">
-            <p>ã“ã®ãƒ–ãƒ­ã‚°ã«ã‚³ãƒ¡ãƒ³ãƒˆã™ã‚‹ã«ã¯<a href="https://comment.blogcms.jp/livedoor/philok_n/10708627/login" id="comment-login-link" onclick="ldblogComment.checkLogin(this,1); return false;">ãƒ­ã‚°ã‚¤ãƒ³</a>ãŒå¿…è¦ã§ã™ã€‚
-            </p>
-        </div>
-        <div class="loginon" id="comment-logout" style="display: none;">
-            <p class="authorized"><span class="authorized-name"><span id="comment-login-nickname"></span>ã•ã‚“</span><a href="https://comment.blogcms.jp/livedoor/philok_n/10708627/logout">ãƒ­ã‚°ã‚¢ã‚¦ãƒˆ</a>
-      </p>
-      <p class="authorized" id="authorized-err" style="display: none;">ã“ã®è¨˜äº‹ã«ã¯è¨±å¯ãƒ¦ãƒ¼ã‚¶ã—ã‹ã‚³ãƒ¡ãƒ³ãƒˆãŒã§ãã¾ã›ã‚“ã€‚</p>
-        </div>
-    <!-- /comment-auth-announcement --></div>
-    <form
-      action="https://comment.blogcms.jp/livedoor/philok_n/10708627/post"
-      method="post"
-      name="comment_form"
-          id="comment-form-body"
-      onsubmit="setCommentAuthor(this); return submitOnce(this.button);" style="display: none;"
-    >
-    <fieldset>
-        <legend>ã‚³ãƒ¡ãƒ³ãƒˆãƒ•ã‚©ãƒ¼ãƒ </legend>
-    <dl class="comment-form-author">
-        <dt><label for="comment-form-author">åå‰</label></dt>
-        <dd id="comment-author-form"><input type="text" class="text" id="comment-form-author" name="author" required="required" value="" /></dd>
-    </dl>
-  <dl class="comment-form-body">
-    <dt><label for="comment-form-textarea">ã‚³ãƒ¡ãƒ³ãƒˆ</label></dt>
-    <dd>
-      <textarea id="comment-form-textarea" name="body" rows="7" required="required"></textarea>
-      <div id="comment-form-tools">
-        <span class="facemark"><a href="javascript:void(0);" id="emojiLink1" onClick="showEmojiPanel(this.id, 'comment-form-textarea')"><img src="https://parts.blog.livedoor.jp/img/usr/default_2012/common/icon_facemark.png" /></a></span>
-        <span class="rating">
-                    <input type="hidden" name="rating" value="">
-                    <input type="hidden" name="rating_icon" value="star">
-                    <div class="rating-value">
-                        <span id="default-rating-value">è©•ä¾¡ã™ã‚‹</span>
-                        <div class="caret"><span></span></div>
-                        <ul>
-                            <li data-value="1"><img src="https://parts.blog.livedoor.jp/img/face/1.gif" alt="1"></li>
-                            <li data-value="2"><img src="https://parts.blog.livedoor.jp/img/face/2.gif" alt="2"></li>
-                            <li data-value="3"><img src="https://parts.blog.livedoor.jp/img/face/3.gif" alt="3"></li>
-                            <li data-value="4"><img src="https://parts.blog.livedoor.jp/img/face/4.gif" alt="4"></li>
-                            <li data-value="5"><img src="https://parts.blog.livedoor.jp/img/face/5.gif" alt="5"></li>
-                            <li data-value="">ãƒªã‚»ãƒƒãƒˆ</li>
-                        </ul>
-                        <ul>
-                            <li data-value="1"><img src="https://parts.blog.livedoor.jp/img/star/1.gif" alt="1"></li>
-                            <li data-value="2"><img src="https://parts.blog.livedoor.jp/img/star/2.gif" alt="2"></li>
-                            <li data-value="3"><img src="https://parts.blog.livedoor.jp/img/star/3.gif" alt="3"></li>
-                            <li data-value="4"><img src="https://parts.blog.livedoor.jp/img/star/4.gif" alt="4"></li>
-                            <li data-value="5"><img src="https://parts.blog.livedoor.jp/img/star/5.gif" alt="5"></li>
-                            <li data-value="">ãƒªã‚»ãƒƒãƒˆ</li>
-                        </ul>
-                    </div>
-                    <div class="rating-icon">
-                        <div data-value="face">é¡”</div>
-                        <div class="selected" data-value="star">æ˜Ÿ</div>
-                    </div>
-        </span>
-        <span class="submit"><button type="submit">æŠ•ç¨¿ã™ã‚‹</button></span>
-        <span class="memorize"><label for="bake"><input type="checkbox" id="bake" name="cookie" /> æƒ…å ±ã‚’è¨˜æ†¶</label></span>
-      </div>
-    </dd>
-  </dl>
-  </fieldset>
-  </form>
-  <script type="text/javascript" src="https://parts.blog.livedoor.jp/js/comment.0.2.js?v=20130430"></script>
-  <script type="text/javascript">
-    loadCommentAuthor(document.comment_form);
-    ldblogComment.init();
-  </script>
-<!-- /#comment-form --></div>
-</section>
+<input type="hidden" name="article_child__article_id" value="191502464" />
+<input type="hidden" name="article_id" value="191502464" />
 
 
 
 
-<!-- /#article-options --></div>
 
-</article>
-<!-- /è¨˜äº‹å…¨ä½“ -->
-
-<!-- /#main-inner --></div>
-<!-- /#main --></div>
-
-<!-- ã‚µã‚¤ãƒ‰ãƒãƒ¼ -->
-<aside id="sidebar" class="column">
-<div id="sidebar-inner">
-<div id="sidebar-inner2">
-
-
-
-
-<div class="plugin-recent_articles_image sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">æœ€æ–°è¨˜äº‹(ç”»åƒä»˜)</div>
+<input name="need_confirm" type="submit" value="Šm”F‚·‚é" class="btn" /><input name="posted" type="submit"  value="‘‚«‚Ş" class="btn" />
 </div>
-<div class="sidetop"></div>
-<div class="side">
-<ul class="recent-article-image">
-<li>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/10986291.html"><img src="https://resize.blogsys.jp/b4d6a5d5e1d2b0f140b936e9968ffac688278078/crop8/120x120/https://livedoor.blogimg.jp/philok_n/imgs/f/d/fd0a80d5-s.jpg" alt="" width="60px" height="60px" /></a>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/10986291.html">ã€å‡ºå ´è€…å¿œå‹Ÿãƒ•ã‚©ãƒ¼ãƒ ã€‘â˜…ã‚¨ãƒ³ãƒˆãƒªãƒ¼å—ä»˜ä¸­ï¼2027.4.25(æ—¥)è¶Šå¾Œé¢¨ç¥ç¥­ã‚Šï¼‘ï¼˜</a>
-</li>
-
-<li>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/10811865.html"><img src="https://resize.blogsys.jp/0600eb5d4a2d077aeab7018ac3de7fe939a12d5d/crop8/120x120/https://livedoor.blogimg.jp/philok_n/imgs/4/6/46d7b273-s.png" alt="" width="60px" height="60px" /></a>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/10811865.html">ãƒ«ãƒ¼ãƒ«ã«ã¤ã„ã¦[MMAã€ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ã€æŸ”è¡“ã€ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°]</a>
-</li>
-
-<li>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11053508.html"><img src="https://resize.blogsys.jp/2f92e6d6428a76c847e566f64dc7d2f4805e4316/crop8/120x120/https://livedoor.blogimg.jp/philok_n/imgs/3/c/3c3bac54-s.jpg" alt="" width="60px" height="60px" /></a>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11053508.html">ã€2027å¹´ å¤§ä¼šã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ«æ±ºå®šã€‘</a>
-</li>
-
-<li>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11053220.html"><img src="https://resize.blogsys.jp/2536dfaa45603ec0790d6bd1559d1c8b37040150/crop8/120x120/https://livedoor.blogimg.jp/philok_n/imgs/8/3/83488731-s.jpg" alt="" width="60px" height="60px" /></a>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11053220.html">2026/11/01 è¶Šå¾Œç§‹ä¹ƒé™£ è©¦åˆçµæœï¼†å—è³è€…ä¸€è¦§</a>
-</li>
-
-<li>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11052596.html">ã€é¸æ‰‹æ¬ å ´ï¼†å¤‰æ›´ã®ãŠçŸ¥ã‚‰ã›ã€‘10/30æ›´æ–°</a>
-</li>
-
-<li>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11051459.html"><img src="https://resize.blogsys.jp/1111ca3cce4adf7f6511f89fbf9908164c7c76fd/crop8/120x120/https://livedoor.blogimg.jp/philok_n/imgs/a/0/a096c015-s.jpg" alt="" width="60px" height="60px" /></a>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11051459.html">ã€10/30æ›´æ–°ã€‘11/1(æ—¥)è¶Šå¾Œç§‹ä¹ƒé™£ã€€å…¨å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰ï¼†è©¦åˆé †æ±ºå®š</a>
-</li>
-
-<li>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/10931812.html"><img src="https://resize.blogsys.jp/589d72f3a3dbd4b1810f0646aadf51bc35613acf/crop8/120x120/https://livedoor.blogimg.jp/philok_n/imgs/6/f/6f434e44-s.jpg" alt="" width="60px" height="60px" /></a>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/10931812.html">ã€æŸ”è¡“ï¼†ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ã‚»ãƒŸãƒŠãƒ¼ï¼†åˆåŒã‚¹ãƒ‘ãƒ¼ãƒªãƒ³ã‚°ã€‘11/1ï¼ˆæ—¥ï¼‰ã‚¢ã‚¹ãƒ‘ãƒ¼ã‚¯äº€ç”°</a>
-</li>
-
-<li>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/10940918.html">ã€ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ«ï¼†æ³¨æ„äº‹é …ã€‘11/01ï¼ˆæ—¥ï¼‰è¶Šå¾Œç§‹ä¹ƒé™£ã‚¢ã‚¹ãƒ‘ãƒ¼ã‚¯å¤§ä¼š</a>
-</li>
-
-<li>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11036788.html"><img src="https://resize.blogsys.jp/1111ca3cce4adf7f6511f89fbf9908164c7c76fd/crop8/120x120/https://livedoor.blogimg.jp/philok_n/imgs/a/0/a096c015-s.jpg" alt="" width="60px" height="60px" /></a>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11036788.html">ã€10/19ç· åˆ‡ã€‘11/1è¶Šå¾Œç§‹ä¹ƒé™£ï¼ˆMMAãƒ»ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚°ãƒ»æŸ”è¡“ãƒ»ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°ï¼‰</a>
-</li>
-
-<li>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11050889.html"><img src="https://resize.blogsys.jp/1111ca3cce4adf7f6511f89fbf9908164c7c76fd/crop8/120x120/https://livedoor.blogimg.jp/philok_n/imgs/a/0/a096c015-s.jpg" alt="" width="60px" height="60px" /></a>
-
-<a href="http://blog.livedoor.jp/philok_n/archives/11050889.html">è¿½åŠ ã‚«ãƒ¼ãƒ‰æ±ºå®šâ‘¡ï¼ˆ11/1è¶Šå¾Œç§‹ä¹ƒé™£ï¼‰å…¨å¯¾æˆ¦ã‚«ãƒ¼ãƒ‰æ±ºå®šï¼</a>
-</li>
-</ul>
+</form>
 </div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-recent_articles_image -->
 
-<div class="plugin-search_internal sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">è¨˜äº‹æ¤œç´¢</div>
+
 </div>
-<div class="sidetop"></div>
-<div class="side">
- <form action="http://blog.livedoor.jp/philok_n/search" method="GET" style="padding:0;margin:0px;">
- <input type="TEXT" name="q" class="sf">
- <input type="SUBMIT" value="æ¤œç´¢" class="sfbtn">
- </form>
+
+
+
+<div id="trackbackurl">
+
+<p class="tsb01">‚±‚Ì‹L–‚Ö‚Ìƒgƒ‰ƒbƒNƒoƒbƒNURL</p>
+<p class="let01">
+http://blog.sakura.ne.jp/tb/191502464<br />
+
+
+
+</p>
+
 </div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-search_internal -->
-<script type="text/javascript" src="https://parts.blog.livedoor.jp/plugin/ldblog_calendar_plugin.js"></script>
-<script type="text/javascript">var calendar_url_pattern_hash_1210669='3367761713'</script>
-<script type="text/html" id="ldblog_calendar_default_template-1210669">
-<% month_names = ['','1','2','3','4','5','6','7','8','9','10','11','12']; %>
-<% month_names_long = ['','1','2','3','4','5','6','7','8','9','10','11','12']; %>
-<% wdays = ['æ—¥','æœˆ','ç«','æ°´','æœ¨','é‡‘','åœŸ']; %>
-<% month_format = function(year, month){ return(year.toString()+"/"+month.toString()); }; %>
-<div class="calendarheadbody"><div class="calendarhead" id="calendarhead-1210669">
-  &nbsp;&nbsp;<%= month_format(year, month) %>&nbsp;&nbsp;
-</div></div>
-<div class="caltop"></div>
-<div class="calbody">
-<table cellpadding="0" cellspacing="0" border="0" class="caltbl calendartable">
-<tr> 
-  <td width="100%" class="caltblwkbg calendarwd">
-    <table cellpadding="2" cellspacing="0" width="100%" border="0" class="caltblwk">
-      <tr>
-      <% for ( var i = 0; i < 7; i++ ) { %>
-        <td width="14%" align="center" class="<% if (i == 0) { %>sun<% } else if (i == 6) { %>sat<% } else { %>weekday<% } %>"><span class="calendarweek"><%= wdays[i] %><span></td>
-      <% } %>
-      </tr>
-    </table>
-  </td>
-</tr>
+
+<div id="trackback">
+<p class="tsb01">‚±‚Ì‹L–‚Ö‚Ìƒgƒ‰ƒbƒNƒoƒbƒN</p>
+
+</div>
+
+
+
+<!-- /Content -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--¥TOP‚ÖBTN****-->
+<p class="bgotp"><a href="#"><img src="http://www.getover.jp/001blog01/img/bgotp.gif" width="90" height="17" alt="" /></a></p>
+
+
+<!--£ƒy[ƒWƒƒCƒ“#################-->
+</div>
+</div>
+</div>
+<div id="pgsd01">
+<div id="pgsd02">
+<div id="pgsd03">
+<!--¥ƒy[ƒWƒTƒCƒh#################-->
+
+
+
+<!--ƒJƒŒƒ“ƒ_[################-->
+<div id="calendar">
+
+
+<table cellspacing="0" summary="">
+
+<caption><a href="http://bridge.getover.jp/archives/202611-1.html">&lt;&lt;</a>&nbsp;<a href="http://bridge.getover.jp/archives/202612-1.html">2026”N12Œ</a>&nbsp;&gt;&gt;</caption>
 <tr>
-  <td width="100%" class="caltbldaybg">
-    <table cellpadding="2" cellspacing="0" width="100%" border="0" class="caltblday">
-      <% for ( var i = 0; i < cal.length; i++ ) { %>
-      <tr class="<% if (i % 2) { %>even<% } else { %>odd<% } %>">
-        <% for ( var j = 0; j < cal[i].length; j++) { %>
-        <td width="14%" align="center" class="caloff calendard"><span class="calendar"<% if (cal[i][j] > 0) { %> id="calendar-1210669-day-<%= cal[i][j]%>"<% } %>><%= cal[i][j] %></span></td>
-        <% } %>
-      </tr>
-    <% } %>
-  </table></td>
+<th class="sun"><p>“ú</p></th>
+<th class="usu"><p>Œ</p></th>
+<th class="usu"><p>‰Î</p></th>
+<th class="usu"><p>…</p></th>
+<th class="usu"><p>–Ø</p></th>
+<th class="usu"><p>‹à</p></th>
+<th class="sat"><p>“y</p></th>
 </tr>
+
+
+<tr>
+
+<td class="calendarday"><p>&nbsp;</p></td>
+
+<td class="calendarday"><p>&nbsp;</p></td>
+
+<td class="calendarday"><p>1</p></td>
+
+<td class="calendarday"><p>2</p></td>
+
+<td class="calendarday"><p>3</p></td>
+
+<td class="calendarday"><p>4</p></td>
+
+<td class="calendarday calendarday-a"><p><a href="http://bridge.getover.jp/archives/20261205.html"> 5</a></p></td>
+
+</tr>
+
+<tr>
+
+<td class="calendarday"><p>6</p></td>
+
+<td class="calendarday"><p>7</p></td>
+
+<td class="calendarday calendarday-a"><p><a href="http://bridge.getover.jp/archives/20261208.html"> 8</a></p></td>
+
+<td class="calendarday"><p>9</p></td>
+
+<td class="calendarday"><p>10</p></td>
+
+<td class="calendarday"><p>11</p></td>
+
+<td class="calendarday"><p>12</p></td>
+
+</tr>
+
+<tr>
+
+<td class="calendarday"><p>13</p></td>
+
+<td class="calendarday"><p>14</p></td>
+
+<td class="calendarday"><p>15</p></td>
+
+<td class="calendarday"><p>16</p></td>
+
+<td class="calendarday"><p>17</p></td>
+
+<td class="calendarday"><p>18</p></td>
+
+<td class="calendarday"><p>19</p></td>
+
+</tr>
+
+<tr>
+
+<td class="calendarday"><p>20</p></td>
+
+<td class="calendarday"><p>21</p></td>
+
+<td class="calendarday"><p>22</p></td>
+
+<td class="calendarday"><p>23</p></td>
+
+<td class="calendarday"><p>24</p></td>
+
+<td class="calendarday"><p>25</p></td>
+
+<td class="calendarday"><p>26</p></td>
+
+</tr>
+
+<tr>
+
+<td class="calendarday"><p>27</p></td>
+
+<td class="calendarday"><p>28</p></td>
+
+<td class="calendarday"><p>29</p></td>
+
+<td class="calendarday"><p>30</p></td>
+
+<td class="calendarday"><p>31</p></td>
+
+<td class="calendarday"><p>&nbsp;</p></td>
+
+<td class="calendarday"><p>&nbsp;</p></td>
+
+</tr>
+
+
 </table>
-</div>
-<div class="calbottom"></div>
-</script>
-
-<div class="plugin-calendar_default sidewrapper" id="calendarplugin-1210669">
-<script type="text/javascript">(function () { var ldcal = new ldBlogCalendarPlugin(1210669); ldcal.init(); })();</script>
-</div><!-- // plugin-calendar_default -->
-
-
-<link rel="stylesheet" type="text/css" href="https://parts.blog.livedoor.jp/css/plugins.css" media="screen,print" />
-<div class="plugin-daily_count sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">ã‚¢ã‚¯ã‚»ã‚¹ã‚«ã‚¦ãƒ³ã‚¿ãƒ¼</div>
-</div>
-<div class="sidetop"></div>
-<div class="side"><!-- plugin-content (counter) // -->
-
-
-<ul class="daily_count type_counter">
-<li class="count_today"><dl class="counter"><dt class="count_date">ä»Šæ—¥ï¼š</dt><dd id="today_c_1651797"></dd></dl></li>
-<li class="count_yesterday"><dl class="counter"><dt class="count_date">æ˜¨æ—¥ï¼š</dt><dd id="yesterday_c_1651797"></dd></dl></li>
-<li class="count_total"><dl class="counter"><dt class="count_date">ç´¯è¨ˆï¼š</dt><dd id="total_c_1651797"></dd></dl></li>
-</ul>
-
-
-
-
-<p class="daily_count_free_area"></p>
-</div><!-- // plugin-content (counter) -->
-<div class="sidebottom"></div>
-</div><!-- // plugin-daily_count -->
-<script type="text/javascript" language="javascript">
-<!--
-if (typeof(jsonloader) == 'undefined' )
-  document.write('<scr'+'ipt type="text/javascript" src="https://parts.blog.livedoor.jp/js/jsonloader.js"></scr'+'ipt>');
--->
-</script>
-
-<script type="text/javascript" language="javascript">
-<!--
-(function(){
-  /*------------
-       init 
-  ------------*/
-  var url = 'https://counter2.blog.livedoor.com/c?';
-  var blog_name = 'philok_n';
-  var blog_id = '4612125';
-  var ro = 1;
-  var type = 'counter';
-  var pv_or_uu = 'pv';
-  var today_flg = 1;
-  var yesterday_flg = 1;
-  var total_flg = 1;
-  var today_id = 'today_c_1651797';
-  var yesterday_id = 'yesterday_c_1651797';
-  var total_id = 'total_c_1651797';
-  var bar_id = 'bar_1651797';
-  var bar_color = '#FFCF00';
-  var format = 'text';
-  var face = 'digital_2';
-  var digit = 5;
-  var limit = 7;
-  var token = 'a50ac337a88b6c228e6fb6bb2b5d37dde3a65589';
-
-  /*------------
-     function
-  ------------*/
-  function cb_today(json){
-    document.getElementById(today_id).innerHTML = json;
-  }
-
-  function cb_yesterday(json){
-    document.getElementById(yesterday_id).innerHTML = json;
-  }
-
-  function cb_total(json){
-    document.getElementById(total_id).innerHTML = json;
-  }
-
-  function cb_graph(json){
-    var obj = initialize(json);
-
-    /* draw bar */
-    var max_length = 90;
-    var parts_url = 'https://parts.blog.livedoor.jp';
-    var image_object = new Image;
-    image_object.src = parts_url + '/img/plugin/daily_count/spacer.gif';
-
-    var html = "";
-    for (var i=0;i<obj.date_count.length;i++){
-      var len = max_length * (parseInt(obj.date_count[i])/parseInt(obj.max_count));
-      var div = '<li><dl class="graph"><dt class="count_date">{label}</dt><dd class="count_image"><img src="{image_src}" width="{width}" height="5" alt="' + unescape('%u8A2A%u554F%u8005%u6570') + '" style="background:{bar_color};" /></dd><dd class="count_value">{count}</dd></dl></li>';
-      html +=
-        div.replace(/{label}/,obj.date_label[i])
-             .replace(/{image_src}/,image_object.src)
-               .replace(/{width}/,parseInt(len))
-                 .replace(/{bar_color}/,bar_color)
-                   .replace(/{count}/,obj.date_count[i]);
-    }
-    document.getElementById(bar_id).innerHTML = html;
-
-    function initialize(report){
-      var limit = '7';
-      var max_count = 0;
-      var date_label = new Array;
-      var date_count = new Array;
-
-      var td = new Date;
-      var ty = td.getFullYear();
-      var tm = td.getMonth() + 1;
-      var td = td.getDate();
-
-      for (var i=0;i<limit;i++){
-        var date = computeDate(ty,tm,td,-i);
-        var y = date.getFullYear();
-        var m = date.getMonth() + 1;
-        var d = date.getDate();
-        date_label.push(toLabel(y,m,d));
-        if (m < 10) m = "0"+m;
-        if (d < 10) d = "0"+d;
-        var c = report[[y,m,d].join("-")] || 0;
-        date_count.push(c);
-        if (max_count < parseInt(c)) max_count = parseInt(c);
-      }
-
-      return {
-        date_count  : date_count,
-        date_label  : date_label,
-        max_count : max_count
-      };
-    }
-
-    function toLabel(y,m,d){
-      // var tmp = "0"+d;
-      // d = tmp.slice(-2);
-      // tmp = "0"+m;
-      // m = tmp.slice(-2);
-      return m+"/"+d;
-    }
-
-    function computeDate(year, month, day, addDays) {
-      var dt = new Date(year, month - 1, day);
-      var baseSec = dt.getTime();
-      var addSec = addDays * 24 * 60 * 60 * 1000;
-      var targetSec = baseSec + addSec;
-      dt.setTime(targetSec);
-      return dt;
-    }
-  }
-
-  function toQuery(o){
-    var a = new Array;
-    for(var k in o)
-      if(o.hasOwnProperty(k))
-        a.push([k,encodeURIComponent(o[k])].join('='));
-    return a.join('&');
-  }
-
-  /*------------
-       main
-  ------------*/
-  if( type == 'counter' ){
-      if(today_flg){
-        if(format == 'text'){
-          var o = {
-            noCache: (new Date()).getTime(),
-            ro     : ro,
-            name   : blog_name,
-            id     : blog_id,
-            mode   : 'daily',
-            token  : token,
-            pv_or_uu: pv_or_uu,
-            date   : 'today',
-            output : 'json'
-          }
-          jsonloader.load(url+toQuery(o)+'&callback={callback}',cb_today);
-        }
-        if (format == 'image'){
-          var img = document.createElement('img');
-          var o = {
-              ro     : ro,
-              name   : blog_name,
-              id     : blog_id,
-              output : 'image',
-              mode   : 'daily',
-              token  : token,
-              pv_or_uu: pv_or_uu,
-              date   : 'today',
-              face   : face,
-              nod    : digit
-          }
-          img.src = url+toQuery(o);
-          document.getElementById(today_id).appendChild(img);
-        }
-      }
-      if(yesterday_flg){
-        if(format == 'text'){
-          var o = {
-            noCache: (new Date()).getTime(),
-            ro     : ro,
-            name   : blog_name,
-            id     : blog_id,
-            mode   : 'daily',
-            token  : token,
-            pv_or_uu: pv_or_uu,
-            date   : 'yesterday',
-            output : 'json'
-          }
-          jsonloader.load(url+toQuery(o)+'&callback={callback}',cb_yesterday);
-        }
-        if (format == 'image'){
-          var img = document.createElement('img');
-          var o = {
-              ro     : ro,
-              name   : blog_name,
-              id     : blog_id,
-              output : 'image',
-              mode   : 'daily',
-              token  : token,
-              pv_or_uu: pv_or_uu,
-              date   : 'yesterday',
-              face   : face,
-              nod    : digit
-          }
-          img.src = url+toQuery(o);
-          document.getElementById(yesterday_id).appendChild(img);
-        }
-      }
-      if(total_flg){
-        if(format == 'text'){
-          var o = {
-            noCache: (new Date()).getTime(),
-            ro     : ro,
-            name   : blog_name,
-            id     : blog_id,
-            token  : token,
-            pv_or_uu: pv_or_uu,
-            output : 'json'
-          }
-          jsonloader.load(url+toQuery(o)+'&callback={callback}',cb_total);
-        }
-        if (format == 'image'){
-          var img = document.createElement('img');
-          var o = {
-              ro     : ro,
-              name   : blog_name,
-              id     : blog_id,
-              token  : token,
-              pv_or_uu: pv_or_uu,
-              output : 'image',
-              face   : face,
-              nod    : digit
-          }
-          img.src = url+toQuery(o);
-          document.getElementById(total_id).appendChild(img);
-        }
-      }
-  }
-  if( type == 'graph' ){
-    var o = {
-      noCache: (new Date()).getTime(),
-      ro     : ro,
-      name   : blog_name,
-      id     : blog_id,
-      mode   : 'report',
-      token  : token,
-      pv_or_uu: pv_or_uu,
-      output : 'json',
-      limit  : limit
-    }
-    jsonloader.load(url+toQuery(o)+'&callback={callback}',cb_graph);
-  }
-})();
--->
-</script>
-
-<div class="plugin-qr_code sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">QRã‚³ãƒ¼ãƒ‰</div>
-</div>
-<div class="sidetop"></div>
-<div class="side">
-<div align="center">
-<img src="data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAOQAAADkAQMAAACymRrOAAAABlBMVEX///8AAABVwtN+AAAACXBI
-WXMAAA7EAAAOxAGVKw4bAAACYElEQVRYhe2YS25DQQgEuQH3vyU3IFQzb2wr6/YiylPi2FMjBfFt
-HPH//PGnuyvnteY1u4O/xaGZFj81z9wIzjPnps69dN7zkQtjyphWuSffoAHoYfgn41s0dEA8mktf
-oYEjNhIYlPsp3JQE+/V85KSHyjKsmGSbl038j0rzUPk+yfGpsQkAKRfXKCvd2GNYrFWDw01zYq5Q
-j1W8m5s5d7PMtJRpSZp1bzeboww3zRy/Twi4NWFXL5u7GWZa64BxBIAb8kq76Va1kkD+b/k/b9rZ
-KP7YWcXRBAATq9y0qC48sO/nkEaatxZcNPn/SQOnztequXNrwUVDU3k8QTjyWBVPtvsoRqT6J5c4
-VI2lnYYKrFeOHDWyDd1K1UJCU+OMSBlnp5J4vcEn6bs1ON+au4kSAk3HrfKNwJ2TNorGI8/1uyMz
-Sj3GS9F76mEYIyW2stdNFQRyXFFYq/ql6m206ZpaIJAkpaH5SjofJdRUmeobjzwT00zP1oRRpfJW
-F7293UYV/k0BhB+tXKO6zFSrC6Yo2XPTYdu4lVLTCj1jI9RV3lWQjQZ1lRIhuTMrNaTLTPGDxrIU
-AfbFzhEzvXpAYd/SrpsZPrpqQBpTTXxV4DM1fPTEmQWChqLtmMIrM+VE3zpIcz3b8dPOjLT3+46z
-k++WWlcF2Sj9JPJk3NlS+27IPqoQxFb32crJ/Qgz3Q80Mo1m1Ei8ecNGV1k+KkjqQOLeTmWMlDX2
-Za48uF3FSffrvKSXKvhxg2+mWpnUS9RFaWflpvq2RWIA12trqyv7fFRa7xlQZ2t7m902+v/84ecH
-aptkvwjXMZ8AAAAASUVORK5CYII=
-"
-     width="123"
-     height="123"
-     border="0"
-     alt="QRã‚³ãƒ¼ãƒ‰" />
-</div>
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-qr_code -->
-
-<div class="plugin-link sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">ãƒªãƒ³ã‚¯é›†</div>
-</div>
-<div class="sidetop"></div>
-<div class="side">
-<div class="sidebody"><a href="http://niigata-mma.com/hp/">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Šå…¬å¼ã‚µã‚¤ãƒˆ</a></div>
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-link -->
-<div class="plugin-twitter_profile sidewrapper">
-<div class="sidetop"></div>
-<div class="side">
-
-
-
-<div class="profile-header"><a href="https://x.com/qupirokutetesu" target="_blank"><span class="profile-avatar"><img src="http://pbs.twimg.com/profile_images/1620934575441707008/am1ujUg0_bigger.jpg"></span><span class="profile-name">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š | ä¿®æ–— | æŸ”è¡“ | ã‚°ãƒ©ãƒƒãƒ—ãƒªãƒ³ã‚° | æ–°æ½Ÿ</span><span class="profile-screen-name">@qupirokutetesu</span></a></div>
-<div class="profile-body"></div>
-
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-twitter_profile -->
-
-
-
-
-
-
-
-
-
-<div class="plugin-monthly sidewrapper" id="plugin-monthly-1651796">
-<div class="sidetitlebody">
-<div class="sidetitle">æœˆåˆ¥ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–</div>
-</div>
-<div class="sidetop"></div>
-<div class="side">
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-12.html">2026/12</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-11.html">2026/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-10.html">2026/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-09.html">2026/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-08.html">2026/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-07.html">2026/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-06.html">2026/06</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-05.html">2026/05</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-04.html">2026/04</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-03.html">2026/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2026-02.html">2026/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2025-11.html">2025/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2025-10.html">2025/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2025-09.html">2025/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2025-08.html">2025/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2025-07.html">2025/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2025-06.html">2025/06</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2025-05.html">2025/05</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2025-04.html">2025/04</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2025-03.html">2025/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2025-02.html">2025/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-12.html">2024/12</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-11.html">2024/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-10.html">2024/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-09.html">2024/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-08.html">2024/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-07.html">2024/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-06.html">2024/06</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-05.html">2024/05</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-04.html">2024/04</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-03.html">2024/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-02.html">2024/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2024-01.html">2024/01</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-11.html">2023/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-10.html">2023/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-09.html">2023/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-08.html">2023/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-07.html">2023/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-06.html">2023/06</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-05.html">2023/05</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-04.html">2023/04</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-03.html">2023/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-02.html">2023/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2023-01.html">2023/01</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2022-11.html">2022/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2022-10.html">2022/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2022-08.html">2022/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2022-07.html">2022/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2022-06.html">2022/06</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2022-04.html">2022/04</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2022-03.html">2022/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2022-01.html">2022/01</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2021-11.html">2021/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2021-10.html">2021/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2021-09.html">2021/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2021-08.html">2021/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2021-07.html">2021/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2021-06.html">2021/06</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2021-03.html">2021/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2021-02.html">2021/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2021-01.html">2021/01</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2020-12.html">2020/12</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2020-11.html">2020/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2020-10.html">2020/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2020-09.html">2020/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2020-03.html">2020/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2020-02.html">2020/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2019-11.html">2019/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2019-10.html">2019/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2019-09.html">2019/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2019-08.html">2019/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2019-07.html">2019/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2019-06.html">2019/06</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2019-04.html">2019/04</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2019-03.html">2019/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2019-02.html">2019/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2019-01.html">2019/01</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2018-11.html">2018/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2018-10.html">2018/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2018-09.html">2018/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2018-08.html">2018/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2018-04.html">2018/04</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2018-03.html">2018/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2018-02.html">2018/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2018-01.html">2018/01</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2017-11.html">2017/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2017-10.html">2017/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2017-09.html">2017/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2017-08.html">2017/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2017-07.html">2017/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2017-04.html">2017/04</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2017-03.html">2017/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2017-02.html">2017/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2017-01.html">2017/01</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2016-11.html">2016/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2016-10.html">2016/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2016-09.html">2016/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2016-08.html">2016/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2016-07.html">2016/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2016-03.html">2016/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2016-02.html">2016/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2016-01.html">2016/01</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2015-11.html">2015/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2015-10.html">2015/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2015-09.html">2015/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2015-03.html">2015/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2015-02.html">2015/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2015-01.html">2015/01</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2014-12.html">2014/12</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2014-11.html">2014/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2014-10.html">2014/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2014-09.html">2014/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2014-07.html">2014/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2014-03.html">2014/03</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2014-02.html">2014/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2013-12.html">2013/12</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2013-11.html">2013/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2013-10.html">2013/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2013-09.html">2013/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2013-08.html">2013/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2013-07.html">2013/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2013-05.html">2013/05</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2013-02.html">2013/02</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2013-01.html">2013/01</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2012-12.html">2012/12</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2012-11.html">2012/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2012-09.html">2012/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2012-08.html">2012/08</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2012-07.html">2012/07</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2011-11.html">2011/11</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2011-10.html">2011/10</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2011-09.html">2011/09</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2011-06.html">2011/06</a></div>
-
-<div class="sidebody"><a href="http://blog.livedoor.jp/philok_n/archives/2011-05.html">2011/05</a></div>
-
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-monthly -->
-
-<div class="plugin-categorize sidewrapper" id="plugin-categorize-1662506">
-    <div class="sidetitlebody">
-        <div class="sidetitle">ã‚«ãƒ†ã‚´ãƒªåˆ¥ã‚¢ãƒ¼ã‚«ã‚¤ãƒ–</div>
-    </div>
-    <div class="sidetop"></div>
-    <div class="side">
-
-
-      
-
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="http://blog.livedoor.jp/philok_n/archives/cat_253762.html">è¶Šå¾Œè’æ³¢ãƒ«ãƒ¼ãƒ« (2)</a>
-          
-        </div>
-        
-    
-        
-        
-        <div class="sidebody category-parent"
-             
-          ><a href="http://blog.livedoor.jp/philok_n/archives/cat_253763.html">ï¼ˆå›£ä½“æˆ¦ï¼‰è¶Šå¾Œè’æ³¢ãƒ«ãƒ¼ãƒ« (1)</a>
-          
-        </div>
-        
-    
-    
-
-    </div>    
-    <div class="sidebottom"></div>
-</div><!-- // plugin-categorize -->
-
-<div class="plugin-profile2 sidewrapper">
-  <div class="sidetitlebody">
-    <div class="sidetitle">ãƒ—ãƒ­ãƒ•ã‚£ãƒ¼ãƒ«</div>
-  </div>
-  <div class="sidetop"></div>
-
-  <div class="side">
-    
-    <link rel="stylesheet" type="text/css" href="https://parts.blog.livedoor.jp/css/plugin/profile2/compact.css" />
-    <div id="contents" class="profile-contents-compact">
-      <h1 class="compact">
-        <img class="compact" src="https://member.livedoor.com/icon_img/philok_n_60.jpg" alt="" />
-        <p id="nickname-compact" style="color: #0000ff;">philok_n</p>
-      </h1>
-    </div>
-    
-  </div>
-  <div class="sidebottom"></div>
-
-</div>
-<!-- // plugin-profile2 -->
-
-<div class="plugin-tag_cloud sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">ã‚¿ã‚°ã‚¯ãƒ©ã‚¦ãƒ‰</div>
-</div>
-<div class="sidetop"></div>
-<div class="side">
-<ul class="tagcloud">
-  <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23" title="# ã‚¿ã‚°ã®ä¸€è¦§ã¸">#</a></li>
-   <li class="tag-weight-4 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23shooto0326" title="#shooto0326 ã‚¿ã‚°ã®ä¸€è¦§ã¸">#shooto0326</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23shooto0405" title="#shooto0405 ã‚¿ã‚°ã®ä¸€è¦§ã¸">#shooto0405</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23shooto0427" title="#shooto0427 ã‚¿ã‚°ã®ä¸€è¦§ã¸">#shooto0427</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23shooto0821" title="#shooto0821 ã‚¿ã‚°ã®ä¸€è¦§ã¸">#shooto0821</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23shooto0903" title="#shooto0903 ã‚¿ã‚°ã®ä¸€è¦§ã¸">#shooto0903</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23shooto1123" title="#shooto1123 ã‚¿ã‚°ã®ä¸€è¦§ã¸">#shooto1123</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E3%82%AA%E3%83%BC%E3%83%97%E3%83%B3%E3%83%95%E3%82%A3%E3%83%B3%E3%82%AC%E3%83%BC%E3%82%B0%E3%83%AD%E3%83%BC%E3%83%96%E3%83%9E%E3%83%83%E3%83%81" title="#ã‚ªãƒ¼ãƒ—ãƒ³ãƒ•ã‚£ãƒ³ã‚¬ãƒ¼ã‚°ãƒ­ãƒ¼ãƒ–ãƒãƒƒãƒ ã‚¿ã‚°ã®ä¸€è¦§ã¸">#ã‚ªãƒ¼ãƒ—ãƒ³ãƒ•ã‚£ãƒ³ã‚¬ãƒ¼ã‚°ãƒ­ãƒ¼ãƒ–ãƒãƒƒãƒ</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E4%BF%AE%E6%96%97" title="#ä¿®æ–— ã‚¿ã‚°ã®ä¸€è¦§ã¸">#ä¿®æ–—</a></li>
-   <li class="tag-weight-2 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E4%BF%AE%E6%96%97%E6%96%B0%E6%BD%9F" title="#ä¿®æ–—æ–°æ½Ÿ ã‚¿ã‚°ã®ä¸€è¦§ã¸">#ä¿®æ–—æ–°æ½Ÿ</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E6%96%B0%E6%BD%9F%E4%BF%AE%E6%96%97" title="#æ–°æ½Ÿä¿®æ–— ã‚¿ã‚°ã®ä¸€è¦§ã¸">#æ–°æ½Ÿä¿®æ–—</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E6%96%B0%E6%BD%9F%E7%9C%8C%E5%88%9D" title="#æ–°æ½ŸçœŒåˆ ã‚¿ã‚°ã®ä¸€è¦§ã¸">#æ–°æ½ŸçœŒåˆ</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E8%B6%8A%E5%BE%8C%E7%A7%8B%E9%A2%A8%E4%B9%83%E9%99%A3" title="#è¶Šå¾Œç§‹é¢¨ä¹ƒé™£ ã‚¿ã‚°ã®ä¸€è¦§ã¸">#è¶Šå¾Œç§‹é¢¨ä¹ƒé™£</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A" title="#è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š ã‚¿ã‚°ã®ä¸€è¦§ã¸">#è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š</a></li>
-   <li class="tag-weight-3 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A10" title="#è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š10 ã‚¿ã‚°ã®ä¸€è¦§ã¸">#è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š10</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A11" title="#è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š11 ã‚¿ã‚°ã®ä¸€è¦§ã¸">#è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š11</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A14" title="#è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š14 ã‚¿ã‚°ã®ä¸€è¦§ã¸">#è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š14</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%23%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A9" title="#è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š9 ã‚¿ã‚°ã®ä¸€è¦§ã¸">#è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š9</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/K-ism" title="K-ism ã‚¿ã‚°ã®ä¸€è¦§ã¸">K-ism</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/MMA" title="MMA ã‚¿ã‚°ã®ä¸€è¦§ã¸">MMA</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/SAI-GYM" title="SAI-GYM ã‚¿ã‚°ã®ä¸€è¦§ã¸">SAI-GYM</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/shooto0326" title="shooto0326 ã‚¿ã‚°ã®ä¸€è¦§ã¸">shooto0326</a></li>
-   <li class="tag-weight-3 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/shooto0405" title="shooto0405 ã‚¿ã‚°ã®ä¸€è¦§ã¸">shooto0405</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/shooto0427" title="shooto0427 ã‚¿ã‚°ã®ä¸€è¦§ã¸">shooto0427</a></li>
-   <li class="tag-weight-4 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/shooto0429" title="shooto0429 ã‚¿ã‚°ã®ä¸€è¦§ã¸">shooto0429</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/shooto0821" title="shooto0821 ã‚¿ã‚°ã®ä¸€è¦§ã¸">shooto0821</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/shooto0828" title="shooto0828 ã‚¿ã‚°ã®ä¸€è¦§ã¸">shooto0828</a></li>
-   <li class="tag-weight-3 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/shooto0830" title="shooto0830 ã‚¿ã‚°ã®ä¸€è¦§ã¸">shooto0830</a></li>
-   <li class="tag-weight-2 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/shooto0901" title="shooto0901 ã‚¿ã‚°ã®ä¸€è¦§ã¸">shooto0901</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/shooto0903" title="shooto0903 ã‚¿ã‚°ã®ä¸€è¦§ã¸">shooto0903</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E3%82%AD%E3%83%83%E3%82%AF%E3%83%9C%E3%82%AF%E3%82%B7%E3%83%B3%E3%82%B0" title="ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚° ã‚¿ã‚°ã®ä¸€è¦§ã¸">ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E3%82%AD%E3%83%83%E3%82%AF%E3%83%9C%E3%82%AF%E3%82%B7%E3%83%B3%E3%82%B0%E6%96%B0%E6%BD%9F%E5%B8%82" title="ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°æ–°æ½Ÿå¸‚ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°æ–°æ½Ÿå¸‚</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E3%83%94%E3%83%AD%E3%82%AF%E3%83%86%E3%83%86%E3%82%B9%E6%96%B0%E6%BD%9F" title="ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ãƒ”ãƒ­ã‚¯ãƒ†ãƒ†ã‚¹æ–°æ½Ÿ</a></li>
-   <li class="tag-weight-2 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E4%BF%AE%E6%96%97" title="ä¿®æ–— ã‚¿ã‚°ã®ä¸€è¦§ã¸">ä¿®æ–—</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E4%BF%AE%E6%96%97%E6%96%B0%E6%BD%9F" title="ä¿®æ–—æ–°æ½Ÿ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ä¿®æ–—æ–°æ½Ÿ</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E5%8D%94%E8%B3%9B%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A10" title="å”è³›è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š10 ã‚¿ã‚°ã®ä¸€è¦§ã¸">å”è³›è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š10</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E5%A4%A7%E4%BC%9A" title="å¤§ä¼š ã‚¿ã‚°ã®ä¸€è¦§ã¸">å¤§ä¼š</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E6%96%B0%E6%BD%9F%E3%83%AD%E3%83%83%E3%83%84" title="æ–°æ½Ÿãƒ­ãƒƒãƒ„ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ–°æ½Ÿãƒ­ãƒƒãƒ„</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E6%96%B0%E6%BD%9F%E5%B8%82" title="æ–°æ½Ÿå¸‚ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ–°æ½Ÿå¸‚</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E6%96%B0%E6%BD%9F%E5%B8%82%E3%82%AD%E3%83%83%E3%82%AF%E3%83%9C%E3%82%AF%E3%82%B7%E3%83%B3%E3%82%B0" title="æ–°æ½Ÿå¸‚ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚° ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ–°æ½Ÿå¸‚ã‚­ãƒƒã‚¯ãƒœã‚¯ã‚·ãƒ³ã‚°</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E6%96%B0%E6%BD%9F%E5%B8%82%E3%83%96%E3%83%A9%E3%82%B8%E3%83%AA%E3%82%A2%E3%83%B3%E6%9F%94%E8%A1%93" title="æ–°æ½Ÿå¸‚ãƒ–ãƒ©ã‚¸ãƒªã‚¢ãƒ³æŸ”è¡“ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ–°æ½Ÿå¸‚ãƒ–ãƒ©ã‚¸ãƒªã‚¢ãƒ³æŸ”è¡“</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E6%96%B0%E6%BD%9F%E5%B8%82%E4%BF%AE%E6%96%97" title="æ–°æ½Ÿå¸‚ä¿®æ–— ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ–°æ½Ÿå¸‚ä¿®æ–—</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E6%96%B0%E6%BD%9F%E5%B8%82%E6%9F%94%E8%A1%93" title="æ–°æ½Ÿå¸‚æŸ”è¡“ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ–°æ½Ÿå¸‚æŸ”è¡“</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E6%96%B0%E6%BD%9F%E5%B8%82%E7%B7%8F%E5%90%88%E6%A0%BC%E9%97%98%E6%8A%80" title="æ–°æ½Ÿå¸‚ç·åˆæ ¼é—˜æŠ€ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ–°æ½Ÿå¸‚ç·åˆæ ¼é—˜æŠ€</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E6%A0%BC%E9%97%98%E6%8A%80" title="æ ¼é—˜æŠ€ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ ¼é—˜æŠ€</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E6%A0%BC%E9%97%98%E6%8A%80%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88" title="æ ¼é—˜æŠ€ã‚¤ãƒ™ãƒ³ãƒˆ ã‚¿ã‚°ã®ä¸€è¦§ã¸">æ ¼é—˜æŠ€ã‚¤ãƒ™ãƒ³ãƒˆ</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E7%B7%8F%E5%90%88%E6%A0%BC%E9%97%98%E6%8A%80" title="ç·åˆæ ¼é—˜æŠ€ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ç·åˆæ ¼é—˜æŠ€</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E7%B7%8F%E5%90%88%E6%A0%BC%E9%97%98%E6%8A%80%E3%82%B8%E3%83%A0BATTLE" title="ç·åˆæ ¼é—˜æŠ€ã‚¸ãƒ BATTLE ã‚¿ã‚°ã®ä¸€è¦§ã¸">ç·åˆæ ¼é—˜æŠ€ã‚¸ãƒ BATTLE</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E7%B7%8F%E5%90%88%E6%A0%BC%E9%97%98%E6%8A%80%E6%96%B0%E6%BD%9F%E5%B8%82" title="ç·åˆæ ¼é—˜æŠ€æ–°æ½Ÿå¸‚ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ç·åˆæ ¼é—˜æŠ€æ–°æ½Ÿå¸‚</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E5%A4%8F%E4%B9%83%E9%99%A3" title="è¶Šå¾Œå¤ä¹ƒé™£ ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œå¤ä¹ƒé™£</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E6%98%A5%E4%B8%80%E7%95%AA%E5%A4%A7%E3%81%8B%E3%81%BE%E4%B9%83%E9%99%A3" title="è¶Šå¾Œæ˜¥ä¸€ç•ªå¤§ã‹ã¾ä¹ƒé™£ ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œæ˜¥ä¸€ç•ªå¤§ã‹ã¾ä¹ƒé™£</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E6%98%A5%E9%A2%A8%E3%83%AD%E3%83%83%E3%83%84%E4%B9%83%E9%99%A3" title="è¶Šå¾Œæ˜¥é¢¨ãƒ­ãƒƒãƒ„ä¹ƒé™£ ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œæ˜¥é¢¨ãƒ­ãƒƒãƒ„ä¹ƒé™£</a></li>
-   <li class="tag-weight-3 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E7%A7%8B%E4%B9%83%E9%99%A3" title="è¶Šå¾Œç§‹ä¹ƒé™£ ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œç§‹ä¹ƒé™£</a></li>
-   <li class="tag-weight-3 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E7%A7%8B%E9%A2%A8%E4%B9%83%E9%99%A3" title="è¶Šå¾Œç§‹é¢¨ä¹ƒé™£ ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œç§‹é¢¨ä¹ƒé™£</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A" title="è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š</a></li>
-   <li class="tag-weight-3 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A10" title="è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š10 ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š10</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A11" title="è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š11 ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š11</a></li>
-   <li class="tag-weight-4 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A12" title="è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š12 ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š12</a></li>
-   <li class="tag-weight-3 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A13" title="è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š13 ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š13</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A14" title="è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š14 ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š14</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A16" title="è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š16 ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š16</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A8" title="è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š8 ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š8</a></li>
-   <li class="tag-weight-1 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E8%B6%8A%E5%BE%8C%E9%A2%A8%E7%A5%9E%E7%A5%AD%E3%82%8A9" title="è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š9 ã‚¿ã‚°ã®ä¸€è¦§ã¸">è¶Šå¾Œé¢¨ç¥ç¥­ã‚Š9</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%E9%A3%9B%E7%BF%94%E5%A1%BE" title="é£›ç¿”å¡¾ ã‚¿ã‚°ã®ä¸€è¦§ã¸">é£›ç¿”å¡¾</a></li>
-   <li class="tag-weight-0 tag-lifetime-4"><a href="http://blog.livedoor.jp/philok_n/tag/%EF%BF%A5" title="ï¿¥ ã‚¿ã‚°ã®ä¸€è¦§ã¸">ï¿¥</a></li>
- </ul>
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-tag_cloud -->
-
-<div class="plugin-rakuten sidewrapper">
-<div class="sidetitlebody">
-<div class="sidetitle">æ¥½å¤©å¸‚å ´</div>
-</div>
-<div class="sidetop"></div>
-<div class="side">
-
-<!-- Rakuten Widget FROM HERE -->
-<script type="text/javascript">
-    rakuten_design="slide";
-    rakuten_affiliateId="050bbe29.d0aa39af.050bbe2a.3e80984c";
-    rakuten_items="ranking";
-    rakuten_genreId="0";
-    rakuten_size="148x300";
-    rakuten_target="_blank";
-    rakuten_theme="gray";
-    rakuten_border="off";
-    rakuten_auto_mode="off";
-    rakuten_genre_title="off";
-    rakuten_recommend="on";
-    rakuten_pointbackId="_RTmtlk10010009";
-</script>
-<script type="text/javascript"
-        src="https://xml.affiliate.rakuten.co.jp/widget/js/rakuten_widget.js">
-</script>
-<!-- Rakuten Widget TO HERE -->
-
-</div>
-<div class="sidebottom"></div>
-</div><!-- // plugin-rakuten -->
-
-
 
 
 
 </div>
+
+<!--Å‹ß‹L–###########-->
+<div id="sdarti" class="sidebox">
+<p class="tmain">Å‹ß‚Ì‹L–</p>
+<div class="box01">
+<div class="box02">
+
+
+<p class="let01">
+[12/08]&nbsp;<a href="http://bridge.getover.jp/article/191874508.html">BRIDGE one match challenge EX-61Œ‹‰Ê@MVP@ƒxƒXƒgƒeƒNƒjƒbƒNÜ</a>
+</p>
+
+<p class="let01">
+[12/05]&nbsp;<a href="http://bridge.getover.jp/article/191865586.html">BRIDGE one match challenge EX-61 ‘ÎíƒJ[ƒh</a>
+</p>
+
+<p class="let01">
+[10/29]&nbsp;<a href="http://bridge.getover.jp/article/191837139.html">BRIDGE one match challenge EX-60Œ‹‰Ê@MVP@ƒxƒXƒgƒeƒNƒjƒbƒNÜ</a>
+</p>
+
+<p class="let01">
+[10/24]&nbsp;<a href="http://bridge.getover.jp/article/191827097.html">BRIDGE one match challenge EX-60 ‘ÎíƒJ[ƒh</a>
+</p>
+
+<p class="let01">
+[10/12]&nbsp;<a href="http://bridge.getover.jp/article/191822659.html">BRIDGE–{”Nƒ‰ƒXƒg‘å‰ï“ú’ö•ÏX‚Ì‚¨’m‚ç‚¹</a>
+</p>
+
+
+</div>
+</div>
+</div>
+
+<!--ƒJƒeƒSƒŠ###########-->
+<div id="sdcatg" class="sidebox">
+<p class="tmain">ƒJƒeƒSƒŠ</p>
+<div class="box01">
+<div class="box02">
+
+
+<p class="let01">
+<a href="http://bridge.getover.jp/category/702882-1.html">BRIDGEî•ñ</a>&nbsp;[601]
+</p>
+
+<p class="let01">
+<a href="http://bridge.getover.jp/category/702889-1.html">BRIDGEŒ‹‰Ê</a>&nbsp;[0]
+</p>
+
+
+</div>
+</div>
+</div>
+
+<!--QRƒR[ƒh###########-->
+<div id="sdqrcd" class="sidebox">
+<p class="tmain">QRƒR[ƒh</p>
+<div class="box01">
+<div class="box02">
+
+<p class="qrcod"><img src="http://bridge.getover.jp/image/seesaa_plugin_qrcode_3376.png" /></p>
+
+</div>
+</div>
+</div>
+
+<!--RSS################-->
+<div id="siderss">
+<p class="let01">
+
+
+<a href="/index.rdf">RDF Site Summary</a><br />
+
+<a href="/index20.rdf">RSS 2.0</a><br />
+
+
+</p>
+</div>
+
+<!--ŒŸõ###########-->
+<div id="kensaku">
+<form action="http://bridge.getover.jp/pages/user/search/">
+<p class="tmain">ŒŸõƒ{ƒbƒNƒX</p>
+<div class="box01">
+
+<input value="" name="keyword" type="text" size="25" />
+<input value="ŒŸõ" type="submit" class="btn"  />
+
+</div>
+</form>
+</div>
+
+<div class="powered">
+<img src="http://blog.sakura.ne.jp/img/powerdby.gif" width="120" height="35" border="0" alt="Powered by ‚³‚­‚ç‚ÌƒuƒƒO" />
 </div>
 
 
-</aside>
-<!-- /ã‚µã‚¤ãƒ‰ãƒãƒ¼ -->
-
-<p class="to-pagetop"><a href="#">â†‘ã“ã®ãƒšãƒ¼ã‚¸ã®ãƒˆãƒƒãƒ—ãƒ˜</a></p>
-
-<!-- /#content --></div>
-<!-- /#container --></div>
-
-<!-- ãƒ–ãƒ­ã‚°ã®ãƒ•ãƒƒã‚¿ãƒ¼ -->
-<footer id="blog-footer">
-<!-- Blog Common Footer // --><div id="footer"><p>Powered by <a href="http://blog.livedoor.com/" title="ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°">ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°</a></p></div><!-- // Blog Common Footer -->
-</footer>
-<!-- /ãƒ–ãƒ­ã‚°ã®ãƒ•ãƒƒã‚¿ãƒ¼ -->
-
-<!-- /#wrapper --></div>
-
-<!-- Add Body Tag // --><script type="text/javascript">
-(function(){
-  var traq = document.createElement('script'); traq.type = 'text/javascript'; traq.async = true;
-  traq.src = 'https://t.blog.livedoor.jp/u.js';
-  var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(traq, s);
-})();
-</script>
-<noscript>
-<img src="https://t.blog.livedoor.jp/u.gif" alt="traq">
-</noscript>
-<!-- // Add Body Tag -->
 
 
 
+<div id="banner">
+<p><a href="http://www.getover.jp" target="_blank"><img src="http://www.getover.jp/001blog01/img/banner-getov.gif" width="180" height="80" alt="" /></a></p>
+<!--<p><a href="http://www.kingmuay.com" target="_blank"><img src="http://www.getover.jp/001blog01/img/banner-kingm.gif" width="180" height="80" alt="" /></a></p>-->
+</div>
 
-<style>
-#pc-footer-ad {
-  clear: both !important;
-  display: block;
-  background: #f2f2f2;
-  padding: 35px 0 25px;
-  text-align: center;
-  line-height: 0;
-}
-#pc-footer-ad .pc-footer-ad-inner {
-  width: 728px;
-  min-height: 90px;
-  margin: 0 auto;
-}
-</style>
-<div id="pc-footer-ad" style="clear: both;">
-  <div class="pc-footer-ad-inner">
-    <script async src="https://js.ad-stir.com/js/hb/v2/adstirhbd.js"></script>
-    <script>
-        window.adstirhbd = window.adstirhbd || {};
-        adstirhbd.q = adstirhbd.q || [];
-        adstirhbd.q.push(function(){
-            adstirhbd.init("MEDIA-7f55458d");
-            adstirhbd.addSlot(
-                "adstirhbd_MEDIA-7f55458d_3",
-                {
-                    ver: "4.0",
-                    app_id: "MEDIA-7f55458d",
-                    ad_spot: 3,
-                    center: false
-                },
-                "adstir_719_105198_307372"
-            );
-            adstirhbd.run();
-        });
-    </script>
-    <div id="adstir_719_105198_307372">
-        <script>
-            adstirhbd.q.push(function(){
-                adstirhbd.requestDisplay("adstir_719_105198_307372");
-            });
-        </script>
-    </div>
-  </div>
+<!--£ƒy[ƒWƒTƒCƒh#################-->
+</div>
+</div>
+</div>
+<img src="http://www.getover.jp/001blog01/img/blank.gif" width="1" height="1" alt="" class="clear" />
+</div>
+</div>
+</div>
 </div>
 
 
 
-<script>
-(function($) {
-  var cookieName = 'livedoor-blog-gdpr-agreed';
-  $(document).ready(function() {
-    if (navigator.userAgent.match(/https?:\/\//)) {
-      // UA ã« http:// or https:// ãŒã‚ã‚Œã°ã‚¹ãƒ«ãƒ¼
-      return;
-    }
 
-    var agreed = document.cookie.indexOf(cookieName) >= 0;
-    if (agreed) {
-      // åŒæ„æ¸ˆã¿ Cookie ãŒã‚ã‚Œã°ã‚¹ãƒ«ãƒ¼
-      return;
-    }
 
-    var banner = $('<div>');
-    banner.attr('id', 'gdpr-banner');
-    var label = $('<p>');
-    label.html('\
-      ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢ãƒ–ãƒ­ã‚°ã§ã¯åºƒå‘Šã®ãƒ‘ãƒ¼ã‚½ãƒŠãƒ©ã‚¤ã‚ºã‚„åŠ¹æœæ¸¬å®šã®ãŸã‚ã‚¯ãƒƒã‚­ãƒ¼(cookie)ã‚’ä½¿ç”¨ã—ã¦ã„ã¾ã™ã€‚<br>\
-      ã“ã®ãƒãƒŠãƒ¼ã‚’é–‰ã˜ã‚‹ã‹é–²è¦§ã‚’ç¶™ç¶šã™ã‚‹ã“ã¨ã§ã‚¯ãƒƒã‚­ãƒ¼ã®ä½¿ç”¨ã‚’æ‰¿èªã„ãŸã ã„ãŸã‚‚ã®ã¨ã•ã›ã¦ã„ãŸã ãã¾ã™ã€‚<br>\
-      ã¾ãŸã€ãŠå®¢æ§˜ã¯å½“ç¤¾ãƒ‘ãƒ¼ãƒˆãƒŠãƒ¼ä¼æ¥­ã«ãŠã‘ã‚‹æ‰€å®šã®æ‰‹ç¶šãã«ã‚ˆã‚Šã€ã‚¯ãƒƒã‚­ãƒ¼ã®ä½¿ç”¨ã‚’ç®¡ç†ã™ã‚‹ã“ã¨ã‚‚ã§ãã¾ã™ã€‚<br>\
-      è©³ç´°ã¯<a href="https://www.livedoor.com/rules/" target="_blank" style="color:#023780;text-decoration:underline;">ãƒ©ã‚¤ãƒ–ãƒ‰ã‚¢åˆ©ç”¨è¦ç´„</a>ã‚’ã”ç¢ºèªãã ã•ã„ã€‚\
-    ');
-    banner.append(label);
+<div id="copyrt">
+<p><img src="http://www.getover.jp/001blog01/img/copyrt.gif" width="780" height="44" alt="" /></p>
+</div>
 
-    var closeButton = $('<button>');
-    closeButton.attr('type', 'button');
-    closeButton.html('é–‰ã˜ã‚‹');
-    closeButton.on('click', function() {
-      $('#gdpr-banner').hide();
-      document.cookie = cookieName + '="1";expires=Tue, 31-Dec-2037 00:00:00 GMT;path=/;';
-    });
-    banner.append(closeButton);
 
-    banner.css({
-      'position': 'sticky',
-      'left': '0',
-      'right': '0',
-      'bottom': '0',
-      'background': '#dcdcdc',
-      'color': '#000',
-      'padding': '20px',
-      'text-align': 'center',
-      'box-shadow': '0 -2px 2px rgba(102, 102, 102, 0.86)',
-      'z-index': '2147483647',
-    });
-    label.css({
-      'display': 'inline-block',
-      'text-align': 'left',
-      'font-size': '14px',
-      'color': '#000',
-      'vertical-align': 'middle',
-      'line-height': '1.5',
-    });
-    closeButton.css({
-      'display': 'inline-block',
-      'color': '#fff',
-      'border': 'none',
-      'font-size': '14px',
-      'padding': '4px 40px',
-      'margin-left': '40px',
-      'background': '#535353',
-      'vertical-align': 'middle',
-    });
+</div>
+</div>
+</div>
+</div>
+</div>
 
-    var script = document.createElement('script');
-    script.type = "text/javascript";
-    script.src = "https://ipcheck.blogsys.jp/check.js?t=" + Date.now();
-    script.onerror = function() {
-      $('body').append(banner);
-    };
-    document.body.appendChild(script);
-  });
-})(jQuery);
-</script>
-<link rel="preload" as="script" href="https://pdn.adingo.jp/p.js">
-<link rel="preconnect" href="https://sh.adingo.jp" crossorigin="use-credentials">
-<div class="fluct-unit-1000237803"></div>
-<script type="text/javascript" src="https://pdn.adingo.jp/p.js" async></script>
-<script type="text/javascript">
-  var fluctAdScript = fluctAdScript || {};
-  fluctAdScript.cmd = fluctAdScript.cmd || [];
-  fluctAdScript.cmd.push(function (cmd) {
-    cmd.loadByGroup("1000142573");
-    cmd.display(".fluct-unit-1000237803", "1000237803");
-  });
-</script>
+
+
+
+<!-- common footer -->
 </body>
 </html>
