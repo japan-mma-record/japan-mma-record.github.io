@@ -25,13 +25,9 @@ FEEDS = [
     ('BJJEE', 'https://www.bjjee.com/feed/'),
     ('BJJ Heroes', 'https://www.bjjheroes.com/feed'),
     ('Jits Magazine', 'https://jitsmagazine.com/feed/'),
-    ('Jiu-Jitsu Times', 'https://www.jiujitsutimes.com/feed/'),
     ('GRACIEMAG', 'https://www.graciemag.com/feed/'),
-    ('FloGrappling', 'https://www.flograppling.com/rss'),
     ('ADCC', 'https://adcombat.com/feed/'),
-    ('IBJJF', 'https://ibjjf.com/feed'),
     ('BJJ World', 'https://bjj-world.com/feed/'),
-    ('Grappling Insider', 'https://grapplinginsider.com/feed/'),
 ]
 SLOTS = [12, 18, 21]          # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで
 MAX_AGE_H = 48                # これより古い記事は出さない
@@ -74,6 +70,22 @@ def tag(block, name):
     return c.group(1) if c else v
 
 
+def wp_json_as_rss(src, base):
+    """RSS が取れない WordPress のサイト（BJJEE・ADCC など）は、WordPress の JSON から同じ形に直して読む"""
+    try:
+        posts = json.loads(fetch(base + 'wp-json/wp/v2/posts?per_page=20&_fields=date_gmt,link,title,content'))
+    except Exception as ex:
+        print(f'{src}: WordPress の JSON も読めなかった（{ex}）')
+        return ''
+    print(f'{src}: RSS の代わりに WordPress の JSON から {len(posts)} 件')
+    out = []
+    for p in posts:
+        d = (p.get('date_gmt') or '') + 'Z'
+        out.append('<item><title><![CDATA[' + (p.get('title') or {}).get('rendered', '') + ']]></title><link>' + html.escape(p.get('link', '')) +
+                   '</link><pubDate>' + d + '</pubDate><description><![CDATA[' + (p.get('content') or {}).get('rendered', '').replace(']]>', '') + ']]></description></item>')
+    return ''.join(out)
+
+
 def read_feeds(max_age_h=MAX_AGE_H):
     """RSS を読む。形の崩れた RSS もあるので、XML として読まず <item> ごとに文字で読む"""
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -91,6 +103,8 @@ def read_feeds(max_age_h=MAX_AGE_H):
             time.sleep(10)
         n = total = 0
         newest = None
+        if '<item' not in text and url.endswith('/feed/'):
+            text = wp_json_as_rss(src, url[:-len('feed/')])
         for block in re.findall(r'<item[\s>].*?</item>', text, re.S):
             link = html.unescape(strip_tags(tag(block, 'link')))
             title = strip_tags(tag(block, 'title'))
