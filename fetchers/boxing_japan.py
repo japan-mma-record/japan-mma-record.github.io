@@ -13,10 +13,11 @@ import json, os, re, sys, datetime, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boxing_wiki as W   # noqa: E402
+import boxing_gym as G   # noqa: E402   所属（gym1・gym2。作業5 2026-12-19）
 
 ROOT = W.ROOT
 D = os.path.join(ROOT, 'data', 'boxing_japan')
-COLS = ['date', 'venue', 'fighter1', 'fighter2', 'winner', 'method', 'round', 'time', 'weight', 'title', 'tnote', 'url']
+COLS = ['date', 'venue', 'fighter1', 'fighter2', 'winner', 'method', 'round', 'time', 'weight', 'title', 'tnote', 'url', 'gym1', 'gym2']
 # 「日本スーパーフライ級タイトルマッチ」「OPBF・日本フェザー級王座決定戦」「日本・東洋太平洋ライト級王座統一戦」「日本女子ミニマム級王座獲得」
 JT = re.compile(r'(?<![全西東])日本(?:[・／/&＆]?(?:OPBF|東洋太平洋|WBOアジアパシフィック|WBO-?AP))*[・ ]?(女子)?(暫定)?(' + W.DV + r')級(?!(?:[^ 　]*)(?:挑戦者決定|最強挑戦者|ユース|新人王|トーナメント))(暫定)?([^ 　/／]*)')
 JDEF = re.compile(r'日本(?:[^ 　]{0,12}?)(?:王座)?(初防衛|防衛\s*(\d+|[①-⑩])|防衛失敗|王座陥落|王座返上)')
@@ -147,6 +148,25 @@ def parse(src):
                     if W.days(q['date'], date) == k:
                         return q
     byname = {W.nk(t): t for t in allp}
+    GI = G.index(allp)   # 所属：相手の記事の戦績表の「名前（ジム）」・国籍の欄、王者一覧の所属（在位の間）。無ければ本人の記事の頭の「〇〇ジム所属」（ジムを移っていない人だけ）
+    GR = G.reigns(allp)
+    print('王者一覧の所属が戦績表と食い違うので使わない人', len(G.reign_bad(GI, GR)))
+    _og = {}
+
+    def gym(name, page, date):
+        g = G.gym_of(GI, date, [name, page], CFG['kind'])
+        if not g or g in G.COUNTRY:   # 王者一覧の「所属」（その王座の在位のとき）
+            g = G.reign_gym(GR, date, [name, page]) or g
+        if g or not page or page not in allp:
+            return g
+        if CFG['kind'] == 'opbf' and not W.is_jp(page, allp[page], set()):
+            return ''
+        if page not in _og:
+            _og[page] = G.own_gym(page, allp[page], GI)
+        if _og[page]:
+            return _og[page]
+        tl = G.timeline(page, allp[page], GI)   # ジムを移った人：本文の「〇年〇月、〇〇ジムへ移籍」から、その試合の日のジム
+        return G.at(tl, date) if tl else ''
     out, bad = [], 0
     for v in B:
         r = v['rows'][0]
@@ -189,13 +209,18 @@ def parse(src):
         ven = (e if e in W.KNOWN else '') or pv or e
         ven = W.jploc_pref(ven, [n['loc']] if n and n['loc'] else []) if ven else ''
         out.append({'date': v['date'], 'venue': ven, 'fighter1': v['a'], 'fighter2': v['b'], 'winner': win, 'method': method, 'round': r['round'], 'time': r['time'],
-                    'weight': T['div'] + '級', 'title': title, 'tnote': tn, 'url': ' '.join('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(p.replace(' ', '_')) for p in pages)})
+                    'weight': T['div'] + '級', 'title': title, 'tnote': tn, 'url': ' '.join('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(p.replace(' ', '_')) for p in pages),
+                    'gym1': gym(v['a'], pages[0], v['date']), 'gym2': gym(v['b'], next((p for p in pages if p != pages[0]), byname.get(W.nk(v['b']), '')), v['date'])})
     man = W.read_tsv(os.path.join(D, 'manual.tsv'))
     for m in man:
         if any(W.days(o['date'], m['date']) <= 2 and {W.nk(m['fighter1']), W.nk(m['fighter2'])} == {W.nk(o['fighter1']), W.nk(o['fighter2'])} for o in out):
             print('手で足した行は、もう記事の戦績表にある', m['date'], m['fighter1'], m['fighter2'])
             continue
-        out.append({c: m.get(c, '') for c in COLS})
+        o = {c: m.get(c, '') or '' for c in COLS}
+        for n in '12':
+            if not o['gym' + n]:
+                o['gym' + n] = gym(o['fighter' + n], byname.get(W.nk(o['fighter' + n]), ''), o['date'])
+        out.append(o)
     out.sort(key=lambda o: (o['date'], o['fighter1']))
     old = W.read_tsv(os.path.join(D, 'bouts.tsv'))
     if len(out) < len(old) * 0.97:
@@ -205,7 +230,7 @@ def parse(src):
         fp.write('\t'.join(COLS) + '\n')
         for o in out:
             fp.write('\t'.join(str(o[c]).replace('\t', ' ').replace('\n', ' ') for c in COLS) + '\n')
-    print(CFG['kind'], 'タイトルマッチ', len(out), '勝敗の食い違いで外した', bad, '会場が空', sum(not o['venue'] for o in out))
+    print(CFG['kind'], 'タイトルマッチ', len(out), '勝敗の食い違いで外した', bad, '会場が空', sum(not o['venue'] for o in out), '所属が空', sum(not o[c] for o in out for c in ('gym1', 'gym2')), '/', 2 * len(out))
 
 
 if __name__ == '__main__':

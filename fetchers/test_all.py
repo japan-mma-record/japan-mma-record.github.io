@@ -2295,6 +2295,22 @@ _hdr = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data
 assert 'gym1' in _hdr and 'gym2' in _hdr, _hdr
 print('ボクシングの世界戦の所属 ok')
 
+# ボクシングの所属（fetchers/boxing_gym.py。作業5 2026-12-19）：相手の記事の戦績表の「名前（ジム）」・国籍の欄・王者一覧・記事の頭の「〇〇ジム所属」
+import boxing_gym as _bgy
+assert _bgy.split_cell('[[柴田明雄]]（[[ワタナベボクシングジム|ワタナベ]]）') == ('柴田明雄', '柴田明雄', 'ワタナベ')
+assert _bgy.split_cell('[[佐藤修 (ボクサー)|佐藤修]]（協栄）') == ('佐藤修', '佐藤修 (ボクサー)', '協栄') and _bgy.split_cell('乙山二')[2] == ''
+assert _bgy.country('{{PHI}}') == 'フィリピン' and _bgy.country('アメリカ') == 'アメリカ' and _bgy.gname('帝拳ジム') == '帝拳' and _bgy.gname('E&Jカシアス・ボクシングジム') == 'E&Jカシアス'
+_P = {'甲野一': "'''甲野一'''は日本のプロボクサー。\n{{Fightstatscont|1|2001年1月1日|{{Yes2}}☆|10R|判定3-0|[[乙山二]]（三迫）|{{JPN}}|日本フライ級タイトルマッチ}}\n"
+                 "{{Fightstatscont|2|2001年5月1日|{{Yes2}}☆|5R|KO|丙川三|{{PHI}}|OPBF東洋太平洋フライ級タイトルマッチ}}\n{{Fightstatscont|3|2001年9月1日|{{Yes2}}☆|5R|KO|丁田四（大橋）|{{PHI}}|}}",
+      '乙山二': "'''乙山二'''は日本のボクサー。三迫ボクシングジム所属。\n{{Fightstatscont|1|2001年1月1日|{{No2}}★|10R|判定0-3|[[甲野一]]（[[帝拳ボクシングジム|帝拳]]）|{{JPN}}|日本フライ級タイトルマッチ}}",
+      '戊井五': "'''戊井五'''は日本のボクサー。ワタナベボクシングジム所属。のちに大橋ジムへ移籍。"}
+_I = _bgy.index(_P)
+assert _bgy.gym_of(_I, '2001-01-01', ['甲野一'], 'japan') == '帝拳' and _bgy.gym_of(_I, '2001-01-02', ['乙山二'], 'japan') == '三迫'
+assert _bgy.gym_of(_I, '2001-05-01', ['丙川三'], 'opbf') == 'フィリピン' and _bgy.gym_of(_I, '2001-05-01', ['丙川三'], 'japan') == ''
+assert _bgy.gym_of(_I, '2001-09-01', ['丁田四'], 'opbf') == 'フィリピン'   # 「大橋」は日本の国旗の相手に書かれていないのでジムと読まず、国名にする
+assert _bgy.own_gym('乙山二', _P['乙山二'], _I) == '三迫' and _bgy.own_gym('戊井五', _P['戊井五'], _I) == ''   # ジムを移った人は記事の頭の所属を使わない
+print('ボクシングの所属 ok')
+
 # 作業K：極真会館・新極真会の公式の記録（fetchers/kyokushin.py。kyokushin.yml）
 import kyokushin as _kk
 _r = _kk.kpage(['u', '第57回全日本空手道選手権大会 入賞者', '2025.12.28', '第57回全日本空手道選手権大会 入賞者', '第57回オープントーナメント全日本空手道選手権大会', '2025年12月27日（土）28日（日）／日本空手道会館', '■男子',
