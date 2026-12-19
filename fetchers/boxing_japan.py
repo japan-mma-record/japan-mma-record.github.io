@@ -26,6 +26,25 @@ ODEF = re.compile(r'(?:OPBF|東洋太平洋)(?:[^ 　]{0,12}?)(?:王座)?(初防
 CFG = {'kind': 'japan'}
 
 
+def tpl2(x):
+    """W.tpl の行に、テンプレートの閉じ（}}）のあとの同じ行の文（例：「}}日本スーパーフライ級暫定王座決定戦」「}}日本王座防衛5」）を備考として足す（作業5 2026-12-19）"""
+    ends = [m.start() for m in re.finditer(r'\{\{\s*[Ff]ightstatscont\s*\|', x)]
+    for k, a in enumerate(W.tpl(x)):
+        i, d = ends[k] + 2, 1
+        while i < len(x) and d:
+            if x[i:i + 2] in ('{{', '[['):
+                d += 1; i += 2
+            elif x[i:i + 2] in ('}}', ']]'):
+                d -= 1; i += 2
+            else:
+                i += 1
+        tail = x[i:x.find('\n', i) if x.find('\n', i) >= 0 else len(x)].strip()
+        if tail and not tail.startswith('{{'):
+            a = a + [''] * (8 - len(a))
+            a[7] = (a[7] + ' ' + tail).strip()
+        yield a
+
+
 def note_of(a):
     return W.plain('|'.join(a[7:])).strip('| ').replace('防衛①', '防衛1')
 
@@ -54,7 +73,7 @@ def jtitle(note, held):
 
 def bouts_of(page, x):
     held, out = None, []
-    for a in W.tpl(x):
+    for a in tpl2(x):
         note, wl = note_of(a), a[2]
         r = '1' if re.search(r'Yes2|☆|○', wl) and not re.search('No2|★', wl) else '2' if re.search(r'No2|★|●', wl) else 'draw' if re.search(r'△|分|[Dd]raw', wl) else ''
         if not r and re.search('NC|無効', W.plain(a[4])):
@@ -73,6 +92,8 @@ def bouts_of(page, x):
                     'T': T, 'note': note, 'ojp': bool(re.search('JPN|日本', a[6])), 'def': W.CIR.get(dm[1], dm[1]) if dm else ('1' if '初防衛' in note else ''), 'gain': bool(re.search(r'王座獲得|獲得', note)), 'lost': bool(re.search('陥落|防衛失敗', note))})
         if r == '1':
             held = {k: T[k] for k in ('div', 'w', 'interim', 'silver') if k in T}
+            if '統一' in note:   # 暫定王者が統一戦に勝てば正規王者（そのあとの防衛戦は暫定でない。作業5 2026-12-19）
+                held['interim'] = False
         elif r == '2' and out[-1]['lost']:
             held = None
         if re.search(r'(?:日本|OPBF|東洋太平洋)[^ 　]{0,12}王座返上' if CFG['kind'] == 'opbf' else r'日本[^ 　]{0,12}王座返上', note):
