@@ -3349,8 +3349,11 @@ def main():
     for eid0, mno0, nm0, g0 in SBGYM:
         if g0 and nm0:
             k0 = re.sub(r'\s', '', alias(nm0))
-            GYM.setdefault((eid0, mno0, k0), GNAME(g0))
-            GYM.setdefault((eid0, '', k0), GNAME(g0))
+            # ボクシングの世界戦・OPBF の海外の選手は国名を所属の欄に出す（ユーザーの指示 2026-12-19 15:10「世界タイトル、東洋太平洋の外人は国名」。
+            # ほかの団体では国名だけの所属は空にしている〔gym_cut〕ので、ボクシングの大会〔bx・bj・bo・bs〕だけそのまま。作業6）
+            gv = g0.strip() if re.match(r'b[xjos]\d', eid0 or '') and GYM_COUNTRY.fullmatch(g0.strip()) else GNAME(g0)
+            GYM.setdefault((eid0, mno0, k0), gv)
+            GYM.setdefault((eid0, '', k0), gv)
     # ローマ字だけで載っている入賞者（IBJJF の公式結果など）を、日本語の名前が分かっている選手（data/en_links.tsv：
     # 同じローマ字の名前と日本語の名前が並んで載っている出典から作った対応表）なら日本語の名前にする。
     # そうしないと、日本の選手の入賞が選手ページに付かない（管理者の指示 2026-12-16「選手の戦績にIBJJF ASIAの結果が反映されてない人が多い」）。

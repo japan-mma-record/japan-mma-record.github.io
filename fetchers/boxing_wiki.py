@@ -601,9 +601,11 @@ def parse(src):
             # 会場名の前後が違う書き方はこのサイトの会場の表（venues.py）でそろう
             E.append({'sb_id': d + (f'-{i + 1}' if i else ''), 'date': d, 'name': show or f"{main['f1']} vs {main['f2']}（{main['title']}）", 'venue': pre, 'url': main['src']})
             for k, o in enumerate(g, 1):
-                BT.append({'sb_id': E[-1]['sb_id'], 'match_no': k, 'fighter1': o['f1'], 'fighter2': o['f2'], **{c: o[c] for c in ('winner', 'method', 'round', 'time', 'weight', 'title', 'tnote', 'champ', 'jp')}, 'url': o['src']})
+                BT.append({'sb_id': E[-1]['sb_id'], 'match_no': k, 'fighter1': o['f1'], 'fighter2': o['f2'], 'gym1': '', 'gym2': '', **{c: o[c] for c in ('winner', 'method', 'round', 'time', 'weight', 'title', 'tnote', 'champ', 'jp')}, 'url': o['src']})
     for g in grp_note:
         print('同じ日に別の会場', g)
+    import boxing_gyms   # 選手の所属（data/boxing/gyms.tsv。作業6 2026-12-19）
+    boxing_gyms.apply(E, BT)
     old = read_tsv(os.path.join(D, 'bouts.tsv'))
     if len(BT) < len(old) * 0.97:
         raise SystemExit(f'!!! 読めた試合が前より大きく少ないので書き込まない（{len(old)} → {len(BT)}）')

@@ -2285,6 +2285,16 @@ assert _bx.prose_venue(['、大田区総合体育館で王者と対戦']) == '�
 assert _bx.mname('判定 0-3', '2', None) == '判定3-0' and _bx.mname('判定', '1', {'type': 'SD'}) == '判定2-1' and _bx.mname('負傷引分', 'draw', None) == '引き分け（負傷判定）'
 print('ボクシングの世界戦 ok')
 
+# 作業6：ボクシングの世界戦の所属（data/boxing/gyms.tsv → bouts.tsv の gym1・gym2。fetchers/boxing_gyms.py）
+import boxing_gyms as _bg
+_g = _bg.gym_map()
+assert _g.get(('1952-05-19', '白井義男')) and _g.get(('1952-05-19', 'ダド・マリノ')) == 'アメリカ', 'boxing gyms'
+_b = _bg.apply([{'sb_id': 'x', 'date': '1952-05-19'}], [{'sb_id': 'x', 'fighter1': '白井義男', 'fighter2': 'ダド・マリノ'}])
+assert _b[0]['gym2'] == 'アメリカ' and _b[0]['gym1'], _b
+_hdr = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'boxing', 'bouts.tsv'), encoding='utf-8').readline().rstrip('\n').split('\t')
+assert 'gym1' in _hdr and 'gym2' in _hdr, _hdr
+print('ボクシングの世界戦の所属 ok')
+
 # 作業K：極真会館・新極真会の公式の記録（fetchers/kyokushin.py。kyokushin.yml）
 import kyokushin as _kk
 _r = _kk.kpage(['u', '第57回全日本空手道選手権大会 入賞者', '2025.12.28', '第57回全日本空手道選手権大会 入賞者', '第57回オープントーナメント全日本空手道選手権大会', '2025年12月27日（土）28日（日）／日本空手道会館', '■男子',
