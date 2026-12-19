@@ -6,7 +6,8 @@ Buffer 経由で X に予約投稿する（xpost.py と同じ Buffer の鍵を�
 【著作権】記事を訳して載せるのではなく、AI が自分の言葉で書いた2〜3文の紹介と、元の記事へのリンク・出典名だけを投稿する。
 【選手名】日本の選手の名前は、このサイトの対応表（ローマ字→日本語。確かめた表記）にあるものだけ漢字・かなで書き、
          表に無い日本の選手はローマ字のまま書く（漢字を推測で書かない）。
-【AI】GitHub Models（GitHub Actions の GITHUB_TOKEN で無料で使える。別の鍵は要らない）。
+【AI】Google の Gemini（無料の枠）。鍵は GitHub の Secrets の GEMINI_API_KEY。
+【はじめの1回】まだ data/news_preview.txt が無いうちは、決まった時刻に動いても投稿せず、ためしの投稿文を書くだけ（次の日から投稿する）。
 
 使い方:
   python3 newspost.py           … 新しい記事を選んで、今日の 12:00・18:00・21:00（日本時間）に予約する
@@ -131,38 +132,34 @@ def names_in(text, names):
 
 
 # ---------- AI ----------
-def ask_ai(messages):
-    tok = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_MODELS_TOKEN')
-    if not tok:
-        raise RuntimeError('GITHUB_TOKEN が無い（GitHub Actions の中で動かす）')
+def ask_ai(system, user):
+    """Google の Gemini（無料の枠で足りる）。鍵は GitHub の Secrets の GEMINI_API_KEY"""
+    key = (os.environ.get('GEMINI_API_KEY') or '').strip()
+    if not key:
+        raise RuntimeError('GEMINI_API_KEY が設定されていない（GitHub の Secrets に入れる）')
     last = None
-    for base, model in [(b, m) for m in MODELS for b in AI_URLS]:
-        if 'azure' in base:
-            model = model.split('/')[-1]
-        body = {'model': model, 'messages': messages, 'temperature': 0.3, 'response_format': {'type': 'json_object'}}
-        req = urllib.request.Request(base, method='POST',
-                                     data=json.dumps(body).encode(),
-                                     headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json',
-                                              'Accept': 'application/vnd.github+json'})
+    for model in MODELS:
+        body = {'systemInstruction': {'parts': [{'text': system}]},
+                'contents': [{'role': 'user', 'parts': [{'text': user}]}],
+                'generationConfig': {'temperature': 0.3, 'responseMimeType': 'application/json'}}
+        req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
+                                     method='POST', data=json.dumps(body).encode(),
+                                     headers={'x-goog-api-key': key, 'Content-Type': 'application/json'})
         for i in range(3):
             try:
-                with urllib.request.urlopen(req, timeout=120) as r:
-                    raw = r.read().decode('utf-8', 'replace')
-                try:
-                    c = json.loads(raw)['choices'][0]['message']['content']
-                    m = re.search(r'\{.*\}', c, re.S)   # ```json … ``` で囲まれて返ることがある
-                    res = json.loads(m.group(0) if m else c)
-                except Exception as ex:
-                    raise RuntimeError(f'答えが読めない（{ex}）: 状態 {r.status} {dict(r.headers).get("Content-Type")} {raw[:300]!r} OK')
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    out = json.load(r)
+                c = ''.join(pt.get('text', '') for pt in out['candidates'][0]['content']['parts'])
+                m = re.search(r'\{.*\}', c, re.S)
                 print('AI:', model)
-                return res
+                return json.loads(m.group(0) if m else c)
             except Exception as ex:
                 last = ex
-                detail = ex.read().decode('utf-8', 'replace')[:400] if hasattr(ex, 'read') else ''
-                print(f'AI（{model}・{base}）に失敗: {ex} {detail}')
-                if 'OK' in str(ex)[-5:]:
+                detail = ex.read().decode('utf-8', 'replace')[:300] if hasattr(ex, 'read') else ''
+                print(f'AI（{model}）に失敗: {ex} {detail}')
+                if getattr(ex, 'code', 0) in (400, 403, 404):
                     break
-                time.sleep(10 * (i + 1))
+                time.sleep(15 * (i + 1))
     raise RuntimeError(f'AI が使えなかった: {last}')
 
 
@@ -198,7 +195,7 @@ def write_posts(arts, recent_titles, names, n):
     user = (f'いちばん紹介したい順に、最大{n}件選んでください。\n\n'
             '最近すでに紹介した記事の題名（同じ話題は選ばない）:\n' + '\n'.join('- ' + t for t in recent_titles[-40:]) +
             '\n\n記事の一覧（JSON）:\n' + json.dumps(items, ensure_ascii=False))
-    res = ask_ai([{'role': 'system', 'content': RULES}, {'role': 'user', 'content': user}])
+    res = ask_ai(RULES, user)
     out = []
     for p in (res.get('posts') or [])[:n]:
         try:
@@ -279,7 +276,7 @@ def push(paths, msg):
 
 
 def main():
-    dry = '--dry' in sys.argv
+    dry = '--dry' in sys.argv or not os.path.exists(PREVIEW)   # ためしの投稿文が一度もできていないうちは投稿しない
     today = datetime.datetime.now(JST).date().isoformat()
     if not dry and os.path.exists(DONE) and open(DONE).read().strip() == today:
         print('今日のニュースの予約は済んでいる')
