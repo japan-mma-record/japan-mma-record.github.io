@@ -25,7 +25,6 @@ FEEDS = [
     ('BJJEE', 'https://www.bjjee.com/feed/'),
     ('Jits Magazine', 'https://jitsmagazine.com/feed/'),
     ('Grappling Insider', 'https://grapplinginsider.com/feed/'),
-    ('GRACIEMAG', 'https://www.graciemag.com/en/feed/'),
     ('BJJ Heroes', 'https://www.bjjheroes.com/feed'),
 ]
 SLOTS = [12, 18, 21]          # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで
@@ -138,12 +137,19 @@ def ask_ai(messages):
         for i in range(3):
             try:
                 with urllib.request.urlopen(req, timeout=120) as r:
-                    out = json.load(r)
+                    raw = r.read().decode('utf-8', 'replace')
+                try:
+                    c = json.loads(raw)['choices'][0]['message']['content']
+                    m = re.search(r'\{.*\}', c, re.S)   # ```json … ``` で囲まれて返ることがある
+                    res = json.loads(m.group(0) if m else c)
+                except Exception as ex:
+                    raise RuntimeError(f'答えが読めない（{ex}）: {raw[:400]}')
                 print('AI:', model)
-                return json.loads(out['choices'][0]['message']['content'])
+                return res
             except Exception as ex:
                 last = ex
-                print(f'AI（{model}）に失敗: {ex}')
+                detail = ex.read().decode('utf-8', 'replace')[:400] if hasattr(ex, 'read') else ''
+                print(f'AI（{model}）に失敗: {ex} {detail}')
                 time.sleep(10 * (i + 1))
     raise RuntimeError(f'AI が使えなかった: {last}')
 
