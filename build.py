@@ -2790,6 +2790,33 @@ def load():
     hide = set(site.get('hidden_promotions') or [])
     for k in [k for k, e in events.items() if e.get('promotion') in hide]:
         events.pop(k, None); bouts.pop(k, None); PODIUM.pop(k, None)
+    # キックのアマチュアは載せない（管理者の指示 2026-12-19「キックのアマチュアは全て削除していい。今後も更新しなくていい」）。
+    # MMA のアマチュアも、修斗・パンクラス・DEEP・JMMAF・MMA甲子園・RIZIN甲子園・アジア競技大会・BreakingDown・コンプリートファイティング・リングスアマチュアと
+    # アマチュアシュートボクシングのほかは載せない（同 16:24）。kick_amateur_drop はアマチュアの団体のうち残すもの以外のすべて
+    # site.json の kick_amateur_drop の団体は大会ごと消し、ほかの大会でもルールが「アマチュア（立ち技）」の試合は消す
+    # （BreakingDown と新空手は対象外）。試合が無くなった大会も消す
+    kdrop = set(site.get('kick_amateur_drop') or [])
+    kkeep = {'breakingdown', 'shinkarate', 'shoot_boxing_ama'}   # アマチュアシュートボクシングは残す（管理者の指示 2026-12-19 16:24）
+    for k in list(events):
+        pk = events[k].get('promotion')
+        if pk in kdrop:
+            events.pop(k, None); bouts.pop(k, None); PODIUM.pop(k, None)
+            continue
+        if pk in kkeep or k not in bouts:
+            continue
+        L = bouts[k]
+        _AB = re.compile(r'アマチュア|アマキック|サマックレン|セミプロ|クラス[BC](?![a-zA-Z])|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
+        _AP = set(site.get('amateur_promotions') or [])
+        def _kama(b):
+            r = b.get('rule') or ''
+            if r == 'アマチュア（立ち技）':
+                return True
+            return r != 'ボクシング' and bool(re.search('キック|ムエタイ|ボクシング', r)) and (pk in _AP or bool(_AB.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))))
+        L2 = [b for b in L if not _kama(b)]
+        if len(L2) != len(L):
+            bouts[k] = L2
+            if not L2 and not PODIUM.get(k):
+                events.pop(k, None); bouts.pop(k, None)
     return site, promos, events, bouts, fighters
 
 
