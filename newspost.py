@@ -23,8 +23,15 @@ UA = 'Mozilla/5.0 (compatible; japan-mma-record news bot; +https://japan-mma-rec
 # 読むサイト（RSS）。取れないサイトは飛ばす
 FEEDS = [
     ('BJJEE', 'https://www.bjjee.com/feed/'),
-    ('Jits Magazine', 'https://jitsmagazine.com/feed/'),
     ('BJJ Heroes', 'https://www.bjjheroes.com/feed'),
+    ('Jits Magazine', 'https://jitsmagazine.com/feed/'),
+    ('Jiu-Jitsu Times', 'https://www.jiujitsutimes.com/feed/'),
+    ('GRACIEMAG', 'https://www.graciemag.com/feed/'),
+    ('FloGrappling', 'https://www.flograppling.com/rss'),
+    ('ADCC', 'https://adcombat.com/feed/'),
+    ('IBJJF', 'https://ibjjf.com/feed'),
+    ('BJJ World', 'https://bjj-world.com/feed/'),
+    ('Grappling Insider', 'https://grapplinginsider.com/feed/'),
 ]
 SLOTS = [12, 18, 21]          # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで
 MAX_AGE_H = 48                # これより古い記事は出さない
@@ -37,7 +44,7 @@ PREVIEW = os.path.join(HERE, 'data', 'news_preview.txt')
 # ---------- 記事を集める ----------
 def fetch(url):
     req = urllib.request.Request(url, headers={'User-Agent': UA})
-    with urllib.request.urlopen(req, timeout=90) as r:
+    with urllib.request.urlopen(req, timeout=40) as r:
         return r.read()
 
 
@@ -73,7 +80,7 @@ def read_feeds(max_age_h=MAX_AGE_H):
     out = []
     for src, url in FEEDS:
         text = ''
-        for i in range(3):   # 取れない・中身が空のときは少し待って取り直す
+        for i in range(2):   # 取れない・中身が空のときは少し待って取り直す
             try:
                 text = fetch(url).decode('utf-8', 'replace')
                 if '<item' in text:
@@ -81,7 +88,7 @@ def read_feeds(max_age_h=MAX_AGE_H):
                 print(f'{src}: RSS ではない答え（{len(text)}字）: {text[:150]!r}')
             except Exception as ex:
                 print(f'{src}: 読めなかった（{ex}）')
-            time.sleep(20)
+            time.sleep(10)
         n = total = 0
         newest = None
         for block in re.findall(r'<item[\s>].*?</item>', text, re.S):
