@@ -29,8 +29,7 @@ FEEDS = [
 ]
 SLOTS = [12, 18, 21]          # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで
 MAX_AGE_H = 48                # これより古い記事は出さない
-MODELS = ['openai/gpt-4.1', 'openai/gpt-4.1-mini']
-AI_URLS = ['https://models.github.ai/inference/chat/completions', 'https://models.inference.ai.azure.com/chat/completions']   # 1つ目が使えないとき（1日の回数切れなど）は2つ目
+MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest']   # 前のが使えないとき（回数切れ・終了など）は次
 POSTED = os.path.join(HERE, 'data', 'news_posted.tsv')
 DONE = os.path.join(HERE, 'data', 'news_done.txt')
 PREVIEW = os.path.join(HERE, 'data', 'news_preview.txt')
@@ -280,6 +279,9 @@ def main():
     today = datetime.datetime.now(JST).date().isoformat()
     if not dry and os.path.exists(DONE) and open(DONE).read().strip() == today:
         print('今日のニュースの予約は済んでいる')
+        return
+    if not (os.environ.get('GEMINI_API_KEY') or '').strip():
+        print('GEMINI_API_KEY がまだ GitHub の Secrets に無いので、何もしない')
         return
     titles, seen = read_posted()
     arts = [a for a in read_feeds(24 * 7 if dry else MAX_AGE_H) if a['url'] not in seen][:15]   # ためしは1週間分から選ぶ
