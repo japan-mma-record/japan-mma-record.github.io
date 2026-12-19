@@ -39,6 +39,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # Google の Gemini の鍵（無料）
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_PRIVATE_KEY: ${{ secrets.BUFFER_PRIVATE_KEY }}
+          X_LONG_POST: ${{ vars.X_LONG_POST }}   # xpost.yml と同じ（長い投稿ができるアカウントなら 1）
           BUFFER_CHANNEL_ID: '6b0a64f28541f09ecbce382d'   # Buffer につないだ X（@japanmmarecord）
           NEWS_DAY: ${{ (github.event_name == 'workflow_dispatch' && inputs.today) && 'today' || '' }}
           DRY: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry) }}

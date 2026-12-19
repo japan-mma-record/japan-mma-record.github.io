@@ -197,9 +197,9 @@ RULES = """あなたは日本の格闘技記録サイト「日本格闘技戦績
 - 日本の選手が関わる記事を優先する
 
 投稿文の決まり（必ず守る）:
-- 記事を訳さない。記事の文をそのまま日本語にせず、自分の言葉で要点だけを2〜3文（全体で150字以内）にまとめる。記事からの引用（「」で囲んだ言葉）も入れない
+- 記事を訳さない。記事の文をそのまま日本語にせず、自分の言葉で要点だけを1〜2文（全体で70字以内。X の字数の上限があるので必ず守る）にまとめる。記事からの引用（「」で囲んだ言葉）も入れない
 - 記事に書かれていないことは書かない。推測で数字・日付・結果を足さない。「初」「史上」「伝統的に」などの評価や歴史の話も、記事にはっきり書かれているときだけ書く
-- 1行目は【柔術ニュース】、2行目は短い見出し（30字以内）、空行のあとに紹介文
+- 見出しは短く（20字以内）
 - 絵文字・ハッシュタグは使わない。です・ます調ではなく「〜した。」「〜する。」の書き方
 - 日本人（日本の選手・関係者）の名前：記事ごとに渡す「名前の表」にあるものは、その表の日本語表記をそのまま使う。表に無い日本人の名前は、記事に書かれたローマ字のまま書く（漢字やカタカナを推測で書かない。これは最も大切な決まり）
 - 日本人以外の名前：カタカナにし、名と姓の間に必ず「・」を入れる（例：Gordon Ryan→ゴードン・ライアン、Kade Ruotolo→ケイド・ルオトロ）。読み方がわからない名前はローマ字のまま
@@ -233,8 +233,25 @@ def write_posts(arts, recent_titles, names, n):
         if not names_ok(head + text, nm):
             print('日本の選手名に表に無い漢字が入っていそうなので、出さない:', head, '／', text.replace('\n', ' '))
             continue
-        out.append((a, f'【柔術ニュース】\n{head}\n\n{text}\n\n出典：{a["src"]}\n{a["url"]}'))
+        post = fit_x(head, text, a)
+        if not post:
+            print('X の字数に収まらないので、出さない:', head)
+            continue
+        out.append((a, post))
     return out
+
+
+def fit_x(head, text, a):
+    """X の字数の上限（全角140字・半角280、URLは23）に収める。長ければ紹介文を文の区切りで削る"""
+    import xpost
+    limit = 25000 if os.environ.get('X_LONG_POST', '0') == '1' else 280
+    sents = [x for x in re.split(r'(?<=。)', text) if x.strip()]
+    while sents:
+        post = f'【柔術ニュース】{head}\n\n{"".join(sents)}\n\n出典：{a["src"]}\n{a["url"]}'
+        if xpost.weight(post) <= limit:
+            return post
+        sents.pop()
+    return ''
 
 
 PERSON = re.compile(r'([一-龥々ァ-ヶー]{2,8})(選手(?!権|村|宣誓|層)|氏|さん|監督)')
@@ -260,9 +277,14 @@ def names_ok(text, nm):
 def schedule(text, due):
     import xpost
     q = ('mutation($text: String!, $ch: ChannelId!, $due: DateTime!) { createPost(input: { text: $text, channelId: $ch, '
-         'schedulingType: automatic, mode: customScheduled, dueAt: $due }) { __typename } }')
-    return xpost.buffer_call(q, {'text': text, 'ch': xpost.buffer_x_channel(),
-                                 'due': due.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')})['createPost']
+         'schedulingType: automatic, mode: customScheduled, dueAt: $due }) { __typename ... on MutationError { message } } }')
+    r = xpost.buffer_call(q, {'text': text, 'ch': xpost.buffer_x_channel(),
+                              'due': due.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')})['createPost']
+    # 予約できなかったとき（字数オーバーなど）も Buffer はエラーにせず別の種類の答えを返すので、ここで確かめる
+    print('Buffer の答え:', r)
+    if 'error' in str((r or {}).get('__typename', 'error')).lower():
+        raise RuntimeError(f'Buffer が予約を受け付けなかった: {r}')
+    return r
 
 
 def due_times(day):
