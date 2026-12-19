@@ -196,7 +196,8 @@ def parse(page, sb_id):
             winner = 'nc'
         if not winner:
             continue
-        mt = r[3]
+        mt = re.sub(r'^"(.*)"$', r'\1', r[3].strip()).replace('""', '"')   # 公式の表に「"1R 1'33"" TKO"」と引用符ごと入っている（作業1 2026-12-20）
+        mt = re.sub(r"^(\d+)\s*R\s*(\d+)\s*['’′]\s*(\d{1,2})\s*[\"”″]?\s*(T?KO)", r'\4 \1R\2分\3秒', mt)   # 「1R 1'33" TKO」「2R 0'47 TKO」
         mt = re.sub(r"(\d+)\s*R\s*(T?KO)\s*(\d+)['’](\d{2})[\"”]", r'\2 \1R\3分\4秒', mt)   # 「2R KO 1’43”」
         mt = re.sub(r'/', '、', mt)
         method, rd, tm = parse_method(mt, title)

@@ -66,6 +66,9 @@ def method_of(s):
     m = re.match(r'^(\d+)\s*R\s*(\d+)\s*分\s*(\d+)\s*秒\s*(T?KO)(.*)$', s)   # 「2R1分19秒TKO」（Challenger6。101回目）
     if m:
         return m[4] + (('（' + m[5].strip(' ()') + '）') if m[5].strip(' ()') else ''), m[1], f'{int(m[2])}:{int(m[3]):02d}'
+    m = re.match(r"^(\d+)\s*R\s*(\d+)\s*['’′]\s*(\d{1,2})\s*[\"”″]?\s*(T?KO)(.*)$", s)   # 「1R 1’41” KO」（KICK Insist など。作業1 2026-12-20）
+    if m:
+        return m[4] + (('（' + m[5].strip(' ()') + '）') if m[5].strip(' ()') else ''), m[1], f'{int(m[2])}:{int(m[3]):02d}'
     m = re.match(r'^(\d+)\s*R\s*(\d+)\s*秒\s*(T?KO)(.*)$', s)   # 「3R 21秒 TKO」（KICK Insist13。101回目）
     if m:
         return m[3] + (('（' + m[4].strip(' ()') + '）') if m[4].strip(' ()') else ''), m[1], f'0:{int(m[2]):02d}'
