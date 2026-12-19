@@ -24,7 +24,6 @@ UA = 'Mozilla/5.0 (compatible; japan-mma-record news bot; +https://japan-mma-rec
 FEEDS = [
     ('BJJEE', 'https://www.bjjee.com/feed/'),
     ('Jits Magazine', 'https://jitsmagazine.com/feed/'),
-    ('Grappling Insider', 'https://grapplinginsider.com/feed/'),
     ('BJJ Heroes', 'https://www.bjjheroes.com/feed'),
 ]
 SLOTS = [12, 18, 21]          # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで
@@ -182,7 +181,7 @@ RULES = """あなたは日本の格闘技記録サイト「日本格闘技戦績
 - 1行目は【柔術ニュース】、2行目は短い見出し（30字以内）、空行のあとに紹介文
 - 絵文字・ハッシュタグは使わない。です・ます調ではなく「〜した。」「〜する。」の書き方
 - 日本人（日本の選手・関係者）の名前：記事ごとに渡す「名前の表」にあるものは、その表の日本語表記をそのまま使う。表に無い日本人の名前は、記事に書かれたローマ字のまま書く（漢字やカタカナを推測で書かない。これは最も大切な決まり）
-- 日本人以外の名前：カタカナにする（例：Gordon Ryan→ゴードン・ライアン）。読み方がわからない名前はローマ字のまま
+- 日本人以外の名前：カタカナにし、名と姓の間に必ず「・」を入れる（例：Gordon Ryan→ゴードン・ライアン、Kade Ruotolo→ケイド・ルオトロ）。読み方がわからない名前はローマ字のまま
 - 大会名・団体名は通用している書き方（IBJJF、ADCC、CJI、UFC BJJ など）にする
 
 答えは JSON だけで、次の形:
