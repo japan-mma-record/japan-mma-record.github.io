@@ -39,7 +39,7 @@ PREVIEW = os.path.join(HERE, 'data', 'news_preview.txt')
 # ---------- 記事を集める ----------
 def fetch(url):
     req = urllib.request.Request(url, headers={'User-Agent': UA})
-    with urllib.request.urlopen(req, timeout=40) as r:
+    with urllib.request.urlopen(req, timeout=90) as r:
         return r.read()
 
 
@@ -60,28 +60,33 @@ def parse_date(s):
     return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
 
 
-def read_feeds():
+def read_feeds(max_age_h=MAX_AGE_H):
     ns = {'content': 'http://purl.org/rss/1.0/modules/content/', 'a': 'http://www.w3.org/2005/Atom'}
     now = datetime.datetime.now(datetime.timezone.utc)
     out = []
     for src, url in FEEDS:
         try:
-            root = ET.fromstring(fetch(url))
+            raw = fetch(url).lstrip()   # 頭に空行があるRSS（BJJEE）も読む
+            root = ET.fromstring(raw)
         except Exception as ex:
             print(f'{src}: 読めなかった（{ex}）')
             continue
-        n = 0
+        n = total = 0
+        newest = None
         for it in root.iter('item'):
             link = (it.findtext('link') or '').strip()
             title = strip_tags(it.findtext('title'))
             d = parse_date(it.findtext('pubDate'))
             body = strip_tags(it.findtext('content:encoded', namespaces=ns) or it.findtext('description'))
             cats = [strip_tags(c.text) for c in it.findall('category') if c.text]
-            if not link or not title or not d or now - d > datetime.timedelta(hours=MAX_AGE_H):
+            total += 1
+            if d and (not newest or d > newest):
+                newest = d
+            if not link or not title or not d or now - d > datetime.timedelta(hours=max_age_h):
                 continue
             out.append({'src': src, 'url': link, 'title': title, 'date': d, 'body': body[:2500], 'cats': cats})
             n += 1
-        print(f'{src}: 新しい記事 {n} 件')
+        print(f'{src}: 新しい記事 {n} 件（RSS の記事 {total} 件、いちばん新しいのは {newest}）')
     out.sort(key=lambda a: a['date'], reverse=True)
     return out
 
@@ -262,7 +267,7 @@ def main():
         print('今日のニュースの予約は済んでいる')
         return
     titles, seen = read_posted()
-    arts = [a for a in read_feeds() if a['url'] not in seen][:15]
+    arts = [a for a in read_feeds(24 * 7 if dry else MAX_AGE_H) if a['url'] not in seen][:15]   # ためしは1週間分から選ぶ
     if not arts:
         print('新しい記事が無い')
         if not dry:
