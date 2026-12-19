@@ -35,12 +35,13 @@ jobs:
           python3 fetchers/boxing_wiki.py parse /tmp/boxing
           python3 fetchers/boxing_japan.py parse /tmp/boxing   # 日本タイトルマッチ（作業4 2026-12-19）
           python3 fetchers/boxing_japan.py parse_opbf /tmp/boxing   # OPBF 東洋太平洋タイトルマッチ（日本の選手が出た試合）
+          python3 fetchers/boxing_shinjinou.py parse /tmp/boxing   # 全日本新人王戦（作業2 2026-12-20）
       - if: github.event.inputs.dump != '1'
         name: 保存
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/boxing data/boxing_japan data/boxing_opbf
+          git add data/boxing data/boxing_japan data/boxing_opbf data/boxing_shinjinou
           git diff --cached --quiet && exit 0
           git commit -m "ボクシングの日本人の世界タイトルマッチを取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

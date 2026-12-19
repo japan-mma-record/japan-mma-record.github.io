@@ -1543,7 +1543,7 @@ def load():
             eid = ''
             for k in ['bx' + d] + [f'bx{d}-{i}' for i in range(2, 5)]:   # 世界戦の大会（会場が空なら、その日に世界戦の大会が1つだけのとき）
                 e = events.get(k)
-                if e and (_vk(e['venue']) and _vk(v) and (_vk(v) in _vk(e['venue']) or _vk(e['venue']) in _vk(v)) or not v and 'bx' + d + '-2' not in events):
+                if e and (_vk(e['venue']) and _vk(v) and (_vk(v) in _vk(e['venue']) or _vk(e['venue']) in _vk(v)) or not v and 'bx' + d + '-2' not in events and _pk != 'boxing_shinjinou'):   # 新人王戦は会場が分かるときだけ世界戦の大会に入れる（作業2 2026-12-20）
                     eid = k
                     break
             if not eid:
@@ -1551,7 +1551,7 @@ def load():
                     k = _hd + d + ('' if i == 1 else f'-{i}')
                     if k not in events:
                         events[k] = {'event_id': k, 'promotion': _pk, 'date': d, 'name': r.get('event') or f"{r['fighter1']} vs {r['fighter2']}（{r['title']}）", 'venue': v, 'sources': r['url'], '_offsrc': k}
-                    if _vk(events[k]['venue']) == _vk(v) or not v or not events[k]['venue']:
+                    if (_vk(events[k]['venue']) == _vk(v) or not v or not events[k]['venue']) and (_pk != 'boxing_shinjinou' or events[k]['name'] == r.get('event')):   # 新人王戦は大会名（〇年度 東日本新人王・全日本新人王決定戦など）が同じときだけ同じ大会（作業2 2026-12-20）
                         eid = k
                         if v and not events[k]['venue']:
                             events[k]['venue'] = v
