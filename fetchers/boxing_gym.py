@@ -215,19 +215,35 @@ def timeline(page, x, I):
         return _TL[page]
     _TL[page] = None
     body = re.sub(r'\{\{\s*Boxing statsbox.*?\n\}\}', '', x, count=1, flags=re.S | re.I)
-    txt = re.sub(r'[（(][^（）()]*[）)]', '', W.plain(re.sub(r'\n==\s*(?:脚注|出典|関連項目|外部リンク|参考文献|獲得タイトル|戦績)\s*==.*', '', body, flags=re.S)))
-    first, moves = '', []
-    for sen in re.split(r'[。\n]', txt):
+    body = re.sub(r'\n==\s*(?:脚注|出典|関連項目|外部リンク|参考文献|獲得タイトル|戦績)\s*==.*', '', body, flags=re.S)
+    sens = []
+    for line in body.split('\n'):
+        if line.strip().startswith('='):
+            continue   # 見出し（「=== 三迫ジム移籍 ===」）は読まない
+        for sen in line.split('。'):
+            sens.append(re.sub(r'[（(][^（）()]*[）)]', '', W.plain(sen)))
+    first, moves, year = '', [], ''
+    for sen in sens:
         if re.search(r'移籍|転籍', sen):
-            m = re.search(_GT + r'(?:へ|に)(?:移籍|転籍)', sen)
-            ds = re.findall(r'(\d{4})年(\d{1,2})月', sen[:m.start()] if m else sen)
-            if not m or not ds or len(re.findall(r'移籍|転籍', sen)) > 1:
-                return None   # 移籍の日かジムが読めない（ほかの人の移籍の話かもしれない）
-            moves.append(('%s-%02d' % (ds[-1][0], int(ds[-1][1])), gname(m[1])))
+            m = re.search(_GT + r'(?:へ|に|への)(?:移籍|転籍)', sen)
+            if not m and re.search(r'(?:移籍|転籍)(?:初戦|後|第|して初|2戦目|3戦目)', sen) and not re.search(r'(?:移籍|転籍)(?!初戦|後|第|して初|2戦目|3戦目)', sen):
+                continue   # 「移籍初戦」「移籍後」だけの文
+            if not m or m[1].startswith('同') or len(re.findall(r'移籍|転籍', sen)) > 1:
+                return None   # 移籍のジムが読めない（ほかの人の移籍の話かもしれない）
+            ds = re.findall(r'(?:(\d{4})年)?(\d{1,2})月', sen[:m.start()])
+            if not ds:
+                return None
+            y = ds[-1][0] or year   # 年の無い「7月15日付で」は、前の文の年
+            if not y:
+                return None
+            moves.append(('%s-%02d' % (y, int(ds[-1][1])), gname(m[1])))
         elif not moves and not first:
-            m = re.search(_GT + r'(?:に入門|へ入門|からプロデビュー|所属でプロデビュー|からデビュー)', sen)
+            m = re.search(_GT + r'(?:に入門|へ入門|からプロデビュー|所属でプロデビュー|からデビュー|へ所属し|に所属し|所属として)', sen)
             if m:
                 first = gname(m[1])
+        ys = re.findall(r'(\d{4})年', sen)
+        if ys:
+            year = ys[-1]
     if not moves or [a for a, b in moves] != sorted(a for a, b in moves):
         return None
     tl = ([('0000-00', first)] if first else []) + moves
