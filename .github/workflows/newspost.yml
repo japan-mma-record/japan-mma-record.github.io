@@ -1,0 +1,40 @@
+name: 海外の柔術ニュースの X 投稿（日本語の紹介＋元記事のリンク）
+on:
+  schedule:
+    # 新しい記事を選んで、その日の 12:00・18:00・21:00（日本時間）に Buffer で予約する。
+    # GitHub の起動は遅れることがあるので2回起動し、最初に動いた回だけが予約する（data/news_done.txt）
+    - cron: '37 1 * * *'    # 日本時間 10:37
+    - cron: '7 5 * * *'     # 日本時間 14:07（予備）
+  push:
+    branches: [main]
+    paths: ['newspost.py', '.github/workflows/newspost.yml']   # プログラムを変えたときは、ためし（投稿しない）だけ動く
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'ためし（投稿せず、data/news_preview.txt に投稿文を書くだけ）'
+        type: boolean
+        default: true
+permissions:
+  contents: write   # 投稿した記事の記録を保存するため
+  models: read      # GitHub Models（AI）を使うため。別の鍵は要らない
+concurrency:
+  group: buffer-token   # xpost.yml と同じ。Buffer の鍵の更新が2つ同時に走らないように
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install cryptography
+      - name: 投稿の予約（ためしのときは投稿文を書くだけ）
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_PRIVATE_KEY: ${{ secrets.BUFFER_PRIVATE_KEY }}
+          BUFFER_CHANNEL_ID: '6b0a64f28541f09ecbce382d'   # Buffer につないだ X（@japanmmarecord）
+          DRY: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry) }}
+        run: if [ "$DRY" = "true" ]; then python3 newspost.py --dry; else python3 newspost.py; fi

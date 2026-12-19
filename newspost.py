@@ -1,0 +1,297 @@
+"""海外の柔術ニュースを日本語で紹介する X 投稿（@japanmmarecord）。
+
+海外の柔術・グラップリングのニュースサイトの新着記事（RSS）を読み、AI が日本語の短い紹介文を書いて、
+Buffer 経由で X に予約投稿する（xpost.py と同じ Buffer の鍵を使う。X の API 料金はかからない）。
+
+【著作権】記事を訳して載せるのではなく、AI が自分の言葉で書いた2〜3文の紹介と、元の記事へのリンク・出典名だけを投稿する。
+【選手名】日本の選手の名前は、このサイトの対応表（ローマ字→日本語。確かめた表記）にあるものだけ漢字・かなで書き、
+         表に無い日本の選手はローマ字のまま書く（漢字を推測で書かない）。
+【AI】GitHub Models（GitHub Actions の GITHUB_TOKEN で無料で使える。別の鍵は要らない）。
+
+使い方:
+  python3 newspost.py           … 新しい記事を選んで、今日の 12:00・18:00・21:00（日本時間）に予約する
+  python3 newspost.py --dry     … 投稿はせず、投稿文を data/news_preview.txt に書くだけ（ためし）
+記録: data/news_posted.tsv（投稿した記事。同じ記事を2回出さない）、data/news_done.txt（その日に予約し終えた印）
+"""
+import datetime, email.utils, html, json, os, re, subprocess, sys, time, urllib.request
+import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+JST = datetime.timezone(datetime.timedelta(hours=9))
+UA = 'Mozilla/5.0 (compatible; japan-mma-record news bot; +https://japan-mma-record.github.io/)'
+
+# 読むサイト（RSS）。取れないサイトは飛ばす
+FEEDS = [
+    ('BJJEE', 'https://www.bjjee.com/feed/'),
+    ('Jits Magazine', 'https://jitsmagazine.com/feed/'),
+    ('Grappling Insider', 'https://grapplinginsider.com/feed/'),
+    ('GRACIEMAG', 'https://www.graciemag.com/en/feed/'),
+    ('BJJ Heroes', 'https://www.bjjheroes.com/feed'),
+]
+SLOTS = [12, 18, 21]          # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで
+MAX_AGE_H = 48                # これより古い記事は出さない
+MODELS = ['openai/gpt-4.1', 'openai/gpt-4.1-mini']   # 1つ目が使えないとき（1日の回数切れなど）は2つ目
+POSTED = os.path.join(HERE, 'data', 'news_posted.tsv')
+DONE = os.path.join(HERE, 'data', 'news_done.txt')
+PREVIEW = os.path.join(HERE, 'data', 'news_preview.txt')
+
+
+# ---------- 記事を集める ----------
+def fetch(url):
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return r.read()
+
+
+def strip_tags(s):
+    s = re.sub(r'(?is)<(script|style|figure)[^>]*>.*?</\1>', ' ', s or '')
+    s = re.sub(r'<[^>]+>', ' ', s)
+    return re.sub(r'\s+', ' ', html.unescape(s)).strip()
+
+
+def parse_date(s):
+    try:
+        d = email.utils.parsedate_to_datetime(s)
+    except Exception:
+        try:
+            d = datetime.datetime.fromisoformat((s or '').replace('Z', '+00:00'))
+        except Exception:
+            return None
+    return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
+
+
+def read_feeds():
+    ns = {'content': 'http://purl.org/rss/1.0/modules/content/', 'a': 'http://www.w3.org/2005/Atom'}
+    now = datetime.datetime.now(datetime.timezone.utc)
+    out = []
+    for src, url in FEEDS:
+        try:
+            root = ET.fromstring(fetch(url))
+        except Exception as ex:
+            print(f'{src}: 読めなかった（{ex}）')
+            continue
+        n = 0
+        for it in root.iter('item'):
+            link = (it.findtext('link') or '').strip()
+            title = strip_tags(it.findtext('title'))
+            d = parse_date(it.findtext('pubDate'))
+            body = strip_tags(it.findtext('content:encoded', namespaces=ns) or it.findtext('description'))
+            cats = [strip_tags(c.text) for c in it.findall('category') if c.text]
+            if not link or not title or not d or now - d > datetime.timedelta(hours=MAX_AGE_H):
+                continue
+            out.append({'src': src, 'url': link, 'title': title, 'date': d, 'body': body[:2500], 'cats': cats})
+            n += 1
+        print(f'{src}: 新しい記事 {n} 件')
+    out.sort(key=lambda a: a['date'], reverse=True)
+    return out
+
+
+# ---------- 選手名の対応表（確かめた日本語表記だけ） ----------
+def load_names():
+    m = {}
+    def add(en, ja):
+        en, ja = (en or '').strip(), (ja or '').strip()
+        if en and ja and re.search(r'[A-Za-z]', en) and not re.search(r'[A-Za-z]', ja) and len(en) >= 5:
+            m.setdefault(en.lower(), set()).add(ja)
+    def tsv(path):
+        p = os.path.join(HERE, path)
+        if not os.path.exists(p):
+            return []
+        with open(p, encoding='utf-8') as f:
+            rows = [l.rstrip('\n').split('\t') for l in f]
+        return [dict(zip(rows[0], r)) for r in rows[1:]]
+    for r in tsv('data/en_links_manual.tsv'):
+        add(r.get('name_en'), r.get('name_ja'))
+    for r in tsv('data/bjjheroes/names.tsv'):
+        add(r.get('name_en'), r.get('name'))
+    for r in tsv('data/enwiki_names.tsv'):
+        add(r.get('page'), r.get('name'))
+    for r in tsv('data/en_links.tsv'):
+        add(r.get('name_en'), r.get('name_ja'))
+    # 1つの英字表記に日本語が2通り以上あるもの（同名の別人かもしれない）は使わない
+    return {k: next(iter(v)) for k, v in m.items() if len(v) == 1}
+
+
+def names_in(text, names):
+    low = ' ' + re.sub(r'[^a-z\s]', ' ', text.lower()) + ' '
+    low = re.sub(r'\s+', ' ', low)
+    return {en: ja for en, ja in names.items() if ' ' + en + ' ' in low}
+
+
+# ---------- AI ----------
+def ask_ai(messages):
+    tok = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_MODELS_TOKEN')
+    if not tok:
+        raise RuntimeError('GITHUB_TOKEN が無い（GitHub Actions の中で動かす）')
+    last = None
+    for model in MODELS:
+        body = {'model': model, 'messages': messages, 'temperature': 0.3, 'response_format': {'type': 'json_object'}}
+        req = urllib.request.Request('https://models.github.ai/inference/chat/completions', method='POST',
+                                     data=json.dumps(body).encode(),
+                                     headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json',
+                                              'Accept': 'application/vnd.github+json'})
+        for i in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    out = json.load(r)
+                print('AI:', model)
+                return json.loads(out['choices'][0]['message']['content'])
+            except Exception as ex:
+                last = ex
+                print(f'AI（{model}）に失敗: {ex}')
+                time.sleep(10 * (i + 1))
+    raise RuntimeError(f'AI が使えなかった: {last}')
+
+
+RULES = """あなたは日本の格闘技記録サイト「日本格闘技戦績録」のX（旧Twitter）担当です。
+海外の柔術・グラップリングのニュース記事の一覧を渡すので、日本の柔術ファンに紹介する価値の高い記事を選び、日本語の投稿文を書いてください。
+
+選び方:
+- 試合結果、大会・興行の発表、注目の対戦、選手の移籍・引退・ケガ、ルール変更など「ニュース」を選ぶ
+- 選ばないもの：商品・セール・広告、テクニック解説、ポッドキャスト、まとめ・ランキング・意見記事、食事や筋トレの記事、すでに紹介済みの話題
+- 同じ話題の記事が複数あれば1つだけ
+- 日本の選手が関わる記事を優先する
+
+投稿文の決まり（必ず守る）:
+- 記事を訳さない。記事の文をそのまま日本語にせず、自分の言葉で要点だけを2〜3文（全体で150字以内）にまとめる。記事からの引用（「」で囲んだ言葉）も入れない
+- 記事に書かれていないことは書かない。推測で数字・日付・結果を足さない
+- 1行目は【柔術ニュース】、2行目は短い見出し（30字以内）、空行のあとに紹介文
+- 絵文字・ハッシュタグは使わない。です・ます調ではなく「〜した。」「〜する。」の書き方
+- 日本人（日本の選手・関係者）の名前：記事ごとに渡す「名前の表」にあるものは、その表の日本語表記をそのまま使う。表に無い日本人の名前は、記事に書かれたローマ字のまま書く（漢字やカタカナを推測で書かない。これは最も大切な決まり）
+- 日本人以外の名前：カタカナにする（例：Gordon Ryan→ゴードン・ライアン）。読み方がわからない名前はローマ字のまま
+- 大会名・団体名は通用している書き方（IBJJF、ADCC、CJI、UFC BJJ など）にする
+
+答えは JSON だけで、次の形:
+{"posts": [{"id": 記事の番号, "headline": "見出し", "text": "紹介文（見出しと1行目は含めない）"}]}
+選ぶ記事が無ければ {"posts": []}。"""
+
+
+def write_posts(arts, recent_titles, names, n):
+    items = []
+    for i, a in enumerate(arts):
+        nm = names_in(a['title'] + ' ' + a['body'], names)
+        items.append({'id': i, 'site': a['src'], 'title': a['title'], 'categories': a['cats'][:6],
+                      'body': a['body'][:1800], '名前の表': nm})
+    user = (f'いちばん紹介したい順に、最大{n}件選んでください。\n\n'
+            '最近すでに紹介した記事の題名（同じ話題は選ばない）:\n' + '\n'.join('- ' + t for t in recent_titles[-40:]) +
+            '\n\n記事の一覧（JSON）:\n' + json.dumps(items, ensure_ascii=False))
+    res = ask_ai([{'role': 'system', 'content': RULES}, {'role': 'user', 'content': user}])
+    out = []
+    for p in (res.get('posts') or [])[:n]:
+        try:
+            a = arts[int(p['id'])]
+        except Exception:
+            continue
+        head, text = (p.get('headline') or '').strip(), (p.get('text') or '').strip()
+        if not head or not text:
+            continue
+        nm = names_in(a['title'] + ' ' + a['body'], names)
+        if not names_ok(head + text, nm):
+            print('日本の選手名に表に無い漢字が入っていそうなので、出さない:', head)
+            continue
+        out.append((a, f'【柔術ニュース】\n{head}\n\n{text}\n\n出典：{a["src"]}\n{a["url"]}'))
+    return out
+
+
+PERSON = re.compile(r'([一-龥々ぁ-んァ-ヶー]{2,8})(選手|氏|さん|監督|代表)')
+
+
+def names_ok(text, nm):
+    """念のための確かめ：「〇〇選手」「〇〇氏」の〇〇に漢字があり、名前の表の表記ではないものがあれば出さない
+    （表に無い日本の選手の名前を AI が漢字にしてしまったおそれがあるため）"""
+    allowed = set(nm.values())
+    for m in PERSON.finditer(text):
+        w = m.group(1)
+        if re.search(r'[一-龥々]', w) and not any(ja in w or w in ja for ja in allowed):
+            return False
+    return True
+
+
+# ---------- 投稿 ----------
+def schedule(text, due):
+    import xpost
+    q = ('mutation($text: String!, $ch: ChannelId!, $due: DateTime!) { createPost(input: { text: $text, channelId: $ch, '
+         'schedulingType: automatic, mode: customScheduled, dueAt: $due }) { __typename } }')
+    return xpost.buffer_call(q, {'text': text, 'ch': xpost.buffer_x_channel(),
+                                 'due': due.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')})['createPost']
+
+
+def due_times(n):
+    now = datetime.datetime.now(JST)
+    out = []
+    for h in SLOTS:
+        t = now.replace(hour=h, minute=0, second=0, microsecond=0)
+        if t > now + datetime.timedelta(minutes=5):
+            out.append(t)
+    # 時刻を過ぎてしまった分は、いまから少しずつ間をあけて出す
+    k = 0
+    while len(out) < n:
+        k += 1
+        out.insert(0, now + datetime.timedelta(minutes=5 + 60 * (k - 1)))
+    return sorted(out)[:n]
+
+
+def read_posted():
+    if not os.path.exists(POSTED):
+        return [], set()
+    rows = [l.rstrip('\n').split('\t') for l in open(POSTED, encoding='utf-8') if l.strip()]
+    return [r[3] for r in rows if len(r) > 3], {r[2] for r in rows if len(r) > 2}
+
+
+def push(paths, msg):
+    if os.environ.get('GITHUB_ACTIONS') != 'true':
+        return
+    g = lambda *a: subprocess.run(['git', '-C', HERE, *a], capture_output=True, text=True)
+    g('config', 'user.name', 'github-actions[bot]')
+    g('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com')
+    g('add', *paths)
+    if g('diff', '--cached', '--quiet').returncode == 0:
+        return
+    g('commit', '-m', msg)
+    for i in range(5):
+        g('pull', '--rebase', '-X', 'theirs', 'origin', 'main')
+        if g('push', 'origin', 'HEAD:main').returncode == 0:
+            return
+        time.sleep(5 + i * 5)
+
+
+def main():
+    dry = '--dry' in sys.argv
+    today = datetime.datetime.now(JST).date().isoformat()
+    if not dry and os.path.exists(DONE) and open(DONE).read().strip() == today:
+        print('今日のニュースの予約は済んでいる')
+        return
+    titles, seen = read_posted()
+    arts = [a for a in read_feeds() if a['url'] not in seen][:15]
+    if not arts:
+        print('新しい記事が無い')
+        if not dry:
+            open(DONE, 'w').write(today + '\n'); push([DONE], 'ニュースの投稿：新しい記事なし（自動）')
+        return
+    posts = write_posts(arts, titles, load_names(), len(SLOTS))
+    if dry:
+        with open(PREVIEW, 'w', encoding='utf-8') as f:
+            f.write(f'# ためしの投稿文（{datetime.datetime.now(JST):%Y-%m-%d %H:%M}、投稿はしていない）\n\n')
+            for a, t in posts:
+                f.write(t + '\n\n----------\n\n')
+        print(open(PREVIEW, encoding='utf-8').read())
+        push([PREVIEW], 'ニュースの投稿文のためし（自動）')
+        return
+    failed = False
+    with open(POSTED, 'a', encoding='utf-8') as f:
+        for (a, text), due in zip(posts, due_times(len(posts))):
+            print(text, '\n→', due.strftime('%H:%M'))
+            try:
+                schedule(text, due)
+                f.write('\t'.join([today, a['src'], a['url'], a['title'].replace('\t', ' ')]) + '\n')
+            except Exception as ex:
+                print('Buffer への予約に失敗:', ex); failed = True
+    if not failed:
+        open(DONE, 'w').write(today + '\n')
+    push([POSTED, DONE], f'柔術ニュースの X 投稿を予約した（{today}、自動）')
+    if failed:
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()
