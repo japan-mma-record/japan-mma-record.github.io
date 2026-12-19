@@ -10,7 +10,7 @@ Buffer 経由で X に予約投稿する（xpost.py と同じ Buffer の鍵を�
 【はじめの1回】まだ data/news_preview.txt が無いうちは、決まった時刻に動いても投稿せず、ためしの投稿文を書くだけ（次の日から投稿する）。
 
 使い方:
-  python3 newspost.py           … 新しい記事を選んで、今日の 12:00・18:00・21:00（日本時間）に予約する
+  python3 newspost.py           … 新しい記事を選んで、次の日（朝8時前なら今日）の 9:00・12:00・15:00・18:00・21:00（日本時間）に予約する
   python3 newspost.py --dry     … 投稿はせず、投稿文を data/news_preview.txt に書くだけ（ためし）
 記録: data/news_posted.tsv（投稿した記事。同じ記事を2回出さない）、data/news_done.txt（その日に予約し終えた印）
 """
@@ -29,7 +29,7 @@ FEEDS = [
     ('ADCC', 'https://adcombat.com/feed/'),
     ('BJJ World', 'https://bjj-world.com/feed/'),
 ]
-SLOTS = [12, 18, 21]          # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで
+SLOTS = [9, 12, 15, 18, 21]   # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで（2026-12-19 管理者が決めた）
 MAX_AGE_H = 48                # これより古い記事は出さない
 MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest']   # 前のが使えないとき（回数切れ・終了など）は次
 POSTED = os.path.join(HERE, 'data', 'news_posted.tsv')
@@ -265,19 +265,15 @@ def schedule(text, due):
                                  'due': due.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')})['createPost']
 
 
-def due_times(n):
+def due_times(day):
+    """その日の投稿時刻のうち、まだ来ていない（5分以上先の）もの。過ぎた時刻の分は出さない"""
     now = datetime.datetime.now(JST)
     out = []
     for h in SLOTS:
-        t = now.replace(hour=h, minute=0, second=0, microsecond=0)
+        t = datetime.datetime(day.year, day.month, day.day, h, 0, tzinfo=JST)
         if t > now + datetime.timedelta(minutes=5):
             out.append(t)
-    # 時刻を過ぎてしまった分は、いまから少しずつ間をあけて出す
-    k = 0
-    while len(out) < n:
-        k += 1
-        out.insert(0, now + datetime.timedelta(minutes=5 + 60 * (k - 1)))
-    return sorted(out)[:n]
+    return out
 
 
 def read_posted():
@@ -306,24 +302,35 @@ def push(paths, msg):
 
 def main():
     dry = '--dry' in sys.argv or not os.path.exists(PREVIEW)   # ためしの投稿文が一度もできていないうちは投稿しない
-    today = datetime.datetime.now(JST).date().isoformat()
-    if not dry and os.path.exists(DONE) and open(DONE).read().strip() == today:
-        print('今日のニュースの予約は済んでいる')
+    # GitHub の決まった時刻の起動は何時間も遅れることがあるので、前の晩に「次の日」の分をまとめて予約する。
+    # 日本時間 8:00 より前に動いたとき、または NEWS_DAY=today のときは、その日の残りの時刻の分を予約する
+    nowj = datetime.datetime.now(JST)
+    if os.environ.get('NEWS_DAY') == 'today' or nowj.hour < 8:
+        day = nowj.date()
+    else:
+        day = nowj.date() + datetime.timedelta(days=1)
+    dkey = day.isoformat()
+    if not dry and os.path.exists(DONE) and open(DONE).read().strip() == dkey:
+        print(f'{dkey} のニュースの予約は済んでいる')
         return
     if not (os.environ.get('GEMINI_API_KEY') or '').strip():
         print('GEMINI_API_KEY がまだ GitHub の Secrets に無いので、何もしない')
         return
+    slots = due_times(day)
+    if not dry and not slots:
+        print(f'{dkey} の投稿時刻はもう過ぎている')
+        return
     titles, seen = read_posted()
-    arts = [a for a in read_feeds(24 * 7 if dry else MAX_AGE_H) if a['url'] not in seen][:15]   # ためしは1週間分から選ぶ
+    arts = [a for a in read_feeds(24 * 7 if dry else MAX_AGE_H) if a['url'] not in seen][:20]   # ためしは1週間分から選ぶ
     if not arts:
         print('新しい記事が無い')
         if not dry:
-            open(DONE, 'w').write(today + '\n'); push([DONE], 'ニュースの投稿：新しい記事なし（自動）')
+            open(DONE, 'w').write(dkey + '\n'); push([DONE], 'ニュースの投稿：新しい記事なし（自動）')
         return
-    posts = write_posts(arts, titles, load_names(), len(SLOTS))
+    posts = write_posts(arts, titles, load_names(), len(slots) if not dry else len(SLOTS))
     if dry:
         with open(PREVIEW, 'w', encoding='utf-8') as f:
-            f.write(f'# ためしの投稿文（{datetime.datetime.now(JST):%Y-%m-%d %H:%M}、投稿はしていない）\n\n')
+            f.write(f'# ためしの投稿文（{nowj:%Y-%m-%d %H:%M}、投稿はしていない）\n\n')
             for a, t in posts:
                 f.write(t + '\n\n----------\n\n')
         print(open(PREVIEW, encoding='utf-8').read())
@@ -331,16 +338,16 @@ def main():
         return
     failed = False
     with open(POSTED, 'a', encoding='utf-8') as f:
-        for (a, text), due in zip(posts, due_times(len(posts))):
-            print(text, '\n→', due.strftime('%H:%M'))
+        for (a, text), due in zip(posts, slots):
+            print(text, '\n→', due.strftime('%m/%d %H:%M'))
             try:
                 schedule(text, due)
-                f.write('\t'.join([today, a['src'], a['url'], a['title'].replace('\t', ' ')]) + '\n')
+                f.write('\t'.join([dkey, a['src'], a['url'], a['title'].replace('\t', ' ')]) + '\n')
             except Exception as ex:
                 print('Buffer への予約に失敗:', ex); failed = True
     if not failed:
-        open(DONE, 'w').write(today + '\n')
-    push([POSTED, DONE], f'柔術ニュースの X 投稿を予約した（{today}、自動）')
+        open(DONE, 'w').write(dkey + '\n')
+    push([POSTED, DONE], f'柔術ニュースの X 投稿を予約した（{dkey}、自動）')
     if failed:
         sys.exit(1)
 

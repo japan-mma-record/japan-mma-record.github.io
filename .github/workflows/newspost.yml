@@ -1,10 +1,11 @@
 name: 海外の柔術ニュースの X 投稿（日本語の紹介＋元記事のリンク）
 on:
   schedule:
-    # 新しい記事を選んで、その日の 12:00・18:00・21:00（日本時間）に Buffer で予約する。
-    # GitHub の起動は遅れることがあるので2回起動し、最初に動いた回だけが予約する（data/news_done.txt）
-    - cron: '37 1 * * *'    # 日本時間 10:37
-    - cron: '7 5 * * *'     # 日本時間 14:07（予備）
+    # 次の日の 9:00・12:00・15:00・18:00・21:00（日本時間）の分を、前の晩に Buffer で予約する。
+    # GitHub の起動は遅れることがあるので3回起動し、最初に動いた回だけが予約する（data/news_done.txt）
+    - cron: '7 11 * * *'    # 日本時間 20:07（次の日の分）
+    - cron: '37 13 * * *'   # 日本時間 22:37（次の日の分・予備）
+    - cron: '37 20 * * *'   # 日本時間 5:37（その日の分・予備）
   push:
     branches: [main]
     paths: ['newspost.py', '.github/workflows/newspost.yml']   # プログラムを変えたときは、ためし（投稿しない）だけ動く
@@ -14,6 +15,10 @@ on:
         description: 'ためし（投稿せず、data/news_preview.txt に投稿文を書くだけ）'
         type: boolean
         default: true
+      today:
+        description: '今日の残りの時刻の分を予約する（外すと次の日の分）'
+        type: boolean
+        default: false
 permissions:
   contents: write   # 投稿した記事の記録を保存するため
 concurrency:
@@ -35,5 +40,6 @@ jobs:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_PRIVATE_KEY: ${{ secrets.BUFFER_PRIVATE_KEY }}
           BUFFER_CHANNEL_ID: '6b0a64f28541f09ecbce382d'   # Buffer につないだ X（@japanmmarecord）
+          NEWS_DAY: ${{ (github.event_name == 'workflow_dispatch' && inputs.today) && 'today' || '' }}
           DRY: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry) }}
         run: if [ "$DRY" = "true" ]; then python3 newspost.py --dry; else python3 newspost.py; fi
