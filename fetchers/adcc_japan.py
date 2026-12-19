@@ -21,10 +21,27 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.error
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
-from common import fetch   # noqa: E402
+from common import fetch as _fetch   # noqa: E402
+
+
+class Refused(Exception):
+    pass
+
+
+def fetch(url):
+    """公式サイトに断られた（403・429）ページは取り直さず、警告を出して飛ばす（作業1 2026-12-20。12-19 に 403 で止まったため）。"""
+    try:
+        return _fetch(url, tries=1)
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 429):
+            print(f'::warning::公式サイトに断られた（HTTP {e.code}）ので飛ばす:', url)
+            raise Refused(url)
+        time.sleep(10)
+        return _fetch(url, tries=2)
 
 ROOT = os.path.dirname(here)
 OUT = os.path.join(ROOT, 'data', 'auto', 'adcc_japan', 'podium.tsv')
@@ -152,10 +169,16 @@ def main():
     dry = '--dry' in sys.argv
     urls = [a for a in sys.argv[1:] if a.startswith('http')]
     if not urls:
-        ok = 0
+        ok = refused = 0
         for u in LIST:
-            for k in range(3):   # ときどき中身の無いページが返るので、読み直す
-                t = fetch(u)
+            t = ''
+            for k in range(3):   # ときどき中身の無いページが返るので、読み直す（断られたときは読み直さない）
+                try:
+                    t = fetch(u)
+                except Refused:
+                    refused += 1
+                    t = ''
+                    break
                 if 'Organized By' in t:
                     break
                 time.sleep(15)
@@ -163,6 +186,9 @@ def main():
             if 'Organized By' not in t:
                 print('一覧が読めない:', u, len(t), repr(re.sub(r'\s+', ' ', ' '.join(plain(t)))[:300]))
             urls += [x for x in listing(t) if x not in urls]
+        if not ok and refused:
+            print('::warning::公式の結果の一覧が全部断られた。今回は何もしない（次の回にまた読む）')
+            return
         if not ok:
             sys.exit('公式の結果の一覧が読めない（ページの書き方が変わったかもしれない）')
     print('日本の大会のページ:', len(urls))
@@ -173,7 +199,11 @@ def main():
     old = read(OUT)
     today = (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
     for u in urls:
-        date, name, venue, rows = parse(fetch(u))
+        try:
+            page = fetch(u)
+        except Refused:
+            continue   # 前に書いた分はそのまま残す
+        date, name, venue, rows = parse(page)
         print(date, name, venue, '入賞', len(rows), u)
         if not rows or not date or date > today:
             continue
