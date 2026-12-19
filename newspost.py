@@ -73,11 +73,16 @@ def read_feeds(max_age_h=MAX_AGE_H):
     now = datetime.datetime.now(datetime.timezone.utc)
     out = []
     for src, url in FEEDS:
-        try:
-            text = fetch(url).decode('utf-8', 'replace')
-        except Exception as ex:
-            print(f'{src}: 読めなかった（{ex}）')
-            continue
+        text = ''
+        for i in range(3):   # 取れない・中身が空のときは少し待って取り直す
+            try:
+                text = fetch(url).decode('utf-8', 'replace')
+                if '<item' in text:
+                    break
+                print(f'{src}: RSS ではない答え（{len(text)}字）: {text[:150]!r}')
+            except Exception as ex:
+                print(f'{src}: 読めなかった（{ex}）')
+            time.sleep(20)
         n = total = 0
         newest = None
         for block in re.findall(r'<item[\s>].*?</item>', text, re.S):
@@ -206,7 +211,7 @@ def write_posts(arts, recent_titles, names, n):
             continue
         nm = names_in(a['title'] + ' ' + a['body'], names)
         if not names_ok(head + text, nm):
-            print('日本の選手名に表に無い漢字が入っていそうなので、出さない:', head)
+            print('日本の選手名に表に無い漢字が入っていそうなので、出さない:', head, '／', text.replace('\n', ' '))
             continue
         out.append((a, f'【柔術ニュース】\n{head}\n\n{text}\n\n出典：{a["src"]}\n{a["url"]}'))
     return out
