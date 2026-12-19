@@ -223,7 +223,10 @@ def write_posts(arts, recent_titles, names, n):
     return out
 
 
-PERSON = re.compile(r'([一-龥々ぁ-んァ-ヶー]{2,8})(選手|氏|さん|監督|代表)')
+PERSON = re.compile(r'([一-龥々ァ-ヶー]{2,8})(選手|氏|さん|監督)')
+NOT_NAME = ('日本人', '外国人', '女子', '男子', '若手', '出場', '有力', '人気', '注目', '代表', '同', '両', '各', '全', '一流',
+            '黒帯', '茶帯', '紫帯', '青帯', '白帯', '柔術', '格闘技', '新人', '海外', '招待', '優勝', '準優勝', '王者', '世界',
+            '米国', '英国', '地元', '現役', '元', '対戦', '相手', '所属', '契約', '階級', '無差別', '少年', 'キッズ')
 
 
 def names_ok(text, nm):
@@ -232,6 +235,8 @@ def names_ok(text, nm):
     allowed = set(nm.values())
     for m in PERSON.finditer(text):
         w = m.group(1)
+        if any(w.endswith(x) for x in NOT_NAME):
+            continue
         if re.search(r'[一-龥々]', w) and not any(ja in w or w in ja for ja in allowed):
             return False
     return True
