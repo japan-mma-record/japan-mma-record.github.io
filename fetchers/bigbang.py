@@ -108,7 +108,7 @@ def parse(page, sb_id):
             continue
         parts = [p.strip() for p in rest.split('/')]
         mt = parts[0] if parts else ''
-        mm = re.match(r'^(\d+)\s*R\s*(\d+):(\d{2})\s*(.+)$', mt)
+        mm = re.match(r'^(\d+)\s*R\s*(\d+)[:;：](\d{2})\s*(.+)$', mt)   # 「1R 2;34 TKO」と書き間違えたものも（作業1 2026-12-20）
         if mm:
             method, rd, tm = parse_method(mm[4], b['title'])
             rd, tm = mm[1], f'{int(mm[2])}:{mm[3]}'

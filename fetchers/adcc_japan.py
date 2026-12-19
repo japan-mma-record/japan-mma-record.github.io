@@ -35,7 +35,12 @@ class Refused(Exception):
 def fetch(url):
     """公式サイトに断られた（403・429）ページは取り直さず、警告を出して飛ばす（作業1 2026-12-20。12-19 に 403 で止まったため）。"""
     try:
-        return _fetch(url, tries=1)
+        t = _fetch(url, tries=1)
+        if 'Organized By' not in t and re.search(r'リクエストが確認されるまで|少々お待ちください|Just a moment|challenge-platform|cf-chl', t):
+            # 12-20 からは 403 でなく「確認されるまでお待ちください」のページ（ロボットの確かめ）が返る。これも断られたとみなす
+            print('::warning::公式サイトがロボットの確かめのページを返した（断られた）ので飛ばす:', url)
+            raise Refused(url)
+        return t
     except urllib.error.HTTPError as e:
         if e.code in (403, 429):
             print(f'::warning::公式サイトに断られた（HTTP {e.code}）ので飛ばす:', url)
