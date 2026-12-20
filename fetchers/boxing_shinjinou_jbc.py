@@ -261,9 +261,21 @@ def read_tsv(p):
         return list(csv.DictReader(fp, delimiter='\t', quoting=csv.QUOTE_NONE))
 
 
+def rename(rows):
+    """名前の字の直し（data/boxing_shinjinou/names.tsv：wrong, right, source。名鑑の字の誤りは JBC の報告書の字に、
+    JBC の報告書の本名は名鑑のリングネームにそろえる。作業2 2026-12-21）。"""
+    nm = {r['wrong']: r['right'] for r in read_tsv(os.path.join(D, 'names.tsv'))}
+    for o in rows:
+        for c in ('fighter1', 'fighter2'):
+            if o.get(c) in nm:
+                o[c] = nm[o[c]]
+    return rows
+
+
 def apply(out, verbose=True):
     """out（bouts.tsv の行）に jbc.tsv を当てる。足した数・会場を入れた数を返す。"""
-    jb = read_tsv(os.path.join(D, 'jbc.tsv'))
+    jb = rename(read_tsv(os.path.join(D, 'jbc.tsv')))
+    rename(out)
     byd = {}
     for o in out:
         byd.setdefault(o['date'], []).append(o)
@@ -299,10 +311,39 @@ def apply(out, verbose=True):
     return out
 
 
+def fix_year(out):
+    """同じ日・同じ地区の大会で「〇年度」が行ごとに違うもの（出典の書き方の揺れ）をそろえる（作業2 2026-12-21）。
+    多い方にそろえる。同じ数なら、1980年より後は試合の日の年（新人王戦は春に始まる）にし、それより前はそのまま。"""
+    from collections import Counter
+    grp = {}
+    for o in out:
+        m = re.match(r'(\d{4})年度 (.+)$', o.get('event', ''))
+        if m:
+            grp.setdefault((o['date'], m[2]), []).append((o, m[1]))
+    n = 0
+    for (d, ev), lst in grp.items():
+        c = Counter(y for o, y in lst).most_common()
+        if len(c) < 2:
+            continue
+        if c[0][1] > c[1][1]:
+            y = c[0][0]
+        elif d[:4] > '1980':
+            y = d[:4]
+        else:
+            continue
+        for o, y0 in lst:
+            if y0 != y:
+                o['event'] = f'{y}年度 {ev}'
+                n += 1
+    print('年度をそろえた', n)
+    return out
+
+
 def merge():
     p = os.path.join(D, 'bouts.tsv')
     out = read_tsv(p)
     apply(out)
+    fix_year(out)
     out.sort(key=lambda o: (o['date'], o['fighter1']))
     with open(p, 'w', encoding='utf-8', newline='') as fp:
         fp.write('\t'.join(COLS) + '\n')
