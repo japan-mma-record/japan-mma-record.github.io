@@ -165,6 +165,8 @@ def parse(src):
 
     def gym(name, page, date):
         g = SM.get((date, W.nk(re.sub(r'\s*\(.*', '', name or ''))))   # 記事の本文を読んで手で書いた新人王戦のときの所属（data/boxing_shinjinou/gyms_manual.tsv。作業6 2026-12-20）
+        if g == '-':   # 出典どうしで食い違うので空にする（gyms_manual.tsv の所属が「-」。作業6 2026-12-20）
+            return ''
         if g:
             return g
         return gym0(name, page, date) or gym_cn(GC, allp, date, [name, page])
