@@ -138,12 +138,42 @@ def parse(src):
                     fy = y0 - 1 if m0 <= 3 else y0
                     if y and not (int(y[1]) == y0 or int(y[1]) == y0 - 1 and m0 <= 3):   # 年の初め（1〜3月）の試合は、その年か前の年の年度
                         print('年度が見出しと違う', url, h, x['date'])
+                        rows.append(dict(x, me=me, url=url, T=T, h=h, fy=None, ybad=True))   # 相手の名鑑に同じ日の同じ試合があるときだけ使う
                         continue
                     rows.append(dict(x, me=me, url=url, T=T, h=h, fy=int(y[1]) if y else fy))
     # 同じ試合（両方の名鑑）をまとめる
     byname = {}
     for u, n in title.items():
         byname.setdefault(W.nk(n), set()).add(u)
+    # 相手の欄の名前の字（本名・旧名・誤字）が相手の名鑑の名前と違う試合：同じ日に「X の名鑑の相手 y」と「Y の名鑑の相手 X」の
+    # 2行だけがあり、y の名鑑が無く、X・Y ともその日の新人王戦が1試合だけなら、y は Y と同じ人として Y の名鑑の名前にそろえる（作業2 2026-12-21）
+    day = {}
+    for r in rows:
+        day.setdefault(r['date'], []).append(r)
+    al = 0
+    for d, rs in day.items():
+        for a in rs:
+            if W.nk(a['opp']) in byname or a.get('ybad'):
+                continue
+            ka = W.nk(a['me'])
+            bs = [b for b in rs if b is not a and W.nk(b['opp']) == ka and W.nk(b['me']) != ka and not b.get('ybad')]
+            if len(bs) != 1:
+                continue
+            b = bs[0]
+            kb = W.nk(b['me'])
+            if W.nk(a['opp']) == kb:
+                continue
+            inv = [r for r in rs if ka in (W.nk(r['me']), W.nk(r['opp'])) or kb in (W.nk(r['me']), W.nk(r['opp']))]
+            if len(inv) != 2 or any(r['opp'] == a['opp'] and r is not a for r in rs):
+                continue
+            if not set(re.sub(r'[\sー・]', '', a['opp'])) & set(b['me']):   # 字が1つも同じでない名前（別の人かもしれない）はそろえない
+                print('?? 相手の名前の字が1つも同じでない', d, a['me'], a['opp'], b['me'])
+                continue
+            print('そろえた', d, a['opp'], '→', b['me'])
+            a['opp_text'] = a['opp']
+            a['opp'] = b['me']
+            al += 1
+    print('相手の欄の名前を相手の名鑑の名前にそろえた', al)
     G = {}
     for r in rows:
         k = (r['date'], frozenset((W.nk(r['me']), W.nk(r['opp']))))
@@ -151,11 +181,14 @@ def parse(src):
     out, bad = [], 0
     byday = {}
     for k in G:
-        byday.setdefault(k[0], []).append(k)
+        if any(not q.get('ybad') for q in G[k]) or len({W.nk(q['me']) for q in G[k]}) >= 2:   # 年度の合わない見出しの行が1つだけの試合は数えない
+            byday.setdefault(k[0], []).append(k)
     for k, rs in sorted(G.items(), key=lambda kv: kv[0][0]):
+        if any(not q.get('ybad') for q in rs):
+            rs = [q for q in rs if not q.get('ybad')]   # 年度の合う見出しの行があれば、合わない行は使わない（前と同じ）
         # 同じ日に、片方の選手が別の字の相手と新人王戦をしている（＝相手の名前の字が名鑑どうしで違う）ものは入れない
-        if any(k2 != k and k2[1] & k[1] for k2 in byday[k[0]]):
-            print('!! 名前の字が名鑑どうしで違う', k[0], [sorted(k2[1]) for k2 in byday[k[0]] if k2[1] & k[1]])
+        if any(k2 != k and k2[1] & k[1] for k2 in byday.get(k[0], [])):
+            print('!! 名前の字が名鑑どうしで違う', k[0], [sorted(k2[1]) for k2 in byday.get(k[0], []) if k2[1] & k[1]])
             bad += 1
             continue
         a = rs[0]
@@ -169,6 +202,20 @@ def parse(src):
             print('!! 名鑑どうしで食い違い', a['date'], a['me'], a['opp'], [(q['res'], q['h']) for q in rs])
             bad += 1
             continue
+        if any(q.get('ybad') for q in rs):
+            # 見出しの年度と日付が合わない行：両方の選手の名鑑に同じ日の試合があれば日付は確か。年度は合っている方の見出し、
+            # どちらも合わなければ試合の日の年（1〜3月は前の年度か決められないので入れない）（作業2 2026-12-21）
+            if len({W.nk(q['me']) for q in rs}) < 2:
+                bad += 1
+                continue
+            good = [q for q in rs if not q.get('ybad')]
+            if good:
+                a = good[0]
+            elif int(a['date'][5:7]) > 3:
+                a = dict(a, fy=int(a['date'][:4]))
+            else:
+                bad += 1
+                continue
         mine = {W.nk(q['me']) for q in rs}
         if len(mine) == 1 and W.nk(a['opp']) in byname and not any(W.nk(q['me']) == W.nk(a['opp']) for q in rs):
             pass   # 相手の名鑑はあるが、この試合が見出しつきで載っていない（相手の名鑑に見出しが無いだけのことが多い）。片方の名鑑だけで入れる
@@ -206,6 +253,15 @@ def parse(src):
         out.append({'date': a['date'], 'venue': ven, 'fighter1': f1, 'fighter2': f2, 'winner': win, 'method': method(a['how'], win, rd, a['end']), 'round': rd, 'time': '',
                     'weight': T['div'] + '級' if T['div'] else '', 'title': T['title'], 'tnote': tn, 'url': ' '.join(sorted({q['url'] for q in rs})),
                     'gym1': g1, 'gym2': g2, 'event': T['event']})
+    # 手で直す行（data/boxing_shinjinou/meikan_fix.tsv：date, fighter1, fighter2, col, value, note。col が drop ならその行を入れない）
+    fx = W.read_tsv(os.path.join(D, 'meikan_fix.tsv'))
+    for f in fx:
+        for o in list(out):
+            if o['date'] == f['date'] and {o['fighter1'], o['fighter2']} == {f['fighter1'], f['fighter2']}:
+                if f['col'] == 'drop':
+                    out.remove(o)
+                else:
+                    o[f['col']] = f['value']
     with open(os.path.join(D, 'meikan.tsv'), 'w', encoding='utf-8', newline='') as fp:
         fp.write('\t'.join(COLS) + '\n')
         for o in out:
