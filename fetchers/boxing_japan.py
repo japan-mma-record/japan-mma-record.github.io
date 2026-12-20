@@ -154,8 +154,13 @@ def parse(src):
     GM = W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'gyms_manual.tsv'))
     print('王者一覧の所属が戦績表と食い違うので使わない人', len(G.reign_bad(GI, GR)))
     _og = {}
+    import boxing_shinjinou as S   # 相手の記事の戦績表の国籍の欄の「{{JPN}}（ジム）」（作業6 の道具。作業5 2026-12-20）
+    GC = S.index_cn(allp)
 
     def gym(name, page, date):
+        return gym0(name, page, date) or S.gym_cn(GC, allp, date, [name, page])
+
+    def gym0(name, page, date):
         g = G.gym_of(GI, date, [name, page], CFG['kind'])
         if not g:   # 記事の本文を読んで手で書いた所属の期間（data/boxing_japan/gyms_manual.tsv。作業5 2026-12-19）
             g = next((m['gym'] for m in GM if W.nk(m['name']) in {W.nk(name), W.nk(re.sub(r'\s*\(.*', '', page or ''))} and m['from'] <= date <= m['to']), '')
