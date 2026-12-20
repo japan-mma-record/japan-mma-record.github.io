@@ -161,14 +161,18 @@ def own_pages(folders):
                     except ValueError:
                         continue
                     fights.append((d, M.nk(M.jname(re.sub(r'\s*\([^()]*\)\s*$', '', f[5].strip())))))
-            sup = re.sub(r'\s+', '', t.split('【補足情報】')[1]) if '【補足情報】' in t else ''
-            sup = re.sub(r'※当ブログ.*', '', sup)
-            out.setdefault(M.nk(M.jname(m[1])), []).append((url, m[3].strip().replace('’', "'"), fights, [x for x in sup.split('・') if x]))
+            sup = t.split('【補足情報】')[1] if '【補足情報】' in t else ''
+            sup = re.split(r'※当ブログ', sup)[0]
+            # 文の頭の「・」で分ける（名前の中の「・」〔スー・チャオファン〕では分けない）
+            sents = [re.sub(r'\s+', '', x) for x in re.split(r'(?:^|\n)\s*・', sup)]
+            out.setdefault(M.nk(M.jname(m[1])), []).append((url, m[3].strip().replace('’', "'"), fights, [x for x in sents if x]))
     return out
 
 
 DEBUT = re.compile(r'^(?:本名で|.{0,12}の名で)?([^、。]+?)(?:所属として|より)(?:プロ)?デビュー(?:し|した)?[、。]?(.*)$')
-STEP = re.compile(r'^([^、。]+?)(?:第(\d)戦)?戦(?:より|から)([^、。]+?)(?:所属|へ移籍|に移籍)(?:した|となった|となっている|として戦っている)?$')
+STEP = re.compile(r'^([^、。]+?)(?:第(\d)戦)?戦(?:より|から)([^、。]+?)(?:所属|へ移籍|に移籍|に所属)(?:した|となった|となっている|として戦っている|に戻っている|へと戻っている)?$')
+# ジムの名前が変わった文「X戦よりジム名称がB」「X戦よりジム名がBと変わった」「X戦よりBジムと名称が変わった」
+RENAME = re.compile(r'^([^、。]+?)(?:第(\d)戦)?戦(?:より|から)(?:(?:所属)?ジム(?:の)?(?:名称|名)が([^、。]+?)(?:と変わった|となった|と変わっている)?|([^、。]+?)と(?:ジム)?名称が変わった)$')
 
 
 def timeline(fights, sents):
@@ -176,6 +180,8 @@ def timeline(fights, sents):
     tl = None
     for x in sents:
         if not re.search(r'移籍|所属|ジム', x) or re.search(r'アマチュア|アマ時代|高校|大学', x):
+            continue
+        if not re.search(r'デビュー|移籍|所属|戦より|戦から|名称|ジム名', x):   # 「国際ジムに入門」「引退後〇〇ジムを開設」は移籍の文ではない
             continue
         if tl is not None:
             return None
@@ -189,7 +195,10 @@ def timeline(fights, sents):
         for part in re.split(r'、', rest):
             p = STEP.match(part)
             if not p:
-                return None
+                q = RENAME.match(part)
+                if not q:
+                    return None
+                p = (part, q[1], q[2], q[3] or q[4])
             on = M.nk(M.jname(p[1]))
             ds = [d for d, o in fights if o == on]
             k = int(p[2]) - 1 if p[2] else 0
@@ -207,7 +216,7 @@ def own(pages, obs, name, date):
         return None
     url, hg, fights, sents = P[0]
     tl = timeline(fights, sents)
-    if tl is None and any(re.search(r'移籍|所属|ジム', x) and not re.search(r'アマチュア|アマ時代|高校|大学', x) for x in sents):
+    if tl is None and any(re.search(r'移籍|所属|ジム', x) and not re.search(r'アマチュア|アマ時代|高校|大学', x) and re.search(r'デビュー|移籍|所属|戦より|戦から|名称|ジム名', x) for x in sents):
         return None
     if not tl:
         if bad_gym(hg):
