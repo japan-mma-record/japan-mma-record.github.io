@@ -1,0 +1,35 @@
+name: Wikipedia の記事の元の文章を API で読んで出す（手動・調べもの用）
+# titles は「|」区切りの記事名。boxing_wiki.py と同じ取り方（API・ボットの名乗り）で読み、記事の元の文章を JSON にして xz・base64 でログに出す（作業2 2026-12-20）
+# 取り出し方：ログの BEGIN から END の行をつなげて base64 -d | xz -d
+on:
+  workflow_dispatch:
+    inputs:
+      titles:
+        description: '記事名（| 区切り、50件まで）'
+        required: true
+      lang:
+        description: 'ja / en'
+        default: 'ja'
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          TITLES: ${{ github.event.inputs.titles }}
+          LANG2: ${{ github.event.inputs.lang }}
+        run: |
+          python3 - <<'PY'
+          import os, sys, json
+          sys.path.insert(0, 'fetchers')
+          import boxing_wiki as W
+          t = [x.strip() for x in os.environ['TITLES'].split('|') if x.strip()][:50]
+          red = {}
+          out = W.texts(t, os.environ.get('LANG2') or 'ja', red)
+          print('取れた', len(out), sorted(out))
+          json.dump({'pages': out, 'redirects': red}, open('/tmp/w.json', 'w'), ensure_ascii=False)
+          PY
+          echo BEGIN
+          xz -9e -c /tmp/w.json | base64 -w 4000
+          echo END
