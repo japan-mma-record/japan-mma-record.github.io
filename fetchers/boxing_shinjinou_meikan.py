@@ -102,7 +102,7 @@ def method(how, win, rnd, end):
 
 def parse(src):
     rows, seen = [], set()
-    title = {}
+    title, real = {}, {}
     for url, c in items(src):
         if url in seen:
             continue
@@ -116,6 +116,9 @@ def parse(src):
             continue
         me = jname(mh[1])
         title[url] = me
+        mr = re.search(r'本名：([^<]+?)\s*(?:生年月日|<|$)', c)
+        if mr and mr[1] != '不明':
+            real[W.nk(me)] = jname(mr[1])
         for b in bl:
             hs = [i for i, ln in enumerate(b) if ln.startswith('■')]
             for k, i in enumerate(hs):
@@ -171,7 +174,9 @@ def parse(src):
             inv = [r for r in rs if ka in (W.nk(r['me']), W.nk(r['opp'])) or kb in (W.nk(r['me']), W.nk(r['opp']))]
             if len(inv) != 2 or any(r['opp'] == a['opp'] and r is not a for r in rs):
                 continue
-            if not set(re.sub(r'[\sー・]', '', a['opp'])) & set(b['me']):   # 字が1つも同じでない名前（別の人かもしれない）はそろえない
+            if W.nk(a['opp']) == W.nk(real.get(kb, '')):
+                pass   # 相手の名鑑の「本名」と同じ（リングネームの人）
+            elif not set(re.sub(r'[\sー・]', '', a['opp'])) & set(b['me']):   # 字が1つも同じでない名前（別の人かもしれない）はそろえない
                 print('?? 相手の名前の字が1つも同じでない', d, a['me'], a['opp'], b['me'])
                 continue
             print('そろえた', d, a['opp'], '→', b['me'])
