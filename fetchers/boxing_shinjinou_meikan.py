@@ -201,7 +201,9 @@ def parse(src):
         if wn and T['final']:
             tn = (tn + '。' if tn else '') + f"{wn}が{T['region']}{T['div'] + '級' if T['div'] else ''}新人王"
         rd = next((q['round'] for q in rs if q['round']), '')
-        out.append({'date': a['date'], 'venue': '', 'fighter1': f1, 'fighter2': f2, 'winner': win, 'method': method(a['how'], win, rd, a['end']), 'round': rd, 'time': '',
+        # 全日本新人王決定戦は 1997年から毎年12月に後楽園ホールで開催（日本語版 Wikipedia「全日本新人王決定戦」の「歴史」「概要」）。名鑑に会場は無いので、12月のものだけそれを入れる
+        ven = '東京・後楽園ホール' if T['event'].endswith('全日本新人王決定戦') and a['date'][5:7] == '12' and a['date'] >= '1997' else ''
+        out.append({'date': a['date'], 'venue': ven, 'fighter1': f1, 'fighter2': f2, 'winner': win, 'method': method(a['how'], win, rd, a['end']), 'round': rd, 'time': '',
                     'weight': T['div'] + '級' if T['div'] else '', 'title': T['title'], 'tnote': tn, 'url': ' '.join(sorted({q['url'] for q in rs})),
                     'gym1': g1, 'gym2': g2, 'event': T['event']})
     with open(os.path.join(D, 'meikan.tsv'), 'w', encoding='utf-8', newline='') as fp:
