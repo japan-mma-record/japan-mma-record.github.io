@@ -93,10 +93,7 @@ def parse(srcs):
             url = um.get(base) or um.get(base + '.pdf') or 'https://jbc.or.jp/result/'
             hn = wn(unicodedata.normalize('NFKC', ' '.join(head)).replace(' ', ''))
             for t in titles(' '.join(head)):
-                if re.search(r'世界(?:女子)?(?:暫定)?' + t['w'] + '級', hn):   # 同じ階級の世界戦がある興行は、どちらの試合か R の数では決まらない
-                    print('?? 同じ階級の世界戦があるので決めない', date, venue, t)
-                    bad += 1
-                    continue
+                world = bool(re.search(r'世界(?:女子)?(?:暫定)?' + t['w'] + '級', hn))   # 同じ階級の世界戦がある興行は、どちらの試合か R の数では決まらない
                 cand = [b for b in bouts if wn(J.WCLS.get(b['cls'], '')) == t['w'] and re.fullmatch(r'\d{1,2}', b['rnds'] or '')]
                 if not cand:
                     print('?? 試合が見つからない', date, venue, t)
@@ -104,44 +101,52 @@ def parse(srcs):
                     continue
                 mx = max(int(b['rnds']) for b in cand)
                 top = [b for b in cand if int(b['rnds']) == mx]
-                if len(top) != 1 or mx < 6:
-                    print('?? 1つに決まらない', date, venue, t, [(b['n1'], b['n2'], b['rnds']) for b in top])
+                if mx < 6:
                     bad += 1
                     continue
-                b = top[0]
-                txt = ' '.join(b['r1'] + b['r2'])
-                if b['w1'] and b['w2']:
-                    bad += 1
-                    continue
-                if b['w1'] or b['w2']:
-                    win = '1' if b['w1'] else '2'
-                    mt = J.method_of(b['r1'] if win == '1' else b['r2'], win, b['scores'])
-                elif re.search(r'引分|引き分け|ドロー|判定', txt) and len(b['scores']) == 3:
-                    win = 'draw'
-                    mt = J.method_of(['判定'], 'draw', b['scores'])
-                elif re.search(r'無効|ノーコンテスト', txt):
-                    win, mt = 'nc', ('ノーコンテスト', '', '')
-                else:
-                    win, mt = '', None
-                if mt and mt[0].startswith(('判定', '負傷判定', '引き分け')) and not mt[1]:
-                    mr = re.search(r'TD\s*(\d+)R', txt)
-                    mt = (mt[0], mr[1] if mr else b['rnds'], '')
-                if not mt and re.search(r'TD\s*\d+R', txt) and len(b['scores']) == 3 and win in ('1', '2'):
-                    mr = re.search(r'TD\s*(\d+)R', txt)
-                    r_ = sum(x > y for x, y in b['scores']); l_ = sum(y > x for x, y in b['scores'])
-                    w_, l2 = (r_, l_) if win == '1' else (l_, r_)
-                    mt = (f'負傷判定{w_}-{l2}', mr[1], '') if w_ > l2 else None
-                w = W2[t['w']]
-                title = ('OPBF東洋太平洋' if t['kind'] == 'opbf' else '日本') + ('女子' if t['fem'] else '') + w + '級' + ('暫定' if t['interim'] else '') + t['type']
-                rows.append({'kind': t['kind'], 'date': date, 'venue': J.ven_of(venue), 'fighter1': clean_name(b['n1']), 'fighter2': clean_name(b['n2']),
-                             'winner': win, 'method': mt[0] if mt else '', 'round': mt[1] if mt else '', 'time': mt[2] if mt else '',
-                             'weight': w + '級', 'title': title, 'gym1': clean_gym(b['g1']), 'gym2': clean_gym(b['g2']), 'url': url})
+                if world:
+                    top = [b for b in cand if int(b['rnds']) >= 8]
+                for b in top:
+                    o = one(b, t, date, venue, url, len(top) > 1 or world)
+                    if o:
+                        rows.append(o)
     rows.sort(key=lambda o: (o['date'], o['kind'], o['weight']))
     with open(OUT, 'w', encoding='utf-8', newline='') as fp:
         fp.write('\t'.join(COLS) + '\n')
         for o in rows:
             fp.write('\t'.join(str(o[c]).replace('\t', ' ') for c in COLS) + '\n')
-    print('JBC の報告書のタイトルマッチ', len(rows), '読めずに外した', bad)
+    print('JBC の報告書のタイトルマッチ', len(rows), '（候補が2つ以上で「（候補）」と書いたものを含む）', '読めずに外した', bad)
+
+
+def one(b, t, date, venue, url, maybe):
+    """報告書の1試合 → jbc.tsv の1行。maybe：同じ興行に同じ階級の試合がほかにもあり、どれがタイトルマッチか R の数では決まらない
+    （title に「（候補）」。apply は bouts.tsv に同じ日・階級・両方の名前の試合があるときだけ使うので、タイトルマッチでない試合は当たらない）。"""
+    txt = ' '.join(b['r1'] + b['r2'])
+    if b['w1'] and b['w2']:
+        return None
+    if b['w1'] or b['w2']:
+        win = '1' if b['w1'] else '2'
+        mt = J.method_of(b['r1'] if win == '1' else b['r2'], win, b['scores'])
+    elif re.search(r'引分|引き分け|ドロー|判定', txt) and len(b['scores']) == 3:
+        win = 'draw'
+        mt = J.method_of(['判定'], 'draw', b['scores'])
+    elif re.search(r'無効|ノーコンテスト', txt):
+        win, mt = 'nc', ('ノーコンテスト', '', '')
+    else:
+        win, mt = '', None
+    if mt and mt[0].startswith(('判定', '負傷判定', '引き分け')) and not mt[1]:
+        mr = re.search(r'TD\s*(\d+)R', txt)
+        mt = (mt[0], mr[1] if mr else b['rnds'], '')
+    if not mt and re.search(r'TD\s*\d+R', txt) and len(b['scores']) == 3 and win in ('1', '2'):
+        mr = re.search(r'TD\s*(\d+)R', txt)
+        r_ = sum(x > y for x, y in b['scores']); l_ = sum(y > x for x, y in b['scores'])
+        w_, l2 = (r_, l_) if win == '1' else (l_, r_)
+        mt = (f'負傷判定{w_}-{l2}', mr[1], '') if w_ > l2 else None
+    w = W2[t['w']]
+    title = ('OPBF東洋太平洋' if t['kind'] == 'opbf' else '日本') + ('女子' if t['fem'] else '') + w + '級' + ('暫定' if t['interim'] else '') + t['type']
+    return {'kind': t['kind'], 'date': date, 'venue': J.ven_of(venue), 'fighter1': clean_name(b['n1']), 'fighter2': clean_name(b['n2']),
+            'winner': win, 'method': mt[0] if mt else '', 'round': mt[1] if mt else '', 'time': mt[2] if mt else '',
+            'weight': w + '級', 'title': title + ('（候補）' if maybe else ''), 'gym1': clean_gym(b['g1']), 'gym2': clean_gym(b['g2']), 'url': url}
 
 
 def apply(out, kind):
