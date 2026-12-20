@@ -28,10 +28,6 @@ FEEDS = [
     ('GRACIEMAG', 'https://www.graciemag.com/feed/'),
     ('ADCC', 'https://adcombat.com/feed/'),
     ('BJJ World', 'https://bjj-world.com/feed/'),
-    ('On The Mat', 'https://www.onthemat.com/feed/'),
-    ('Jiu-Jitsu News', 'https://jiujitsu-news.com/feed/'),
-    ('LowKick MMA', 'https://www.lowkickmma.com/jiu-jitsu/feed/'),
-    ('TATAME', 'https://tatame.com.br/feed/'),
 ]
 SLOTS = [9, 12, 15, 18, 21]   # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで（2026-12-19 管理者が決めた）
 MAX_AGE_H = 48                # これより古い記事は出さない
