@@ -28,8 +28,15 @@ NAME = r'(.+?)(?:\s*(\d)戦目|第(\d)戦|(?<!最終)戦)?'
 def norm(g):
     g = unicodedata.normalize('NFKC', g or '').strip()
     g = re.sub(r'^(?:ジムの)?', '', g)
+    g = re.sub(r'(?:所属として|所属|ジムへ|ジムに変った|ジムに変わった|に変った|に変わった)$', '', g)
     g = re.sub(r'(?:ボクシング・?クラブ|拳闘クラブ|ボクシングジム|ジム)$', '', g)
     return g.strip()
+
+
+def same(a, b):
+    """同じ所属の書き方か（字の違い 斎・斉、聨・聯、ヶ・が と「ワールドS」＝「ワールドスポーツ」だけは同じとみる）。"""
+    f = lambda x: norm(x).translate(str.maketrans('斎齋聨ヶケ', '斉斉聯がが')).replace('スポーツ', 'S')
+    return f(a) == f(b)
 
 
 def clauses(sents):
@@ -103,6 +110,48 @@ def parse(sents):
     if pend or not ev or ev[0][0] != 'debut':
         return None
     return ev
+
+
+EARLY_NG = re.compile(r'もある|はっきり|別人|表記|記載|誤記|不明|一部|途中|ごろ|頃|閉鎖|中断|ブランク|引退|混じ|入り混|IBF|ABC|管轄|フリー|海外|以前|まで|復帰|戻')
+
+
+def before_first(sents, fights, date):
+    """移籍の文がぜんぶは読めなくても、デビューのジムがはっきり書かれ、文に出てくる試合（「X戦」「X2戦目」「X第1戦」）と日付が
+    全部その選手の戦績にあり、新人王戦の試合がそのどれよりも前なら、デビューのジム。(ジム, いちばん早い日) か None。"""
+    ss = [unicodedata.normalize('NFKC', x) for x in sents if GYMWORD.search(x) and not re.search(r'入門|開設|会長|トレーナー|引退後', x)]
+    if not ss or any(EARLY_NG.search(x) for x in ss):
+        return None
+    c0 = re.split(r'[。、]', ss[0])[0]
+    m = re.match(r'^(?:本名で)?(.+?)(?:所属として|ジムより|ジムから|クラブより|より|から)(?:プロ)?デビュー(?:し|した|後)?$', c0)
+    if not m or re.search(r'本名|の名', m[1]):
+        return None
+    g = norm(m[1])
+    if not g or G.bad_gym(g) or len(g) > 14:
+        return None
+    ds = []
+    txt = '。'.join(ss)
+    for x in re.findall(r'(\d{4})/(\d{2})/(\d{2})に', txt):
+        ds.append('-'.join(x))
+    if re.search(r'\d{4}年', txt):
+        return None
+    for c in re.split(r'[。、]', txt)[1:]:
+        if not c:
+            continue
+        for nm in re.findall(r'(?:^|より|から|、|更に|その後)?([^、。]+?)(?:\s*\d戦目|第\d戦|戦)(?:より|から|時点|のみ|は|を|で)', c):
+            nm = re.sub(r'^(?:更に|その後|、)', '', nm)
+            on = M.nk(M.jname(nm))
+            d = sorted(d for d, o in fights if o == on)
+            if not d:
+                return None
+            ds.append(d[0])
+        if not re.search(r'戦(?:より|から|時点|のみ|は|を|で)|戦目|\d{4}/', c) and re.search(r'所属|移籍|ジム', c):
+            return None   # 試合の名前の無い移籍の文（いつか分からない）
+    if not ds:
+        return None
+    first = min(ds)
+    if not date < first or M.days(date, first) <= 1:
+        return None
+    return g, first
 
 
 def resolve(ev, fights):
@@ -184,10 +233,14 @@ def run(folders):
                 continue
             url, hg, fights, sents = P[0]
             ev = parse(sents)
+            early = None
             if ev is None:
-                why['移籍の文が読めない'] = why.get('移籍の文が読めない', 0) + 1
-                UNREAD.append(' / '.join(sents))
-                continue
+                early = before_first(sents, fights, date)
+                if not early:
+                    why['移籍の文が読めない'] = why.get('移籍の文が読めない', 0) + 1
+                    UNREAD.append(' / '.join(sents))
+                    continue
+                ev = [('debut', '', 0, early[0])]
             if ev == []:
                 if G.bad_gym(hg):
                     why['頭の所属が使えない'] = why.get('頭の所属が使えない', 0) + 1
@@ -199,13 +252,15 @@ def run(folders):
                 if tl is None:
                     why['移籍の相手が戦績に無い'] = why.get('移籍の相手が戦績に無い', 0) + 1
                     continue
-                how = '選手ページの補足情報の移籍の流れ（' + '→'.join(f'{d if d[0] != "0" else "デビュー"} {g}{"（その試合だけ）" if k == "only" else "（時点）" if k == "at" else ""}' for k, d, g in tl if k != 'ambig') + '）'
+                how = f'選手ページの補足情報の「{early[0]}…よりデビュー」（最初の移籍・名称の変わった試合 {early[1]} より前）' if early else '選手ページの補足情報の移籍の流れ（' + '→'.join(f'{d if d[0] != "0" else "デビュー"} {g}{"（その試合だけ）" if k == "only" else "（時点）" if k == "at" else ""}' for k, d, g in tl if k != 'ambig') + '）'
             fdays = {d for d, _ in fights}
             L = [o for o in obs.get(M.nk(re.sub(r'\s*\(.*', '', f)), []) if any(M.days(o[0], d) <= 1 for d in fdays)]
+            if early:
+                L = [o for o in L if o[0] < early[1] and M.days(o[0], early[1]) > 1]
             bad = False
             for d, g, _ in L:
                 v = at(tl, min(fdays, key=lambda x: M.days(x, d)))
-                if v and norm(al.get(v, v)) != norm(g) and norm(v) != norm(g):
+                if v and not same(al.get(v, v), g) and not same(v, g):
                     bad = True
             if bad:
                 why['ほかの選手の括弧と食い違う'] = why.get('ほかの選手の括弧と食い違う', 0) + 1
@@ -216,7 +271,7 @@ def run(folders):
                 why['その日の所属が決まらない'] = why.get('その日の所属が決まらない', 0) + 1
                 continue
             # 書き方は、ほかの選手の括弧に同じ所属があればその書き方に
-            g = unicodedata.normalize('NFKC', next((o[1] for o in L if norm(o[1]) == norm(g)), al.get(g, g)))
+            g = unicodedata.normalize('NFKC', next((o[1] for o in L if same(o[1], g)), al.get(g, g)))
             sup = f'ほかの選手の戦績の括弧 {len(L)} か所（この選手の試合の日のもの）が全部合う' if L else 'ほかの選手の戦績の括弧なし（リーダーの答え 2026-12-20 19:50 により、移籍の情報と日付が合うものだけ）'
             r['gym' + i] = g
             have.add((date, M.nk(f)))
