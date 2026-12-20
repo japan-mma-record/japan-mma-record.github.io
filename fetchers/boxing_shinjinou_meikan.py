@@ -148,6 +148,10 @@ def parse(src):
         byname.setdefault(W.nk(n), set()).add(u)
     # 相手の欄の名前の字（本名・旧名・誤字）が相手の名鑑の名前と違う試合：同じ日に「X の名鑑の相手 y」と「Y の名鑑の相手 X」の
     # 2行だけがあり、y の名鑑が無く、X・Y ともその日の新人王戦が1試合だけなら、y は Y と同じ人として Y の名鑑の名前にそろえる（作業2 2026-12-21）
+    nm = {r['wrong']: r['right'] for r in W.read_tsv(os.path.join(D, 'names.tsv'))}   # JBC の報告書の本名 → 名鑑のリングネームなど
+    for r in rows:
+        if r['opp'] in nm and W.nk(nm[r['opp']]) in byname:
+            r['opp'] = nm[r['opp']]
     day = {}
     for r in rows:
         day.setdefault(r['date'], []).append(r)
