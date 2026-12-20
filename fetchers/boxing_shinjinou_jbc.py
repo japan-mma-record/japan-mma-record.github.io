@@ -114,12 +114,18 @@ def read_pdf(path):
                     venue = t
                 if 200 <= x < 650 and 35 <= y < 115 and sz >= 9:
                     head.append(t)
-        circles = [dr['rect'] for dr in page.get_drawings() if 38 <= dr['rect'].x0 <= 45 and 14 <= dr['rect'].width <= 22 and 14 <= dr['rect'].height <= 22]
+        # ○（線だけ・白で塗った円）だけを見る。灰色で塗った●は別の決まり（「●印=Ｃ級トーナメント」など）
+        circles = [dr['rect'] for dr in page.get_drawings() if 38 <= dr['rect'].x0 <= 45 and 14 <= dr['rect'].width <= 22 and 14 <= dr['rect'].height <= 22
+                   and (dr.get('fill') is None or min(dr['fill']) > 0.95)]
+        dark = [dr['rect'] for dr in page.get_drawings() if 38 <= dr['rect'].x0 <= 45 and 14 <= dr['rect'].width <= 22 and 14 <= dr['rect'].height <= 22
+                and dr.get('fill') is not None and min(dr['fill']) <= 0.95]
         for x, y, x1, sz, t in sp:
             if not (18 <= x <= 36 and sz >= 11 and re.fullmatch(r'\d{1,2}', t)):
                 continue
             no = int(t)
             circ = any(c.y0 - 8 <= y <= c.y1 for c in circles)
+            if any(c.y0 - 8 <= y <= c.y1 for c in dark):
+                continue   # ●の試合（新人王戦でない別の決まり）は読まない
             rnds = col(sp, y, 44, 60, 11)
             cls = col(sp, y, 60, 87, 8)
             w1 = [1 for xx, yy, xe, sz2, tt in sp if y - 14 <= yy <= y + 21 and 78 <= xx < 108 and tt.startswith('勝')]
