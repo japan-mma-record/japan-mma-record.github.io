@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""ボクシングの全日本新人王戦を JBC（日本ボクシングコミッション）の公式「試合報告書」の PDF から読む（作業2 2026-12-20）。
+
+JBC の「試合結果」（https://jbc.or.jp/result/、2024年1月から）の各興行のページは試合報告書の PDF。
+見出し（例「東日本新人王決勝」）に新人王とある興行は全試合、「○印=新人王戦西軍代表決定戦」のように
+○印の決まりが書いてある興行は、回数の数字に丸（線で描いた円）がついた試合だけを新人王戦として読む。
+
+  python3 fetchers/boxing_shinjinou_jbc.py parse <フォルダ> [<フォルダ>…]
+      … textdump.yml で取った PDF（ファイル名は URL から）を読み、data/boxing_shinjinou/jbc.tsv を作る。
+  python3 fetchers/boxing_shinjinou_jbc.py merge
+      … jbc.tsv を data/boxing_shinjinou/bouts.tsv に当てる（boxing_shinjinou.py の parse の最後でも同じことをする）。
+
+当て方：同じ日・両方の選手の名前が同じ試合が bouts.tsv にあれば、会場が空のときだけ会場を入れる（勝敗などは変えない）。
+片方の名前だけ同じ試合があれば、名前の字の違い（髙・高など）かもしれないので足さない。どちらも無ければ新しい試合として足す。
+勝者・決まり手・R・時間・所属・階級は報告書に書いてあるものだけ。採点は3人のジャッジの点から「判定3-0」などにする。
+"""
+import csv, glob, os, re, sys, urllib.parse
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, 'data', 'boxing_shinjinou')
+COLS = ['date', 'venue', 'fighter1', 'fighter2', 'winner', 'method', 'round', 'time', 'weight', 'title', 'tnote', 'url', 'gym1', 'gym2', 'event']
+WCLS = {'Mm': 'ミニマム', 'L.F': 'ライトフライ', 'F': 'フライ', 'S.F': 'スーパーフライ', 'B': 'バンタム', 'S.B': 'スーパーバンタム', 'Fe': 'フェザー',
+        'S.Fe': 'スーパーフェザー', 'L': 'ライト', 'S.L': 'スーパーライト', 'W': 'ウェルター', 'S.W': 'スーパーウェルター', 'M': 'ミドル',
+        'S.M': 'スーパーミドル', 'L.H': 'ライトヘビー', 'C': 'クルーザー', 'H': 'ヘビー'}
+REGIONS = ('東日本', '西日本', '中日本', '西部日本')
+
+
+VAR = str.maketrans('髙﨑栁濵邉邊斎齋𠮷德惠渕櫻瀨淸', '高崎柳浜辺辺斉斉吉徳恵淵桜瀬清')
+
+
+def nk(s):
+    """同じ人かを見る鍵（空白・中黒と、髙・高のような字の違いを無視する）。"""
+    return re.sub(r'[\s\u3000・=＝]', '', s or '').translate(VAR)
+
+
+def spans(page):
+    out = []
+    for b in page.get_text('dict')['blocks']:
+        for l in b.get('lines', []):
+            for s in l['spans']:
+                t = s['text'].strip()
+                if t:
+                    x0, y0, x1, y1 = s['bbox']
+                    out.append((x0, y0, x1, s['size'], t))
+    return out
+
+
+def judge(sp, y):
+    """3人のジャッジの点（赤-青）。"""
+    res = []
+    for jx in (703, 745, 787):
+        nums = [(x, int(t)) for x, yy, x1, sz, t in sp if y - 14 <= yy <= y + 21 and re.fullmatch(r'\d{2,3}', t) and jx - 3 <= x <= jx + 20]
+        nums.sort()
+        if len(nums) == 2:
+            res.append((nums[0][1], nums[1][1]))
+    return res
+
+
+def method_of(texts, win, scores):
+    s = ' '.join(texts)
+    m = re.search(r'(負傷判定|判定|TKO|KO|反則|失格|引分|引き分け|無効|ノーコンテスト)\s*(\d+)?R?\s*(\d+)?\'?(\d+)?"?(終了)?', s)
+    if not m:
+        return None
+    kind = m[1]
+    rnd, tm = '', ''
+    if kind in ('TKO', 'KO'):
+        mr = re.search(r'(?:TKO|KO)\s*(\d+)R\s*(?:(\d+)\'(\d+)"|(終了))', s)
+        if not mr:
+            return None
+        rnd = mr[1]
+        if mr[4]:
+            return kind + f'（{rnd}R終了）', rnd, ''
+        tm = f'{int(mr[2])}:{mr[3]}'
+        return kind, rnd, tm
+    if kind in ('反則', '失格'):
+        mr = re.search(r'(\d+)R', s)
+        return '反則', mr[1] if mr else '', ''
+    if kind in ('無効', 'ノーコンテスト'):
+        return 'ノーコンテスト', '', ''
+    if len(scores) != 3:
+        return None
+    r = sum(a > b for a, b in scores)
+    b = sum(b > a for a, b in scores)
+    pre = '負傷判定' if '負傷' in kind else '判定'
+    if win == 'draw':
+        if r == b == 0 and pre == '判定':
+            return '引き分け', '', ''
+        return f'引き分け（{pre}{max(r, b)}-{min(r, b)}）', '', ''
+    w, l = (r, b) if win == '1' else (b, r)
+    if w <= l:
+        return None
+    return f'{pre}{w}-{l}', '', ''
+
+
+def col(sp, y, x0, x1, minsz=0, maxsz=99):
+    c = [(yy, x, t) for x, yy, xe, sz, t in sp if y - 14 <= yy <= y + 21 and x0 <= x < x1 and minsz <= sz <= maxsz]
+    c.sort()
+    return [t for yy, x, t in c]
+
+
+def read_pdf(path):
+    import pymupdf
+    doc = pymupdf.open(path)
+    head, date, venue = [], '', ''
+    bouts = []
+    for pno, page in enumerate(doc):
+        sp = spans(page)
+        if pno == 0:
+            for x, y, x1, sz, t in sp:
+                m = re.match(r'(\d{4}) 年 (\d+) 月 (\d+) 日', t)
+                if m and x < 60:
+                    date = f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}'
+                if 85 <= x < 200 and 50 <= y < 62:
+                    venue = t
+                if 200 <= x < 650 and 35 <= y < 115 and sz >= 9:
+                    head.append(t)
+        circles = [dr['rect'] for dr in page.get_drawings() if 38 <= dr['rect'].x0 <= 45 and 14 <= dr['rect'].width <= 22 and 14 <= dr['rect'].height <= 22]
+        for x, y, x1, sz, t in sp:
+            if not (18 <= x <= 36 and sz >= 11 and re.fullmatch(r'\d{1,2}', t)):
+                continue
+            no = int(t)
+            circ = any(c.y0 - 8 <= y <= c.y1 for c in circles)
+            rnds = col(sp, y, 44, 60, 11)
+            cls = col(sp, y, 60, 87, 8)
+            w1 = [1 for xx, yy, xe, sz2, tt in sp if y - 14 <= yy <= y + 21 and 78 <= xx < 108 and tt.startswith('勝')]
+            w2 = [1 for xx, yy, xe, sz2, tt in sp if y - 14 <= yy <= y + 21 and 365 <= xx < 393 and tt.startswith('勝')]
+            g1 = ''.join(t2[1:] if t2.startswith('勝') else t2 for t2 in col(sp, y, 85, 146, 7.5, 12.5) if t2 != '勝')
+            g2 = ''.join(t2[1:] if t2.startswith('勝') else t2 for t2 in col(sp, y, 370, 430, 7.5, 12.5) if t2 != '勝')
+            n1 = col(sp, y, 146, 220, 9.5)
+            n2 = col(sp, y, 430, 505, 9.5)
+            r1 = col(sp, y, 292, 360, 0, 9)
+            r2 = col(sp, y, 578, 660, 0, 9)
+            bouts.append(dict(no=no, circ=circ, rnds=''.join(rnds), cls=''.join(cls), w1=bool(w1), w2=bool(w2), g1=g1, g2=g2,
+                              n1=''.join(n1), n2=''.join(n2), r1=r1, r2=r2, scores=judge(sp, y)))
+    return date, venue, head, bouts
+
+
+def clean_name(s):
+    s = s.replace('※', '').strip()
+    if re.fullmatch(r'[\u3005\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ffー]+[ \u3000]+[\u3005\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ffー]+', s):
+        s = re.sub(r'[ \u3000]+', '', s)
+    return s
+
+
+def clean_gym(s):
+    return re.sub(r'[\s※]+', '', s)
+
+
+def ven_of(v):
+    v = re.sub(r'[（(][^（）()]*(?:開始|時)[^（）()]*[）)]?$', '', v).strip()
+    v = re.sub(r'\d+:\d+開始$', '', v).strip()
+    return '東京・後楽園ホール' if v == '後楽園ホール' else '大阪・' + v if v.startswith('堺市') else v
+
+
+def parse(srcs):
+    urls = {}
+    for s in srcs:
+        u = os.path.join(s, 'urls.tsv')
+        if os.path.exists(u):
+            for ln in open(u, encoding='utf-8'):
+                p = ln.rstrip('\n').split('\t')
+                if len(p) == 2:
+                    urls[p[0]] = p[1]
+    rows, skipped = [], 0
+    for s in srcs:
+        for f in sorted(glob.glob(os.path.join(s, '*.pdf'))):
+            date, venue, head, bouts = read_pdf(f)
+            hs = ' '.join(head)
+            if '新人王' not in hs:
+                continue
+            legend = re.search(r'○印\s*[=＝]\s*(\S+)', hs)
+            whole = not legend
+            hd = legend[1] if legend else hs
+            rest = hs[:legend.start()] if legend else ''
+            ms = re.search(r'新人王(?:戦)?\s*(準々決勝|準決勝|決勝)', rest)
+            if ms and ms[1] not in hd:
+                hd = hd.replace('新人王戦', '新人王') + ms[1]
+            region = next((r for r in REGIONS if r in hd), '')
+            if '西軍代表' in hd:
+                stage, region, ev = '西軍代表決定戦', '全日本', '全日本新人王決定戦（西軍代表決定戦）'
+            elif '全日本' in hd:
+                stage, region, ev = '決定戦', '全日本', '全日本新人王決定戦'
+            elif '対抗戦' in hd:
+                stage, region, ev = '対抗戦', '中日本・西部日本', '中日本・西部日本新人王対抗戦'
+            else:
+                m = re.search(r'新人王(?:戦)?\s*(準々決勝|準決勝|決勝|予選|[1-4]回戦)', hd)
+                if not region:
+                    print('?? 見出しが読めない', date, venue, hs)
+                    continue
+                stage = m[1] if m else ''   # ○印だけで回戦が書いていない興行は「〇〇級新人王戦」とだけ書く
+                if stage.endswith('回戦'):
+                    stage = '予選'
+                ev = region + '新人王'
+            for b in bouts:
+                if not whole and not b['circ']:
+                    continue
+                n1, n2 = clean_name(b['n1']), clean_name(b['n2'])
+                if not n1 or not n2 or b['cls'] not in WCLS:
+                    print('?? 選手か階級が読めない', date, b['no'], n1, n2, b['cls'])
+                    skipped += 1
+                    continue
+                if b['w1'] and b['w2']:
+                    skipped += 1
+                    continue
+                txt = ' '.join(b['r1'] + b['r2'])
+                tn = ''
+                adv = [n for n, r in ((n1, b['r1']), (n2, b['r2'])) if '勝者扱い' in ''.join(r)]
+                if adv and not (b['w1'] or b['w2']):   # 引き分けで、優勢点などの規定で勝ち上がった選手
+                    if len(adv) != 1 or not re.search(r'判定', txt) or re.search(r'TD|負傷', txt):
+                        print('?? 規定の勝ち上がりが読めない', date, b['no'], n1, n2, txt)
+                        skipped += 1
+                        continue
+                    tn = f'規定により{adv[0]}の勝者扱い'
+                    win = 'draw'
+                    mt = method_of(['判定'], 'draw', b['scores'])
+                elif b['w1'] or b['w2']:
+                    win = '1' if b['w1'] else '2'
+                    mt = method_of(b['r1'] if win == '1' else b['r2'], win, b['scores'])
+                elif re.search(r'引分|引き分け|ドロー', txt):
+                    win = 'draw'
+                    mt = method_of(['判定'] if '判定' in txt or '引分' in txt else b['r1'] + b['r2'], 'draw', b['scores'])
+                else:
+                    print('?? 勝者が読めない', date, b['no'], n1, n2, txt)
+                    skipped += 1
+                    continue
+                if not mt:
+                    print('?? 決まり手が読めない', date, b['no'], n1, n2, b['r1'], b['r2'], b['scores'])
+                    skipped += 1
+                    continue
+                if mt[0].startswith(('判定', '引き分け')) and not mt[1] and re.fullmatch(r'\d{1,2}', b['rnds']):
+                    mt = (mt[0], b['rnds'], '')   # 判定は決められた回数（ほかの新人王戦の行と同じ）
+                w = WCLS[b['cls']]
+                title = f"{region}{w}級新人王{stage or '戦'}"
+                rows.append({'date': date, 'venue': ven_of(venue), 'fighter1': n1, 'fighter2': n2, 'winner': win, 'method': mt[0], 'round': mt[1], 'time': mt[2],
+                             'weight': w + '級', 'title': title, 'tnote': tn, 'url': urls.get(os.path.basename(f), 'https://jbc.or.jp/result/'),
+                             'gym1': clean_gym(b['g1']), 'gym2': clean_gym(b['g2']), 'event': f"{date[:4]}年度 {ev}"})
+    seen, uniq = set(), []
+    for o in rows:   # 同じ報告書を二度取ったときの重なりを消す
+        k = (o['date'], frozenset((nk(o['fighter1']), nk(o['fighter2']))))
+        if k not in seen:
+            seen.add(k)
+            uniq.append(o)
+    rows = sorted(uniq, key=lambda o: (o['date'], o['fighter1']))
+    with open(os.path.join(D, 'jbc.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        fp.write('\t'.join(COLS) + '\n')
+        for o in rows:
+            fp.write('\t'.join(str(o[c]).replace('\t', ' ') for c in COLS) + '\n')
+    print('JBC の報告書の新人王戦', len(rows), '試合', '読めずに外した', skipped)
+
+
+def read_tsv(p):
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding='utf-8') as fp:
+        return list(csv.DictReader(fp, delimiter='\t', quoting=csv.QUOTE_NONE))
+
+
+def apply(out, verbose=True):
+    """out（bouts.tsv の行）に jbc.tsv を当てる。足した数・会場を入れた数を返す。"""
+    jb = read_tsv(os.path.join(D, 'jbc.tsv'))
+    byd = {}
+    for o in out:
+        byd.setdefault(o['date'], []).append(o)
+    add, ven, near = 0, 0, 0
+    spell = {}
+    for o in out:   # 新しく足す行の名前の字は、すでにある行の書き方にそろえる（髙→高など。サイトで同じ人が二人にならないように）
+        for c in ('fighter1', 'fighter2'):
+            spell.setdefault(nk(o[c]), o[c])
+    for j in jb:
+        k = {nk(j['fighter1']), nk(j['fighter2'])}
+        same = [o for o in byd.get(j['date'], []) if {nk(o['fighter1']), nk(o['fighter2'])} == k]
+        if same:
+            for o in same:
+                wj = j['winner'] if nk(o['fighter1']) == nk(j['fighter1']) else {'1': '2', '2': '1'}.get(j['winner'], j['winner'])
+                if o['winner'] != wj:
+                    print('!! 勝敗が報告書と違う', j['date'], o['fighter1'], o['fighter2'], o['winner'], j['fighter1'], j['winner'])
+                if not o['venue'] and j['venue']:
+                    o['venue'] = j['venue']
+                    ven += 1
+            continue
+        if any({nk(o['fighter1']), nk(o['fighter2'])} & k for o in byd.get(j['date'], [])):
+            near += 1
+            if verbose:
+                print('片方の名前だけ同じ試合があるので足さない', j['date'], j['fighter1'], j['fighter2'])
+            continue
+        o = {c: j.get(c, '') or '' for c in COLS}
+        for c in ('fighter1', 'fighter2'):
+            o[c] = spell.get(nk(o[c]), o[c])
+        out.append(o)
+        byd.setdefault(o['date'], []).append(o)
+        add += 1
+    print('JBC の報告書から足した', add, '会場を入れた', ven, '名前の字が違うかもしれず足さない', near)
+    return out
+
+
+def merge():
+    p = os.path.join(D, 'bouts.tsv')
+    out = read_tsv(p)
+    apply(out)
+    out.sort(key=lambda o: (o['date'], o['fighter1']))
+    with open(p, 'w', encoding='utf-8', newline='') as fp:
+        fp.write('\t'.join(COLS) + '\n')
+        for o in out:
+            fp.write('\t'.join(str(o.get(c, '') or '').replace('\t', ' ') for c in COLS) + '\n')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) >= 3 and sys.argv[1] == 'parse':
+        parse(sys.argv[2:])
+    elif len(sys.argv) >= 2 and sys.argv[1] == 'merge':
+        merge()
+    else:
+        print(__doc__)

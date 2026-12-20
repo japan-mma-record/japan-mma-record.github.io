@@ -246,6 +246,8 @@ def parse(src):
             if not o['gym' + n]:
                 o['gym' + n] = gym(o['fighter' + n], byname.get(W.nk(o['fighter' + n]), ''), o['date'])
         out.append(o)
+    import boxing_shinjinou_jbc as JB   # JBC の公式の試合報告書から読んだ試合と会場（data/boxing_shinjinou/jbc.tsv。作業2 2026-12-20）
+    JB.apply(out, verbose=False)
     for o in out:   # 会場の書き方をそろえる（文から読んだ「東京都の後楽園ホール」「この年4戦4勝2KOで後楽園ホール」など）
         v = o['venue'].replace('･', '・')
         v = re.sub(r'^.*?(?:で|と)(?=[^でと]*(?:ホール|体育館|会館|競技場|パーク|ドーム)$)', '', v)

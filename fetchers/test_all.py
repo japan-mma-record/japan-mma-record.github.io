@@ -2326,3 +2326,12 @@ assert _r[0][:3] == ('2026-10-11', '第58回全日本空手道選手権大会', 
 assert _kk.entry('岡本徹（30）城西三和') == ('岡本徹', '', '城西三和') and _kk.gym('城西三和', 's') == '新極真会（城西三和）' and _kk.gym('日本', 's') == ''
 assert _kk.dates('1992年10月31日～11月1日＝東京体育館') == '1992-11-01' and _kk.dates('1984年1月20～22日＝日本武道館') == '1984-01-22' and not _kk.ktitle_ok('2025国際親善大会入賞者')
 print('極真会館・新極真会 ok')
+
+# 新人王戦（JBC の試合報告書。作業2 2026-12-20）
+import boxing_shinjinou_jbc as _sj
+assert _sj.method_of(['TKO 2R2\'41"'], '2', []) == ('TKO', '2', '2:41') and _sj.method_of(['TKO 6R終了'], '1', []) == ('TKO（6R終了）', '6', '')
+assert _sj.method_of(['判定'], '1', [(48, 47), (48, 47), (49, 46)]) == ('判定3-0', '', '') and _sj.method_of(['判定'], '2', [(47, 48), (48, 47), (47, 48)]) == ('判定2-1', '', '')
+assert _sj.method_of(['判定'], 'draw', [(38, 38), (39, 37), (37, 39)]) == ('引き分け（判定1-1）', '', '') and _sj.method_of(['判定'], '1', [(37, 39)] * 3) is None
+assert _sj.nk('江﨑 由') == _sj.nk('江崎由') and _sj.nk('栁田優希') == _sj.nk('柳田優希') and _sj.clean_name('※ 佐藤 志有') == '佐藤志有' and _sj.clean_gym('DAN※GAN') == 'DANGAN'
+assert _sj.ven_of('堺市産業振興センター（11時15分開始）') == '大阪・堺市産業振興センター' and _sj.ven_of('後楽園ホール') == '東京・後楽園ホール'
+print('新人王戦（JBC） ok')
