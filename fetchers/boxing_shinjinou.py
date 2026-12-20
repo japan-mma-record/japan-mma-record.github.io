@@ -233,6 +233,10 @@ def parse(src):
                     'weight': T['div'] + '級' if T['div'] else '', 'title': title, 'tnote': tn, 'event': T['event'], 'url': ' '.join('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(p.replace(' ', '_')) for p in pages),
                     'gym1': gym(v['a'], pages[0], v['date']), 'gym2': gym(v['b'], next((p for p in pages if p != pages[0]), byname.get(W.nk(v['b']), '')), v['date'])})
     man = W.read_tsv(os.path.join(D, 'manual.tsv'))
+    mk = W.read_tsv(os.path.join(D, 'meikan.tsv'))   # ボクシング選手名鑑の戦績から読んだ試合（fetchers/boxing_shinjinou_meikan.py。作業2 2026-12-20）
+    for m in mk:   # 記事の戦績表にある試合（片方の名前が同じ・同じ日±2日・同じ階級）は記事のほうを使う
+        if not any(W.days(o['date'], m['date']) <= 2 and {W.nk(m['fighter1']), W.nk(m['fighter2'])} & {W.nk(o['fighter1']), W.nk(o['fighter2'])} and (o['weight'] == m['weight'] or not o['weight'] or not m['weight']) for o in out):
+            man.append(m)
     for m in man:
         if any(W.days(o['date'], m['date']) <= 2 and {W.nk(m['fighter1']), W.nk(m['fighter2'])} == {W.nk(o['fighter1']), W.nk(o['fighter2'])} for o in out):
             print('手で足した行は、もう記事の戦績表にある', m['date'], m['fighter1'], m['fighter2'])
