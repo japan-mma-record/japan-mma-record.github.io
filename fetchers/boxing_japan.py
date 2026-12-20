@@ -236,6 +236,18 @@ def parse(src):
             if not o['gym' + n]:
                 o['gym' + n] = gym(o['fighter' + n], byname.get(W.nk(o['fighter' + n]), ''), o['date'])
         out.append(o)
+    # 名前の字の直し（data/boxing_japan/names.tsv：wrong, right, source。記事の題と公式〔JBC の報告書・本人の SNS〕の字が違う人。作業5 2026-12-21）
+    NR = W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'names.tsv'))
+    NF = {W.nk(r['wrong']): r['right'] for r in NR}
+    for o in out:
+        for c in ('fighter1', 'fighter2'):
+            if W.nk(o[c]) in NF:
+                o[c] = NF[W.nk(o[c])]
+        for r in NR:
+            o['tnote'] = o['tnote'].replace(r['wrong'], r['right'])
+    # JBC の公式の試合報告書（2024年から。data/boxing_japan/jbc.tsv、fetchers/boxing_japan_jbc.py）：空の会場・所属を埋め、決まり手・R・時間をそろえる（作業5 2026-12-21）
+    import boxing_japan_jbc as JB
+    JB.apply(out, CFG['kind'])
     out.sort(key=lambda o: (o['date'], o['fighter1']))
     old = W.read_tsv(os.path.join(D, 'bouts.tsv'))
     if len(out) < len(old) * 0.97:
