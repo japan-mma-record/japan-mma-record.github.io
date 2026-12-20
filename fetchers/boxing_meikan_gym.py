@@ -131,8 +131,110 @@ def aliases(obs):
     return al, known
 
 
+def strip_gym(g):
+    g = re.sub(r'(?:ボクシング)?ジム$', '', g.strip())
+    return g
+
+
+def own_pages(folders):
+    """選手ページ：nk(名前) -> [(url, 頭の所属, 戦績の [(日付, 相手の名前)], 補足情報の文の一覧)]。"""
+    seen, out = set(), {}
+    for src in folders:
+        for url, c in M.items(src):
+            if url in seen:
+                continue
+            seen.add(url)
+            ps = re.findall(r'<p>(.*?)</p>', c, re.S)
+            if not ps:
+                continue
+            head = html.unescape(re.sub(r'<[^>]+>', '', ps[0])).strip()
+            m = re.match(r'(.+?)\s*\(([A-Za-z][^()]*)\)\s*\(([^()]*)\)', head)
+            if not m:
+                continue
+            t = html.unescape(re.sub(r'<[^>]+>', '', re.sub(r'<br\s*/?>|</p>', '\n', c))).replace('\xa0', ' ')
+            fights = []
+            for ln in t.split('\n'):
+                f = re.match(r'\s*(\d{4})/(\d{2})/(\d{2})\s*[○●△×]\s*(.*?)\u3000+\s*(\S.*)$', ln.strip())
+                if f:
+                    try:
+                        d = datetime.date(int(f[1]), int(f[2]), int(f[3])).isoformat()
+                    except ValueError:
+                        continue
+                    fights.append((d, M.nk(M.jname(re.sub(r'\s*\([^()]*\)\s*$', '', f[5].strip())))))
+            sup = re.sub(r'\s+', '', t.split('【補足情報】')[1]) if '【補足情報】' in t else ''
+            sup = re.sub(r'※当ブログ.*', '', sup)
+            out.setdefault(M.nk(M.jname(m[1])), []).append((url, m[3].strip().replace('’', "'"), fights, [x for x in sup.split('・') if x]))
+    return out
+
+
+DEBUT = re.compile(r'^(?:本名で|.{0,12}の名で)?([^、。]+?)(?:所属として|より)(?:プロ)?デビュー(?:し|した)?[、。]?(.*)$')
+STEP = re.compile(r'^([^、。]+?)(?:第(\d)戦)?戦(?:より|から)([^、。]+?)(?:所属|へ移籍|に移籍)(?:した|となった|となっている|として戦っている)?$')
+
+
+def timeline(fights, sents):
+    """補足情報の「A所属としてデビューし、X戦よりB所属、Y戦よりC所属」から [(始めの日, 所属)]。読めない文があれば None。"""
+    tl = None
+    for x in sents:
+        if not re.search(r'移籍|所属|ジム', x) or re.search(r'アマチュア|アマ時代|高校|大学', x):
+            continue
+        if tl is not None:
+            return None
+        m = DEBUT.match(x.rstrip('。'))
+        if not m:
+            return None
+        tl = [('0000-00-00', strip_gym(m[1]))]
+        rest = m[2].rstrip('。')
+        if not rest:
+            return None
+        for part in re.split(r'、', rest):
+            p = STEP.match(part)
+            if not p:
+                return None
+            on = M.nk(M.jname(p[1]))
+            ds = [d for d, o in fights if o == on]
+            k = int(p[2]) - 1 if p[2] else 0
+            if not ds or (len(ds) > 1 and not p[2]) or k >= len(ds):
+                return None
+            tl.append((ds[k], strip_gym(p[3])))
+    return tl
+
+
+def own(pages, obs, name, date):
+    """③ 選手ページ：その日の試合が戦績にある1人だけのページで、補足情報の移籍の流れ（無ければ頭の所属）を、
+    ほかの選手の戦績の括弧（その選手の所属）が全部支えるときだけ。"""
+    P = [p for p in pages.get(M.nk(re.sub(r'\s*\(.*', '', name or '')), []) if any(M.days(d, date) <= 1 for d, _ in p[2])]
+    if len(P) != 1:
+        return None
+    url, hg, fights, sents = P[0]
+    tl = timeline(fights, sents)
+    if tl is None and any(re.search(r'移籍|所属|ジム', x) and not re.search(r'アマチュア|アマ時代|高校|大学', x) for x in sents):
+        return None
+    if not tl:
+        if bad_gym(hg):
+            return None
+        tl = [('0000-00-00', hg)]
+        how = f'選手ページの頭の所属（補足情報に移籍の記述なし）'
+    else:
+        how = '選手ページの補足情報の移籍の流れ（' + '→'.join(f'{d[:10] if d[0] != "0" else "デビュー"} {g}' for d, g in tl) + '）'
+
+    def at(d):
+        g = ''
+        for s, x in tl:
+            if s <= d:
+                g = x
+        return g
+    L = obs.get(M.nk(re.sub(r'\s*\(.*', '', name or '')), [])
+    if not L or any(unicodedata.normalize('NFKC', at(d)) != unicodedata.normalize('NFKC', g) for d, g, _ in L):
+        return None
+    g = at(date)
+    if not g or bad_gym(g):
+        return None
+    return g, url, how + f'。ほかの選手の戦績の括弧 {len(L)} か所（{L[0][0]}〜{L[-1][0]}）が全部合う'
+
+
 def run(folders):
     obs = observations(folders)
+    pages = own_pages(folders)
     al, known = aliases(obs)
     for k in obs:
         obs[k] = [(d, al.get(g, g), u) for d, g, u in obs[k]]
@@ -153,7 +255,7 @@ def run(folders):
             f = r['fighter' + i]
             if not f or (r['date'], M.nk(f)) in have:
                 continue
-            x = find(obs, f, r['date'])
+            x = find(obs, f, r['date']) or own(pages, obs, f, r['date'])
             if x:
                 r['gym' + i] = x[0]
                 n += 1
@@ -184,7 +286,7 @@ def run(folders):
             f = r['fighter' + i]
             if not f or not r['date'] or (r['date'], M.nk(f)) in have:
                 continue
-            x = find(obs, f, r['date'])
+            x = find(obs, f, r['date']) or own(pages, obs, f, r['date'])
             if x:
                 addw.append({'date': r['date'], 'fighter': f, 'gym': x[0], 'source': x[1]})
                 have.add((r['date'], M.nk(f)))
