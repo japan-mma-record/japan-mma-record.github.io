@@ -289,7 +289,7 @@ def apply(out, verbose=True):
     byd = {}
     for o in out:
         byd.setdefault(o['date'], []).append(o)
-    add, ven, near = 0, 0, 0
+    add, ven, near, tm = 0, 0, 0, 0
     spell = {}
     for o in out:   # 新しく足す行の名前の字は、すでにある行の書き方にそろえる（髙→高など。サイトで同じ人が二人にならないように）
         for c in ('fighter1', 'fighter2'):
@@ -305,6 +305,9 @@ def apply(out, verbose=True):
                 if not o['venue'] and j['venue']:
                     o['venue'] = j['venue']
                     ven += 1
+                if o['winner'] == wj and not o['time'] and j['time'] and o['round'] == j['round'] and o['method'].split('（')[0] == j['method'].split('（')[0]:
+                    o['time'] = j['time']   # 同じ決まり手・同じ R で時間が空なら報告書の時間を入れる（作業2 2026-12-21）
+                    tm += 1
             continue
         if any({nk(o['fighter1']), nk(o['fighter2'])} & k for o in byd.get(j['date'], [])):
             near += 1
@@ -317,7 +320,7 @@ def apply(out, verbose=True):
         out.append(o)
         byd.setdefault(o['date'], []).append(o)
         add += 1
-    print('JBC の報告書から足した', add, '会場を入れた', ven, '名前の字が違うかもしれず足さない', near)
+    print('JBC の報告書から足した', add, '会場を入れた', ven, '時間を入れた', tm, '名前の字が違うかもしれず足さない', near)
     return out
 
 
