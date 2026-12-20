@@ -211,7 +211,17 @@ def parse(srcs):
                 txt = ' '.join(b['r1'] + b['r2'])
                 tn = ''
                 adv = [n for n, r in ((n1, b['r1']), (n2, b['r2'])) if '勝者扱い' in ''.join(r)]
-                if adv and not (b['w1'] or b['w2']):   # 引き分けで、優勢点などの規定で勝ち上がった選手
+                td = re.search(r'TD(?:前半)?\s*(\d+)R\s*(\d+)\'(\d+)"', txt)
+                if adv and not (b['w1'] or b['w2']) and len(adv) == 1 and td:
+                    # 偶然のバッティングなどで続行できなくなった負傷引き分け（TD）で、規定で勝ち上がった選手（作業2 2026-12-21）
+                    tn = f'規定により{adv[0]}の勝者扱い'
+                    win = 'draw'
+                    mt = ('引き分け（負傷）', td[1], f'{int(td[2])}:{td[3]}')
+                elif adv and not (b['w1'] or b['w2']) and len(adv) == 1 and not re.search(r'TD|負傷', txt) and len(b['scores']) == 3:
+                    tn = f'規定により{adv[0]}の勝者扱い'   # 判定の引き分けで、報告書に「判定」の字が無いもの
+                    win = 'draw'
+                    mt = method_of(['判定'], 'draw', b['scores'])
+                elif adv and not (b['w1'] or b['w2']):   # 引き分けで、優勢点などの規定で勝ち上がった選手
                     if len(adv) != 1 or not re.search(r'判定', txt) or re.search(r'TD|負傷', txt):
                         print('?? 規定の勝ち上がりが読めない', date, b['no'], n1, n2, txt)
                         skipped += 1
