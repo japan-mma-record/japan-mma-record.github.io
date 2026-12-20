@@ -26,6 +26,7 @@ import boxing_shinjinou as S   # noqa: E402
 
 D = S.D
 COLS = S.COLS
+REG4 = ('東日本', '西日本', '中日本', '西部日本')
 NOTGYM = re.compile(r'^(?:タイ|比|韓|韓国|インドネシア|中国|米|メキシコ|豪|モンゴル|ブラジル|フィリピン|台湾|ベネズエラ|コロンビア|南ア|英|仏|伊|ガーナ|ウガンダ|ケニア|不明|フリー)$')
 
 
@@ -193,11 +194,19 @@ def parse(src):
             continue
         a = rs[0]
         ok = True
+        onlystage = True
         for q in rs[1:]:
             same = W.nk(q['me']) == W.nk(a['me'])
             exp = a['res'] if same else {'win': 'loss', 'loss': 'win'}.get(a['res'], a['res'])
             if q['res'] != exp or q['T']['stage'] != a['T']['stage'] or q['T']['div'] != a['T']['div'] or q['T']['region'] != a['T']['region']:
                 ok = False
+            if q['res'] != exp or q['T']['div'] != a['T']['div'] or q['T']['region'] != a['T']['region'] or q['fy'] != a['fy']:
+                onlystage = False
+        if not ok and onlystage and a['T']['region'] in REG4 and all(q['T']['stage'] in ('予選', '準々決勝', '準決勝', '決勝') for q in rs):
+            # 勝敗・地区・階級・年度は合っていて回戦だけ名鑑どうしで違う：回戦を書かずに「〇〇級新人王戦」として入れる（作業2 2026-12-21）
+            T0 = a['T']
+            a = dict(a, T=dict(T0, stage='', final=False, title=T0['region'] + (T0['div'] + '級' if T0['div'] else '') + '新人王戦'))
+            ok = True
         if not ok:
             print('!! 名鑑どうしで食い違い', a['date'], a['me'], a['opp'], [(q['res'], q['h']) for q in rs])
             bad += 1
