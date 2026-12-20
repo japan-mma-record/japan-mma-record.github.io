@@ -157,8 +157,12 @@ def parse(src):
     import boxing_shinjinou as S   # 相手の記事の戦績表の国籍の欄の「{{JPN}}（ジム）」（作業6 の道具。作業5 2026-12-20）
     GC = S.index_cn(allp)
 
+    # 選手名鑑の全戦績の相手の欄の括弧から埋めた所属（fetchers/boxing_japan_meikan_gym.py。作業5 2026-12-21）。ほかで決まらないときだけ
+    GMK = {(m['kind'], m['date'], W.nk(m['fighter'])): m['gym'] for m in (W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'gyms_meikan.tsv'))
+                                                                           if os.path.exists(os.path.join(ROOT, 'data', 'boxing_japan', 'gyms_meikan.tsv')) else [])}
+
     def gym(name, page, date):
-        return gym0(name, page, date) or S.gym_cn(GC, allp, date, [name, page])
+        return gym0(name, page, date) or S.gym_cn(GC, allp, date, [name, page]) or GMK.get((CFG['kind'], date, W.nk(name)), '')
 
     def gym0(name, page, date):
         g = G.gym_of(GI, date, [name, page], CFG['kind'])
