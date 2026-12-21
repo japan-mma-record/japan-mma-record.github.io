@@ -236,6 +236,18 @@ def parse(src):
                     'gym1': gym(v['a'], pages[0], v['date']), 'gym2': gym(v['b'], next((p for p in pages if p != pages[0]), byname.get(W.nk(v['b']), '')), v['date'])})
     man = W.read_tsv(os.path.join(D, 'manual.tsv'))
     mk = W.read_tsv(os.path.join(D, 'meikan.tsv'))   # ボクシング選手名鑑の戦績から読んだ試合（fetchers/boxing_shinjinou_meikan.py。作業2 2026-12-20）
+    import boxing_shinjinou_meikan as MK   # 名鑑と記事で名前の字が違う人（ハリケーン風太／中岸風太 など）は記事の書き方にそろえる（merge と同じ。作業7 2026-12-21）
+    AL = MK.aliases(mk, [o for o in out])
+    for m in mk:
+        for n in ('fighter1', 'fighter2'):
+            if m[n] in AL:
+                m['tnote'] = m['tnote'].replace(m[n], AL[m[n]])
+                m[n] = AL[m[n]]
+    for o in out:   # 記事の備考に階級が無い試合は、名鑑の同じ試合の階級を使う（作業7 2026-12-21）
+        if not o['weight']:
+            h = next((m for m in mk if m['date'] == o['date'] and {W.nk(m['fighter1']), W.nk(m['fighter2'])} == {W.nk(o['fighter1']), W.nk(o['fighter2'])} and m['weight'] and m['event'] == o['event']), None)
+            if h:
+                o['weight'], o['title'], o['tnote'] = h['weight'], h['title'], h['tnote']
     for m in mk:   # 記事の戦績表にある試合（片方の名前が同じ・同じ日±2日・同じ階級）は記事のほうを使う
         if not any(W.days(o['date'], m['date']) <= 2 and {W.nk(m['fighter1']), W.nk(m['fighter2'])} & {W.nk(o['fighter1']), W.nk(o['fighter2'])} and (o['weight'] == m['weight'] or not o['weight'] or not m['weight']) for o in out):
             man.append(m)
@@ -267,6 +279,24 @@ def parse(src):
                 o[c] = re.sub(r'[ \u3000]', '', o[c])
     out.sort(key=lambda o: (o['date'], o['fighter1']))
     old = W.read_tsv(os.path.join(D, 'bouts.tsv'))
+    # 前の表に入っていて今回は空になった会場・時間・所属は残す（同じ日に片方の選手の名前が同じなら同じ試合。名前の書き方をそろえた試合でも消えないように。作業7 2026-12-21）
+    OI = {}
+    for q in old:
+        for a, b in (('1', '2'), ('2', '1')):
+            OI[(q['date'], W.nk(q['fighter' + a]))] = (q, a, b)
+    for o in out:
+        for a, b in (('1', '2'), ('2', '1')):
+            h = OI.get((o['date'], W.nk(o['fighter' + a])))
+            if not h:
+                continue
+            q, x, y = h
+            for c in ('venue', 'time'):
+                if not o[c] and q.get(c) and (c != 'time' or q['round'] == o['round']):
+                    o[c] = q[c]
+            for c, z in (('gym' + a, 'gym' + x), ('gym' + b, 'gym' + y)):
+                f = o['fighter' + c[-1]]
+                if not o[c] and q.get(z) and q[z] not in ('同', '西日本協会') and SM.get((o['date'], W.nk(f))) != '-':
+                    o[c] = q[z]
     if len(out) < len(old) * 0.97:
         raise SystemExit(f'!!! 読めた試合が前より大きく少ないので書き込まない（{len(old)} → {len(out)}）')
     os.makedirs(D, exist_ok=True)

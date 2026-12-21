@@ -244,7 +244,8 @@ def parse(src):
             if W.nk(o[c]) in NF:
                 o[c] = NF[W.nk(o[c])]
         for r in NR:
-            o['tnote'] = o['tnote'].replace(r['wrong'], r['right'])
+            if o['tnote'].startswith(r['wrong'] + 'が'):   # 名前の一部だけが同じ人（スラフ／ビアチェスラフ・ヤノフスキー）を直さない（作業7 2026-12-21）
+                o['tnote'] = r['right'] + o['tnote'][len(r['wrong']):]
     # JBC の公式の試合報告書（2024年から。data/boxing_japan/jbc.tsv、fetchers/boxing_japan_jbc.py）：空の会場・所属を埋め、決まり手・R・時間をそろえる（作業5 2026-12-21）
     import boxing_japan_jbc as JB
     JB.apply(out, CFG['kind'])

@@ -5,7 +5,8 @@
 「2008/08/30　○1RKO　山崎 浩一(明石)」の行がある。この見出しのある試合だけを読む。
 読み方（地区・回戦・階級・大会名）は fetchers/boxing_shinjinou.py の jtitle と同じ。
 
-  python3 fetchers/boxing_shinjinou_meikan.py parse <フォルダ>
+  python3 fetchers/boxing_shinjinou_meikan.py parse <フォルダ> [<フォルダ2> …]
+      （2つ目からのフォルダは「タイトルマッチ」「王座決定戦」の検索の RSS。別名〔旧名・リングネーム〕を見分けるのに使う。作業7 2026-12-21）
       … <フォルダ> の RSS（https://boxinglib.com/boxingmeikan/?s=新人王&feed=rss2&paged=N を textdump.yml〔links=html〕で取ったもの）を読み、
         data/boxing_shinjinou/meikan.tsv を作る（列は bouts.tsv と同じ）。
         boxing_shinjinou.py の parse が manual.tsv と同じように足す（Wikipedia の記事に同じ試合があれば記事のほうを使う）。
@@ -63,8 +64,56 @@ def blocks(content):
 LINE = re.compile(r'^(\d{4})/(\d{2})/(\d{2})\u3000+([○●△])\s*([^\u3000]*?)\u3000+(\S[^\u3000]*?)\s*\(([^()]*)\)\s*$')
 
 
+def lnorm(ln):
+    """戦績の行の書き方の揺れ（〇・全角の括弧・余分な空白・×〔無効試合〕）をそろえる（作業7 2026-12-21）"""
+    ln = re.sub(r'^(\d{4}/\d{2}/\d{2}) +(?=[○〇●△×])', '\\1\u3000', ln)
+    ln = re.sub(r'^(\d{4}/\d{2}/\d{2}\u3000+)〇', r'\1○', ln)
+    ln = re.sub(r'^(\d{4}/\d{2}/\d{2}\u3000+)×(?=[^\u3000]*無効)', r'\1△', ln)
+    ln = re.sub(r'\u3000 +', '\u3000', ln)
+    ln = re.sub(r'（([^（）]*)）$', r'(\1)', ln)
+    m = re.match(r'(\d{4}/\d{2}/\d{2}\u3000+[○●△][^\u3000]*\u3000+)(\S+)\u3000(\S+\([^()]*\))$', ln)   # 「小島　則行(ワタナベ)」
+    return m[1] + m[2] + ' ' + m[3] if m else ln
+
+
+# 見出しの地区の書き方。対抗戦は地区の順が選手ごとに違うので、1つの順にそろえる（作業7 2026-12-21）
+# 1965〜74年の対抗戦は、同じ日の同じ試合を「関西・中部日本」と「中日本・西日本」と書いた名鑑が混ざっているので「中日本・西日本」にそろえる
+PART = {'中日本': '中日本', '中部日本': '中日本', '中部': '中日本', '西日本': '西日本', '関西': '西日本', '西部日本': '西部日本', '西部': '西部日本'}
+ORD = ['中日本', '西日本', '西部日本']
+PAIR = re.compile(r'(中部日本|中部|中日本|西日本|関西|西部日本|西部)(?:新人王)?(?:[・･/／\-－―–‐]|対)(中部日本|中部|中日本|西日本|関西|西部日本|西部)(?!・)')
+
+
+def heading(h):
+    """見出し → jtitle と同じ辞書。jtitle が読まない書き方（西日本・中日本の対抗戦、「東日」「予戦」などの誤字、地区の無い西軍代表決定戦、回戦の無い「〇〇級新人王」）も読む"""
+    h = re.sub(r'^(19\d\d|20\d\d)度', r'\1年度', h)
+    h = h.replace('東日ライト', '東日本ライト').replace('東日スーパー', '東日本スーパー').replace('前日本', '全日本').replace('予戦', '予選').replace('回線', '回戦').replace('スーパフェザー', 'スーパーフェザー')
+    if re.search(r'日韓|英国|東洋|世界', h):
+        return None
+    m = PAIR.search(h)
+    if m and '対抗戦' in h and '西部対中・西日本' not in h:
+        a, b = sorted((PART[m[1]], PART[m[2]]), key=ORD.index)
+        T = S.jtitle(h[:m.start()] + '中日本・西部日本' + h[m.end():], None)
+        if T and a != b:
+            reg = a + '・' + b
+            for k in ('region', 'title', 'event'):
+                T[k] = T[k].replace('中日本・西部日本', reg)
+            return T
+        return None
+    T = S.jtitle(h, None)
+    if T:
+        return T
+    if re.search(r'新人王西軍代表決定', h) and not S.REG.search(h):
+        return S.jtitle(re.sub(r'^((?:19|20)\d\d年度)?', r'\1全日本', h, count=1), None)
+    m = re.fullmatch(r'((?:19|20)\d\d年度?)?(東日本|西日本|中日本|西部日本)([ァ-ヶー]+級)新人王', h)
+    if m:   # 回戦が書かれていない
+        T = S.jtitle(h + '予選', None)
+        if T:
+            T['stage'], T['title'] = '', T['title'][:-2] + '戦'
+        return T
+    return None
+
+
 def bout(ln):
-    m = LINE.match(ln)
+    m = LINE.match(lnorm(ln))
     if not m:
         return None
     date = f'{m[1]}-{m[2]}-{m[3]}'
@@ -100,7 +149,84 @@ def method(how, win, rnd, end):
     return mt
 
 
-def parse(src):
+INV = {'win': 'loss', 'loss': 'win'}
+
+
+def career(srcs):
+    """名鑑の全選手の全試合（見出しの有る無しに関係なく）。url → {'name', 'fights'}"""
+    P = {}
+    for src in srcs:
+        for u, c in items(src):
+            bl = blocks(c)
+            if u in P or not bl or not bl[0]:
+                continue
+            mh = re.match(r'(.*?)\(([A-Za-z][^()]*)\)\s*\(([^()]*)\)', bl[0][0])
+            if mh:
+                P[u] = {'name': jname(mh[1]), 'fights': [x for b in bl for x in map(bout, b) if x]}
+    return P
+
+
+def othernames(P):
+    """旧名・リングネーム・字の違い（作業7 2026-12-21）：A の名鑑に「その日の相手 X」（X の名鑑は無い）、Y の名鑑に「同じ日の相手 A」があり、勝敗が裏返しなら X＝Y。
+       2試合以上で確かめられたもの、または1試合でも R が同じで名前に同じ字があるものだけ。(url, 日付, X) → Y の url"""
+    N = {W.nk(p['name']) for p in P.values()}
+    known = {u: {W.nk(p['name'])} for u, p in P.items()}
+    day = {}
+    for u, p in P.items():
+        for f in p['fights']:
+            day.setdefault(f['date'], []).append((u, f))
+    C = {}
+    for _ in range(3):
+        C, n = {}, 0
+        for u, p in P.items():
+            for f in p['fights']:
+                if W.nk(f['opp']) in N:
+                    continue
+                for v, g in day[f['date']]:
+                    if v != u and W.nk(g['opp']) in known[u] and g['res'] == INV.get(f['res'], f['res']) and W.nk(P[v]['name']) != W.nk(p['name']):
+                        C.setdefault((f['opp'], v), []).append((f['date'], u, f['round'] == g['round']))
+        for (x, v), e in C.items():
+            if W.nk(x) not in known[v] and (len(e) >= 2 or e[0][2] and set(re.sub(r'[\sー・]', '', x)) & set(P[v]['name'])):
+                known[v].add(W.nk(x))
+                n += 1
+        if not n:
+            break
+    M = {}
+    for (x, v), e in C.items():
+        if W.nk(x) in known[v]:
+            for d, u, _ in e:
+                M.setdefault((u, d, x), set()).add(v)
+    return {k: next(iter(v)) for k, v in M.items() if len(v) == 1}
+
+
+def site_names():
+    """サイトの表に今ある名前の数（Wikipedia の記事の新人王戦は 100 と数える）。同じ人の名前は多いほうの書き方にそろえる"""
+    n = {}
+    for t in ('boxing', 'boxing_japan', 'boxing_opbf', 'boxing_shinjinou'):
+        for r in W.read_tsv(os.path.join(S.ROOT, 'data', t, 'bouts.tsv')):
+            if t == 'boxing_shinjinou' and 'wikipedia' not in r['url']:
+                continue
+            for c in ('fighter1', 'fighter2'):
+                k = W.nk(re.sub(r'\s*\(.*', '', r[c]))
+                n[k] = n.get(k, 0) + (100 if t == 'boxing_shinjinou' else 1)
+    return n
+
+
+def parse(srcs):
+    src = srcs[0]
+    P = career(srcs)
+    ON = othernames(P)
+    SN = site_names()
+    label = {}   # 名鑑の url → サイトで使う名前
+    for (u, d, x), v in ON.items():
+        cur = label.get(v, P[v]['name'])
+        if SN.get(W.nk(x), 0) > SN.get(W.nk(cur), 0):
+            label[v] = x
+    for r in W.read_tsv(os.path.join(D, 'names.tsv')):   # 名鑑の頁の名前そのものの字の誤り
+        for v, p in P.items():
+            if p['name'] == r['wrong']:
+                label[v] = r['right']
+    print('別名が分かった試合', len(ON), 'サイトの名前に替えた人', [(P[v]['name'], n) for v, n in label.items()])
     rows, seen = [], set()
     title, real = {}, {}
     for url, c in items(src):
@@ -123,7 +249,7 @@ def parse(src):
             hs = [i for i, ln in enumerate(b) if ln.startswith('■')]
             for k, i in enumerate(hs):
                 h = b[i][1:].strip()
-                T = S.jtitle(h, None)
+                T = heading(h)
                 if not T:
                     continue
                 y = re.match(r'(19\d\d|20\d\d)年度', h)
@@ -137,15 +263,59 @@ def parse(src):
                         lines[-1]['note'] = lines[-1].get('note', '') + ln
                 if T['stage'] not in ('予選', '準々決勝'):
                     lines = lines[:1]
-                for x in lines:
+                for nl, x in enumerate(lines):
+                    x['nl'] = nl
                     y0, m0 = int(x['date'][:4]), int(x['date'][5:7])
                     fy = y0 - 1 if m0 <= 3 else y0
+                    if x['date'] == '1957-04-21':   # 1956年度の全日本新人王決定戦（5階級の名鑑の見出しが全部「1956年度」）
+                        m0 = 3
                     if y and not (int(y[1]) == y0 or int(y[1]) == y0 - 1 and m0 <= 3):   # 年の初め（1〜3月）の試合は、その年か前の年の年度
                         print('年度が見出しと違う', url, h, x['date'])
-                        rows.append(dict(x, me=me, url=url, T=T, h=h, fy=None, ybad=True))   # 相手の名鑑に同じ日の同じ試合があるときだけ使う
+                        rows.append(dict(x, opp0=x['opp'], me=me, url=url, T=T, h=h, fy=None, ybad=True))   # 相手の名鑑に同じ日の同じ試合があるときだけ使う
                         continue
-                    rows.append(dict(x, me=me, url=url, T=T, h=h, fy=int(y[1]) if y else fy))
+                    rows.append(dict(x, opp0=x['opp'], me=me, url=url, T=T, h=h, fy=int(y[1]) if y else fy))
     # 同じ試合（両方の名鑑）をまとめる
+    pre = title   # 名鑑の頁の名前
+    title = {u: label.get(u, n) for u, n in title.items()}
+    lab = {}   # 名鑑の頁の名前 → サイトの名前（同じ名前の頁が1つだけのもの）
+    cntn = {}
+    for u, p in P.items():
+        cntn[W.nk(p['name'])] = cntn.get(W.nk(p['name']), 0) + 1
+    for u, n in label.items():
+        if cntn[W.nk(P[u]['name'])] == 1:
+            lab[W.nk(P[u]['name'])] = n
+    for r in rows:
+        r['me'] = title[r['url']]
+        v = ON.get((r['url'], r['date'], r['opp']))
+        if v:
+            r['opp'] = label.get(v, P[v]['name'])
+        else:
+            r['opp'] = lab.get(W.nk(r['opp']), r['opp'])
+    # 見出しの年度と日付が合わない試合の日付の確かめ（作業7 2026-12-21）
+    #  ①相手の名鑑（見出しの有る無しに関係なく）に同じ日・裏返しの勝敗の同じ試合がある  ②同じ日・同じ地区の新人王戦が、年度の合う見出しでほかにある
+    #  見出しのすぐ下の1試合目だけ（2試合目からは新人王戦でない試合が続いていることが多い）
+    FD = {}
+    for u, p in P.items():
+        for f in p['fights']:
+            v = ON.get((u, f['date'], f['opp']))
+            FD.setdefault((f['date'], W.nk(p['name'])), []).append((W.nk(P[v]['name']) if v else W.nk(f['opp']), f['res']))
+    goodday = {}
+    for r in rows:
+        if not r.get('ybad'):
+            goodday.setdefault((r['date'], r['T']['region']), set()).add(r['fy'])
+    for r in rows:
+        if not r.get('ybad') or r['nl']:
+            continue
+        me0, opp0 = W.nk(pre[r['url']]), next((W.nk(P[v]['name']) for v in [ON.get((r['url'], r['date'], r['opp0']))] if v), W.nk(r['opp0']))
+        ok = (me0, INV.get(r['res'], r['res'])) in FD.get((r['date'], opp0), [])
+        gd = goodday.get((r['date'], r['T']['region']), set())
+        y0, m0 = int(r['date'][:4]), int(r['date'][5:7])
+        if len(gd) == 1:
+            r['fy2'] = next(iter(gd))
+        elif ok and m0 > 3 and not gd:
+            r['fy2'] = y0
+        if r.get('fy2'):
+            print('年度を日付から決めた', r['date'], r['me'], r['opp'], r['h'], '→', r['fy2'], '相手の名鑑' if ok else '', '同じ日の同じ地区' if gd else '')
     byname = {}
     for u, n in title.items():
         byname.setdefault(W.nk(n), set()).add(u)
@@ -188,12 +358,16 @@ def parse(src):
     for r in rows:
         k = (r['date'], frozenset((W.nk(r['me']), W.nk(r['opp']))))
         G.setdefault(k, []).append(r)
+    PK = W.read_tsv(os.path.join(D, 'meikan_pick.tsv'))
     out, bad = [], 0
     byday = {}
     for k in G:
         if any(not q.get('ybad') for q in G[k]) or len({W.nk(q['me']) for q in G[k]}) >= 2:   # 年度の合わない見出しの行が1つだけの試合は数えない
             byday.setdefault(k[0], []).append(k)
     for k, rs in sorted(G.items(), key=lambda kv: kv[0][0]):
+        if all(q['nl'] for q in rs):   # 「予選」の見出しの下の2試合目から（名鑑の空行が抜けて、敗退したあとの新人王戦でない試合が続いているもの）は入れない。相手の名鑑に見出しがあれば使う（作業7 2026-12-21）
+            print('見出しの下の2試合目からなので入れない', k[0], rs[0]['me'], rs[0]['opp'], rs[0]['h'])
+            continue
         if any(not q.get('ybad') for q in rs):
             rs = [q for q in rs if not q.get('ybad')]   # 年度の合う見出しの行があれば、合わない行は使わない（前と同じ）
         # 同じ日に、片方の選手が別の字の相手と新人王戦をしている（＝相手の名前の字が名鑑どうしで違う）ものは入れない
@@ -201,6 +375,20 @@ def parse(src):
             print('!! 名前の字が名鑑どうしで違う', k[0], [sorted(k2[1]) for k2 in byday.get(k[0], []) if k2[1] & k[1]])
             bad += 1
             continue
+        if any(q['T']['stage'] for q in rs):
+            rs = [q for q in rs if q['T']['stage']]   # 回戦の書かれていない見出しは、相手の名鑑に回戦があればそちらを使う
+        # 勝敗・階級は合っていて、対抗戦の地区の組か「西軍代表決定戦」かだけが違う：同じ日のほかの試合の見出しに多いほう（作業7 2026-12-21）
+        kinds = {(q['T']['region'], q['T']['stage']) for q in rs}
+        if len(kinds) == 2 and len({q['T']['div'] for q in rs}) == 1 and all(s in ('対抗戦', '西軍代表決定戦') for _, s in kinds):
+            cnt = {kd: len({k2 for k2, r2 in G.items() if k2[0] == k[0] and k2 != k and any((q['T']['region'], q['T']['stage']) == kd for q in r2)}) for kd in kinds}
+            hi, lo = sorted(kinds, key=lambda kd: -cnt[kd])
+            if cnt[hi] > cnt[lo]:
+                T1 = next(q['T'] for q in rs if (q['T']['region'], q['T']['stage']) == hi)
+                rs = [dict(q, T=T1) for q in rs]
+                print('対抗戦の書き方を同じ日の多いほうに', k[0], rs[0]['me'], rs[0]['opp'], hi, cnt)
+        pk = next((f for f in PK if f['date'] == k[0] and frozenset((W.nk(f['fighter1']), W.nk(f['fighter2']))) == k[1]), None)
+        if pk:   # 見出しが食い違う試合で、前後の試合（ほかの選手の名鑑）から正しい見出しが分かるもの（meikan_pick.tsv）
+            rs = [dict(q, T=heading(pk['heading'])) for q in rs]
         a = rs[0]
         ok = True
         onlystage = True
@@ -223,12 +411,16 @@ def parse(src):
         if any(q.get('ybad') for q in rs):
             # 見出しの年度と日付が合わない行：両方の選手の名鑑に同じ日の試合があれば日付は確か。年度は合っている方の見出し、
             # どちらも合わなければ試合の日の年（1〜3月は前の年度か決められないので入れない）（作業2 2026-12-21）
-            if len({W.nk(q['me']) for q in rs}) < 2:
+            f2 = {q['fy2'] for q in rs if q.get('fy2')}
+            if not any(not q.get('ybad') for q in rs) and len(f2) == 1:
+                rs = [dict(q, fy=next(iter(f2)), ybad=False) for q in rs]
+                a = dict(a, fy=next(iter(f2)))
+            elif len({W.nk(q['me']) for q in rs}) < 2:
                 bad += 1
                 continue
             good = [q for q in rs if not q.get('ybad')]
             if good:
-                a = good[0]
+                a = dict(good[0], T=a['T'])
             elif int(a['date'][5:7]) > 3:
                 a = dict(a, fy=int(a['date'][:4]))
             else:
@@ -341,7 +533,7 @@ def merge():
 
 if __name__ == '__main__':
     if len(sys.argv) >= 3 and sys.argv[1] == 'parse':
-        parse(sys.argv[2])
+        parse(sys.argv[2:])
     elif len(sys.argv) >= 2 and sys.argv[1] == 'merge':
         merge()
     else:
