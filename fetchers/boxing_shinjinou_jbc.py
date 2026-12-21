@@ -10,6 +10,8 @@ JBC の「試合結果」（https://jbc.or.jp/result/、2024年1月から）の�
   python3 fetchers/boxing_shinjinou_jbc.py index <フォルダ>…
       … 全部の興行（新人王戦のない興行も）の日付・会場・見出し・対戦の一覧 data/boxing_shinjinou/jbc_cards.tsv を作る。
         2006年7月〜2023年12月は月ごとの PDF（https://jbc.or.jp/wp_jbc/wp-content/uploads/2024/{07,08,09}/YYMM.pdf）。
+  python3 fetchers/boxing_shinjinou_jbc.py fill <フォルダ>…
+      … 空の会場・所属・KO の時間を報告書の全試合から埋める表 data/boxing_shinjinou/jbc_fill.tsv を作る（merge・parse で当たる）。
   python3 fetchers/boxing_shinjinou_jbc.py merge
       … jbc.tsv を data/boxing_shinjinou/bouts.tsv に当てる（boxing_shinjinou.py の parse の最後でも同じことをする）。
 
@@ -158,8 +160,8 @@ def read_pdf(path, pages=None):
             cls = col(sp, y, 60, 87, 8)
             w1 = [1 for xx, yy, xe, sz2, tt in sp if y - 14 <= yy <= y + 21 and 78 <= xx < 108 and tt.startswith('勝')]
             w2 = [1 for xx, yy, xe, sz2, tt in sp if y - 14 <= yy <= y + 21 and 365 <= xx < 393 and tt.startswith('勝')]
-            g1 = ''.join(t2[1:] if t2.startswith('勝') else t2 for t2 in col(sp, y, 85, 146, 7.5, 12.5) if t2 != '勝')
-            g2 = ''.join(t2[1:] if t2.startswith('勝') else t2 for t2 in col(sp, y, 370, 430, 7.5, 12.5) if t2 != '勝')
+            g1 = gym_of(sp, y, 85, 146)
+            g2 = gym_of(sp, y, 370, 430)
             n1 = col(sp, y, 146, 220, 9.5)
             n2 = col(sp, y, 430, 505, 9.5)
             r1 = col(sp, y, 292, 360, 0, 9)
@@ -169,6 +171,15 @@ def read_pdf(path, pages=None):
     return date, venue, head, bouts
 
 
+def gym_of(sp, y, x0, x1):
+    """所属。長いジム名は小さい字（6pt など。「白井・具志堅スポーツ」）で書かれているので、ふつうの大きさで読めないときは小さい字も読む（作業2 2026-12-22）。"""
+    for lo in (7.5, 3):
+        g = ''.join(t if t in ('勝又', '勝輝') else t[1:] if t.startswith('勝') else t for t in col(sp, y, x0, x1, lo, 12.5) if t != '勝')
+        if g.strip('※ '):
+            return g
+    return ''
+
+
 def clean_name(s):
     s = s.replace('※', '').strip()
     if re.fullmatch(r'[\u3005\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ffー]+[ \u3000]+[\u3005\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ffー]+', s):
@@ -176,7 +187,8 @@ def clean_name(s):
     return s
 
 
-GYMFIX = {'J関門APAN': '関門JAPAN', '竹原慎&二畑山隆則': '竹原&畑山'}   # 2行に分かれた所属の字の順が崩れて読めるもの
+GYMFIX = {'O名駅HSHIMA': '名駅OHSHIMA', '竹原慎&二畑山隆則': '竹原慎二&畑山隆則', 'EBISUKs’BOX': "EBISU K's BOX", 'EBISUK’sBOX': "EBISU K's BOX", 'DANGANAOKI': 'DANGAN AOKI', '仲里ATS・UMI': '仲里・ATSUMI', 'Boy’s水戸': "Boy's水戸",
+          'スペKース': 'スペースK', 'K大里NUCKLE': '大里KNUCKLE', 'R湘南YUJU': '湘南RYUJU', 'KW&': 'K&W', 'J関門APAN': '関門JAPAN', '竹原慎&二畑山隆則': '竹原&畑山'}   # 2行に分かれた所属の字の順が崩れて読めるもの
 
 
 def clean_gym(s):
@@ -193,19 +205,24 @@ def ven_of(v):
 def month_url(f):
     """月ごとの PDF（…uploads_2024_08_1811_pdf.pdf）の URL。"""
     m = re.search(r'uploads_(\d{4})_(\d\d)_(\d{4}(?:_\d)?)_pdf', os.path.basename(f))
-    return f"https://jbc.or.jp/wp_jbc/wp-content/uploads/{m[1]}/{m[2]}/{m[3].replace('_', '-')}.pdf" if m else ''
+    if m:
+        return f"https://jbc.or.jp/wp_jbc/wp-content/uploads/{m[1]}/{m[2]}/{m[3].replace('_', '-')}.pdf"
+    m = re.fullmatch(r'https_jbc_or_jp_(\d{4})_e5_b9_b4(\d{1,2})_e6_9c_88_e5_88_86_\.pdf', os.path.basename(f))   # 一覧の「2007年01月分」のページそのものが PDF の月（作業2 2026-12-22）
+    return f'https://jbc.or.jp/{m[1]}%e5%b9%b4{m[2]}%e6%9c%88%e5%88%86/' if m else ''
 
 
 def index(srcs):
     """全部の興行の一覧 data/boxing_shinjinou/jbc_cards.tsv（date, venue, heading, url, fighters）。新人王戦の印が無くて読まなかった試合の会場を入れるのに使う。
     日本王座・OPBF・世界戦の会場や日付を確かめるのにも使える（作業2 2026-12-21）。"""
     out = {}
+    for r in read_tsv(os.path.join(D, 'jbc_cards.tsv')):   # 前に読んだ興行は残して足す（作業2 2026-12-22）
+        out[r['date'], r['venue'], r['fighters'].split('×')[0]] = [r[c] for c in ('date', 'venue', 'heading', 'url', 'fighters')]
     for s in srcs:
         for f in sorted(glob.glob(os.path.join(s, '*.pdf'))):
             for date, venue, head, bouts in events(f):
                 if date and venue and bouts:
                     fs = '、'.join(f"{clean_name(b['n1'])}×{clean_name(b['n2'])}" for b in bouts)
-                    out[date, venue, bouts[0]['n1']] = [date, ven_of(venue), ' '.join(head), month_url(f), fs]
+                    out[date, ven_of(venue), fs.split('×')[0]] = [date, ven_of(venue), ' '.join(head), month_url(f), fs]
     with open(os.path.join(D, 'jbc_cards.tsv'), 'w', encoding='utf-8', newline='') as fp:
         fp.write('date\tvenue\theading\turl\tfighters\n')
         for r in sorted(out.values()):
@@ -330,6 +347,74 @@ def parse(srcs):
     print('JBC の報告書の新人王戦', len(rows), '試合', '読めずに外した', skipped)
 
 
+FILL = ['date', 'fighter1', 'fighter2', 'winner', 'venue', 'method', 'round', 'time', 'gym1', 'gym2', 'url']
+
+
+def fill(srcs):
+    """bouts.tsv の空の会場・所属・KO の時間を、報告書の全試合（○印のない試合も）から埋める表 data/boxing_shinjinou/jbc_fill.tsv を作る（作業2 2026-12-22）。
+    同じ日・両方の名前が同じ試合だけ。前からある行は残す。勝者が違う試合は出すだけで書かない。"""
+    nm = {r['wrong']: r['right'] for r in read_tsv(os.path.join(D, 'names.tsv'))}
+    need = {}
+    for o in read_tsv(os.path.join(D, 'bouts.tsv')):
+        if not o['venue'] or not o['gym1'] or not o['gym2'] or ('KO' in o['method'] and not o['time'] and '終了' not in o['method']):
+            need[o['date'], frozenset((nk(o['fighter1']), nk(o['fighter2'])))] = o
+    p = os.path.join(D, 'jbc_fill.tsv')
+    out = {(r['date'], r['fighter1'], r['fighter2']): r for r in read_tsv(p)}
+    for s in srcs:
+        urls = {}
+        if os.path.exists(os.path.join(s, 'urls.tsv')):
+            urls = dict(ln.rstrip('\n').split('\t') for ln in open(os.path.join(s, 'urls.tsv'), encoding='utf-8'))
+        for f in sorted(glob.glob(os.path.join(s, '*.pdf'))):
+            for date, venue, head, bouts in events(f):
+                for b in bouts:
+                    n = [nm.get(x, x) for x in (clean_name(b['n1']), clean_name(b['n2']))]
+                    o = need.get((date, frozenset((nk(n[0]), nk(n[1])))))
+                    if not o or not all(n):
+                        continue
+                    sw = nk(n[0]) != nk(o['fighter1'])
+                    win = '' if b['w1'] == b['w2'] else '1' if b['w1'] != sw else '2'
+                    if win and win != o['winner']:
+                        print('!! 勝者が報告書と違う', date, o['fighter1'], o['fighter2'], o['winner'], win)
+                        continue
+                    mt = (method_of(b['r1'] if b['w1'] else b['r2'], '1' if b['w1'] else '2', b['scores']) if win else None) or ('', '', '')
+                    g = [clean_gym(b['g1']), clean_gym(b['g2'])]
+                    if sw:
+                        g.reverse()
+                    r = {'date': date, 'fighter1': o['fighter1'], 'fighter2': o['fighter2'], 'winner': o['winner'], 'venue': ven_of(venue or ''),
+                         'method': mt[0], 'round': mt[1], 'time': mt[2], 'gym1': g[0], 'gym2': g[1],
+                         'url': urls.get(os.path.basename(f)) or month_url(f)}
+                    out[date, o['fighter1'], o['fighter2']] = {c: (re.sub(r'\s+', ' ', r[c])).strip() for c in FILL}
+    with open(p, 'w', encoding='utf-8', newline='') as fp:
+        fp.write('\t'.join(FILL) + '\n')
+        for k in sorted(out):
+            fp.write('\t'.join(out[k][c] for c in FILL) + '\n')
+    print('jbc_fill.tsv', len(out), '試合')
+
+
+def apply_fill(out):
+    """jbc_fill.tsv を当てる：空の会場・所属、時間の空の KO・TKO（決まり手・R・時間を公式の報告書に合わせる）。"""
+    t = {(r['date'], frozenset((nk(r['fighter1']), nk(r['fighter2'])))): r for r in read_tsv(os.path.join(D, 'jbc_fill.tsv'))}
+    n = {'会場': 0, '所属': 0, '時間': 0}
+    for o in out:
+        r = t.get((o['date'], frozenset((nk(o['fighter1']), nk(o['fighter2'])))))
+        if not r:
+            continue
+        sw = nk(r['fighter1']) != nk(o['fighter1'])
+        if not o['venue'] and r['venue']:
+            o['venue'] = r['venue']
+            n['会場'] += 1
+        for c in '12':
+            g = r['gym' + ({'1': '2', '2': '1'}[c] if sw else c)]
+            if not o.get('gym' + c) and g:
+                o['gym' + c] = g
+                n['所属'] += 1
+        w = {'1': '2', '2': '1'}.get(r['winner'], r['winner']) if sw else r['winner']
+        if o['winner'] == w and 'KO' in o['method'] and not o['time'] and 'KO' in r['method'] and '終了' not in o['method'] and (r['time'] or '終了' in r['method']):
+            o['method'], o['round'], o['time'] = r['method'], r['round'], r['time']
+            n['時間'] += 1
+    print('報告書の全試合の表（jbc_fill.tsv）から', n)
+
+
 def read_tsv(p):
     if not os.path.exists(p):
         return []
@@ -420,6 +505,8 @@ def apply(out, verbose=True, src='jbc.tsv'):
         out.append(o)
         byd.setdefault(o['date'], []).append(o)
         add += 1
+    if src == 'jbc.tsv':
+        apply_fill(out)
     print(src, 'から足した', add, '会場を入れた', ven, '時間を入れた', tm, '所属を入れた', gy, '名前の字が違うかもしれず足さない', near)
     return out
 
@@ -469,6 +556,8 @@ if __name__ == '__main__':
         parse(sys.argv[2:])
     elif len(sys.argv) >= 3 and sys.argv[1] == 'index':
         index(sys.argv[2:])
+    elif len(sys.argv) >= 3 and sys.argv[1] == 'fill':
+        fill(sys.argv[2:])
     elif len(sys.argv) >= 2 and sys.argv[1] == 'merge':
         merge()
     else:
