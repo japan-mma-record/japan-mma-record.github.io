@@ -235,6 +235,17 @@ def alias(n):
     return ALIAS.get(norm(n).lower(), n) if n else n
 
 
+BXPER = {}
+
+
+def bxper(n, d):
+    """ボクシングの同じ人の名前（data/boxing/person.tsv）。日付が範囲の中なら、まとめた先の名前。"""
+    for lo, hi, to in BXPER.get(norm(n), ()):
+        if lo <= (d or '') <= hi:
+            return to
+    return n
+
+
 def add_sherdog_only(site, events, bouts, fighters, today=None):
     """海外の記録サイトにしか無い日本の大会を、あちらの記録を出典として自動で足す（2026-12-09・66回目。年明けから Claude が手で足さなくなるため）。
     足すのは、日本で開かれた大会（と、これまで続けて載せてきた海外の団体の大会）で、日付が site.json の sherdog_auto_from（なければ 2026-11-01）から3日前までのもの、勝者の入った試合があり、
@@ -1529,12 +1540,17 @@ def load():
     # 大会の id：同じ日・同じ会場の世界戦の大会（bx＋日付）があればそこに入れる。無ければ 団体の頭（bj・bo・bs）＋日付（同じ日に別の会場なら -2・-3）。
     # 世界戦の大会に入った試合は、世界戦の勝ち負け（下の bxw）には数えない（'_bxo'）。MMA の戦績には数えない（ルールは「ボクシング」）
     _vk = lambda v: re.sub(r'[\s・　]', '', v or '')
+    # リングネーム・書き方の違う同じ人（data/boxing/person.tsv：name, to, from, until, source, note。日付の範囲の中だけ）。試合での名前はそのまま、選手ページを1つにする（作業5 2026-12-21）
+    global BXPER
+    BXPER = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'boxing', 'person.tsv')):
+        BXPER[norm(r['name'])].append((r.get('from') or '', r.get('until') or '9999', r['to'].strip()))
     _seen = {}   # 日本王座と OPBF の統一戦などは両方の表にあるので1試合にまとめ、題を「OPBF東洋太平洋・日本〇〇級…」にする
     for _pk, _hd in (('boxing_japan', 'bj'), ('boxing_opbf', 'bo'), ('boxing_shinjinou', 'bs')):
         _no = collections.Counter()
         for r in read_tsv(os.path.join(DATA, _pk, 'bouts.tsv')):
             d, v = r['date'], r.get('venue') or ''
-            _key = (d, frozenset((norm(r['fighter1']), norm(r['fighter2']))))
+            _key = (d, frozenset((norm(bxper(r['fighter1'], d)), norm(bxper(r['fighter2'], d)))))
             if _key in _seen:
                 _b = _seen[_key]
                 if _pk == 'boxing_opbf' and 'OPBF' not in _b['title']:
@@ -3170,14 +3186,15 @@ def main():
     for e in ev:
         for b in bouts[e['event_id']]:
             for k in ('1', '2') if b.get('_bx') or b.get('_bxo') else ():   # 日本王座・OPBF・新人王も同じ（作業4）
-                n = norm(b[f'fighter{k}'])
+                _pn = bxper(b[f'fighter{k}'], e['date'])
+                n = norm(_pn)
                 if n in _bxsame:
                     h = sorted(_bxhit[n], key=lambda x: (not x.startswith('f'), x))
                     b[f'fighter{k}_id'] = SAMEID.get(n.lower()) or (h[0] if h else '')
                 else:
                     nid = 'n' + hashlib.md5(('ボクシング|' + n).encode()).hexdigest()[:9]
                     b[f'fighter{k}_id'] = nid
-                    fighters.setdefault(nid, b[f'fighter{k}'])
+                    fighters.setdefault(nid, _pn)
     # 選手番号のない名前にも選手ページを作る（同じ名前の試合を名前だけでまとめる。番号は n＋名前から作る）
     for e in ev:
         for b in bouts[e['event_id']]:

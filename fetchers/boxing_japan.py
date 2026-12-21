@@ -103,6 +103,21 @@ def bouts_of(page, x):
     return out
 
 
+_PER = []
+
+
+def person(name, date):
+    """リングネーム・書き方の違う同じ人（data/boxing/person.tsv：name, to, from, until, source, note。作業5 2026-12-21 7回目）。その日の、まとめた先の名前（比べる形）。"""
+    if not _PER:
+        _PER.append({})
+        for r in W.read_tsv(os.path.join(ROOT, 'data', 'boxing', 'person.tsv')):
+            _PER[0].setdefault(W.nk(r['name']), []).append(r)
+    for r in _PER[0].get(W.nk(name), []):
+        if r['from'] <= date and (not r['until'] or date <= r['until']):
+            return W.nk(r['to'])
+    return W.nk(name)
+
+
 def parse(src):
     P = json.load(open(os.path.join(src, 'pages.json'), encoding='utf-8'))
     M = json.load(open(os.path.join(src, 'more.json'), encoding='utf-8'))
@@ -226,9 +241,25 @@ def parse(src):
         out.append({'date': v['date'], 'venue': ven, 'fighter1': v['a'], 'fighter2': v['b'], 'winner': win, 'method': method, 'round': r['round'], 'time': r['time'],
                     'weight': T['div'] + '級', 'title': title, 'tnote': tn, 'url': ' '.join('https://ja.wikipedia.org/wiki/' + urllib.parse.quote(p.replace(' ', '_')) for p in pages),
                     'gym1': gym(v['a'], pages[0], v['date']), 'gym2': gym(v['b'], next((p for p in pages if p != pages[0]), byname.get(W.nk(v['b']), '')), v['date'])})
+    # 記事の戦績表の日付・R などの書き間違いの直し（data/boxing_japan/fixes.tsv：kind, date, fighter, field, value, source。作業5 2026-12-21 7回目）。手で足す行と比べる前に直す
+    used = set()
+    FX = [x for x in W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'fixes.tsv')) if x['kind'] == CFG['kind']]
+    for o in out:
+        for i, x in enumerate([x for x in FX if x['date'] == o['date'] and W.nk(x['fighter']) in (W.nk(o['fighter1']), W.nk(o['fighter2']))]):
+            o.setdefault('_fx', []).append(x)
+        for x in o.pop('_fx', []):
+            o[x['field']] = x['value']
+            used.add(id(x))
+    for x in FX:
+        if id(x) not in used:
+            print('当たらなかった直し（記事が直ったなら消してよい）', x['date'], x['fighter'], x['field'])
     man = W.read_tsv(os.path.join(D, 'manual.tsv'))
+    nman, mans = [0, 0], []
+    PAGE = {}
+    for t in allp:
+        PAGE.setdefault(W.nk(re.sub(r'\s*\(.*', '', t)), t)
     for m in man:
-        if any(W.days(o['date'], m['date']) <= 2 and {W.nk(m['fighter1']), W.nk(m['fighter2'])} == {W.nk(o['fighter1']), W.nk(o['fighter2'])} for o in out):
+        if any(W.days(o['date'], m['date']) <= 2 and {person(m['fighter1'], m['date']), person(m['fighter2'], m['date'])} == {person(o['fighter1'], o['date']), person(o['fighter2'], o['date'])} for o in out):
             print('手で足した行は、もう記事の戦績表にある', m['date'], m['fighter1'], m['fighter2'])
             continue
         o = {c: m.get(c, '') or '' for c in COLS}
@@ -236,6 +267,7 @@ def parse(src):
             if not o['gym' + n]:
                 o['gym' + n] = gym(o['fighter' + n], byname.get(W.nk(o['fighter' + n]), ''), o['date'])
         out.append(o)
+        mans.append(o)
     # 名前の字の直し（data/boxing_japan/names.tsv：wrong, right, source。記事の題と公式〔JBC の報告書・本人の SNS〕の字が違う人。作業5 2026-12-21）
     NR = W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'names.tsv'))
     NF = {W.nk(r['wrong']): r['right'] for r in NR}
@@ -249,6 +281,26 @@ def parse(src):
     # JBC の公式の試合報告書（2024年から。data/boxing_japan/jbc.tsv、fetchers/boxing_japan_jbc.py）：空の会場・所属を埋め、決まり手・R・時間をそろえる（作業5 2026-12-21）
     import boxing_japan_jbc as JB
     JB.apply(out, CFG['kind'])
+    for o in mans:
+        # 手で足した行（名鑑など）の空の会場・時間を、選手の記事の本文のその日の文から（作業5 2026-12-21 7回目）。相手の名前（名字）が同じ文にあるときだけ
+        ss = []
+        for a, b in (('1', '2'), ('2', '1')):
+            pg = PAGE.get(W.nk(o['fighter' + a])) or PAGE.get(person(o['fighter' + a], o['date']))
+            opp = re.split(r'[・ 　]', o['fighter' + b])[-1]
+            opp = opp[:2] if re.match(r'^[一-龥々]{3,}$', opp) else opp
+            ss += [q for q in I.get((pg, o['date']), []) if pg and opp in re.split(r'\d+月\s?\d+日', q[:220])[0 if not re.match(r'\s*(?:\d{4}年)?\d+月', q) else 1]]
+        if ss and not o['venue']:
+            v = re.sub(r'^.*(?:選ばれ|連勝で|[都道府県市区]の)', '', W.prose_venue(ss))
+            v = {'大学講堂': ''}.get(v, v)   # 「日本大学講堂」の頭が切れたもの
+            if v:
+                o['venue'] = W.jploc_pref(v, [])
+                nman[0] += 1
+        if ss and not o['time'] and o['round'] and re.search('KO', o['method']):
+            ts = {f'{int(x[1])}:{int(x[2] or 0):02d}' for q in ss for x in [re.search(rf"(?<!\d){o['round']}(?:回|R|ラウンド)(?:目)?(?:[にで]?)\s*(\d)分(?:(\d+)秒)?", re.split(r'\d+月\s?\d+日', q[:260])[0 if not re.match(r'\s*(?:\d{4}年)?\d+月', q) else 1])] if x}
+            if len(ts) == 1:
+                o['time'] = ts.pop()
+                nman[1] += 1
+    print('手で足した行に記事の本文から 会場', nman[0], '時間', nman[1])
     out.sort(key=lambda o: (o['date'], o['fighter1']))
     old = W.read_tsv(os.path.join(D, 'bouts.tsv'))
     if len(out) < len(old) * 0.97:

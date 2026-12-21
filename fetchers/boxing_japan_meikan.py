@@ -153,7 +153,14 @@ NAMEBAD = {'アルマンド・ボニキット', 'イ・チャンキル', 'ウェ
 DATEBAD = {('1980-10-05', '岩本弘行'), ('1983-11-28', '六車卓也'), ('1982-05-07', 'スパイダー根本'), ('1989-12-17', '松岡洋介'), ('1966-04-07', '斎藤勝男'),
            ('1964-08-15', '太郎浦一'), ('2006-12-02', '江口啓二'), ('2008-11-03', '和田峯幸生'), ('2005-07-01', '荒木慶大'), ('2017-12-02', '秋山泰幸'),
            ('1954-01-08', '辰巳八郎'), ('1961-07-28', '渡辺亮'), ('1980-12-25', '畠山昇'), ('1983-09-02', '尾崎富士雄'), ('1957-11-24', '福地健治'),
-           ('1959-01-04', '米倉健志'), ('1961-05-04', '大川寛')}
+           ('1959-01-04', '米倉健志'), ('1961-05-04', '大川寛'),
+           ('2002-07-20', '加山利治'), ('1953-07-06', '清川進太郎'), ('2014-06-09', '益田健太郎')}   # 1953-07-01・2016-06-09 が正しい（作業5 2026-12-21）
+
+
+# 同じ人と確かめた名前（data/boxing/person.tsv）は、もう外さない。中島建次郎・原田武夫は王者一覧の字が中島健次郎・原田武男
+if os.path.exists(os.path.join(ROOT, 'data', 'boxing', 'person.tsv')):
+    for _r in csv.DictReader(open(os.path.join(ROOT, 'data', 'boxing', 'person.tsv'), encoding='utf-8'), delimiter='\t'):
+        NAMEBAD -= {_r['name'], _r['to']}
 
 
 def days(a, b):
@@ -227,20 +234,25 @@ def parse(src):
         other = None
         if f['olink'] and f['olink'] in byurl:
             oname = byurl[f['olink']]
-            if nk(oname) != nk(f['opp']):
-                bad += 1
-                continue
+            alias = nk(oname) != nk(f['opp'])   # 相手の欄の名前と、リンク先の選手ページの名前が違う（リングネーム・書き方の違い）
             cand = [g for g in fights if g['url'] == f['olink'] and g['date'] == f['date']]
             if not cand:
                 cand = [g for g in fights if g['url'] == f['olink'] and days(g['date'], f['date']) <= 3]
                 if cand:   # 日付が両方の名鑑で違う
                     bad += 1
+                    print('外した（日付）', f['date'], f['me'], f['res'], f['opp'], '/', cand[0]['date'], f['h'])
                     continue
+            # 名前が違うときは、相手のページにも同じ日の試合があり、こちらのページへリンクしているときだけ同じ試合とみる（作業5 2026-12-21 7回目）
+            if alias and not (cand and cand[0]['olink'] == f['url']):
+                bad += 1
+                print('外した（名前違いで相手のページに無い）', f['date'], f['me'], f['res'], f['opp'], '→', oname, f['h'])
+                continue
             if cand:
                 other = cand[0]
                 if {'○': '●', '●': '○', '△': '△'}[f['res']] != other['res'] or other['olink'] != f['url'] and nk(other['opp']) != nk(f['me']) \
                         or sorted(h[2] for h in f['heads']) != sorted(h[2] for h in other['heads']) or f['round'] != other['round']:
                     bad += 1
+                    print('外した（食い違い）', f['date'], f['me'], f['res'], f['round'], f['kind'], f['opp'], '/', other['me'], other['res'], other['round'], other['kind'], f['h'], '/', other['h'])
                     continue
                 seen.add((other['url'], other['date']))
         # 勝者を fighter1 に（引き分けは名鑑の持ち主を fighter1）
@@ -285,11 +297,13 @@ def parse(src):
                 continue
             pr = {nk(r['fighter1']), nk(r['fighter2'])}
             if any(o['date'] and {nk(o['fighter1']), nk(o['fighter2'])} == pr and days(o['date'], r['date']) <= 30 for o in old):
+                print('外した（近い日に同じ2人）', tab, r['date'], r['fighter1'], r['fighter2'], r['tnote'])
                 conf += 1   # 同じ2人の試合が近い日（階級・日付の食い違い）
                 continue
             if '王座獲得' in r['tnote']:
                 ch = r['tnote'].split('が')[0]
                 if any('王座獲得' in o['tnote'] and nk(o['tnote'].split('が')[0]) == nk(ch) and o['weight'] == r['weight'] and 0 < days(o['date'], r['date']) <= 120 for o in old):
+                    print('外した（王座獲得の日付）', tab, r['date'], r['fighter1'], r['fighter2'], r['tnote'], r['weight'])
                     conf += 1
                     continue
             if any(days(o['date'], r['date']) <= 3 and o['weight'] == r['weight'] or {nk(o['fighter1']), nk(o['fighter2'])} == pr and days(o['date'], r['date']) <= 30 for o in new):
