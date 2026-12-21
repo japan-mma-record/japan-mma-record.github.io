@@ -262,6 +262,8 @@ def parse(src):
         out.append(o)
     import boxing_shinjinou_jbc as JB   # JBC の公式の試合報告書から読んだ試合と会場（data/boxing_shinjinou/jbc.tsv。作業2 2026-12-20）
     JB.apply(out, verbose=False)
+    import boxing_shinjinou_tk as TK   # 2019〜2021年度の全試合のページ（tk.tsv）と日ごとの会場の表（day_venues.tsv）。作業2 2026-12-21
+    TK.apply(out, verbose=False)
     JB.fix_year(out)
     # 記事の戦績表の書き間違いの直し（data/boxing_shinjinou/fixes.tsv：date, fighter, field, value, source, note。作業7 2026-12-21）
     for r in W.read_tsv(os.path.join(D, 'fixes.tsv')):
