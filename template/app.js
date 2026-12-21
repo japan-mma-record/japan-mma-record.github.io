@@ -34,7 +34,7 @@ function needFighter(id){ const k=fbKey(id); if(FBLOAD[k]) return FBLOAD[k].done
 function waitThen(p){ const h=location.hash; p.then(()=>{ if(location.hash===h) route(); }); return `<main class="wrap"><p class="loading">記録を読み込んでいます…</p></main>`; }
 function winnerLine(b){
   if(!b) return '';
-  const u = b[10] ? '<span class="unc">未確定</span>' : '';
+  const u = b[10]===1 ? note(b) : '';
   if(b[5]===1 || b[5]===2){ const w = b[5]===1 ? [b[1],b[2]] : [b[3],b[4]], l = b[5]===1 ? [b[3],b[4]] : [b[1],b[2]];
     return `<span class="win">WIN</span><strong>${esc(w[1])}</strong><span class="def">　def.　</span>${esc(l[1])}${u}`; }
   const t = b[5]==='d' ? '引き分け' : b[5]==='nc' ? '無効試合' : '勝敗不明';
@@ -56,6 +56,7 @@ function evn(e){ const n=e[3]||'', v=vshort(e[4]); if(!v||(D.meta.world||[]).inc
   if(n.includes(v)||/[（(][^（）()]*[）)]$/.test(n)&&v.slice(0,2)&&n.includes(v.slice(0,2))) return n; return `${n}（${v}）`; }
 function jpn(e){ if((D.meta.bjj||[]).includes(e[2])||!(e[7]&&e[7].length)) return ''; const a=e[7]; return `<span class="jp">（${a.slice(0,6).map(esc).join('、')}${a.length>6?`ほか${a.length-6}人`:''}）</span>`; }
 function ttag(b){ return b[13] ? `<span class="ttl">${esc(b[13])}</span>${b[14]?`<span class="tnote">${esc(b[14])}</span>`:''}` : ''; }
+function note(b){ return b[10]===1 ? '<span class="unc">未確定</span>' : b[10] ? `<span class="bnote">${esc(b[10])}</span>` : ''; }   // 試合の注記（data/fixes.tsv の public_note）
 function rtag(b,e){ const ama=e&&(D.meta.amateur||[]).includes(e[2]); return ((b[11]||ama) && !(e&&[...(D.meta.standup||[]),...(D.meta.grappling||[])].includes(e[2])) ? `<span class="unc">${esc(b[11]||'アマチュア')}・戦績に数えない</span>` : '') + (b[12] ? ` <a class="vid" href="${esc(b[12])}" target="_blank" rel="noopener">▶ 公式動画</a>` : ''); }
 function rt(b){ const r = b[7] ? (/R$/i.test(b[7]) ? b[7] : b[7]+'R') : ''; return [r, b[8]].filter(Boolean).join(' '); }
 
@@ -283,7 +284,7 @@ function tourView(k){
       const c=Object.entries(W).filter(([n])=>!L[n]).sort((a,b)=>b[1]-a[1]); if(c.length===1||(c.length>1&&c[0][1]>c[1][1])) champ=c[0][0]; }
     const names=bl.map(x=>x[2]+' '+x[4]).join(' ');
     return `<details class="div" data-belt="" data-q="${esc((w+' '+names).toLowerCase())}"><summary><span class="dn"><b>${esc(w)}</b></span><span class="dm">${champ?'優勝 '+esc(champ)+'　':''}${bl.length}試合</span></summary><ul class="bres">${bl.map(x=>{ let A=[x[1],x[2]],B=[x[3],x[4]]; if(x[5]===2)[A,B]=[B,A]; const dec=(x[5]===1||x[5]===2);
-      return `<li>${x[0]?`<span class="mn">第${x[0]}試合</span>`:''}${dec?'<span class="rs w">WIN</span> ':''}${flink(A[0],A[1])} <span class="def">${dec?'def.':'vs'}</span> ${flink(B[0],B[1])}${x[6]?`<span class="bm">${esc(x[6])}</span>`:''}${rt(x)?`<span class="bm">${esc(rt(x))}</span>`:''}</li>`; }).join('')}</ul></details>`; };
+      return `<li>${x[0]?`<span class="mn">第${x[0]}試合</span>`:''}${dec?'<span class="rs w">WIN</span> ':''}${flink(A[0],A[1])} <span class="def">${dec?'def.':'vs'}</span> ${flink(B[0],B[1])}${x[6]?`<span class="bm">${esc(x[6])}</span>`:''}${rt(x)?`<span class="bm">${esc(rt(x))}</span>`:''}${typeof x[10]==='string'?note(x):''}</li>`; }).join('')}</ul></details>`; };
   return `<h2 class="sec">階級別トーナメント（${list.length}）</h2><div class="bjjf"><input type="search" id="tq" placeholder="選手名・階級で探す" aria-label="選手名・階級で探す" oninput="const q=this.value.trim().toLowerCase();document.querySelectorAll('#tlist details').forEach(el=>{const ok=!q||el.dataset.q.includes(q);el.hidden=!ok;if(q&&ok)el.open=true;})"><button type="button" class="lnk" onclick="const els=[...document.querySelectorAll('#tlist details:not([hidden])')];const o=!els.every(x=>x.open);els.forEach(x=>x.open=o);this.textContent=o?'すべて閉じる':'すべて開く'">すべて開く</button></div><div id="tlist">${list.map(card).join('')}</div>`;
 }
 function vEvent(k){
@@ -306,7 +307,7 @@ function vEvent(k){
     if(b[5]===2){ [A,B]=[B,A]; }
     if(b[5]===1||b[5]===2) r='<span class="rs w">WIN</span>'; else if(b[5]==='d') r='<span class="rs o">引分</span>'; else if(b[5]==='nc') r='<span class="rs o">無効</span>';
     const gA = b[5]===2 ? b[17] : b[16], gB = b[5]===2 ? b[16] : b[17]; const gy = x => x ? `<br><small style="color:var(--fg3);font-size:12px">${esc(x)}</small>` : '';
-    return `<tr><td class="num">${b[0]||''}</td><td>${r}</td><td>${flink(A[0],A[1])}${gy(gA)}</td><td><span class="def">${(b[5]===1||b[5]===2)?'def.':'vs'}</span> ${flink(B[0],B[1])}${gy(gB)}${b[10]?'<span class="unc">未確定</span>':''}</td><td>${esc(b[6])}${rtag(b,e)}</td><td class="num">${esc(rt(b))}</td><td>${ttag(b)}${esc(b[9])}</td></tr>`; }).join('');
+    return `<tr><td class="num">${b[0]||''}</td><td>${r}</td><td>${flink(A[0],A[1])}${gy(gA)}</td><td><span class="def">${(b[5]===1||b[5]===2)?'def.':'vs'}</span> ${flink(B[0],B[1])}${gy(gB)}${note(b)}</td><td>${esc(b[6])}${rtag(b,e)}</td><td class="num">${esc(rt(b))}</td><td>${ttag(b)}${esc(b[9])}</td></tr>`; }).join('');
   return `<main class="wrap"><p class="crumb"><a class="lnk" href="#top">トップ</a>　›　<a class="lnk" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a>　›　${esc(e[1].slice(0,4))}年</p>
     <div class="ph"><div><a class="badge" href="#${pkey(e[2])}">${esc(pl(e[2]))}</a><h1>${esc(e[3])}</h1><p class="sub">${esc(dlong(e[1]))}${(D.meta.ld||{})[e[0]]?esc('（日本時間。現地時間 '+dlong((D.meta.ld||{})[e[0]])+'）'):''}${e[4]?'　'+esc(e[4]):''}</p></div>
     <div class="kpis"><div><p class="k">試合</p><p class="v">${mb.length}</p></div><div><p class="k">KO・TKO</p><p class="v r">${ko}</p></div><div><p class="k">一本</p><p class="v">${sub}</p></div><div><p class="k">判定</p><p class="v">${dec}</p></div></div></div>
@@ -347,7 +348,7 @@ function vFighter(id){
     let r='<span class="rs o">—</span>';
     const ama=(D.meta.amateur||[]).includes(e[2]); const cnt = !b[11] && !ama;
     if(b[5]===side){cnt&&w++; r='<span class="rs w">勝</span>';} else if(b[5]===1||b[5]===2){cnt&&l++; r='<span class="rs l">負</span>';} else if(b[5]==='d'){cnt&&d++; r='<span class="rs o">分</span>';} else if(b[5]==='nc'){cnt&&nc++; r='<span class="rs o">無効</span>';}
-    return `<tr data-d="${esc(e[1])}"><td>${r}</td><td>${flink(opp[0],opp[1])}</td><td><a class="u" href="#e-${esc(e[0])}">${esc(evn(e))}</a></td><td class="num">${esc(e[1].replace(/-/g,'.'))}</td><td>${ttag(b)}${esc(b[6])}${rtag(b,e)}${b[10]?'<span class="unc">未確定</span>':''}</td><td class="num">${esc(rt(b))}</td></tr>`; }).join('');
+    return `<tr data-d="${esc(e[1])}"><td>${r}</td><td>${flink(opp[0],opp[1])}</td><td><a class="u" href="#e-${esc(e[0])}">${esc(evn(e))}</a></td><td class="num">${esc(e[1].replace(/-/g,'.'))}</td><td>${ttag(b)}${esc(b[6])}${rtag(b,e)}${note(b)}</td><td class="num">${esc(rt(b))}</td></tr>`; }).join('');
   const tl = list.filter(([e,b])=>b[13]).slice().reverse();
   const tbox = tl.length ? `<h2 class="sec">タイトル戦（${tl.length}）</h2><div class="tbl"><table><thead><tr><th>結果</th><th>試合</th><th>対戦相手</th><th>大会</th><th class="num">日付</th></tr></thead><tbody>${tl.map(([e,b,side])=>{ const opp = side===1?[b[3],b[4]]:[b[1],b[2]]; const r = b[5]===side?'<span class="rs w">勝</span>':(b[5]===1||b[5]===2)?'<span class="rs l">負</span>':'<span class="rs o">分</span>';
     return `<tr><td>${r}</td><td>${ttag(b)}</td><td>${flink(opp[0],opp[1])}</td><td><a class="u" href="#e-${esc(e[0])}">${esc(evn(e))}</a></td><td class="num">${esc(e[1].replace(/-/g,'.'))}</td></tr>`; }).join('')}</tbody></table></div><h2 class="sec">全試合</h2>` : '';

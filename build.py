@@ -1843,7 +1843,7 @@ def load():
         for b in bouts.get(f['event_id'], []):
             mn = str(f['match_no'])
             hit = (mn[5:] in (b.get('fighter1') or '') + ' ' + (b.get('fighter2') or '')) if mn.startswith('name:') else str(b.get('match_no')) == mn   # 「name:選手名」なら名前で試合を特定する
-            if hit and f['field'] in ('weight', 'title', 'note', 'rule', 'round', 'time', 'method', 'fighter1_id', 'fighter2_id'):
+            if hit and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method', 'fighter1_id', 'fighter2_id'):
                 b.setdefault(f['field'], '')   # 海外の記録サイトから入った試合には階級などの欄が無いことがある
             if hit and f['field'] in b:
                 if f['field'] in ('fighter1', 'fighter2') and b[f['field']] and b[f['field']] != f['value']:
@@ -1851,7 +1851,7 @@ def load():
                 hits.append(f"{b.get('fighter1')} vs {b.get('fighter2')}〔前は「{b[f['field']] or ''}」〕")
                 b[f['field']] = f['value']
                 n_hit += 1
-        if n_hit > 1 and f['field'] not in ('note', 'rule'):
+        if n_hit > 1 and f['field'] not in ('note', 'public_note', 'rule'):
             FIXMULTI.append(dict(f, hits=' / '.join(hits)))   # 試合番号が重なっている大会で、2つ以上の試合に当たった訂正（別の試合まで書き換えているかもしれない。作業B 10回目）
         if not n_hit and str(f['match_no']).startswith('name:'):
             # 名前の書き方違い（「マイティー・モー」と「マイティ・モー」など、aliases.tsv でそろえる前の名前）でも探す。
@@ -1870,7 +1870,7 @@ def load():
                     if k2 != f['event_id'] and e2.get('date') == e0.get('date') and e2.get('promotion') == e0.get('promotion'):
                         cand += [b for b in bouts.get(k2, [])
                                  if all(p in (norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))) for p in parts)]
-            if len(cand) == 1 and f['field'] in ('weight', 'title', 'note', 'rule', 'round', 'time', 'method'):
+            if len(cand) == 1 and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method'):
                 cand[0].setdefault(f['field'], '')
             if len(cand) == 1 and f['field'] in cand[0]:
                 if f['field'] in ('fighter1', 'fighter2') and cand[0][f['field']] and cand[0][f['field']] != f['value']:
@@ -3444,7 +3444,7 @@ def main():
         if not hit and ps:   # 空白のあるローマ字の名前（作業G 2026-12-15）
             hit = [b for b in bouts.get(f['event_id'], []) if re.sub(r'[\s　]', '', str(f['match_no'])[5:]) in
                    (re.sub(r'[\s　]', '', (b.get('fighter1') or '') + (b.get('fighter2') or '')), re.sub(r'[\s　]', '', alias(b.get('fighter1') or '') + alias(b.get('fighter2') or '')))]
-        if len(hit) == 1 and f['field'] in ('weight', 'title', 'note', 'rule', 'round', 'time', 'method', 'winner'):
+        if len(hit) == 1 and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method', 'winner'):
             hit[0][f['field']] = f['value']
             FIXMISS.remove(f)
     drawm(bouts)
@@ -3561,7 +3561,7 @@ def main():
             rows.append([int(b['match_no']) if str(b.get('match_no') or '').isdigit() else 0,
                          b.get('fighter1_id') or '', b['fighter1'], b.get('fighter2_id') or '', b['fighter2'],
                          WIN.get(b.get('winner') or '', ''), b.get('method') or '', b.get('round') or '',
-                         b.get('time') or '', b.get('weight') or '', 1 if (b.get('note') or '') == 'uncertain' else 0, _rule, b.get('video') or '', b.get('title') or title_of(b.get('weight')), b.get('tnote') or '', b.get('mat') or '', g1, g2])
+                         b.get('time') or '', b.get('weight') or '', 1 if (b.get('note') or '') == 'uncertain' else b.get('public_note') or 0, _rule, b.get('video') or '', b.get('title') or title_of(b.get('weight')), b.get('tnote') or '', b.get('mat') or '', g1, g2])
             t1, t2 = team_ids(b['fighter1']), team_ids(b['fighter2'])
             if t1 or t2:
                 b['team1'], b['team2'] = t1, t2
@@ -4296,7 +4296,7 @@ def main():
                 g = b.get(f'gym{k}') or ''
                 gh = f'<br><small class="gy">{html.escape(g)}</small>' if g else ''
                 return (f'<a class="u nb" href="{fhref(fid)}">{n}</a>' if fid and fid in fout else f'<span class="nb">{n}</span>') + gh
-            unc = '<span class="unc">未確定</span>' if b.get('note') == 'uncertain' else ''
+            unc = '<span class="unc">未確定</span>' if b.get('note') == 'uncertain' else f'<span class="bnote">{html.escape(b["public_note"])}</span>' if b.get('public_note') else ''
             rtag = f'<span class="unc">{html.escape(b["rule"])}・戦績に数えない</span>' if b.get('rule') else ''
             if b.get('video'):
                 rtag += f' <a class="vid" href="{html.escape(b["video"])}" target="_blank" rel="noopener">▶ 公式動画</a>'
