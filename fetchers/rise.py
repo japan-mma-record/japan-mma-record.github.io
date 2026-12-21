@@ -152,6 +152,10 @@ def parse_method(s, title=''):
     s = re.sub(r'(延長|本戦)\s*R?\s*(?=判定)', r'\1', s)   # 「延長R判定」「本戦R 判定」
     s = ext_part(s)
     s = re.sub(r'^本戦\s*', '', s)
+    s = re.sub(r'''(\d+)\s*['’′]\s*(\d{1,2})\s*["”″]''', r'\1分\2秒', s)   # 「4R 2’48” TKO」
+    # 「延長R KO［2分59秒］」「延長R TKO［3分00秒］ドクターストップ」「延長1R 1分14秒 KO」は「KO 延長R2分59秒」の形にする（前は決まり手が「延長」だけになっていた。作業1 2026-12-21）
+    s = re.sub(r'^延長\s*(\d*)\s*R\s*(?:(\d+)\s*分\s*(\d+)\s*秒\s*)?(T?KO|一本)\s*(?:[\[(［（]\s*(\d+)\s*分\s*(\d+)\s*秒\s*[\])］）])?',
+               lambda m: f'{m[4]} 延長{m[1]}R' + (f'{m[2] or m[5]}分{m[3] or m[6]}秒' if m[2] or m[5] else ''), s)
     # 「1R36秒 KO」「3R 0:03 ドクターストップ」のように R・時間が先の書き方は後ろに回す（作業B 15回目）
     s = re.sub(r'^(\d+)\s*R\s*((?:\d+\s*分\s*)?\d+\s*秒|\d+:\d{2})\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\3 \1R\2', s)
     lead = re.match(r'^(\d+)\s*R\s*(?=判定|T?KO|反則|失格|ドクター|負傷)', s)   # 「3R 判定2-1」「2R KO」
@@ -207,7 +211,7 @@ def parse_method(s, title=''):
         if detail:
             method += '（' + detail + '）'
     else:
-        method = re.sub(r'\s*\d*R.*$', '', main).strip() or main
+        method = re.sub(r'(?:(?<=.)\s*延長)?\s*\d*R.*$', '', main).strip() or main
     return method, rd, tm
 
 

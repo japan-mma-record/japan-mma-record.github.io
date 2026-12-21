@@ -523,6 +523,7 @@ assert rise.parse_event('<h3 class="p-result__article-title">RISE60</h3><span cl
 assert rise.split_fighter('⚪︎松本天志（HAWK GYM／同級2位）') == ('w', '松本天志', 'HAWK GYM')   # RISE170 の勝ちの印「⚪︎」（97回目）
 assert rise.parse_method('2R反則勝ち') == ('反則', '2', '') and rise.parse_method('判定　2−0（30-29,29-29,30-28）') == ('判定2-0', '', '')
 assert rise.parse_method('ノーコンテスト※偶然のローブローにより愛翔がドクターストップで続行不可能、1R 1分01秒ノーコンテスト')[0] == '無効試合'   # ドクターストップの文字があっても無効試合（98回目）
+assert rise.parse_method('延長R KO[2分59秒]', '3分3R延長1R') == ('KO', '4', '2:59') and rise.parse_method('延長R TKO[3分00秒]ドクターストップ', '3分3R延長1R') == ('TKO（ドクターストップ）', '4', '3:00')   # 前は決まり手が「延長」になっていた（作業1 2026-12-21）
 assert rise.event_links('<a href="https://rise-rc.com/result/rise192_result/">x</a><a href="https://rise-rc.com/result/resultyear/2025/">') == ['https://rise-rc.com/result/rise192_result/']
 print('RISE 公式: 正常')
 

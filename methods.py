@@ -780,6 +780,15 @@ _BROKEN = [(re.compile(a), b) for a, b in (
     (r'^セコンドのタオルによるTKO$', 'TKO（セコンドのタオル）'),
     (r'^掌打によるKO$', 'KO（掌打）'),
     (r'^\d+秒\s*(?=T?KO$)', ''), (r'^\d+\s*分\s*(?=T?KO)', ''),
+    # 英語のまま残っていた反則・裁定・延長判定と、頭にラウンドと時間が付いた「続行不可能」、技の名前だけの一本（作業1 2026-12-21）
+    (r'^Disqualification \(Low Blows?\)$', '失格（ローブロー）'), (r'^Disqualification \(Groin Kick\)$', '失格（金的への蹴り）'),
+    (r'^Disqualification \(Illegal Knees?\)$', '失格（反則の膝蹴り）'), (r'^Disqualification \(Punches After Bell\)$', '失格（ゴング後のパンチ）'),
+    (r'^(?:ND|No Decision)\s*[(-]\s*(?:Decision )?Overturned by (NSAC|CSAC)\)?$', r'無効試合（\1 の裁定で変更）'),
+    (r'^Decision \(Overturned by Promoter\)$', '判定（主催者の裁定で変更）'),
+    (r'^Ext\.R Decision \(Split\)$', '延長判定2-1'), (r'^Ext\.R Decision$', '延長判定'),
+    (r'^[1-9]R\s*\d+[\'’]\s*\d+["”]\s*(?=(?:試合)?続行不|ローブローにより続行)', ''),
+    (r'^(?:キムラ|腕絡み|ブルドッグニーバー|股裂き)$', lambda x: f'一本（{x[0]}）'), (r'^洗濯(?:ばさみ|挟み)$', '一本（洗濯ばさみ）'),
+    (r'^(?:not stated|-)$', ''),
     (r'^(?:\d+[RＲ]\s*)?\d+\s*[分\'’‘]\s*\d+\s*(?:秒|["”“])?$|^\d+[RＲ]\s*\d+\s*秒$', ''),
 )]
 
