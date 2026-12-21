@@ -278,6 +278,14 @@ def parse(src):
         for r in NR:
             if o['tnote'].startswith(r['wrong'] + 'が'):   # 名前の一部だけが同じ人（スラフ／ビアチェスラフ・ヤノフスキー）を直さない（作業7 2026-12-21）
                 o['tnote'] = r['right'] + o['tnote'][len(r['wrong']):]
+    # 会場（data/boxing_japan/venues.tsv：kind, date, fighter, venue, source, note。選手の記事の本文・後楽園ホールの公式の格闘史から。作業7 2026-12-21）
+    for r in W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'venues.tsv')):
+        if r['kind'] == CFG['kind']:
+            h = [o for o in out if o['date'] == r['date'] and W.nk(r['fighter']) in (W.nk(o['fighter1']), W.nk(o['fighter2']))]
+            if not h:
+                print('会場の行に合う試合が無い', r['date'], r['fighter'])
+            for o in h:
+                o['venue'] = o['venue'] or r['venue']
     # JBC の公式の試合報告書（2024年から。data/boxing_japan/jbc.tsv、fetchers/boxing_japan_jbc.py）：空の会場・所属を埋め、決まり手・R・時間をそろえる（作業5 2026-12-21）
     import boxing_japan_jbc as JB
     JB.apply(out, CFG['kind'])

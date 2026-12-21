@@ -263,6 +263,15 @@ def parse(src):
     import boxing_shinjinou_jbc as JB   # JBC の公式の試合報告書から読んだ試合と会場（data/boxing_shinjinou/jbc.tsv。作業2 2026-12-20）
     JB.apply(out, verbose=False)
     JB.fix_year(out)
+    # 記事の戦績表の書き間違いの直し（data/boxing_shinjinou/fixes.tsv：date, fighter, field, value, source, note。作業7 2026-12-21）
+    for r in W.read_tsv(os.path.join(D, 'fixes.tsv')):
+        for o in out:
+            if o['date'] == r['date'] and W.nk(r['fighter']) in (W.nk(o['fighter1']), W.nk(o['fighter2'])):
+                o[r['field']] = r['value']
+    VN = {(r['date'], r['event']): r['venue'] for r in W.read_tsv(os.path.join(D, 'venues.tsv'))}   # 大会（日付・大会名〔年度なし〕）の会場。選手の記事の本文から（作業7 2026-12-21）
+    for o in out:
+        if not o['venue']:
+            o['venue'] = VN.get((o['date'], re.sub(r'^\d{4}年度 ', '', o['event'])), '')
     for o in out:   # 会場の書き方をそろえる（文から読んだ「東京都の後楽園ホール」「この年4戦4勝2KOで後楽園ホール」など）
         v = o['venue'].replace('･', '・')
         v = re.sub(r'^.*?(?:で|と)(?=[^でと]*(?:ホール|体育館|会館|競技場|パーク|ドーム)$)', '', v)

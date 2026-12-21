@@ -99,6 +99,8 @@ def heading(h):
             return T
         return None
     T = S.jtitle(h, None)
+    if T and '・' in T['region'] and T['stage'] == '決勝':   # 「中日本・西部日本〇〇級新人王決勝」は対抗戦のこと
+        T.update(stage='対抗戦', final=False, title=T['title'].replace('決勝', '対抗戦'), event=T['event'].rstrip() + '対抗戦')
     if T:
         return T
     if re.search(r'新人王西軍代表決定', h) and not S.REG.search(h):
