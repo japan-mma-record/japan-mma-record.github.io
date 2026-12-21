@@ -135,7 +135,7 @@ def write(fn, rows):
 
 
 def apply(out, verbose=True):
-    for t in ('tk.tsv', 'boxon.tsv'):   # boxon.tsv は boxing_shinjinou_boxon.py（2009〜2013年の結果の記事）
+    for t in ('tk.tsv', 'boxon.tsv', 'boxnews.tsv'):   # boxon.tsv は boxing_shinjinou_boxon.py（2009〜2013年の結果の記事）、boxnews.tsv は boxnews.net などの月ごとの全試合の結果（2001〜2004年。作業7 2026-12-21）
         JB.apply(out, verbose, t)
     V = JB.read_tsv(os.path.join(D, 'day_venues.tsv'))
     n = 0
@@ -157,6 +157,8 @@ def apply(out, verbose=True):
             o['venue'] = cards[k]
             n += 1
     print('JBC の興行の一覧から会場を入れた', n)
+    import boxing_cards as BC   # 2001〜2006年の全試合の表（作業7 2026-12-21）
+    BC.fill(out)
     # 決勝・決定戦・西軍代表決定戦・対抗戦は1つの興行なので、同じ日・同じ大会の決勝どうしで会場をそろえる
     fin = lambda o: re.search(r'(新人王決勝|決定戦|対抗戦)$', o['title'])
     known = {}

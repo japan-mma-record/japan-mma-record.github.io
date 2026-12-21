@@ -309,6 +309,8 @@ def parse(src):
                 o['time'] = ts.pop()
                 nman[1] += 1
     print('手で足した行に記事の本文から 会場', nman[0], '時間', nman[1])
+    import boxing_cards as BC   # その日の全部の試合の表（data/boxing/cards.tsv・JBC の興行の一覧）から空の会場（作業7 2026-12-21）
+    BC.fill(out)
     out.sort(key=lambda o: (o['date'], o['fighter1']))
     old = W.read_tsv(os.path.join(D, 'bouts.tsv'))
     if len(out) < len(old) * 0.97:
