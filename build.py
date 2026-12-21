@@ -4208,6 +4208,19 @@ def main():
         elif JP.search(cur) and en and not JP.search(en):
             fout[fid][1] = en
     print(f'選手名鑑と結びついた選手: {len(PRO)}')
+    # 大会の試合では日本語の名前に直してあるのに、選手ページの名前だけがローマ字のままの選手（data/bout_ids.tsv の name_to で直した「Hajime Sakurada」→櫻田元 など）は、
+    # その選手の全部の試合の名前が日本語のとき、いちばん多い書き方をページの名前にする（作業6 2026-12-22）
+    nja = 0
+    for d in by_fb.values():
+        for fid, L in d.items():
+            if fid not in fout or JP.search(fout[fid][0] or ''):
+                continue
+            c = collections.Counter(re.sub(r'[\s　]+', '', (x[3][2] if x[3][1] == fid else x[3][4] if x[3][3] == fid else '') or '') for x in L)
+            c.pop('', None)
+            if c and all(JP.search(n) for n in c):
+                fout[fid][0], fout[fid][1] = c.most_common(1)[0][0], fout[fid][1] or fout[fid][0]
+                nja += 1
+    print(f'試合の名前に合わせて、選手ページのローマ字の名前を日本語にした: {nja}')
     for fid in fout:
         v = fout[fid]
         while len(v) < 4:
