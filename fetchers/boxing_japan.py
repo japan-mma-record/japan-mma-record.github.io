@@ -268,6 +268,17 @@ def parse(src):
                 o['gym' + n] = gym(o['fighter' + n], byname.get(W.nk(o['fighter' + n]), ''), o['date'])
         out.append(o)
         mans.append(o)
+    # 報告書・本人の記事でノンタイトル戦と分かった試合（data/boxing_japan/nontitle.tsv：kind, date, fighter1, fighter2, source）は入れない（作業5 2026-12-21 8回目）
+    NT = {(r['date'], frozenset((W.nk(r['fighter1']), W.nk(r['fighter2'])))) for r in W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'nontitle.tsv')) if r['kind'] == CFG['kind']}
+    out = [o for o in out if (o['date'], frozenset((W.nk(o['fighter1']), W.nk(o['fighter2'])))) not in NT]
+    # 女子の試合の表題に「女子」が無いもの（備考に「OPBF東洋太平洋〇〇級」とだけ書いた記事）に「女子」を入れる。どちらかの選手の記事の分類が女子ボクサーのとき（作業5 2026-12-21 8回目）
+    FEM = {W.nk(re.sub(r'\s*[（(].*', '', t)) for t, x in allp.items() if re.search(r'\[\[Category:[^\]|]*女子ボクサー', x)}
+    nf = 0
+    for o in out:
+        if '女子' not in o['title'] and {W.nk(o['fighter1']), W.nk(o['fighter2'])} & FEM:
+            o['title'] = re.sub(r'^(日本|OPBF東洋太平洋)', r'\1女子', o['title'])
+            nf += 1
+    print('表題に「女子」を入れた', nf)
     # 名前の字の直し（data/boxing_japan/names.tsv：wrong, right, source。記事の題と公式〔JBC の報告書・本人の SNS〕の字が違う人。作業5 2026-12-21）
     NR = W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'names.tsv'))
     NF = {W.nk(r['wrong']): r['right'] for r in NR}
@@ -288,6 +299,7 @@ def parse(src):
                 o['venue'] = o['venue'] or r['venue']
     # JBC の公式の試合報告書（2024年から。data/boxing_japan/jbc.tsv、fetchers/boxing_japan_jbc.py）：空の会場・所属を埋め、決まり手・R・時間をそろえる（作業5 2026-12-21）
     import boxing_japan_jbc as JB
+    JB.new_rows(out, CFG['kind'], G.COUNTRY)
     JB.apply(out, CFG['kind'])
     for o in mans:
         # 手で足した行（名鑑など）の空の会場・時間を、選手の記事の本文のその日の文から（作業5 2026-12-21 7回目）。相手の名前（名字）が同じ文にあるときだけ
@@ -311,6 +323,7 @@ def parse(src):
     print('手で足した行に記事の本文から 会場', nman[0], '時間', nman[1])
     import boxing_cards as BC   # その日の全部の試合の表（data/boxing/cards.tsv・JBC の興行の一覧）から空の会場（作業7 2026-12-21）
     BC.fill(out)
+    BC.times(out)
     out.sort(key=lambda o: (o['date'], o['fighter1']))
     old = W.read_tsv(os.path.join(D, 'bouts.tsv'))
     if len(out) < len(old) * 0.97:

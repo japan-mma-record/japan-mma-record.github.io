@@ -32,6 +32,7 @@ jobs:
           done
       - if: github.event.inputs.dump != '1'
         run: |
+          pip install -q pymupdf && python3 fetchers/boxing_japan_jbc.py fetch /tmp/jbc && python3 fetchers/boxing_japan_jbc.py monthly /tmp/jbc || echo 'JBC の報告書は読めなかった（記事の分だけ取り込む）'   # JBC の公式の試合報告書（最近4週間。作業5 2026-12-21）
           python3 fetchers/boxing_wiki.py parse /tmp/boxing
           python3 fetchers/boxing_japan.py parse /tmp/boxing   # 日本タイトルマッチ（作業4 2026-12-19）
           python3 fetchers/boxing_japan.py parse_opbf /tmp/boxing   # OPBF 東洋太平洋タイトルマッチ（日本の選手が出た試合）

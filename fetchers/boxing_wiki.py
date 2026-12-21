@@ -566,6 +566,13 @@ def parse(src):
         m['fighter2'] = alias.get(m['fighter2'], m['fighter2'])
         out.append({'date': m['date'], 'f1': m['fighter1'], 'f2': m['fighter2'], 'winner': m['winner'], 'method': m['method'], 'round': m['round'], 'time': m['time'], 'weight': re.search(DV + '級', m['title'])[0], 'title': m['title'], 'tnote': m['tnote'],
                     'champ': m['champ'], 'jp': m['jp'], 'venue': m['venue'], 'en': '', 'show': '', 'src': m['url']})
+    import boxing_japan_jbc as JB   # JBC の公式の試合報告書（日本で開かれた 2006年7月〜2023年の世界戦）の決まり手・R・時間（作業5 2026-12-21 8回目）
+    for o in out:
+        o['fighter1'], o['fighter2'], o['gym1'], o['gym2'], o['_v'] = o['f1'], o['f2'], '-', '-', o['venue']
+        o['venue'] = o['venue'] or o['en']
+    JB.apply(out, 'world')
+    for o in out:
+        o['venue'] = o['_v']
     fix = {(r['date'], r['fighter'], r['field']): r['value'] for r in read_tsv(os.path.join(D, 'fixes.tsv'))}   # 手の直し（date, fighter（1人目の選手）, field, value, source）
     for o in out:
         for k in ('date', 'f1', 'f2', 'winner', 'method', 'round', 'time', 'weight', 'title', 'tnote', 'champ', 'show'):
@@ -575,7 +582,7 @@ def parse(src):
     for o in sorted(out, key=lambda o: (o['date'], o['f1'])):
         e = enloc(o['en'], o['date']) if o['en'] else ''
         known = e in KNOWN and e != '東京・国立代々木競技場'
-        o['ven'] = fix.get((o['date'], o['f1'], 'venue')) or (e if known else '') or o['venue'] or e
+        o['ven'] = fix.get((o['date'], o['f1'], 'venue')) or JB.world_venue(o['date'], o['f1'], o['f2'], (e if known else '') or o['venue'] or e)   # 会場が県・市の名前だけのときなどは JBC の報告書（作業5 2026-12-21 8回目）
         evs.setdefault(o['date'], []).append(o)
     E, BT = [], []
     vk = lambda s: re.sub(r'[\s・,、]|^(?:東京|大阪|神奈川|愛知|兵庫|埼玉|京都|福岡)[都府県]?', '', s)

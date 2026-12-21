@@ -32,6 +32,25 @@ def index():
     return both, one
 
 
+def times(out):
+    """全試合の表（cards.tsv）と同じ日・両方の名前・同じ勝者の KO・負傷判定で、R が同じ（または空）試合の空の時間・R を入れる（作業5 2026-12-21 8回目）。"""
+    C, n = {}, 0
+    for r in JB.read_tsv(os.path.join(JB.ROOT, 'data', 'boxing', 'cards.tsv')):
+        if r['time'] and r['round']:
+            C.setdefault((r['date'], frozenset((JB.nk(r['fighter1']), JB.nk(r['fighter2'])))), []).append(r)
+    for o in out:
+        rs = C.get((o['date'], frozenset((JB.nk(o['fighter1']), JB.nk(o['fighter2'])))), [])
+        if o['time'] or len(rs) != 1 or not re.search('KO|負傷', o['method']) or '終了' in o['method']:
+            continue
+        r = rs[0]
+        w = r['winner'] if JB.nk(o['fighter1']) == JB.nk(r['fighter1']) else {'1': '2', '2': '1'}.get(r['winner'], r['winner'])
+        if w == o['winner'] and ('KO' in r['method']) == ('KO' in o['method']) and o['round'] in ('', r['round']):
+            o['round'], o['time'] = r['round'], r['time']
+            n += 1
+    print('その日の全試合の表（cards.tsv）から時間を入れた', n)
+    return out
+
+
 def fill(out, single=True):
     both, one = index()
     n = [0, 0]
