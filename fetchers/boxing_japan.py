@@ -25,6 +25,7 @@ JDEF = re.compile(r'日本(?:[^ 　]{0,12}?)(?:王座)?(初防衛|防衛\s*(\d+|
 OT = re.compile(r'(?:OPBF|東洋太平洋)(?:[・／/&＆ ]?(?:日本|WBOアジアパシフィック|WBO-?AP|東洋太平洋))*[・ ]?(女子)?(暫定)?(シルバー)?(' + W.DV + r')級(?!(?:[^ 　]*)(?:挑戦者決定|最強挑戦者|ユース|トーナメント))(暫定|シルバー)?([^ 　/／]*)')
 ODEF = re.compile(r'(?:OPBF|東洋太平洋)(?:[^ 　]{0,12}?)(?:王座)?(初防衛|防衛\s*(\d+|[①-⑩])|防衛失敗|王座陥落|王座返上)')
 CFG = {'kind': 'japan'}
+CITYONLY = re.compile(r'東京|大阪|愛知|福岡|沖縄|熊本|岡山|岐阜|韓国・(?:ソウル|釜山|大邱)|[^・]+・[^・]*[市町村]')   # 都市の名前だけの会場（作業5 2026-12-22）
 VEN2 = re.compile(r'(?:^|[、。\s「」を])([^\s、。「」『』（）()をにはがの]{2,20}?(?:ホール|体育館|アリーナ(?:大阪|立川立飛)?|国技館|競技場|ユリックス|ドーム|会館|コロシアム|コロセウム|球場|スケート場|公会堂|講堂|会場|プラザ|センター))(?:（[^）]*）)?(?:第[一二12]競技場)?(?:で|にて|において)(?!勝|敗)')
 
 
@@ -296,7 +297,8 @@ def parse(src):
             if not h:
                 print('会場の行に合う試合が無い', r['date'], r['fighter'])
             for o in h:
-                o['venue'] = o['venue'] or r['venue']
+                if not o['venue'] or CITYONLY.fullmatch(o['venue']) and r['venue'].split('・')[0] == o['venue'].split('・')[0]:   # 都市の名前だけの会場は、同じ都道府県（国）の会場名の分かる行で置き換える（作業5 2026-12-22）
+                    o['venue'] = r['venue']
     # JBC の公式の試合報告書（2024年から。data/boxing_japan/jbc.tsv、fetchers/boxing_japan_jbc.py）：空の会場・所属を埋め、決まり手・R・時間をそろえる（作業5 2026-12-21）
     import boxing_japan_jbc as JB
     JB.new_rows(out, CFG['kind'], G.COUNTRY)
@@ -324,6 +326,24 @@ def parse(src):
     import boxing_cards as BC   # その日の全部の試合の表（data/boxing/cards.tsv・JBC の興行の一覧）から空の会場（作業7 2026-12-21）
     BC.fill(out)
     BC.times(out)
+    # KO の時間（data/boxing_japan/times.tsv：kind, date, fighter, time, source, note。空の KO・TKO だけに入れる。作業5 2026-12-22）
+    nt = 0
+    for r in W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'times.tsv')):
+        for o in out:
+            if r['kind'] == CFG['kind'] and o['date'] == r['date'] and W.nk(r['fighter']) in (W.nk(o['fighter1']), W.nk(o['fighter2'])) and 'KO' in o['method'] and not o['time']:
+                o['time'] = r['time']
+                nt += 1
+    print('KO の時間の表から', nt)
+    # 会場名の分からない王座戦に、歴代王者の表（titlehistories.com）の都市だけを入れる（data/boxing_japan/cities.tsv：kind, date, fighter, city, source, note。
+    # 「東京」「兵庫・姫路市」「韓国・ソウル」のように都市だけと分かる形。会場名が後で分かれば、そちらが先に入るのでこの行は使われない。作業5 2026-12-22）
+    CT = {(r['date'], W.nk(r['fighter'])): r['city'] for r in W.read_tsv(os.path.join(ROOT, 'data', 'boxing_japan', 'cities.tsv')) if r['kind'] == CFG['kind']}
+    nc = 0
+    for o in out:
+        ct = CT.get((o['date'], W.nk(o['fighter1']))) or CT.get((o['date'], W.nk(o['fighter2'])))
+        if ct and not o['venue']:
+            o['venue'] = ct
+            nc += 1
+    print('歴代王者の表から都市だけを入れた', nc)
     out.sort(key=lambda o: (o['date'], o['fighter1']))
     old = W.read_tsv(os.path.join(D, 'bouts.tsv'))
     if len(out) < len(old) * 0.97:
