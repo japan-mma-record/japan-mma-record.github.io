@@ -308,6 +308,10 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
         if not follow and u not in extra and 'Japan' not in (e.get('location') or '') and flast.get(e['org'], '') < (datetime.date.fromisoformat(d) - datetime.timedelta(days=1095)).isoformat():
             continue
         promo = follow or o2p[e['org']].most_common(1)[0][0]
+        # AFC（韓国の Angel's Fighting Championship）は、HEAT との合同大会だけがこのサイトにあり、そちらは HEAT にまとめている。
+        # 海外での AFC だけの大会は、これまでと同じ「海外のMMA大会（日本の選手の試合だけ）」に入れる（add_sherdog_overseas。AFC 45 で団体が1大会だけできてテストが止まった。作業8 2026-12-22）
+        if promo == 'angels_fighting_championship' and 'Japan' not in (e.get('location') or ''):
+            continue
         dd = datetime.date.fromisoformat(d)
         near = have - sdadd if follow else have   # Cage Warriors は金・土と続けて別の大会を開くので、ここで足した大会とは比べない（番号が同じ大会だけ下で外す）
         if any((promo, (dd + datetime.timedelta(days=k)).isoformat()) in near for k in (-1, 0, 1)):
