@@ -1,6 +1,7 @@
 name: たくさんのページを文字にしてまとめて出す（手動・調べもの用）
 # urls は空白区切り。「http://…?p={1-50}」のように {始め-終わり} を書くと番号で広げる。文字にしたページを1つの tar.gz にして base64 でログに出す（作業G 2026-12-15）
 # PDF・画像（jpg・png・svg）はそのままの形で入る。links に html と書くと、ページの HTML もそのまま入る。
+# 年などを選んで送信する検索の画面は「https://…/#post=by_date=2005」のように #post= のあとに送る中身を書く（作業2 2026-12-21）
 # 取り出し方：ログの「BEGIN」から「END」の行をつなげて base64 -d | tar xz
 on:
   workflow_dispatch:
@@ -48,7 +49,7 @@ jobs:
                   continue
               time.sleep(max(0, float(os.environ.get('DELAY') or 1) - (time.time() - last.get(host, 0))))
               try:
-                  r = op.open(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0'}), timeout=60)
+                  r = op.open(urllib.request.Request(u.split('#post=')[0], data=(u.split('#post=')[1].encode() if '#post=' in u else None), headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0'}), timeout=60)
                   b = r.read()
                   hd = r.headers.get('Content-Type') or ''
               except Exception as e:
