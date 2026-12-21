@@ -2765,4 +2765,5 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
   - 残りの空きの中身（12/21）：国内の大会の空きのうち約3,400人は出典に「フリー」「無所属」、約3,500人は国名だけ。残りは出典に名前しか無い大会（IMPACT・強者・THE OUTSIDER・リングス・UWF系・K-1 の海外予選・K-1カレッジ〔学校名だけ〕・BreakingDown〔格闘技歴だけ〕）がほとんど。
   - 同じ「似た名前の組」の読み方で、R・時間と決まり手も読んだ（KO・TKO などで時間が空の90試合、決まり手38試合。fixes.tsv の「作業6」）。
 - **ブラジルブログのレポートは、必ず記事のページ（archives/番号.html）の全文を読む（作業8 2026-12-21）**：月別のページには文の始めしか出ない。IBJJF アジア2016〜2019・東京国際2019 だけで約140試合が抜けていた。まだ出典に使っていないレポート235本の住所は data/bjj_btb_unread.tsv（読んだら状態の列に「済」）。取り方は textdump.yml（delay 3）。試合は fetchers/bjj_reports_add.py で足す（区分・名前は _site/pd/<大会id>.json の書き方に合わせる）。
+  - **ASJJF・SJJIF・SJJJF の96本は全部済（作業3 2026-12-21）**。突き合わせの道具 fetchers/bjj_btb_match.py・bjj_btb_save.py（使い方は頭の説明）。公式の表の試合（data/auto/asjjf_pdf）と同じ試合は、決まり手を data/fixes.tsv に「大会番号・試合番号」で足す。記事の階級と公式の階級が違うときは公式に合わせる。クサノ＝Leandro Kussano、ヨースキ・ストー＝Rogerio Suto、アンデルソン・タカハシ＝Anderson De Faria。海外の大会は、日本のジムの選手が出た試合だけ。
   - AJP の「ブラウザで読んだ表」（data/ajp/wayback_chrome_*.tsv）は fetchers/ajp_chrome_import.py で入れる。大会の日付は EV に、出典で確かめたものだけ書く。
