@@ -24,6 +24,7 @@ import csv, glob, html, os, re, sys, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boxing_wiki as W   # noqa: E402
 import boxing_shinjinou as S   # noqa: E402
+from boxing_japan_meikan import paras   # noqa: E402
 
 D = S.D
 COLS = S.COLS
@@ -53,6 +54,7 @@ def items(src):
 
 
 def blocks(content):
+    content = paras(content)   # <p> の無い頁（作業7 2026-12-22）
     out = []
     for p in re.findall(r'<p>(.*?)</p>', content, re.S):
         t = re.sub(r'<br\s*/?>', '\n', p)
@@ -70,7 +72,7 @@ def lnorm(ln):
     ln = re.sub(r'^(\d{4}/\d{2}/\d{2}\u3000+)〇', r'\1○', ln)
     ln = re.sub(r'^(\d{4}/\d{2}/\d{2}\u3000+)×(?=[^\u3000]*無効)', r'\1△', ln)
     ln = re.sub(r'\u3000 +', '\u3000', ln)
-    ln = re.sub(r'（([^（）]*)）$', r'(\1)', ln)
+    ln = re.sub(r'[（(]([^（）()]*)[）)]$', r'(\1)', ln)
     m = re.match(r'(\d{4}/\d{2}/\d{2}\u3000+[○●△][^\u3000]*\u3000+)(\S+)\u3000(\S+\([^()]*\))$', ln)   # 「小島　則行(ワタナベ)」
     return m[1] + m[2] + ' ' + m[3] if m else ln
 
@@ -82,12 +84,31 @@ ORD = ['中日本', '西日本', '西部日本']
 PAIR = re.compile(r'(中部日本|中部|中日本|西日本|関西|西部日本|西部)(?:新人王)?(?:[・･/／\-－―–‐]|対)(中部日本|中部|中日本|西日本|関西|西部日本|西部)(?!・)')
 
 
-def heading(h):
+def heading(h, note=''):
     """見出し → jtitle と同じ辞書。jtitle が読まない書き方（西日本・中日本の対抗戦、「東日」「予戦」などの誤字、地区の無い西軍代表決定戦、回戦の無い「〇〇級新人王」）も読む"""
     h = re.sub(r'^(19\d\d|20\d\d)度', r'\1年度', h)
     h = h.replace('東日ライト', '東日本ライト').replace('東日スーパー', '東日本スーパー').replace('前日本', '全日本').replace('予戦', '予選').replace('回線', '回戦').replace('スーパフェザー', 'スーパーフェザー')
+    # 階級の字の誤り・「級」の抜け（「ライト新人王」「ウエルター級」「日本級バンタム新人王」。作業7 2026-12-22）
+    h = re.sub(r'^1(\d{4}年度)', r'\1', h)
+    h = re.sub(r'(?<![A-Za-z])J\.?(?=(?:フライ|バンタム|フェザー|ライト|ウェルター|ウエルター|ミドル)級)', 'ジュニア', h)
+    h = h.replace('ウエルター', 'ウェルター').replace('バンンタム', 'バンタム').replace('バッタム', 'バンタム').replace('日本級バンタム新人王', '日本バンタム級新人王').replace('級王予選', '級新人王予選')
+    h = re.sub('(' + W.DV + ')(?=新人王)', r'\1級', h)
+    m = re.search(r'※.*?(東日本|西日本|中日本|西部日本)[^※]*?新人王', note)
+    if m and '新人王' not in h and re.fullmatch(r'(?:(?:19|20)\d\d年度)?(?:東日本|西日本|中日本|西部日本)' + W.DV + '級(?:予選|準々決勝|準決勝|決勝|[1-4]回戦)', h) and m[1] in h:
+        h = h.replace('級', '級新人王', 1)   # 「東日本フライ級準決勝」＋「※東日本新人王敗退」
+    if m and re.search(r'全日本.*(?:予選|準々決勝|準決勝|決勝|決定戦)$', h):
+        h = h.replace('全日本', m[1])        # 「全日本バンタム級新人王予選」＋「※東日本新人王敗退」
+    h = re.sub(r'(?<=級)決勝戦$', '新人王決勝', h) if m and '新人王' not in h else h
+    h = h.replace('新人王選', '新人王予選').replace('新人予選', '新人王予選').replace('西部地区', '西部日本')
+    h = re.sub(r'^((?:19|20)\d\d年度)中部(?=' + W.DV + ')', r'\1中部日本', h)
     if re.search(r'日韓|英国|東洋|世界', h):
         return None
+    m = re.match(r'(1947年度|1948年度|1954年度|第三回|第四回)関西(?!・)', h)   # 1947〜54年の「関西新人王」（第三回＝1947年度、第四回＝1954年度）
+    if m and '新人王' in h and '対抗戦' not in h:
+        T = S.jtitle({'第三回': '1947年度', '第四回': '1954年度'}.get(m[1], m[1]) + '西日本' + re.sub(r'新人王(.*級)', r'\1新人王', h[m.end():]), None)
+        if T:
+            T.update(region='関西', title=T['title'].replace('西日本', '関西'), event=T['event'].replace('西日本', '関西'))
+        return T
     m = PAIR.search(h)
     if m and '対抗戦' in h and '西部対中・西日本' not in h:
         a, b = sorted((PART[m[1]], PART[m[2]]), key=ORD.index)
@@ -103,6 +124,8 @@ def heading(h):
         T.update(stage='対抗戦', final=False, title=T['title'].replace('決勝', '対抗戦'), event=T['event'].rstrip() + '対抗戦')
     if T:
         return T
+    if re.fullmatch(r'(?:19|20)\d\d年度全日本' + W.DV + '級新人王', h):   # 決定戦の「決定戦」が抜けた見出し
+        return S.jtitle(h + '決定戦', None)
     if re.search(r'新人王西軍代表決定', h) and not S.REG.search(h):
         return S.jtitle(re.sub(r'^((?:19|20)\d\d年度)?', r'\1全日本', h, count=1), None)
     m = re.fullmatch(r'((?:19|20)\d\d年度?)?(東日本|西日本|中日本|西部日本)([ァ-ヶー]+級)新人王', h)
@@ -251,9 +274,11 @@ def parse(srcs):
             hs = [i for i, ln in enumerate(b) if ln.startswith('■')]
             for k, i in enumerate(hs):
                 h = b[i][1:].strip()
-                T = heading(h)
+                nt = next((ln for ln in b[i + 1:hs[k + 1] if k + 1 < len(hs) else len(b)] if ln.startswith('※')), '')
+                T = heading(h, nt)
                 if not T:
                     continue
+                h = re.sub(r'^1(\d{4}年度)', r'\1', h)
                 y = re.match(r'(19\d\d|20\d\d)年度', h)
                 end = hs[k + 1] if k + 1 < len(hs) else len(b)
                 lines = []
@@ -301,6 +326,10 @@ def parse(srcs):
         for f in p['fights']:
             v = ON.get((u, f['date'], f['opp']))
             FD.setdefault((f['date'], W.nk(p['name'])), []).append((W.nk(P[v]['name']) if v else W.nk(f['opp']), f['res']))
+    def jun(r):   # 見出しの年にすると前後の試合と順番が合わない（＝見出しのほうの書き違い）。順番が合うなら日付の書き違いかもしれないので決めない
+        ds = sorted(f['date'] for f in P[r['url']]['fights'])
+        i, h = ds.index(r['date']), r['h'][:4] + r['date'][4:]
+        return i > 0 and h <= ds[i - 1] or i + 1 < len(ds) and h >= ds[i + 1]
     goodday = {}
     for r in rows:
         if not r.get('ybad'):
@@ -314,7 +343,7 @@ def parse(srcs):
         y0, m0 = int(r['date'][:4]), int(r['date'][5:7])
         if len(gd) == 1:
             r['fy2'] = next(iter(gd))
-        elif ok and m0 > 3 and not gd:
+        elif m0 > 3 and not gd and (ok or y0 >= 1955 and r['T']['region'] in REG4 and jun(r)):   # 1955年からは地区の新人王戦は1年に1回なので、日付の年がその年度（作業7 2026-12-22）
             r['fy2'] = y0
         if r.get('fy2'):
             print('年度を日付から決めた', r['date'], r['me'], r['opp'], r['h'], '→', r['fy2'], '相手の名鑑' if ok else '', '同じ日の同じ地区' if gd else '')
@@ -437,7 +466,7 @@ def parse(srcs):
         win = {'win': '1', 'loss': '2'}.get(a['res'], a['res'])
         f1, f2 = a['me'], a['opp']
         g1 = next((q['ogym'] for q in rs if W.nk(q['opp']) == W.nk(f1)), '')
-        g2 = a['ogym']
+        g2 = a['ogym'] or next((q['ogym'] for q in rs if q['ogym'] and W.nk(q['opp']) == W.nk(f2)), '')
         g1, g2 = ('' if NOTGYM.match(g) else g for g in (g1, g2))
         tn = ''
         adv = ''
@@ -462,7 +491,12 @@ def parse(srcs):
         rd = next((q['round'] for q in rs if q['round']), '')
         # 全日本新人王決定戦は 1997年から毎年12月に後楽園ホールで開催（日本語版 Wikipedia「全日本新人王決定戦」の「歴史」「概要」）。名鑑に会場は無いので、12月のものだけそれを入れる
         ven = '東京・後楽園ホール' if T['event'].endswith('全日本新人王決定戦') and a['date'][5:7] == '12' and a['date'] >= '1997' else ''
-        out.append({'date': a['date'], 'venue': ven, 'fighter1': f1, 'fighter2': f2, 'winner': win, 'method': method(a['how'], win, rd, a['end']), 'round': rd, 'time': '',
+        mt = method(a['how'], win, rd, a['end'])
+        for q in rs[1:]:   # もう片方の名鑑のほうがくわしければ（「判定」に対して「判定3-0」）そちらを使う（作業7 2026-12-22）
+            m2 = method(q['how'], win, rd, q['end'])
+            if mt and m2.startswith(mt) and re.fullmatch(r'判定\d-\d', m2):
+                mt = m2
+        out.append({'date': a['date'], 'venue': ven, 'fighter1': f1, 'fighter2': f2, 'winner': win, 'method': mt, 'round': rd, 'time': '',
                     'weight': T['div'] + '級' if T['div'] else '', 'title': T['title'], 'tnote': tn, 'url': ' '.join(sorted({q['url'] for q in rs})),
                     'gym1': g1, 'gym2': g2, 'event': T['event']})
     # 手で直す行（data/boxing_shinjinou/meikan_fix.tsv：date, fighter1, fighter2, col, value, note。col が drop ならその行を入れない）

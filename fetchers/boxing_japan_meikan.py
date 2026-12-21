@@ -44,6 +44,15 @@ def nk(s):
     return re.sub(r'[\s・=＝]', '', s).replace('龍', '竜').replace('髙', '高').replace('﨑', '崎').replace('邊', '辺').replace('邉', '辺')
 
 
+def paras(content):
+    """<p> の無い名鑑の頁（約5,990人のうち792人。改行が全部 <br />、空行が「<br /><br />」）を、空行で段落に分けて <p> の形にそろえる。
+       これをしないと、その人の頁は1行も読まれない（作業7 2026-12-22 に見つけた。それまでの新人王戦・日本王座・OPBF・所属の読み取りは全部抜けていた）"""
+    if '<p>' in content or '【戦歴】' not in content:
+        return content
+    t = re.sub(r'\s*(?:<br\s*/?>\s*(?:&nbsp;|\xa0)?\s*){2,}', '\n\n', content)
+    return ''.join(f'<p>{x.strip()}</p>' for x in t.split('\n\n') if x.strip())
+
+
 def items(src):
     for f in sorted(glob.glob(os.path.join(src, '*'))):
         try:
@@ -54,7 +63,7 @@ def items(src):
             link = re.search(r'<link>(.*?)</link>', it)
             c = re.search(r'<content:encoded><!\[CDATA\[(.*?)\]\]></content:encoded>', it, re.S)
             if link and c:
-                yield link[1].strip(), c[1]
+                yield link[1].strip(), paras(c[1])
 
 
 def heading(h):
