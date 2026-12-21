@@ -203,13 +203,15 @@ def main(mode):
         E = {}
         for f, v in by.items():
             w = [sound(x) for x in re.split(r'[\s.]+', v[0][5]) if len(x) > 1]
-            if not JA.search(F[f][0]) and len(w) >= 2:
+            if f in F and not JA.search(F[f][0]) and len(w) >= 2:
                 E[f] = w
         gx = collections.defaultdict(set)
         for f in E:
             for g in gym[f]:
                 gx[g].add(f)
         for f, v in by.items():
+            if f not in F:
+                continue
             if not re.fullmatch(r'[ァ-ヶー・･\s]+', F[f][0]):
                 continue
             w = next(([t for t in re.split('[・･ 　]+', p[5]) if t] for p in v if JA.search(p[5]) and re.search('[・･ 　]', p[5])), [])
