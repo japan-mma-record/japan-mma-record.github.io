@@ -93,6 +93,17 @@ def old_method(res):
     return parse_method(first)
 
 
+def draw_rt(res, title, rd, tm):
+    """採点（3人分「29-29」）の書かれた引き分けは最後まで戦った判定の引き分け：見出しのルール（延長の無い「3分3R」）から最終ラウンドと時間（作業5 2026-12-23）。"""
+    import unicodedata
+    t = unicodedata.normalize('NFKC', title or '')
+    rr = re.findall(r'(\d+)\s*分\s*(?:(\d+)\s*秒)?\s*[×xX]?\s*(\d+)\s*R', t)
+    if rd or len(re.findall(r'(?<!\d)\d{2}(?:\.\d)?\s*-\s*\d{2}(?:\.\d)?(?!\d)', unicodedata.normalize('NFKC', res or ''))) != 3 or len(set(rr)) != 1 \
+            or re.search(r'延長|EX|負傷|テクニカル|途中|ストップ|無効', t + (res or ''), re.I):
+        return rd, tm
+    return rr[0][2], f'{int(rr[0][0])}:{int(rr[0][1] or 0):02d}'
+
+
 def parse_old(page, sb_id):
     """2014年〜2022年11月の公式の結果ページ（Shift_JIS、選手の枠の「win」の印・「勝者」、または「○名前 VS ×名前」）を読む（97回目）。
     勝者は印（class="… win" の画像・「勝者」の文字・○×）があるものだけ。両方に印が無ければ引き分けの決まり手のときだけ引き分けにする。"""
@@ -141,6 +152,7 @@ def parse_old(page, sb_id):
             winner = '2'
         elif (f[0][2] == f[1][2] == 'd') or re.search(r'引き?分|ドロー', res):
             winner, method = 'draw', '引き分け'
+            rd, tm = draw_rt(res, title, rd, tm)
         else:
             continue   # 勝者の印が無い試合は入れない（推測しない）
         mno = re.search(r'第\s*(\d+)\s*試合', label)
@@ -216,6 +228,8 @@ def parse(page, sb_id):
             method = ''
         if winner == 'draw' and not method:
             method = '引き分け'
+        if winner == 'draw':
+            rd, tm = draw_rt(r[3], title, rd, tm)
         mno = re.search(r'第\s*(\d+)\s*試合', label)
         bouts.append({'sb_id': sb_id, 'match_no': mno[1] if mno else '', 'label': label, 'title': title,
                       'fighter1': n1, 'gym1': '', 'fighter2': n2, 'gym2': '', 'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': ''})

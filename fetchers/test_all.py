@@ -613,6 +613,7 @@ assert (_e['date'], _e['name']) == ('2019-05-26', 'KINGS NAGOYA6') and len(_b) =
 assert (_b[0]['fighter1'], _b[0]['gym1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time']) == ('大石駿介', 'OISHI-GYM', '1', 'KO', '1', '2:58'), _b[0]
 assert (_b[1]['fighter2'], _b[1]['winner']) == ('高橋一眞', '2') and _b[4]['method'] == '延長判定2-0', _b[4]
 _e, _b = _hc('hoostcup_20141227.html', '20141227-hoostcup')
+assert [(b['round'], b['time']) for b in _b if b['winner'] == 'draw'] == [('3', '3:00')], _b   # 採点のある引き分け（3分3R）は 3R 3:00（作業5 2026-12-23）
 assert len(_b) == 13 and (_b[0]['fighter2'], _b[0]['winner'], _b[0]['method']) == ('健太', '2', '延長判定2-1'), _b[0]
 assert [x['winner'] for x in _b if x['fighter1'] == '石井一成'] == ['draw'] and [(x['method'], x['round'], x['time']) for x in _b if x['fighter1'] == '和真'] == [('KO', '3', '2:17')]
 _e, _b = _hc('hoostcup_20220710.html', '20220710-hoostcup')
