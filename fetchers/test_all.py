@@ -532,6 +532,7 @@ import knockout
 _e, _b = knockout.parse_event(read('knockout_70.html'), 'marooms_presents_knock_out70')
 _e2, _b2 = knockout.parse_event(read('knockout_70.html').replace('1R 1:08', '1R 終了時', 1), 'x')   # 「1R 終了時」＝見出しの「3分3R」の1ラウンドの終わり（作業5 2026-12-23）
 assert ('KO', '1', '3:00') in [(b['method'], b['round'], b['time']) for b in _b2], _b2
+assert [(b['round'], b['time']) for b in _b if b['winner'] == 'draw'] == [('3', '3:00')]   # 採点のある引き分け（延長の無い 3分3R）は 3R 3:00
 assert (_e['date'], _e['name'], _e['venue']) == ('2026-11-15', 'MAROOMS presents KNOCK OUT.70', '後楽園ホール') and len(_b) == 11, (_e, len(_b))
 _x = [x for x in _b if x['match_no'] == '11'][0]
 assert (_x['fighter1'], _x['fighter2'], _x['winner'], _x['method'], _x['round'], _x['time']) == ('木村“フィリップ”ミノル', '高塩竜司', '1', 'KO', '1', '1:08'), _x

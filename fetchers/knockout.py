@@ -125,6 +125,10 @@ def parse_event(page, slug):
         elif meth in ('引き分け', 'ドロー'):
             method = '引き分け'
             x, y = judge(det)
+            # 採点（3人分）のある引き分けは最後まで戦った判定の引き分け：見出しのルール（延長の無い「3分3R」）から最終ラウンドと時間（作業5 2026-12-23）
+            rr = re.findall(r'(\d+)\s*分\s*(?:(\d+)\s*秒)?\s*[×xX]?\s*(\d+)\s*R', ' '.join(rules))
+            if not rd and len(re.findall(r'\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?', det)) == 3 and len(set(rr)) == 1 and not re.search(r'延長|EX|負傷|テクニカル|途中|ストップ', ' '.join(rules) + det + meth, re.I):
+                rd, tm = rr[0][2], f'{int(rr[0][0])}:{int(rr[0][1] or 0):02d}'
         mno = re.search(r'第\s*(\d+)\s*試合', label)
         bouts.append({'sb_id': slug, 'match_no': mno[1] if mno else str(i), 'label': label, 'title': ' '.join(rules),
                       'fighter1': names[0], 'gym1': '', 'fighter2': names[1], 'gym2': '', 'winner': winner, 'method': method,
