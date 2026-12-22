@@ -106,6 +106,11 @@ def parse_event(page, slug):
         else:
             rm = re.search(r'(?:延長)?(\d+)\s*R', det)
             rd = rm[1] if rm and not re.search(r'\d+-\d+', det) else ''
+            # 「2R 終了時」：ラウンドの終わり＝見出しのルール（「3分3R」）の1ラウンドの長さ。長さが1つだけ書かれているときだけ（作業5 2026-12-23）
+            ln = {int(a) * 60 + int(b or 0) for a, b in re.findall(r'(\d+)\s*分\s*(?:(\d+)\s*秒)?\s*[×xX]?\s*\d+\s*R', ' '.join(rules))}
+            if rd and re.search(r'\d+\s*R\s*終了', det) and len(ln) == 1:
+                x = ln.pop()
+                tm = f'{x // 60}:{x % 60:02d}'
         method = meth
         if meth.startswith('判定') or meth.startswith('延長判定'):
             if '延長' in det:   # 「30 - 29 | 29 - 29 | 29 - 29 延長判定 9 - 10 | …」「延長 9-10 | …」「（延長 10-9 | …）」：延長の採点だけを使う（作業B 14回目。前は本戦の採点と足して「判定3-1」になっていた）

@@ -530,6 +530,8 @@ print('RISE 公式: 正常')
 # KNOCK OUT 公式（knockout.py、90回目に足した）：勝敗の印・判定の数（採点の表から）・引き分け
 import knockout
 _e, _b = knockout.parse_event(read('knockout_70.html'), 'marooms_presents_knock_out70')
+_e2, _b2 = knockout.parse_event(read('knockout_70.html').replace('1R 1:08', '1R 終了時', 1), 'x')   # 「1R 終了時」＝見出しの「3分3R」の1ラウンドの終わり（作業5 2026-12-23）
+assert ('KO', '1', '3:00') in [(b['method'], b['round'], b['time']) for b in _b2], _b2
 assert (_e['date'], _e['name'], _e['venue']) == ('2026-11-15', 'MAROOMS presents KNOCK OUT.70', '後楽園ホール') and len(_b) == 11, (_e, len(_b))
 _x = [x for x in _b if x['match_no'] == '11'][0]
 assert (_x['fighter1'], _x['fighter2'], _x['winner'], _x['method'], _x['round'], _x['time']) == ('木村“フィリップ”ミノル', '高塩竜司', '1', 'KO', '1', '1:08'), _x
@@ -624,6 +626,8 @@ assert hoostcup.old_method('【2R】2分38秒 KO') == ('KO', '2', '2:38') and ho
 assert _pm('2R KO[2分41秒]') == ('KO', '2', '2:41') and _pm('2R KO [43秒] 顔面への膝蹴り') == ('KO（顔面への膝蹴り）', '2', '0:43') and _pm('2RTKO 46秒') == ('TKO', '2', '0:46')
 assert _pm('TKO 3R.0分54秒') == ('TKO', '3', '0:54') and _pm('TKO 3R 2’49') == ('TKO', '3', '2:49') and _pm('3RTKO') == ('TKO', '3', '')
 assert _pm('1R 終了時TKO', 'ウェルター級 / 3分3R') == ('TKO', '1', '3:00') and _pm('4RTKO終了 ※カットによるストップ', '') == ('TKO', '4', '') and _pm('1R終了時 TKO', '3分3R 延長2分1R') == ('TKO', '1', '')
+import jka as _jka
+assert _jka.method_of('2RTKO 46秒') == ('TKO', '2', '0:46') and _jka.method_of('3RTKO') == ('TKO', '3', '')
 assert hoostcup.title_name('<title>KINGS NAGOYA20【ホーストカップHoostCup】2026年12月13日  名古屋金城ふ頭アリーナ</title>') == 'HOOST CUP KINGS NAGOYA20' and hoostcup.title_name('<title>x</title>') == ''
 print('HOOST CUP 公式: 正常')
 

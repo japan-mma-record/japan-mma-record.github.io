@@ -75,6 +75,9 @@ def method_of(s):
     m = re.match(r'^(T?KO)\s*(\d+)\s*R\s*(\d+):(\d{2})', s)   # 「TKO 2R2:36 レフェリーストップ(パンチ連打)」
     if m:
         return m[1], m[2], f'{int(m[3])}:{m[4]}'
+    m = re.match(r'^(\d+)\s*R\s*(T?KO)\s*(?:(\d+)\s*分\s*)?(\d+)\s*秒', s)   # 「2RTKO 46秒」（2024年ごろ。作業5 2026-12-23）
+    if m:
+        return m[2], m[1], f'{int(m[3] or 0)}:{int(m[4]):02d}'
     m = re.match(r'^(\d+)\s*R\s*(T?KO)', s)
     if m:
         return m[2], m[1], ''
