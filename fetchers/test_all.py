@@ -625,7 +625,7 @@ assert hoostcup.old_method('【2R】2分38秒 KO') == ('KO', '2', '2:38') and ho
 # R が先で時間が決まり手の後（RISE「2R KO[2分41秒]」「2R KO [43秒]」、ジャパンキック「2RTKO 46秒」）・NJKF「TKO 3R.0分54秒」「TKO 3R 2’49」（作業5 2026-12-23）
 assert _pm('2R KO[2分41秒]') == ('KO', '2', '2:41') and _pm('2R KO [43秒] 顔面への膝蹴り') == ('KO（顔面への膝蹴り）', '2', '0:43') and _pm('2RTKO 46秒') == ('TKO', '2', '0:46')
 assert _pm('TKO 3R.0分54秒') == ('TKO', '3', '0:54') and _pm('TKO 3R 2’49') == ('TKO', '3', '2:49') and _pm('3RTKO') == ('TKO', '3', '')
-assert _pm('1R 終了時TKO', 'ウェルター級 / 3分3R') == ('TKO', '1', '3:00') and _pm('4RTKO終了 ※カットによるストップ', '') == ('TKO', '4', '') and _pm('1R終了時 TKO', '3分3R 延長2分1R') == ('TKO', '1', '')
+assert _pm('1R 終了時TKO', 'ウェルター級 / 3分3R') == ('TKO', '1', '3:00') and _pm('TKO 4R終了時', 'ライト級 3分5R') == ('TKO', '4', '3:00') and _pm('4RTKO終了 ※カットによるストップ', '') == ('TKO', '4', '') and _pm('1R終了時 TKO', '3分3R 延長2分1R') == ('TKO', '1', '')
 import jka as _jka
 assert _jka.method_of('2RTKO 46秒') == ('TKO', '2', '0:46') and _jka.method_of('3RTKO') == ('TKO', '3', '')
 assert hoostcup.title_name('<title>KINGS NAGOYA20【ホーストカップHoostCup】2026年12月13日  名古屋金城ふ頭アリーナ</title>') == 'HOOST CUP KINGS NAGOYA20' and hoostcup.title_name('<title>x</title>') == ''

@@ -160,10 +160,14 @@ def parse_method(s, title=''):
                lambda m: f'{m[4]} 延長{m[1]}R' + (f'{m[2] or m[5]}分{m[3] or m[6]}秒' if m[2] or m[5] else ''), s)
     # 「1R36秒 KO」「3R 0:03 ドクターストップ」のように R・時間が先の書き方は後ろに回す（作業B 15回目）
     s = re.sub(r'^(\d+)\s*R\s*((?:\d+\s*分\s*)?\d+\s*秒|\d+:\d{2})\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\3 \1R\2', s)
-    # 「1R終了時 TKO ※レフェリーストップ」「1R 終了時TKO」「4RTKO終了」：ラウンドの終わり。時間は見出しのルールの1ラウンドの長さ（下。作業5 2026-12-23）
+    # 「1R終了時 TKO ※レフェリーストップ」「1R 終了時TKO」「4RTKO終了」「TKO 4R終了時」：ラウンドの終わり。時間は見出しのルールの1ラウンドの長さ（下。作業5 2026-12-23）
     endr = re.match(r'^(\d+)\s*R\s*(?:終了時?\s*(T?KO|ドクターストップ)|(T?KO)\s*終了(?!後))', s)
     if endr:
         s = f'{endr[2] or endr[3]} {endr[1]}R' + s[endr.end():]
+    else:   # 「TKO 4R終了時」（NJKF）
+        endr = re.match(r'^(T?KO|ドクターストップ)\s*(\d+)\s*R\s*終了時?(?!後)', s)
+        if endr:
+            s = f'{endr[1]} {endr[2]}R' + s[endr.end():]
     lead = re.match(r'^(\d+)\s*R\s*(?=判定|T?KO|反則|失格|ドクター|負傷)', s)   # 「3R 判定2-1」「2R KO」
     lead_rd = ''
     if lead:
