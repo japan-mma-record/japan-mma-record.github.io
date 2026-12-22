@@ -122,7 +122,7 @@ def parse_old(page, sb_id):
         if not m or '試合' not in m[1]:
             continue
         label, title = m[1], m[2]
-        d31 = re.search(r'<div class="d31">\s*<p[^>]*>(.*?)</p>', blk, re.S)
+        d31 = re.search(r'<div class="d31">\s*(?:<div class="d51">.*?</div>\s*)?<p[^>]*>(.*?)</p>', blk, re.S)   # 結果の前に動画の枠（d51）がある大会（2016年3月20日。作業5 2026-12-23）
         res = _txt(re.sub(r'<br\s*/?>', '\n', d31[1])) if d31 else ''
         f = []
         t12 = re.search(r'<p class="t12">(.*?)</p>', blk, re.S)
