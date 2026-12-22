@@ -623,7 +623,7 @@ from rise import parse_method as _pm
 assert _pm(hoostcup.norm_mt("1R TK02'42” 平野に1Rダウン2有。3回目でTKO"))[:3] == ('TKO', '1', '2:42')
 assert _pm(hoostcup.norm_mt("3R TK0 1'36”")) == ('TKO', '3', '1:36') and _pm(hoostcup.norm_mt("4R 2'04” TK0")) == ('TKO', '4', '2:04')
 assert _pm(hoostcup.norm_mt('3R 1’22”'))[1:] == ('3', '1:22') and _pm(hoostcup.norm_mt('2R KO 1’43”')) == ('KO', '2', '1:43')
-assert hoostcup.old_method('【2R】2分38秒 KO') == ('KO', '2', '2:38') and hoostcup.old_method('【1R】2分40秒 右ハイキックによるKO') == ('KO', '1', '2:40')
+assert hoostcup.old_method('【2R 終了GONG間際】TKO(ヒジ攻撃で[x]がドクターチェック）') == ('TKO', '2', '') and hoostcup.old_method('【2R】2分38秒 KO') == ('KO', '2', '2:38') and hoostcup.old_method('【1R】2分40秒 右ハイキックによるKO') == ('KO', '1', '2:40')
 # R が先で時間が決まり手の後（RISE「2R KO[2分41秒]」「2R KO [43秒]」、ジャパンキック「2RTKO 46秒」）・NJKF「TKO 3R.0分54秒」「TKO 3R 2’49」（作業5 2026-12-23）
 assert _pm('2R KO[2分41秒]') == ('KO', '2', '2:41') and _pm('2R KO [43秒] 顔面への膝蹴り') == ('KO（顔面への膝蹴り）', '2', '0:43') and _pm('2RTKO 46秒') == ('TKO', '2', '0:46')
 assert _pm('TKO 3R.0分54秒') == ('TKO', '3', '0:54') and _pm('TKO 3R 2’49') == ('TKO', '3', '2:49') and _pm('3RTKO') == ('TKO', '3', '')
