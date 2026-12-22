@@ -153,11 +153,17 @@ def parse_method(s, title=''):
     s = ext_part(s)
     s = re.sub(r'^本戦\s*', '', s)
     s = re.sub(r'''(\d+)\s*['’′]\s*(\d{1,2})\s*["”″]''', r'\1分\2秒', s)   # 「4R 2’48” TKO」
+    s = re.sub(r'''(\d+\s*R\s*)(\d+)\s*['’′]\s*(\d{2})(?![\d"”″])''', r'\1\2分\3秒', s)   # 「TKO 3R 2’49」（” が無い。NJKF。作業5 2026-12-23）
+    s = re.sub(r'(\d+\s*R)\s*[.．]\s*(?=\d+\s*分)', r'\1', s)   # 「TKO 3R.0分54秒」（NJKF）
     # 「延長R KO［2分59秒］」「延長R TKO［3分00秒］ドクターストップ」「延長1R 1分14秒 KO」は「KO 延長R2分59秒」の形にする（前は決まり手が「延長」だけになっていた。作業1 2026-12-21）
     s = re.sub(r'^延長\s*(\d*)\s*R\s*(?:(\d+)\s*分\s*(\d+)\s*秒\s*)?(T?KO|一本)\s*(?:[\[(［（]\s*(\d+)\s*分\s*(\d+)\s*秒\s*[\])］）])?',
                lambda m: f'{m[4]} 延長{m[1]}R' + (f'{m[2] or m[5]}分{m[3] or m[6]}秒' if m[2] or m[5] else ''), s)
     # 「1R36秒 KO」「3R 0:03 ドクターストップ」のように R・時間が先の書き方は後ろに回す（作業B 15回目）
     s = re.sub(r'^(\d+)\s*R\s*((?:\d+\s*分\s*)?\d+\s*秒|\d+:\d{2})\s*(T?KO|一本|反則|失格|ドクターストップ)', r'\3 \1R\2', s)
+    # 「1R終了時 TKO ※レフェリーストップ」「1R 終了時TKO」「4RTKO終了」：ラウンドの終わり。時間は見出しのルールの1ラウンドの長さ（下。作業5 2026-12-23）
+    endr = re.match(r'^(\d+)\s*R\s*(?:終了時?\s*(T?KO|ドクターストップ)|(T?KO)\s*終了(?!後))', s)
+    if endr:
+        s = f'{endr[2] or endr[3]} {endr[1]}R' + s[endr.end():]
     lead = re.match(r'^(\d+)\s*R\s*(?=判定|T?KO|反則|失格|ドクター|負傷)', s)   # 「3R 判定2-1」「2R KO」
     lead_rd = ''
     if lead:
@@ -181,6 +187,15 @@ def parse_method(s, title=''):
             tm = f'{int(t2[1] or t2[4] or 0)}:{int(t2[2] or t2[3] or t2[5] or 0):02d}'
     if lead_rd and not rd:
         rd = lead_rd
+        # 「2R KO[2分41秒]」「2R KO [43秒]」「2RTKO 46秒」：R が先で、時間が決まり手の後（RISE 公式の2023年ごろ・ジャパンキック。作業5 2026-12-23）
+        bt = re.match(r'^\s*(?:T?KO|反則|失格|ドクターストップ|負傷)\s*[\[［(（]?\s*(?:(\d+)\s*分\s*)?(\d+)\s*秒', s)
+        if bt and not tm:
+            tm = f'{int(bt[1] or 0)}:{int(bt[2]):02d}'
+    if endr and rd and not tm:
+        ln = {int(a) * 60 + int(b or 0) for a, b in re.findall(r'(\d+)\s*分\s*(?:(\d+)\s*秒)?\s*[×xX]?\s*\d+\s*R', unicodedata.normalize('NFKC', title or ''))}
+        if len(ln) == 1:
+            x = ln.pop()
+            tm = f'{x // 60}:{x % 60:02d}'
     main = re.split(r'[［\[（(]', s)[0].strip()
     detail = ''
     dm = re.search(r'[］\]）)]\s*([^※（(［\[]+?)\s*$', s)

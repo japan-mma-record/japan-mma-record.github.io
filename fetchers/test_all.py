@@ -614,6 +614,16 @@ assert len(_b) == 13 and (_b[0]['fighter2'], _b[0]['winner'], _b[0]['method']) =
 assert [x['winner'] for x in _b if x['fighter1'] == '石井一成'] == ['draw'] and [(x['method'], x['round'], x['time']) for x in _b if x['fighter1'] == '和真'] == [('KO', '3', '2:17')]
 _e, _b = _hc('hoostcup_20220710.html', '20220710-hoostcup')
 assert _e['name'] == 'KINGS NAGOYA11' and len(_b) == 15 and (_b[1]['fighter2'], _b[1]['winner']) == ('MAMUTI', '2') and _b[2]['fighter1'] == '溝口孝湖', _b[:3]
+# 公式の表の「TK0」（O が数字の 0）・「3R 1’22”」（R・時間だけ）を読む（作業5 2026-12-23）
+from rise import parse_method as _pm
+assert _pm(hoostcup.norm_mt("1R TK02'42” 平野に1Rダウン2有。3回目でTKO"))[:3] == ('TKO', '1', '2:42')
+assert _pm(hoostcup.norm_mt("3R TK0 1'36”")) == ('TKO', '3', '1:36') and _pm(hoostcup.norm_mt("4R 2'04” TK0")) == ('TKO', '4', '2:04')
+assert _pm(hoostcup.norm_mt('3R 1’22”'))[1:] == ('3', '1:22') and _pm(hoostcup.norm_mt('2R KO 1’43”')) == ('KO', '2', '1:43')
+assert hoostcup.old_method('【2R】2分38秒 KO') == ('KO', '2', '2:38') and hoostcup.old_method('【1R】2分40秒 右ハイキックによるKO') == ('KO', '1', '2:40')
+# R が先で時間が決まり手の後（RISE「2R KO[2分41秒]」「2R KO [43秒]」、ジャパンキック「2RTKO 46秒」）・NJKF「TKO 3R.0分54秒」「TKO 3R 2’49」（作業5 2026-12-23）
+assert _pm('2R KO[2分41秒]') == ('KO', '2', '2:41') and _pm('2R KO [43秒] 顔面への膝蹴り') == ('KO（顔面への膝蹴り）', '2', '0:43') and _pm('2RTKO 46秒') == ('TKO', '2', '0:46')
+assert _pm('TKO 3R.0分54秒') == ('TKO', '3', '0:54') and _pm('TKO 3R 2’49') == ('TKO', '3', '2:49') and _pm('3RTKO') == ('TKO', '3', '')
+assert _pm('1R 終了時TKO', 'ウェルター級 / 3分3R') == ('TKO', '1', '3:00') and _pm('4RTKO終了 ※カットによるストップ', '') == ('TKO', '4', '') and _pm('1R終了時 TKO', '3分3R 延長2分1R') == ('TKO', '1', '')
 assert hoostcup.title_name('<title>KINGS NAGOYA20【ホーストカップHoostCup】2026年12月13日  名古屋金城ふ頭アリーナ</title>') == 'HOOST CUP KINGS NAGOYA20' and hoostcup.title_name('<title>x</title>') == ''
 print('HOOST CUP 公式: 正常')
 

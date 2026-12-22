@@ -79,6 +79,9 @@ def old_method(res):
     m2 = re.match(r'^(\d+)\s*R\s*(\d+)\s*分\s*(\d+)\s*秒.*?(T?KO)\s*$', first)
     m3 = re.match(r'^【\s*(\d+)\s*R\s*(?:(\d+)\s*[:：]\s*(\d+))?\s*】\s*(T?KO|反則|失格|一本)?', first)
     m4 = re.match(r'^(\d+)\s*R\s*[（(]\s*(\d+)分\s*(\d+)秒\s*[）)]\s*(.*?)(T?KO)\s*$', first)
+    m5 = re.match(r'^【\s*(\d+)\s*R\s*】\s*(\d+)\s*分\s*(\d+)\s*秒\s*(.*?)(T?KO|反則|失格)?\s*$', first)
+    if m5:   # 「【2R】2分38秒 KO」「【1R】2分40秒 右ハイキックによるKO」（2015年3月1日。前は時間と決まり手が落ちていた。作業5 2026-12-23）
+        return m5[5] or '', m5[1], f'{int(m5[2])}:{int(m5[3]):02d}'
     if m4:   # 「3R(1分35秒) 左ハイキックによるKO」「1R(2分2秒)KO」（2015年7月12日。前は決まり手が「3R」になっていた。作業B 14回目）
         return m4[5], m4[1], f'{int(m4[2])}:{int(m4[3]):02d}'
     if m3:   # 「【3R 2:30】TKO(パンチの連打)」「【3R】KO(ローキック)」（2015〜2016年。前は決まり手が「【」になっていた。112回目）
@@ -146,6 +149,17 @@ def parse_old(page, sb_id):
     return (nm[1].strip() if nm else ''), out
 
 
+def norm_mt(mt):
+    """公式の表の決まり手の欄を parse_method が読める形にする（「1R 1'33" TKO」→「TKO 1R1分33秒」）。"""
+    mt = re.sub(r'^"(.*)"$', r'\1', mt.strip()).replace('""', '"')   # 公式の表に「"1R 1'33"" TKO"」と引用符ごと入っている（作業1 2026-12-20）
+    mt = re.sub(r'TK0(?![\d.])|TK0(?=\d+[\'’′])', 'TKO ', mt)   # 「1R TK02'42”」「3R TK0 1'36”」（O が数字の 0。作業5 2026-12-23）
+    mt = re.sub(r"^(\d+)\s*R\s*(\d+)\s*['’′]\s*(\d{1,2})\s*[\"”″]\s*$", r'\1R\2分\3秒', mt)   # 「3R 1’22”」（決まり手の字が無い。R・時間だけ）
+    mt = re.sub(r"^(\d+)\s*R\s*(\d+)\s*['’′]\s*(\d{1,2})\s*[\"”″]?\s*(T?KO)", r'\4 \1R\2分\3秒', mt)   # 「1R 1'33" TKO」「2R 0'47 TKO」
+    mt = re.sub(r"(\d+)\s*R\s*(T?KO)\s*(\d+)['’](\d{2})[\"”]", r'\2 \1R\3分\4秒', mt)   # 「2R KO 1’43”」
+    mt = re.sub(r'/', '、', mt)
+    return mt
+
+
 def parse(page, sb_id):
     from rise import norm_name, parse_method
     lines = lines_of(page)
@@ -196,11 +210,10 @@ def parse(page, sb_id):
             winner = 'nc'
         if not winner:
             continue
-        mt = re.sub(r'^"(.*)"$', r'\1', r[3].strip()).replace('""', '"')   # 公式の表に「"1R 1'33"" TKO"」と引用符ごと入っている（作業1 2026-12-20）
-        mt = re.sub(r"^(\d+)\s*R\s*(\d+)\s*['’′]\s*(\d{1,2})\s*[\"”″]?\s*(T?KO)", r'\4 \1R\2分\3秒', mt)   # 「1R 1'33" TKO」「2R 0'47 TKO」
-        mt = re.sub(r"(\d+)\s*R\s*(T?KO)\s*(\d+)['’](\d{2})[\"”]", r'\2 \1R\3分\4秒', mt)   # 「2R KO 1’43”」
-        mt = re.sub(r'/', '、', mt)
+        mt = norm_mt(r[3])
         method, rd, tm = parse_method(mt, title)
+        if re.fullmatch(r'\d+R\d+分\d+秒', method):   # R・時間だけで決まり手の字が無い（「3R 1’22”」）
+            method = ''
         if winner == 'draw' and not method:
             method = '引き分け'
         mno = re.search(r'第\s*(\d+)\s*試合', label)
