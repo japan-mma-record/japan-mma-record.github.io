@@ -295,12 +295,34 @@ def parse(src):
             rows[tab].append({'date': a['date'], 'venue': '', 'fighter1': f1, 'fighter2': f2, 'winner': win, 'method': meth, 'round': a['round'], 'time': '',
                               'weight': wd, 'title': title, 'tnote': tn, 'url': ' '.join([a['url']] + ([b['url']] if b else [])), 'gym1': gg1, 'gym2': gg2})
     print('食い違い・読めないので外した', bad)
+    # ノンタイトル戦と分かった試合（data/boxing_japan/nontitle.tsv）と、世界戦の表（data/boxing/bouts.tsv）にある試合は入れない
+    # （名鑑の見出しの書き違い。例：1986-04-07 穂積秀一 vs イラリオ・サパタ は15回戦の世界戦。作業5 2026-12-22）
+    NT = set()
+    try:
+        for o in csv.DictReader(open(os.path.join(ROOT, 'data', 'boxing_japan', 'nontitle.tsv'), encoding='utf-8'), delimiter='\t'):
+            NT.add((o['kind'], o['date'], nk(o['fighter1']))); NT.add((o['kind'], o['date'], nk(o['fighter2'])))
+    except FileNotFoundError:
+        pass
+    WORLD = set()
+    try:
+        for o in csv.DictReader(open(os.path.join(ROOT, 'data', 'boxing', 'bouts.tsv'), encoding='utf-8'), delimiter='\t'):
+            for k in ('fighter1', 'fighter2', 'f1', 'f2', 'jp', 'opp'):
+                if o.get(k):
+                    WORLD.add(((o.get('date') or o.get('sb_id', ''))[:10], nk(o[k])))
+    except FileNotFoundError:
+        pass
     for tab in ('japan', 'opbf'):
         D = os.path.join(ROOT, 'data', 'boxing_' + tab)
         old = list(csv.DictReader(open(os.path.join(D, 'bouts.tsv'), encoding='utf-8'), delimiter='\t'))
         new, conf = [], 0
         for r in rows[tab]:
             if r['fighter1'] in NAMEBAD or r['fighter2'] in NAMEBAD or (r['date'], r['fighter1']) in DATEBAD or (r['date'], r['fighter2']) in DATEBAD:
+                continue
+            if (tab, r['date'], nk(r['fighter1'])) in NT or (tab, r['date'], nk(r['fighter2'])) in NT:
+                print('外した（ノンタイトル戦）', tab, r['date'], r['fighter1'], r['fighter2'])
+                continue
+            if (r['date'], nk(r['fighter1'])) in WORLD and (r['date'], nk(r['fighter2'])) in WORLD:
+                print('外した（世界戦の表にある）', tab, r['date'], r['fighter1'], r['fighter2'])
                 continue
             if any(o['date'] and days(o['date'], r['date']) <= 3 and o['weight'] == r['weight'] and ('女子' in o['title']) == ('女子' in r['title']) for o in old):
                 continue
