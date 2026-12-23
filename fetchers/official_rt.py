@@ -10,6 +10,8 @@ data/core に手で入れた昔の大会は、毎日の取り込み（fetchers/d
 - 勝者が食い違う（左右を入れ替えても合わない）試合、サイトに R があってページの R と違う試合は入れない。
 - 判定で時間が無いときは common.dec_fill（ページの見出しのルールの「5分2R」などが1つだけ・延長なしのとき）。
 - 中止・不戦・ノーコンテストの試合は入れない。
+- 取り込みの parse で読めない形のページ（RIZIN甲子園のトライアウトの表など）は、ページ全体に試合時間の書き方が「試合時間：5分1R…」のように
+  1種類だけで「延長」の字が無く、2人の名前が両方ページにあり、サイトの試合が判定のときだけ、本戦の最終ラウンドと終了時間を入れる（rule_only）。
 """
 import os, sys, re, csv, json, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -76,6 +78,18 @@ def parse_page(url, page):
     return (res[1] if isinstance(res, tuple) else res) or []
 
 
+def rule_only(page):
+    """ページ全体の試合時間が1種類だけで延長が無いとき (R数, 秒)"""
+    t = unicodedata.normalize('NFKC', '\n'.join(text_lines(page)))
+    if re.search(r'延長|エキストラ|EX\s*R', t):
+        return None
+    rs = set(re.findall(r'(\d+)分\s*[×x]?\s*(\d)\s*(?:R|ラウンド)', t))
+    if len(rs) != 1:
+        return None
+    mi, n = rs.pop()
+    return n, int(mi) * 60
+
+
 def winner_ok(x, b, swap):
     w, pw = str(x[5]), str(b.get('winner') or '')
     if not pw or not w:
@@ -103,6 +117,14 @@ def run(folders):
                 hit = [(b, False) for b in pb if nm(b.get('fighter1')) == a and nm(b.get('fighter2')) == c] + \
                       [(b, True) for b in pb if nm(b.get('fighter1')) == c and nm(b.get('fighter2')) == a]
                 if len(hit) != 1:
+                    ro = rule_only(page) if not pb or not hit else None
+                    t0 = nm('\n'.join(text_lines(page)))
+                    if ro and '判定' in (x[6] or '') and '延長' not in (x[6] or '') and a in t0 and c in t0 and (not x[7] or str(x[7]) == ro[0]):
+                        key = 'name:' + x[2] + ' ' + x[4]
+                        for fld, v, cur in (('round', ro[0], x[7]), ('time', f'{ro[1] // 60}:{ro[1] % 60:02d}', x[8])):
+                            if not cur and (eid, key, fld) not in have:
+                                rows.append({'event_id': eid, 'match_no': key, 'field': fld, 'value': v, 'source': url})
+                                have.add((eid, key, fld))
                     continue
                 b, swap = hit[0]
                 if not winner_ok(x, b, swap):

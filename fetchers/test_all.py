@@ -2367,3 +2367,5 @@ import official_rt   # 公式の結果ページで R・時間の空きを埋め�
 assert official_rt.site_of('https://pancrase.co.jp/data/result/2026/1220.html')[0] == 'pancrase' and official_rt.site_of('https://example.com/') is None
 assert official_rt.nm('ロドリゲス リヨウマ') == official_rt.nm('ロドリゲスリヨウマ') and official_rt.fname('https://a.jp/x?id=1') == 'https_a_jp_x_id_1'
 print('公式の取り込みの R・時間の埋め直し ok')
+assert official_rt.rule_only('<p>試合時間：5分1R特別ルール</p><p>判定0-3</p>') == ('1', 300)   # RIZIN甲子園のトライアウトの表
+assert official_rt.rule_only('<p>5分2R 延長1R</p>') is None and official_rt.rule_only('<p>5分2R</p><p>3分2R</p>') is None
