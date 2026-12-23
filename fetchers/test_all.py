@@ -22,7 +22,7 @@ assert ev['name'] == 'DEEP 134 IMPACT' and len(b) == 10 and all(x['winner'] in (
 assert [x for x in b if x['match_no'] == 1][0]['method'] == '判定3-0'
 ev, b = deep.parse(text_lines(read('deep_tokyo_impact_2026_6th.html')), 'x')   # 番号の無い見出し「セミファイナルファイナル DEEPフェザー級 5分3R」（106回目）
 assert ev['date'] == '2026-12-13' and len(b) == 14 and [(x['match_no'], x['fighter2'], x['winner']) for x in b[:2]] == [(12, '石坂空志', '1'), (11, '透暉鷹', '2')], (ev, [(x['match_no'], x['fighter1']) for x in b])
-assert [(x['method'], x['round'], x['time']) for x in b if x['match_no'] == 7][0] == ('リアネイキッドチョーク', '2', '4:42')   # 「2R 4分42秒 …」の形（作業5 2026-12-23）
+assert [(x['method'], x['round'], x['time']) for x in b if x['match_no'] == 7][0] == ('一本（RNC）', '2', '4:42')   # 「2R 4分42秒 …」の形。技の名前だけの決まり手は「一本（…）」に（作業5 2026-12-23）
 ev, b = shooto.parse(read('shooto_299.html'), 'x')
 assert ev['date'] == '2026-06-28' and len(b) == 10, (ev, len(b))
 assert b[0]['winner'] == '2' and b[1]['method'] == '一本（三角絞め）' and b[1]['time'] == '2:19'
@@ -2363,6 +2363,10 @@ print('新人王戦（JBC） ok')
 # 公式の取り込み（data/auto）の R・時間の埋め直し（作業5 2026-12-23）
 import auto_refill
 assert auto_refill.refill({'method': '2R 4分42秒 リアネイキッドチョーク', 'round': '', 'time': '', 'weight': 'DEEPフライ級 5分2R'})[('method')] == 'リアネイキッドチョーク'
+assert auto_refill.refill({'event_id': 'a-deep-x', 'method': '腕十字', 'round': '1', 'time': '1:00'})['method'] == '一本（腕ひしぎ十字固め）'
+assert auto_refill.refill({'event_id': 'a-pancrase-x', 'method': 'TO/RNC', 'round': '1', 'time': '1:00'})['method'] == '一本（RNC）'
+from common import sub_head
+assert [sub_head(m) for m in ('リアネイキッドチョーク', '反則勝ち', 'TKO', '判定3-0', '洗濯バサミ')] == ['一本（RNC）', '反則勝ち', 'TKO', '判定3-0', '洗濯バサミ']
 assert [auto_refill.refill({'method': '1R 57秒 TKO', 'round': '', 'time': ''})[k] for k in ('round', 'time')] == ['1', '0:57']
 assert auto_refill.refill({'method': '判定3-0', 'round': '2', 'time': '', 'weight': 'ライト級 5分2R 延長1R'})['time'] == '5:00'   # GRACHAN 87
 assert not auto_refill.refill({'method': '判定3-0', 'round': '', 'time': '', 'weight': 'ライト級 5分2R 延長1R'}).get('time')   # R の無い延長ありのルールは入れない

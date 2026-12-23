@@ -2,7 +2,7 @@
 一覧: https://www.deep2001.com/result/  各大会ページの【試合結果】の部分を読む。
 """
 import re
-from common import fetch, text_lines, links, known_sources, is_known, append, is_out_of_scope
+from common import fetch, text_lines, links, known_sources, is_known, append, is_out_of_scope, sub_head
 
 PROMO = 'deep'
 LIST = 'https://www.deep2001.com/result/'
@@ -86,6 +86,7 @@ def parse(lines, url):
             meth = f'{sc.group(1)}{x}-{y}{sc.group(4)}'
         if re.search(r'ノーコンテスト|無効', meth):
             win = 'nc'
+        meth = sub_head(meth)   # 「リアネイキッドチョーク」→「一本（RNC）」（作業5 2026-12-23）
         rule = h.group(2).strip()
         bouts.append({'match_no': int(h.group(1)) if h.group(1) else None, 'fighter1': clean_name(a[1:]), 'fighter2': clean_name(b[1:]),
                       'winner': win, 'method': meth, 'round': rnd, 'time': tm, 'weight': rule,

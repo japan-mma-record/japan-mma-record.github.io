@@ -118,6 +118,25 @@ def is_known(url, known):
     return url.rstrip('/').replace('://www.', '://') in known
 
 
+_KIND = re.compile(r'無効|ノーコンテスト|ドロー|引き分け|判定|一本|タップ|TKO|KO|レフェリーストップ|ドクターストップ|No Contest|Draw|Decision|Submission', re.I)
+
+
+def sub_head(m):
+    """決まり手の欄が技の名前だけ（DEEP 公式の「リアネイキッドチョーク」「腕十字」）のとき、「一本（RNC）」「一本（腕ひしぎ十字固め）」にする。
+    種類（一本・TKO・判定など）の言葉が無いと、ビルドで海外の記録サイトの決まり手（別の技の名前）に置きかわってしまう（作業5 2026-12-23）。
+    技の名前と分からないもの（「反則勝ち」「洗濯バサミ」など）はそのまま"""
+    m = (m or '').strip()
+    if not m or _KIND.search(m):
+        return m
+    import sys
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    import methods
+    t = methods.tidy(m)
+    return t if t.startswith('一本（') else m
+
+
 def dec_fill(b):
     """判定の試合で R・時間が空のとき、その試合のルール（weight 欄の「DEEPフェザー級 5分2R」「RIZIN MMAルール：5分 3R」など）に
     試合時間が1つだけ書かれていて延長が無ければ、本戦の最終ラウンドとその終了時間を入れる（R が書かれていてラウンド数と違うときは入れない）。

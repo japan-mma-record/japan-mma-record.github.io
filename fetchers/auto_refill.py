@@ -2,13 +2,14 @@
 data/auto は一度取り込んだ大会を読み直さないので、取り込みの読み方を直したあと、前に入った行にも同じ直しを当てる。
  - 決まり手の欄に「2R 4分42秒 リアネイキッドチョーク」「1R 57秒 TKO」のように R・時間が残っている行 → R・時間・決まり手に分ける
  - パンクラスの「TO/アームバー」「判定/3-0」→「一本（アームバー）」「判定3-0」（pancrase.tidy_method）
+ - DEEP の技の名前だけの決まり手「リアネイキッドチョーク」→「一本（RNC）」（common.sub_head）
  - 判定で R・時間が空の行 → common.dec_fill（ルールの欄の「5分2R」などから本戦の最終ラウンドと終了時間）
  - 大会の日から30日以内で、決まり手か R が空の試合がある大会は、公式の結果ページを読み直し、同じ2人の試合の空の欄だけを埋める
    （大会の当日に取り込むと、最後の方の試合の結果がまだ載っていないことがある。PANCRASE 369 の第1・2試合）
 使い方: python3 fetchers/auto_refill.py   （何行埋めたかを出す。何度動かしても同じ）。読み直しをしないときは norefetch を付ける
 """
 import os, re, csv, datetime, importlib
-from common import dec_fill, AUTO, B_COLS, text_lines
+from common import dec_fill, AUTO, B_COLS, text_lines, sub_head
 
 SPLIT = re.compile(r'^(\d+)R\s*(?:(\d+)分\s*)?(\d+)秒\s*(.*)$')
 
@@ -18,6 +19,8 @@ def refill(b):
     if (b.get('event_id') or '').startswith('a-pancrase-'):   # 「TO/アームバー」→「一本（アームバー）」（取り込みの直しを前に入った行にも）
         import pancrase
         b['method'] = pancrase.tidy_method(b.get('method'))
+    if (b.get('event_id') or '').startswith('a-deep-'):   # 「リアネイキッドチョーク」→「一本（RNC）」
+        b['method'] = sub_head(b.get('method'))
     if not b.get('round') and not b.get('time'):
         m = SPLIT.match(b.get('method') or '')
         if m:
@@ -91,7 +94,7 @@ def run(path=None, norefetch=False):
             w.writeheader()
             for r in out:
                 w.writerow({k: (r.get(k) or '') for k in cols})
-    print(f'R・時間を埋め直した行: {n}')
+    print(f'R・時間・決まり手の書き方を直した行: {n}')
     return n
 
 
