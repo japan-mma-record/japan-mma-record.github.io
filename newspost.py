@@ -32,7 +32,7 @@ FEEDS = [
 ]
 SLOTS = [9, 12, 15, 18, 21]   # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで（2026-12-19 管理者が決めた）
 MAX_AGE_H = 48                # これより古い記事は出さない
-MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest']   # 前のが使えないとき（回数切れ・終了など）は次
+MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest']   # 前のが使えないとき（回数切れ・終了など）は次
 POSTED = os.path.join(HERE, 'data', 'news_posted.tsv')
 DONE = os.path.join(HERE, 'data', 'news_done.txt')
 PREVIEW = os.path.join(HERE, 'data', 'news_preview.txt')
@@ -93,7 +93,7 @@ def read_feeds(max_age_h=MAX_AGE_H):
     out = []
     for src, url in FEEDS:
         text = ''
-        for i in range(2):   # 取れない・中身が空のときは少し待って取り直す
+        for i in range(4):   # 取れない・中身が空のときは少し待って取り直す
             try:
                 text = fetch(url).decode('utf-8', 'replace')
                 if '<item' in text:
@@ -101,7 +101,7 @@ def read_feeds(max_age_h=MAX_AGE_H):
                 print(f'{src}: RSS ではない答え（{len(text)}字）: {text[:150]!r}')
             except Exception as ex:
                 print(f'{src}: 読めなかった（{ex}）')
-            time.sleep(10)
+            time.sleep(45)   # BJJEE などはときどき機械よけの画面を返すので、間をあけて取り直す
         n = total = 0
         newest = None
         if '<item' not in text and url.endswith('/feed/'):
