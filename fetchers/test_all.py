@@ -2363,3 +2363,7 @@ assert [auto_refill.refill({'method': '1R 57秒 TKO', 'round': '', 'time': ''})[
 assert auto_refill.refill({'method': '判定3-0', 'round': '2', 'time': '', 'weight': 'ライト級 5分2R 延長1R'})['time'] == '5:00'   # GRACHAN 87
 assert not auto_refill.refill({'method': '判定3-0', 'round': '', 'time': '', 'weight': 'ライト級 5分2R 延長1R'}).get('time')   # R の無い延長ありのルールは入れない
 assert not auto_refill.refill({'method': '判定3-0', 'round': '3', 'time': '', 'weight': 'ライト級 5分2R 延長1R'}).get('time')   # 延長の R は入れない
+import official_rt   # 公式の結果ページで R・時間の空きを埋める道具（作業5 2026-12-23）
+assert official_rt.site_of('https://pancrase.co.jp/data/result/2026/1220.html')[0] == 'pancrase' and official_rt.site_of('https://example.com/') is None
+assert official_rt.nm('ロドリゲス リヨウマ') == official_rt.nm('ロドリゲスリヨウマ') and official_rt.fname('https://a.jp/x?id=1') == 'https_a_jp_x_id_1'
+print('公式の取り込みの R・時間の埋め直し ok')

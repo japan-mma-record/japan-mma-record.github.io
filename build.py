@@ -1838,7 +1838,8 @@ def load():
                 b['method'] = f'{m[1]}{x}-{y}{m[4]}'
     # 個別の訂正
     fix_miss = []   # どの試合にも当たらなかった訂正（まとめる前の別の大会番号の試合など）。_site/data/fixes_unmatched.tsv に書き出す
-    for f in read_tsv(os.path.join(DATA, 'fixes.tsv')):
+    # data/fixes_official.tsv：公式の結果ページを取り込みの道具（fetchers/official_rt.py）で読んで埋めた R・時間（同じ形。作業5 2026-12-23）
+    for f in read_tsv(os.path.join(DATA, 'fixes.tsv')) + read_tsv(os.path.join(DATA, 'fixes_official.tsv')):
         n_hit, hits = 0, []
         for b in bouts.get(f['event_id'], []):
             mn = str(f['match_no'])
