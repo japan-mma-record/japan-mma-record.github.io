@@ -127,6 +127,13 @@ def dec_fill(b):
     if b.get('time') or not meth.startswith('判定') or any(w in meth for w in ('延長', '負傷', 'テクニカル')):
         return b
     rule = unicodedata.normalize('NFKC', b.get('weight') or '')
+    # 「5分2R 延長1R」のルールで、公式に R が本戦の最終ラウンド（2）と書いてある判定は、本戦の終了時間を入れる（GRACHAN 87。作業5 2026-12-23）
+    ex = re.fullmatch(r'(.*?(?:(\d+)分(?:(\d+)秒)?|(\d+)秒)\s*[×xX]?\s*(\d)\s*R)\s*延長\s*\d\s*R', rule.strip())
+    if ex and b.get('round') and str(b['round']) == ex.group(5) and not re.search(r'延長|EX|[+＋]|インターバル|\dR\s*\d+分', ex.group(1)):
+        mi, se, so = ex.group(2), ex.group(3), ex.group(4)
+        sec = int(mi) * 60 + int(se or 0) if mi else int(so)
+        b['time'] = f'{sec // 60}:{sec % 60:02d}'
+        return b
     if re.search(r'延長(?!なし|無し)|EX|[+＋]|インターバル|\dR\s*\d+分', rule):
         return b
     ms = re.findall(r'(?:(\d+)分(?:(\d+)秒)?|(\d+)秒)\s*[×xX]?\s*(\d)\s*R', rule)

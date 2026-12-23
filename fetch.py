@@ -18,6 +18,11 @@ for name in SOURCES:
         print(f'[{name}] 取り込みに失敗しました。サイトの形が変わった可能性があります。')
         traceback.print_exc()
 print(f'新しく取り込んだ大会: {total}')
+# 前に入った行にも、直した読み方（R・時間）を当て直す（作業5 2026-12-23）
+try:
+    importlib.import_module('auto_refill').run()
+except Exception:
+    traceback.print_exc()
 # 今後の大会予定（data/upcoming.json）も新しくする
 try:
     importlib.import_module('upcoming').run()

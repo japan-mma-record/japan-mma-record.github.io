@@ -76,6 +76,10 @@ def parse(lines, url):
         m = re.match(r'^(\d+)R\s*(\d+)[’\'′:](\d+)[”"″]?\s*(.*)$', res)
         if m:
             rnd, tm, meth = m.group(1), f'{int(m.group(2))}:{m.group(3)}', m.group(4).strip()
+        # 「2R 4分42秒 リアネイキッドチョーク」「1R 57秒 TKO」の形（DEEP TOKYO IMPACT 2026 6th ROUND。作業5 2026-12-23）
+        m = None if rnd else re.match(r'^(\d+)R\s*(?:(\d+)分\s*)?(\d+)秒\s*(.*)$', res)
+        if m:
+            rnd, tm, meth = m.group(1), f'{int(m.group(2) or 0)}:{int(m.group(3)):02d}', m.group(4).strip()
         sc = re.match(r'^(.*判定)\s*(\d)\s*-\s*(\d)(.*)$', meth)
         if sc:   # 判定の数字は勝った選手の側を先にそろえる（「判定0-3」→「判定3-0」）
             x, y = sorted([int(sc.group(2)), int(sc.group(3))], reverse=True)
