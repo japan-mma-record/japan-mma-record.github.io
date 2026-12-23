@@ -40,6 +40,10 @@ def method_of(s):
     """「判定3-0」「3-0」「2R2分39秒三角絞め」「1R17秒TKO」「1R 2:54 TKO」→ (R, 時間, 決まり手)"""
     s = re.sub(r'\)\s*R\s*[:：].*$', ')', s.strip())   # 「(判定3-0)R:出口」のレフェリー名
     s = s.strip().strip('()（）').strip()
+    m = re.match(r'^延長\s*R\s*(.*)$', s)   # 「延長R 判定2-1」（5分2R＋延長1R の延長ラウンド＝3R。作業5 2026-12-24）
+    if m:
+        r0, t0, k0 = method_of(m.group(1))
+        return (r0 or '3'), t0, k0
     m = re.match(r'^(?:判定\s*)?(\d)\s*[-‐－]\s*(\d)$', s)
     if m:
         a, b = sorted([int(m.group(1)), int(m.group(2))], reverse=True)
@@ -82,6 +86,8 @@ def parse(lines, url, mma_only_event=None):
         if v < 2 or v + 3 >= len(blk):
             continue
         a, ga, b, gb = blk[v - 2], blk[v - 1], blk[v + 1], blk[v + 2]
+        # 結果のページで名前の後ろに計量の体重「郡司竜成 61.1kg」が付くようになった（NEXUS 46。作業5 2026-12-24）
+        a, b = (re.sub(r'\s+\d+(?:\.\d+)?\s*kg$', '', x).strip() for x in (a, b))
         label = ' '.join([HEAD.match(L[k]).group(2)] + blk[:v - 2]).strip()
         res = blk[v + 3].replace('−', '-').replace('－', '-')
         if not label or is_out_of_scope(label) or re.search(r'(?i)junior|kids', label):

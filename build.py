@@ -921,6 +921,10 @@ def load():
     for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bjjheroes', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'jbjjf_old_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'mats.tsv')):
         k0 = (r['date'], frozenset((norm(alias(r['fighter1'])), norm(alias(r['fighter2'])))), norm((r.get('division') or '').split('・')[0]))
         no = re.match(r'MAT\d+-(\d+)', r['label'])
+        nh = re.match(r'#(\d+)・(.*)$', r['label'])   # 「#12・決勝」：同じ2人が同じ区分で2回あたったとき（1回戦と決勝）、試合の番号でどちらの試合かを書く（作業5 2026-12-24）
+        if nh:
+            mats[k0 + (nh.group(1),)] = nh.group(2)
+            continue
         mats[k0 + (no.group(1) if no else '',)] = r['label']
         mats.setdefault(k0, r['label'])
     for k in bouts:

@@ -487,6 +487,9 @@ _b = nexus.parse(text_lines(read('nexus_sprout23.html')), 'x', mma_only_event=Tr
 _x = [x for x in _b if x['match_no'] == 45][0]
 assert (_x['fighter1'], _x['fighter2'], _x['winner'], _x['method'], _x['round'], _x['time']) == ('リキ', '浩志', '2', 'TKO', '1', '2:54'), _x
 assert [x for x in _b if x['match_no'] == 44][0]['method'] == '判定3-0'   # 「(判定3-0)R:出口」のレフェリー名
+# NEXUS 46 の結果のページ：名前の後ろの計量の体重・「延長R 判定2-1」（作業5 2026-12-24）
+_b = nexus.parse(['第2試合', 'NEXUS MMA 5分2R（延長1R）63kg契約', '村元ヒロキ 62.5kg', 'ロータス世田谷', 'VS', '吉田哲之 62.7kg', 'ALLIANCE', '赤○ 延長R 判定2-1'], 'x')
+assert [(x['fighter1'], x['fighter2'], x['winner'], x['method'], x['round']) for x in _b] == [('村元ヒロキ', '吉田哲之', '1', '判定2-1', '3')], _b
 print('Fighting NEXUS 公式: 正常')
 
 # GLADIATOR 公式（gladiator.py、89回目に足した）：1部・2部で振り直される試合の番号を通しにする、所属の折り返し、■の無い見出し・2行の見出し
