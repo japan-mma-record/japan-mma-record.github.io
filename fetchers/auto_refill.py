@@ -1,6 +1,7 @@
 """data/auto/bouts.tsv（公式サイトからの毎日の取り込み）の R・時間の空きを、取り込み直さずに埋め直す（作業5 2026-12-23）。
 data/auto は一度取り込んだ大会を読み直さないので、取り込みの読み方を直したあと、前に入った行にも同じ直しを当てる。
  - 決まり手の欄に「2R 4分42秒 リアネイキッドチョーク」「1R 57秒 TKO」のように R・時間が残っている行 → R・時間・決まり手に分ける
+ - パンクラスの「TO/アームバー」「判定/3-0」→「一本（アームバー）」「判定3-0」（pancrase.tidy_method）
  - 判定で R・時間が空の行 → common.dec_fill（ルールの欄の「5分2R」などから本戦の最終ラウンドと終了時間）
  - 大会の日から30日以内で、決まり手か R が空の試合がある大会は、公式の結果ページを読み直し、同じ2人の試合の空の欄だけを埋める
    （大会の当日に取り込むと、最後の方の試合の結果がまだ載っていないことがある。PANCRASE 369 の第1・2試合）
@@ -14,6 +15,9 @@ SPLIT = re.compile(r'^(\d+)R\s*(?:(\d+)分\s*)?(\d+)秒\s*(.*)$')
 
 def refill(b):
     b = dict(b)
+    if (b.get('event_id') or '').startswith('a-pancrase-'):   # 「TO/アームバー」→「一本（アームバー）」（取り込みの直しを前に入った行にも）
+        import pancrase
+        b['method'] = pancrase.tidy_method(b.get('method'))
     if not b.get('round') and not b.get('time'):
         m = SPLIT.match(b.get('method') or '')
         if m:

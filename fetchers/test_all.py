@@ -10,6 +10,10 @@ def read(n): return open(os.path.join(here, 'tests', n), encoding='utf-8', error
 ev, b = pancrase.parse(text_lines(read('pancrase_368.html')), 'x')
 assert ev['date'] == '2026-11-08' and ev['name'] == 'PANCRASE 368' and len(b) == 11, (ev, len(b))
 assert b[0]['fighter1'] == '菊入正行' and b[0]['winner'] == '1' and b[0]['round'] == '2' and b[0]['time'] == '2:21'
+# 公式の「TO/…」「TS/…」「判定/3-0」は data/core と同じ「一本（…）」「判定3-0」にそろえる（作業5 2026-12-23）
+assert [x['method'] for x in b][:4] == ['TKO（グラウンドのパンチ）', '判定0-3', 'TKO（肋骨の負傷）', '一本（三角絞め）'], [x['method'] for x in b]
+assert [x['method'] for x in b if x['fighter1'] == 'ギレルメ・ナカガワ'] == ['一本（肩固め）']
+assert pancrase.tidy_method('TO/スコティッシュツイスター') == '一本（スコティッシュツイスター）' and pancrase.tidy_method('ドクターストップ') == 'ドクターストップ'
 ev, b = deep.parse(text_lines(read('deep_133.html')), 'x')
 assert ev['date'] == '2026-09-13' and ev['name'] == 'DEEP 133 IMPACT' and len(b) == 8, (ev, len(b))
 assert b[1]['fighter2'] == '新井丈' and b[1]['winner'] == '2' and b[1]['time'] == '1:42'

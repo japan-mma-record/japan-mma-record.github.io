@@ -10,6 +10,21 @@ HEAD = re.compile(r'^(メインイベント|コーメイン|セミメイン|セ�
 RES = re.compile(r'^(?:(\d+)R\s*)?(\d{1,2}:\d{2})?\s*[、,]\s*(.+)$')
 NUM = {'①': 1, '②': 2, '③': 3, '④': 4, '⑤': 5, '⑥': 6, '⑦': 7, '⑧': 8, '⑨': 9, '⑩': 10, '⑪': 11, '⑫': 12, '⑬': 13, '⑭': 14, '⑮': 15, '⑯': 16, '⑰': 17, '⑱': 18, '⑲': 19, '⑳': 20}
 MARK = '○●×△'
+TO_KIND = {'TO': '一本', 'TS': '一本'}
+
+
+def tidy_method(m):
+    """公式の「TO/アームバー」「TS/肩固め」「判定/3-0」「TKO/グラウンドのパンチ」を、data/core のパンクラスの書き方
+    （一本（アームバー）・判定3-0・TKO（グラウンドのパンチ））にそろえる。「TO」のままだとビルドで種類（一本）と分からず、
+    海外の記録サイトの決まり手に置きかわってしまう（作業5 2026-12-23）"""
+    m = (m or '').strip()
+    k = re.fullmatch(r'(TO|TS|TKO|KO|判定)\s*[/／]\s*(.+)', m)
+    if not k:
+        return m
+    head, rest = TO_KIND.get(k.group(1), k.group(1)), k.group(2).strip()
+    if head == '判定' and re.fullmatch(r'\d-\d', rest):
+        return '判定' + rest
+    return f'{head}（{rest}）'
 
 
 def parse(lines, url):
@@ -60,7 +75,7 @@ def parse(lines, url):
         for l in ls[vi + 1:]:
             r = RES.match(l)
             if r and (r.group(1) or r.group(2)):
-                rnd, tm, meth = r.group(1) or '', r.group(2) or '', r.group(3).strip()
+                rnd, tm, meth = r.group(1) or '', r.group(2) or '', tidy_method(r.group(3))
                 break
         win = ''
         if m1 == '○' and m2 in '×●':
