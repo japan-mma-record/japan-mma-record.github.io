@@ -825,6 +825,10 @@ def load():
     # BJJ Metrics（bjjmetrics.com）の選手ページに残っていた IBJJF のトーナメント表の試合（勝ち負けだけ。決まり手なし）。
     # 公式の表（bjjcompsystem.com）が大会後に消えたアジア選手権2026・東日本国際2025 の分を、ユーザーの Chrome で読んだ（会話の Claude 2026-12-23）。
     # event_id はサイトの大会番号。同じ大会に同じ2人の試合がもうあれば（記事から入れた試合など）足さない
+    for e in read_tsv(os.path.join(DATA, 'bjjmetrics', 'events.tsv')):   # 入賞者だけで、この時点ではまだ無い大会（同じ大会番号で、あとで入賞者がまとまる）
+        if e['event_id'] not in events:
+            e['name'] = methods.event_name(e.get('name'))
+            events[e['event_id']] = e
     for r in read_tsv(os.path.join(DATA, 'bjjmetrics', 'bouts.tsv')):
         k = r['event_id']
         if k not in events:
