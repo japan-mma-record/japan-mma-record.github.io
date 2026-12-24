@@ -641,6 +641,7 @@ assert _pm('1R 終了時TKO', 'ウェルター級 / 3分3R') == ('TKO', '1', '3:
 import jka as _jka
 assert _jka.method_of('2RTKO 46秒') == ('TKO', '2', '0:46') and _jka.method_of('3RTKO') == ('TKO', '3', '')
 assert _pm('KO 3R(2分58秒)') == ('KO', '3', '2:58') and _pm('KO 1R(35秒)') == ('KO', '1', '0:35') and _pm('2R(KO 0分25秒)') == ('KO', '2', '0:25') and _pm('KO 3R(延長1R)') == ('KO', '3', '')   # RISE 公式（作業5 2026-12-23）
+assert _pm('3R 0-3【27-29、27-29、26-30】', '3分3R') == ('判定3-0', '3', '') and _pm('1R KO【00分54秒】 ※左フック（3ノックダウン）', '3分3R') == ('KO', '1', '0:54')   # 「判定」の字が無い（RISE WORLD SERIES 2026 TOKYO FINAL。作業5 2026-12-24）
 assert hoostcup.title_name('<title>KINGS NAGOYA20【ホーストカップHoostCup】2026年12月13日  名古屋金城ふ頭アリーナ</title>') == 'HOOST CUP KINGS NAGOYA20' and hoostcup.title_name('<title>x</title>') == ''
 print('HOOST CUP 公式: 正常')
 
