@@ -2381,3 +2381,14 @@ assert official_rt.nm('ロドリゲス リヨウマ') == official_rt.nm('ロド�
 print('公式の取り込みの R・時間の埋め直し ok')
 assert official_rt.rule_only('<p>試合時間：5分1R特別ルール</p><p>判定0-3</p>') == ('1', 300)   # RIZIN甲子園のトライアウトの表
 assert official_rt.rule_only('<p>5分2R 延長1R</p>') is None and official_rt.rule_only('<p>5分2R</p><p>3分2R</p>') is None
+# bjj_same_page.tsv の「名前@所属」の行は、同じ名前の別の人（キッズ）の試合までまとめ先のページにつながないこと（Sasaki Takuto@CARPE DIEM KURUME → 佐々木拓斗。作業5 2026-12-24）。_site が無いときは見ない
+if os.path.exists(_bj):
+    _ids = {}
+    for _k, _v in _B.items():
+        for _b in _v:
+            for _n in (1, 3):
+                if _b[_n + 1] in ('佐々木拓斗', 'Sasaki Takuto') and len(_b) > 17:
+                    _ids.setdefault(_b[16 if _n == 1 else 17], set()).add(_b[_n])
+    if _ids.get('CARPE DIEM KURUME') and _ids.get('アラバンカ柔術アカデミー'):
+        assert len(_ids['CARPE DIEM KURUME']) == 1 and not (_ids['CARPE DIEM KURUME'] & _ids['アラバンカ柔術アカデミー']), _ids
+    print('「名前@所属」の手で確かめた組のまとめ ok')

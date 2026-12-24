@@ -3961,6 +3961,33 @@ def main():
         c = _byn.get(norm(t), set()) - {f} if t else set()
         if len(c) == 1:
             _back[f] = next(iter(c))
+    # 「名前@所属」と書いた行（同じ名前の別の人がいるローマ字の名前）は、その所属の試合・入賞だけのページを、まとめ先の名前のページが1つだけならそこへまとめる
+    # （Sasaki Takuto@CARPE DIEM KURUME → 佐々木拓斗。キッズの同じ名前の別の人と1ページになっていて、上の分けで大人の分だけのページになったもの。作業5 2026-12-24）
+    _manq = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'bjj_same_page.tsv')):
+        if r.get('name') and r.get('to') and '@' in r['name']:
+            _b, _, _g = r['name'].partition('@')
+            if gkey(_g):
+                _manq[norm(_b)].append((gkey(_g), r['to'].strip()))
+    if _manq:
+        _pg = collections.defaultdict(set)
+        for rows in bout_out.values():
+            for r in rows:
+                for n, g in ((1, 16), (3, 17)):
+                    if len(r) > g and r[g] and norm(fout.get(r[n], [''])[0]) in _manq:
+                        _pg[r[n]].add(gkey(r[g]))
+        for f, v in PF.items():
+            if f in fout and norm(fout[f][0]) in _manq:
+                _pg[f] |= {gkey(p[4]) for p in v if len(p) > 4 and p[4]}
+        for f, gs in _pg.items():
+            if f in _back:
+                continue
+            for gq, t in _manq[norm(fout[f][0])]:
+                if gs and all(gq in h or h in gq for h in gs):
+                    c = _byn.get(norm(t), set()) - {f}
+                    if len(c) == 1:
+                        _back[f] = next(iter(c))
+                    break
     _merge(_back)
     print(f'手で確かめたローマ字の名前を、分けたあとにまとめ先のページへ戻した: {len(_back)}')
     # ローマ字だけの小さい選手ページ（5件以下）を、同じ読みのローマ字・同じジムの選手のページにつなぐ（bjjsame.by_reading。作業H 2026-12-16 7回目）

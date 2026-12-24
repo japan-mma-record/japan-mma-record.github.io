@@ -354,11 +354,22 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
     mids = {f for x in manual for n in x for f in byname.get(_nm(n), ())}
     for f in mids:
         G[f] |= {gkey(v[4]) for v in pages.get(f, ()) if v[4]}
-    for rows in bout_out.values():
+    def mixed(rows):   # 1ページに帯・年齢の続かない2人以上がまざっているか（同じ日に別の大会・同じ年にキッズと大人・ok() で無理）
+        dd, yy = collections.defaultdict(set), collections.defaultdict(set)
+        for r in rows:
+            dd[r[0]].add(r[1])
+            yy[r[0][:4]].add('K' if age(r[2]) == 'K' else 'A' if age(r[2]) == 'A' or age(r[2]) in MA else '')
+        return not ok(rows) or any(len(v) > 1 for v in dd.values()) or any({'K', 'A'} <= v for v in yy.values())
+    MW = collections.defaultdict(list)   # mids の選手の入賞・柔術の試合（日付, 大会, 区分, ''）
+    for f in mids:
+        MW[f] += [[v[0], v[1], v[2], ''] for v in pages.get(f, ())]
+    for k, rows in bout_out.items():
         for r in rows:
             for n, g in ((1, 16), (3, 17)):
                 if r[n] in mids and len(r) > g and r[g]:
                     G[r[n]].add(gkey(r[g]))
+                if r[n] in mids and ('柔術' in (r[11] or '') or 'グラップ' in (r[11] or '')):
+                    MW[r[n]].append([dates.get(k, ''), k, r[9] or '', ''])
     gyms = lambda f: G[f]
     # 同じ名前・同じ所属なのに、総合などの試合のページ（f…）と柔術の入賞のページ（n…）に分かれている人を1つにする（作業H 2026-12-16 9回目。約250人いた。
     # gymperson.py は試合だけをつなぐので、入賞のページが残っていた）。その名前のページがちょうど2つで、split_person.tsv で分けた名前でなく、帯・年齢に無理がなく、15年より離れていないときだけ
@@ -393,9 +404,15 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
     def pick(x):
         g = gkey(x.partition('@')[2]) if x not in byname else ''
         return [f for f in byname.get(_nm(x), ()) if not g or any(g in h for h in G[f])]
+    skipped = []
     for x, y in manual:
         at = '@' in x + y and x not in byname
         for a in pick(x):
+            if at and '@' in x and mixed(list({(v[1], _dk(v[2])): v for v in MW[a] if v[0]}.values())):
+                # 「名前@所属」の行で、その名前のページが帯・年齢の続かない2人以上のまざり（同じ名前のキッズと大人など）のときは、ページごとはまとめない
+                # （Sasaki Takuto：大人の CARPE DIEM KURUME とキッズのアラバンカ。大人の分は build.py で分けたあとに佐々木拓斗へまとめる。作業5 2026-12-24）
+                skipped.append((x, a))
+                continue
             c = [f for f in pick(y) if f != a]
             if not at and (len(byname[x]) > 1 or len(c) > 1) and not (x == y and len(byname[x]) == 2):   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ（同じ名前のページが2つだけで、その2つをまとめると書いてあるときは、所属の書き方が違ってもまとめる。作業H 10回目）
                 c = [f for f in c if gyms(f) & gyms(a)]
