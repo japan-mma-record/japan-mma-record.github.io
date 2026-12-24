@@ -421,6 +421,8 @@ _k1 = read('k1_fighter_1892.html')
 assert 'ch_vadim__' in _so.sns(_k1)[1] and _so.title(_k1).startswith('ヴァディム・ルング')
 _nx = read('nexus_fighter_nakagiri.html')   # Fighting NEXUS の選手ページ（作業9 2026-12-25）
 assert _so.nexus_name(_nx) == '中桐 涼輔' and _so.sns_q(_so.nexus_block(_nx)) == (['nakakidou13'], []), (_so.nexus_name(_nx), _so.sns_q(_so.nexus_block(_nx)))
+_bb = read('bigbang_fighter_fujimura.html')   # Bigbang の出場選手解説のページ（作業9 2026-12-25）
+assert _so.bigbang_name(_bb) == '藤村 大輔' and _so.sns_q(_so._between(_bb, '<td>SNS</td>', '</tr>')) == (['DAISUKE_fff'], ['daisuke_fujmura'])
 print('団体公式の SNS の読み取り: 正常')
 # Wikidata の選手の SNS（sns_wikidata.py、毎月）：SPARQL の結果（results.bindings の形）から記事ごとの X・Instagram を集め、2つ以上あるものは空にすること（82回目）
 import collections as _c, sns_wikidata as _sw

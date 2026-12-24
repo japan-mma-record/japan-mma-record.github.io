@@ -7,10 +7,11 @@
   - RISE（rise-rc.com/fighter/…。プロフィールの「sns-link」の欄だけ）・シュートボクシング（shootboxing.org/fighter/…。「fight-data」の欄だけ）・
     NJKF（www.njkf.info/fighter/….html。表の「SNS」の行だけ）・KNOCK OUT（knockoutkb.com/fighters/…。「選手SNS」の欄だけ）・
     修斗（shooto-mma.com/fighters/?id=番号。「pf-fighter-sms」の欄だけ。番号の大きい〔新しい〕選手から）（作業9 2026-12-24）
+  - Bigbang（bigbang-kick.com の「出場選手解説」のページ。プロフィールの表の「SNS」の行だけ）（作業9 2026-12-25）
   - Fighting NEXUS（fighting-nexus.net/fighter.php?id=…。名前の下の「X / SNS」のボタンの欄〔cta-row〕だけ）（作業9 2026-12-25）
 サイト自身のアカウント（多くのページに出るもの）は外し、同じサービスで2つ以上のアカウントが出るページは載せない（どれが本人か決められないため）。
 今後の予定（data/upcoming.json）に出る選手を先に取りに行く。
-使い方: python3 fetchers/sns_official.py [rizin|k1|one|rise|sb|njkf|knockout|shooto|nexus] → data/sns/official_<団体>.tsv（promotion, page_url, name_ja, x, instagram）
+使い方: python3 fetchers/sns_official.py [rizin|k1|one|rise|sb|njkf|knockout|shooto|nexus|bigbang] → data/sns/official_<団体>.tsv（promotion, page_url, name_ja, x, instagram）
 団体ごとに35分までで切り上げ、それまでに集めた分を書く（全部を取り切れなかった分は翌週に続きを取る）。
 GitHub Actions（.github/workflows/sns_official.yml）で毎週動かす。
 """
@@ -302,9 +303,24 @@ def nexus():
     return [('nexus', u, name) + tuple(sns_q(b)) for _f, u, name, b in sorted(pages, key=lambda x: x[0])]
 
 
+BIGBANG_LISTS = ['https://bigbang-kick.com/fighters/bigbang-championslist/'] + ['https://bigbang-kick.com/fighters/bigbang-fighterslist-%s/' % k for k in ('a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa')]
+
+
+def bigbang_name(t):
+    return re.sub(r'\s*/\s*Bigbang出場選手解説.*$|\s*[|｜].*$', '', title(t)).strip()
+
+
+def bigbang():
+    """Bigbang の選手一覧（あ〜わ行・歴代王者）から選手の解説ページ（「…-bigbang出場選手解説/」・「/atsumu/」など）をたどり、プロフィールの表の「SNS」の行だけを見る（作業9 2026-12-25）"""
+    return _pages('bigbang', BIGBANG_LISTS,
+                  r'href="(https://bigbang-kick\.com/(?!(?:\d{4}schedule|aboutus|news|result|fighters|feed|comments|category|wp-[a-z]+|\d{4})/)[^"/?#]+/)"',
+                  lambda t: _between(t, '<td>SNS</td>', '</tr>'),
+                  bigbang_name)
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else 'rizin'
-    rows = {'rizin': rizin, 'k1': k1, 'one': one, 'rise': rise, 'sb': sb, 'njkf': njkf, 'knockout': knockout, 'shooto': shooto, 'nexus': nexus}[src]()
+    rows = {'rizin': rizin, 'k1': k1, 'one': one, 'rise': rise, 'sb': sb, 'njkf': njkf, 'knockout': knockout, 'shooto': shooto, 'nexus': nexus, 'bigbang': bigbang}[src]()
     if len(rows) < 20:
         sys.exit('!!! 集まった選手ページが少なすぎるので書き込まない')
     # サイト自身のアカウントや、ほかの選手のアカウント：名前の違う2つ以上のページに出るものは外す
