@@ -192,7 +192,7 @@ def loose(mode):
                         inb.add(b[n])
     W, ix = {}, collections.defaultdict(set)
     for f in rows:
-        if re.search('[一-龥ぁ-ん]', F[f][0]) or not (f in by or f in inb):
+        if f not in F or re.search('[一-龥ぁ-ん]', F[f][0]) or not (f in by or f in inb):
             continue
         w = [C.sound(rom(x) if C.JA.search(x) else x) for x in re.split(r'[\s.・･\-]+', F[f][0]) if len(x) > 1 and x.lower().strip('.') not in C.STOP]
         if len(w) >= 2 and min(map(len, w)) >= 2:
