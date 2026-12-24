@@ -449,6 +449,7 @@ x
 assert _swp.parse(_t) == ({'koh_x'}, {'koh.ig'}), _swp.parse(_t)
 assert _swp.parse('== 外部リンク ==\n* {{Twitter|a1}}\n* {{Twitter|a2}}') == ({'a1', 'a2'}, set())
 assert _swp.parse('== 関連項目 ==\n* {{Twitter|zz}}') == (set(), set())
+assert _swp.parse('== 外部リンク ==\n* {{Twitter|ab.ufc}}') == (set(), set())   # X の名前に「.」は入らない
 _f = {'甲': ({'koh_x'}, {'koh.ig'}), 'A': ({'a1', 'a2'}, set()), 'B': ({'org'}, set()), 'C': ({'org'}, set()), 'D': ({'org'}, {'d_ig'})}
 assert _swp.to_rows(_f) == [['D', '', 'd_ig'], ['甲', 'koh_x', 'koh.ig']], _swp.to_rows(_f)
 print('Wikipedia の外部リンクの SNS の集め方: 正常')

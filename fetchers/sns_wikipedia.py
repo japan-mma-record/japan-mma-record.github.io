@@ -41,7 +41,8 @@ def accounts(line):
     for m in re.finditer(r'https?://(?:www\.|mobile\.)?(twitter\.com|x\.com|instagram\.com)/(?:#!/)?([A-Za-z0-9_.]+)', line, re.I):
         (igs if 'instagram' in m.group(1).lower() else xs).append(m.group(2))
     clean = lambda L: [a.rstrip('.') for a in L if a.lower() not in NG_ID]
-    return clean(xs), clean(igs)
+    # X のユーザー名は英数字と _ の15字まで（「.」の入ったものは Instagram の名前の書き違いなので外す）
+    return [a for a in clean(xs) if re.fullmatch(r'[A-Za-z0-9_]{1,15}', a)], [a for a in clean(igs) if len(a) <= 30]
 
 
 def parse(text):
