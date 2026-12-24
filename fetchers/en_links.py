@@ -244,11 +244,28 @@ def main():
     print('エントリーリストだけに出た日本語名の選手', ne)
     # ブルテリアの大会のトーナメント表（fetchers/bt_entries.py）の「漢字の名前 [ローマ字]・所属・区分」。入賞していない選手も全員いる（作業10 2026-12-25）。
     # 団体は 'bt_entry' として流れに入れる（同じ大会の入賞の行と「同じ日の同じ区分に2人」と数えないように）
+    # 新しい名前として足すのは、ほかの出典に無い漢字の名前だけ。かなだけの名前（ヒシダケンジ）、異体字だけ違う名前（渡邊／渡邉）、
+    # 同じ所属に同じ名字の選手がもういる名前（岸丸隼人／岸丸隼斗）は足さない（もうつながっている人が、2人のどちらか決まらなくなるため）
+    _fold = str.maketrans('髙﨑齋齊邊邉濵濱澤廣國櫻眞嶋', '高崎斎斉辺辺浜浜沢広国桜真島')
+    _fk = lambda x: x.translate(_fold)
+    _have = collections.Counter(_fk(x) for x in jp)
+    _gk = lambda g: re.sub(r'[^0-9a-zぁ-んァ-ヶ一-鿿]', '', unicodedata.normalize('NFKC', g).lower())
+    _sur = collections.defaultdict(set)
+    for x, v in jp.items():
+        for t in v['teams']:
+            _sur[(x[:2], _gk(t))].add(x)
     nbt, BTR = 0, []
     for r in tsv('auto/bullterrier_bracket/entrants.tsv'):
         k = re.sub(r'[\s　・･]', '', r['name'])
         if JP.search(k) and len(k) >= 3:
-            nbt += k not in jp
+            if not re.search(r'[一-鿿々]', k):
+                continue   # かなだけの名前は使わない（漢字の名前の人と2人になって、つながりが外れる）
+            if k not in jp:
+                if _fk(k) in _have or _sur.get((k[:2], _gk(r.get('gym') or ''))):
+                    continue
+                nbt += 1
+            elif _have[_fk(k)] > 1:
+                continue   # 異体字だけ違う名前がほかにもある（渡邊廣和／渡邉廣和）
             if r.get('gym'):
                 jp[k]['teams'].add(r['gym'])
             ENT.append((k, r['date'], r['division'], 'bt_entry'))
