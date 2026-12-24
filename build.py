@@ -3522,6 +3522,9 @@ def main():
         fighters[fid] = re.sub(r'[\s　]+', '', name) if re.search(r'[ぁ-んァ-ヶ一-龥]', name) else re.sub(r'\s+', ' ', name).strip()   # ローマ字の名前は姓と名の間を空ける（「HigaDavi」のように出ていた184人。作業H 2026-12-15 6回目）
         return fid
     ngym, ngx = 0, [0]
+    # source に「split_person」と書いた bout_ids.tsv の行（split_person.tsv の分け方を見たうえで手で決めた試合）だけ。ほかの行は今までどおり split_person.tsv を先にする（作業4 2026-12-24）
+    BIDPIN = {(r['event_id'], str(r['match_no'] or '0'), norm(x)) for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')) if r.get('fighter_id') and 'split_person' in (r.get('source') or '') for x in (r['name'], r.get('name_to') or r['name'])}
+    nbidpin = [0]
     bout_out = {}
     used = set()
     AMA_PROMOS = set(site.get('amateur_promotions') or [])
@@ -3581,6 +3584,11 @@ def main():
                 sid = split_id(b.get(f'fighter{k}'), g if g and g != 'フリー' else '記載なし' + (e.get('promotion') or ''), b.get('weight') or '') or split_id(b.get(f'fighter{k}'), g, b.get('weight') or '')   # 所属の書かれていない大会の同じリングネームの別の人は、表に「記載なし＋団体の番号」と書く（Queen's Fight。作業A 126回目）
                 if e.get('promotion') in KARATE:
                     sid = karate_id(b.get(f'fighter{k}'))
+                # data/bout_ids.tsv で試合ごとに手で決めた選手ページ（source に split_person と書いた行）は、split_person.tsv の所属での分け方より先にする（作業4 2026-12-24。
+                # 吉田和行・長谷川蓮のように、分ける行の所属の書き方違いで同じ人が2ページになっていたのを bout_ids でつないでも、ここで戻っていた）
+                if sid and (e['event_id'], str(b.get('match_no') or '0'), norm(b.get(f'fighter{k}'))) in BIDPIN and b.get(f'fighter{k}_id') != sid:
+                    nbidpin[0] += 1
+                    sid = ''
                 if sid:
                     b[f'fighter{k}_id'] = sid
             ngym += bool(g1) + bool(g2)
@@ -3609,6 +3617,7 @@ def main():
             used.update(x for x in (b.get('fighter1_id'), b.get('fighter2_id')) if x)
         bout_out[e['event_id']] = rows
     print(f'所属が入った選手（試合ごと）: {ngym}')
+    print(f'bout_ids.tsv で手で決めたので、split_person.tsv の所属での分け方をしなかった試合: {nbidpin[0]}')
     # 同じ名前・同じ所属で選手ページが分かれている選手を自動でつなぐ（gymperson.py。117回目）
     _pin = {r['fighter_id'] for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')) if (r.get('fighter_id') or '').startswith('n') and re.search('別|海外の記録サイトで同じ選手', r.get('source') or '')} | SPLITID   # 「別の人」と決めた行のページだけ
     _gp, _gplog = gymperson.link(ev, bout_out, vkey, gkey, {r['name'] for r in read_tsv(os.path.join(DATA, 'split_person.tsv')) if r.get('name') and 'リングネームの別の人' not in (r.get('note') or '')}, _pin,
