@@ -21,6 +21,8 @@ jobs:
         continue-on-error: true
       - run: python3 fetchers/sns_wikipedia.py
         continue-on-error: true
+      - run: python3 fetchers/sns_wikipedia.py en
+        continue-on-error: true
       - name: 保存
         run: |
           git config user.name 'github-actions[bot]'

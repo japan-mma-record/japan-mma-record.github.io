@@ -7,6 +7,7 @@ Wikidata（fetchers/sns_wikidata.py）に X・Instagram が無い記事でも、
 - 同じサービスで2つ以上のアカウントが残る記事は載せない（どれが本人か決められないため）。
 - 3つ以上の記事に出るアカウント（団体やジムのもの）は外す。
 使い方: python3 fetchers/sns_wikipedia.py  → data/sns/wikipedia.tsv（page, x, instagram）
+      python3 fetchers/sns_wikipedia.py en  → 英語版のキックの選手の記事の External links から data/sns/official_enwiki.tsv（団体公式と同じ形）
 GitHub Actions（.github/workflows/sns.yml）で毎月、Wikidata のあとに動かす。build.py は Wikidata の次に使う。
 """
 import collections, csv, json, os, re, sys, time, urllib.parse, urllib.request
@@ -16,12 +17,13 @@ UA = {'User-Agent': 'japan-mma-record/1.0 (https://japan-mma-record.github.io/; 
 API = 'https://ja.wikipedia.org/w/api.php'
 
 NG_LINE = re.compile(r'ジム|GYM|Gym|gym|道場|会館|チーム|TEAM|Team|団体|連盟|協会|興行|大会|プロモーション|事務所|所属|主催|番組|チャンネル|YouTube|ブログ|弟|兄|妻|夫|姉|妹|父|母')
+NG_LINE_EN = re.compile(r'gym|team|academy|club|promotion|league|federation|association|brother|sister|wife|husband|father|mother|channel|youtube|podcast|company|camp\b', re.I)
 NG_ID = {'home', 'intent', 'share', 'search', 'hashtag', 'i', 'explore', 'p', 'reel', 'stories', 'tv', 'accounts', 'web'}
 
 
-def section(text):
-    """記事の wikitext から「外部リンク」の節だけを返す（次の同じ深さ以上の見出しまで）。"""
-    m = re.search(r'^(=+)\s*外部リンク\s*\1\s*$', text or '', re.M)
+def section(text, head='外部リンク'):
+    """記事の wikitext から「外部リンク」（英語版は External links）の節だけを返す（次の同じ深さ以上の見出しまで）。"""
+    m = re.search(r'^(=+)\s*' + head + r'\s*\1\s*$', text or '', re.M | re.I)
     if not m:
         return ''
     lv = len(m.group(1))
@@ -45,28 +47,28 @@ def accounts(line):
     return [a for a in clean(xs) if re.fullmatch(r'[A-Za-z0-9_]{1,15}', a)], [a for a in clean(igs) if len(a) <= 30]
 
 
-def parse(text):
+def parse(text, en=False):
     """記事の wikitext から、本人のものと見なせる X・Instagram のアカウント（集合2つ）を返す（fetchers/test_all.py で確かめる）。"""
     xs, igs = set(), set()
-    for line in section(text).splitlines():
+    for line in section(text, 'External links' if en else '外部リンク').splitlines():
         if not re.search(r'twitter|instagram|x\.com|\{\{\s*X\s*\|', line, re.I):
             continue
         a, b = accounts(line)
         label = re.sub(r'https?://\S+', '', line)
         label = re.sub(r'\{\{\s*(?:Twitter|X|Instagram)[^}]*\}\}', '', label, flags=re.I)
-        if NG_LINE.search(label):
+        if NG_LINE.search(label) or (en and NG_LINE_EN.search(label)):
             continue
         xs.update(x.lower() for x in a)
         igs.update(x.lower() for x in b)
     return xs, igs
 
 
-def fetch(titles):
+def fetch(titles, api=API):
     q = {'action': 'query', 'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main', 'redirects': '1',
          'format': 'json', 'formatversion': '2', 'titles': '|'.join(titles)}
     for i in range(4):
         try:
-            req = urllib.request.Request(API + '?' + urllib.parse.urlencode(q), headers=UA)
+            req = urllib.request.Request(api + '?' + urllib.parse.urlencode(q), headers=UA)
             with urllib.request.urlopen(req, timeout=60) as r:
                 d = json.load(r)['query']
             back = {}
@@ -122,5 +124,34 @@ def main():
     print('SNS のある記事', len(rows), 'X', sum(1 for r in rows if r[1]), 'Instagram', sum(1 for r in rows if r[2]))
 
 
+def main_en():
+    """英語版 Wikipedia のキックの選手の記事（data/enwiki_kick/rows.tsv。日本語の名前 ja_title 付き）の External links から集め、
+    団体公式の選手ページと同じ形（data/sns/official_enwiki.tsv、promotion=any）に書く。build.py は、その日本語の名前の選手が
+    サイトに1人だけ（柔術だけの選手を除く）のときに付ける（作業9 2026-12-25）。"""
+    ja = {}
+    for r in csv.DictReader(open(os.path.join(HERE, 'data', 'enwiki_kick', 'rows.tsv'), encoding='utf-8'), delimiter='\t'):
+        if r.get('page') and r.get('ja_title'):
+            ja.setdefault(r['page'], r['ja_title'])
+    pages = sorted(ja)
+    print('英語版の記事', len(pages), flush=True)
+    found, bad = {}, 0
+    for k in range(0, len(pages), 40):
+        res = fetch(pages[k:k + 40], 'https://en.wikipedia.org/w/api.php')
+        if res is None:
+            bad += 1
+            continue
+        for t, text in res.items():
+            found[t] = parse(text, en=True)
+        time.sleep(2)
+    if bad > len(pages) / 40 / 2:
+        sys.exit('!!! 英語版 Wikipedia に半分以上つながらなかったので書き込まない')
+    rows = [['any', 'https://en.wikipedia.org/wiki/' + urllib.parse.quote(t.replace(' ', '_')), ja[t], x, ig] for t, x, ig in to_rows(found) if t in ja]
+    with open(os.path.join(HERE, 'data', 'sns', 'official_enwiki.tsv'), 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['promotion', 'page_url', 'name_ja', 'x', 'instagram'])
+        w.writerows(rows)
+    print('英語版で SNS のある記事', len(rows))
+
+
 if __name__ == '__main__':
-    main()
+    main_en() if 'en' in sys.argv[1:] else main()
