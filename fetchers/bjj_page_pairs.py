@@ -43,6 +43,7 @@ def move(rare=False):
             for n, g in ((1, 16), (3, 17)):
                 if len(b) > g and b[g] and C.JA.search(b[n + 1] or ''):
                     pool[b[n], norm(b[n + 1])].append((ev[k][1], EL.canon(b[g]), b[9] or ''))
+    by = {f: v for f, v in by.items() if f in F}
     for f, v in by.items():
         if C.JA.search(F[f][0]):
             pool[f, norm(F[f][0])] += [(r[1], r[6], r[3]) for r in v if r[6]]
@@ -147,7 +148,7 @@ def main(m):
             print('◎' if ga & gb else '○' if t(ga) & t(gb) else '－', f'{gap:.1f}年', show(F, a, R[a]), show(F, b, R[b]), sep='\t')
         return
     for f, v in by.items():
-        if not C.JA.search(F[f][0]):
+        if f not in F or not C.JA.search(F[f][0]):
             continue
         if m == 'split':
             grp[norm(F[f][0])].add(f)
