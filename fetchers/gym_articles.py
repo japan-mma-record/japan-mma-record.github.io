@@ -22,6 +22,11 @@ import sys, os, re, json, html, subprocess, collections, datetime, difflib
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PW = '/tmp/claude-0/pw'
 args = sys.argv[1:]
+AHEAD = 0   # --ahead N：①（組）を、記事の日付の3〜N日後の大会にも当てる（対戦カードの発表の記事。作業6 2026-12-25）
+if '--ahead' in args:
+    i = args.index('--ahead')
+    AHEAD = int(args[i + 1])
+    del args[i:i + 2]
 sys.argv = sys.argv[:1]
 sys.path.insert(0, os.path.join(REPO, 'fetchers'))
 SKIPHOST = re.compile(r'search\.yahoo|jbjjf|docs\.google|sherdog|asjjf|ibjjf|drive\.google|hatena\.com|stat\.ameba|combatreg|btbrasil|prowrestling|archive\.org')
@@ -259,6 +264,8 @@ def out(dirs, history):
         near = [c for e in src for c in evs.get(e, [])]
         if d:
             near += [c for k in range(-3, 3) for c in byd.get((d + datetime.timedelta(k)).isoformat(), []) if c[0][0] not in src]
+            if AHEAD:   # ③ 大会より前の対戦カードの発表の記事（組で合うものだけ）
+                near += [c for k in range(3, AHEAD + 1) for c in byd.get((d + datetime.timedelta(k)).isoformat(), []) if c[0][0] not in src]
         vt, it = gp.vfold(t), []
         for m in P.finditer(t):
             s = m.start()
