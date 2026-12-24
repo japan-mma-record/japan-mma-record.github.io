@@ -693,7 +693,7 @@ def main():
                     REL[(t, t2)].add(ja)
         rel = collections.defaultdict(set)
         for (a, b), v in REL.items():
-            if len(v) >= 3:
+            if len(v) >= int(os.environ.get('EN_REL_MIN') or 3):
                 rel[a].add((b, len(v)))
         with open(os.environ['EN_REL'], 'w') as f:
             for key, nk, want in rest:
