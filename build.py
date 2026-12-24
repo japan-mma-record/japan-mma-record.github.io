@@ -3765,6 +3765,14 @@ def main():
             if not key:
                 continue
             fid = split_id(nm, p[3] or '', p[0]) or here.get(key) or okid((ev_by_id.get(k) or {}).get('promotion'), key, (p[3] or '').strip()) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
+            if not fid and str((ev_by_id.get(k) or {}).get('promotion') or '').startswith('boxing'):
+                # ボクシング（新人王の表彰など）：試合の選手ページは「ボクシング|名前」から作る番号なので、同じ番号のページがあればそこにつなぐ。
+                # その日の試合が世界戦の大会（bx…）に入っていて、同じ大会の試合で見つからない人（ユーリ阿久井政悟など）・「ジョージ・橋本」と「ジョージ橋本」の中黒の違い（作業5 2026-12-25）
+                for _c in (nm, nm.replace('・', '')):
+                    _bf = 'n' + hashlib.md5(('ボクシング|' + norm(bxper(_c, ev_by_id[k]['date']))).encode()).hexdigest()[:9]
+                    if _bf in fout:
+                        fid = _bf
+                        break
             if fid and fid not in fout:
                 fout[fid] = [fighters.get(fid, nm), '', 1]
             if re.fullmatch(r'[A-Z]\. ?\S+', nm) and not fid.startswith('f'):   # IBJJF がキッズの名前を頭文字だけにしているもの（「J. Choi」など）は、ジムが違えば別の人なので、ジムごとに分ける（作業H 2026-12-16 10回目）
@@ -3895,10 +3903,16 @@ def main():
         return len(o)
     _w0 = {}
     _ndv = _samediv()
+    _alt = collections.defaultdict(set)   # ローマ字の名前のページ → その試合の日本語の名前（bjjsame.finals の手の行に当てるため。作業5 2026-12-25）
+    for _rows in bout_out.values():
+        for _r in _rows:
+            for _n in (1, 3):
+                if _r[_n] in fout and _r[_n + 1] and _jpn(_r[_n + 1]) and not _jpn(fout[_r[_n]][0]):
+                    _alt[_r[_n]].add(re.sub(r'[\s　]+', '', _r[_n + 1]))
     _fsame, _fmap = bjjsame.finals(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey,
                                    {e['event_id']: e['date'] for e in ev}, set(SPLITID),
                                    [(r['name'], r['to']) for r in read_tsv(os.path.join(DATA, 'bjj_same_page.tsv')) if r.get('name') and r.get('to')],
-                                   [r['name'] for r in read_tsv(os.path.join(DATA, 'split_person.tsv')) if r.get('name')])
+                                   [r['name'] for r in read_tsv(os.path.join(DATA, 'split_person.tsv')) if r.get('name')], alt=_alt)
     for (k, i, n), f in _fsame.items():
         r = bout_out[k][i]
         for b in bouts.get(k, []):

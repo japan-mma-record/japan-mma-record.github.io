@@ -274,7 +274,7 @@ def alike(a, b):
 _dk = lambda d: re.sub(r'[（(][^）)]*[）)]|\s', '', d or '')
 
 
-def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), splitnames=()):
+def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), splitnames=(), alt=None):
     """（1）同じ大会・同じ区分の同じ選手なのに、試合と入賞で選手ページの番号が違うもの：{(大会id, 試合の位置, 1か3): 入賞の番号}
     （2）同じ大会・同じ区分の試合と入賞から同じ人と分かる選手ページ：{消える番号: 残る番号}。
     同じ人とみなすのは、①決勝の勝者＝優勝・負けた選手＝準優勝 か ②その区分の試合だけにいる選手と、入賞だけにいる選手が、1人ずつ組になる、のどちらかで、
@@ -348,6 +348,12 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
     byname = collections.defaultdict(list)
     for f, n in name.items():
         byname[n].append(f)
+    # ページの名前がまだローマ字（このあと試合の名前に合わせて日本語にする）の選手は、試合の日本語の名前でも手の行（manual）に当てる
+    # （山本啓介・東條裕：bout_ids.tsv で試合の名前だけ日本語にした f… のページ。作業5 2026-12-25）
+    for f, ns in (alt or {}).items():
+        for n in ns:
+            if f not in byname[n]:
+                byname[n].append(f)
     G = collections.defaultdict(set)
     # 同じ名前の別の人が3人以上いる名前は、「名前@所属」と書くと、その所属の試合・入賞があるページだけを指す（例：佐藤大樹@SENDAI → 佐藤大樹@アクシス。作業H 2026-12-16 12回目）
     _nm = lambda x: x.partition('@')[0] if x not in byname else x
@@ -414,6 +420,15 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
                 skipped.append((x, a))
                 continue
             c = [f for f in pick(y) if f != a]
+            # まとめ先の名前のページが2つあっても、上でもう1つにまとめた（out）ものなら1つと数える
+            # （北川成二：試合の f… と入賞だけの n… が上の「同じ名前・同じ所属の2ページ」でまとまる。Seiji Kitagawa → 北川成二。作業5 2026-12-25）
+            _r = []
+            for f in c:
+                while f in out:
+                    f = out[f]
+                if f != a and f not in _r:
+                    _r.append(f)
+            c = _r
             if not at and (len(byname[x]) > 1 or len(c) > 1) and not (x == y and len(byname[x]) == 2):   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ（同じ名前のページが2つだけで、その2つをまとめると書いてあるときは、所属の書き方が違ってもまとめる。作業H 10回目）
                 c = [f for f in c if gyms(f) & gyms(a)]
             if len(c) != 1:

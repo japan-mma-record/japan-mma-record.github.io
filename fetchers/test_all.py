@@ -2428,3 +2428,15 @@ if os.path.exists(_bj):
     if _ids.get('CARPE DIEM KURUME') and _ids.get('アラバンカ柔術アカデミー'):
         assert len(_ids['CARPE DIEM KURUME']) == 1 and not (_ids['CARPE DIEM KURUME'] & _ids['アラバンカ柔術アカデミー']), _ids
     print('「名前@所属」の手で確かめた組のまとめ ok')
+# ボクシングの表彰（新人王の MVP など）と試合が同じ選手ページになること（試合が世界戦の大会 bx… に入ったユーリ阿久井政悟、「ジョージ・橋本」と「ジョージ橋本」）、
+# bjj_same_page.tsv の同じ名前の行で、試合のページの名前がまだローマ字の f…（山本啓介・東條裕）と、まとめ先の名前のページが2つある行（Seiji Kitagawa → 北川成二）がまとまること（作業5 2026-12-25）。_site が無いときは見ない
+_fj = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '_site', 'data', 'fighters.json')
+if os.path.exists(_fj):
+    _F = _json.load(open(_fj, encoding="utf-8"))
+    _byn = {}
+    for _i, _v in _F.items():
+        _byn.setdefault(_v[0], []).append(_i)
+    for _n in ('ユーリ阿久井政悟', '橋詰将義', '山本啓介', '東條裕', '宮浦琉'):
+        assert len(_byn.get(_n, [])) == 1, (_n, _byn.get(_n))
+    assert 'ジョージ・橋本' not in _byn and 'Seiji Kitagawa' not in _byn, (_byn.get('ジョージ・橋本'), _byn.get('Seiji Kitagawa'))
+    print('ボクシングの表彰・同じ名前の手の組のまとめ ok')
