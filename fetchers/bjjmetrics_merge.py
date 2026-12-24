@@ -16,9 +16,10 @@ def name(n, g):
     s = ja.get((k(n), t(g))) if re.search('[A-Za-z]', n or '') else None
     return next(iter(s)) if s and len(s) == 1 else n
 rows = {}
+uq = lambda s: re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1), 16)), s or '')   # 「Dragon\\u0027s Den」→「Dragon's Den」（ページの JSON の書き方のまま入っていた。作業4 2026-12-24）
 for fn in sorted(glob.glob(os.path.join(D, 'bjjmetrics', 'matches_*.tsv'))):
     for r in csv.DictReader(open(fn, encoding='utf-8'), delimiter='\t'):
-        rows.setdefault(r['match_id'], r)
+        rows.setdefault(r['match_id'], {x: uq(y) if isinstance(y, str) else y for x, y in r.items()})
 out, gy, n = [], [], {}
 for r in sorted(rows.values(), key=lambda r: int(r['match_id'])):
     tid = r['tournament_id']
