@@ -652,6 +652,43 @@ def main():
                     k = next(iter(c))
                     a = sorted(conv(ER[(nk, key[2])])); b = sorted(_cj.get(k) or conv(JR.get(k, ())))
                     f.write('\t'.join([str(len(a)), *key, k, ' / '.join(sorted(jp.get(k, {'teams': ()})['teams']))[:200], ' | '.join(f'{d} {p} {v}' for d, p, v in a)[:300], ' | '.join(f'{d} {p} {v}' for d, p, v in b)[:400]]) + '\n')
+    if os.environ.get('EN_SURN'):
+        # 同じ所属（系列を含む）で、姓の読みだけ合い、名の漢字の読みが辞書で決まらない日本語名の選手（作業10 2026-12-24。手で名の読みを確かめるための一覧）
+        PK = {key: ks for key, nk, want, ks in pend}
+        JPY = {(name_key(r['name_en']), r['team']) for r in csv.DictReader(open(os.path.join(DATA, 'team/work/romaji_left.tsv'), encoding='utf-8'), delimiter='\t') if r.get('jp_name') == 'y'} if os.path.exists(os.path.join(DATA, 'team/work/romaji_left.tsv')) else None
+        with open(os.environ['EN_SURN'], 'w') as f:
+            for key, nk, want in rest:
+                if key in out or key not in PK or (JPY is not None and (nk, key[2]) not in JPY):
+                    continue
+                toks = tuple(want) if len(want) == 2 else tuple(want) * 2
+                c = set()
+                for k in PK[key]:
+                    if not re.fullmatch(r'[一-龥々ヶぁ-んァ-ヶー﨑]+', k):
+                        continue
+                    for i in range(1, len(k)):
+                        s, g = k[:i], k[i:]
+                        ss = SUR.get(s, set()) | DS.get(s, set()) | DS.get(s.translate(OLD), set()) | {rn(rom(s))}
+                        for a, b in {toks, toks[::-1]}:
+                            if a in ss and len(a) >= 3:
+                                c.add((root(k), k, g, b))
+                # 書き間違いの近い読み（姓＋名のつなぎがローマ字とほぼ同じ）
+                full = {rn(toks[0]) + rn(toks[1]), rn(toks[1]) + rn(toks[0])}
+                for k in PK[key]:
+                    if k not in RD2:
+                        RD2[k] = readings2(k)
+                    best = 0
+                    for w in RD2[k]:
+                        ww = tuple(w) if len(w) == 2 else tuple(w) * 2
+                        for s in (ww[0] + ww[1], ww[1] + ww[0]):
+                            best = max(best, max(difflib.SequenceMatcher(None, s, f).ratio() for f in full))
+                    if best >= 0.86:
+                        c.add((root(k), k, '~%.2f' % best, ''))
+                c = {x for x in c if fits(nk, key[2], x[0])}
+                if c and len({x[0] for x in c}) <= 3:
+                    a = sorted(conv(ER[(nk, key[2])]))
+                    for r_, k, g, b in sorted(c):
+                        bb = sorted(_cj.get(r_) or conv(JR.get(r_, ())))
+                        f.write('\t'.join([str(len(a)), *key, b, k, g, str(len({x[0] for x in c})), ' / '.join(sorted(jp.get(k, {'teams': ()})['teams']))[:150], ' | '.join(f'{d} {p} {v}' for d, p, v in a)[:250], ' | '.join(f'{d} {p} {v}' for d, p, v in bb)[:300]]) + '\n')
     with open(os.path.join(DATA, 'en_links.tsv'), 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['promotion', 'name_en', 'team', 'name_ja', 'team_ja'])
