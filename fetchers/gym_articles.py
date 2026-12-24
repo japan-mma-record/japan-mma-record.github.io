@@ -22,6 +22,9 @@ import sys, os, re, json, html, subprocess, collections, datetime, difflib
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PW = '/tmp/claude-0/pw'
 args = sys.argv[1:]
+LOOSE = '--loose' in args   # ②（1人）でも、所属の書き方が初めてのもの（ジム・道場などの語があるもの）を出す。目で見てから入れる（作業6 2026-12-25）
+if LOOSE:
+    args.remove('--loose')
 AHEAD = 0   # --ahead N：①（組）を、記事の日付の3〜N日後の大会にも当てる（対戦カードの発表の記事。作業6 2026-12-25）
 if '--ahead' in args:
     i = args.index('--ahead')
@@ -334,7 +337,7 @@ def out(dirs, history):
                     nx = min((x[0] for x in dates[v] if x[0] >= (d - datetime.timedelta(3)).isoformat()), default='')
                     if not -3 <= dd <= 14 or nx != e[1] or RANK.search(ctx) or dd > 3 and re.search(r'result|/reports|gonkaku.jp/events|/event/', u):
                         continue
-                g = gym(raw, b[n], 'x')
+                g = gym(raw, b[n], '' if LOOSE else 'x')
                 if g:
                     c[fold(g)].append((not src, g, u))
             if len(c) == 1:
