@@ -122,6 +122,11 @@ def parse_event(page, slug):
                 x, y = int(tot[1]), int(tot[2])
             if x + y:
                 method = re.match(r'(延長)?判定', meth)[0] + f'{max(x, y)}-{min(x, y)}'
+            # UNLIMITED ルール「1R3分・2R2分・3R1分」「1R目3分・2R目2分・3R目1分」：ラウンドごとに長さが違う。本戦の判定は最終ラウンドの終わり（作業5 2026-12-25）
+            per = re.findall(r'(\d+)\s*R\s*目?\s*(\d+)\s*分', ' '.join(rules))
+            if not rd and not tm and per and meth.startswith('判定') and not re.search(r'延長|負傷|テクニカル|途中', ' '.join(rules) + det + meth):
+                last = max(per, key=lambda p: int(p[0]))
+                rd, tm = last[0], f'{int(last[1])}:00'
         elif meth in ('引き分け', 'ドロー'):
             method = '引き分け'
             x, y = judge(det)

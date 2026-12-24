@@ -53,7 +53,7 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 巌流島公式の大会結果の取り込み（ganryujima.yml） | 毎週水曜 4:30 | fetchers/ganryujima.py | data/ganryujima/ | あり（結果ページ） |
 | K-1・Krush 公式の試合結果の取り込み（k1group.yml） | 毎週水曜 4:50 | fetchers/k1group.py | data/k1wgp/・data/krush/・data/krush_ex/ | あり（Krush.193 の結果ページ。90回目） |
 | RISE 公式（rise.yml） | 毎週水曜 5:10 | fetchers/rise.py（rise-rc.com/result/ の全大会。2003年から） | data/rise/ | あり（RISE192・RISE120・RISE WEST.19 の結果ページ） |
-| KNOCK OUT 公式（knockout.yml） | 毎週水曜 5:30 | fetchers/knockout.py（knockoutkb.com/events。2021年から） | data/knockout/ | あり（KNOCK OUT.70） |
+| KNOCK OUT 公式（knockout.yml） | 毎週水曜 5:30 | fetchers/knockout.py（knockoutkb.com/events。2021年から。UNLIMITED ルールの「1R3分・2R2分・3R1分」〔ラウンドごとに長さが違う〕の本戦の判定は 3R 1:00 にする。作業5 2026-12-25） | data/knockout/ | あり（KNOCK OUT.70） |
 | NJKF 公式（njkf.yml） | 毎週水曜 5:50 | fetchers/njkf.py（njkf.info の WordPress の記事。2009年から） | data/njkf/ | あり（記事の本文4つ） |
 | DEEP☆KICK 公式（deepkick.yml） | 毎週水曜 6:10 | fetchers/deepkick.py（deep-kick.com/result/。2009年から） | data/deepkick/ | あり（旗揚げ・80） |
 | Bigbang 公式（bigbang.yml） | 毎週水曜 6:30 | fetchers/bigbang.py（bigbang-kick.com/result/。2010年から） | data/bigbang/ | あり（Bigbang20・58） |

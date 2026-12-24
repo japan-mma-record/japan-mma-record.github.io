@@ -600,6 +600,9 @@ assert (_x['fighter1'], _x['fighter2'], _x['winner'], _x['method'], _x['round'],
 _x = [x for x in _b if x['match_no'] == '4'][0]
 assert (_x['winner'], _x['method']) == ('2', '判定2-1'), _x   # 「28-29｜29-28｜28-29」
 assert [x for x in _b if x['match_no'] == '1'][0]['winner'] == 'draw'
+for _r in ('1R3分・2R2分・3R1分', '1R目3分・2R目2分・3R目1分'):   # UNLIMITED ルールのラウンドごとの長さ：本戦の判定は 3R 1:00（作業5 2026-12-25）
+    _e3, _b3 = knockout.parse_event(read('knockout_70.html').replace('3分3R', _r), 'x')
+    assert [(x['round'], x['time']) for x in _b3 if x['match_no'] in ('4', '8')] == [('3', '1:00')] * 2, _b3
 print('KNOCK OUT 公式: 正常')
 
 # NJKF 公式（njkf.py、90回目に足した）：WordPress の記事の本文。印・「VS」の行・「VS」の無い年（2021年の west）・「0-3判定」・題名の日付
