@@ -261,14 +261,15 @@ def main():
             if not re.search(r'[一-鿿々]', k):
                 continue   # かなだけの名前は使わない（漢字の名前の人と2人になって、つながりが外れる）
             if k not in jp:
-                if _fk(k) in _have or _sur.get((k[:2], _gk(r.get('gym') or ''))):
+                if not r.get('gym') or _fk(k) in _have or _sur.get((k[:2], _gk(r.get('gym') or ''))):
                     continue
                 nbt += 1
             elif _have[_fk(k)] > 1:
                 continue   # 異体字だけ違う名前がほかにもある（渡邊廣和／渡邉廣和）
             if r.get('gym'):
                 jp[k]['teams'].add(r['gym'])
-            ENT.append((k, r['date'], r['division'], 'bt_entry'))
+            if r.get('division'):
+                ENT.append((k, r['date'], r['division'], 'bt_entry'))
             if r.get('reading'):
                 BTR.append({'name_ja': r['name'], 'reading': r['reading']})
     print('ブルテリアの表だけに出た日本語名の選手', nbt)

@@ -5,7 +5,7 @@
 ASJJF・IBJJF などの公式結果はローマ字の名前だけなので、ここの組が名前つなぎ（fetchers/en_links.py）の手がかりになる。
 （JBJJF の昔の表の読み〔fetchers/jbjjf_old_readings.py〕と同じ考え。漢字は表に書いてあるものだけを使い、推測で足さない）
 
-対象：data/auto/bullterrier_bracket/events.tsv の sources にある …chave.pdf（fetchers/bt_bracket.py が試合を入れた表）。
+対象：data/auto/bullterrier_bracket/events.tsv の sources にある …chave.pdf と 2014〜2016年の …chave.htm（読みだけ。fetchers/bt_bracket.py が試合を入れた表）。
 区分と選手の読み方は bt_bracket.divs() をそのまま使う。
 書く所：data/auto/bullterrier_bracket/entrants.tsv（date, name, reading, gym, division, source_url）。
         読んだ表は data/auto/bullterrier_bracket/entrants_done.tsv に書き、次からは飛ばす。
@@ -31,8 +31,28 @@ def read(p):
     return list(csv.DictReader(open(p, encoding='utf-8'), delimiter='\t')) if os.path.exists(p) else []
 
 
+def htm_entrants(raw):
+    """2014〜2016年の表（Excel から作ったページ …chave.htm）→ [(name, reading, '', '')]。所属・区分の位置は決めないで、読みだけ使う"""
+    import html
+    m = re.search(rb'charset=["\']?([\w-]+)', raw[:3000], re.I)
+    cs = (m.group(1).decode() if m else 'cp932').lower()
+    cs = {'shift_jis': 'cp932', 'sjis': 'cp932', 'x-sjis': 'cp932', 'shift-jis': 'cp932'}.get(cs, cs)
+    h = raw.decode(cs, errors='replace')
+    h = re.sub(r'(?is)<(script|style).*?</\1>', ' ', h)
+    h = re.sub(r'(?i)<(br|/td|/th|/tr|/p|/div|/li)[^>]*>', '\n', h)
+    out = []
+    for ln in html.unescape(re.sub(r'<[^>]+>', ' ', h)).splitlines():
+        for mm in re.finditer(r'([ぁ-んァ-ヶ一-鿿々ー][ぁ-んァ-ヶ一-鿿々ー ・]{0,14}?)\s*[\[［]\s*([A-Za-z][A-Za-z .\'-]+?)\s*[\]］]', nk(ln)):
+            ja, en = nk(mm[1]), nk(mm[2])
+            if JP.search(ja) and (ja, en, '', '') not in out:
+                out.append((ja, en, '', ''))
+    return out
+
+
 def entrants(path):
     """表の PDF → [(name, reading, gym, division)]"""
+    if path.endswith('.htm'):
+        return htm_entrants(open(path, 'rb').read())
     import bt_bracket as B
     out = []
     for d in B.divs(path):
@@ -59,7 +79,7 @@ def targets():
     out = []
     for r in read(os.path.join(OUT, 'events.tsv')):
         for u in (r.get('sources') or '').split():
-            if re.search(r'bullterrier\.co\.jp/.+chave\.pdf$', u) and (u, r['date']) not in out:
+            if re.search(r'bullterrier\.co\.jp/.+chave\.(pdf|htm)$', u) and (u, r['date']) not in out:
                 out.append((u, r['date']))
     return out
 
@@ -82,7 +102,7 @@ def main():
     for u, date in todo:
         try:
             b = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=90).read()
-            with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as t:
+            with tempfile.NamedTemporaryFile(suffix='.htm' if u.endswith('.htm') else '.pdf', delete=False) as t:
                 t.write(b)
             es = entrants(t.name)
             os.unlink(t.name)
