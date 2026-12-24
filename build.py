@@ -4573,6 +4573,18 @@ def main():
                 x['p']['x'] = ws['x']
             if ws.get('instagram'):
                 x['p']['ig'] = ws['instagram']
+    # Wikidata に無いものは、記事の「外部リンク」の節のアカウント（data/sns/wikipedia.tsv、fetchers/sns_wikipedia.py。作業9 2026-12-25）
+    WPSNS = {r['page']: r for r in read_tsv(os.path.join(DATA, 'sns', 'wikipedia.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'wikipedia.tsv')) else {}
+    nwp = 0
+    for fid, x in PRO.items():
+        ws = WPSNS.get((x.get('w') or [{}])[0].get('page') or '')
+        if ws:
+            for key, col in (('x', 'x'), ('ig', 'instagram')):
+                if ws.get(col) and not x['p'].get(key):
+                    x['p'][key] = ws[col]
+                    nwp += 1
+    if WPSNS:
+        print(f'Wikipedia の外部リンクから付けた SNS: {nwp}')
     # 次に、団体公式の選手ページの SNS（data/sns/official_*.tsv、fetchers/sns_official.py）。名前がちょうど同じで、その団体に試合があり、
     # その名前の選手が1人だけのときに付ける。Wikidata で付いたものは変えず、選手名鑑（FIGHT BASE）のものより優先する
     def _pkey(pr):

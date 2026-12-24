@@ -429,6 +429,25 @@ _sw.add([{'title': {'value': '選手甲'}, 'x': {'value': '@koh_x'}, 'ig': {'val
          {'title': {'value': 'B'}}], _xs, _igs)
 assert sorted(_sw.to_rows(_xs, _igs)) == [['選手乙', '', 'otsu_ig'], ['選手甲', 'koh_x', 'koh_ig']], _sw.to_rows(_xs, _igs)
 print('Wikidata の SNS の集め方: 正常')
+# Wikipedia の記事の「外部リンク」の節の SNS（sns_wikipedia.py、毎月。作業9 2026-12-25）：外部リンクの節だけを読み、ジムなどの行は外し、
+# 2つ以上あるものは空、3つ以上の記事に出るアカウントは外すこと
+import sns_wikipedia as _swp
+_t = '''本文 [https://x.com/hoka_hito 別の人]
+== 戦績 ==
+x
+== 外部リンク ==
+* {{Twitter|Koh_X}}
+* [https://www.instagram.com/koh.ig/ 選手甲] - Instagram
+* [https://x.com/gym_acc 所属ジム] - X
+{{Normdaten}}
+[[Category:日本の男子総合格闘家]]
+'''
+assert _swp.parse(_t) == ({'koh_x'}, {'koh.ig'}), _swp.parse(_t)
+assert _swp.parse('== 外部リンク ==\n* {{Twitter|a1}}\n* {{Twitter|a2}}') == ({'a1', 'a2'}, set())
+assert _swp.parse('== 関連項目 ==\n* {{Twitter|zz}}') == (set(), set())
+_f = {'甲': ({'koh_x'}, {'koh.ig'}), 'A': ({'a1', 'a2'}, set()), 'B': ({'org'}, set()), 'C': ({'org'}, set()), 'D': ({'org'}, {'d_ig'})}
+assert _swp.to_rows(_f) == [['D', '', 'd_ig'], ['甲', 'koh_x', 'koh.ig']], _swp.to_rows(_f)
+print('Wikipedia の外部リンクの SNS の集め方: 正常')
 
 # 柔術のアルファベット表記の入賞者を日本語名につなぐ表（en_links.py、毎週の matchlog.yml）：名前・ローマ字のそろえ方（87回目）
 import en_links as _el

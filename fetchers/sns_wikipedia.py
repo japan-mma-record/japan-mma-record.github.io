@@ -1,0 +1,125 @@
+"""Wikipedia（日本語）の選手の記事の「外部リンク」の節から、本人の SNS（X・Instagram）を集める（作業9 2026-12-25）。
+
+Wikidata（fetchers/sns_wikidata.py）に X・Instagram が無い記事でも、記事の「外部リンク」の節に本人のアカウントが
+{{Twitter|ユーザー名}}・{{Instagram|ユーザー名}} や [https://x.com/ユーザー名 …] の形で書いてあることが多い。
+- 読むのは「外部リンク」の節だけ（本文の引用・出典の脚注に出るほかの人のアカウントを拾わないため）。
+- ジム・道場・チーム・団体・連盟・興行などの行のアカウントは外す。
+- 同じサービスで2つ以上のアカウントが残る記事は載せない（どれが本人か決められないため）。
+- 3つ以上の記事に出るアカウント（団体やジムのもの）は外す。
+使い方: python3 fetchers/sns_wikipedia.py  → data/sns/wikipedia.tsv（page, x, instagram）
+GitHub Actions（.github/workflows/sns.yml）で毎月、Wikidata のあとに動かす。build.py は Wikidata の次に使う。
+"""
+import collections, csv, json, os, re, sys, time, urllib.parse, urllib.request
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA = {'User-Agent': 'japan-mma-record/1.0 (https://japan-mma-record.github.io/; japan.mma.record@gmail.com)'}
+API = 'https://ja.wikipedia.org/w/api.php'
+
+NG_LINE = re.compile(r'ジム|GYM|Gym|gym|道場|会館|チーム|TEAM|Team|団体|連盟|協会|興行|大会|プロモーション|事務所|所属|主催|番組|チャンネル|YouTube|ブログ|弟|兄|妻|夫|姉|妹|父|母')
+NG_ID = {'home', 'intent', 'share', 'search', 'hashtag', 'i', 'explore', 'p', 'reel', 'stories', 'tv', 'accounts', 'web'}
+
+
+def section(text):
+    """記事の wikitext から「外部リンク」の節だけを返す（次の同じ深さ以上の見出しまで）。"""
+    m = re.search(r'^(=+)\s*外部リンク\s*\1\s*$', text or '', re.M)
+    if not m:
+        return ''
+    lv = len(m.group(1))
+    rest = text[m.end():]
+    n = re.search(r'^={1,%d}[^=].*?=+\s*$' % lv, rest, re.M)
+    body = rest[:n.start()] if n else rest
+    # 外部リンクの節の終わりのナビゲーションの箱・カテゴリは関係ない
+    body = re.split(r'^\{\{(?:Normdaten|Authority control|DEFAULTSORT)|^\[\[Category:', body, flags=re.M | re.I)[0]
+    return body
+
+
+def accounts(line):
+    """1行からアカウントを取り出す。(xs, igs)"""
+    xs, igs = [], []
+    for m in re.finditer(r'\{\{\s*(Twitter|X|Twitter-name|Instagram)\s*\|\s*(?:id\s*=\s*|name\s*=\s*)?([A-Za-z0-9_.]+)', line, re.I):
+        (igs if m.group(1).lower() == 'instagram' else xs).append(m.group(2))
+    for m in re.finditer(r'https?://(?:www\.|mobile\.)?(twitter\.com|x\.com|instagram\.com)/(?:#!/)?([A-Za-z0-9_.]+)', line, re.I):
+        (igs if 'instagram' in m.group(1).lower() else xs).append(m.group(2))
+    clean = lambda L: [a.rstrip('.') for a in L if a.lower() not in NG_ID]
+    return clean(xs), clean(igs)
+
+
+def parse(text):
+    """記事の wikitext から、本人のものと見なせる X・Instagram のアカウント（集合2つ）を返す（fetchers/test_all.py で確かめる）。"""
+    xs, igs = set(), set()
+    for line in section(text).splitlines():
+        if not re.search(r'twitter|instagram|x\.com|\{\{\s*X\s*\|', line, re.I):
+            continue
+        a, b = accounts(line)
+        label = re.sub(r'https?://\S+', '', line)
+        label = re.sub(r'\{\{\s*(?:Twitter|X|Instagram)[^}]*\}\}', '', label, flags=re.I)
+        if NG_LINE.search(label):
+            continue
+        xs.update(x.lower() for x in a)
+        igs.update(x.lower() for x in b)
+    return xs, igs
+
+
+def fetch(titles):
+    q = {'action': 'query', 'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main', 'redirects': '1',
+         'format': 'json', 'formatversion': '2', 'titles': '|'.join(titles)}
+    for i in range(4):
+        try:
+            req = urllib.request.Request(API + '?' + urllib.parse.urlencode(q), headers=UA)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                d = json.load(r)['query']
+            back = {}
+            for k in ('normalized', 'redirects'):
+                for x in d.get(k, []):
+                    back[x['to']] = back.get(x['from'], x['from'])
+            out = {}
+            for p in d.get('pages', []):
+                revs = p.get('revisions') or []
+                if revs:
+                    out[back.get(p['title'], p['title'])] = revs[0]['slots']['main'].get('content', '')
+            return out
+        except Exception as e:
+            print('retry', i, e, flush=True)
+            time.sleep(10 * (i + 1))
+    return None
+
+
+def to_rows(found):
+    """found: 記事名 → (xs, igs)。3つ以上の記事に出るアカウントを外し、1つに決まるものだけ行にする。"""
+    cx = collections.Counter(a for xs, _ in found.values() for a in xs)
+    ci = collections.Counter(a for _, igs in found.values() for a in igs)
+    rows = []
+    for t in sorted(found):
+        xs = {a for a in found[t][0] if cx[a] <= 2}
+        igs = {a for a in found[t][1] if ci[a] <= 2}
+        x = next(iter(xs)) if len(xs) == 1 else ''
+        ig = next(iter(igs)) if len(igs) == 1 else ''
+        if x or ig:
+            rows.append([t, x, ig])
+    return rows
+
+
+def main():
+    pages = sorted({r['page'] for r in csv.DictReader(open(os.path.join(HERE, 'data', 'sb_wiki', 'rows.tsv'), encoding='utf-8'), delimiter='\t') if r.get('page')})
+    print('記事', len(pages), flush=True)
+    found, bad = {}, 0
+    for k in range(0, len(pages), 40):
+        res = fetch(pages[k:k + 40])
+        if res is None:
+            bad += 1
+            continue
+        for t, text in res.items():
+            found[t] = parse(text)
+        time.sleep(2)
+    if bad > len(pages) / 40 / 2:
+        sys.exit('!!! Wikipedia に半分以上つながらなかったので書き込まない')
+    rows = to_rows(found)
+    with open(os.path.join(HERE, 'data', 'sns', 'wikipedia.tsv'), 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['page', 'x', 'instagram'])
+        w.writerows(rows)
+    print('SNS のある記事', len(rows), 'X', sum(1 for r in rows if r[1]), 'Instagram', sum(1 for r in rows if r[2]))
+
+
+if __name__ == '__main__':
+    main()
