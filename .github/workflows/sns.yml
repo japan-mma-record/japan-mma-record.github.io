@@ -11,7 +11,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,6 +23,9 @@ jobs:
         continue-on-error: true
       - run: python3 fetchers/sns_wikipedia.py en
         continue-on-error: true
+      - run: python3 fetchers/sns_wikipedia.py boxing
+        continue-on-error: true
+        timeout-minutes: 30
       - name: 保存
         run: |
           git config user.name 'github-actions[bot]'

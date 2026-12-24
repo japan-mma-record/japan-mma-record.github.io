@@ -7,6 +7,7 @@ Wikidata（fetchers/sns_wikidata.py）に X・Instagram が無い記事でも、
 - 同じサービスで2つ以上のアカウントが残る記事は載せない（どれが本人か決められないため）。
 - 3つ以上の記事に出るアカウント（団体やジムのもの）は外す。
 使い方: python3 fetchers/sns_wikipedia.py  → data/sns/wikipedia.tsv（page, x, instagram）
+      python3 fetchers/sns_wikipedia.py boxing  → ボクシングの選手（data/boxing*/bouts.tsv の名前と出典の記事）の記事から data/sns/official_jawiki_boxing.tsv（団体公式と同じ形。promotion=any）
       python3 fetchers/sns_wikipedia.py en  → 英語版のキックの選手の記事の External links から data/sns/official_enwiki.tsv（団体公式と同じ形）
 GitHub Actions（.github/workflows/sns.yml）で毎月、Wikidata のあとに動かす。build.py は Wikidata の次に使う。
 """
@@ -153,5 +154,60 @@ def main_en():
     print('英語版で SNS のある記事', len(rows))
 
 
+BOX_WORD = re.compile(r'ボクサー|ボクシング')
+
+
+def main_boxing():
+    """ボクシングの選手（世界・日本・OPBF の王座戦、新人王）の日本語版の記事の「外部リンク」の SNS（作業9 2026-12-25）。
+    ボクシングの試合は data/sb_wiki の戦績表から来ていないので、main() では記事を読んでいなかった。
+    読む記事：data/boxing*/bouts.tsv の出典の記事（試合の2人のどちらかと同じ名前のもの）と、王座戦（世界・日本・OPBF）に出た選手の名前そのものの記事・「名前 (ボクサー)」の記事。
+    名前そのものの記事は同じ名前の別人の記事のことがあるので、本文に「ボクサー」「ボクシング」が無い記事は使わない。
+    団体公式と同じ形（data/sns/official_jawiki_boxing.tsv、promotion=any）に書くので、build.py はその名前の選手がサイトに1人だけのときに付ける。"""
+    import glob
+    titles = {}
+    names = set()
+    for fn in sorted(glob.glob(os.path.join(HERE, 'data', 'boxing*', 'bouts.tsv'))):
+        for r in csv.DictReader(open(fn, encoding='utf-8'), delimiter='\t', quoting=csv.QUOTE_NONE):
+            nm1, nm2 = (r.get('fighter1') or '').strip(), (r.get('fighter2') or '').strip()
+            if 'shinjinou' not in fn:   # 新人王戦だけの選手（約9,000人）は記事がほぼ無いので、名前からは探さない（出典の記事だけ）
+                names.update(n for n in (nm1, nm2) if n and not re.search(r'[A-Za-z]', n))
+            u = r.get('url') or ''
+            if 'ja.wikipedia.org/wiki/' in u:
+                t = urllib.parse.unquote(u.split('/wiki/', 1)[1]).split('#')[0].replace('_', ' ')
+                nm = re.sub(r'\s*[(（][^)）]*[)）]$', '', t)
+                if nm in (nm1, nm2):
+                    titles[t] = nm
+    for nm in names:
+        titles.setdefault(nm + ' (ボクサー)', nm)
+        titles.setdefault(nm, nm)
+    pages = sorted(titles)
+    print('ボクシングの記事の候補', len(pages), flush=True)
+    found, bad = {}, 0
+    for k in range(0, len(pages), 40):
+        res = fetch(pages[k:k + 40])
+        if res is None:
+            bad += 1
+            continue
+        for t, text in res.items():
+            if t in titles and BOX_WORD.search(text[:3000] or ''):
+                found[t] = parse(text)
+        time.sleep(2)
+    if bad > len(pages) / 40 / 2:
+        sys.exit('!!! Wikipedia に半分以上つながらなかったので書き込まない')
+    rows, seen = [], set()
+    for t, x, ig in to_rows(found):
+        nm = titles[t]
+        if nm in seen:   # 同じ名前で2つの記事（「名前」と「名前 (ボクサー)」）が当たったら、先の1つだけ
+            continue
+        seen.add(nm)
+        rows.append(['any', 'https://ja.wikipedia.org/wiki/' + urllib.parse.quote(t.replace(' ', '_')), nm, x, ig])
+    with open(os.path.join(HERE, 'data', 'sns', 'official_jawiki_boxing.tsv'), 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['promotion', 'page_url', 'name_ja', 'x', 'instagram'])
+        w.writerows(rows)
+    print('ボクシングの記事で SNS のあるもの', len(rows))
+
+
 if __name__ == '__main__':
-    main_en() if 'en' in sys.argv[1:] else main()
+    a = sys.argv[1:]
+    main_en() if 'en' in a else main_boxing() if 'boxing' in a else main()
