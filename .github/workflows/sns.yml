@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: '20 19 3 * *'   # 毎月4日 日本時間 4:20
   workflow_dispatch:
+    inputs:
+      only:
+        description: '動かすもの（空なら全部。例：wikidata wikipedia en sherdog boxing names）'
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -11,27 +15,33 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python3 fetchers/sns_wikidata.py
+        if: ${{ !github.event.inputs.only || contains(format(' {0} ', github.event.inputs.only), ' wikidata ') }}
         continue-on-error: true
       - run: python3 fetchers/sns_wikipedia.py
+        if: ${{ !github.event.inputs.only || contains(format(' {0} ', github.event.inputs.only), ' wikipedia ') }}
         continue-on-error: true
       - run: python3 fetchers/sns_wikipedia.py en
+        if: ${{ !github.event.inputs.only || contains(format(' {0} ', github.event.inputs.only), ' en ') }}
         continue-on-error: true
       - run: python3 fetchers/sns_wikidata_sherdog.py
+        if: ${{ !github.event.inputs.only || contains(format(' {0} ', github.event.inputs.only), ' sherdog ') }}
         continue-on-error: true
         timeout-minutes: 15
       - run: python3 fetchers/sns_wikipedia.py boxing
+        if: ${{ !github.event.inputs.only || contains(format(' {0} ', github.event.inputs.only), ' boxing ') }}
         continue-on-error: true
         timeout-minutes: 30
       - run: python3 fetchers/sns_wikipedia.py names
+        if: ${{ !github.event.inputs.only || contains(format(' {0} ', github.event.inputs.only), ' names ') }}
         continue-on-error: true
-        timeout-minutes: 35
+        timeout-minutes: 75
       - name: 保存
         run: |
           git config user.name 'github-actions[bot]'

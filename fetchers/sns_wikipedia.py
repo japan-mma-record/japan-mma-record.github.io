@@ -158,9 +158,9 @@ def main_en():
     print('英語版で SNS のある記事', len(rows))
 
 
-def run_titles(titles, word, out_path):
+def run_titles(titles, word, out_path, keep_old=False):
     """titles: 記事名の候補 → 選手の名前。記事を読み、本文の頭に word が無い記事は使わず、外部リンク・Wikidata の SNS を out_path に書く
-    （団体公式と同じ形。promotion=any）。"""
+    （団体公式と同じ形。promotion=any）。keep_old なら、今回の候補に無い名前の前回の行を残す（名前の一覧を入れ替えても前に見つけた分が消えないように）。"""
     pages = sorted(titles)
     print('記事の候補', len(pages), flush=True)
     found, bad = {}, 0
@@ -202,6 +202,11 @@ def run_titles(titles, word, out_path):
             continue
         seen.add(nm)
         rows.append(['any', 'https://ja.wikipedia.org/wiki/' + urllib.parse.quote(t.replace(' ', '_')), nm, x, ig])
+    if keep_old and os.path.exists(out_path):
+        now = set(titles.values())
+        prev = list(csv.reader(open(out_path, encoding='utf-8'), delimiter='\t'))[1:]
+        rows += [r for r in prev if len(r) == 5 and r[2] not in now]
+        rows.sort(key=lambda r: r[2])
     with open(out_path, 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['promotion', 'page_url', 'name_ja', 'x', 'instagram'])
@@ -242,7 +247,7 @@ FIGHT_WORD = re.compile(r'格闘家|キックボクサー|ボクサー|総合格
 
 
 def main_names():
-    """data/sns/wiki_names.txt の選手の名前（このサイトに1人だけの名前で、柔術以外の試合が5つ以上・SNS がまだ無い選手。作業9 が作る）の
+    """data/sns/wiki_names.txt の選手の名前（このサイトに1人だけの名前で、柔術以外の試合が3つ以上〔初めは5つ以上〕・SNS がまだ無い選手。漢字を含む3字以上の名前と、「・」のある5字以上のカタカナの名前。作業9 が作る）の
     「名前」「名前 (格闘家)」の記事から集める（作業9 2026-12-25）。data/sb_wiki の戦績表に入っていない記事の選手のため。
     同じ名前の別人の記事を避けるため、本文の頭に「格闘家」「キックボクサー」などが無い記事は使わない。→ data/sns/official_jawiki_names.tsv"""
     titles = {}
@@ -251,7 +256,7 @@ def main_names():
         if nm:
             titles.setdefault(nm, nm)
             titles.setdefault(nm + ' (格闘家)', nm)
-    run_titles(titles, FIGHT_WORD, os.path.join(HERE, 'data', 'sns', 'official_jawiki_names.tsv'))
+    run_titles(titles, FIGHT_WORD, os.path.join(HERE, 'data', 'sns', 'official_jawiki_names.tsv'), keep_old=True)
 
 
 if __name__ == '__main__':
