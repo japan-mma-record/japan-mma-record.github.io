@@ -2041,6 +2041,7 @@ def load():
                 main['venue'] = o.get('venue', '')
             events.pop(o['event_id'], None)
     # 同じ団体・同じ名前で、日付が3日以内の大会（2日間開催など）は1つにまとめる（初日の日付にする）
+    _MV = {}   # 動かした試合の前と後の（大会番号, 試合番号）。公式の表などから読んだ所属（SBGYM）も一緒に動かす（新人王戦の2日目の所属 約3,700人分が消えていた。作業6 2026-12-24）
     byname = collections.defaultdict(list)
     for e in events.values():
         if bouts.get(e['event_id']) and e.get('promotion') not in MIXED:
@@ -2066,14 +2067,24 @@ def load():
             for i, x in enumerate(bouts.pop(o['event_id'], [])):
                 if frozenset((norm(x['fighter1']), norm(x['fighter2']))) in have:
                     continue
+                _old = (o['event_id'], str(x.get('match_no') or ''))
                 x['event_id'] = main['event_id']
                 if str(x.get('match_no') or '').isdigit():
                     x['match_no'] = str(n0 + i + 1)
+                _MV[_old] = (main['event_id'], str(x.get('match_no') or ''))
                 bouts[main['event_id']].append(x)
             for t in (o.get('sources') or '').split():
                 if t not in (main.get('sources') or '').split():
                     main['sources'] = ((main.get('sources') or '') + ' ' + t).strip()
             events.pop(o['event_id'], None)
+    for _j, (_e0, _m0, _n0, _g0) in enumerate(SBGYM):
+        _k = (_e0, str(_m0))
+        for _ in range(5):
+            if _k not in _MV:
+                break
+            _k = _MV[_k]
+        if _k != (_e0, str(_m0)):
+            SBGYM[_j] = (_k[0], _k[1], _n0, _g0)
     # 柔術・グラップリング・エキシビションだけの大会は載せない（MMAの記録なので）
     gp = set(site.get('grappling_promotions') or []) | set(site.get('bjj_promotions') or []) | set(site.get('standup_promotions') or []) | set(site.get('keep_promotions') or [])   # QUINTET などグラップリングの団体は、そのまま載せる
     # 日本の大会は、キックやグラップリングの試合だけでも載せる（126回目。IGF の GENOME のキック、RED ZONE の組技、仙台の clubDEEP など、どこにも出ていなかった）。
