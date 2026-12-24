@@ -21,6 +21,7 @@
    bouts.tsv・gyms.tsv）に漢字の名前で出ている選手とも比べる（よく使う読み・同じ読みの人が1人だけ・3年以内・大人と子どもが合う。作業H 2026-12-16 9回目）。
 
 7. 外国・日系の選手は、ローマ字をポルトガル語読みに寄せた音とカタカナの名前の音が同じで、同じ所属のカタカナの名前の選手が1人だけのときにつなぐ（作業10 2026-12-24）。
+8. 同じローマ字の名前で、所属の書き方だけ違う入賞がもうつながっていれば、同じ人とする（帯・年齢の流れも見る。作業10 2026-12-24）。
 
 使い方: pip install pykakasi && python3 fetchers/en_links.py
   → data/en_links.tsv（promotion, name_en, team, name_ja, team_ja）を作り直す。
@@ -600,6 +601,29 @@ def main():
                 out[key] = (k, next((x for x in sorted(jp.get(k, {'teams': ()})['teams']) if same_team(t, x)), '')); st['カタカナの名前と読み・所属が同じ'] += 1
                 if os.environ.get('EN_DEBUG'):
                     print('カナ', *key, k, sep='\t')
+    # 8) 同じローマ字の名前が、所属の書き方だけ違う入賞（インファイトジャパン と Infight Japan、Rul Bjj と Tree Rul Bjj など）で
+    #    もうつながっているときは、同じ人とする（6. は所属の文字が同じときだけ。作業10 2026-12-24。手で見た約200組と同じ決まり）。
+    #    つながっている先が2人以上・帯や年齢の流れに無理があるときはつながない。
+    by_nk = collections.defaultdict(set)
+    for (p, n, t), (j, _) in out.items():
+        if t:
+            by_nk[name_key(n)].add((t, root(_nm(j)), j))
+    for p, ja, en, t in rows:
+        if ja or not en or not t:
+            continue
+        key = (p, re.sub(r'\s+', ' ', en).strip(), t)
+        nk = name_key(en)
+        if key in out or nk not in by_nk or len(nk.split()) < 2 or set(nk.split()) <= _com:
+            continue
+        if any(m[1] == '×' for m in manual.get(nk, ()) if m[0].search(t)):
+            continue
+        hit = {(r, j) for t2, r, j in by_nk[nk] if same_team(t, t2)}
+        if len({r for r, _ in hit}) == 1:
+            r, j = sorted(hit)[0]
+            if fits(nk, t, r):
+                out[key] = (j, next((x for x in sorted(jp.get(r, {'teams': ()})['teams']) if same_team(t, x)), '')); st['同じ名前で所属の書き方違いがつながっている'] += 1
+                if os.environ.get('EN_DEBUG'):
+                    print('書き方', *key, j, sep='\t')
     st['つながらない'] += sum(1 for key, _, _ in rest if key not in out)
     if os.environ.get('EN_CAND'):
         G = collections.defaultdict(set)
