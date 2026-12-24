@@ -62,10 +62,22 @@ for fn in sorted(glob.glob('data/team/work/espn_raw/*.txt')):
     for line in open(fn, encoding='utf-8'):
         line = line.rstrip('\n')
         if line.startswith('## '):
-            url = line[3:].strip()
+            url = line[3:].strip().split(' ')[0]
             name = url.rstrip('/').split('/')[-1].replace('-', ' ')
+            m = re.search(r' (\d{4}-\d{2}-\d{2})(?: |$)', line)
+            evd = datetime.date.fromisoformat(m[1]) if m else None   # 大会のページ（ufcalendar.com など）は「## 住所 大会名 日付」
+            evn = line[3:].strip().split(' ', 1)[1] if ' ' in line[3:].strip() else ''
             continue
         p = line.split('\t')
+        if '/events/' in (url or '') and len(p) == 5 and evd:
+            # 大会のページの「勝者 敗者 決まり手 R 時間」。勝者・敗者の両方の側の行にする（名前の無い行・引き分けは使わない）
+            w_, l_, mth, R_, T_ = [x.strip() for x in p]
+            if '?' in (w_, l_) or not w_ or not l_:
+                continue
+            R_ = R_.lstrip('R')
+            rows.append((url, w_, evd, l_, 'W', mth, R_, T_, evn))
+            rows.append((url, l_, evd, w_, 'L', mth, R_, T_, evn))
+            continue
         if len(p) < 7 or not url:
             continue
         d = pdate(p[0])
@@ -102,7 +114,9 @@ for e in E:
                 smp = sim(me, pn)
                 if smp < 0.6:   # 0.35 まで広げると別の試合に当たる（KSW 1 で確かめた）ので広げない
                     continue
-                cand = [r for r in rs if abs((r[2] - ed).days) <= 1]
+                # 大会名の英字の語が1つは同じであること（日本の大会の別の人に当たるのを防ぐ。井上剛志 vs 久賀弘喜 が KSW 7 の行に当たりかけた）
+                ew = set(re.findall(r'[a-z]{2,}|\d+', unicodedata.normalize('NFKC', e[3]).lower()))
+                cand = [r for r in rs if abs((r[2] - ed).days) <= 1 and ew & set(re.findall(r'[a-z]{2,}|\d+', r[8].lower()))]
                 if not cand:
                     continue
                 sc = sorted(((sim(op, r[3]), r) for r in cand), key=lambda x: -x[0])
@@ -137,7 +151,7 @@ for e in E:
         mn = 'name:%s %s' % (b[2], b[4]) if not b[0] else str(b[0])
         if pairs and sum(1 for x in bl if str(x[0]) == str(b[0])) > 1:
             mn = 'name:%s %s' % (b[2], b[4])
-        src = '%s（ESPN の選手の戦績の表 %s %s。作業6 2026-12-24）' % (r[0], r[2].isoformat(), r[8])
+        src = ('%s（ESPN の選手の戦績の表 %s %s。作業6 2026-12-24）' if 'espn.' in r[0] else '%s（大会の結果のページ %s %s。作業6 2026-12-24）') % (r[0], r[2].isoformat(), r[8])
         if not b[7] and (e[0], mn, 'round') not in done:
             out.append((e[0], mn, 'round', R, src)); cnt['R'] += 1
         if not b[8] and re.fullmatch(r'\d{1,2}:\d{2}', T) and T != '0:00' and (e[0], mn, 'time') not in done:
