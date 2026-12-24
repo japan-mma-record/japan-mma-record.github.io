@@ -1,5 +1,5 @@
 団体	大会数	試合数	期間	出典	取り込み	残り・メモ
-K-1 WGP	（自動）	（自動）	2014-	img.k-1.co.jp/k-1wgp/result	fetchers/k1group.py（毎週水曜）	2014年より前の K-1（旧 K-1）は既存のデータ
+K-1 WGP	（自動）	（自動）	2014-	img.k-1.co.jp/k-1wgp/result	fetchers/k1group.py（毎週水曜）	2014年より前の K-1（旧 K-1）は既存のデータ。2026-12-25 作業3：公式の結果ページ 368大会 4,287試合のうち 4,236試合がサイトに同じ2人の名前である。残り51試合も名前の書き方違いでサイトにあり、抜けは無かった（data/team/work/k1_event_counts.tsv）。結果ページの名前のリンク先の公式の選手番号を fighter_ids.tsv に取り、同じ選手番号で書き方の違う名前の試合 143 を bout_ids.tsv で1つの選手ページにつないだ（data/team/work/k1_name_variants.tsv）
 Krush・Krush-EX	（自動）	（自動）	2009-	img.k-1.co.jp/krush/result・krush-ex/result	fetchers/k1group.py（毎週水曜）	
 シュートボクシング	（自動）	（自動）	2010-	shootboxing.org	fetchers/shootboxing.py（毎週水曜）	2009年以前は data/sb_progress.tsv
 RISE	346	3449	2003-2026	rise-rc.com/result/（2003年の R.I.S.E. から全大会）	fetchers/rise.py（毎週水曜、90回目）	RISE Nova（アマチュア）は入れていない
