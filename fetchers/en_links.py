@@ -404,7 +404,13 @@ def main():
         if key in out:
             continue
         nk = name_key(en)
-        m = next((m for m in manual.get(nk, ()) if m[0].search(t or '')), None)
+        # 否定の先読みで書いた「×」（別の人）の行と、つなぐ行の両方が合うときは、つなぐ行を使う。「×」の行は否定の先読み（^(?!(Axis|AXIS|Carpe Diem)$)）で書かれていて、
+        # あとから足した書き方違いの所属（Axis Jiu-Jitsu・Carpe Diem Mita など）のつなぐ行が効かなかった（作業10 2026-12-25。大村心人の3行）
+        _ms = [m for m in manual.get(nk, ()) if m[0].search(t or '')]
+        # ほかは今までどおり、表の上から最初に合う行（名指しの「×」とつなぐ行が両方合うときも、上の行）
+        m = _ms[0] if _ms else None
+        if m and m[1] == '×' and m[0].pattern.startswith('^(?!'):
+            m = next((x for x in _ms if x[1] != '×'), m)
         if m and m[1] == '×':   # 読みと所属が合っても別の人と分かっているもの（自動でつながない。作業H 2026-12-15 4回目）
             continue
         if m:
