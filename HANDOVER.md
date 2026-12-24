@@ -226,6 +226,7 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 ## 11. 出典の結果ページと照らし合わせて直すときの注意
 
 - **web.archive.org（Wayback Machine）と Tapology は使ってよい**（前は使わない決まりだったが、管理者が2026年12月17日に撤廃した）。もう無いサイトの昔のページは http://web.archive.org/cdx/search/cdx?url=（サイト）&matchType=domain&output=text&filter=statuscode:200&collapse=urlkey&fl=timestamp,original,mimetype で一覧を、http://web.archive.org/web/（日時）id_/（元のURL）で中身を取れる（GitHub Actions から。続けて取ると止められるので少しずつ）。サイトの画面に「Tapology」「Sherdog」という語を出さない決まりは、そのまま。
+  - **保存サイトのページが gzip のまま返ることがある（作業1 2026-12-25）**：`id_` の住所で取ると、保存されたときの圧縮のまま返るページがある（日本語版 Wikipedia・rings.co.jp の一部）。textdump.yml は文字に直すときに壊してしまう（読めない字の並びになる）。そのときは peek.yml を enc=b64 で動かし、ログの base64 を戻して gzip を解く。CDX の一覧は時々 503（取り直さない）。rings.co.jp の THE OUTSIDER の結果は `archives/<番号>`（第44戦 26223・第49戦 28087・第50戦 28095・第53戦 29621・第54戦 29631）。一覧は `archives/category/all-the-game-results/page/N` と `archives/category/news/the-outsider対戦カード・試合結果(_2)`。
 
 - `data/fixes.tsv` は、大会を1つにまとめる前（`data/event_fixes.tsv` の merge の前）の大会番号で試合を選びます。まとめられて消えた大会番号を書くと効きません。まとめ先の大会番号を書いてください。
 - 同じ大会で試合番号が重なっていることがあります（第1部・第2部など）。そのときは試合番号でなく「name:選手名」で試合を選んでください。試合番号で選ぶと、同じ番号の別の試合まで書き換わります。
