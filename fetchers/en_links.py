@@ -683,6 +683,33 @@ def main():
                     k = next(iter(c))
                     a = sorted(conv(ER[(nk, key[2])])); b = sorted(_cj.get(k) or conv(JR.get(k, ())))
                     f.write('\t'.join([str(len(a)), *key, k, ' / '.join(sorted(jp.get(k, {'teams': ()})['teams']))[:200], ' | '.join(f'{d} {p} {v}' for d, p, v in a)[:300], ' | '.join(f'{d} {p} {v}' for d, p, v in b)[:400]]) + '\n')
+    if os.environ.get('EN_REL'):
+        # 関係の深いジム（つながった選手が、ローマ字の所属と日本語名の記録の所属の両方に3人以上いる組）の日本語名の選手で、
+        # 読み（辞書の読みも）が合い、帯・年齢の流れが合う人が1人だけの組の一覧（作業10 2026-12-25。手で確かめて en_links_manual.tsv に足すための一覧）
+        REL = collections.defaultdict(set)
+        for (p, n, t), (ja, tj) in out.items():
+            for t2 in jp.get(root(re.sub(r'[\s　・･]', '', ja)), {'teams': ()})['teams']:
+                if t and not same_team(t, t2):
+                    REL[(t, t2)].add(ja)
+        rel = collections.defaultdict(set)
+        for (a, b), v in REL.items():
+            if len(v) >= 3:
+                rel[a].add((b, len(v)))
+        with open(os.environ['EN_REL'], 'w') as f:
+            for key, nk, want in rest:
+                if key in out or key[2] not in rel:
+                    continue
+                c = {}
+                for b, nshare in rel[key[2]]:
+                    for k in by_team.get(b, ()):
+                        if k not in RD2:
+                            RD2[k] = readings2(k)
+                        if want in RD2[k] and fits(nk, key[2], root(k)):
+                            c.setdefault(root(k), set()).add(f'{b}({nshare})')
+                if len(c) == 1:
+                    k, bs = next(iter(c.items()))
+                    a = sorted(conv(ER[(nk, key[2])])); bb = sorted(_cj.get(k) or conv(JR.get(k, ())))
+                    f.write('\t'.join([str(len(a)), *key, k, ' / '.join(sorted(bs))[:150], ' | '.join(f'{d} {p} {v}' for d, p, v in a)[:300], ' | '.join(f'{d} {p} {v}' for d, p, v in bb)[:400]]) + '\n')
     if os.environ.get('EN_SURN'):
         # 同じ所属（系列を含む）で、姓の読みだけ合い、名の漢字の読みが辞書で決まらない日本語名の選手（作業10 2026-12-24。手で名の読みを確かめるための一覧）
         PK = {key: ks for key, nk, want, ks in pend}
