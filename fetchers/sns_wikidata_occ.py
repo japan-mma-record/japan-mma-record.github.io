@@ -1,0 +1,111 @@
+"""格闘技の選手の Wikidata の項目（職業が総合格闘家・キックボクサー・ボクサー・柔術家など）から、日本語の名前と本人の SNS（X・Instagram）を集める（作業9 2026-12-25）。
+
+日本語版 Wikipedia の記事に結ばれていない項目（英語版にだけ記事がある日本の選手、記事のない選手など）や、
+このサイトの選手ページが記事に結ばれていない選手の分を拾うため。
+- 職業（P106）が下の OCC のどれかで、日本語のラベルがあり、X（P2002）か Instagram（P2003）を持つ項目。
+- 同じサービスでアカウントが2つ以上ある項目、2つ以上の項目に出るアカウントは載せない（どれが本人か決められないため）。
+- 選手ページとの結び付けは build.py がする（名前がこのサイトに1人だけで、その職業の試合があり、生年月日が両方にあれば同じとき。
+  カタカナ・英字だけの名前は生年月日が両方にあって同じときだけ）。
+使い方: python3 fetchers/sns_wikidata_occ.py  → data/sns/wikidata_occ.tsv（qid, name_ja, birth, kinds, x, instagram）
+GitHub Actions（.github/workflows/sns.yml の only に occ）で毎月動かす。
+"""
+import collections, csv, json, os, re, sys, time, urllib.parse, urllib.request
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA = {'User-Agent': 'japan-mma-record/1.0 (https://japan-mma-record.github.io/; japan.mma.record@gmail.com)',
+      'Accept': 'application/sparql-results+json'}
+# 職業の英語のラベル → 種類（build.py で、その種類の試合がある選手だけに結ぶ）
+OCC = {
+    'mixed martial artist': 'mma', 'kickboxer': 'kick', 'Muay Thai fighter': 'kick', 'Muay Thai practitioner': 'kick',
+    'shootboxer': 'kick', 'karateka': 'kick', 'boxer': 'boxing', 'professional wrestler': 'mma',
+    'Brazilian jiu-jitsu practitioner': 'bjj', 'grappler': 'bjj', 'submission wrestler': 'bjj', 'judoka': 'mma',
+    'sambo fighter': 'mma', 'amateur wrestler': 'mma', 'sport wrestler': 'mma',
+}
+Q_OCC = '''SELECT DISTINCT ?occ ?l WHERE { VALUES ?l { %s } ?occ rdfs:label ?l . }'''
+Q = '''SELECT ?item ?ja ?birth ?x ?ig WHERE {
+  ?item wdt:P106 wd:%s ; rdfs:label ?ja .
+  FILTER(LANG(?ja) = "ja")
+  OPTIONAL { ?item wdt:P2002 ?x . }
+  OPTIONAL { ?item wdt:P2003 ?ig . }
+  FILTER(BOUND(?x) || BOUND(?ig))
+  OPTIONAL { ?item wdt:P569 ?birth . }
+}'''
+
+
+def ask(q):
+    body = urllib.parse.urlencode({'query': q}).encode()
+    for i in range(4):
+        try:
+            req = urllib.request.Request('https://query.wikidata.org/sparql', data=body, headers=dict(UA, **{'Content-Type': 'application/x-www-form-urlencoded'}))
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return json.load(r)['results']['bindings']
+        except Exception as e:
+            print('retry', i, e, flush=True)
+            time.sleep(20 * (i + 1))
+    return None
+
+
+def rows_from(items):
+    """items: qid → {'ja': set, 'birth': set, 'kinds': set, 'x': set, 'ig': set}。
+    qid, name_ja, birth, kinds, x, instagram の行（fetchers/test_all.py で確かめる）。"""
+    cx = collections.Counter(a.lower() for v in items.values() for a in v['x'])
+    ci = collections.Counter(a.lower() for v in items.values() for a in v['ig'])
+    out = []
+    for q in sorted(items, key=lambda s: int(s[1:]) if s[1:].isdigit() else 0):
+        v = items[q]
+        if len(v['ja']) != 1:
+            continue
+        x = next(iter(v['x'])) if len(v['x']) == 1 else ''
+        ig = next(iter(v['ig'])) if len(v['ig']) == 1 else ''
+        x = x if x and cx[x.lower()] == 1 and re.fullmatch(r'[A-Za-z0-9_]{1,15}', x) else ''
+        ig = ig if ig and ci[ig.lower()] == 1 and re.fullmatch(r'[A-Za-z0-9_.]{1,30}', ig) else ''
+        birth = next(iter(v['birth'])) if len(v['birth']) == 1 else ''
+        if x or ig:
+            out.append([q, next(iter(v['ja'])), birth, ' '.join(sorted(v['kinds'])), x, ig])
+    return out
+
+
+def add(res, kind, items):
+    for b in res:
+        q = b['item']['value'].rsplit('/', 1)[-1]
+        v = items.setdefault(q, {'ja': set(), 'birth': set(), 'kinds': set(), 'x': set(), 'ig': set()})
+        v['ja'].add(b['ja']['value'].strip())
+        v['kinds'].add(kind)
+        if 'birth' in b and re.match(r'\d{4}-\d\d-\d\d', b['birth']['value']):
+            v['birth'].add(b['birth']['value'][:10])
+        if 'x' in b:
+            v['x'].add(b['x']['value'].lstrip('@'))
+        if 'ig' in b:
+            v['ig'].add(b['ig']['value'].lstrip('@'))
+
+
+def main():
+    res = ask(Q_OCC % ' '.join(json.dumps(k) + '@en' for k in OCC))
+    if not res:
+        sys.exit('!!! Wikidata につながらなかったので書き込まない')
+    occs = collections.defaultdict(set)
+    for b in res:
+        occs[OCC[b['l']['value']]].add(b['occ']['value'].rsplit('/', 1)[-1])
+    print('職業の項目', dict(occs), flush=True)
+    items, bad = {}, 0
+    for kind, qs in occs.items():
+        for q in sorted(qs):
+            r = ask(Q % q)
+            if r is None:
+                bad += 1
+                continue
+            print(kind, q, len(r), flush=True)
+            add(r, kind, items)
+            time.sleep(2)
+    rows = rows_from(items)
+    if len(rows) < 100 or bad > 3:
+        sys.exit(f'!!! 集まった項目が少ない（{len(rows)}）かつながらない職業が多い（{bad}）ので書き込まない')
+    with open(os.path.join(HERE, 'data', 'sns', 'wikidata_occ.tsv'), 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['qid', 'name_ja', 'birth', 'kinds', 'x', 'instagram'])
+        w.writerows(rows)
+    print('書いた項目', len(rows), 'X', sum(1 for r in rows if r[4]), 'Instagram', sum(1 for r in rows if r[5]))
+
+
+if __name__ == '__main__':
+    main()
