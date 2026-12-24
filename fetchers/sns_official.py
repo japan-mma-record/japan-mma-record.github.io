@@ -5,10 +5,11 @@
   - K-1・Krush（www.k-1.co.jp/fighter/番号）
   - ONE Championship（www.onefc.com/jp/athletes/…）
   - RISE（rise-rc.com/fighter/…。プロフィールの「sns-link」の欄だけ）・シュートボクシング（shootboxing.org/fighter/…。「fight-data」の欄だけ）・
-    NJKF（www.njkf.info/fighter/….html。表の「SNS」の行だけ）（作業9 2026-12-24）
+    NJKF（www.njkf.info/fighter/….html。表の「SNS」の行だけ）・KNOCK OUT（knockoutkb.com/fighters/…。「選手SNS」の欄だけ）・
+    修斗（shooto-mma.com/fighters/?id=番号。「pf-fighter-sms」の欄だけ。番号の大きい〔新しい〕選手から）（作業9 2026-12-24）
 サイト自身のアカウント（多くのページに出るもの）は外し、同じサービスで2つ以上のアカウントが出るページは載せない（どれが本人か決められないため）。
 今後の予定（data/upcoming.json）に出る選手を先に取りに行く。
-使い方: python3 fetchers/sns_official.py [rizin|k1|one|rise|sb|njkf] → data/sns/official_<団体>.tsv（promotion, page_url, name_ja, x, instagram）
+使い方: python3 fetchers/sns_official.py [rizin|k1|one|rise|sb|njkf|knockout|shooto] → data/sns/official_<団体>.tsv（promotion, page_url, name_ja, x, instagram）
 団体ごとに35分までで切り上げ、それまでに集めた分を書く（全部を取り切れなかった分は翌週に続きを取る）。
 GitHub Actions（.github/workflows/sns_official.yml）で毎週動かす。
 """
@@ -224,9 +225,35 @@ def njkf():
                   lambda t: re.sub(r'\s*-\s*NJKF.*$', '', title(t)).strip())
 
 
+def knockout():
+    return _pages('knockout', ['https://knockoutkb.com/fighters/list?page=%d' % i for i in range(1, 61)],
+                  r'href="(https://knockoutkb\.com/fighters/(?!list|champions|prize-ranking)[A-Za-z0-9_-]+)"',
+                  lambda t: _between(t, 'class="fd-socials"', '</ul>'),
+                  lambda t: re.sub(r'の戦績.*$|\s*[|｜].*$', '', title(t)).strip())
+
+
+def shooto():
+    out = []
+    miss = 0
+    for i in range(4000, 0, -1):   # 番号の大きい（新しい）選手から
+        if late() or miss > 400:
+            break
+        u = f'https://shooto-mma.com/fighters/?id={i}'
+        t = get(u, tries=1)
+        m = re.search(r'<title>\s*『\s*([^|』]+?)\s*(?:\|[^』]*)?』', t or '')
+        if not m:
+            miss += 1 if i < 3500 else 0
+            continue
+        miss = 0
+        out.append(('shooto', u, m.group(1).strip()) + tuple(sns_q(_between(t, 'class="pf-fighter-sms"', '</div>'))))
+        time.sleep(0.5)
+    print('修斗', len(out), '人', flush=True)
+    return out
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else 'rizin'
-    rows = {'rizin': rizin, 'k1': k1, 'one': one, 'rise': rise, 'sb': sb, 'njkf': njkf}[src]()
+    rows = {'rizin': rizin, 'k1': k1, 'one': one, 'rise': rise, 'sb': sb, 'njkf': njkf, 'knockout': knockout, 'shooto': shooto}[src]()
     if len(rows) < 20:
         sys.exit('!!! 集まった選手ページが少なすぎるので書き込まない')
     # サイト自身のアカウントや、ほかの選手のアカウント：名前の違う2つ以上のページに出るものは外す
