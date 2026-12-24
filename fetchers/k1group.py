@@ -62,6 +62,9 @@ def parse_event(page, eid, url):
             continue
         (c1, n1), (c2, n2) = fs[0], fs[1]
         n1, n2 = txt(n1), txt(n2)
+        # 名前のリンク先の公式の選手番号（https://img.k-1.co.jp/<ブランド>/fighter/<番号>。www.k-1.co.jp/fighter/<番号> と同じ番号）。
+        # 結果ページと選手ページで書き方の違う名前（「デ・トフォル」と「デ・トッフォル」など）を同じ人と確かめるのに使う（作業3 2026-12-25）
+        fid = [m.group(1) if m else '' for m in (re.search(r'<a href="[^"]*/fighter/(\d+)"[^>]*>\s*<div class="fighter__figure', a, re.S) for a in re.split(r'</a>', card)[:2])]
         info = re.search(r'<p class="info__text">(.*?)</p>', card, re.S)
         meth_main, detail = '', ''
         if info:
@@ -99,7 +102,8 @@ def parse_event(page, eid, url):
         mno = re.search(r'第(\d+)試合', label)
         vid = re.search(r'href="(https://(?:youtu\.be|www\.youtube\.com)/[^"]+)"[^>]*>\s*movie', card)
         bouts.append({'sb_id': eid, 'match_no': str(i), 'label': label, 'title': title, 'fighter1': n1, 'gym1': '', 'fighter2': n2, 'gym2': '',
-                      'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': vid.group(1) if vid else ''})
+                      'winner': winner, 'method': method, 'round': rd, 'time': tm, 'video': vid.group(1) if vid else '',
+                      'k1_id1': fid[0] if len(fid) > 0 else '', 'k1_id2': fid[1] if len(fid) > 1 else ''})
     return {'sb_id': eid, 'date': date, 'name': name, 'venue': venue, 'url': url}, bouts
 
 
@@ -140,7 +144,15 @@ def run(brand):
     with open(os.path.join(folder, 'bouts.tsv'), 'w', encoding='utf-8', newline='') as fp:
         w = csv.DictWriter(fp, ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video'], delimiter='\t', lineterminator='\n')
         w.writeheader()
-        w.writerows(bs)
+        w.writerows([{k: v for k, v in b.items() if not k.startswith('k1_id')} for b in bs])
+    # 公式の選手番号と、結果ページでの名前（data/<フォルダ>/fighter_ids.tsv：k1_id, name, sb_id, match_no）
+    with open(os.path.join(folder, 'fighter_ids.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.writer(fp, delimiter='\t', lineterminator='\n')
+        w.writerow(['k1_id', 'name', 'sb_id', 'match_no'])
+        for b in bs:
+            for k in ('1', '2'):
+                if b.get('k1_id' + k):
+                    w.writerow([b['k1_id' + k], b['fighter' + k], b['sb_id'], b['match_no']])
     print(brand, '大会', len(evs), '試合', len(bs), '勝者あり', sum(1 for b in bs if b['winner']))
 
 
