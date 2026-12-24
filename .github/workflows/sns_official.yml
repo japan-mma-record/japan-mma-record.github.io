@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: '取る団体（空なら全部。例：rizin one）'
+        description: '取る団体（空なら全部。例：rizin one rise sb njkf）'
         default: ''
       fresh:
         description: '前回の分を残さず作り直すなら --fresh'
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 140
+    timeout-minutes: 280
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,6 +34,18 @@ jobs:
         timeout-minutes: 40
       - run: python3 fetchers/sns_official.py one ${{ github.event.inputs.fresh }}
         if: ${{ !github.event.inputs.only || contains(github.event.inputs.only, 'one') }}
+        continue-on-error: true
+        timeout-minutes: 40
+      - run: python3 fetchers/sns_official.py rise ${{ github.event.inputs.fresh }}
+        if: ${{ !github.event.inputs.only || contains(github.event.inputs.only, 'rise') }}
+        continue-on-error: true
+        timeout-minutes: 40
+      - run: python3 fetchers/sns_official.py sb ${{ github.event.inputs.fresh }}
+        if: ${{ !github.event.inputs.only || contains(github.event.inputs.only, 'sb') }}
+        continue-on-error: true
+        timeout-minutes: 40
+      - run: python3 fetchers/sns_official.py njkf ${{ github.event.inputs.fresh }}
+        if: ${{ !github.event.inputs.only || contains(github.event.inputs.only, 'njkf') }}
         continue-on-error: true
         timeout-minutes: 40
       - name: 保存

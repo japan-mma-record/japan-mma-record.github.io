@@ -4,9 +4,11 @@
   - RIZIN（jp.rizinff.com：選手一覧の JSON → 選手ごとのタグのページ）
   - K-1・Krush（www.k-1.co.jp/fighter/番号）
   - ONE Championship（www.onefc.com/jp/athletes/…）
+  - RISE（rise-rc.com/fighter/…。プロフィールの「sns-link」の欄だけ）・シュートボクシング（shootboxing.org/fighter/…。「fight-data」の欄だけ）・
+    NJKF（www.njkf.info/fighter/….html。表の「SNS」の行だけ）（作業9 2026-12-24）
 サイト自身のアカウント（多くのページに出るもの）は外し、同じサービスで2つ以上のアカウントが出るページは載せない（どれが本人か決められないため）。
 今後の予定（data/upcoming.json）に出る選手を先に取りに行く。
-使い方: python3 fetchers/sns_official.py [rizin|k1|one] → data/sns/official_<団体>.tsv（promotion, page_url, name_ja, x, instagram）
+使い方: python3 fetchers/sns_official.py [rizin|k1|one|rise|sb|njkf] → data/sns/official_<団体>.tsv（promotion, page_url, name_ja, x, instagram）
 団体ごとに35分までで切り上げ、それまでに集めた分を書く（全部を取り切れなかった分は翌週に続きを取る）。
 GitHub Actions（.github/workflows/sns_official.yml）で毎週動かす。
 """
@@ -156,9 +158,75 @@ def one():
     return out
 
 
+def sns_q(t):
+    """シングルクォートの href も拾う版（RISE・シュートボクシングのページは href='…'）"""
+    x = re.findall(r'href=["\']https?://(?:www\.|mobile\.)?(?:twitter|x)\.com/(?:#!/)?@?([A-Za-z0-9_]{1,15})(?:[/?"\'])', t or '')
+    ig = re.findall(r'href=["\']https?://(?:www\.)?instagram\.com/([A-Za-z0-9_.]{1,30})(?:[/?"\'])', t or '')
+    skip = {'share', 'intent', 'home', 'p', 'reel', 'explore', 'hashtag', 'search'}
+    return list(dict.fromkeys(h for h in x if h.lower() not in skip)), list(dict.fromkeys(h for h in ig if h.lower() not in skip))
+
+
+def _pages(src, list_urls, pat, block, name_of):
+    """一覧のページから選手のページの URL を集め、選手ごとにプロフィールの欄（block）だけから SNS を取る"""
+    urls = []
+    for lu in list_urls:
+        if late():
+            break
+        t = get(lu)
+        if t:
+            urls += [u for u in re.findall(pat, t) if u not in urls]
+        time.sleep(1)
+    print(src, len(urls), '人', flush=True)
+    pages = []
+    for u in urls:
+        if late():
+            break
+        t = get(u)
+        if not t:
+            continue
+        name = name_of(t)
+        if name:
+            pages.append((first(name), u, name, block(t)))
+        time.sleep(1)
+    return [(src, u, name) + tuple(sns_q(b)) for _f, u, name, b in sorted(pages, key=lambda x: x[0])]
+
+
+def _between(t, start, end, n=4000):
+    i = (t or '').find(start)
+    if i < 0:
+        return ''
+    j = t.find(end, i)
+    return t[i:j if j > i else i + n]
+
+
+def rise():
+    return _pages('rise', ['https://rise-rc.com/fighter/'],
+                  r'href="(https://rise-rc\.com/fighter/(?!fightertitle/)[^/"?#]+/)"',
+                  lambda t: _between(t, 'class="sns-link"', '</ul>'),
+                  lambda t: re.sub(r'\s*[｜|].*$', '', title(t)).strip())
+
+
+def sb():
+    return _pages('shoot_boxing', ['https://shootboxing.org/fighters/list', 'https://shootboxing.org/fighters/'],
+                  r'href="(https://shootboxing\.org/fighter/[^/"?#]+/)"',
+                  lambda t: _between(t, 'class="fighter-data"', 'fighter-twi'),
+                  lambda t: re.sub(r'\s*-\s*SHOOTBOXING.*$', '', title(t)).strip())
+
+
+NJKF_CLASSES = ['m_pin', 'm_atom', 'm_light-fly', 'fly', 'm_super-fly', 'bantam', 'super-bantam', 'm_super-bantam', 'feather', 'super-feather',
+                'light', 'super-light', 'welter', 'super-welter', 's1_f_light-fly', 's1_fj_super-fly', 's1_f_bantam']
+
+
+def njkf():
+    return _pages('njkf', ['https://www.njkf.info/njkf_fighter/' + c for c in NJKF_CLASSES],
+                  r'href="(https://www\.njkf\.info/fighter/[^/"?#]+\.html)"',
+                  lambda t: _between(t, '<strong>SNS</strong>', '</tr>'),
+                  lambda t: re.sub(r'\s*-\s*NJKF.*$', '', title(t)).strip())
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else 'rizin'
-    rows = {'rizin': rizin, 'k1': k1, 'one': one}[src]()
+    rows = {'rizin': rizin, 'k1': k1, 'one': one, 'rise': rise, 'sb': sb, 'njkf': njkf}[src]()
     if len(rows) < 20:
         sys.exit('!!! 集まった選手ページが少なすぎるので書き込まない')
     # サイト自身のアカウントや、ほかの選手のアカウント：名前の違う2つ以上のページに出るものは外す
