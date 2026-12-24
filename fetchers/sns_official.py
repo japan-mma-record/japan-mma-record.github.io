@@ -7,9 +7,10 @@
   - RISE（rise-rc.com/fighter/…。プロフィールの「sns-link」の欄だけ）・シュートボクシング（shootboxing.org/fighter/…。「fight-data」の欄だけ）・
     NJKF（www.njkf.info/fighter/….html。表の「SNS」の行だけ）・KNOCK OUT（knockoutkb.com/fighters/…。「選手SNS」の欄だけ）・
     修斗（shooto-mma.com/fighters/?id=番号。「pf-fighter-sms」の欄だけ。番号の大きい〔新しい〕選手から）（作業9 2026-12-24）
+  - Fighting NEXUS（fighting-nexus.net/fighter.php?id=…。名前の下の「X / SNS」のボタンの欄〔cta-row〕だけ）（作業9 2026-12-25）
 サイト自身のアカウント（多くのページに出るもの）は外し、同じサービスで2つ以上のアカウントが出るページは載せない（どれが本人か決められないため）。
 今後の予定（data/upcoming.json）に出る選手を先に取りに行く。
-使い方: python3 fetchers/sns_official.py [rizin|k1|one|rise|sb|njkf|knockout|shooto] → data/sns/official_<団体>.tsv（promotion, page_url, name_ja, x, instagram）
+使い方: python3 fetchers/sns_official.py [rizin|k1|one|rise|sb|njkf|knockout|shooto|nexus] → data/sns/official_<団体>.tsv（promotion, page_url, name_ja, x, instagram）
 団体ごとに35分までで切り上げ、それまでに集めた分を書く（全部を取り切れなかった分は翌週に続きを取る）。
 GitHub Actions（.github/workflows/sns_official.yml）で毎週動かす。
 """
@@ -262,9 +263,48 @@ def shooto():
     return out
 
 
+def nexus_name(t):
+    m = re.search(r'<h1>(.*?)</h1>', t or '', re.S)
+    return re.sub(r'<[^>]+>|\s+', ' ', m.group(1)).strip() if m else ''
+
+
+def nexus_block(t):
+    """NEXUS の選手ページは、名前の下の「X / SNS」のボタンの欄（cta-row）だけを見る（作業9 2026-12-25）"""
+    return _between(t, 'class="cta-row"', '</div>')
+
+
+def nexus():
+    ids = []
+    for p in range(1, 40):
+        if late():
+            break
+        t = get('https://fighting-nexus.net/fighters.php' + (f'?page={p}' if p > 1 else ''))
+        if not t:
+            break
+        new = [i for i in dict.fromkeys(re.findall(r'href="fighter\.php\?id=([A-Za-z0-9_-]+)"', t)) if i not in ids and not i.startswith('event-')]
+        if not new:
+            break
+        ids += new
+        time.sleep(1)
+    print('NEXUS', len(ids), '人', flush=True)
+    pages = []
+    for i in ids:
+        if late():
+            break
+        u = 'https://fighting-nexus.net/fighter.php?id=' + i
+        t = get(u)
+        if not t:
+            continue
+        name = nexus_name(t)
+        if name:
+            pages.append((first(name), u, name, nexus_block(t)))
+        time.sleep(1)
+    return [('nexus', u, name) + tuple(sns_q(b)) for _f, u, name, b in sorted(pages, key=lambda x: x[0])]
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else 'rizin'
-    rows = {'rizin': rizin, 'k1': k1, 'one': one, 'rise': rise, 'sb': sb, 'njkf': njkf, 'knockout': knockout, 'shooto': shooto}[src]()
+    rows = {'rizin': rizin, 'k1': k1, 'one': one, 'rise': rise, 'sb': sb, 'njkf': njkf, 'knockout': knockout, 'shooto': shooto, 'nexus': nexus}[src]()
     if len(rows) < 20:
         sys.exit('!!! 集まった選手ページが少なすぎるので書き込まない')
     # サイト自身のアカウントや、ほかの選手のアカウント：名前の違う2つ以上のページに出るものは外す

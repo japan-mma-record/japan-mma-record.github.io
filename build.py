@@ -4610,6 +4610,26 @@ def main():
                         if b.get('rule') not in ('柔術', 'グラップリング'):
                             cand[('any', nmk)].add(fid)   # DATA MMA（data/sns/official_datamma.tsv）は団体を問わず、柔術以外の試合がある同じ名前の選手が1人だけのとき
         wsfid = {fid for fid, x in PRO.items() if WSNS.get((x.get('w') or [{}])[0].get('page') or '')}
+        # 名前の書き方が少し違うだけの組（髙/高・﨑/崎などの異体字、“KID”のような引用符の中のあだ名の有る無し、&quot; などの文字参照）も、
+        # その団体に試合がある選手が1人に決まれば付ける（作業9 2026-12-25）
+        def _okey(s):
+            s = unicodedata.normalize('NFKC', html.unescape(s or '')).translate(ITAIJI)
+            s = re.sub(r'[“”"\'’‘「」『』][^“”"\'’‘「」『』]{1,20}[“”"\'’‘「」『』]', '', s)
+            return norm(re.sub(r'[\s・･=＝.\-☆★♡&＆]', '', s))
+        cand2 = collections.defaultdict(set)
+        for (pk0, nmk), fs0 in cand.items():
+            for fid0 in fs0:
+                cand2[(pk0, _okey(fighters.get(fid0) or nmk))].add(fid0)
+        OS2 = collections.defaultdict(lambda: {'x': set(), 'ig': set()})
+        for k, v in OS.items():
+            if len(cand.get(k) or ()) == 0:
+                k2 = (k[0], _okey(k[1]))
+                OS2[k2]['x'] |= v['x']
+                OS2[k2]['ig'] |= v['ig']
+        for k2, v in OS2.items():
+            if len(cand2.get(k2) or ()) == 1:
+                OS[('~',) + k2] = v
+                cand[('~',) + k2] = cand2[k2]
         nos = 0
         for k, v in OS.items():
             fs = cand.get(k) or set()
