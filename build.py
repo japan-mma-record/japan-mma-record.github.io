@@ -4608,8 +4608,13 @@ def main():
         return 'k1' if pr.startswith('k1') or pr.startswith('krush') else pr
     OS = collections.defaultdict(lambda: {'x': set(), 'ig': set()})
     import glob as _glob
+    # 自動の取り込みに入るが本人のものでないアカウント（data/sns/ng.tsv：name_ja, handle, reason。作業9 2026-12-25）
+    SNG = {(norm(unicodedata.normalize('NFKC', r['name_ja'] or '')), (r['handle'] or '').lower()) for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')) else set()
     for r in [r for fn in sorted(_glob.glob(os.path.join(DATA, 'sns', 'official_*.tsv'))) for r in read_tsv(fn)]:
         k = (_pkey(r['promotion']), norm(unicodedata.normalize('NFKC', r['name_ja'] or '')))
+        for col in ('x', 'instagram'):
+            if (k[1], (r.get(col) or '').lower()) in SNG:
+                r[col] = ''
         if r.get('x'):
             OS[k]['x'].add(r['x'])
         if r.get('instagram'):
