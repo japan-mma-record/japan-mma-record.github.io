@@ -14,10 +14,10 @@ import collections, csv, json, os, re, sys, time, urllib.parse, urllib.request
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {'User-Agent': 'japan-mma-record/1.0 (https://japan-mma-record.github.io/; japan.mma.record@gmail.com)',
       'Accept': 'application/sparql-results+json'}
-# 職業の英語のラベル → 種類（build.py で、その種類の試合がある選手だけに結ぶ）
+# 職業の英語のラベル → 種類（build.py で、その種類の試合がある選手だけに結ぶ。プロレスラー〔pro〕は立ち技以外の試合がある選手だけ）
 OCC = {
     'mixed martial artist': 'mma', 'kickboxer': 'kick', 'Muay Thai fighter': 'kick', 'Muay Thai practitioner': 'kick',
-    'shootboxer': 'kick', 'karateka': 'kick', 'boxer': 'boxing', 'professional wrestler': 'mma',
+    'shootboxer': 'kick', 'karateka': 'kick', 'boxer': 'boxing', 'professional wrestler': 'pro',
     'Brazilian jiu-jitsu practitioner': 'bjj', 'grappler': 'bjj', 'submission wrestler': 'bjj', 'judoka': 'mma',
     'sambo fighter': 'mma', 'amateur wrestler': 'mma', 'sport wrestler': 'mma',
     'mixed martial arts fighter': 'mma', 'Muay Thai boxer': 'kick', 'nak muay': 'kick', 'kickboxing practitioner': 'kick',

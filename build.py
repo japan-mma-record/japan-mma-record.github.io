@@ -4638,9 +4638,12 @@ def main():
                         fkind[fid].add('boxing')
                     elif b.get('rule') in ('柔術', 'グラップリング'):
                         fkind[fid].add('bjj')
+                    elif re.search(r'キック|立ち技|ムエタイ|シュートボクシング|ラウェイ', b.get('rule') or ''):
+                        fkind[fid].add('kick')
                     else:
                         fkind[fid].add('fight')
-        kmap = {'mma': 'fight', 'kick': 'fight', 'boxing': 'boxing', 'bjj': 'bjj'}
+        # プロレスラー（pro）は立ち技以外の試合（総合・UWF・異種格闘技戦など）がある選手だけ（同じ名前のキックの選手に当たったため）
+        kmap = {'mma': {'fight', 'kick'}, 'kick': {'fight', 'kick'}, 'pro': {'fight'}, 'boxing': {'boxing'}, 'bjj': {'bjj'}}
         nocc = 0
         for r in read_tsv(_wocc):
             nm = norm(unicodedata.normalize('NFKC', r.get('name_ja') or ''))
@@ -4648,7 +4651,7 @@ def main():
             if len(nm) < 2 or len(fs) != 1:
                 continue
             fid = next(iter(fs))
-            if fid not in fout or not ({kmap.get(k, '') for k in (r.get('kinds') or '').split()} & fkind[fid]):
+            if fid not in fout or not (set().union(*[kmap.get(k, set()) for k in (r.get('kinds') or '').split()]) & fkind[fid]):
                 continue
             x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
             b1, b2 = _bkey(r.get('birth')), _bkey(SDBIRTH.get(fid) or x['p'].get('birth') or '')
