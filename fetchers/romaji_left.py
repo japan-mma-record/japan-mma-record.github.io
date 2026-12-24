@@ -7,6 +7,7 @@
   ・所属名に日本語の文字がある
   ・data/gym_aliases.tsv で日本語の名前にそろえている英字の所属
   ・data/en_links.tsv で、ほかの選手がその所属のまま日本語名につながっている
+入賞は en_links.py と同じく podium.tsv・data/auto の入賞・matchlog・IBJJF の日本の大会の公式の全入賞者（同じ入賞が二重に数えられることがある）。
 名前が日本人らしいか（jp_name 列）：姓・名ともヘボン式などのローマ字の音で書けるか（海外の選手を下に回すため。確かめではない）。
 
 使い方: python3 fetchers/romaji_left.py   （先に python3 fetchers/en_links.py で en_links.tsv を作り直しておく）
@@ -63,6 +64,20 @@ def main():
         if ja or not en:
             continue
         rows.append((r.get('promotion') or 'jbjjf', re.sub(r'\s+', ' ', en).strip(), (r.get('team') or '').strip(), r.get('date') or '', r.get('division') or ''))
+    # matchlog（BJJ MATCH LOG から取り込んだ入賞）と IBJJF の日本の大会の公式の全入賞者も（en_links.py と同じ。作業10 2026-12-24）
+    def fedp(f):
+        f = (f or '').upper()
+        return next((k.lower() for k in ('ASJJF', 'SJJJF', 'IBJJF', 'JBJJF') if k in f), 'jbjjf')
+    T = {r['tid']: r for r in tsv('matchlog/tournaments.tsv')}
+    for r in tsv('matchlog/podium.tsv'):
+        n = ibjjfjp.clean(re.sub(r'^#+\s*', '', r.get('name') or ''))
+        if n and not JP.search(n):
+            t = T.get(r['tid'], {})
+            rows.append((fedp(t.get('federation')), re.sub(r'\s+', ' ', n).strip(), (r.get('team') or '').strip(), t.get('date') or '', r.get('division') or ''))
+    for r in tsv('auto/ibjjf_japan/podium.tsv'):
+        n = ibjjfjp.clean(r.get('name_en'))
+        if n:
+            rows.append(('ibjjf', re.sub(r'\s+', ' ', n).strip(), (r.get('team') or '').strip(), r.get('year') or '', r.get('division') or ''))
     agg = collections.defaultdict(lambda: {'n': 0, 'p': collections.Counter(), 'b': set(), 'd': []})
     total = collections.Counter()
     for p, en, t, d, div in rows:
