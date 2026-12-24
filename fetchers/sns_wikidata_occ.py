@@ -20,7 +20,10 @@ OCC = {
     'shootboxer': 'kick', 'karateka': 'kick', 'boxer': 'boxing', 'professional wrestler': 'mma',
     'Brazilian jiu-jitsu practitioner': 'bjj', 'grappler': 'bjj', 'submission wrestler': 'bjj', 'judoka': 'mma',
     'sambo fighter': 'mma', 'amateur wrestler': 'mma', 'sport wrestler': 'mma',
+    'mixed martial arts fighter': 'mma', 'Muay Thai boxer': 'kick', 'nak muay': 'kick', 'kickboxing practitioner': 'kick',
 }
+# ラベルで見つからないことのある職業の項目（Q11607585＝総合格闘家）
+EXTRA = {'Q11607585': 'mma'}
 Q_OCC = '''SELECT DISTINCT ?occ ?l WHERE { VALUES ?l { %s } ?occ rdfs:label ?l . }'''
 Q = '''SELECT ?item ?ja ?birth ?x ?ig WHERE {
   ?item wdt:P106 wd:%s ; rdfs:label ?ja .
@@ -86,6 +89,8 @@ def main():
     occs = collections.defaultdict(set)
     for b in res:
         occs[OCC[b['l']['value']]].add(b['occ']['value'].rsplit('/', 1)[-1])
+    for q, k in EXTRA.items():
+        occs[k].add(q)
     print('職業の項目', dict(occs), flush=True)
     items, bad = {}, 0
     for kind, qs in occs.items():
