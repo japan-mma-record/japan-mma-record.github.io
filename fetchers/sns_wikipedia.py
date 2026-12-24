@@ -131,7 +131,7 @@ def main_en():
     ja = {}
     for r in csv.DictReader(open(os.path.join(HERE, 'data', 'enwiki_kick', 'rows.tsv'), encoding='utf-8'), delimiter='\t'):
         if r.get('page') and r.get('ja_title'):
-            ja.setdefault(r['page'], r['ja_title'])
+            ja.setdefault(r['page'], re.sub(r'\s*[(（][^)）]*[)）]$', '', r['ja_title']))   # 「イリアーナ・ヴァレンティーノ (格闘家)」の括弧は外す
     pages = sorted(ja)
     print('英語版の記事', len(pages), flush=True)
     found, bad = {}, 0
