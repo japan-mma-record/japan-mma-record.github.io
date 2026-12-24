@@ -247,7 +247,7 @@ def main():
     # 新しい名前として足すのは、ほかの出典に無い漢字の名前だけ。かなだけの名前（ヒシダケンジ）、異体字だけ違う名前（渡邊／渡邉）、
     # 同じ所属に同じ名字の選手がもういる名前（岸丸隼人／岸丸隼斗）は足さない（もうつながっている人が、2人のどちらか決まらなくなるため）
     _fold = str.maketrans('髙﨑齋齊邊邉濵濱澤廣國櫻眞嶋', '高崎斎斉辺辺浜浜沢広国桜真島')
-    _fk = lambda x: x.translate(_fold)
+    _fk = lambda x: ''.join(chr(ord(c) - 0x60) if 'ァ' <= c <= 'ヶ' else c for c in x.translate(_fold))   # 異体字とカタカナ・ひらがなの違いをそろえる（金城アユミ／金城あゆみ）
     _have = collections.Counter(_fk(x) for x in jp)
     _gk = lambda g: re.sub(r'[^0-9a-zぁ-んァ-ヶ一-鿿]', '', unicodedata.normalize('NFKC', g).lower())
     _sur = collections.defaultdict(set)
