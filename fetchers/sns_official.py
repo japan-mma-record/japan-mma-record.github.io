@@ -232,6 +232,10 @@ def knockout():
                   lambda t: re.sub(r'の戦績.*$|\s*[|｜].*$', '', title(t)).strip())
 
 
+import http.cookiejar  # noqa: E402
+_SH = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+
 def shooto():
     out = []
     miss = 0
@@ -239,7 +243,14 @@ def shooto():
         if late() or miss > 400:
             break
         u = f'https://shooto-mma.com/fighters/?id={i}'
-        t = get(u, tries=1)
+        try:   # 修斗のサイトはクッキーを返す普通のブラウザの形でないと中身が出ない（2026-12-24 の1回目は 0人だった）
+            t = _SH.open(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0'}), timeout=30).read().decode('utf-8', 'replace')
+        except Exception as e:
+            t = None
+            if i % 200 == 0:
+                print('修斗', i, e, flush=True)
+        if i % 500 == 0:
+            print('修斗', i, (t or '')[:0] + str(len(t or '')), title(t)[:40], flush=True)
         m = re.search(r'<title>\s*『\s*([^|』]+?)\s*(?:\|[^』]*)?』', t or '')
         if not m:
             miss += 1 if i < 3500 else 0
