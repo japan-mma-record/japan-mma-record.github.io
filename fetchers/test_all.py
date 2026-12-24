@@ -443,6 +443,16 @@ _r = _wsd.rows_from([{'sd': {'value': 'Conor-McGregor-29688'}, 'x': {'value': '@
                     {'29688': {'n1'}, '111': {'n2'}, '222': {'n3'}, '333': {'n4'}, '444': {'n5', 'n6'}})
 assert _r == [['n2', '111', '', 'ig111'], ['n4', '333', '', 'ig333'], ['n1', '29688', 'TheNotoriousMMA', 'thenotoriousmma']], _r
 print('Wikidata の SNS（海外の記録サイトの選手番号）: 正常')
+# 職業が格闘技の選手の Wikidata の項目（sns_wikidata_occ.py、毎月。作業9 2026-12-25）：日本語の名前が1つ・アカウントが1つ・ほかの項目に出ないものだけ
+import sns_wikidata_occ as _woc
+_it = {}
+_woc.add([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'ja': {'value': '選手甲'}, 'birth': {'value': '1990-01-02T00:00:00Z'}, 'x': {'value': '@koh'}},
+          {'item': {'value': 'http://www.wikidata.org/entity/Q2'}, 'ja': {'value': '選手乙'}, 'x': {'value': 'o1'}},
+          {'item': {'value': 'http://www.wikidata.org/entity/Q2'}, 'ja': {'value': '選手乙'}, 'x': {'value': 'o2'}, 'ig': {'value': 'otsu'}},
+          {'item': {'value': 'http://www.wikidata.org/entity/Q3'}, 'ja': {'value': '選手丙'}, 'ig': {'value': 'otsu'}}], 'mma', _it)
+_woc.add([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'ja': {'value': '選手甲'}, 'ig': {'value': 'koh.ig'}}], 'kick', _it)
+assert _woc.rows_from(_it) == [['Q1', '選手甲', '1990-01-02', 'kick mma', 'koh', 'koh.ig']], _woc.rows_from(_it)
+print('Wikidata の SNS（職業が格闘技の項目）: 正常')
 # Wikipedia の記事の「外部リンク」の節の SNS（sns_wikipedia.py、毎月。作業9 2026-12-25）：外部リンクの節だけを読み、ジムなどの行は外し、
 # 2つ以上あるものは空、3つ以上の記事に出るアカウントは外すこと
 import sns_wikipedia as _swp

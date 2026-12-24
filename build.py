@@ -4615,6 +4615,52 @@ def main():
                     x['p'][key] = r[col]
                     nsd += 1
         print(f'Wikidata（海外の記録サイトの選手番号）から付けた SNS: {nsd}')
+    # 次に、職業が格闘技の選手の Wikidata の項目の日本語の名前（data/sns/wikidata_occ.tsv、fetchers/sns_wikidata_occ.py。作業9 2026-12-25）。無い方だけ足す。
+    # 名前がこのサイトに1人だけで、その職業の試合（ボクサー＝ボクシング、柔術家＝柔術・グラップリング、ほか＝それ以外）があり、
+    # 生年月日が両方にあれば同じときだけ。カタカナ・英字だけの名前（外国の同じ名前の別人が多い）は、生年月日が両方にあって同じときだけ
+    _wocc = os.path.join(DATA, 'sns', 'wikidata_occ.tsv')
+    if os.path.exists(_wocc):
+        SNG_EARLY = {(norm(unicodedata.normalize('NFKC', r['name_ja'] or '')), (r['handle'] or '').lower()) for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')) else set()
+
+        def _bkey(s):
+            m = re.match(r'(\d{4})[-年](\d{1,2})[-月](\d{1,2})', s or '')
+            return f'{int(m.group(1))}-{int(m.group(2))}-{int(m.group(3))}' if m else ''
+        fkind = collections.defaultdict(set)
+        fbyname = collections.defaultdict(set)
+        for e in ev:
+            for b in bouts[e['event_id']]:
+                for k in ('1', '2'):
+                    fid = b.get(f'fighter{k}_id')
+                    if not fid:
+                        continue
+                    fbyname[norm(unicodedata.normalize('NFKC', fighters.get(fid) or b.get(f'fighter{k}') or ''))].add(fid)
+                    if str(e.get('promotion') or '').startswith('boxing'):
+                        fkind[fid].add('boxing')
+                    elif b.get('rule') in ('柔術', 'グラップリング'):
+                        fkind[fid].add('bjj')
+                    else:
+                        fkind[fid].add('fight')
+        kmap = {'mma': 'fight', 'kick': 'fight', 'boxing': 'boxing', 'bjj': 'bjj'}
+        nocc = 0
+        for r in read_tsv(_wocc):
+            nm = norm(unicodedata.normalize('NFKC', r.get('name_ja') or ''))
+            fs = fbyname.get(nm) or set()
+            if len(nm) < 2 or len(fs) != 1:
+                continue
+            fid = next(iter(fs))
+            if fid not in fout or not ({kmap.get(k, '') for k in (r.get('kinds') or '').split()} & fkind[fid]):
+                continue
+            x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
+            b1, b2 = _bkey(r.get('birth')), _bkey(SDBIRTH.get(fid) or x['p'].get('birth') or '')
+            if b1 and b2 and b1 != b2:
+                continue
+            if not re.search(r'[\u3040-\u309f\u4e00-\u9fff]', nm) and not (b1 and b1 == b2):
+                continue
+            for key, col in (('x', 'x'), ('ig', 'instagram')):
+                if r.get(col) and not x['p'].get(key) and (nm, r[col].lower()) not in SNG_EARLY:
+                    x['p'][key] = r[col]
+                    nocc += 1
+        print(f'Wikidata（職業が格闘技の項目の日本語の名前）から付けた SNS: {nocc}')
     # 次に、団体公式の選手ページの SNS（data/sns/official_*.tsv、fetchers/sns_official.py）。名前がちょうど同じで、その団体に試合があり、
     # その名前の選手が1人だけのときに付ける。Wikidata で付いたものは変えず、選手名鑑（FIGHT BASE）のものより優先する
     def _pkey(pr):
