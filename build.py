@@ -3940,6 +3940,20 @@ def main():
         _moved.add(r[n])
         r[n] = f
     print(f'ローマ字の名前が同じだけの別の人に付いていた試合を分けた: {len(_sto):,}人分（{len(_snew):,}ページ）')
+    # 手で確かめた組（data/bjj_same_page.tsv の name → to）のローマ字の名前が上でまた分けられたときは、まとめ先の名前のページが1つだけなら、そこへ戻す
+    # （Hayashi Kohei → 林昂平、RASOU MURAKAMI → 村上樂壮 が、ジムの書き方が違うので別のページに分かれていた。作業4 2026-12-24）
+    _man = {norm(r['name']): r['to'].strip() for r in read_tsv(os.path.join(DATA, 'bjj_same_page.tsv')) if r.get('name') and r.get('to')}
+    _byn = collections.defaultdict(set)
+    for f, v in fout.items():
+        _byn[norm(v[0])].add(f)
+    _back = {}
+    for f, nm in _snew.items():
+        t = _man.get(norm(nm))
+        c = _byn.get(norm(t), set()) - {f} if t else set()
+        if len(c) == 1:
+            _back[f] = next(iter(c))
+    _merge(_back)
+    print(f'手で確かめたローマ字の名前を、分けたあとにまとめ先のページへ戻した: {len(_back)}')
     # ローマ字だけの小さい選手ページ（5件以下）を、同じ読みのローマ字・同じジムの選手のページにつなぐ（bjjsame.by_reading。作業H 2026-12-16 7回目）
     _rmap = bjjsame.by_reading(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey, _dt, set(SPLITID))
     _merge(_rmap)
