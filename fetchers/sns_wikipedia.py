@@ -170,7 +170,7 @@ def run_titles(titles, word, out_path, keep_old=False):
             bad += 1
             continue
         for t, text in res.items():
-            if t in titles and word.search(text[:3000] or ''):
+            if t in titles and word.search(text or ''):
                 found[t] = parse(text)
         time.sleep(2)
     if bad > len(pages) / 40 / 2:
@@ -214,14 +214,14 @@ def run_titles(titles, word, out_path, keep_old=False):
     print('SNS のある記事', len(rows), '→', os.path.basename(out_path))
 
 
-BOX_WORD = re.compile(r'ボクサー|ボクシング')
+BOX_WORD = re.compile(r'\[\[\s*(?:Category|カテゴリ)\s*:[^\]]*ボクサー')   # 記事のカテゴリに「…ボクサー」があるものだけ（同じ名前の別人の記事を避ける）
 
 
 def main_boxing():
     """ボクシングの選手（世界・日本・OPBF の王座戦、新人王）の日本語版の記事の「外部リンク」の SNS（作業9 2026-12-25）。
     ボクシングの試合は data/sb_wiki の戦績表から来ていないので、main() では記事を読んでいなかった。
     読む記事：data/boxing*/bouts.tsv の出典の記事（試合の2人のどちらかと同じ名前のもの）と、王座戦（世界・日本・OPBF）に出た選手の名前そのものの記事・「名前 (ボクサー)」の記事。
-    名前そのものの記事は同じ名前の別人の記事のことがあるので、本文に「ボクサー」「ボクシング」が無い記事は使わない。
+    名前そのものの記事は同じ名前の別人の記事のことがあるので、カテゴリに「…ボクサー」が無い記事は使わない。
     団体公式と同じ形（data/sns/official_jawiki_boxing.tsv、promotion=any）に書くので、build.py はその名前の選手がサイトに1人だけのときに付ける。"""
     import glob
     titles = {}
@@ -243,13 +243,13 @@ def main_boxing():
     run_titles(titles, BOX_WORD, os.path.join(HERE, 'data', 'sns', 'official_jawiki_boxing.tsv'))
 
 
-FIGHT_WORD = re.compile(r'格闘家|キックボクサー|ボクサー|総合格闘技|キックボクシング|ムエタイ|シュートボクシング|修斗|パンクラス|空手家|プロレスラー|柔術家')
+FIGHT_WORD = re.compile(r'\[\[\s*(?:Category|カテゴリ)\s*:[^\]]*(?:格闘家|キックボクサー|ボクサー|プロレスラー|空手家|柔術家|ムエタイ選手|レスリング選手|柔道家)')   # 記事のカテゴリで決める（本文に「キックボクシング」とあるだけの歌手などの記事を使わない）
 
 
 def main_names():
     """data/sns/wiki_names.txt の選手の名前（このサイトに1人だけの名前で、柔術以外の試合が3つ以上〔初めは5つ以上〕・SNS がまだ無い選手。漢字を含む3字以上の名前と、「・」のある5字以上のカタカナの名前。作業9 が作る）の
     「名前」「名前 (格闘家)」の記事から集める（作業9 2026-12-25）。data/sb_wiki の戦績表に入っていない記事の選手のため。
-    同じ名前の別人の記事を避けるため、本文の頭に「格闘家」「キックボクサー」などが無い記事は使わない。→ data/sns/official_jawiki_names.tsv"""
+    同じ名前の別人の記事を避けるため、カテゴリに「格闘家」「キックボクサー」「プロレスラー」などが無い記事は使わない（本文に「キックボクシング」とあるだけの歌手の記事に当たったため）。→ data/sns/official_jawiki_names.tsv"""
     titles = {}
     for l in open(os.path.join(HERE, 'data', 'sns', 'wiki_names.txt'), encoding='utf-8'):
         nm = l.strip()
