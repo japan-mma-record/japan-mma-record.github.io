@@ -99,7 +99,8 @@ for e in E:
         found = []
         for me, op, side in ((b[2], b[4], 1), (b[4], b[2], 2)):
             for pn, rs in byname.items():
-                if sim(me, pn) < 0.6:
+                smp = sim(me, pn)
+                if smp < 0.6:   # 0.35 まで広げると別の試合に当たる（KSW 1 で確かめた）ので広げない
                     continue
                 cand = [r for r in rs if abs((r[2] - ed).days) <= 1]
                 if not cand:
@@ -108,6 +109,8 @@ for e in E:
                 if sc[0][0] < (0.4 if len(sc) == 1 else 0.5) or (len(sc) > 1 and sc[1][0] > sc[0][0] - 0.15):
                     cnt['あいまい'] += 1
                     print('あいまい', e[0], me, op, [(round(x, 2), y[3]) for x, y in sc[:3]], file=sys.stderr)
+                    continue
+                if smp < 0.6 and (smp + sc[0][0] < 1.1 or sc[0][0] < 0.55):
                     continue
                 r = sc[0][1]
                 want = {1: 'W' if side == 1 else 'L', 2: 'L' if side == 1 else 'W', 3: 'D'}[b[5]]
