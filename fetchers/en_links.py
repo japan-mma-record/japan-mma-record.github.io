@@ -35,6 +35,7 @@ import ibjjfjp
 from divja import div_ja
 DATA = os.path.join(HERE, 'data')
 JP = re.compile(r'[ぁ-んァ-ヶ一-龥々]')
+ML_JE = re.compile(r'^([ぁ-んァ-ヶー一-龥々\uf900-\ufaff・･\s　]*[ぁ-んァ-ヶー一-龥々\uf900-\ufaff][ぁ-んァ-ヶー一-龥々\uf900-\ufaff・･\s　]*?)[\s　]+([A-Za-z][A-Za-z .\'’\-]+)$')   # build.py の matchlog の読み直しと同じ形
 
 
 def tsv(p):
@@ -181,6 +182,19 @@ def main():
         n = ibjjfjp.clean(re.sub(r'^#+\s*', '', r.get('name') or ''))
         # 1つの区分に優勝が3人以上いるのは、区分の見出しの読み落とし（男の子が「女子ティーン1黄帯」になっている など）なので、流れの確かめには使わない（作業H 2026-12-16 10回目）
         recs.append((mdt.get(r['tid'], ''), '' if g1[r['tid'], r.get('division')] > 2 else r.get('division') or ''))
+        # 「伊原京輔 Ihara Kyousuke」のように日本語の名前の後ろに公式のローマ字が付いた行（JBJJF の2008〜2016年の結果ページ。約6,000行）は、
+        # 日本語の名前とローマ字に分けて、ローマ字を JBJJF の公式結果のローマ字と同じに使う（作業10 2026-12-24。前は「伊原京輔IharaKyousuke」という
+        # 1つの名前になっていて、読みに使われていなかった）。この形の行は区分を読み違えていることが多いので、帯・年齢の流れには使わない。
+        # 書き写しのずれ（「中倉拓真 Takuma Nakamura」）を拾わないように、姓の読みがローマ字のどちらかと同じものだけ読みに使う。
+        mj = ML_JE.match(n)
+        if mj and len(re.sub(r'[\s　・･]', '', mj[1])) >= 2:
+            ja_, en_ = mj[1].strip(), re.sub(r'\s+', ' ', mj[2]).strip()
+            k_, tk_ = re.sub(r'[\s　・･]', '', ja_), {rn(x) for x in name_key(en_).split()}
+            if not any(rn(rom(k_[:i])) in tk_ for i in range(1, len(k_))):
+                en_ = ''
+            recs[-1] = (recs[-1][0], '')
+            rows.append((fed.get(r['tid'], 'jbjjf'), ja_, en_, (r.get('team') or '').strip()))
+            continue
         rows.append((fed.get(r['tid'], 'jbjjf'), n if JP.search(n) else '', '' if JP.search(n) else n, (r.get('team') or '').strip()))
     # IBJJF の日本の大会の公式の全入賞者（data/auto/ibjjf_japan）。matchlog に無い名前・所属の書き方が約2,300件あり、読んでいなかったのでつながらなかった（作業2 2026-12-17）。
     # 日付は年だけ（同じ入賞が matchlog にもあるので、同じ日の同じ区分に2人とも出たと数えないように）
