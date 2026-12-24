@@ -242,11 +242,24 @@ def main():
             jp[k]['teams'].add(r['gym'])
             ENT.append((k, r['date'], r['division']))
     print('エントリーリストだけに出た日本語名の選手', ne)
+    # ブルテリアの大会のトーナメント表（fetchers/bt_entries.py）の「漢字の名前 [ローマ字]・所属・区分」。入賞していない選手も全員いる（作業10 2026-12-25）。
+    # 団体は 'bt_entry' として流れに入れる（同じ大会の入賞の行と「同じ日の同じ区分に2人」と数えないように）
+    nbt, BTR = 0, []
+    for r in tsv('auto/bullterrier_bracket/entrants.tsv'):
+        k = re.sub(r'[\s　・･]', '', r['name'])
+        if JP.search(k) and len(k) >= 3:
+            nbt += k not in jp
+            if r.get('gym'):
+                jp[k]['teams'].add(r['gym'])
+            ENT.append((k, r['date'], r['division'], 'bt_entry'))
+            if r.get('reading'):
+                BTR.append({'name_ja': r['name'], 'reading': r['reading']})
+    print('ブルテリアの表だけに出た日本語名の選手', nbt)
     # 大会の公式ページに名前と読み（かな・ローマ字）が並んで載っている選手（King of Kids・ブルテリアのキッズ大会・デラヒーバカップなど。
     # data/bjj_readings.tsv：name_ja, reading〔姓 名〕, source_url。作業H 2026-12-15 5回目）。JBJJF の公式結果のローマ字と同じに使う
     nr = 0
     # data/auto/jbjjf/readings.tsv：JBJJF の公式のトーナメント表（2021年〜）の「漢字 ローマ字」。入賞していない選手も全員（作業2 2026-12-17）
-    for r in tsv('bjj_readings.tsv') + tsv('auto/jbjjf/readings.tsv'):
+    for r in tsv('bjj_readings.tsv') + tsv('auto/jbjjf/readings.tsv') + BTR:   # BTR＝ブルテリアの表の読み（作業10 2026-12-25）
         k = re.sub(r'[\s　・･]', '', r.get('name_ja') or '')
         if k in jp and r.get('reading'):
             jp[k]['en'].add(name_key(r['reading'])); nr += 1
@@ -310,8 +323,8 @@ def main():
             JR[root(_nm(ja))].add((d, dv, p))
         elif en:
             ER[(name_key(en), t)].add((d, dv, p))
-    for k, d, dv in ENT:   # エントリーリストの帯・年齢も、その人の流れに入れる
-        JR[root(k)].add((d, dv, 'jbjjf'))
+    for k, d, dv, *pp in ENT:   # エントリーリストの帯・年齢も、その人の流れに入れる
+        JR[root(k)].add((d, dv, pp[0] if pp else 'jbjjf'))
     _dj, _cj = {}, {}
     def conv(rs):
         out = []

@@ -1,0 +1,39 @@
+name: ブルテリアのトーナメント表から出場した全員の名前とローマ字を取る
+# 表（…chave.pdf）の「漢字の名前 [ローマ字]・所属・区分」を data/auto/bullterrier_bracket/entrants.tsv に足す（fetchers/bt_entries.py。作業10 2026-12-25）
+# fetchers/en_links.py が、ASJJF などのローマ字の入賞者を日本語の名前につなぐ手がかりに使う。読んだ表は entrants_done.tsv に書き、二度は読まない。
+on:
+  schedule:
+    - cron: '47 21 * * 1'   # 毎週火曜 日本時間 6:47（ブルテリアの公式結果・表の取り込みの後）
+  workflow_dispatch:
+    inputs:
+      show:
+        description: 'yes なら書かずに表示だけ'
+        required: false
+        default: 'no'
+permissions:
+  contents: write
+concurrency:
+  group: bt_entries
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pdfplumber
+      - run: python3 fetchers/bt_entries.py ${{ github.event.inputs.show == 'yes' && '--show' || '' }}
+      - name: 保存
+        if: github.event.inputs.show != 'yes'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/auto/bullterrier_bracket/entrants.tsv data/auto/bullterrier_bracket/entrants_done.tsv
+          git diff --cached --quiet && exit 0
+          git commit -m "ブルテリアのトーナメント表から出場した選手の名前とローマ字を足した（自動）"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
