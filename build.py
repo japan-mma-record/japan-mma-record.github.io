@@ -1994,6 +1994,7 @@ def load():
     for e in events.values():
         if not e.get('_nomerge') and e.get('promotion') not in MIXED:
             byday[(e['promotion'], e['date'])].append(e)
+    _MV = {}   # 動かした試合の前と後の（大会番号, 試合番号）。公式の表などから読んだ所属（SBGYM）も一緒に動かす（下の2日間の大会のまとめのあとで直す。作業6 2026-12-24）
     for evs in byday.values():
         if len(evs) < 2:
             continue
@@ -2029,6 +2030,7 @@ def load():
                 k2 = frozenset((x.get('fighter1_id'), x.get('fighter2_id')))
                 if k1 in have or (x.get('fighter1_id') and x.get('fighter2_id') and k2 in have):
                     continue
+                _MV[(o['event_id'], str(x.get('match_no') or ''))] = (main_id, str(x.get('match_no') or ''))
                 x['event_id'] = main_id
                 bouts[main_id].append(x)
                 have.add(k1)
@@ -2041,7 +2043,7 @@ def load():
                 main['venue'] = o.get('venue', '')
             events.pop(o['event_id'], None)
     # 同じ団体・同じ名前で、日付が3日以内の大会（2日間開催など）は1つにまとめる（初日の日付にする）
-    _MV = {}   # 動かした試合の前と後の（大会番号, 試合番号）。公式の表などから読んだ所属（SBGYM）も一緒に動かす（新人王戦の2日目の所属 約3,700人分が消えていた。作業6 2026-12-24）
+    # （_MV は上の同じ日の大会のまとめで作ったもの。新人王戦の2日目の所属 約3,700人分が消えていた。作業6 2026-12-24）
     byname = collections.defaultdict(list)
     for e in events.values():
         if bouts.get(e['event_id']) and e.get('promotion') not in MIXED:
