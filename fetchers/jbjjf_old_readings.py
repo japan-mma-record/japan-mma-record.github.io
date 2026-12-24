@@ -3,7 +3,7 @@
 ユーザーの答え（2026-12-17 22:45、data/team/leader_inbox.md）：表を読み取って名前つなぎに使ってよい。公式の取り込みと同じ形で、数秒あけて1枚ずつ。
 対象は data/jbjjf_old_bracket/done.tsv の 2016〜2021年の行（t.pdf・t1.pdf…・entry_list2.htm）。
 書く所：data/auto/jbjjf/readings.tsv（name_ja, reading, source_url。fetchers/en_links.py が読む）。読んだ表は data/jbjjf_old_bracket/readings_done.tsv に書き、次からは飛ばす。
-使い方：python3 fetchers/jbjjf_old_readings.py [件数] [--show]   （--show は各表の最初の行を画面に出すだけ。書かない）
+使い方：python3 fetchers/jbjjf_old_readings.py [件数] [--show] [表の住所 …]（住所を渡すとその表だけ）   （--show は各表の最初の行を画面に出すだけ。書かない）
 1回だけの取り込みなので、毎週の予定は付けない（.github/workflows/jbjjf_old_readings.yml を手で動かす）。
 """
 import csv, io, os, re, sys, time, unicodedata, urllib.request
@@ -58,6 +58,8 @@ def pairs(lines):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     show = '--show' in sys.argv
+    extra = [a for a in args if a.startswith('http')]   # 住所を渡すと、その表だけ読む（同じ形の IF-PROJECT・ADCC JAPAN の表など。作業10 2026-12-25）
+    args = [a for a in args if not a.startswith('http')]
     lim = int(args[0]) if args else 10 ** 6
     done = set()
     if os.path.exists(LOG):
@@ -73,6 +75,8 @@ def main():
         u = 'https://www.jbjjf.com/entrylist/' + f
         if u not in done and u not in todo:
             todo.append(u)
+    if extra:
+        todo = [u for u in extra if u not in done]
     print('残りの表', len(todo), flush=True)
     newlog, newrows = [], []
     for u in todo[:lim]:

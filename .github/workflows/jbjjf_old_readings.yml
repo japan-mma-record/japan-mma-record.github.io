@@ -7,6 +7,10 @@ on:
         description: '読む表の数（空なら全部）'
         required: false
         default: ''
+      urls:
+        description: '読む表の住所（空白区切り。空なら JBJJF の2016〜2021年の表の残り）'
+        required: false
+        default: ''
       show:
         description: 'yes なら各表の最初の行を出すだけで書かない'
         required: false
@@ -28,7 +32,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pdfplumber
-      - run: python3 fetchers/jbjjf_old_readings.py ${{ github.event.inputs.count }} ${{ github.event.inputs.show == 'yes' && '--show' || '' }}
+      - env:
+          URLS: ${{ github.event.inputs.urls }}
+        run: python3 fetchers/jbjjf_old_readings.py ${{ github.event.inputs.count }} ${{ github.event.inputs.show == 'yes' && '--show' || '' }} $URLS
       - name: 保存
         run: |
           git config user.name 'github-actions[bot]'
