@@ -175,7 +175,7 @@ def _pages(src, list_urls, pat, block, name_of):
             break
         t = get(lu)
         if t:
-            urls += [u for u in re.findall(pat, t) if u not in urls]
+            urls += [u for u in dict.fromkeys(re.findall(pat, t)) if u not in urls]
         time.sleep(1)
     print(src, len(urls), '人', flush=True)
     pages = []
@@ -211,7 +211,7 @@ def sb():
     return _pages('shoot_boxing', ['https://shootboxing.org/fighters/list', 'https://shootboxing.org/fighters/'],
                   r'href="(https://shootboxing\.org/fighter/[^/"?#]+/)"',
                   lambda t: _between(t, 'class="fighter-data"', 'fighter-twi'),
-                  lambda t: re.sub(r'\s*-\s*SHOOTBOXING.*$', '', title(t)).strip())
+                  lambda t: re.sub(r'<[^>]+>|\s+', ' ', (re.search(r'class="fight-title">(.*?)</h2>', t or '', re.S) or re.search(r'<title>([^<]*?)\s*-\s*SHOOTBOXING', t or '') or [None, ''])[1]).strip())
 
 
 NJKF_CLASSES = ['m_pin', 'm_atom', 'm_light-fly', 'fly', 'm_super-fly', 'bantam', 'super-bantam', 'm_super-bantam', 'feather', 'super-feather',
