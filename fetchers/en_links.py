@@ -20,6 +20,8 @@
 6. ここまででつながらない選手は、同じジムから柔術でない大会（アマチュア修斗・キッズ修斗・アマチュア DEEP・キックなど。data/ のすべての
    bouts.tsv・gyms.tsv）に漢字の名前で出ている選手とも比べる（よく使う読み・同じ読みの人が1人だけ・3年以内・大人と子どもが合う。作業H 2026-12-16 9回目）。
 
+7. 外国・日系の選手は、ローマ字をポルトガル語読みに寄せた音とカタカナの名前の音が同じで、同じ所属のカタカナの名前の選手が1人だけのときにつなぐ（作業10 2026-12-24）。
+
 使い方: pip install pykakasi && python3 fetchers/en_links.py
   → data/en_links.tsv（promotion, name_en, team, name_ja, team_ja）を作り直す。
 """
@@ -547,6 +549,57 @@ def main():
     for key, nk, *_ in pend:
         if key not in out and key[2] and len({root(_nm(j)) for j, _ in same_nt.get((nk, key[2]), ())}) == 1:
             out[key] = sorted(same_nt[nk, key[2]])[0]; st['ほかの団体で同じ名前・所属がつながっている'] += 1
+    # 7) 外国・日系の選手（Lucas Tahira、Kenny Ley など）は、日本の大会の結果やトーナメント表ではカタカナ（ルーカス・タヒラ、レイ・ケニー）で出ている。
+    #    ローマ字をポルトガル語読みに寄せた音（rr→h、頭の r→h、e→i、o→u、子音だけのところに u）と、カタカナの音が同じで、
+    #    同じ所属のカタカナの名前の選手が1人だけ、帯・年齢の流れにも無理がないときにつなぐ（作業10 2026-12-24。手で見た約700組と同じ決まり）。
+    #    名前が日本語のローマ字だけでできている人（Sato Kenji など）は、漢字の読みの決まり（1〜6）に任せる。
+    def _pt(x):
+        x = rn(x)
+        for a, b in (('rr', 'h'), ('lh', 'ri'), ('nh', 'ni'), ('ph', 'f'), ('th', 't'), ('w', 'u'), ('v', 'b'), ('y', 'i'), ('l', 'r'),
+                     ('ck', 'k'), ('c', 'k'), ('q', 'k'), ('x', 'sh')):
+            x = x.replace(a, b)
+        x = re.sub(r'^r', 'h', x)
+        x = re.sub(r'(?<=[^aiueo])(?=[^aiueon]|$)', 'u', x)
+        return re.sub(r'(.)\1+', r'\1', x.replace('e', 'i').replace('o', 'u'))
+    _syl = re.compile(r'^(?:(?:ky|gy|sh|sy|ch|ty|ny|hy|by|py|my|ry|j|ts|[kgsztdnhbpmyrwf])?[aiueo]|n)+$')
+    # 名前も姓もよくある外国の名前（Bruno Pereira、Gustavo Silva など）は、同じジムに同じ名前の別の人がいることがあるのでつながない
+    _com = set('silva santos oliveira pereira souza sousa costa lima ferreira rodrigues gomes martins alves ribeiro carvalho almeida lopes barbosa '
+               'torres garcia smith johnson brown lee kim park williams jones martinez lopez gonzalez hernandez perez sanchez ramos cruz reyes dias nunes '
+               'gustavo lucas gabriel rafael daniel thiago tiago bruno felipe pedro joao jose carlos marcos paulo rodrigo leonardo matheus mateus vinicius '
+               'eduardo fernando diego andre ricardo marcelo luis luiz juan david michael john james thomas jonathan anderson alex alexandre victor vitor '
+               'igor caio leandro ana maria julia beatriz mariana amanda camila isabella jessica xavier miguel'.split())
+    KIDX = collections.defaultdict(set)
+    for k, v in jp.items():
+        if re.fullmatch(r'[ァ-ヶー]{4,}', k):
+            w = _pt(rom(k))
+            if len(w) >= 8:
+                for t in v['teams']:
+                    for x in tks(t):
+                        KIDX[x, w].add(root(k))
+    import itertools
+    for p, ja, en, t in rows:
+        if ja or not en or not t:
+            continue
+        key = (p, re.sub(r'\s+', ' ', en).strip(), t)
+        if key in out:
+            continue
+        nk = name_key(en)
+        toks = nk.split()
+        if any(m[1] == '×' for m in manual.get(nk, ()) if m[0].search(t)):   # 別の人と分かっているもの
+            continue
+        if not 2 <= len(toks) <= 3 or all(_syl.match(rn(x)) for x in toks) or set(toks) <= _com or re.fullmatch(r'(free|other|フリー|無所属|no team|none)?', t.strip(), re.I):
+            continue
+        c = set()
+        for q in itertools.permutations(toks):
+            w = _pt(''.join(q))
+            for x in tks(t):
+                c |= KIDX.get((x, w), set())
+        if len(c) == 1:
+            k = next(iter(c))
+            if fits(nk, t, k):
+                out[key] = (k, next((x for x in sorted(jp.get(k, {'teams': ()})['teams']) if same_team(t, x)), '')); st['カタカナの名前と読み・所属が同じ'] += 1
+                if os.environ.get('EN_DEBUG'):
+                    print('カナ', *key, k, sep='\t')
     st['つながらない'] += sum(1 for key, _, _ in rest if key not in out)
     if os.environ.get('EN_CAND'):
         G = collections.defaultdict(set)
