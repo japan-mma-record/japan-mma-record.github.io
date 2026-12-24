@@ -240,7 +240,7 @@ def shooto():
     out = []
     miss = 0
     for i in range(4000, 0, -1):   # 番号の大きい（新しい）選手から
-        if late() or miss > 400:
+        if late() or miss > 600:
             break
         u = f'https://shooto-mma.com/fighters/?id={i}'
         try:   # 修斗のサイトはクッキーを返す普通のブラウザの形でないと中身が出ない（2026-12-24 の1回目は 0人だった）
@@ -253,7 +253,7 @@ def shooto():
             print('修斗', i, (t or '')[:0] + str(len(t or '')), title(t)[:40], flush=True)
         m = re.search(r'<title>\s*『\s*([^|』]+?)\s*(?:\|[^』]*)?』', t or '')
         if not m:
-            miss += 1 if i < 3500 else 0
+            miss += 1 if out else 0   # 番号の大きい所はサイトのエラー（SQL のエラーの短いページ）が続くことがあるので、1人目が取れるまでは数えない
             continue
         miss = 0
         out.append(('shooto', u, m.group(1).strip()) + tuple(sns_q(_between(t, 'class="pf-fighter-sms"', '</div>'))))
