@@ -64,6 +64,9 @@ def parse(text, en=False):
     return xs, igs
 
 
+RESOLVED = {}   # 読んだ記事名 → 転送のあとの本当の記事名（Wikidata を引くときに使う）
+
+
 def fetch(titles, api=API):
     q = {'action': 'query', 'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main', 'redirects': '1',
          'format': 'json', 'formatversion': '2', 'titles': '|'.join(titles)}
@@ -81,6 +84,7 @@ def fetch(titles, api=API):
                 revs = p.get('revisions') or []
                 if revs:
                     out[back.get(p['title'], p['title'])] = revs[0]['slots']['main'].get('content', '')
+                    RESOLVED[back.get(p['title'], p['title'])] = p['title']
             return out
         except Exception as e:
             print('retry', i, e, flush=True)
@@ -194,6 +198,26 @@ def main_boxing():
         time.sleep(2)
     if bad > len(pages) / 40 / 2:
         sys.exit('!!! Wikipedia に半分以上つながらなかったので書き込まない')
+    # Wikidata の X（P2002）・Instagram（P2003）も引き、1つに決まればそちらを先に使う（main() と同じ順。fetchers/sns_wikidata.py）
+    wd = {}
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import sns_wikidata
+        real = {RESOLVED.get(t, t): t for t in found}
+        wx, wi = collections.defaultdict(set), collections.defaultdict(set)
+        rl = sorted(real)
+        for k in range(0, len(rl), 50):
+            res = sns_wikidata.ask(rl[k:k + 50])
+            if res:
+                sns_wikidata.add(res, wx, wi)
+            time.sleep(2)
+        for rt, x, ig in sns_wikidata.to_rows(wx, wi):
+            wd[real[rt]] = (x, ig)
+    except Exception as e:
+        print('Wikidata を引けなかった', e, flush=True)
+    for t, (x, ig) in wd.items():
+        xs, igs = found.get(t, (set(), set()))
+        found[t] = ({x.lower()} if x else xs, {ig.lower()} if ig else igs)
     rows, seen = [], set()
     for t, x, ig in to_rows(found):
         nm = titles[t]
