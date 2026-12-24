@@ -433,6 +433,16 @@ _sw.add([{'title': {'value': '選手甲'}, 'x': {'value': '@koh_x'}, 'ig': {'val
          {'title': {'value': 'B'}}], _xs, _igs)
 assert sorted(_sw.to_rows(_xs, _igs)) == [['選手乙', '', 'otsu_ig'], ['選手甲', 'koh_x', 'koh_ig']], _sw.to_rows(_xs, _igs)
 print('Wikidata の SNS の集め方: 正常')
+# 海外の選手の SNS を Wikidata の海外の記録サイトの選手番号（P2818）で結ぶ（sns_wikidata_sherdog.py、毎月。作業9 2026-12-25）：
+# 番号は最後の数字だけで比べ、2つ以上ある・2つ以上の項目に出るアカウント・2つ以上の選手ページに結ばれた番号は外すこと
+import sns_wikidata_sherdog as _wsd
+_r = _wsd.rows_from([{'sd': {'value': 'Conor-McGregor-29688'}, 'x': {'value': '@TheNotoriousMMA'}, 'ig': {'value': 'thenotoriousmma'}},
+                     {'sd': {'value': 'a-b-111'}, 'x': {'value': 'x1'}}, {'sd': {'value': 'a-b-111'}, 'x': {'value': 'x2'}, 'ig': {'value': 'ig111'}},
+                     {'sd': {'value': '222'}, 'x': {'value': 'same'}}, {'sd': {'value': '333'}, 'x': {'value': 'same'}, 'ig': {'value': 'ig333'}},
+                     {'sd': {'value': '444'}, 'x': {'value': 'two'}}],
+                    {'29688': {'n1'}, '111': {'n2'}, '222': {'n3'}, '333': {'n4'}, '444': {'n5', 'n6'}})
+assert _r == [['n2', '111', '', 'ig111'], ['n4', '333', '', 'ig333'], ['n1', '29688', 'TheNotoriousMMA', 'thenotoriousmma']], _r
+print('Wikidata の SNS（海外の記録サイトの選手番号）: 正常')
 # Wikipedia の記事の「外部リンク」の節の SNS（sns_wikipedia.py、毎月。作業9 2026-12-25）：外部リンクの節だけを読み、ジムなどの行は外し、
 # 2つ以上あるものは空、3つ以上の記事に出るアカウントは外すこと
 import sns_wikipedia as _swp

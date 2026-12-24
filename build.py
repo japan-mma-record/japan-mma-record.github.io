@@ -4585,6 +4585,22 @@ def main():
                     nwp += 1
     if WPSNS:
         print(f'Wikipedia の外部リンクから付けた SNS: {nwp}')
+    # 次に、海外の選手：Wikidata の項目を海外の記録サイトの選手番号で結んだもの（data/sns/wikidata_sherdog.tsv、fetchers/sns_wikidata_sherdog.py。作業9 2026-12-25）。無い方だけ足す
+    _wsd = os.path.join(DATA, 'sns', 'wikidata_sherdog.tsv')
+    if os.path.exists(_wsd):
+        nsd = 0
+        for r in read_tsv(_wsd):
+            fid = r['fighter_id']
+            if fid not in fout and len(OLDID.get(fid) or ()) == 1:
+                fid = next(iter(OLDID[fid]))
+            if fid not in fout:
+                continue
+            x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
+            for key, col in (('x', 'x'), ('ig', 'instagram')):
+                if r.get(col) and not x['p'].get(key):
+                    x['p'][key] = r[col]
+                    nsd += 1
+        print(f'Wikidata（海外の記録サイトの選手番号）から付けた SNS: {nsd}')
     # 次に、団体公式の選手ページの SNS（data/sns/official_*.tsv、fetchers/sns_official.py）。名前がちょうど同じで、その団体に試合があり、
     # その名前の選手が1人だけのときに付ける。Wikidata で付いたものは変えず、選手名鑑（FIGHT BASE）のものより優先する
     def _pkey(pr):
