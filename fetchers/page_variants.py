@@ -2,7 +2,7 @@
 
 build のあとに実行する（_site を読むだけ。要 pykakasi）。
   python3 fetchers/page_variants.py bjj  … 柔術の選手ページ（試合・入賞）で、同じジムの
-        ①ローマ字の1字違い・空白・ハイフン・姓名の順だけの違い（Nils Dahl / Nils Dahi、Ra Seung Yeob / Ra Seungyeob）
+        ①ローマ字の1字違い・空白・ハイフン・姓名の順・ミドルネームの有無だけの違い（Nils Dahl / Nils Dahi、Ra Seung Yeob / Ra Seungyeob、Justin Nelson / Justin Lamar Nelson。ミドルネームの組は「Paulo Alexandre」のようなよくある名前・Jr. の付く親子に気をつける）
         ②カタカナの1字違い（ヴァグナー・タダ / ヴァギナー・タダ）
         ③20字で切れた名前（「Yamashita Rafael Hi..」）と、語の順番が違っても当てはまる切れていない名前（同じジムに1人だけ）
         を出す。帯・年齢の区分が食い違う組・同じ大会に両方の名前で出ている組・対戦している組は出さない。
@@ -70,7 +70,8 @@ def bjj():
                 ta, tb = tk[a], tk[b]
                 if (a, b) in seen or not ta or not tb or F[a][0] in done or F[b][0] in done or F[a][0] == F[b][0]:
                     continue
-                same = ta == tb or (len(ta) >= (8 if ta.isascii() else 5) and ed1(ta, tb))
+                sa, sb = set(ta.split()), set(tb.split())
+                same = ta == tb or (len(ta) >= (8 if ta.isascii() else 5) and ed1(ta, tb)) or (ta.isascii() and min(len(sa), len(sb)) >= 2 and (sa < sb or sb < sa))
                 if not same or (ta.isascii() != tb.isascii()):
                     continue
                 seen.add((a, b))
