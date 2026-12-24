@@ -242,7 +242,7 @@ def run(tag):
         e, b = parse(lines, '', f'{pm[1]}-{pm[2]}-{pm[3]}' if pm and int(pm[4]) >= 100000 else '')
         if bool(e['date']) != bool(b):
             print('読めなかった記事（日付か試合の片方だけ読めた）', u, e['date'], len(b or []))   # 見落としを見つけるため（97回目）
-        if not e['date'] or not b or (until and e['date'] >= until) or re.search(r'記者会見|アマチュア', e['name']):
+        if not e['date'] or not b or (until and e['date'] >= until) or re.search(r'記者会見|アマチュア|J-GROW', e['name']):   # J-GROW は J-NETWORK のアマチュアの大会。同じ日のプロの大会（J-FIGHT 41 など）とまとめて消えていた（作業1 2026-12-25）
             continue
         if tag in NAME_OK and not re.search(NAME_OK[tag], e['name']):
             continue
