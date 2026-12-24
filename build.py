@@ -4666,7 +4666,7 @@ def main():
         print(f'Wikidata（職業が格闘技の項目の日本語の名前）から付けた SNS: {nocc}')
     # 次に、海外の選手：記録サイト gidstats の選手ページの SNS（data/sns/gidstats.tsv、fetchers/sns_gidstats.py。作業9 2026-12-25）。無い方だけ足す。
     # data/sns/manual.tsv で gidstats を出典に確かめた選手を出発点に、同じ日（前後1日）の試合の相手をたどって結ぶ。
-    # 結ぶのは、2人以上の結んだ選手から同じ相手に行き着いたとき、または1人からでも、その相手の試合の日がこのサイトの試合の日と2つ以上合うときだけ
+    # 結ぶのは、その相手の試合の日がこのサイトの試合の日と2つ以上合うときだけ。ng.tsv のアカウントは付けない
     _gid = os.path.join(DATA, 'sns', 'gidstats.tsv')
     if os.path.exists(_gid):
         GD = {}
@@ -4718,18 +4718,19 @@ def main():
                     continue
                 gdates = [d_ for d_, _o in GD[ou][2]]
                 ov = sum(1 for dd, _o in sfights.get(fid, ()) if any(_near(dd, g_) for g_ in gdates))
-                if nv >= 2 or ov >= 2:
+                if ov >= 2:
                     g2f[ou], f2g[fid] = fid, ou
                     new += 1
             if not new:
                 break
         ngid = 0
+        _ngh = {(r['handle'] or '').lower() for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')) else set()
         for u, fid in g2f.items():
             if fid in anchors0:
                 continue
             x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
             for key, val in (('x', GD[u][0]), ('ig', GD[u][1])):
-                if val and not x['p'].get(key):
+                if val and not x['p'].get(key) and val.lower() not in _ngh:
                     x['p'][key] = val
                     ngid += 1
         print(f'gidstats の選手ページから付けた SNS: {ngid}（結んだ選手 {len(g2f) - len(anchors0)}）')
