@@ -1,0 +1,119 @@
+"""海外の選手の本人の SNS（Instagram・X）を、総合格闘技の記録サイト gidstats.com の選手ページから集める（作業9 2026-12-25）。
+
+gidstats の選手ページには、本人の Instagram などのリンク（ページの ld+json の sameAs）と、全試合（日付・相手の選手ページ）が載っている。
+data/sns/manual.tsv で出典として確かめた gidstats の選手ページを出発点に、試合の相手の選手ページをたどって集める。
+選手ページとこのサイトの選手の結び付けは build.py がする（確かめた選手から、同じ日の試合の相手をたどり、2人以上の確かめた選手から同じ相手に行き着いたときだけ）。
+使い方: python3 fetchers/sns_gidstats.py [ページ数の上限]  → data/sns/gidstats.tsv（url, name, x, instagram, fights〔日付:相手の url を ; でつなぐ〕）
+GitHub Actions（.github/workflows/sns.yml の only に gid）で毎月動かす。前の回に読んだページは読み直さない（新しい試合は数か月ごとに --fresh で）。
+"""
+import csv, html, json, os, re, sys, time, urllib.error, urllib.request
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(HERE, 'data', 'sns', 'gidstats.tsv')
+UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 (japan-mma-record; japan.mma.record@gmail.com)'}
+BASE = 'https://gidstats.com'
+BUDGET = 55 * 60
+
+
+def norm_url(u):
+    u = u.split('#')[0].split('?')[0]
+    u = re.sub(r'^https?://(www\.)?gidstats\.com(/[a-z]{2})?/fighters/', BASE + '/fighters/', u)
+    return u if re.fullmatch(re.escape(BASE) + r'/fighters/[^/]+\.html', u) else ''
+
+
+def parse(t):
+    """選手ページの HTML → (名前, X, Instagram, [(日付 YYYY-MM-DD, 相手の url)])（fetchers/test_all.py で確かめる）"""
+    name, xs, igs = '', set(), set()
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', t or '', re.S):
+        try:
+            d = json.loads(m.group(1))
+        except Exception:
+            continue
+        if isinstance(d, dict) and d.get('@type') == 'Person':
+            name = name or (d.get('name') or '').strip()
+            for s in d.get('sameAs') or []:
+                a = re.match(r'https?://(?:www\.)?instagram\.com/([A-Za-z0-9_.]{1,30})/?$', s)
+                b = re.match(r'https?://(?:www\.)?(?:twitter|x)\.com/([A-Za-z0-9_]{1,15})/?$', s)
+                if a and a.group(1).lower() not in ('p', 'reel', 'explore', 'gidstats'):
+                    igs.add(a.group(1))
+                if b and b.group(1).lower() not in ('intent', 'share', 'gidstats', 'home'):
+                    xs.add(b.group(1))
+    fights = []
+    i = (t or '').find('class="history-list"')
+    for li in re.split(r'<li class="history-list__item', (t or '')[i:] if i >= 0 else '')[1:]:
+        if 'history-list__item--upcoming' in li[:80] or li.startswith(' history-list__item--upcoming'):
+            continue
+        m = re.search(r'class="pair">.*?<a href="([^"]+)"', li, re.S)
+        d = re.search(r'class="date">\s*(\d\d)\.(\d\d)\.(\d{4})', li)
+        if m and d:
+            u = norm_url(html.unescape(m.group(1)) if m.group(1).startswith('http') else BASE + html.unescape(m.group(1)))
+            if u:
+                fights.append((f'{d.group(3)}-{d.group(2)}-{d.group(1)}', u))
+    x = next(iter(xs)) if len(xs) == 1 else ''
+    ig = next(iter(igs)) if len(igs) == 1 else ''
+    return name, x, ig, fights
+
+
+def get(u):
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30) as r:
+                return r.read().decode('utf-8', 'replace')
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                return 429
+            if e.code < 500:
+                return None
+        except Exception:
+            pass
+        time.sleep(5)
+    return None
+
+
+def main():
+    limit = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 2500
+    old = {}
+    if os.path.exists(OUT) and '--fresh' not in sys.argv:
+        old = {r['url']: r for r in csv.DictReader(open(OUT, encoding='utf-8'), delimiter='\t')}
+    seeds = []
+    for r in csv.DictReader(open(os.path.join(HERE, 'data', 'sns', 'manual.tsv'), encoding='utf-8'), delimiter='\t'):
+        u = norm_url(r.get('source_url') or '')
+        if u:
+            seeds.append(u)
+    queue = list(dict.fromkeys(seeds + [u for r in old.values() for u in re.findall(r':(\S+?)(?:;|$)', r.get('fights') or '')]))
+    rows = dict(old)
+    t0, n = time.time(), 0
+    seen = set()
+    while queue and n < limit and time.time() - t0 < BUDGET:
+        u = queue.pop(0)
+        if u in seen:
+            continue
+        seen.add(u)
+        if u in rows:
+            continue
+        t = get(u)
+        n += 1
+        time.sleep(1.5)
+        if t == 429:
+            print('429 なのでやめる', flush=True)
+            break
+        if not t:
+            continue
+        name, x, ig, fights = parse(t)
+        rows[u] = {'url': u, 'name': name, 'x': x, 'instagram': ig, 'fights': ';'.join(f'{d}:{o}' for d, o in fights)}
+        queue += [o for _d, o in fights if o not in rows and o not in seen]
+        if n % 200 == 0:
+            print('読んだページ', n, '集めた選手', len(rows), flush=True)
+    if len(rows) < 50:
+        sys.exit('!!! 集まった選手ページが少なすぎるので書き込まない')
+    with open(OUT, 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['url', 'name', 'x', 'instagram', 'fights'])
+        for u in sorted(rows):
+            r = rows[u]
+            w.writerow([u, r['name'], r['x'], r['instagram'], r['fights']])
+    print('読んだページ', n, '選手', len(rows), 'SNS のある選手', sum(1 for r in rows.values() if r['x'] or r['instagram']))
+
+
+if __name__ == '__main__':
+    main()

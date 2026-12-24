@@ -4664,6 +4664,75 @@ def main():
                     x['p'][key] = r[col]
                     nocc += 1
         print(f'Wikidata（職業が格闘技の項目の日本語の名前）から付けた SNS: {nocc}')
+    # 次に、海外の選手：記録サイト gidstats の選手ページの SNS（data/sns/gidstats.tsv、fetchers/sns_gidstats.py。作業9 2026-12-25）。無い方だけ足す。
+    # data/sns/manual.tsv で gidstats を出典に確かめた選手を出発点に、同じ日（前後1日）の試合の相手をたどって結ぶ。
+    # 結ぶのは、2人以上の結んだ選手から同じ相手に行き着いたとき、または1人からでも、その相手の試合の日がこのサイトの試合の日と2つ以上合うときだけ
+    _gid = os.path.join(DATA, 'sns', 'gidstats.tsv')
+    if os.path.exists(_gid):
+        GD = {}
+        for r in read_tsv(_gid):
+            fl = []
+            for p_ in (r.get('fights') or '').split(';'):
+                if ':' in p_:
+                    d_, o_ = p_.split(':', 1)
+                    fl.append((d_, o_))
+            GD[r['url']] = (r.get('x') or '', r.get('instagram') or '', fl)
+        sfights = collections.defaultdict(list)
+        for e in ev:
+            for b in bouts[e['event_id']]:
+                f1, f2 = b.get('fighter1_id'), b.get('fighter2_id')
+                if f1 and f2:
+                    sfights[f1].append((e['date'], f2))
+                    sfights[f2].append((e['date'], f1))
+
+        def _near(d1, d2):
+            try:
+                return abs((datetime.date.fromisoformat(d1) - datetime.date.fromisoformat(d2)).days) <= 1
+            except Exception:
+                return False
+        g2f, f2g = {}, {}
+        for r in read_tsv(os.path.join(DATA, 'sns', 'manual.tsv')):
+            m = re.match(r'https?://(?:www\.)?gidstats\.com(?:/[a-z]{2})?/fighters/([^/?#]+\.html)', r.get('source_url') or '')
+            fid = r['fighter_id']
+            if fid not in fout and len(OLDID.get(fid) or ()) == 1:
+                fid = next(iter(OLDID[fid]))
+            if m and fid in fout:
+                u = 'https://gidstats.com/fighters/' + m.group(1)
+                g2f[u], f2g[fid] = fid, u
+        anchors0 = set(g2f.values())
+        while True:
+            votes = collections.defaultdict(collections.Counter)
+            for u, fid in list(g2f.items()):
+                for d_, ou in (GD.get(u) or ('', '', []))[2]:
+                    if ou in g2f or ou not in GD:
+                        continue
+                    opp = [o for dd, o in sfights.get(fid, ()) if _near(dd, d_)]
+                    if len(opp) == 1:
+                        votes[ou][opp[0]] += 1
+            new = 0
+            for ou, c in votes.items():
+                if len(c) != 1:
+                    continue
+                fid, nv = next(iter(c.items()))
+                if fid in f2g:
+                    continue
+                gdates = [d_ for d_, _o in GD[ou][2]]
+                ov = sum(1 for dd, _o in sfights.get(fid, ()) if any(_near(dd, g_) for g_ in gdates))
+                if nv >= 2 or ov >= 2:
+                    g2f[ou], f2g[fid] = fid, ou
+                    new += 1
+            if not new:
+                break
+        ngid = 0
+        for u, fid in g2f.items():
+            if fid in anchors0:
+                continue
+            x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
+            for key, val in (('x', GD[u][0]), ('ig', GD[u][1])):
+                if val and not x['p'].get(key):
+                    x['p'][key] = val
+                    ngid += 1
+        print(f'gidstats の選手ページから付けた SNS: {ngid}（結んだ選手 {len(g2f) - len(anchors0)}）')
     # 次に、団体公式の選手ページの SNS（data/sns/official_*.tsv、fetchers/sns_official.py）。名前がちょうど同じで、その団体に試合があり、
     # その名前の選手が1人だけのときに付ける。Wikidata で付いたものは変えず、選手名鑑（FIGHT BASE）のものより優先する
     def _pkey(pr):

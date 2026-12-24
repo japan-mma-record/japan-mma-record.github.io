@@ -453,6 +453,14 @@ _woc.add([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'ja': {'value
 _woc.add([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'ja': {'value': '選手甲'}, 'ig': {'value': 'koh.ig'}}], 'kick', _it)
 assert _woc.rows_from(_it) == [['Q1', '選手甲', '1990-01-02', 'kick mma', 'koh', 'koh.ig']], _woc.rows_from(_it)
 print('Wikidata の SNS（職業が格闘技の項目）: 正常')
+# 記録サイト gidstats の選手ページ（sns_gidstats.py、毎月。作業9 2026-12-25）：ld+json の sameAs の SNS と、試合の日・相手（予定の試合は外す）
+import sns_gidstats as _gid
+_h = '''<script type="application/ld+json">{"@type": "Person", "name": "Oleg Borisov", "sameAs": ["https://instagram.com/oleg_b", "https://ru.wikipedia.org/wiki/X"]}</script>
+<ul class="history-list"><li class="history-list__item history-list__item--upcoming"><span class="pair"><a href="/fighters/next_one.html">N</a></span><p class="date">01.02.2027 • ACA</p></li>
+<li class="history-list__item history-list__item--win"><span class="pair"> <span>VS</span> <a href="/fighters/dek_tom.html">Tomáš Deák</a></span> <p class="date">15.08.2025 • ACA 190</p></li></ul>'''
+assert _gid.parse(_h) == ('Oleg Borisov', '', 'oleg_b', [('2025-08-15', 'https://gidstats.com/fighters/dek_tom.html')]), _gid.parse(_h)
+assert _gid.norm_url('https://gidstats.com/es/fighters/denis_silva.html') == 'https://gidstats.com/fighters/denis_silva.html'
+print('gidstats の選手ページの SNS: 正常')
 # Wikipedia の記事の「外部リンク」の節の SNS（sns_wikipedia.py、毎月。作業9 2026-12-25）：外部リンクの節だけを読み、ジムなどの行は外し、
 # 2つ以上あるものは空、3つ以上の記事に出るアカウントは外すこと
 import sns_wikipedia as _swp
