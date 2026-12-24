@@ -6,13 +6,15 @@ data/sns/manual.tsv で出典として確かめた gidstats の選手ページ�
 使い方: python3 fetchers/sns_gidstats.py [ページ数の上限]  → data/sns/gidstats.tsv（url, name, x, instagram, fights〔日付:相手の url を ; でつなぐ〕）
 GitHub Actions（.github/workflows/sns.yml の only に gid）で毎月動かす。前の回に読んだページは読み直さない（新しい試合は数か月ごとに --fresh で）。
 """
-import csv, html, json, os, re, sys, time, urllib.error, urllib.request
+import csv, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, 'data', 'sns', 'gidstats.tsv')
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 (japan-mma-record; japan.mma.record@gmail.com)'}
 BASE = 'https://gidstats.com'
 BUDGET = 55 * 60
+# 出場選手を先に読む団体（gidstats の大会一覧の promotion の値 → 大会のページの住所の頭）
+PROMOS = {'RIZIN': r'(?:super_)?rizin', 'UFC': r'ufc', 'Bellator': r'bellator'}
 
 
 def norm_url(u):
@@ -80,7 +82,25 @@ def main():
         u = norm_url(r.get('source_url') or '')
         if u:
             seeds.append(u)
-    queue = list(dict.fromkeys(seeds + [u for r in old.values() for u in re.findall(r':(\S+?)(?:;|$)', r.get('fights') or '')]))
+    # 日本の選手が多い団体の大会の出場選手を先に読む（作業9 2026-12-25。RIZIN・UFC など。大会の一覧 → 大会のページ → 選手ページ）
+    ev_seeds = []
+    for promo in PROMOS:
+        t = get(BASE + '/events/?promotion=' + urllib.parse.quote(promo))
+        time.sleep(1.5)
+        if not isinstance(t, str):
+            continue
+        evs = list(dict.fromkeys(m for m in re.findall(r'href="(/events/[a-z0-9_]+-\d[\d-]*/)"', t) if re.match(r'/events/' + PROMOS[promo], m)))
+        for e in evs[:60]:
+            t2 = get(BASE + e)
+            time.sleep(1.5)
+            if not isinstance(t2, str):
+                continue
+            for m in re.findall(r'href="((?:https://gidstats\.com)?/fighters/[^"]+\.html)"', t2):
+                u = norm_url(m if m.startswith('http') else BASE + m)
+                if u:
+                    ev_seeds.append(u)
+        print(promo, '大会', len(evs), '選手（重なりを含む）', len(ev_seeds), flush=True)
+    queue = list(dict.fromkeys(ev_seeds + seeds + [u for r in old.values() for u in re.findall(r':(\S+?)(?:;|$)', r.get('fights') or '')]))
     rows = dict(old)
     t0, n = time.time(), 0
     seen = set()
