@@ -47,6 +47,14 @@ def main():
         for r in rows(f):
             if len(r) > tc:
                 T[z(r[nc])].add(r[tc])
+    # King of Kids のエントリーリスト（日本語名・カナの読み・所属。作業10 2026-12-25 7回目）
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from en_links import rom
+    for r in csv.DictReader(open(os.path.join(DATA, 'auto/kok_entries/entrants.tsv'), encoding='utf-8'), delimiter='\t'):
+        kn = (r.get('kana') or '').split()
+        if len(kn) == 2 and r.get('gym'):
+            R[z(r['name'])].add(tuple(toks(rom(kn[0]) + ' ' + rom(kn[1]))))
+            T[z(r['name'])].add(r['gym'])
     M = collections.defaultdict(set)
     for r in csv.DictReader(open(os.path.join(DATA, 'en_links.tsv'), encoding='utf-8'), delimiter='\t'):
         for t in T.get(z(r['name_ja']), ()):
