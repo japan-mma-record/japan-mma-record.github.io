@@ -2312,6 +2312,10 @@ def load():
                 dm = methods.tidy('引き分け ' + b['method'].strip())
                 if dm.startswith('引き分け（判定'):
                     b['method'] = dm
+            # 引き分けの試合の「延長判定1-0」「延長判定1-1」「延長判定0-0」（勝ちの票が2つに届かない採点）は「引き分け（延長判定1-0）」に（RISE・NJKF。作業5 2026-12-26）
+            dx = re.fullmatch(r'延長判定\s*(\d)\s*[-‐−–]\s*(\d)', (b.get('method') or '').strip()) if b.get('winner') == 'draw' else None
+            if dx and max(int(dx[1]), int(dx[2])) < 2:
+                b['method'] = f'引き分け（延長判定{dx[1]}-{dx[2]}）'
             # 「0ラウンド」「0:00」は資料に記録がないときの埋め草なので空欄（不明）にする
             if str(b.get('round') or '').strip() == '0':
                 b['round'] = ''

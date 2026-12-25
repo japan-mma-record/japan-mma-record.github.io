@@ -2589,3 +2589,9 @@ print('突き合わせの MMA のルール ok')
 # 決まり手のかっこの片方だけのもの（「TKO（（鼻骨骨折）」など。作業5 2026-12-26）
 assert _methods.tidy('TKO（（鼻骨骨折）') == 'TKO（鼻骨骨折）' and _methods.tidy('KO（左フック）') == 'KO（左フック）'
 print('決まり手のかっこの片方 ok')
+# 引き分けの試合の決まり手「延長判定1-0」などは「引き分け（延長判定1-0）」に（build.py。作業5 2026-12-26）。_site が無いときは見ない
+if os.path.exists(_bj):
+    _bjd = _json.load(open(_bj, encoding='utf-8'))
+    _bad = [(k, x[0]) for k, bs in _bjd.items() for x in bs if x[5] == 'd' and re.fullmatch(r'延長判定[01]-[01]', x[6] or '')]
+    assert not _bad, _bad[:5]
+print('引き分けの延長判定 ok')
