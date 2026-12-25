@@ -1,12 +1,13 @@
 """海外の記録サイトの試合ごとの選手番号（data/sherdog/bout_map.tsv）で、1人の番号の試合がこのサイトの2つ以上の選手ページに分かれているもの（split）と、
-1つのページに2つ以上の番号がまざっているもの（mix）を出す（作業4 2026-12-26。調べもの用。自動では直さない。build のあとに実行）。
+1つのページに2つ以上の番号がまざっているもの（mix）を出す（作業4 2026-12-26。要 pykakasi。試合番号がずれて別の試合に当たるのを、名前のローマ字の近さ 0.6 以上で外す。調べもの用。自動では直さない。build のあとに実行）。
 
   python3 fetchers/sd_boutmap_pairs.py split > 候補.tsv   … 番号・ページと名前と試合数（多い順）・分かれた方の試合
   python3 fetchers/sd_boutmap_pairs.py mix   > 候補.tsv   … ページ・番号と試合数・少ない方の試合
 あちらの番号が2人をまぜていることもある（階級が大きく離れる・同じ時期に別の所属）。split_person.tsv で分けた名前は理由を読んでから決める。
 同じ大会に両方のページがいる組（split）は出さない。
 """
-import collections, csv, json, os, sys
+import collections, csv, difflib, json, os, re, sys
+import pykakasi
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -16,6 +17,17 @@ EV = {e[0]: e for e in json.load(open('_site/data/events.json', encoding='utf-8'
 split = {l.split('\t')[0] for l in open('data/split_person.tsv', encoding='utf-8')}
 mode = sys.argv[1] if len(sys.argv) > 1 else 'split'
 
+kk = pykakasi.kakasi()
+_rc = {}
+def rom(x):
+    if x not in _rc:
+        r = ''.join(y['hepburn'] for y in kk.convert(re.sub(r'[（(].*?[）)]', '', x or '')))
+        _rc[x] = re.sub('[^a-z]', '', r.lower())
+    return _rc[x]
+def ok(url, nm):   # 試合番号のずれで別の試合に当たっていないか：あちらの住所の名前とこちらの名前のローマ字が近いときだけ
+    u = re.sub(r'-\d+$', '', url.split('/')[-1]).lower().split('-')
+    a = rom(nm)
+    return max(difflib.SequenceMatcher(None, ''.join(u), a).ratio(), difflib.SequenceMatcher(None, ''.join(reversed(u)), a).ratio()) >= 0.6
 idx = {}
 for k, bs in B.items():
     for b in bs:
@@ -30,7 +42,7 @@ for r in csv.DictReader(open('data/sherdog/bout_map.tsv', encoding='utf-8'), del
     if r.get('flip'):
         a, c = c, a
     for url, pid, nm in ((a, b[1], b[2]), (c, b[3], b[4])):
-        if url and pid:
+        if url and pid and ok(url, nm):
             d = EV.get(r['event_id'], ['', ''])[1]
             u2p[url][pid].append((d, r['event_id'], r['match_no'], nm))
             p2u[pid][url].append((d, r['event_id'], r['match_no'], nm))
