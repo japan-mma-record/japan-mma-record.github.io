@@ -443,6 +443,37 @@ _EN_W = [('Super Heavyweight', 'スーパーヘビー級'), ('Light Heavyweight'
          ('Flyweight', 'フライ級'), ('Strawweight', 'ストロー級'), ('Atomweight', 'アトム級'), ('Minimumweight', 'ミニマム級'), ('Openweight', '無差別級'), ('Catchweight', '契約')]
 
 
+_PAIR = {'(': ')', '（': '）'}
+_CLOSE = {')': '(', '）': '（'}
+
+
+def _paren_bal(x):
+    """かっこの片方だけ残ったもの（「キック(キックボクシングルール 88kg契約」「ライト級・3回戦)」）をそろえる。
+    「3分3R」などを外した残りで閉じかっこが別の区切りに分かれた形（約720試合。作業5 2026-12-26）。
+    対になる開きかっこの無い閉じかっこは外し、閉じかっこの無い開きかっこは、後ろに文字があれば閉じ、記号だけなら後ろごと外す。"""
+    out, st = [], []
+    for ch in x:
+        if ch in _PAIR:
+            st.append(len(out))
+            out.append(ch)
+        elif ch in _CLOSE:
+            if st and out[st[-1]] == _CLOSE[ch]:
+                st.pop()
+                out.append(ch)
+            elif st:   # 種類の違う閉じかっこ（「(…）」）は開きかっこに合わせる
+                out.append(_PAIR[out[st.pop()]])
+        else:
+            out.append(ch)
+    while st:
+        i = st.pop()
+        tail = ''.join(out[i + 1:])
+        if re.search(r'[0-9A-Za-zぁ-んァ-ヶ一-龥]', tail):
+            out.append(_PAIR[out[i]])
+        else:
+            del out[i:]
+    return ''.join(out).strip()
+
+
 def weight(w):
     t = unicodedata.normalize('NFKC', w or '').strip()
     if not t or '記載なし' in t:
@@ -511,6 +542,7 @@ def weight(w):
     rule = [re.sub(r'[(（]\s*$', '', x) if x.count('(') + x.count('（') > x.count(')') + x.count('）') else x for x in rule]   # 「異種格闘技戦(3分10R)」の分・R を外した残り
     # 「RIZIN MMA特別ルール：5分2R」「ビギナー修斗ワンマッチ: 3分2R」の分・R を外した残りの「:」（RIZIN 57・アマ修斗 147試合など。作業5 2026-12-25）
     rule = [re.sub(r'\s*[:：]+$', '', x.strip()).strip() for x in rule]
+    rule = [_paren_bal(x) for x in rule]
     rule = [x for x in rule if x and not _ROUTINE.match(x) and not re.fullmatch(r'第?\d+試合', x)]
     out = wt
     if rule:

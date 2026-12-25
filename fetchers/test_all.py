@@ -2575,3 +2575,14 @@ print('タイトルの欄のメモ ok')
 import boutreview_old_kick as _bok   # noqa: E402
 assert _bok.head_info('<html><body><p>全日本キックボクシング連盟 ALL JAPAN KICKBOXING 2003 2nd.BOUT RED ZONE</p><p>2003年2月7日(金) 後楽園ホール 【→大会前のカード紹介記事】 [→掲示板・キックスレッド]</p></body></html>')[2] == '後楽園ホール'
 print('BOUTREVIEW の昔のキックの会場のリンクの文字 ok')
+# 階級の欄のかっこの片方だけ残ったもの（「キック(キックボクシングルール 88kg契約」「ライト級・3回戦)」。約720試合。作業5 2026-12-26）
+for _w, _o in (('キック（キックボクシングルール 88kg契約 2分3R）', 'キック(キックボクシングルール 88kg契約)'),
+               ('ウェルター級・セミファイナル ランキング戦・5回戦)', 'ウェルター級・セミファイナル・ランキング戦・5回戦'),
+               ('無差別級 グラップリング(SGG公式ルール 4分2R)', '無差別級・グラップリング(SGG公式ルール)')):
+    assert _methods.weight(_w) == _o, (_w, _methods.weight(_w), _o)
+assert _methods._paren_bal('SB公式戦(2m×3r)(−') == 'SB公式戦(2m×3r)' and _methods._paren_bal('a)b(c') == 'ab(c)'
+print('階級の欄のかっこの片方 ok')
+# 海外の記録サイトとの突き合わせ（fetchers/sherdog_match.py）は「アマチュア（MMA）」「特別ルール」の試合も MMA として比べる（作業5 2026-12-26）
+import sherdog_match as _smt126   # noqa: E402
+assert _smt126._mma('') and _smt126._mma('アマチュア（MMA）') and _smt126._mma('特別ルール') and not _smt126._mma('キック')
+print('突き合わせの MMA のルール ok')
