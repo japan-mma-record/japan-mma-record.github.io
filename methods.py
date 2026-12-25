@@ -547,7 +547,8 @@ def weight(w):
     out = wt
     if rule:
         out = (out + '・' if out else '') + '・'.join(dict.fromkeys(rule))
-    return out
+    # かっこの中の「・」が区切りの「・」と並んだ「サドンデスマッチ・・延長2R」（全日本キック 2003〜04年など 57試合）は1つに（作業5 2026-12-26）
+    return re.sub(r'・{2,}', '・', out).strip('・')
 
 
 def headline(n):

@@ -2595,3 +2595,6 @@ if os.path.exists(_bj):
     _bad = [(k, x[0]) for k, bs in _bjd.items() for x in bs if x[5] == 'd' and re.fullmatch(r'延長判定[01]-[01]', x[6] or '')]
     assert not _bad, _bad[:5]
 print('引き分けの延長判定 ok')
+# 階級の欄の「・・」（かっこの中の区切りが並んだもの。作業5 2026-12-26）
+assert _methods.weight('全日本フェザー級ランキング戦 サドンデスマッチ(3分3R・延長2R)') == 'フェザー級・全日本ランキング戦・サドンデスマッチ・延長2R'
+print('階級の欄の「・・」 ok')
