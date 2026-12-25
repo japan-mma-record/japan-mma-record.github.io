@@ -7,6 +7,9 @@ on:
       tags:
         description: '読むタグ（空白区切り。空なら全部）'
         default: ''
+      gyms_out:
+        description: '所属だけ出す表の住所（例 data/team/work/efight_kick_gyms.tsv。空なら普段の取り込み。作業7 2026-12-25）'
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -24,11 +27,15 @@ jobs:
       - run: python3 fetchers/efight_kick.py $TAGS
         env:
           TAGS: ${{ github.event.inputs.tags }}
+          GYMS_OUT: ${{ github.event.inputs.gyms_out }}
       - name: 保存
+        env:
+          GYMS_OUT: ${{ github.event.inputs.gyms_out }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/efight_*
+          if [ -n "$GYMS_OUT" ]; then git add "$GYMS_OUT"; fi
           git diff --cached --quiet && exit 0
           git commit -m "eFight の記事からキックの試合結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

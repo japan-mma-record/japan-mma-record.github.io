@@ -215,7 +215,8 @@ def run(tag):
     import common
     folder = os.path.join(ROOT, 'data', TAGS[tag][0])
     until = TAGS[tag][1]
-    os.makedirs(folder, exist_ok=True)
+    if not GYMS_OUT:
+        os.makedirs(folder, exist_ok=True)
     arts = []
     for n in range(1, 80):
         page = get(f'{BASE}/t/{urllib.parse.quote(tag)}' + (f'/page/{n}' if n > 1 else ''))
@@ -242,6 +243,11 @@ def run(tag):
         e, b = parse(lines, '', f'{pm[1]}-{pm[2]}-{pm[3]}' if pm and int(pm[4]) >= 100000 else '')
         if bool(e['date']) != bool(b):
             print('読めなかった記事（日付か試合の片方だけ読めた）', u, e['date'], len(b or []))   # 見落としを見つけるため（97回目）
+        if GYMS_OUT and e['date'] and b and not re.search(r'記者会見|アマチュア|J-GROW|SMASHERS', e['name']):   # 所属だけ出す（作業7 2026-12-25）
+            for x in b:
+                GYMROWS.append([tag, e['date'], e['name'], e['venue'], BASE + u + '/', x['match_no'], x['fighter1'], x['gym1'], x['fighter2'], x['gym2'], x['winner']])
+            time.sleep(0.7)
+            continue
         if not e['date'] or not b or (until and e['date'] >= until) or re.search(r'記者会見|アマチュア|J-GROW|SMASHERS', e['name']):   # J-GROW は J-NETWORK のアマチュアの大会。同じ日のプロの大会（J-FIGHT 41 など）とまとめて消えていた。SMASHERS は INNOVATION の子どものアマチュアの大会で、同じ日の CHAMPIONS CARNIVAL2015 に50試合まざっていた（作業1 2026-12-25）
             continue
         if tag in NAME_OK and not re.search(NAME_OK[tag], e['name']):
@@ -271,6 +277,8 @@ def run(tag):
             x['sb_id'] = sid
         cur['bouts'] += add
         time.sleep(0.7)
+    if GYMS_OUT:
+        return True
     evs, bs = [], []
     for sid, v in sorted(byday.items()):
         nums = [x['match_no'] for x in v['bouts']]
@@ -296,6 +304,25 @@ def run(tag):
     return True
 
 
+# GYMS_OUT＝ファイルの住所：大会・試合を書かず、記事の「名前（所属）」を全部（公式の取り込みがある年も）その表に出すだけ。
+# 公式の結果に所属の無い試合の所属を埋めるため（作業7 2026-12-25）。TAGS に無いタグも読める。
+GYMS_OUT = os.environ.get('GYMS_OUT', '')
+GYMROWS = []
+
 if __name__ == '__main__':
+    if GYMS_OUT:
+        for t in (sys.argv[1:] or list(TAGS)):
+            TAGS.setdefault(t, ('efight_gymsonly', ''))
+            try:
+                run(t)
+            except Exception as ex:
+                print('ERR', t, ex)
+        os.makedirs(os.path.dirname(os.path.join(ROOT, GYMS_OUT)), exist_ok=True)
+        with open(os.path.join(ROOT, GYMS_OUT), 'w', encoding='utf-8', newline='') as fp:
+            fp.write('tag\tdate\tname\tvenue\turl\tmatch_no\tfighter1\tgym1\tfighter2\tgym2\twinner\n')
+            for r in GYMROWS:
+                fp.write('\t'.join(str(c).replace('\t', ' ') for c in r) + '\n')
+        print('所属の行', len(GYMROWS))
+        sys.exit(0)
     ok = all([run(t) for t in (sys.argv[1:] or list(TAGS))])
     sys.exit(0 if ok else 1)
