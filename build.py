@@ -4688,9 +4688,11 @@ def main():
     # Wikipedia（日本語）の選手の記事の戦績表（data/sb_wiki/rows.tsv）。記事名と名前が同じ選手が一人だけなら、その選手の「このサイトにない試合」に足す
     wpn = lambda t: re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', t or '').strip()
     WROWS = collections.defaultdict(list)
+    WTITLES = collections.defaultdict(set)   # 同じ名前（かっこの前）で別の記事が2つ以上あるとき（「マイケル・マクドナルド (キックボクサー)」と「(総合格闘家)」など）は、記事ごとに分けて、日・相手が合う選手にだけ付ける（作業1 2026-12-26）
     for r in wiki_rows() + read_tsv(os.path.join(DATA, 'wiki_manual.tsv')):   # wiki_manual.tsv：記事の本文（表でない所）に書かれた試合を手で書き写したもの
         if r.get('date'):
             WROWS[norm(alias(wpn(r['page'])))].append(r)
+            WTITLES[norm(alias(wpn(r['page'])))].add(r['page'])
     nm2f = collections.defaultdict(set)
     for fid, v in fout.items():
         for n0 in (v[0], v[1] if len(v) > 1 else ''):
@@ -4738,7 +4740,41 @@ def main():
         if top and top[0][1] >= 3 and (len(top) == 1 or top[0][1] >= 3 * top[1][1]):
             return top[0][0]
         return ''
-    for k0, rows in WROWS.items():
+    nwamb = 0
+    WPIN = set()
+    nmd = collections.defaultdict(set)   # (名前, 日) → 相手の名前（名前の同じ別の記事のうち、どれがこの名前の試合と合うかを見るため）
+    for e in ev:
+        for b in bouts[e['event_id']]:
+            for k, o in (('1', '2'), ('2', '1')):
+                if b.get(f'fighter{k}'):
+                    nmd[(norm(alias(b[f'fighter{k}'])), e['date'])].add(norm(alias(b.get(f'fighter{o}') or '')))
+    for k0, rows in list(WROWS.items()):
+        if len(WTITLES.get(k0, ())) > 1:
+            best, bestc, keep = '', 0, []
+            for t0 in sorted(WTITLES[k0]):
+                rs0 = [w for w in rows if w['page'] == t0]
+                c0 = 0
+                for w in rs0:
+                    wo = norm(alias(re.sub(r'\s*[（(][^）)]*[）)]\s*$', '', re.sub(r'^[\W_]*\s', '', w.get('opponent') or '')).strip()))
+                    if wo and any(wo in nmd.get((k0, dd), ()) for dd in profiles.near(w['date'])):
+                        c0 += 1
+                f0 = by_opp(rs0)
+                if f0:   # 日・相手で選手が一人に決まった記事は、その選手に付ける（ほかの名前で先に付いた記事より先にする）
+                    PRO.setdefault(f0, {'p': {}, 'b': [], 'src': []})['w'] = rs0
+                    WPIN.add(f0)
+                    continue
+                keep.append((c0, t0, rs0))
+            keep.sort(key=lambda x: -x[0])
+            if len(keep) < len(WTITLES[k0]):   # どれかの記事が日・相手で選手に決まったときは、残りの記事は付けない（マイケル・マクドナルド：キックボクサーの記事が決まり、総合格闘家の記事を同じページに付けていた）
+                nwamb += len(keep)
+                continue
+            if keep and keep[0][0] >= 2 and (len(keep) == 1 or keep[0][0] >= 2 * keep[1][0]):
+                WROWS[k0] = keep[0][2]   # この名前の試合といちばん合う記事だけを、今までどおりの決め方で付ける
+                nwamb += len(keep) - 1
+            else:
+                nwamb += len(keep)
+                continue
+        rows = WROWS[k0]
         ids = nm2f.get(k0, set())
         fs = [i for i in ids if not i.startswith('n')]
         if not fs and len(bn2f.get(k0, ())) == 1:   # 名鑑の名前では選手番号の付いた選手が見つからないとき、試合の名前で一人に決まればその選手（あとで、ほかの記事が付いていなければ）
@@ -4752,12 +4788,15 @@ def main():
         fid = fs[0] if len(fs) == 1 else (next(iter(ids)) if len(ids) == 1 else '')
         if not fid:
             continue
+        if fid in WPIN:
+            continue
         x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
         x['w'] = rows
     for fid, rows in late:
         x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
         if not x.get('w'):
             x['w'] = rows
+    print(f'同じ名前の別の記事が2つ以上あって、日・相手で選手が決まらず戦績表を付けなかった記事: {nwamb}')
     # 本人の SNS は Wikidata（記事に結ばれたもの）を優先する（data/sns/wikidata.tsv、fetchers/sns_wikidata.py）
     WSNS = {r['page']: r for r in read_tsv(os.path.join(DATA, 'sns', 'wikidata.tsv'))}
     # data/sns/ng.tsv（本人のものでないアカウント）の組は、Wikidata・記事の外部リンクからも付けない（作業9 2026-12-25 7回目。
