@@ -640,6 +640,7 @@ _EN_BODY = {
     'stomp': '踏みつけ', 'stomps': '踏みつけ', 'spinning backfist': 'バックハンドブロー', 'corner stoppage': 'コーナーストップ',
     'doctor stoppage': 'ドクターストップ', 'retirement': '棄権', 'injury': '負傷', 'cut': 'カット',
     'shoulder injury': '肩の負傷', 'foot injury': '足の負傷', 'knee injury': '膝の負傷', 'arm injury': '腕の負傷', 'leg injury': '脚の負傷',
+    'elbow injury': '肘の負傷', 'finger injury': '指の負傷',   # PRIDE THE BEST Vol.1 今村 vs ジョー・サン など（作業15）
     'submission to punches': 'パンチでタップ', 'submission to elbows': 'ヒジでタップ', 'submission to strikes': '打撃でタップ',
     'armbar': '腕ひしぎ十字固め', 'guillotine choke': 'ギロチンチョーク', 'kimura': 'キムラ', 'heel hook': 'ヒールホールド',
     'kneebar': '膝十字固め', 'arm-triangle choke': '肩固め', 'arm triangle choke': '肩固め', 'keylock': 'キーロック',
