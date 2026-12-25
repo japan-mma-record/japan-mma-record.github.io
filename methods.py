@@ -509,7 +509,9 @@ def weight(w):
         rule.append(x)
     rule = [x.replace('\x01', ' ').replace('\x02', '・') for x in rule]
     rule = [re.sub(r'[(（]\s*$', '', x) if x.count('(') + x.count('（') > x.count(')') + x.count('）') else x for x in rule]   # 「異種格闘技戦(3分10R)」の分・R を外した残り
-    rule = [x.strip() for x in rule if x.strip() and not _ROUTINE.match(x.strip())]
+    # 「RIZIN MMA特別ルール：5分2R」「ビギナー修斗ワンマッチ: 3分2R」の分・R を外した残りの「:」（RIZIN 57・アマ修斗 147試合など。作業5 2026-12-25）
+    rule = [re.sub(r'\s*[:：]+$', '', x.strip()).strip() for x in rule]
+    rule = [x for x in rule if x and not _ROUTINE.match(x) and not re.fullmatch(r'第?\d+試合', x)]
     out = wt
     if rule:
         out = (out + '・' if out else '') + '・'.join(dict.fromkeys(rule))

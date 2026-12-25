@@ -2544,3 +2544,25 @@ print('ルールの値（アマチュア（MMA）・特別ルール） ok')
 import boxing_japan_jbc as _bjj125   # noqa: E402
 assert _bjj125._gym_not_name('廣本 江瑠香', '廣本江瑠香') == '' and _bjj125._gym_not_name('泉北', '吉川梨優那') == '泉北'
 print('JBC の所属の欄の選手の名前 ok')
+# 階級の欄の末尾に「:」が残らないこと（「RIZIN MMA特別ルール：5分2R」の R を外した残り。RIZIN 57・アマ修斗 147試合など。作業5 2026-12-25）
+for _w, _o in (('RIZIN MMA特別ルール：5分2R（57.0kg）', 'RIZIN MMA特別ルール'), ('ビギナー修斗ワンマッチ: 3分2R バンタム級', 'バンタム級・ビギナー修斗ワンマッチ'),
+               ('第5試合: ミドル級 3分3R', 'ミドル級'), ('48kg契約: 3分3R', '48kg契約')):
+    assert _methods.weight(_w) == _o, (_w, _methods.weight(_w), _o)
+print('階級の欄の末尾の「:」 ok')
+# 海外の記録サイトにしか無い大会（sd…）の英字の選手を、同じ団体のカタカナの選手ページに、読みと戦績の日で当てる（build.py の _sd_kana_matcher。作業5 2026-12-25）
+import tempfile as _tf125   # noqa: E402
+with _tf125.TemporaryDirectory() as _td:
+    with open(os.path.join(_td, 'fighters.tsv'), 'w', encoding='utf-8') as _fp:
+        _fp.write('url\tname\tnickname\tbirth\tnationality\trecord\n')
+        _fp.write('/fighter/Marcin-Wrzosek-1\tMarcin Wrzosek\t\t\tPoland\t2026-12-01|win|/x|X|/e|KO|1|1:00¦2024-05-10|loss|/y|Kenta Tanaka|/e2|Decision|3|5:00\n')
+        _fp.write('/fighter/Jan-Kowal-2\tJan Kowal\t\t\tPoland\t2024-05-10|win|/y|Y|/e2|Decision|3|5:00\n')
+    _ev = {'k1': {'promotion': 'ksw', 'date': '2024-05-10'}, 'k2': {'promotion': 'ksw', 'date': '2024-05-10'}}
+    _bo = {'k1': [{'fighter1': 'マルチン・ヴゾセク', 'fighter1_id': '', 'fighter2': 'ケンタ・タナカ', 'fighter2_id': '', 'winner': '2'}],
+           'k2': [{'fighter1': 'ヤン・コヴァル', 'fighter1_id': 'f99999', 'fighter2': 'サトウ', 'fighter2_id': '', 'winner': '2'}]}
+    _pk = _b125._sd_kana_matcher(_ev, _bo, {'f99999': 'ヤン・コヴァル'}, _td)
+    assert _pk('ksw', '/fighter/Marcin-Wrzosek-1', 'Marcin Wrzosek', '2026-12-01') == ('', 'マルチン・ヴゾセク')
+    assert _pk('ksw', '/fighter/Jan-Kowal-2', 'Jan Kowal', '2026-12-01') is None   # 戦績では勝ち、カタカナの選手はその日に負け
+    assert _pk('oktagon', '/fighter/Marcin-Wrzosek-1', 'Marcin Wrzosek', '2026-12-01') is None   # 別の団体
+    _bo['k1'][0]['fighter2'] = 'ジロウ・ヤマダ'
+    assert _b125._sd_kana_matcher(_ev, _bo, {'f99999': 'ヤン・コヴァル'}, _td)('ksw', '/fighter/Marcin-Wrzosek-1', 'Marcin Wrzosek', '2026-12-01') is None   # 相手の名前が違う
+print('sd の大会の英字の選手をカタカナのページに当てる ok')

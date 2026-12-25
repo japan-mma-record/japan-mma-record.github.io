@@ -269,6 +269,70 @@ def bxper(n, d):
 SD_NAME = {}   # 海外の記録サイトの選手番号 → (選手番号, 名前)。add_sherdog_only が作る（作業9 2026-12-25）
 
 
+def _sd_kana_matcher(events, bouts, fighters, sd):
+    """海外の記録サイトにしか無い大会（sd…）の、まだこのサイトの選手と結ばれていない選手（英字の名前）を、
+    同じ団体のカタカナの名前の選手ページに当てる関数を返す（作業5 2026-12-25。作業4 の頼み：英字のページが増え続けるのを止める）。
+    当てるのは次の全部に合うときだけ：(1) その団体のほかの大会（sd… 以外）にカタカナだけの名前で出ている、
+    (2) 名前の読み（sdperson.sim。姓と名を入れかえたものも）が 0.7 以上、
+    (3) あちらの選手の戦績（data/sherdog/fighters.tsv の record）に、そのカタカナの選手の試合と同じ日（前後1日）・同じ勝敗・似た名前の相手の試合が1つ以上ある、
+    (4) 当てはまるページが1つだけ。fetchers/sd_latin_kana_pairs.py の候補（読みだけ）より厳しくした。"""
+    rec = {}
+    fpath = os.path.join(sd, 'fighters.tsv')
+    if os.path.exists(fpath):
+        for r in read_tsv(fpath):
+            rs = set()
+            for x in (r.get('record') or '').split('¦'):
+                p = x.split('|')
+                if len(p) >= 4 and re.match(r'\d{4}-\d\d-\d\d$', p[0]):
+                    rs.add((p[0], p[1].lower(), p[3]))
+            if rs:
+                rec[r['url']] = rs
+    pages = collections.defaultdict(lambda: collections.defaultdict(set))   # 団体 → (番号, 名前) → {(日, 勝敗)}
+    for k, bl in bouts.items():
+        e = events.get(k) or {}
+        if k.startswith('sd') or not e.get('date'):
+            continue
+        for b in bl:
+            w = b.get('winner') or ''
+            for n, o in (('1', '2'), ('2', '1')):
+                nm = (b.get(f'fighter{n}') or '').strip()
+                if not nm or not re.search(r'[ァ-ヶ]', nm) or re.search(r'[一-龥々ぁ-んA-Za-z0-9]', nm):
+                    continue
+                res = 'win' if w == n else 'loss' if w == o else 'draw' if w == 'draw' else ''
+                fid = b.get(f'fighter{n}_id') or ''
+                pages[e.get('promotion')][(fid if fid.startswith('f') and fid in fighters else '', nm)].add((e['date'], res, (b.get(f'fighter{o}') or '').strip()))
+
+    def near(d, ds):
+        try:
+            x = datetime.date.fromisoformat(d)
+        except ValueError:
+            return False
+        return any((x + datetime.timedelta(days=j)).isoformat() in ds for j in (-1, 0, 1))
+
+    def pick(promo, url, latin, date):
+        rs = rec.get(url)
+        if not rs or not latin or promo == 'overseas_mma':
+            return None
+        lat = re.sub(r'\s+', ' ', latin).strip()
+        sw = ' '.join(lat.split(' ')[1:] + lat.split(' ')[:1])
+        hits = []
+        for (fid, nm), ds in (pages.get(promo) or {}).items():
+            s = max(sdperson.sim(lat, nm), sdperson.sim(sw, nm))
+            if s < 0.7:
+                continue
+            if any(d0 == date for d0, _, _ in ds):
+                continue   # 同じ日に別の試合に出ている
+            # 同じ日（前後1日）・同じ勝敗で、相手の名前も似ている（0.6 以上）試合があること（「Gary Rooney」を「ガブリエーレ・リオネッティ」に当てていた）
+            same = [d0 for d0, r0, o0 in ds if r0 and any(r1 == r0 and near(d0, {d1}) and (sdperson.sim(o1, o0) >= 0.6 or sdperson.sim(' '.join(o1.split()[1:] + o1.split()[:1]), o0) >= 0.6) for d1, r1, o1 in rs)]
+            if same:
+                hits.append((s, fid, nm))
+        if len({n for _, f, n in hits}) != 1 or len({f for _, f, n in hits if f}) > 1:
+            return None
+        _, fid, nm = max(hits, key=lambda h: bool(h[1]))   # 同じ名前で番号のある行と無い行があれば、番号のある方
+        return (fid, fighters[fid]) if fid else ('', nm)
+    return pick
+
+
 def add_sherdog_only(site, events, bouts, fighters, today=None):
     """海外の記録サイトにしか無い日本の大会を、あちらの記録を出典として自動で足す（2026-12-09・66回目。年明けから Claude が手で足さなくなるため）。
     足すのは、日本で開かれた大会（と、これまで続けて載せてきた海外の団体の大会）で、日付が site.json の sherdog_auto_from（なければ 2026-11-01）から3日前までのもの、勝者の入った試合があり、
@@ -309,6 +373,7 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
                 n0 = (b0.get(f'fighter{k}') or '').strip()
                 if n0:
                     nid2name.setdefault('n' + hashlib.md5(norm(n0).encode()).hexdigest()[:9], n0)
+    kana_pick = _sd_kana_matcher(events, bouts, fighters, sd)
     added = []
     sdadd = set()
     from fetchers.sherdog import FOLLOW_ORGS
@@ -354,6 +419,8 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
                     b[f'fighter{k}_id'], b[f'fighter{k}'] = fid, fighters[fid]
                 elif fid.startswith('n') and nid2name.get(fid):
                     b[f'fighter{k}_id'], b[f'fighter{k}'] = '', nid2name[fid]
+                elif not fid and (kp := kana_pick(promo, f[uk], f[nk], d)):
+                    b[f'fighter{k}_id'], b[f'fighter{k}'] = kp   # 同じ団体のカタカナの選手ページ（読みと戦績の日で確かめたもの）
                 else:
                     b[f'fighter{k}_id'], b[f'fighter{k}'] = '', alias(f[nk])
                 _sdn = re.search(r'-(\d+)$', f[uk] or '')
