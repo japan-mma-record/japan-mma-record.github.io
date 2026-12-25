@@ -14,7 +14,7 @@ UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 BASE = 'https://gidstats.com'
 BUDGET = 55 * 60
 # 出場選手を先に読む団体（gidstats の大会一覧の promotion の値 → 大会のページの住所の頭）
-PROMOS = {'RIZIN': r'(?:super_)?rizin', 'UFC': r'ufc', 'Bellator': r'bellator'}
+PROMOS = {'RIZIN': r'(?:super_)?rizin', 'UFC': r'ufc', 'Bellator': r'bellator', 'Brave CF': r'brave', 'Cage Warriors FC': r'cage_warriors', 'UAE Warriors': r'uae_warriors', 'ARES FC': r'ares'}
 
 
 def norm_url(u):
