@@ -160,6 +160,8 @@ def parse(page):
             continue   # 印の無い試合（まだ行われていない・エキシビションなど）は入れない
         lm = re.match(r'^【?\s*((?:第\s*\d+\s*試合|(?:ダブル|トリプル)?メインイベント|セミファイナル|セミメイン|オープニング(?:ファイト|マッチ)?|第\d部\s*第\d+試合)(?:\s*第\s*\d+\s*試合)?)\s*】?\s*(.*)$', head)
         label, title = (re.sub(r'\s', '', lm[1]), lm[2]) if lm else ('', head)
+        if re.search(r'Public\s*Viewing|パブリック\s*ビューイング', head, re.I):
+            continue   # ほかの会場の試合を映しただけの行（BOM 40 の「WORLD CUP国際戦 … 3分5R(Public Viewing)」＝東京の KICKBOXING WORLD CUP の試合）は、この大会の試合ではない（作業5 2026-12-25）
         out.append({'match_no': '', 'label': label, 'title': title.strip(), 'fighter1': f1, 'gym1': unicodedata.normalize('NFKC', g1), 'fighter2': f2,
                     'gym2': unicodedata.normalize('NFKC', g2), 'winner': winner, 'method': method, 'round': rd, 'time': tmm, 'video': '', '_raw': raw})
     # 公式のページは後ろの試合（メイン）から並ぶ大会と、第1試合から並ぶ大会がある。見出しの番号が増えていく順でなければ逆にする
