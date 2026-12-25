@@ -76,6 +76,7 @@ def get(u):
 
 
 def main():
+    t_start = time.time()   # 大会の一覧を読む時間も含めて BUDGET に収める（Actions の 65 分で切れて何も書かれなかったため。作業9 2026-12-25）
     limit = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 2500
     old = {}
     if os.path.exists(OUT) and '--fresh' not in sys.argv:
@@ -105,7 +106,7 @@ def main():
         print(promo, '大会', len(evs), '選手（重なりを含む）', len(ev_seeds), flush=True)
     queue = list(dict.fromkeys(ev_seeds + seeds + [u for r in old.values() for u in re.findall(r':(\S+?)(?:;|$)', r.get('fights') or '')]))
     rows = dict(old)
-    t0, n = time.time(), 0
+    t0, n = t_start, 0
     seen = set()
     while queue and n < limit and time.time() - t0 < BUDGET:
         u = queue.pop(0)
