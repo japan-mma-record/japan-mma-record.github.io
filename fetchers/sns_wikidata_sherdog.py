@@ -22,8 +22,17 @@ Q = '''SELECT ?sd ?x ?ig WHERE {
 }'''
 
 
-def ask():
-    body = urllib.parse.urlencode({'query': Q}).encode()
+# Wikidata に X・Instagram が無いが英語版の記事がある項目（記事の External links から集める。作業9 2026-12-25）
+Q_EN = '''SELECT ?sd ?article WHERE {
+  ?item wdt:P2818 ?sd .
+  ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> .
+  FILTER NOT EXISTS { ?item wdt:P2002 ?x . }
+  FILTER NOT EXISTS { ?item wdt:P2003 ?ig . }
+}'''
+
+
+def ask(q=None):
+    body = urllib.parse.urlencode({'query': q or Q}).encode()
     for i in range(4):
         try:
             req = urllib.request.Request('https://query.wikidata.org/sparql', data=body, headers=dict(UA, **{'Content-Type': 'application/x-www-form-urlencoded'}))
@@ -67,6 +76,53 @@ def rows_from(res, fmap):
     return out
 
 
+def enwiki_rows(fmap, rows):
+    """Wikidata に SNS が無い項目の英語版の記事の External links から（fetchers/sns_wikipedia.py の parse・to_rows と同じ決まり）。
+    番号に選手ページが1つだけ結ばれていて、Wikidata の行にまだ無い選手・アカウントだけ。"""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import sns_wikipedia as sw
+    except Exception as e:
+        print('sns_wikipedia を読めない', e)
+        return []
+    res = ask(Q_EN)
+    if not res:
+        print('Wikidata（英語版の記事）につながらなかった', flush=True)
+        return []
+    have = {r[0] for r in rows}
+    used = {a.lower() for r in rows for a in (r[2], r[3]) if a}
+    page2 = {}
+    for b in res:
+        n = num(b['sd']['value'])
+        fs = fmap.get(n) or set()
+        if len(fs) != 1 or next(iter(fs)) in have:
+            continue
+        t = urllib.parse.unquote(b['article']['value'].rsplit('/wiki/', 1)[-1]).replace('_', ' ')
+        page2.setdefault(t, set()).add((next(iter(fs)), n))
+    page2 = {t: v for t, v in page2.items() if len(v) == 1}
+    pages = sorted(page2)
+    print('英語版の記事（Wikidata に SNS なし）', len(pages), flush=True)
+    found, bad = {}, 0
+    for k in range(0, len(pages), 40):
+        r_ = sw.fetch(pages[k:k + 40], 'https://en.wikipedia.org/w/api.php')
+        if r_ is None:
+            bad += 1
+            continue
+        for t, text in r_.items():
+            if t in page2:
+                found[t] = sw.parse(text, en=True)
+        time.sleep(2)
+    out = []
+    for t, x, ig in sw.to_rows(found):
+        fid, n = next(iter(page2[t]))
+        x = x if x and x.lower() not in used else ''
+        ig = ig if ig and ig.lower() not in used else ''
+        if x or ig:
+            out.append([fid, n, x, ig])
+    print('英語版の記事から足した選手', len(out), flush=True)
+    return out
+
+
 def main():
     fmap = collections.defaultdict(set)
     for r in csv.DictReader(open(os.path.join(HERE, 'data', 'sherdog', 'fighter_map.tsv'), encoding='utf-8'), delimiter='\t'):
@@ -81,6 +137,7 @@ def main():
     rows = rows_from(res, fmap)
     if len(rows) < 50:
         sys.exit('!!! 結べた選手が少なすぎるので書き込まない')
+    rows += enwiki_rows(fmap, rows)
     with open(os.path.join(HERE, 'data', 'sns', 'wikidata_sherdog.tsv'), 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['fighter_id', 'sd_id', 'x', 'instagram'])
