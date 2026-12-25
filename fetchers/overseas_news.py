@@ -190,6 +190,8 @@ def rows_ev(url, pub, ev, bs):
     name = '' if re.match(r'^[●○〇×]', ev['name']) else re.sub(r'^[『「](.*)[』」]$', r'\1', ev['name'])
     if name.count('」') > name.count('「'):
         name = name.replace('」', '', 1)
+    if re.search(r'入会|キャンペーン|オープン!|大歓迎|初心者|会員募集|無料体験', name):   # 記事の中の広告の文（BOUTREVIEW 2018-09-29 ルンピニーの記事「3号店25年7月オープン!入会キャンペーン…」。作業5 2026-12-25。前からある行は大会番号 ovk… が変わらないようにそのままにし、event_fixes.tsv で名前を直した）
+        name = ''
     out = []
     for b in bs:
         t = b.get('title') or ''

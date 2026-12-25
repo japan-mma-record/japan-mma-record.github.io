@@ -2792,6 +2792,19 @@ def load():
             for u in v.split():
                 if u not in (e.get('sources') or '').split():
                     e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
+        elif r.get('field') == 'merge' and v in events and v != k and k in bouts:
+            # 後で作られた大会（海外のキックの ovk… など。上の訂正のときにはまだ無い）を同じ大会にまとめる（Wu Lin Feng 536 の ovk20230422b→ovk20230422。作業5 2026-12-25）
+            have = {frozenset((norm(b.get('fighter1') or ''), norm(b.get('fighter2') or ''))) for b in bouts.get(v, [])}
+            mv = [b for b in bouts.pop(k) if frozenset((norm(b.get('fighter1') or ''), norm(b.get('fighter2') or ''))) not in have]
+            n = max([int(b['match_no']) for b in bouts.get(v, []) if str(b.get('match_no') or '').isdigit()] or [0])
+            for b in mv:
+                n += 1
+                b['match_no'], b['event_id'] = n, v
+                bouts.setdefault(v, []).append(b)
+            for u in (e.get('sources') or '').split():
+                if u not in (events[v].get('sources') or '').split():
+                    events[v]['sources'] = ((events[v].get('sources') or '') + ' ' + u).strip()
+            events.pop(k, None)
     # 公式の一覧に年しか無い IBJJF の海外の大会に、公式の結果ページの「結果の確定した日」（大会の最後の日）を日付として入れる（作業D 2026-12-16 17回目）。
     # 使ってよい大会の決め方は fetchers/ibjjf_gs.py の final_dates。大会の番号（リンク）は変わらない
     sys.path.insert(0, os.path.join(ROOT, 'fetchers'))
