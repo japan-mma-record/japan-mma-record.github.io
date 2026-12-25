@@ -2900,3 +2900,5 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - 階級の欄の末尾の「:」（「RIZIN MMA特別ルール：5分2R」「ビギナー修斗ワンマッチ: 3分2R」の分・R を外した残り。RIZIN 57・アマ修斗 147 など 242試合）は methods.weight で外す（「第5試合:」も消す）。
 - 同じ名前の別の人で、所属が空のため split_person.tsv で分けられないもの（ショーン・ジョンソン：K-1 の Shaun Johnson・Bellator 214 のヘビー級・Cage Warriors 2023 のフェザー級）は、data/bout_ids.tsv に試合ごとの選手番号（n＋md5「名前|見分けの言葉」の9けた）を書き、fighter_map.tsv の行もその番号に直す（sherdog_match.py はビルドした試合の番号から作り直すので、次からもその番号になる）。
 - data/records/（海外の記録サイトの写しの通算戦績）が、同じ名前の別の人の番号に付いていたら、番号を書きかえる（KAI：DEEP JEWELS の KAI＝n264bc8f19 の戦績が、キックの KAI f09066 に付いていた）。
+- 大会の出典の欄（サイトの「出典：」と events.json）は build.py の `src_tokens` で、住所（http…）と「海外の記録サイト」だけにする。venues.tsv・event_fixes.tsv の出典の欄に住所のあとにメモ（「（「Venue: …」。作業7）」など）を書くと、前は空白で切れたメモの切れ端（調べものサイトの名前を含む）が出典に並んでいた。住所は「（」「「」「、」の前で切る（作業5 2026-12-26）。
+- event_fixes.tsv の merge でまとめて無くなった大会の番号で書いた fixes.tsv の行は、まとめ先の試合に当たる（name: の行は名前で、番号の行は「まとめる前のその大会のその番号の試合」にだけ。build.py の MERGED_TO と試合の `_from`）。前は当たらずに fixes_unmatched.tsv に出ていた（16行。作業5 2026-12-26）。

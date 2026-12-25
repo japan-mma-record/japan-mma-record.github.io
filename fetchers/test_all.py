@@ -2566,3 +2566,6 @@ with _tf125.TemporaryDirectory() as _td:
     _bo['k1'][0]['fighter2'] = 'ジロウ・ヤマダ'
     assert _b125._sd_kana_matcher(_ev, _bo, {'f99999': 'ヤン・コヴァル'}, _td)('ksw', '/fighter/Marcin-Wrzosek-1', 'Marcin Wrzosek', '2026-12-01') is None   # 相手の名前が違う
 print('sd の大会の英字の選手をカタカナのページに当てる ok')
+# 大会の出典の欄は住所と「海外の記録サイト」だけ（venues.tsv などの住所のあとのメモの切れ端を出さない。build.py の src_tokens。作業5 2026-12-26）
+assert _b125.src_tokens('https://a.jp/x（「Venue: Gold Coast」。作業7） 海外の記録サイト https://en.wikipedia.org/wiki/Masato_(kickboxer) https://a.jp/x （戦績表 2026-12-26） Tapology') == ['https://a.jp/x', '海外の記録サイト', 'https://en.wikipedia.org/wiki/Masato_(kickboxer)']
+print('大会の出典の住所だけ ok')

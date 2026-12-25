@@ -1032,6 +1032,7 @@ def load():
             b.setdefault('_ono', str(b.get('match_no') or '').strip())
     # 大会の名前・日付・会場の訂正（data/event_fixes.tsv：event_id, field, value, source）
     _PMERGE = {}
+    MERGED_TO = {}   # event_fixes.tsv の merge でまとめた大会 → まとめ先
     for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')):
         e = events.get(r.get('event_id'))
         if not e and r.get('field') == 'merge' and (r.get('value') in events or (r.get('value') or '')[:1] == 'j' == r['event_id'][:1]):   # まとめ先も j… の大会のときは、data/podium.tsv で先に作られていればまとめる（作業D 19回目）
@@ -1051,8 +1052,13 @@ def load():
         elif e and r.get('field') == 'merge' and r.get('value') in events and r['value'] != r['event_id']:
             # 同じ大会が2つに分かれて登録されているとき、試合を1つの大会にまとめる
             tgt = r['value']
-            have = {frozenset((b.get('fighter1'), b.get('fighter2'))) for b in bouts.get(tgt, [])}
-            mv = [b for b in bouts.pop(r['event_id'], []) if frozenset((b.get('fighter1'), b.get('fighter2'))) not in have]
+            have = {frozenset((b.get('fighter1'), b.get('fighter2'))): b for b in bouts.get(tgt, [])}
+            src_b = bouts.pop(r['event_id'], [])
+            MERGED_TO[r['event_id']] = tgt   # data/fixes.tsv のまとめる前の大会番号の行を、まとめ先の試合に当てるため（作業5 2026-12-26）
+            for b in src_b:
+                d = have.get(frozenset((b.get('fighter1'), b.get('fighter2'))), b)
+                d.setdefault('_from', []).append((r['event_id'], str(b.get('match_no') or '')))
+            mv = [b for b in src_b if frozenset((b.get('fighter1'), b.get('fighter2'))) not in have]
             used_no = {str(b.get('match_no')) for b in bouts.get(tgt, []) if str(b.get('match_no') or '') not in ('', '0')}
             n = max([int(x) for x in used_no if x.isdigit()] + [int(b['match_no']) for b in mv if str(b.get('match_no') or '').isdigit()] or [0])
             for b in mv:
@@ -1959,9 +1965,15 @@ def load():
     # data/fixes_official.tsv：公式の結果ページを取り込みの道具（fetchers/official_rt.py）で読んで埋めた R・時間（同じ形。作業5 2026-12-23）
     for f in [rule_fix(x) for x in read_tsv(os.path.join(DATA, 'fixes.tsv')) + read_tsv(os.path.join(DATA, 'fixes_official.tsv'))]:
         n_hit, hits = 0, []
+        if f['event_id'] not in bouts and f['event_id'] in MERGED_TO:
+            # まとめて無くなった大会の行は、まとめ先の試合に当てる（番号の行は、まとめる前のその大会のその番号だった試合にだけ。作業5 2026-12-26）
+            f = dict(f, event_id=MERGED_TO[f['event_id']], _src=f['event_id'])
         for b in bouts.get(f['event_id'], []):
             mn = str(f['match_no'])
-            hit = (mn[5:] in (b.get('fighter1') or '') + ' ' + (b.get('fighter2') or '')) if mn.startswith('name:') else str(b.get('match_no')) == mn   # 「name:選手名」なら名前で試合を特定する
+            if f.get('_src') and not mn.startswith('name:'):
+                hit = (f['_src'], mn) in (b.get('_from') or [])
+            else:
+                hit = (mn[5:] in (b.get('fighter1') or '') + ' ' + (b.get('fighter2') or '')) if mn.startswith('name:') else str(b.get('match_no')) == mn   # 「name:選手名」なら名前で試合を特定する
             if hit and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method', 'fighter1_id', 'fighter2_id'):
                 b.setdefault(f['field'], '')   # 海外の記録サイトから入った試合には階級などの欄が無いことがある
             if hit and f['field'] in b:
@@ -3230,6 +3242,21 @@ def rt(b):
     return ' '.join(x for x in (r, b.get('time') or '') if x)
 
 
+# 出典の住所だけを残す（venues.tsv・event_fixes.tsv の出典の欄の住所のあとのメモ「（「Venue: …」。作業7）」などが空白で切れて、
+# 住所でない切れ端がサイトの出典に並んでいた〔約60種類。メモの中の調べものサイトの名前も出ていた〕。住所は「（」「「」「、」の前で切り、
+# 同じ住所は1つに。住所でないものは「海外の記録サイト」だけ残す。作業5 2026-12-26）
+def src_tokens(s):
+    out = []
+    for t in s.split():
+        if t.startswith(('http://', 'https://')):
+            t = re.split(r'[（「、]', t)[0].rstrip('）」。')
+        elif t != '海外の記録サイト':
+            continue
+        if t and t not in out:
+            out.append(t)
+    return out
+
+
 def main():
     site, promos, events, bouts, fighters = load()
     site['built'] = datetime.date.today().isoformat()
@@ -3275,7 +3302,7 @@ def main():
         if e['date'] >= '2027-01-22' and re.search(r'THE ACE|Lemino修斗|Lemino ?Shooto', e['name'], re.I):
             e['promotion'] = 'the_ace'
     ev_list = [[e['event_id'], e['date'], e['promotion'], e['name'], e.get('venue', ''),
-                [s for s in (e.get('sources') or '').split(' ') if s], len(bouts[e['event_id']])] for e in ev]
+                src_tokens(e.get('sources') or ''), len(bouts[e['event_id']])] for e in ev]
     # 世界の団体・グラップリングの大会には、出場した日本人選手の名前を添える（一覧で見つけやすくするため）
     abroad = set(site.get('world_promotions') or []) | set(site.get('grappling_promotions') or []) | set(site.get('bjj_promotions') or [])
     in_jp = set()
@@ -4545,7 +4572,7 @@ def main():
             rows.append(f'<tr><td class="num">{html.escape(str(b.get("match_no") or ""))}</td><td><span class="rs {"w" if res == "WIN" else "o"}">{res}</span></td>'
                         f'<td>{fl(a)}</td><td><span class="def">{"def." if res == "WIN" else "vs"}</span> {fl(c)}{unc}</td>'
                         f'<td>{html.escape(b.get("method") or "")}{rtag}</td><td class="num">{html.escape(rt(b))}</td><td>{html.escape(b.get("weight") or "")}</td></tr>')
-        srcs = [s for s in (e.get('sources') or '').split(' ') if s]
+        srcs = src_tokens(e.get('sources') or '')
         src_html = '　'.join(f'<a href="{html.escape(s)}" rel="noopener">{html.escape(re.sub("^https?://", "", urllib.parse.unquote(s))[:70])}</a>' if s.startswith('http') else html.escape(s) for s in srcs)
         pn = pname(promos, e['promotion'])
         title = f'{e["name"]}（{e["date"]}）｜日本格闘技戦績録'
