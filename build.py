@@ -5221,6 +5221,21 @@ def main():
             x['p']['x'] = r['x'].lstrip('@')
         if r.get('instagram'):
             x['p']['ig'] = r['instagram'].lstrip('@')
+    # data/sns/ng.tsv の name_ja の欄に選手番号（f01234・n0123abcd）を書いた行は、その選手ページだけからそのアカウントを外す
+    # （同じ名前の別の選手が2ページあり、名前で外すと本人のページからも消えるとき。作業9 2026-12-26）
+    if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')):
+        for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv')):
+            fid = (r.get('name_ja') or '').strip()
+            if not re.fullmatch(r'[fn][0-9a-f]{5,9}', fid):
+                continue
+            if fid not in fout and len(OLDID.get(fid) or ()) == 1:
+                fid = next(iter(OLDID[fid]))
+            x = PRO.get(fid)
+            if not x:
+                continue
+            for key in ('x', 'ig'):
+                if (x['p'].get(key) or '').lower() == (r.get('handle') or '').lstrip('@').lower():
+                    x['p'].pop(key, None)
     fdates = collections.defaultdict(set)   # 選手ごとの、このサイトにある試合の日（名前だけの選手も）
     for e in ev:
         for b in bouts[e['event_id']]:
