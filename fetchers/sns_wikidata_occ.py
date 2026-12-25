@@ -35,6 +35,32 @@ Q = '''SELECT ?item ?ja ?birth ?x ?ig WHERE {
 }'''
 
 
+# 日本語の別名（skos:altLabel。リングネーム・旧姓など）も別の表に書く（作業9 2026-12-25 9回目）。build.py は別名ではより厳しく結ぶ
+Q_ALIAS = '''SELECT ?item ?alias WHERE {
+  ?item wdt:P106 wd:%s ; skos:altLabel ?alias .
+  FILTER(LANG(?alias) = "ja")
+  FILTER(EXISTS { ?item wdt:P2002 ?x . } || EXISTS { ?item wdt:P2003 ?ig . })
+}'''
+
+
+def alias_rows(res, rows):
+    """res: Q_ALIAS の結果。rows: rows_from の行。qid, name_ja（別名）, birth, kinds, x, instagram の行。
+    本名と同じ別名、2つ以上の項目に出る別名は載せない（fetchers/test_all.py で確かめる）。"""
+    byq = {r[0]: r for r in rows}
+    al = {}
+    for b in res:
+        q = b['item']['value'].rsplit('/', 1)[-1]
+        a = b['alias']['value'].strip()
+        if q in byq and a and a != byq[q][1]:
+            al.setdefault(a, set()).add(q)
+    out = []
+    for a in sorted(al):
+        if len(al[a]) == 1:
+            r = byq[next(iter(al[a]))]
+            out.append([r[0], a] + r[2:])
+    return out
+
+
 def ask(q):
     body = urllib.parse.urlencode({'query': q}).encode()
     for i in range(4):
@@ -110,6 +136,20 @@ def main():
         w.writerow(['qid', 'name_ja', 'birth', 'kinds', 'x', 'instagram'])
         w.writerows(rows)
     print('書いた項目', len(rows), 'X', sum(1 for r in rows if r[4]), 'Instagram', sum(1 for r in rows if r[5]))
+    ares = []
+    for kind, qs in occs.items():
+        for q in sorted(qs):
+            r = ask(Q_ALIAS % q)
+            if r:
+                ares += r
+            time.sleep(2)
+    arows = alias_rows(ares, rows)
+    if arows:
+        with open(os.path.join(HERE, 'data', 'sns', 'wikidata_occ_alias.tsv'), 'w', encoding='utf-8', newline='') as f:
+            w = csv.writer(f, delimiter='\t', lineterminator='\n')
+            w.writerow(['qid', 'name_ja', 'birth', 'kinds', 'x', 'instagram'])
+            w.writerows(arows)
+    print('別名の行', len(arows))
 
 
 if __name__ == '__main__':

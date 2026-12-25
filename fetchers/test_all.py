@@ -454,6 +454,12 @@ _woc.add([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'ja': {'value
 _woc.add([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'ja': {'value': '選手甲'}, 'ig': {'value': 'koh.ig'}}], 'kick', _it)
 assert _woc.rows_from(_it) == [['Q1', '選手甲', '1990-01-02', 'kick mma', 'koh', 'koh.ig']], _woc.rows_from(_it)
 print('Wikidata の SNS（職業が格闘技の項目）: 正常')
+_ar = _woc.alias_rows([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'alias': {'value': 'コウ'}},
+                       {'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'alias': {'value': '選手甲'}},
+                       {'item': {'value': 'http://www.wikidata.org/entity/Q9'}, 'alias': {'value': 'キュウ'}}],
+                      [['Q1', '選手甲', '1990-01-02', 'kick mma', 'koh', 'koh.ig']])
+assert _ar == [['Q1', 'コウ', '1990-01-02', 'kick mma', 'koh', 'koh.ig']], _ar
+print('Wikidata の SNS（職業が格闘技の項目の別名）: 正常')
 # 選手番号の無い Wikidata の項目を英字の名前と生年月日で結ぶ（sns_wikidata_en.py、毎月。作業9 2026-12-25 9回目）：
 # 名前（アクセント・記号を除く）と生年月日が両方同じで、どちらも1人だけ・選手ページが1つだけのものだけ
 import sns_wikidata_en as _wen

@@ -4734,11 +4734,22 @@ def main():
         # プロレスラー（pro）は立ち技以外の試合（総合・UWF・異種格闘技戦など）がある選手だけ（同じ名前のキックの選手に当たったため）
         kmap = {'mma': {'fight', 'kick'}, 'kick': {'fight', 'kick'}, 'pro': {'fight'}, 'boxing': {'boxing'}, 'bjj': {'bjj'}}
         nocc = 0
-        for r in read_tsv(_wocc):
+        # 日本語の別名（data/sns/wikidata_occ_alias.tsv。リングネームなど。作業9 2026-12-25 9回目）は、漢字・かなを含む3文字以上か、生年月日が両方にあって同じときだけ
+        _wocca = os.path.join(DATA, 'sns', 'wikidata_occ_alias.tsv')
+        _woccq = {r['qid']: norm(unicodedata.normalize('NFKC', r.get('name_ja') or '')) for r in read_tsv(_wocc)}
+        for r in read_tsv(_wocc) + [dict(r, _alias='1') for r in read_tsv(_wocca)]:
             nm = norm(unicodedata.normalize('NFKC', r.get('name_ja') or ''))
             fs = fbyname.get(nm) or set()
             if len(nm) < 2 or len(fs) != 1:
                 continue
+            if r.get('_alias'):
+                _lab = _woccq.get(r.get('qid') or '')
+                if _lab and fbyname.get(_lab):   # 本名の選手がサイトにいれば別名では結ばない（同じアカウントが2人に付かないように）
+                    continue
+                _f0 = next(iter(fs))
+                _b1, _b2 = _bkey(r.get('birth')), _bkey(SDBIRTH.get(_f0) or (PRO.get(_f0) or {}).get('p', {}).get('birth') or '')
+                if not ((_b1 and _b1 == _b2) or (len(nm) >= 3 and re.search(r'[\u4e00-\u9fff]', nm) and not (_b1 and _b2 and _b1 != _b2))):
+                    continue
             fid = next(iter(fs))
             if fid not in fout or not (set().union(*[kmap.get(k, set()) for k in (r.get('kinds') or '').split()]) & fkind[fid]):
                 continue
