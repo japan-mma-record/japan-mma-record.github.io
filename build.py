@@ -3527,6 +3527,10 @@ def main():
         if not hit and ps:   # 空白のあるローマ字の名前（作業G 2026-12-15）
             hit = [b for b in bouts.get(f['event_id'], []) if re.sub(r'[\s　]', '', str(f['match_no'])[5:]) in
                    (re.sub(r'[\s　]', '', (b.get('fighter1') or '') + (b.get('fighter2') or '')), re.sub(r'[\s　]', '', alias(b.get('fighter1') or '') + alias(b.get('fighter2') or '')))]
+        if not ps and str(f['match_no']).isdigit():
+            # 試合番号で書いた訂正で、その番号の試合が後から足された試合（CJI の 25試合目から〔ほかの出典の分〕など）のときは、サイトに出る番号で当てる。
+            # 書いた人はサイト（bouts.json）の番号を見て書くので、その番号の試合がちょうど1つのときだけ（作業5 2026-12-25。作業8 の CJI 1・2 の 20行など）
+            hit = [b for b in bouts.get(f['event_id'], []) if str(b.get('match_no')) == str(f['match_no'])]
         if len(hit) == 1 and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method', 'winner'):
             hit[0][f['field']] = f['value']
             FIXMISS.remove(f)
