@@ -3910,10 +3910,21 @@ def main():
             for _n in (1, 3):
                 if _r[_n] in fout and _r[_n + 1] and _jpn(_r[_n + 1]) and not _jpn(fout[_r[_n]][0]):
                     _alt[_r[_n]].add(re.sub(r'[\s　]+', '', _r[_n + 1]))
+    if os.environ.get('BJJ_PICKLE'):   # 確かめ用：finals に渡す値を保存して止める（作業5 2026-12-25）
+        import pickle
+        with open(os.environ['BJJ_PICKLE'], 'wb') as _fp:
+            pickle.dump((bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()},
+                         {e['event_id']: e['date'] for e in ev}, set(SPLITID),
+                         [(r['name'], r['to']) for r in read_tsv(os.path.join(DATA, 'bjj_same_page.tsv')) if r.get('name') and r.get('to')],
+                         [r['name'] for r in read_tsv(os.path.join(DATA, 'split_person.tsv')) if r.get('name')], dict(_alt), _GKT), _fp)
+        sys.exit(0)
     _fsame, _fmap = bjjsame.finals(bout_out, {k: v for k, v in PODIUM.items() if k in ev_ids}, PF, {f: v[0] for f, v in fout.items()}, gkey,
                                    {e['event_id']: e['date'] for e in ev}, set(SPLITID),
                                    [(r['name'], r['to']) for r in read_tsv(os.path.join(DATA, 'bjj_same_page.tsv')) if r.get('name') and r.get('to')],
                                    [r['name'] for r in read_tsv(os.path.join(DATA, 'split_person.tsv')) if r.get('name')], alt=_alt)
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, 'bjj_same_manual_skip.tsv'), 'w', encoding='utf-8') as _fo:   # 手の行が当たらなかった理由（作業5 2026-12-25）
+        _fo.write('name\tto\treason\tpages\n' + ''.join('\t'.join(map(str, x)) + '\n' for x in bjjsame.MANUAL_LOG))
     for (k, i, n), f in _fsame.items():
         r = bout_out[k][i]
         for b in bouts.get(k, []):

@@ -274,6 +274,9 @@ def alike(a, b):
 _dk = lambda d: re.sub(r'[（(][^）)]*[）)]|\s', '', d or '')
 
 
+MANUAL_LOG = []   # finals() で手の行（bjj_same_page.tsv）が当たらなかった理由（名前, まとめ先, 理由, ページ）。build.py が _site/bjj_same_manual_skip.tsv に書く（作業5 2026-12-25）
+
+
 def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), splitnames=(), alt=None):
     """（1）同じ大会・同じ区分の同じ選手なのに、試合と入賞で選手ページの番号が違うもの：{(大会id, 試合の位置, 1か3): 入賞の番号}
     （2）同じ大会・同じ区分の試合と入賞から同じ人と分かる選手ページ：{消える番号: 残る番号}。
@@ -411,8 +414,11 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
         g = gkey(x.partition('@')[2]) if x not in byname else ''
         return [f for f in byname.get(_nm(x), ()) if not g or any(g in h for h in G[f])]
     skipped = []
+    MANUAL_LOG.clear()
     for x, y in manual:
         at = '@' in x + y and x not in byname
+        if not pick(x):
+            MANUAL_LOG.append((x, y, 'name_no_page', ''))
         for a in pick(x):
             if at and '@' in x and mixed(list({(v[1], _dk(v[2])): v for v in MW[a] if v[0]}.values())):
                 # 「名前@所属」の行で、その名前のページが帯・年齢の続かない2人以上のまざり（同じ名前のキッズと大人など）のときは、ページごとはまとめない
@@ -432,6 +438,7 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
             if not at and (len(byname[x]) > 1 or len(c) > 1) and not (x == y and len(byname[x]) == 2):   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ（同じ名前のページが2つだけで、その2つをまとめると書いてあるときは、所属の書き方が違ってもまとめる。作業H 10回目）
                 c = [f for f in c if gyms(f) & gyms(a)]
             if len(c) != 1:
+                MANUAL_LOG.append((x, y, f'to_pages_{len(c)}', a + ' ' + ','.join(c)))
                 continue
             b = c[0]
             while a in out:
@@ -445,6 +452,8 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
             if a.startswith('n'):
                 out[a] = b
                 cur[b].update({x: y for x, y in cur.get(a, {}).items() if x not in cur[b]})
+            else:
+                MANUAL_LOG.append((x, y, 'both_f', a + ' ' + b))
     for a, b, k, ix in pairs:
         a0, b0 = a, b
         while a in out:
