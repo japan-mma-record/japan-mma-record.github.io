@@ -4748,29 +4748,49 @@ def main():
                 g2f[u], f2g[fid] = fid, u
                 nname += 1
         print(f'gidstats の選手ページを英字の名前と試合の日で結んだ選手: {nname}')
-        while True:
-            votes = collections.defaultdict(collections.Counter)
-            for u, fid in list(g2f.items()):
-                for d_, ou in (GD.get(u) or ('', '', []))[2]:
-                    if ou in g2f or ou not in GD:
-                        continue
-                    opp = [o for dd, o in sfights.get(fid, ()) if _near(dd, d_)]
-                    if len(opp) == 1:
-                        votes[ou][opp[0]] += 1
-            new = 0
-            for ou, c in votes.items():
-                if len(c) != 1:
-                    continue
-                fid, nv = next(iter(c.items()))
-                if fid in f2g:
-                    continue
-                gdates = [d_ for d_, _o in GD[ou][2]]
-                ov = sum(1 for dd, _o in sfights.get(fid, ()) if any(_near(dd, g_) for g_ in gdates))
-                if ov >= 2:
-                    g2f[ou], f2g[fid] = fid, ou
-                    new += 1
-            if not new:
-                break
+
+        # 試合の日が1つしか合わない選手（このサイトに試合が1つだけの海外の選手など）は、カタカナの名前をローマ字にして gidstats の英字の名前と
+        # 似ているとき（0.6 以上）だけ結ぶ（作業9 2026-12-25 7回目。漢字の名前は比べられないので結ばない）
+        def _gsimp(s_):
+            s_ = re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s_ or '').encode('ascii', 'ignore').decode().lower())
+            for a_, b_ in (('ou', 'o'), ('oo', 'o'), ('uu', 'u'), ('aa', 'a'), ('ii', 'i'), ('ee', 'e'), ('mb', 'nb'), ('mp', 'np'), ('mm', 'nm'),
+                           ('jy', 'j'), ('sy', 'sh'), ('ty', 'ch'), ('si', 'shi'), ('ti', 'chi'), ('tu', 'tsu'), ('hu', 'fu'), ('v', 'b'), ('l', 'r')):
+                s_ = s_.replace(a_, b_)
+            return re.sub(r'(.)\1+', r'\1', s_)
+
+        def _gname_ok(fid, u):
+            ps_ = [p for p in re.split(r'[\s・･=＝“”"\'()（）.．]+', unicodedata.normalize('NFKC', (fout.get(fid) or [''])[0])) if p]
+            rs_ = [bjjsame.romaji(p) for p in ps_]
+            es_ = (GN.get(u) or '').split()
+            if not rs_ or not es_ or any(r_ is None for r_ in rs_):
+                return False
+            a_ = {_gsimp(''.join(rs_)), _gsimp(''.join(reversed(rs_)))}
+            b_ = {_gsimp(''.join(es_)), _gsimp(''.join(reversed(es_)))}
+            return max(difflib.SequenceMatcher(None, x_, y_).ratio() for x_ in a_ for y_ in b_) >= 0.6
+        for _minov in (2, 1):
+          while True:
+              votes = collections.defaultdict(collections.Counter)
+              for u, fid in list(g2f.items()):
+                  for d_, ou in (GD.get(u) or ('', '', []))[2]:
+                      if ou in g2f or ou not in GD:
+                          continue
+                      opp = [o for dd, o in sfights.get(fid, ()) if _near(dd, d_)]
+                      if len(opp) == 1:
+                          votes[ou][opp[0]] += 1
+              new = 0
+              for ou, c in votes.items():
+                  if len(c) != 1:
+                      continue
+                  fid, nv = next(iter(c.items()))
+                  if fid in f2g:
+                      continue
+                  gdates = [d_ for d_, _o in GD[ou][2]]
+                  ov = sum(1 for dd, _o in sfights.get(fid, ()) if any(_near(dd, g_) for g_ in gdates))
+                  if ov >= 2 or (_minov == 1 and ov >= 1 and _gname_ok(fid, ou)):
+                      g2f[ou], f2g[fid] = fid, ou
+                      new += 1
+              if not new:
+                  break
         ngid = 0
         _ngh = {(r['handle'] or '').lower() for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')) else set()
         _hc = collections.Counter(v.lower() for u, fid in g2f.items() for v in (GD.get(u) or ('', '', []))[:2] if v)   # 2人以上の選手に結んだアカウントは付けない
