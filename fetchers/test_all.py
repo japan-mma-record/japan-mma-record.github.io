@@ -2586,3 +2586,6 @@ print('階級の欄のかっこの片方 ok')
 import sherdog_match as _smt126   # noqa: E402
 assert _smt126._mma('') and _smt126._mma('アマチュア（MMA）') and _smt126._mma('特別ルール') and not _smt126._mma('キック')
 print('突き合わせの MMA のルール ok')
+# 決まり手のかっこの片方だけのもの（「TKO（（鼻骨骨折）」など。作業5 2026-12-26）
+assert _methods.tidy('TKO（（鼻骨骨折）') == 'TKO（鼻骨骨折）' and _methods.tidy('KO（左フック）') == 'KO（左フック）'
+print('決まり手のかっこの片方 ok')
