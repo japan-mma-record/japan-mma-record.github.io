@@ -4732,6 +4732,13 @@ def main():
                 k_ = _ek(m.group(1).replace('-', ' '))
                 if k_:
                     _sdk[k_].add(fid)
+        # 英字だけの名前の選手（海外の大会の名前のままの選手）と、選手ページの英字の名前（p['en']）も使う（作業9 2026-12-25 7回目）
+        for fid, v_ in fout.items():
+            for s_ in ((v_ or [''])[0], ((PRO.get(fid) or {}).get('p') or {}).get('en') or ''):
+                if s_ and re.fullmatch(r"[A-Za-zÀ-ÿĀ-žḀ-ỿ .'\-]+", s_):
+                    k_ = _ek(s_)
+                    if k_:
+                        _sdk[k_].add(fid)
         _gk = collections.defaultdict(list)
         for u, nm_ in GN.items():
             k_ = _ek(nm_)
@@ -4747,7 +4754,7 @@ def main():
                 continue
             gdates = [d_ for d_, _o in GD[u][2]]
             ov = len({dd for dd, _o in sfights.get(fid, ()) if any(_near(dd, g_) for g_ in gdates)})
-            if ov >= 2:
+            if ov >= 1:   # 英字の名前がどちらも1人だけで同じなら、試合の日が1つ合えば結ぶ（作業9 2026-12-25 7回目。前は2つ）
                 g2f[u], f2g[fid] = fid, u
                 nname += 1
         print(f'gidstats の選手ページを英字の名前と試合の日で結んだ選手: {nname}')
