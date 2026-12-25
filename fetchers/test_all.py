@@ -454,6 +454,21 @@ _woc.add([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'ja': {'value
 _woc.add([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'ja': {'value': '選手甲'}, 'ig': {'value': 'koh.ig'}}], 'kick', _it)
 assert _woc.rows_from(_it) == [['Q1', '選手甲', '1990-01-02', 'kick mma', 'koh', 'koh.ig']], _woc.rows_from(_it)
 print('Wikidata の SNS（職業が格闘技の項目）: 正常')
+# 選手番号の無い Wikidata の項目を英字の名前と生年月日で結ぶ（sns_wikidata_en.py、毎月。作業9 2026-12-25 9回目）：
+# 名前（アクセント・記号を除く）と生年月日が両方同じで、どちらも1人だけ・選手ページが1つだけのものだけ
+import sns_wikidata_en as _wen
+_it = {}
+_wen.collect([{'item': {'value': 'Q1'}, 'en': {'value': 'José Ánderson-Silva'}, 'birth': {'value': '1990-01-02T00:00:00Z'}, 'ig': {'value': 'jose_ig'}},
+              {'item': {'value': 'Q2'}, 'en': {'value': 'Same Name'}, 'birth': {'value': '1991-01-01T00:00:00Z'}, 'x': {'value': 'sn1'}},
+              {'item': {'value': 'Q3'}, 'en': {'value': 'Same Name'}, 'birth': {'value': '1991-01-01T00:00:00Z'}, 'x': {'value': 'sn2'}},
+              {'item': {'value': 'Q4'}, 'en': {'value': 'Other Person'}, 'birth': {'value': '1992-03-04T00:00:00Z'}, 'x': {'value': 'op'}},
+              {'item': {'value': 'Q5'}, 'en': {'value': 'Birth Differs'}, 'birth': {'value': '1993-01-01T00:00:00Z'}, 'x': {'value': 'bd'}}], _it)
+_r = _wen.match(_it, [('/fighter/Jose-Anderson-Silva-11', 'Jose Anderson Silva', '1990-01-02'), ('/fighter/Same-Name-12', 'Same Name', '1991-01-01'),
+                      ('/fighter/Other-Person-13', 'Other Person', '1992-03-04'), ('/fighter/Other-Person-14', 'Other  Person', '1992-03-04'),
+                      ('/fighter/Birth-Differs-15', 'Birth Differs', '1993-01-02')],
+                {'11': {'n1'}, '12': {'n2'}, '13': {'n3'}, '14': {'n4'}, '15': {'n5'}})
+assert _r == [['n1', '11', '', 'jose_ig', 'Q1']], _r
+print('Wikidata の SNS（英字の名前と生年月日）: 正常')
 # 記録サイト gidstats の選手ページ（sns_gidstats.py、毎月。作業9 2026-12-25）：ld+json の sameAs の SNS と、試合の日・相手（予定の試合は外す）
 import sns_gidstats as _gid
 _h = '''<script type="application/ld+json">{"@type": "Person", "name": "Oleg Borisov", "sameAs": ["https://instagram.com/oleg_b", "https://ru.wikipedia.org/wiki/X"]}</script>

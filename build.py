@@ -4660,10 +4660,17 @@ def main():
     if WPSNS:
         print(f'Wikipedia の外部リンクから付けた SNS: {nwp}')
     # 次に、海外の選手：Wikidata の項目を海外の記録サイトの選手番号で結んだもの（data/sns/wikidata_sherdog.tsv、fetchers/sns_wikidata_sherdog.py。作業9 2026-12-25）。無い方だけ足す
+    # 選手番号の無い項目を英字の名前と生年月日で結んだもの（data/sns/wikidata_en.tsv、fetchers/sns_wikidata_en.py。作業9 2026-12-25 9回目）も同じ形で続けて読む
     _wsd = os.path.join(DATA, 'sns', 'wikidata_sherdog.tsv')
+    _wen = os.path.join(DATA, 'sns', 'wikidata_en.tsv')
+    _ngh_wd = {(r['handle'] or '').lower() for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')) else set()
     if os.path.exists(_wsd):
         nsd = 0
-        for r in read_tsv(_wsd):
+        for r in read_tsv(_wsd) + (read_tsv(_wen) if os.path.exists(_wen) else []):
+            if (r.get('x') or '').lower() in _ngh_wd:
+                r = dict(r, x='')
+            if (r.get('instagram') or '').lower() in _ngh_wd:
+                r = dict(r, instagram='')
             fid = r['fighter_id']
             if fid not in fout and len(OLDID.get(fid) or ()) == 1:
                 fid = next(iter(OLDID[fid]))
