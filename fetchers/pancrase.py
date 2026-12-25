@@ -107,7 +107,7 @@ def run(years=None, dry=False):
         except Exception as e:
             print(f'[パンクラス] {yy}年の一覧が読めません: {e}')
             continue
-        pages = sorted({u for u in links(idx, idx_url) if re.search(rf'/data/result/{yy}/\d{{4}}[a-z]?\.html$', u)})
+        pages = sorted({u for u in links(idx, idx_url) if re.search(rf'/data/result/{yy}/\d{{4}}[a-z]*\.html$', u)})
         for u in pages:
             if is_known(u, known):
                 continue
@@ -119,7 +119,7 @@ def run(years=None, dry=False):
             if not ev or not bouts:
                 print(f'[パンクラス] 結果なし（まだ未掲載か、ページの形が変わった可能性）: {u}')
                 continue
-            ev['event_id'] = 'a-pancrase-' + re.sub(r'\D', '', ev['date']) + '-' + re.search(r'(\d{4}[a-z]?)\.html$', u).group(1)
+            ev['event_id'] = 'a-pancrase-' + re.sub(r'\D', '', ev['date']) + '-' + re.search(r'(\d{4}[a-z]*)\.html$', u).group(1)
             for b in bouts:
                 b['event_id'] = ev['event_id']
             if not dry:
