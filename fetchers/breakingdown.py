@@ -83,11 +83,22 @@ EVENTS = {
     '2026-10-31': ('BreakingDown LEGEND FIGHT', '都内某所'),
     '2026-12-13': ('BreakingDown22', 'GLION ARENA KOBE'),
 }
-# 見出しにルールの無い試合の決まり（'MMA' か 'キック'）。第1回〜第3回は「1分間のMMA大会」（eFight の記事の題名・Wikipedia）
-# 第4回〜BreakingDown9.5（2023年10月8日）も記事の見出しにルールが無いが、一本・パウンドでの決着があり（BreakingDown4 の腕十字、5 のパウンド、7 の一本）、
-# グラウンドを10秒まで認める BreakingDown の MMA のルールなので MMA にする。BreakingDown10（2023年11月23日）からは見出しに「キックルール」が付き、
-# MMA の試合には「MMAルール」と書かれるので、それより後の書いていない試合はキックにする（rule_of）
-MMA_UNTIL = '2023-10-08'
+# 見出しにルールの無い試合の決まり（'MMA' か 'キック'）。第1回〜第3回は「1分間のMMA大会」（eFight の記事の題名・Wikipedia）。
+# 第4回からは立ち技（キック）のルールが基本（日本語版 Wikipedia「BreakingDown 出場者一覧」の「ルールの変遷」：「『BreakingDown4』（第4回大会）以降は
+# キックボクシング（立ち技）ルールを基本ルールとしている」）。BreakingDown4〜9.5 は記事の見出しにルールが無いので、MMA の試合は同じ記事の
+# 大会ごとの結果表で「MMA」と書かれた試合（MMA_BOUTS。breakingdown-result.com/archive/ の「（MMA）」と全部同じ16試合）だけにする。
+# 一本・パウンドで決着した試合（BreakingDown4 の腕十字、5 のパウンド、7 の一本）はどれもこの16試合に入っている（作業14 2026-12-26。
+# 前は 2023-10-08 までを全部 MMA にしていた）
+MMA_UNTIL = '2021-11-27'
+MMA_BOUTS = {
+    ('2022-03-21', '池田大樹', '川島悠汰'), ('2022-03-21', '丸田喬仁', '安井飛馬'), ('2022-03-21', '啓之輔', '井土徹也'),
+    ('2022-07-17', 'I', '岡迫大誠'), ('2022-08-16', '岡迫大誠', 'としぞう'),
+    ('2022-11-03', '佐々木大', 'てる'), ('2022-11-03', 'ヒロヤ', '冨澤大智'),
+    ('2023-02-19', '舞杞維沙耶', 'エドポロキング'), ('2023-02-19', '樋口武大', '近藤優太'), ('2023-02-19', 'ポーランドの刺客', '安井飛馬'),
+    ('2023-02-19', '佐々木大', '川島悠汰'), ('2023-05-21', '安井飛馬', 'グレートサタ'), ('2023-05-21', 'ヒロヤ', 'ドンマイ川端'),
+    ('2023-05-21', '樋口武大', 'イ・サンイル'), ('2023-08-26', '樋口武大', '森'), ('2023-08-26', '舞杞維沙耶', 'リオ・リチャードソン'),
+}
+MMA_KEYS = {(d, frozenset((a, b))) for d, a, b in MMA_BOUTS}
 # 記事の印の付け間違いを手で直すもの（日付, 左の選手, 右の選手）→ 勝者（'1'・'2'）と理由
 FIXES = {
     ('2024-12-08', '安保璃紅', '杉村昴汰'): ('2', '全試合結果の記事は「〇安保璃紅 延長判定0-5 ●杉村昴汰」だが、同じ記事の見出し「璃紅が敗北」、速報の記事'
@@ -475,6 +486,8 @@ def add(cur, x, d, unknown, extra=False):
     if not re.search(r'MMA|総合|キック|立ち技|ボクシング|ベアナックル', x['head']):
         unknown.append((d, rule, x['head']))
     title = title_of(x['head'], d)
+    if (d, frozenset((x['fighter1'], x['fighter2']))) in MMA_KEYS and not re.search(r'MMA|総合', title):
+        title += ' / MMAルール'   # BreakingDown4〜9.5 の MMA の試合（MMA_BOUTS）
     cur['bouts'].append({'sb_id': cur['ev']['sb_id'], 'match_no': x['match_no'], 'label': x['label'], 'title': title, 'fighter1': x['fighter1'], 'gym1': '',
                          'fighter2': x['fighter2'], 'gym2': '', 'winner': x['winner'], 'method': x['method'], 'round': x['round'], 'time': x['time'], 'video': ''})
     return True

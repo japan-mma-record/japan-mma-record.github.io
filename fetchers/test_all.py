@@ -946,7 +946,8 @@ assert b[0]['fighter1'] == 'YURA' and b[0]['winner'] == '1' and b[0]['method'] =
 assert [x for x in b if x['fighter1'] == 'HIROTO'][0]['method'] == '判定4-1'   # 記事の票の並びにかかわらず多い方を先に
 assert [x for x in b if x['fighter1'] == '金剛駿'][0]['winner'] == 'nc'
 assert breakingdown.rule_of('バンタム級ワンマッチ MMAルール 61kg以下', '2026-12-13') == 'MMA'
-assert breakingdown.rule_of('ミドル級ワンマッチ 84kg以下', '2022-11-03') == 'MMA' and breakingdown.rule_of('バンタム級 ワンマッチ', '2025-05-10') == 'キック'
+assert breakingdown.rule_of('ミドル級ワンマッチ 84kg以下', '2021-11-27') == 'MMA' and breakingdown.rule_of('ミドル級ワンマッチ 84kg以下', '2022-11-03') == 'キック' and breakingdown.rule_of('バンタム級 ワンマッチ', '2025-05-10') == 'キック'   # BD4 からはキックが基本（MMA は MMA_BOUTS。作業14 2026-12-26）
+assert ('2022-11-03', frozenset(('佐々木大', 'てる'))) in breakingdown.MMA_KEYS and len(breakingdown.MMA_BOUTS) == 16
 assert breakingdown.method_of('一本 50秒 ※腕十字', '2') == ('一本（腕十字）', '', '0:50')
 assert breakingdown.method_of('延長0-3', '2') == ('延長判定3-0', '', '')
 bm = breakingdown.better_method   # 全試合結果と速報の記事（作業E 9回目）
