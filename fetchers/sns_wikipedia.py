@@ -247,7 +247,7 @@ FIGHT_WORD = re.compile(r'\[\[\s*(?:Category|カテゴリ)\s*:[^\]]*(?:格闘家
 
 
 def main_names():
-    """data/sns/wiki_names.txt の選手の名前（このサイトに1人だけの名前で、柔術以外の試合が3つ以上〔初めは5つ以上〕・SNS がまだ無い選手。漢字を含む3字以上の名前と、「・」のある5字以上のカタカナの名前。作業9 が作る）の
+    """data/sns/wiki_names.txt の選手の名前（このサイトに1人だけの名前で、柔術以外の試合が3つ以上〔初めは5つ以上。9回目は2つ以上で、前の一覧に無かった名前だけ〕・SNS がまだ無い選手。漢字を含む3字以上の名前と、「・」のある5字以上のカタカナの名前。作業9 が作る）の
     「名前」「名前 (格闘家)」の記事から集める（作業9 2026-12-25）。data/sb_wiki の戦績表に入っていない記事の選手のため。
     同じ名前の別人の記事を避けるため、カテゴリに「格闘家」「キックボクサー」「プロレスラー」などが無い記事は使わない（本文に「キックボクシング」とあるだけの歌手の記事に当たったため）。→ data/sns/official_jawiki_names.tsv"""
     titles = {}
@@ -256,6 +256,8 @@ def main_names():
         if nm:
             titles.setdefault(nm, nm)
             titles.setdefault(nm + ' (格闘家)', nm)
+            titles.setdefault(nm + ' (キックボクサー)', nm)   # 作業9 2026-12-25 9回目：曖昧さ回避の括弧の多い2つも
+            titles.setdefault(nm + ' (ボクサー)', nm)
     run_titles(titles, FIGHT_WORD, os.path.join(HERE, 'data', 'sns', 'official_jawiki_names.tsv'), keep_old=True)
 
 
