@@ -4764,7 +4764,7 @@ def main():
         _ngh = {(r['handle'] or '').lower() for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')) else set()
         _hc = collections.Counter(v.lower() for u, fid in g2f.items() for v in (GD.get(u) or ('', '', []))[:2] if v)   # 2人以上の選手に結んだアカウントは付けない
         for u, fid in g2f.items():
-            if fid in anchors0:
+            if fid in anchors0 or u not in GD:
                 continue
             x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
             for key, val in (('x', (GD.get(u) or ('', ''))[0]), ('ig', (GD.get(u) or ('', ''))[1])):
