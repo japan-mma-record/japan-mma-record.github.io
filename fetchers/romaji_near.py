@@ -55,6 +55,15 @@ def main():
         if len(kn) == 2 and r.get('gym'):
             R[z(r['name'])].add(tuple(toks(rom(kn[0]) + ' ' + rom(kn[1]))))
             T[z(r['name'])].add(r['gym'])
+    # トライフォースの帯の昇格者の一覧（bjj_readings.tsv の住所に支部の名前）。所属を「トライフォース＋支部」とする
+    TFJ = {'ojima': '大島', 'gotanda': '五反田', 'ikebukuro': '池袋', 'shinjuku': '新宿', 'akasaka': '赤坂', 'osaka': '大阪', 'yokohama': '横浜',
+           'shiki': '志木', 'inzai': '印西', 'asakusabashi': '浅草橋', 'ageo': '上尾', 'okayama': '岡山', 'kix': 'KIX', 'tenma': '天満',
+           'izumi': '和泉', 'maebashi': '前橋', 'tsunashima': '綱島', 'utsunomiya': '宇都宮', 'kamata': '蒲田', 'awaji': '淡路', 'iwade': '岩出', 'tokorozawa': '所沢'}
+    for r in rows('bjj_readings.tsv'):
+        m = re.search(r'promotion-members-list/tri-force-([a-z]+)', r[2] if len(r) > 2 else '')
+        if m and m[1] in TFJ:
+            T[z(r[0])].add('トライフォース' + TFJ[m[1]])
+            T[z(r[0])].add('Tri-force ' + m[1].title())
     M = collections.defaultdict(set)
     for r in csv.DictReader(open(os.path.join(DATA, 'en_links.tsv'), encoding='utf-8'), delimiter='\t'):
         for t in T.get(z(r['name_ja']), ()):
