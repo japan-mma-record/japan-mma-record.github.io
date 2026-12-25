@@ -15,7 +15,9 @@ BASE = 'https://gidstats.com'
 BUDGET = 55 * 60
 # 出場選手を先に読む団体（gidstats の大会一覧の promotion の値 → 大会のページの住所の頭）
 PROMOS = {'RIZIN': r'(?:super_)?rizin', 'UFC': r'ufc', 'Bellator': r'bellator', 'Brave CF': r'brave', 'Cage Warriors FC': r'cage_warriors', 'UAE Warriors': r'uae_warriors', 'ARES FC': r'ares',
-          '/events/lfa/': r'lfa', '/events/pfl/': r'pfl', '/events/oktagon/': r'oktagon', '/events/ksw/': r'ksw'}
+          '/events/lfa/': r'lfa', '/events/pfl/': r'pfl', '/events/oktagon/': r'oktagon', '/events/ksw/': r'ksw',
+          # このサイトでこの半年に試合があるのに SNS の付いていない海外の選手が多い団体（作業9 2026-12-25 8回目。一覧が無ければ 0 件で先へ進む）
+          'ACA': r'aca', '/events/aca/': r'aca', 'ONE Championship': r'one', '/events/one/': r'one', 'Black Combat': r'black_combat', '/events/black-combat/': r'black'}
 
 
 def norm_url(u):
