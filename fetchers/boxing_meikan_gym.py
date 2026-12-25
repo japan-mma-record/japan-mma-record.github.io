@@ -63,6 +63,9 @@ def observations(folders):
     return obs
 
 
+NONEAR = False   # --no-near：②（前後の試合の所属が同じ）を使わない。その日の行と選手ページの移籍の流れだけ（作業6 2026-12-25）
+
+
 def find(obs, name, date):
     L = obs.get(M.nk(re.sub(r'\s*\(.*', '', name or '')))
     if not L:
@@ -73,6 +76,8 @@ def find(obs, name, date):
         if len(gs) == 1:
             o = same[0]
             return o[1], o[2], f'名鑑の相手の選手の戦績の {o[0]} の行の括弧（その日の所属）'
+        return None
+    if NONEAR:
         return None
     bef = [o for o in L if o[0] < date and M.days(o[0], date) <= 730]
     aft = [o for o in L if o[0] > date and M.days(o[0], date) <= 730]
@@ -308,4 +313,8 @@ def run(folders):
 
 
 if __name__ == '__main__':
-    run(sys.argv[1:])
+    a = sys.argv[1:]
+    if '--no-near' in a:
+        a.remove('--no-near')
+        NONEAR = True
+    run(a)
