@@ -10,6 +10,9 @@ on:
       fresh:
         description: '前回の分を残さず作り直すなら --fresh'
         default: ''
+      shooto_from:
+        description: '修斗の選手ページを何番から下へ見るか（空なら 4000。35分で約1,500人なので、古い選手は 650 などから）'
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -53,6 +56,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 40
       - run: python3 fetchers/sns_official.py shooto ${{ github.event.inputs.fresh }}
+        env:
+          SHOOTO_FROM: ${{ github.event.inputs.shooto_from }}
         if: ${{ !github.event.inputs.only || contains(github.event.inputs.only, 'shooto') }}
         continue-on-error: true
         timeout-minutes: 40

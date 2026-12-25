@@ -241,7 +241,8 @@ _SH = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookie
 def shooto():
     out = []
     miss = 0
-    for i in range(4000, 0, -1):   # 番号の大きい（新しい）選手から
+    start = int(os.environ.get('SHOOTO_FROM') or 4000)   # 前の回で取り切れなかった番号から続けるとき（作業11 2026-12-26。35分で約1,500人しか見られないため）
+    for i in range(start, 0, -1):   # 番号の大きい（新しい）選手から
         if late() or miss > 600:
             break
         u = f'https://shooto-mma.com/fighters/?id={i}'
