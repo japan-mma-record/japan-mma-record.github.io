@@ -4669,7 +4669,7 @@ def main():
     # 結ぶのは、その相手の試合の日がこのサイトの試合の日と2つ以上合うときだけ。ng.tsv のアカウントは付けない
     _gid = os.path.join(DATA, 'sns', 'gidstats.tsv')
     if os.path.exists(_gid):
-        GD = {}
+        GD, GN = {}, {}
         for r in read_tsv(_gid):
             fl = []
             for p_ in (r.get('fights') or '').split(';'):
@@ -4677,6 +4677,7 @@ def main():
                     d_, o_ = p_.split(':', 1)
                     fl.append((d_, o_))
             GD[r['url']] = (r.get('x') or '', r.get('instagram') or '', fl)
+            GN[r['url']] = r.get('name') or ''
         sfights = collections.defaultdict(list)
         for e in ev:
             for b in bouts[e['event_id']]:
@@ -4700,6 +4701,41 @@ def main():
                 u = 'https://gidstats.com/fighters/' + m.group(1)
                 g2f[u], f2g[fid] = fid, u
         anchors0 = set(g2f.values())
+        # 出発点を増やす：gidstats の英字の名前が、海外の記録サイトの選手番号で結んだ選手（data/sherdog/fighter_map.tsv）の名前と同じで、
+        # 試合の日が2つ以上合う選手（RIZIN・UFC などの日本の選手。作業9 2026-12-25）。名前はどちらも1人だけのときだけ
+        def _ek(s_):
+            s_ = unicodedata.normalize('NFKD', s_ or '').encode('ascii', 'ignore').decode().lower()
+            t_ = re.findall(r'[a-z]+', s_)
+            return ' '.join(sorted(t_)) if len(t_) >= 2 else ''
+        _sdk = collections.defaultdict(set)
+        for r in read_tsv(os.path.join(DATA, 'sherdog', 'fighter_map.tsv')):
+            m = re.match(r'/fighter/(.+)-\d+$', r.get('url') or '')
+            fid = r['fighter_id']
+            if fid not in fout and len(OLDID.get(fid) or ()) == 1:
+                fid = next(iter(OLDID[fid]))
+            if m and fid in fout:
+                k_ = _ek(m.group(1).replace('-', ' '))
+                if k_:
+                    _sdk[k_].add(fid)
+        _gk = collections.defaultdict(list)
+        for u, nm_ in GN.items():
+            k_ = _ek(nm_)
+            if k_:
+                _gk[k_].append(u)
+        nname = 0
+        for k_, us in _gk.items():
+            fs = _sdk.get(k_) or ()
+            if len(us) != 1 or len(fs) != 1:
+                continue
+            u, fid = us[0], next(iter(fs))
+            if u in g2f or fid in f2g:
+                continue
+            gdates = [d_ for d_, _o in GD[u][2]]
+            ov = len({dd for dd, _o in sfights.get(fid, ()) if any(_near(dd, g_) for g_ in gdates)})
+            if ov >= 2:
+                g2f[u], f2g[fid] = fid, u
+                nname += 1
+        print(f'gidstats の選手ページを英字の名前と試合の日で結んだ選手: {nname}')
         while True:
             votes = collections.defaultdict(collections.Counter)
             for u, fid in list(g2f.items()):
@@ -4725,15 +4761,20 @@ def main():
                 break
         ngid = 0
         _ngh = {(r['handle'] or '').lower() for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')) else set()
+        _hc = collections.Counter(v.lower() for u, fid in g2f.items() for v in GD[u][:2] if v)   # 2人以上の選手に結んだアカウントは付けない
         for u, fid in g2f.items():
             if fid in anchors0:
                 continue
             x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
             for key, val in (('x', GD[u][0]), ('ig', GD[u][1])):
-                if val and not x['p'].get(key) and val.lower() not in _ngh:
+                if val and not x['p'].get(key) and val.lower() not in _ngh and _hc[val.lower()] == 1:
                     x['p'][key] = val
                     ngid += 1
         print(f'gidstats の選手ページから付けた SNS: {ngid}（結んだ選手 {len(g2f) - len(anchors0)}）')
+        if os.environ.get('GID_DUMP'):  # 確かめ用：結んだ選手の一覧（作業9）
+            with open(os.environ['GID_DUMP'], 'w', encoding='utf-8') as f_:
+                for u, fid in g2f.items():
+                    f_.write(f"{u}\t{fid}\t{(fout.get(fid) or [''])[0]}\t{int(fid in anchors0)}\t{GD.get(u, ('', '', []))[1]}\n")
     # 次に、団体公式の選手ページの SNS（data/sns/official_*.tsv、fetchers/sns_official.py）。名前がちょうど同じで、その団体に試合があり、
     # その名前の選手が1人だけのときに付ける。Wikidata で付いたものは変えず、選手名鑑（FIGHT BASE）のものより優先する
     def _pkey(pr):
