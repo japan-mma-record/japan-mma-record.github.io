@@ -2318,8 +2318,14 @@ def load():
             elif (events.get(k) or {}).get('promotion') in bjjp:   # 柔術はカテゴリー名をそのまま（ルール名は書かない）
                 b['weight'] = re.sub(r'\s*[・/]\s*柔術\s*[（(][^）)]*ルール[）)]|\s*[・/]\s*柔術ルール', '', b.get('weight') or '').strip()
                 if b['weight']:   # 区分名を日本語の同じ書き方にそろえる（divja.py）
-                    w0, _, rest = b['weight'].partition('・')
-                    b['weight'] = div_ja(w0) + ('・' + rest if rest else '')
+                    # かっこの中の「・」では分けない（「無差別（帯・体重の区分なし）」が「オープンクラス・体重の区分なし）」になっていた 30試合。作業5 2026-12-26）
+                    _w, _d = b['weight'], 0
+                    _i = next((i for i, ch in enumerate(_w) if (_d := _d + (ch in '（(') - (ch in '）)')) == 0 and ch == '・'), -1)
+                    w0, rest = (_w[:_i], _w[_i + 1:]) if _i >= 0 else (_w, '')
+                    w1 = div_ja(w0)
+                    if re.search(r'[（(]', w0) and w1 != w0 and not re.search(r'[（(]', w1):   # かっこの中のことば（区分の説明）は残す
+                        w1 += w0[re.search(r'[（(]', w0).start():]
+                    b['weight'] = w1 + ('・' + rest if rest else '')
             elif (events.get(k) or {}).get('promotion') in KARATE:   # 極真は区分（男子・女子）をそのまま残す（作業K）
                 b['weight'] = (b.get('weight') or '').replace(' ', '・', 1)
             else:

@@ -8,6 +8,7 @@
   柔術で試合0の大会 … 柔術の大会（j・m で始まる大会と、試合が全部柔術の大会）のうち、試合（トーナメント表）が1つもないもの
   海外の記録サイトの日本の大会の突き合わせ率 … data/sherdog の日本で開かれた大会・試合のうち、bout_map.tsv で結びついたもの（あちらの記録から足した sd の大会も含む）
   シュートボクシングの2009年以前 … 団体が shoot_boxing で日付が2010年より前の大会と、その試合
+  空手・空道を除いた決まり手が空・R・時間が空 … ルールが「空手（フルコンタクト）」「空道・その他」の試合を除いた数（2026-12-26 から）
 """
 import csv
 import datetime
@@ -46,6 +47,9 @@ def main():
         if e[2] == 'shoot_boxing' and e[1] < '2010':
             sb_e += 1
             sb_b += len(nb)
+    # 空手（フルコンタクト）・空道の試合は出典（大会の結果の PDF・トーナメント表）に決まり手・R・時間が無いものが多く、足すと空きの数が増えて見える
+    # （2026-12-25〜26 に新極真会 約770・空道 約2,100試合が入り、決まり手が空 2,451→4,641 になった）。それを除いた数も出す（最後の列。作業5 2026-12-26）
+    nk = [b for b in bt if b[11] not in ('空手（フルコンタクト）', '空道・その他')]
     gyms = sum(1 for b in bt for k in (16, 17) if len(b) > k and b[k])
     sev = {r['url']: r for r in rows(os.path.join(D, 'sherdog', 'events.tsv'))}
     jp = {u for u, r in sev.items() if 'Japan' in (r.get('location') or '')}
@@ -66,7 +70,8 @@ def main():
     line = [f'{now}（{label}）' if label else now, len(ev), len(bt), sum(1 for e in ev if not e[4]),
             sum(1 for b in bt if b[5] == ''), sum(1 for b in bt if not b[6]), sum(1 for b in bt if not b[7] or not b[8]),
             f'{gyms / (2 * len(bt)) * 100:.1f}%', bjj0,
-            f'{em / len(ejp) * 100:.1f}%（{em}/{len(ejp)}）・{fm / len(fj) * 100:.1f}%（{fm}/{len(fj)}）', f'{sb_e}・{sb_b}', sum(1 for b in bt if b[11] == 'キック')]   # 最後の列：キックの試合数（90回目から）
+            f'{em / len(ejp) * 100:.1f}%（{em}/{len(ejp)}）・{fm / len(fj) * 100:.1f}%（{fm}/{len(fj)}）', f'{sb_e}・{sb_b}', sum(1 for b in bt if b[11] == 'キック'),
+            '・'.join(str(x) for x in (sum(1 for b in nk if not b[6]), sum(1 for b in nk if not b[7] or not b[8])))]   # 最後の列：キックの試合数（90回目から）
     with open(os.path.join(D, 'completion.tsv'), 'a', encoding='utf-8') as fp:
         fp.write('\t'.join(map(str, line)) + '\n')
     print('\t'.join(map(str, line)))
