@@ -14,7 +14,8 @@ UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 BASE = 'https://gidstats.com'
 BUDGET = 55 * 60
 # 出場選手を先に読む団体（gidstats の大会一覧の promotion の値 → 大会のページの住所の頭）
-PROMOS = {'RIZIN': r'(?:super_)?rizin', 'UFC': r'ufc', 'Bellator': r'bellator', 'Brave CF': r'brave', 'Cage Warriors FC': r'cage_warriors', 'UAE Warriors': r'uae_warriors', 'ARES FC': r'ares'}
+PROMOS = {'RIZIN': r'(?:super_)?rizin', 'UFC': r'ufc', 'Bellator': r'bellator', 'Brave CF': r'brave', 'Cage Warriors FC': r'cage_warriors', 'UAE Warriors': r'uae_warriors', 'ARES FC': r'ares',
+          '/events/lfa/': r'lfa', '/events/pfl/': r'pfl', '/events/oktagon/': r'oktagon', '/events/ksw/': r'ksw'}
 
 
 def norm_url(u):
@@ -85,12 +86,12 @@ def main():
     # 日本の選手が多い団体の大会の出場選手を先に読む（作業9 2026-12-25。RIZIN・UFC など。大会の一覧 → 大会のページ → 選手ページ）
     ev_seeds = []
     for promo in PROMOS:
-        t = get(BASE + '/events/?promotion=' + urllib.parse.quote(promo))
+        t = get(BASE + (promo if promo.startswith('/') else '/events/?promotion=' + urllib.parse.quote(promo)))
         time.sleep(1.5)
         if not isinstance(t, str):
             continue
         evs = list(dict.fromkeys(m for m in re.findall(r'href="(/events/[a-z0-9_]+-\d[\d-]*/)"', t) if re.match(r'/events/' + PROMOS[promo], m)))
-        for e in evs[:60]:
+        for e in evs[:30]:
             t2 = get(BASE + e)
             time.sleep(1.5)
             if not isinstance(t2, str):
