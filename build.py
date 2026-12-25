@@ -5047,6 +5047,7 @@ def main():
             OS[k]['ig'].add(r['instagram'])
     if OS:
         cand = collections.defaultdict(set)
+        candb = collections.defaultdict(set)   # 試合の欄に書かれた名前（リングネームなど。選手ページの名前が本名のとき）→ 選手番号（作業9 2026-12-26）
         for e in ev:
             for b in bouts[e['event_id']]:
                 for k in ('1', '2'):
@@ -5054,6 +5055,9 @@ def main():
                     if fid:
                         nmk = norm(unicodedata.normalize('NFKC', fighters.get(fid) or b.get(f'fighter{k}') or ''))
                         cand[(_pkey(e.get('promotion')), nmk)].add(fid)
+                        bnk = norm(unicodedata.normalize('NFKC', b.get(f'fighter{k}') or ''))
+                        if bnk and bnk != nmk:
+                            candb[(_pkey(e.get('promotion')), bnk)].add(fid)
                         if b.get('rule') not in ('柔術', 'グラップリング'):
                             cand[('any', nmk)].add(fid)   # DATA MMA（data/sns/official_datamma.tsv）は団体を問わず、柔術以外の試合がある同じ名前の選手が1人だけのとき
         wsfid = {fid for fid, x in PRO.items() if WSNS.get((x.get('w') or [{}])[0].get('page') or '')}
@@ -5077,6 +5081,30 @@ def main():
             if len(cand2.get(k2) or ()) == 1:
                 OS[('~',) + k2] = v
                 cand[('~',) + k2] = cand2[k2]
+        # 公式の名前がその団体の試合の欄の名前（リングネーム）と同じで、選手ページの名前（本名）とは違う選手も、
+        # その団体にその名前で出た選手が1人に決まり、同じ名前の選手ページがその団体に無いときは付ける
+        # （RIZIN の「ベンジャミン」＝水杉泰誠・「秀義」＝岡本秀義 など。作業9 2026-12-26）
+        _okd = {k2 for k2 in OS2 if len(cand2.get(k2) or ()) == 1}
+        _bk = collections.defaultdict(list)
+        for k, v in list(OS.items()):
+            if k[0] in ('~', 'any') or len(cand.get(k) or ()) or (k[0], _okey(k[1])) in _okd:
+                continue
+            fs = candb.get(k) or set()
+            if len(fs) == 1:
+                _bk[next(iter(fs))].append((k, v))
+        for fid, kvs in _bk.items():
+            # 2つの団体の公式で違うアカウントのときは決めない（RISE と RIZIN の「愛翔」など）
+            if len({(tuple(sorted(v['x'])), tuple(sorted(v['ig']))) for _k, v in kvs}) > 1:
+                continue
+            for k, v in kvs:
+                OS[('b',) + k] = v
+                cand[('b',) + k] = {fid}
+        print(f'団体公式の名前を試合の欄の名前（リングネーム）で結んだ選手: {sum(1 for k in OS if k[0] == "b")}')
+        if os.environ.get('SNS_B_DUMP'):  # 確かめ用（作業9）
+            with open(os.environ['SNS_B_DUMP'], 'w', encoding='utf-8') as f_:
+                for k in OS:
+                    if k[0] == 'b':
+                        f_.write(f"{k[1]}\t{k[2]}\t{next(iter(cand[k]))}\t{fighters.get(next(iter(cand[k]))) or ''}\t{','.join(OS[k]['x'])}\t{','.join(OS[k]['ig'])}\n")
         nos = 0
         for k, v in OS.items():
             fs = cand.get(k) or set()
