@@ -434,6 +434,37 @@ def save(url, pdfurl, res):
         h.write(('url\tdate\tbouts\n' if new else '') + f"{url}\t{next(iter(res.values()))[1]}\t{n}\n")
 
 
+def entries(h, url, date):
+    """大会のページのエントリーリスト（「漢字 名前<span class="mahodon">カナ</span>…区分」と所属）を data/auto/kok_entries/entrants.tsv に足す。
+    fetchers/en_links.py が、読みと所属として ASJJF などのローマ字のキッズをつなぐのに使う（作業10 2026-12-25）"""
+    rows = []
+    for m in re.finditer(r'<td class="td_white_mono puretan">(.*?)</td>\s*<td class="td_white_mono revicutt">(.*?)</td>', h, re.S):
+        a, g = m[1], html.unescape(re.sub('<[^>]+>', '', m[2])).strip()
+        nm = html.unescape(re.sub(r'<span.*', '', a, flags=re.S)).strip()
+        kn = re.search(r'class="mahodon">(.*?)</span>', a)
+        dv = re.findall(r'class="raotoge">(.*?)</span>', a)
+        rows.append((date, url.rstrip('/').rsplit('/', 1)[-1], nm, kn[1].strip() if kn else '', dv[-1] if dv else '', g, url))
+    # 2026年9月の大会（DEGI KIDS 2026）からの選手の札「ENTRY」：<h1>名前</h1><h2>カナ</h2><span class="dsdfdsdfd">所属</span>
+    for m in re.finditer(r'<h1>([^<]+)</h1>\s*<h2>([^<]*)</h2>\s*<span class="dsdfdsdfd">([^<]*)</span>', h):
+        r = (date, url.rstrip('/').rsplit('/', 1)[-1], html.unescape(m[1]).strip(), html.unescape(m[2]).strip(), '', html.unescape(m[3]).strip(), url)
+        if r not in rows:
+            rows.append(r)
+    if not rows:
+        return 0
+    d = os.path.join(ROOT, 'data', 'auto', 'kok_entries')
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, 'entrants.tsv')
+    have = {tuple(r.values()) for r in read(p)}
+    new = not os.path.exists(p)
+    with open(p, 'a', encoding='utf-8') as f:
+        if new:
+            f.write('date\tevent\tname\tkana\tdivision\tgym\tsource_url\n')
+        for r in rows:
+            if r not in have:
+                f.write('\t'.join(x.replace('\t', ' ') for x in r) + '\n')
+    return len(rows)
+
+
 def main():
     dry = '--dry' in sys.argv
     os.makedirs(OUT, exist_ok=True)
@@ -478,6 +509,7 @@ def main():
             continue
         if not dry:
             save(u, pu, res)
+            print('エントリーリスト', entries(t, u, date))
 
 
 if __name__ == '__main__':

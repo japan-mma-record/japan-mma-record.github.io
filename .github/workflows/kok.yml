@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/auto/kok data/auto/kok_bracket
+          git add data/auto/kok data/auto/kok_bracket data/auto/kok_entries
           git diff --cached --quiet && exit 0
           git commit -m "KOK の大会の公式結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
