@@ -95,7 +95,7 @@ def main():
             continue
         m = re.search(r'<title>([^<]*)', t)
         nm = re.sub(r'\s*-\s*ONE Championship.*$', '', re.sub(r'\s+', ' ', html.unescape(m.group(1))).strip()) if m else ''
-        nm = re.sub(r'[“"].*?[”"]', '', nm).strip()
+        nm = re.sub(r'\s+', ' ', re.sub(r'[“"].*?[”"]', ' ', nm)).strip()   # あだ名を外すときは空白を残す（「Akito“…”Nakashima」が AkitoNakashima にならないように。作業9 2026-12-25）
         if nm:
             names[u] = nm
     wtsv(os.path.join(D, 'one_names.tsv'), ['url', 'name_ja'], sorted(names.items()))
