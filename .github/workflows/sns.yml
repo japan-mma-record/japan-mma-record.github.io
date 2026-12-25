@@ -84,6 +84,20 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # この回が始まったあとに main に入った gidstats の行を消さないよう、main の行で無いものを足す（作業9 2026-12-26。-X theirs で 16行・454行が消えた）
+          git fetch -q origin main || true
+          for f in gidstats.tsv gidstats_miss.txt; do
+            git show origin/main:data/sns/$f > /tmp/main_$f 2>/dev/null || continue
+            python3 - data/sns/$f /tmp/main_$f <<'PY'
+          import sys
+          cur = [l for l in open(sys.argv[1], encoding='utf-8').read().split('\n') if l]
+          have = set(l.split('\t')[0] for l in cur)
+          add = [l for l in open(sys.argv[2], encoding='utf-8').read().split('\n') if l and l.split('\t')[0] not in have]
+          if add:
+              open(sys.argv[1], 'w', encoding='utf-8').write('\n'.join(cur + add) + '\n')
+          print(sys.argv[1], 'main から足した行', len(add))
+          PY
+          done
           git add data/sns
           git add data/wikidata_names.tsv 2>/dev/null || true
           git diff --cached --quiet && exit 0
