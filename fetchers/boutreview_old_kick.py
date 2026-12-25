@@ -90,6 +90,7 @@ def head_info(t, url=''):
             venue = re.sub(r'^[・\s]+', '', m[4]).strip()
             venue = re.sub(r'\s*[=＝(（]?\s*(観衆|開場|開始|試合開始).*$', '', venue).strip()
             venue = re.sub(r'\s*[「(（].*$', '', venue).strip()
+            venue = re.sub(r'\s*[【\[]\s*→.*$', '', venue).strip()   # 「後楽園ホール 【→大会前のカード紹介記事】 [→掲示板スレッド]」のリンクの文字（作業5 2026-12-26）
             if len(venue) > 60 or '。' in venue:
                 venue = ''
             around = ' '.join(lines[max(0, i - 6):i + 1])

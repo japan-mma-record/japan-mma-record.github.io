@@ -2572,3 +2572,6 @@ assert _b125.src_tokens('https://a.jp/x（「Venue: Gold Coast」。作業7） �
 print('大会の出典の住所だけ ok')
 assert _b125.pub_note('臼田育男が優勝（GBR の速報も同じ。作業15 2026-12-26）') == '臼田育男が優勝（GBR の速報も同じ）' and _b125.pub_note('時田隆成の初防衛戦（作業12 2026-12-26）') == '時田隆成の初防衛戦' and _b125.pub_note('王座獲得（初防衛は2010年）') == '王座獲得（初防衛は2010年）'
 print('タイトルの欄のメモ ok')
+import boutreview_old_kick as _bok   # noqa: E402
+assert _bok.head_info('<html><body><p>全日本キックボクシング連盟 ALL JAPAN KICKBOXING 2003 2nd.BOUT RED ZONE</p><p>2003年2月7日(金) 後楽園ホール 【→大会前のカード紹介記事】 [→掲示板・キックスレッド]</p></body></html>')[2] == '後楽園ホール'
+print('BOUTREVIEW の昔のキックの会場のリンクの文字 ok')
