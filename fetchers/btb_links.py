@@ -269,7 +269,8 @@ def auto():
     for num, date, title in bl.titles(months):
         if re.search('結果|入賞|優勝', title) and not re.search('ASJJF|SJJJF|JBJJF|RIZIN|レポ', title):
             print('題名', date, num, title)   # ログで、まだ入れていない大会の記事を探すため
-        if '結果' in title and re.search('ASJJF|SJJJF|SJJIF|IBJJF|DUMAU|ドゥマウ|アジア(ン)?・?(オープン|選手権)', title, re.I) and date:
+        # JJFJ（日本柔術連盟）の大会（ヒクソン・グレイシー杯・イースト／ウェスト・ジャパン・ジャパンオープン・JJFJ の全日本）も読む（公式の入賞はローマ字だけ。作業10 2026-12-25）
+        if '結果' in title and re.search('ASJJF|SJJJF|SJJIF|IBJJF|DUMAU|ドゥマウ|アジア(ン)?・?(オープン|選手権)|JJFJ|ヒクソン|グレイシー杯|(イースト|ウェスト|サウス)・?ジャパン|ジャパン・?オープン', title, re.I) and date:
             u = bl.BASE + num + '.html'
             page = fetch(u)
             page = page.decode('euc-jp', 'replace') if isinstance(page, bytes) else page
