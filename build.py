@@ -2173,8 +2173,13 @@ def load():
             n0 = len(bouts[main['event_id']])
             # 同じ日の同じ名前の大会（RISE 公式に同じ大会の結果ページが2つある RISE WEST.12 など）は、同じ組み合わせの試合を重ねない（91回目）
             have = {frozenset((norm(x['fighter1']), norm(x['fighter2']))) for x in bouts[main['event_id']]} if gap == 0 else set()
+            # 日付のずれた Wikipedia の記事だけが出典の大会（KING OF KINGS TOUITSU 2008-12-23 が「河野雄大」の記事では12月26日）は、
+            # 同じ2人（書き方違い：末広／末廣）で同じ勝ち方の試合を重ねない（作業5 2026-12-26）
+            _wonly = all('wikipedia.org' in t for t in (o.get('sources') or '').split() if t.startswith('http')) and (o.get('sources') or '').strip()
+            _aw = lambda x: (frozenset((norm(alias(x['fighter1'])), norm(alias(x['fighter2'])))), {'1': norm(alias(x['fighter1'])), '2': norm(alias(x['fighter2']))}.get(str(x.get('winner') or ''), str(x.get('winner') or '')))
+            have_w = {_aw(x) for x in bouts[main['event_id']]} if gap > 0 and _wonly else set()
             for i, x in enumerate(bouts.pop(o['event_id'], [])):
-                if frozenset((norm(x['fighter1']), norm(x['fighter2']))) in have:
+                if frozenset((norm(x['fighter1']), norm(x['fighter2']))) in have or (have_w and _aw(x) in have_w):
                     continue
                 _old = (o['event_id'], str(x.get('match_no') or ''))
                 x['event_id'] = main['event_id']
