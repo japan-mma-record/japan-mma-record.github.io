@@ -246,6 +246,9 @@ def bxper(n, d):
     return n
 
 
+SD_NAME = {}   # 海外の記録サイトの選手番号 → (選手番号, 名前)。add_sherdog_only が作る（作業9 2026-12-25）
+
+
 def add_sherdog_only(site, events, bouts, fighters, today=None):
     """海外の記録サイトにしか無い日本の大会を、あちらの記録を出典として自動で足す（2026-12-09・66回目。年明けから Claude が手で足さなくなるため）。
     足すのは、日本で開かれた大会（と、これまで続けて載せてきた海外の団体の大会）で、日付が site.json の sherdog_auto_from（なければ 2026-11-01）から3日前までのもの、勝者の入った試合があり、
@@ -333,6 +336,9 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
                     b[f'fighter{k}_id'], b[f'fighter{k}'] = '', nid2name[fid]
                 else:
                     b[f'fighter{k}_id'], b[f'fighter{k}'] = '', alias(f[nk])
+                _sdn = re.search(r'-(\d+)$', f[uk] or '')
+                if _sdn:   # 海外の記録サイトの選手番号 → この大会での名前（団体公式の SNS を番号で結ぶため。作業9 2026-12-25）
+                    SD_NAME.setdefault(_sdn.group(1), (b[f'fighter{k}_id'], b[f'fighter{k}']))
             bouts[eid].append(b)
         added.append(eid)
         sdadd.add((promo, d))
@@ -4634,6 +4640,26 @@ def main():
                     x['p'][key] = r[col]
                     nsd += 1
         print(f'Wikidata（海外の記録サイトの選手番号）から付けた SNS: {nsd}')
+    # 次に、OKTAGON 公式の選手ページの SNS（data/sns/oktagon.tsv、fetchers/sns_oktagon.py。作業9 2026-12-25）。海外の記録サイトの選手番号で結ぶ。
+    # このサイトの選手番号が無い（あちらにしかない大会の選手）ときは、その大会での名前から選手番号を出す。無い方だけ足す
+    _okt = os.path.join(DATA, 'sns', 'oktagon.tsv')
+    if os.path.exists(_okt):
+        nok = 0
+        for r in read_tsv(_okt):
+            fid = r.get('fighter_id') or ''
+            if not fid and SD_NAME.get(r.get('sd_id') or ''):
+                fid0, nm0 = SD_NAME[r['sd_id']]
+                fid = fid0 or ('n' + hashlib.md5(norm(nm0).encode()).hexdigest()[:9] if (nm0 or '').strip() else '')
+            if fid not in fout and len(OLDID.get(fid) or ()) == 1:
+                fid = next(iter(OLDID[fid]))
+            if not fid or fid not in fout:
+                continue
+            x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
+            for key, col in (('x', 'x'), ('ig', 'instagram')):
+                if r.get(col) and not x['p'].get(key):
+                    x['p'][key] = r[col]
+                    nok += 1
+        print(f'OKTAGON 公式の選手ページから付けた SNS: {nok}')
     # 次に、職業が格闘技の選手の Wikidata の項目の日本語の名前（data/sns/wikidata_occ.tsv、fetchers/sns_wikidata_occ.py。作業9 2026-12-25）。無い方だけ足す。
     # 名前がこのサイトに1人だけで、その職業の試合（ボクサー＝ボクシング、柔術家＝柔術・グラップリング、ほか＝それ以外）があり、
     # 生年月日が両方にあれば同じときだけ。カタカナ・英字だけの名前（外国の同じ名前の別人が多い）は、生年月日が両方にあって同じときだけ

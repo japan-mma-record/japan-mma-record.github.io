@@ -461,6 +461,13 @@ _h = '''<script type="application/ld+json">{"@type": "Person", "name": "Oleg Bor
 assert _gid.parse(_h) == ('Oleg Borisov', '', 'oleg_b', [('2025-08-15', 'https://gidstats.com/fighters/dek_tom.html')]), _gid.parse(_h)
 assert _gid.norm_url('https://gidstats.com/es/fighters/denis_silva.html') == 'https://gidstats.com/fighters/denis_silva.html'
 print('gidstats の選手ページの SNS: 正常')
+
+# OKTAGON 公式の選手ページ（sns_oktagon.py。作業9 2026-12-25）："links" の Instagram と海外の記録サイトの番号。団体のアカウントは取らない
+import sns_oktagon as _okt
+_h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'oktagon_fighter_konrad.html'), encoding='utf-8').read()
+assert _okt.parse(_h) == ('Michal Konrád', '231045', '', 'michalmigelkonrad'), _okt.parse(_h)
+assert _okt.parse('') == ('', '', '', '')
+print('OKTAGON 公式の選手ページの SNS: 正常')
 # ムエタイの記録サイト muaythairecords の選手ページ（sns_mtr.py、毎月。作業9 2026-12-25）：ld+json の Person の sameAs の SNS と、ONE の大会の数
 import sns_mtr as _mtr
 _h = '''<script type="application/ld+json">{"@type": "Person", "name": "Charlie Guest", "sameAs": ["https://www.instagram.com/charlieguest96/"]}</script>
