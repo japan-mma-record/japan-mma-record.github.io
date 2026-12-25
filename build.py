@@ -4595,12 +4595,16 @@ def main():
             x['w'] = rows
     # 本人の SNS は Wikidata（記事に結ばれたもの）を優先する（data/sns/wikidata.tsv、fetchers/sns_wikidata.py）
     WSNS = {r['page']: r for r in read_tsv(os.path.join(DATA, 'sns', 'wikidata.tsv'))}
+    # data/sns/ng.tsv（本人のものでないアカウント）の組は、Wikidata・記事の外部リンクからも付けない（作業9 2026-12-25 7回目。
+    # 記事が同じ名前の別の選手のページに結ばれたときや、Wikidata の項目に別の人のアカウントが入っていたとき）
+    _NGW = {(norm(unicodedata.normalize('NFKC', r['name_ja'] or '')), (r['handle'] or '').lower()) for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')) else set()
+    _ngw = lambda fid, h: (norm(unicodedata.normalize('NFKC', (fout.get(fid) or [''])[0] or '')), (h or '').lower()) in _NGW
     for fid, x in PRO.items():
         ws = WSNS.get((x.get('w') or [{}])[0].get('page') or '')
         if ws:
-            if ws.get('x'):
+            if ws.get('x') and not _ngw(fid, ws['x']):
                 x['p']['x'] = ws['x']
-            if ws.get('instagram'):
+            if ws.get('instagram') and not _ngw(fid, ws['instagram']):
                 x['p']['ig'] = ws['instagram']
     # Wikidata に無いものは、記事の「外部リンク」の節のアカウント（data/sns/wikipedia.tsv、fetchers/sns_wikipedia.py。作業9 2026-12-25）
     WPSNS = {r['page']: r for r in read_tsv(os.path.join(DATA, 'sns', 'wikipedia.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'wikipedia.tsv')) else {}
@@ -4609,7 +4613,7 @@ def main():
         ws = WPSNS.get((x.get('w') or [{}])[0].get('page') or '')
         if ws:
             for key, col in (('x', 'x'), ('ig', 'instagram')):
-                if ws.get(col) and not x['p'].get(key):
+                if ws.get(col) and not x['p'].get(key) and not _ngw(fid, ws[col]):
                     x['p'][key] = ws[col]
                     nwp += 1
     if WPSNS:
