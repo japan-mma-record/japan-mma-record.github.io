@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: '動かすもの（空なら全部。例：wikidata wikipedia en sherdog wden occ gid gidg mtr okt pfl ksw boxing names）'
+        description: '動かすもの（空なら全部。例：wikidata wikipedia en sherdog wden occ gid gidg mtr okt pfl ksw boxing names wdnames）'
         default: ''
 permissions:
   contents: write
@@ -76,11 +76,16 @@ jobs:
         if: ${{ !github.event.inputs.only || contains(format(' {0} ', github.event.inputs.only), ' names ') }}
         continue-on-error: true
         timeout-minutes: 150
+      - run: python3 fetchers/wikidata_names_all.py
+        if: ${{ contains(format(' {0} ', github.event.inputs.only), ' wdnames ') }}
+        continue-on-error: true
+        timeout-minutes: 40
       - name: 保存
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/sns
+          git add data/wikidata_names.tsv 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "選手の SNS を Wikidata・Wikipedia の外部リンクから取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done

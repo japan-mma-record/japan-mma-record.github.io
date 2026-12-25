@@ -1,0 +1,23 @@
+name: Wikipedia の選手の記事の名前（リングネーム・本名・転送）を出す（手動・調べもの用）
+# fetchers/wiki_ringnames.py を記事名の一覧のファイル（リポジトリの中）で動かし、出た TSV を xz・base64 でログに出す（作業4 2026-12-26）
+# 取り出し方：ログの BEGIN から END の行をつなげて base64 -d | xz -d
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: '記事名の一覧のファイル（1行1記事。リポジトリの中の住所）'
+        required: true
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          FILE: ${{ github.event.inputs.file }}
+        run: |
+          python3 fetchers/wiki_ringnames.py "$FILE" > /tmp/n.tsv
+          wc -l /tmp/n.tsv
+          echo BEGIN
+          xz -9e -c /tmp/n.tsv | base64 -w 4000
+          echo END
