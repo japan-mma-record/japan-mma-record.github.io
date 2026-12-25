@@ -10,6 +10,7 @@ import csv, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.re
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, 'data', 'sns', 'gidstats.tsv')
+MISS = os.path.join(HERE, 'data', 'sns', 'gidstats_miss.txt')
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 (japan-mma-record; japan.mma.record@gmail.com)'}
 BASE = 'https://gidstats.com'
 BUDGET = float(os.environ.get('GID_BUDGET_MIN') or 55) * 60   # 手で動かす --guess は sns.yml で長くする
@@ -92,6 +93,9 @@ def main():
     if guess:
         gp = os.path.join(HERE, 'data', 'sns', 'gidstats_guess.txt')
         seeds = [norm_url(l.strip()) for l in open(gp, encoding='utf-8') if norm_url(l.strip())] if os.path.exists(gp) else []
+        # 前の回に無かった（404 の）住所は data/sns/gidstats_miss.txt に控え、読み直さない（作業9 2026-12-25 10回目。--guess を何回かに分けて続きから読むため）
+        misses = set(l.strip() for l in open(MISS, encoding='utf-8')) if os.path.exists(MISS) else set()
+        seeds = [u for u in seeds if u not in misses]
         limit = max(limit, len(seeds))
     # 日本の選手が多い団体の大会の出場選手を先に読む（作業9 2026-12-25。RIZIN・UFC など。大会の一覧 → 大会のページ → 選手ページ）
     ev_seeds = []
@@ -129,6 +133,8 @@ def main():
             print('429 なのでやめる', flush=True)
             break
         if not t:
+            if guess and t is None:
+                misses.add(u)
             continue
         name, x, ig, fights = parse(t)
         rows[u] = {'url': u, 'name': name, 'x': x, 'instagram': ig, 'fights': ';'.join(f'{d}:{o}' for d, o in fights)}
@@ -138,6 +144,10 @@ def main():
             print('読んだページ', n, '集めた選手', len(rows), flush=True)
     if len(rows) < 50:
         sys.exit('!!! 集まった選手ページが少なすぎるので書き込まない')
+    if guess:
+        with open(MISS, 'w', encoding='utf-8') as f:
+            f.write(''.join(u + '\n' for u in sorted(misses)))
+        print('無かった住所（控え）', len(misses), flush=True)
     with open(OUT, 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['url', 'name', 'x', 'instagram', 'fights'])
