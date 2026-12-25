@@ -1,0 +1,30 @@
+# 作業5 2026-12-25 11時台：bjj_same_page_ineffective.tsv（作業4）の約50行を、build の途中（bjjsame.finals）の値で1行ずつ調べた結果。
+# build のあとに _site/bjj_same_manual_skip.tsv（手の行が当たらなかった理由：name_no_page＝その名前のページが無い〔もうまとまった・@所属に合うページが無い〕、to_pages_0／to_pages_2＝まとめ先が0か2以上、mixed＝帯・年齢の続かない2人のまざり、both_f＝両方とも番号のあるページ）が出る。
+# 分類：A＝build.py（bjjsame.py）を直してまとまるようにした／B＝手の行は効いている。残っている同じ名前のページは、所属が違う別の人（作業4 の表は名前だけで数えたので出ていた）／C＝表の行の書き方を変えればまとまる（作業4 向けの案）
+分類	name	to	調べた結果	案
+A	渡邊智史	渡辺智史	まとめ先の名前のページが2つ（f00251 クラブバーバリアン&CBインパクト・n0ab0eb4eb 上野御徒町）。所属の書き方「クラブバーバリアン インパクト」が完全には合わず、どちらにもまとまっていなかった	bjjsame.py：所属の片方がもう片方を含む（3字以上）ときも同じ所属とみなすようにした → f00251 にまとまる
+A	濱本健司	浜本健司	まとめ先が2つ（f06040 所属なし・n879d9695d SAW）。濱本健司の所属「SAW本部」と「SAW」が完全には合わなかった	同上 → n879d9695d にまとまる（f06040 は所属が無いので残る）
+B	伊藤優	伊東優	パラエストラ渋谷の伊藤優はまとまっている。残りの伊藤優2人は Rilion Gracie Academy・大道塾三河豊橋支部（別の人）	なし
+B	古谷裕樹	古谷裕幹	G-FREE の古谷裕樹はまとまっている。残りは F赤羽（別の人）	なし
+B	渡邉和典	渡辺和典	パラエストラ室蘭の渡邉和典はまとまっている。残りは PATO STUDIO・Quip	なし
+B	渡辺智史	渡邉智史	上野御徒町の渡辺智史（n0ab0eb4eb）は渡邉智史にまとまっている。残りの f00251 は総合の渡辺智史（コブラ会・クラブバーバリアン）で別の人	なし
+B	柴崎克也	柴﨑克也	FREE & FREE の柴崎克也はまとまっている。残りはネクサセンス	ネクサセンスの柴崎克也も同じ人なら「柴崎克也@ネクサセンス → 柴﨑克也」の行
+B	Jonathan Suzuki	ジョナサン・スズキ	エボクスの Jonathan Suzuki はまとまっている。残りは今成柔術	なし
+B	Cruz Anthony	アンソニー・クルーズ	残りの2ページは所属なし・Heights Academy Guam。まとめ先は Brasa CTA・Carlson Gracie など	同じ人なら「Cruz Anthony@Heights Academy Guam → アンソニー・クルーズ」
+B	Nakamura Rafael	Rafael Nakamura	湘南の分はまとまっている。残りはエボクス・所属なし	なし
+B	髙橋誠@TK柔術	高橋誠@TK柔術	TK柔術の分はまとまっている。残りの髙橋誠は新日本カスガ	なし
+B	濱本健司以外の「名前@所属」の行（Fujii Taisei・Hayashi Takuma・Kimura Kento・Saito Hikaru・Takahashi Hiroaki・Tanaka Kotaro・山下康一朗・Tsunoda Yuichi・Jihun Park・Suzuki Miyu・Koji Ito・Tien Le・Asato Ikeda・Hasegawa Naoya・Sato Hironori・Carlos Kimura・Hajime Yamazaki・Nakamura Kenji・Sato Yuichi・Suzuki Atsushi・Kobayashi Shutaro・Nakamura Sho）		その所属のページはまとまっている。残っている同じ名前のページは所属が違う（別の人）	なし
+C	Suzuki Yuki@Team KIZUNA	鈴木ゆき	mixed（11時台の build で確かめた）：Team KIZUNA の n5aa62043d のページに帯・年齢の続かない2人がまざっていて、ページごとはまとめない。build.py の strays でも分けられていない	まざった別の人の試合を data/split_person.tsv で分けると、そのあと「名前@所属」の分だけがまとまる
+B	齊藤大樹@ピロクテテス新潟	齋藤 大樹@ピロクテテス新潟	齊藤大樹のページの所属は U-FILE CAMP だけで、ピロクテテス新潟の分はもうまとまっている（name_no_page）	なし
+B	K. Sano@アクシス柔術アカデミー	佐野カイラ	K. Sano の残りのページは Lucas Leite Brazilian Jiu-Jitsu（アクシスの分はもう無い）	なし
+B	Nakahara Daisuke@Ybjjc	中原大輔@米子柔クラブ	Nakahara Daisuke の残りのページの所属は Other・ねわざワールド（Ybjjc の分はもう無い）	なし
+C	佐須啓祏	佐須啓祐	まとめ先の佐須啓祐が2ページ（ne3a131133・f03023）で、どちらもマスタージャパン → 1つに決められない	同じ人なら「佐須啓祐	佐須啓祐」（同じ名前の2ページをまとめる行）を足す
+C	Shaun Daniel Cortez Taitano	Taitano Shaun	まとめ先が2ページ（n8baa9538d・ne52e3e6a1。どちらも Ryze）	「Taitano Shaun	Taitano Shaun」を足す
+C	Rodrigo Watanabe Balestre	Watanabe Rodrigo	まとめ先が2ページ（nee9ff1cff・n7a82e74ec。どちらも IMPACTO）	「Watanabe Rodrigo	Watanabe Rodrigo」を足す
+C	Charles Gregory Brown	Brown Charles	まとめ先が2ページ（nbd790ca8d・n62ce1b477。どちらも Ivan Sakamoto Bjj Okinawa）	「Brown Charles	Brown Charles」を足す
+C	Makoto Suzuki	鈴木誠	まとめ先の鈴木誠が2ページ（おおたかの森柔術クラブ・野口/駿河）。Makoto Suzuki の所属は「Ootakanomori Jiujitsu C..」（ローマ字）で、どちらとも所属が合わない	「Makoto Suzuki	鈴木誠@おおたかの森柔術クラブ」に書き換える
+C	Matsumoto Yuji	松本祐司	Matsumoto Yuji が2ページ（所属なし・Reversal Gym Kawaguchi ..）。所属がローマ字とかなで合わない	「Matsumoto Yuji@Reversal Gym Kawaguchi ..	松本祐司」に書き換える
+C	Watanabe Kenta@ALMA FIGHT GYM HOMIES	渡邉健太@ALMA FIGHT GYM HOMIES	Watanabe Kenta のページに ALMA・HACHIYA・ノヴァウニオンがまざる。まとめ先の渡邉健太@ALMA は nf1863f839	mixed（11時台の build で確かめた）。まざった別の人を split_person.tsv で分けると、ALMA の分だけがまとまる
+C	Ito Kouki@RRT	伊藤航基	Ito Kouki のページ（CARPE DIEM・Carpe Diem Tokachi・RRT）が帯・年齢の続かないまざりで止まっている（mixed。11時台の build で確かめた）	split_person.tsv で別の人を分ける
+B	SAME の3行（森卓也・野村洋平@BLOWS・谷口誠）		同じ名前のページが3つ以上で、所属で分けてある	なし
+C	清水悠生	清水悠生	まとめ先も元も f… のページ（f01254・f08029）で、bjj_same_page ではまとめられない（both_f）	同じ人なら data/same_person.tsv に書く

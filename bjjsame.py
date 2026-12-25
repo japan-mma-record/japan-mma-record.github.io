@@ -380,6 +380,9 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
                 if r[n] in mids and ('柔術' in (r[11] or '') or 'グラップ' in (r[11] or '')):
                     MW[r[n]].append([dates.get(k, ''), k, r[9] or '', ''])
     gyms = lambda f: G[f]
+    _NG = {gkey(x) for x in ('フリー', '無所属', 'Other', 'FREE', 'FREE & FREE', 'フリー&フリー')} | {''}
+    def _gov(A, B):   # 所属の書き方が「SAW」と「SAW本部」のように、片方がもう片方を含むだけ違うもの（3字以上。濱本健司 → 浜本健司、渡邊智史 → 渡辺智史。作業5 2026-12-25）
+        return any(len(p) >= 3 and len(q) >= 3 and (p in q or q in p) for p in A - _NG for q in B - _NG)
     # 同じ名前・同じ所属なのに、総合などの試合のページ（f…）と柔術の入賞のページ（n…）に分かれている人を1つにする（作業H 2026-12-16 9回目。約250人いた。
     # gymperson.py は試合だけをつなぐので、入賞のページが残っていた）。その名前のページがちょうど2つで、split_person.tsv で分けた名前でなく、帯・年齢に無理がなく、15年より離れていないときだけ
     nn = lambda s: nk(s).translate(str.maketrans('﨑髙濵濱邉邊澤齋齊廣國眞德瀨惠', '崎高浜浜辺辺沢斎斎広国真徳瀬恵'))
@@ -424,6 +427,7 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
                 # 「名前@所属」の行で、その名前のページが帯・年齢の続かない2人以上のまざり（同じ名前のキッズと大人など）のときは、ページごとはまとめない
                 # （Sasaki Takuto：大人の CARPE DIEM KURUME とキッズのアラバンカ。大人の分は build.py で分けたあとに佐々木拓斗へまとめる。作業5 2026-12-24）
                 skipped.append((x, a))
+                MANUAL_LOG.append((x, y, 'mixed', a))
                 continue
             c = [f for f in pick(y) if f != a]
             # まとめ先の名前のページが2つあっても、上でもう1つにまとめた（out）ものなら1つと数える
@@ -436,7 +440,7 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
                     _r.append(f)
             c = _r
             if not at and (len(byname[x]) > 1 or len(c) > 1) and not (x == y and len(byname[x]) == 2):   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ（同じ名前のページが2つだけで、その2つをまとめると書いてあるときは、所属の書き方が違ってもまとめる。作業H 10回目）
-                c = [f for f in c if gyms(f) & gyms(a)]
+                c = [f for f in c if gyms(f) & gyms(a)] or [f for f in c if _gov(gyms(f), gyms(a))]
             if len(c) != 1:
                 MANUAL_LOG.append((x, y, f'to_pages_{len(c)}', a + ' ' + ','.join(c)))
                 continue

@@ -2456,6 +2456,20 @@ if os.path.exists(_bj):
     if _ids.get('CARPE DIEM KURUME') and _ids.get('アラバンカ柔術アカデミー'):
         assert len(_ids['CARPE DIEM KURUME']) == 1 and not (_ids['CARPE DIEM KURUME'] & _ids['アラバンカ柔術アカデミー']), _ids
     print('「名前@所属」の手で確かめた組のまとめ ok')
+# bjj_same_page.tsv の手の行で、所属の書き方が「SAW本部」と「SAW」のように片方がもう片方を含むだけ違う組もまとめる（濱本健司 → 浜本健司、渡邊智史 → 渡辺智史。作業5 2026-12-25）
+if os.path.exists(_bj):
+    def _fid(k, nm):
+        for _b in _B.get(k, ()):
+            for _n in (1, 3):
+                if _b[_n + 1] == nm:
+                    return _b[_n]
+    _a, _b2 = _fid('e29330', '濱本健司'), _fid('e29329', '浜本健司')
+    if _a and _b2:
+        assert _a == _b2, (_a, _b2)
+    _a, _b2 = _fid('e19785', '渡邊智史'), _fid('e00115', '渡辺智史')
+    if _a and _b2:
+        assert _a == _b2, (_a, _b2)
+    print('手の組の所属の書き方の違い ok')
 # ボクシングの表彰（新人王の MVP など）と試合が同じ選手ページになること（試合が世界戦の大会 bx… に入ったユーリ阿久井政悟、「ジョージ・橋本」と「ジョージ橋本」）、
 # bjj_same_page.tsv の同じ名前の行で、試合のページの名前がまだローマ字の f…（山本啓介・東條裕）と、まとめ先の名前のページが2つある行（Seiji Kitagawa → 北川成二）がまとまること（作業5 2026-12-25）。_site が無いときは見ない
 _fj = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '_site', 'data', 'fighters.json')
