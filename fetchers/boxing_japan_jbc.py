@@ -384,7 +384,14 @@ def one(b, t, date, venue, url, maybe):
     title = ('OPBF東洋太平洋' if t['kind'] == 'opbf' else '日本') + ('女子' if t['fem'] else '') + w + '級' + ('暫定' if t['interim'] else '') + t['type']
     return {'kind': t['kind'], 'date': date, 'venue': J.ven_of(venue), 'fighter1': clean_name(b['n1']), 'fighter2': clean_name(b['n2']),
             'winner': win, 'method': mt[0] if mt else '', 'round': mt[1] if mt else '', 'time': mt[2] if mt else '',
-            'weight': w + '級', 'title': title + ('（候補）' if maybe else ''), 'gym1': clean_gym(b['g1']), 'gym2': clean_gym(b['g2']), 'url': url}
+            'weight': w + '級', 'title': title + ('（候補）' if maybe else ''), 'gym1': _gym_not_name(clean_gym(b['g1']), b['n1']), 'gym2': _gym_not_name(clean_gym(b['g2']), b['n2']), 'url': url}
+
+
+
+def _gym_not_name(g, n):
+    """所属の欄の文字がその選手の名前と同じとき（2026-08-22・12-13 の廣本江瑠香の報告書の表の読み違い）は所属に入れない（作業5 2026-12-25）"""
+    k = lambda x: re.sub(r'[\s　・]', '', x or '')
+    return '' if g and k(g) == k(clean_name(n)) else g
 
 
 BADVEN = re.compile(r'の[^・]*(?:の|で)|かつ|ぶり|は、|にて|当初|となる|行われ|防衛|初の')

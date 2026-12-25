@@ -2518,3 +2518,7 @@ _rv = {r['value'] for r in _csv.DictReader(open(os.path.join(os.path.dirname(os.
 _rv = {_b125.rule_fix({'field': 'rule', 'value': v})['value'] for v in _rv}
 assert _rv <= {'', 'キック', 'グラップリング', '空道・その他', 'プロレス', 'ラウェイ', 'スタンディング', 'ボクシング', 'エキシビション', 'アマチュア（立ち技）', '柔術', 'UWF', '異種格闘技戦', 'シュートボクシング', 'ムエタイ', 'アマチュア（MMA）', '特別ルール'}, _rv   # 書き違いの値（「アマチュア(総合)」など）を見つける
 print('ルールの値（アマチュア（MMA）・特別ルール） ok')
+# JBC の報告書の所属の欄に選手の名前が入っている行は所属にしない（fetchers/boxing_japan_jbc.py。作業5 2026-12-25）
+import boxing_japan_jbc as _bjj125   # noqa: E402
+assert _bjj125._gym_not_name('廣本 江瑠香', '廣本江瑠香') == '' and _bjj125._gym_not_name('泉北', '吉川梨優那') == '泉北'
+print('JBC の所属の欄の選手の名前 ok')
