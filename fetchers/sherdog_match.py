@@ -125,6 +125,16 @@ def drop_stray(out):
     return [r for r in out if not stray(r)], [r for r in out if stray(r)]
 
 
+# MMA の試合として突き合わせるルールの値（空＝プロの MMA。「アマチュア（MMA）」「特別ルール」も、あちらでは MMA の試合として載っている。
+# 2026-12-25 にこの2つの値を足したあと、DEEP JEWELS・DEEP IMPACT などの約230試合が突き合わせから外れ、
+# 決まり手・R・時間の空きが増えた。作業5 2026-12-26）
+MMA_RULES = ('', 'アマチュア（MMA）', '特別ルール')
+
+
+def _mma(rule):
+    return (rule or '') in MMA_RULES
+
+
 def main():
     E = json.load(open(os.path.join(S, 'events.json'), encoding='utf-8'))
     B = json.load(open(os.path.join(S, 'bouts.json'), encoding='utf-8'))
@@ -149,7 +159,7 @@ def main():
         if e[0].startswith('sd'):   # あちらの記録から自動で足した大会（build.py の add_sherdog_only）は突き合わせない（66回目）
             continue
         for b in B.get(e[0], []):
-            if not b[11] and (e[0], frozenset((b[2], b[4]))) not in lbouts:   # MMA の試合だけ
+            if _mma(b[11]) and (e[0], frozenset((b[2], b[4]))) not in lbouts:   # MMA の試合だけ
                 ours[e[1]].append((e[0], b))
     kcache = {}
     # あちらの選手のニックネーム（「Bushimasa」＝武士正、「Tiger Jet Zen」＝タイガージェットゼン）もリングネームの選手の名前として比べる（52回目）
@@ -276,7 +286,7 @@ def main():
     byev = collections.defaultdict(list)
     for e in E:
         for b in B.get(e[0], []):
-            if not b[11] and (e[0], frozenset((b[2], b[4]))) not in lbouts:
+            if _mma(b[11]) and (e[0], frozenset((b[2], b[4]))) not in lbouts:
                 byev[e[0]].append(b)
     tm = lambda v: re.sub(r'^0(\d:)', r'\1', (v or '').strip())
 
@@ -425,7 +435,7 @@ def main():
     for r in links:
         if (r['sd_event'], frozenset((r['f1_url'], r['f2_url']))) in done:
             continue
-        hit = [b for b in B.get(r['event_id'], []) if not b[11] and {b[2], b[4]} == {r['fighter1'], r['fighter2']} and (r['event_id'], b[0], b[2], b[4]) not in used]
+        hit = [b for b in B.get(r['event_id'], []) if _mma(b[11]) and {b[2], b[4]} == {r['fighter1'], r['fighter2']} and (r['event_id'], b[0], b[2], b[4]) not in used]
         if len(hit) != 1:
             print('手で結んだ試合が見つからない:', r['event_id'], r['fighter1'], r['fighter2'])
             continue
