@@ -161,7 +161,7 @@ def main():
         for how, ja, teams, A in cands:
             if not A:
                 continue
-            if famonly and fam(r['team']) not in {fam(t) for t in teams}:
+            if famonly and (not fam(r['team']) or fam(r['team']) not in {fam(t) for t in teams}):
                 continue
             j = judge(A, B, days, famonly)
             if j:
