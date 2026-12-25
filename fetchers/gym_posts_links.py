@@ -27,10 +27,16 @@ for f in sorted(glob.glob(os.path.join(S,'*'+site+'*'))):
         try: c=json.loads('"'+m.group(3)+'"',strict=False)
         except Exception: c=m.group(3)
         arts.append((m.group(1)[:10],m.group(2).replace('\\/','/'),html.unescape(re.sub(r'<[^>]+>','',c))))
+    if '"content":{"rendered"' not in t:
+        # wp-json でない、textdump.yml で文字にしたふつうのページ（アメブロの記事など）。1行目が住所（作業10 2026-12-26 12回目）
+        u=t.split('\n',1)[0].strip(); d=(re.search(r'(20\d\d)[-/年.](\d\d?)[-/月.](\d\d?)',t) or [''])[0]
+        arts.append((d,u,re.sub(r'⟨[^⟩]*⟩','',t)))
 print(len(left),len(arts),file=sys.stderr)
 tok=re.compile(r'[一-龥々][一-龥々ぁ-んァ-ヶー]{1,6}')
 where={};cnt=collections.Counter()
 for d,u,txt in arts:
+    # 「松本 英佑」のように姓と名のあいだに空白がある書き方もつなげて見る（作業10 2026-12-26 12回目）
+    txt=txt+'\n'+re.sub(r'(?<![一-龥々])([一-龥々]{1,3})[ 　]([一-龥々][一-龥々ぁ-んァ-ヶ]{0,3})(?![一-龥々ぁ-んァ-ヶ])',r'\1\2',txt)
     for m in tok.finditer(txt):
         nm=m.group(0)
         for L in range(2,len(nm)+1):
