@@ -102,4 +102,16 @@ jobs:
           git add data/wikidata_names.tsv 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "選手の SNS を Wikidata・Wikipedia の外部リンクから取り込んだ（自動）"
-          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
+          # 取り込みの間に main にも行が足されると、rebase で同じ行が2回入ることがある（作業9 2026-12-26。gidstats.tsv に 1,114行・gidstats_miss.txt に 4,003行）。住所が同じ行は1つにする
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && python3 -c "
+          import sys
+          for p in ('data/sns/gidstats.tsv', 'data/sns/gidstats_miss.txt'):
+              L = open(p, encoding='utf-8').read().split(chr(10))
+              seen, out = set(), []
+              for l in L:
+                  k = l.split(chr(9))[0]
+                  if l and k not in seen:
+                      seen.add(k); out.append(l)
+              if len(out) != len([l for l in L if l]):
+                  open(p, 'w', encoding='utf-8').write(chr(10).join(out) + chr(10))
+          " && { git diff --quiet || git commit -qam "gidstats の同じ行を1つにした（自動）"; } && git push origin HEAD:main && break; sleep 10; done
