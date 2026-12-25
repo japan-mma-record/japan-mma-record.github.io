@@ -106,6 +106,8 @@ def parse(page, sb_id, year=''):
         if re.search(r'不戦|中止|エキシ|空手', t + head):   # フルコンタクト空手の試合はキックではないので入れない
             return
         method, rd, tm = method_of(t, head)
+        if re.match(r'\d+:', tm or '') and int(tm.split(':')[0]) >= 6:   # ありえない時間（ZERO 32 駿希 vs 和美 の公式の「3R 51:00」。書き違い）は入れない（作業5 2026-12-25）
+            tm = ''
         winner = '1' if (m1, m2) == ('w', 'l') else '2' if (m1, m2) == ('l', 'w') else 'draw' if (m1, m2) == ('d', 'd') else ''
         if re.search(r'無効|ノーコンテスト', t):
             winner, method = 'nc', '無効試合'

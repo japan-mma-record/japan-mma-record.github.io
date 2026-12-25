@@ -178,10 +178,17 @@ def parse(page, url):
         mm = type('M', (), {'group': lambda self, i: g[i - 1]})()
         nm = mm.group(1).strip()
         nm = nm.replace(' ', '') if re.search(r'[一-鿿぀-ゟ]', nm) else nm.replace(' ', '・') if re.fullmatch(r'[゠-ヿ ]+', nm) else nm
+        en = mm.group(2).strip()
+        if re.fullmatch(r"[A-Za-z][A-Za-z .'-]*", nm) and re.fullmatch(r'[゠-ヿ ・]+', en):
+            nm, en = en.replace(' ', '・'), nm   # 「Yuna Uehara [ウエハラ ユナ]」の形（作業5 2026-12-25）
+        elif re.fullmatch(r"[A-Za-z][A-Za-z .'-]*", nm) and re.fullmatch(r"[A-Za-z][A-Za-z .'-]*", en) and not {w.lower() for w in nm.split()} & {w.lower() for w in en.split()}:
+            # 名前もかっこの中もローマ字で、1語も同じでないもの（2025-07-27 マスター1白帯の3位「Rei Hisada [Kengo Omoto]」。かっこの中は同じ記事の
+            # 黒帯の優勝者のローマ字）は、かっこの中を使わない（別の人のページにつながるため。作業10 が見つけた。作業5 2026-12-25）
+            en = ''
         team = mm.group(3).strip()
         if team in ('フリー', 'Free', 'FREE', '無所属'):
             team = ''
-        rows.append(['bullterrier', date, name, ('ノーギ ' if 'ノーギ' in name and 'ノーギ' not in div else '') + div, pl, nm, mm.group(2).strip(), team, url, venue, ''])
+        rows.append(['bullterrier', date, name, ('ノーギ ' if 'ノーギ' in name and 'ノーギ' not in div else '') + div, pl, nm, en, team, url, venue, ''])
     return date, name, venue, rows, skipped
 
 

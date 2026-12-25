@@ -10,6 +10,10 @@ on:
         description: 'yes なら書かずに表示だけ'
         required: false
         default: 'no'
+      audit:
+        description: 'yes なら 2023年からの表をもう一度読み、入れなかった行を表示だけ（作業5）'
+        required: false
+        default: 'no'
 permissions:
   contents: write
 concurrency:
@@ -27,9 +31,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pdfplumber
-      - run: python3 fetchers/bt_entries.py ${{ github.event.inputs.show == 'yes' && '--show' || '' }}
+      - run: python3 fetchers/bt_entries.py ${{ github.event.inputs.show == 'yes' && '--show' || '' }} ${{ github.event.inputs.audit == 'yes' && '--audit' || '' }}
       - name: 保存
-        if: github.event.inputs.show != 'yes'
+        if: github.event.inputs.show != 'yes' && github.event.inputs.audit != 'yes'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

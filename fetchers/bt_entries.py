@@ -49,8 +49,12 @@ def htm_entrants(raw):
     return out
 
 
+DROP = []   # --audit で出す、読まなかった行（行, 所属, 区分, 理由）
+
+
 def entrants(path):
-    """表の PDF → [(name, reading, gym, division)]"""
+    """表の PDF → [(name, reading, gym, division)]
+    名前がローマ字で、角かっこの中がカタカナ・ひらがなの行（「Yuna Uehara [ウエハラ ユナ]」の形）は、入れ替えて (カタカナ, ローマ字) にする（作業5 2026-12-25）"""
     if path.endswith('.htm'):
         return htm_entrants(open(path, 'rb').read())
     import bt_bracket as B
@@ -63,9 +67,13 @@ def entrants(path):
                 continue
             m = NM.match(line)
             if not m or not m[2]:
+                DROP.append((line, gym, dv, '[ ] なし'))
                 continue
             ja, en = nk(m[1]), nk(m[2])
+            if not JP.search(ja) and re.fullmatch(r"[A-Za-z][A-Za-z .'-]*", ja) and re.fullmatch(r'[ぁ-んァ-ヶー・ ]+', en):
+                ja, en = en, ja
             if not JP.search(ja) or not re.search('[A-Za-z]', en) or re.search(r'[ぁ-んァ-ヶ一-鿿]', en):
+                DROP.append((line, gym, dv, '名前の形'))
                 continue
             if JP.search(gym) is None and not re.search('[A-Za-z]', gym):
                 gym = ''
@@ -86,6 +94,26 @@ def targets():
 
 def main():
     show = '--show' in sys.argv
+    if '--audit' in sys.argv:
+        # 読んだ表をもう一度全部読み、入れなかった行を出す（書かない。ローマ字・カタカナだけの子の読み落としの確かめ。作業5 2026-12-25）
+        for u, date in targets():
+            if not u.endswith('.pdf') or date < '2023':
+                continue
+            try:
+                b = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=90).read()
+                with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as t:
+                    t.write(b)
+                del DROP[:]
+                es = entrants(t.name)
+                os.unlink(t.name)
+            except Exception as e:
+                print('読めない', u, e, flush=True)
+                continue
+            print('=====', date, u, '入れた', len(es), '入れなかった', len(DROP), flush=True)
+            for x in DROP:
+                print('  DROP', *x, sep='\t')
+            time.sleep(4)
+        return
     files = [a for a in sys.argv[1:] if not a.startswith('--')]
     if files:
         for f in files:

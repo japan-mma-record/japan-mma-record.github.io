@@ -193,6 +193,26 @@ def title_of(w):
 _NORM_RE = re.compile(r'[\s・･　]')
 
 
+# 試合のルール（bouts の rule 列・data/fixes.tsv の field=rule）。空＝MMA（プロの MMA の戦績に数える）。
+# 空でない値の試合は MMA の戦績に数えない（選手ページの c1・template/app.js の「!b[11]」）。キックの戦績に数えるのは
+# 「キック」「ボクシング」「ラウェイ」（静的ページの k1）と、ルールの文字に キック・ムエタイ・ボクシング がある試合（app.js の kickRows。「ボクシング」だけは除く）。
+# 2026-12-25 作業5（リーダー 24回目の指示）で2つ足した：
+#   「アマチュア（MMA）」＝プロの大会の中のアマチュアの MMA の試合（出典に「アマチュア」「プロ昇格トーナメント（アマ）」「IMMAF アマチュアルール」などとあるもの）。
+#       大会のページには出し、「アマチュア（MMA）・戦績に数えない」と印を付ける。プロの MMA の戦績にもキックの戦績にも数えない。
+#   「特別ルール」＝RIZIN の MIX ルール（1R キック・2R から総合など）・スタンディングバウトのような混ぜたルール。MMA にもキックにも数えない。
+# 値を試合に付けるのは各団体の係（data/fixes.tsv に event_id・match_no・rule・値・出典）。半角のかっこ「アマチュア(MMA)」などは下の RULE_FIX でそろえる。
+RULE_FIX = {'アマチュア(MMA)': 'アマチュア（MMA）', 'アマチュア（ＭＭＡ）': 'アマチュア（MMA）', 'アマチュアMMA': 'アマチュア（MMA）', 'アマチュア（総合）': 'アマチュア（MMA）',
+            'MIX': '特別ルール', 'MIXルール': '特別ルール', 'ミックスルール': '特別ルール', 'MMA': ''}
+
+
+def rule_fix(f):
+    """data/fixes.tsv の行で field=rule の値の書き方をそろえる（作業5 2026-12-25）"""
+    if f.get('field') == 'rule':
+        v = (f.get('value') or '').strip()
+        f['value'] = RULE_FIX.get(v, v)
+    return f
+
+
 def norm(s):
     return _NORM_RE.sub('', s or '')
 
@@ -1870,7 +1890,7 @@ def load():
     # 個別の訂正
     fix_miss = []   # どの試合にも当たらなかった訂正（まとめる前の別の大会番号の試合など）。_site/data/fixes_unmatched.tsv に書き出す
     # data/fixes_official.tsv：公式の結果ページを取り込みの道具（fetchers/official_rt.py）で読んで埋めた R・時間（同じ形。作業5 2026-12-23）
-    for f in read_tsv(os.path.join(DATA, 'fixes.tsv')) + read_tsv(os.path.join(DATA, 'fixes_official.tsv')):
+    for f in [rule_fix(x) for x in read_tsv(os.path.join(DATA, 'fixes.tsv')) + read_tsv(os.path.join(DATA, 'fixes_official.tsv'))]:
         n_hit, hits = 0, []
         for b in bouts.get(f['event_id'], []):
             mn = str(f['match_no'])
@@ -5194,7 +5214,7 @@ def main():
                 c, t = RS.get(x[1], ('o', '—'))
                 rows.append((x[0], f'<tr><td><span class="rs {c}">{t}</span></td><td><span class="nb">{html.escape(x[2])}</span></td><td>{html.escape(x[4])}<span class="unc">{'Wikipedia' if r0.get('wiki_title') else '海外の大会'}</span></td>'
                                    f'<td class="num">{html.escape(x[0])}</td><td>{html.escape(x[3])}</td><td class="num"></td></tr>'))
-        SPORT = {'': '総合格闘技', 'キック': 'キックボクシング', 'グラップリング': 'グラップリング', '柔術': '柔術', 'ボクシング': 'ボクシング', 'ラウェイ': 'ラウェイ', '空道・その他': '空道', 'UWF': 'UWF', '異種格闘技戦': '異種格闘技戦'}
+        SPORT = {'': '総合格闘技', 'アマチュア（MMA）': '総合格闘技', 'キック': 'キックボクシング', 'グラップリング': 'グラップリング', '柔術': '柔術', 'ボクシング': 'ボクシング', 'ラウェイ': 'ラウェイ', '空道・その他': '空道', 'UWF': 'UWF', '異種格闘技戦': '異種格闘技戦'}
         sc = collections.Counter(SPORT[b.get('rule') or ''] for e, b, s in lst if (b.get('rule') or '') in SPORT)
         sport = '・'.join(k for k, v in sc.most_common(2) if v * 4 >= max(sc.values())) if sc else '総合格闘技'
         base_u = site['base_url'].rstrip('/') + '/'

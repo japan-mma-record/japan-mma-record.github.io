@@ -2874,3 +2874,15 @@ GitHubの画面でファイルを開き、鉛筆マーク（Edit）で直接直�
 - Abu Dhabi Grand Slam・AJP の大会は bjj.space・UAEJJF の大会ページ（events.uaejjf.org/en/event/<番号> の「Place:」）に会場がある。
 - **IBJJF の海外の大会の会場の続き（作業5 2026-12-25 5時台）**：bjj.space の1日だけの大会は「November 16, 2025 in College Park, …」と「(N days)」が無い形なので、前の回の読み方では落ちていた（それで「404 が47」と思っていたが、本当の 404 は12だけ）。名前の「Vitória」「São Paulo」「Camboriú」は字の飾りを外した住所（vitoria-…）。Pan 2013・2024 は pan-jiu-jitsu-ibjjf-championship-YYYY、マスター・アジア 2019 は master-international-jiu-jitsu-ibjjf-championship-asia-2019。年だけの大会は、「in 都市」が大会の名前の都市と同じものだけ入れた（London・Curitiba など 38）。JJFJ の全日本柔術選手権2017 も bjj.space にあった（all-japan-jiu-jitsu-championship-2017。サウス・ジャパン・ウェスト・ジャパンなどほかの名前は 404）。残り22（年だけで都市が名前に無い Pan 2000〜2004・South American など、日付が合わない Pan 2013・Indianapolis 2021 など）。
 - **パンクラスの再確認（作業12 2026-12-25）**：全436大会の照らし合わせは `python3 fetchers/recheck_diff.py pancrase 0 500`（ビルドのあと。海外の記録サイト・Wikipedia の戦績表との食い違いと抜けだけを出す。進み具合は data/recheck/pancrase.tsv）。build.py の「同じ団体・同じ名前で3日以内の大会を1つにまとめる」は、data/event_fixes.tsv で nomerge にした大会（日付が違うもの）をまとめないようにした（パンクラスの2日目の3大会。公式の結果ページも海外の記録サイトも1日ずつ別）。fetchers/pancrase.py は公式の結果ページの名前が「0709day.html」「0709night.html」の形（2023年）も読むようにした（前は「0720d.html」の1文字だけ）。PANCRASE 369 の第7試合は公式の取り込みで抜けていたので data/core/bouts.tsv に手で足した（公式のページが読めないので抜けた理由は分からない）。
+
+## 新しいルールの値「アマチュア（MMA）」「特別ルール」（作業5 2026-12-25 16時台。リーダー 24回目の指示）
+- 試合のルール（rule 列）の空＝MMA。空でない値の試合は MMA の戦績に数えない。キックの戦績に数えるのは「キック」「ボクシング」「ラウェイ」とルールの文字に キック・ムエタイ・ボクシング がある試合。
+- **「アマチュア（MMA）」**＝プロの大会の中のアマチュアの MMA の試合（出典に「アマチュア」「プロ昇格トーナメント（アマ）」「IMMAF アマチュアルール」などとあるもの）。大会のページには出て「アマチュア（MMA）・戦績に数えない」と出る。選手の説明（schema.org の description）では総合格闘技に数える。
+- **「特別ルール」**＝RIZIN の MIX ルール（1R キック・2R から総合）・スタンディングバウトなど混ぜたルール。MMA にもキックにも数えない。「特別ルール・戦績に数えない」と出る。
+- 付け方：data/fixes.tsv に `event_id	match_no	rule	アマチュア（MMA）	出典の住所`（または 特別ルール）。半角のかっこ・「MIXルール」などは build.py の RULE_FIX でそろえる。値を付けるのは各団体の係（パンクラス＝作業12・RIZIN＝作業14・PRIDE＝作業15 など）。
+- 気をつけること：海外の記録サイトと結ばれた試合（data/sherdog/bout_map.tsv）は、ルールを変えても結ばれたまま（あちらの R・時間・勝敗で上書きされる）。あちらがプロの試合として数えている試合にこの値を付けると、選手の通算戦績（data/records の数）とずれることがある。
+- テスト：fetchers/test_all.py の「ルールの値（アマチュア（MMA）・特別ルール）」。fixes.tsv の rule の値が決まった値のどれかでないと落ちる（書き違いを見つけるため）。
+
+## ブルテリアの取り込みの直し（作業5 2026-12-25 16時台）
+- fetchers/bullterrier.py：名前もかっこの中もローマ字で1語も同じでない行（2025-07-27 マスター1白帯の3位「Rei Hisada [Kengo Omoto]」。かっこの中は黒帯の大本健悟のローマ字）は、かっこの中を使わない（name_en を空に）。data/auto/bullterrier/podium.tsv の2行も直した。名前がローマ字でかっこの中がカタカナの行は入れ替える。
+- fetchers/bt_entries.py：同じく「ローマ字 [カタカナ]」の行を入れ替える。`--audit`（bt_entries.yml の audit=yes）で 2023年からの表をもう一度読み、入れなかった行（[ ] なし・名前の形）を表示だけする。名前がローマ字だけの子（[ ] の中もローマ字）は、日本語の名前が無いので入れない（名前つなぎの手がかりにならない）。

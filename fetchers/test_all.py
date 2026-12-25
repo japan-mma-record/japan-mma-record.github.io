@@ -1047,6 +1047,10 @@ assert [x[3:8] for x in _r[3]] == [['女子マーティーマイト3・ピーウ
                                    ['女子マーティーマイト3・ピーウィー1白帯 ライトフェザー級', '3', '石津真鈴', 'Marin Ishizu', 'Bonsai Jiu-Jitsu'],
                                    ['ティーン2-3橙帯 ミドル級', '1', '難波朔', 'Saku Namba', 'SPLASH']], _r[3]
 assert _r[4] == 1   # 名前と所属の切れ目が分からない行（3位の Taro Yamada …）は入れない
+_pg2 = ('<title>コパブルテリアマスター2025公式結果</title><div class="article-body-inner">2025年7月27日（日）静岡県浜松市・浜松市武道館にて開催<br>'
+        '男子の部 / Masculino<br>白帯 マスター1 / Branca Master1 ミドル級 / Middle / Medio<br>３位　Rei Hisada [Kengo Omoto] Bonsai Jiu-Jitsu<br>'
+        '準優勝　Yuna Uehara [ウエハラ ユナ] Bonsai Jiu-Jitsu<br></div><div class="article-footer">')
+assert [x[5:8] for x in _bt.parse(_pg2, 'u')[3]] == [['Rei Hisada', '', 'Bonsai Jiu-Jitsu'], ['ウエハラ・ユナ', 'Yuna Uehara', 'Bonsai Jiu-Jitsu']], _bt.parse(_pg2, 'u')[3]   # 作業5 2026-12-25
 print('ブルテリアブログの公式結果の読み取り ok')
 # Level-G のオープン大会の公式結果の読み取り（fetchers/levelg.py。作業F 2026-12-14）
 import levelg as _lg
@@ -2504,3 +2508,13 @@ if os.path.exists(_fj):
         assert len(_byn.get(_n, [])) == 1, (_n, _byn.get(_n))
     assert 'ジョージ・橋本' not in _byn and 'Seiji Kitagawa' not in _byn, (_byn.get('ジョージ・橋本'), _byn.get('Seiji Kitagawa'))
     print('ボクシングの表彰・同じ名前の手の組のまとめ ok')
+# 新しいルールの値「アマチュア（MMA）」「特別ルール」（作業5 2026-12-25。build.py の RULE_FIX の上の説明）
+import build as _b125   # noqa: E402
+assert _b125.rule_fix({'field': 'rule', 'value': 'アマチュア(MMA)'})['value'] == 'アマチュア（MMA）' and _b125.rule_fix({'field': 'rule', 'value': 'MIXルール'})['value'] == '特別ルール'
+assert _b125.rule_fix({'field': 'round', 'value': 'MMA'})['value'] == 'MMA'
+_jsx = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'template', 'app.js'), encoding='utf-8').read()
+assert "const cnt = !b[11] && !ama;" in _jsx and not re.search('キック|ムエタイ|ボクシング', 'アマチュア（MMA）特別ルール')   # どちらも MMA にもキックにも数えない
+_rv = {r['value'] for r in _csv.DictReader(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'fixes.tsv'), encoding='utf-8'), delimiter='\t') if r['field'] == 'rule'}
+_rv = {_b125.rule_fix({'field': 'rule', 'value': v})['value'] for v in _rv}
+assert _rv <= {'', 'キック', 'グラップリング', '空道・その他', 'プロレス', 'ラウェイ', 'スタンディング', 'ボクシング', 'エキシビション', 'アマチュア（立ち技）', '柔術', 'UWF', '異種格闘技戦', 'シュートボクシング', 'ムエタイ', 'アマチュア（MMA）', '特別ルール'}, _rv   # 書き違いの値（「アマチュア(総合)」など）を見つける
+print('ルールの値（アマチュア（MMA）・特別ルール） ok')
