@@ -365,6 +365,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import methods as _methods
 assert _methods.tidy('TKO（Front Kick to the Body and Punches）') == 'TKO（ボディへの前蹴り&パンチ）'
 assert _methods.tidy('ノーコンテスト（Missed Weight）') == 'ノーコンテスト（計量オーバー）'
+assert _methods.tidy('TKO（Elbow Injury）') == 'TKO（肘の負傷）' and _methods.tidy('TKO（Finger Injury）') == 'TKO（指の負傷）'   # 作業15
 assert _methods.tidy('一本（Side-Naked Choke）') == '一本（Side-Naked Choke）'   # 知らない言葉があればそのまま
 print('英語の決まり手の日本語化: 正常')
 
