@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, 'data', 'sns', 'gidstats.tsv')
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 (japan-mma-record; japan.mma.record@gmail.com)'}
 BASE = 'https://gidstats.com'
-BUDGET = 55 * 60
+BUDGET = float(os.environ.get('GID_BUDGET_MIN') or 55) * 60   # 手で動かす --guess は sns.yml で長くする
 # 出場選手を先に読む団体（gidstats の大会一覧の promotion の値 → 大会のページの住所の頭）
 PROMOS = {'RIZIN': r'(?:super_)?rizin', 'UFC': r'ufc', 'Bellator': r'bellator', 'Brave CF': r'brave', 'Cage Warriors FC': r'cage_warriors', 'UAE Warriors': r'uae_warriors', 'ARES FC': r'ares',
           '/events/lfa/': r'lfa', '/events/pfl/': r'pfl', '/events/oktagon/': r'oktagon', '/events/ksw/': r'ksw',
@@ -86,9 +86,16 @@ def main():
         u = norm_url(r.get('source_url') or '')
         if u:
             seeds.append(u)
+    # --guess：このサイトで SNS の無い海外の選手の英字の名前から作った住所（data/sns/gidstats_guess.txt。作業9 が作る）だけを読む。
+    # 名前が違う人のページに当たっても、build.py は英字の名前が同じで試合の日が2つ以上合うときしか結ばない（作業9 2026-12-25 9回目）
+    guess = '--guess' in sys.argv
+    if guess:
+        gp = os.path.join(HERE, 'data', 'sns', 'gidstats_guess.txt')
+        seeds = [norm_url(l.strip()) for l in open(gp, encoding='utf-8') if norm_url(l.strip())] if os.path.exists(gp) else []
+        limit = max(limit, len(seeds))
     # 日本の選手が多い団体の大会の出場選手を先に読む（作業9 2026-12-25。RIZIN・UFC など。大会の一覧 → 大会のページ → 選手ページ）
     ev_seeds = []
-    for promo in PROMOS:
+    for promo in ([] if guess else PROMOS):
         t = get(BASE + (promo if promo.startswith('/') else '/events/?promotion=' + urllib.parse.quote(promo)))
         time.sleep(1.5)
         if not isinstance(t, str):
@@ -104,7 +111,7 @@ def main():
                 if u:
                     ev_seeds.append(u)
         print(promo, '大会', len(evs), '選手（重なりを含む）', len(ev_seeds), flush=True)
-    queue = list(dict.fromkeys(ev_seeds + seeds + [u for r in old.values() for u in re.findall(r':(\S+?)(?:;|$)', r.get('fights') or '')]))
+    queue = list(dict.fromkeys(ev_seeds + seeds + ([] if guess else [u for r in old.values() for u in re.findall(r':(\S+?)(?:;|$)', r.get('fights') or '')])))
     rows = dict(old)
     t0, n = t_start, 0
     seen = set()
@@ -125,7 +132,8 @@ def main():
             continue
         name, x, ig, fights = parse(t)
         rows[u] = {'url': u, 'name': name, 'x': x, 'instagram': ig, 'fights': ';'.join(f'{d}:{o}' for d, o in fights)}
-        queue += [o for _d, o in fights if o not in rows and o not in seen]
+        if not guess:
+            queue += [o for _d, o in fights if o not in rows and o not in seen]
         if n % 200 == 0:
             print('読んだページ', n, '集めた選手', len(rows), flush=True)
     if len(rows) < 50:
