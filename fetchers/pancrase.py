@@ -89,7 +89,10 @@ def parse(lines, url):
         def gym_after(line):   # 名前の行の次の行の「(所属)」（「(Brazilian Top Team/ブラジル)」のように国名が付くことがある）
             k = ls.index(line)
             nx = ls[k + 1] if k + 1 < len(ls) else ''
-            return nx if re.fullmatch(r'[（(].+[）)]', nx) else ''
+            if not re.fullmatch(r'[（(].+[）)]', nx):
+                return ''
+            # 所属に国名は入れない（「DOROB FIGHT/タジキスタン共和国」→「DOROB FIGHT」。作業12 2026-12-25）
+            return re.sub(r'\s*[/／]\s*(?:[^/／()（）]*(?:共和国|王国|連邦|合衆国)|モンゴル国|ブラジル|アメリカ|ロシア|韓国|台湾|モンゴル|タイ|フィリピン|オーストラリア|イタリア|フランス|ドイツ|イギリス|カナダ|メキシコ|ウクライナ|カザフスタン|キルギス|ウズベキスタン|タジキスタン|ポーランド|スペイン|オランダ|ニュージーランド|インドネシア|シンガポール|グアム|ハワイ|ウルグアイ|アルゼンチン|ペルー|チリ|ジョージア|アルメニア|アゼルバイジャン)\s*([）)])$', r'\1', nx)
         bouts.append({'match_no': no or n, 'fighter1': f1, 'fighter2': f2, 'winner': win, 'method': meth,
                       'round': rnd, 'time': tm, 'weight': b['weight'], 'gym1': gym_after(left), 'gym2': gym_after(right)})
     return {'promotion': PROMO, 'date': date, 'name': name, 'venue': venue, 'sources': url}, bouts
