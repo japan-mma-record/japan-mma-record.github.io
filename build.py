@@ -4642,8 +4642,10 @@ def main():
         print(f'Wikidata（海外の記録サイトの選手番号）から付けた SNS: {nsd}')
     # 次に、OKTAGON 公式の選手ページの SNS（data/sns/oktagon.tsv、fetchers/sns_oktagon.py。作業9 2026-12-25）。海外の記録サイトの選手番号で結ぶ。
     # このサイトの選手番号が無い（あちらにしかない大会の選手）ときは、その大会での名前から選手番号を出す。無い方だけ足す
-    _okt = os.path.join(DATA, 'sns', 'oktagon.tsv')
-    if os.path.exists(_okt):
+    # PFL 公式の選手ページの SNS（data/sns/pfl.tsv、fetchers/sns_pfl.py）も同じ形（作業9 2026-12-25）
+    for _okn, _okt in (('OKTAGON', os.path.join(DATA, 'sns', 'oktagon.tsv')), ('PFL', os.path.join(DATA, 'sns', 'pfl.tsv'))):
+        if not os.path.exists(_okt):
+            continue
         nok = 0
         for r in read_tsv(_okt):
             fid = r.get('fighter_id') or ''
@@ -4659,7 +4661,7 @@ def main():
                 if r.get(col) and not x['p'].get(key):
                     x['p'][key] = r[col]
                     nok += 1
-        print(f'OKTAGON 公式の選手ページから付けた SNS: {nok}')
+        print(f'{_okn} 公式の選手ページから付けた SNS: {nok}')
     # 次に、職業が格闘技の選手の Wikidata の項目の日本語の名前（data/sns/wikidata_occ.tsv、fetchers/sns_wikidata_occ.py。作業9 2026-12-25）。無い方だけ足す。
     # 名前がこのサイトに1人だけで、その職業の試合（ボクサー＝ボクシング、柔術家＝柔術・グラップリング、ほか＝それ以外）があり、
     # 生年月日が両方にあれば同じときだけ。カタカナ・英字だけの名前（外国の同じ名前の別人が多い）は、生年月日が両方にあって同じときだけ

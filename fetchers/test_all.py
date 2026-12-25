@@ -468,6 +468,13 @@ _h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'okt
 assert _okt.parse(_h) == ('Michal Konrád', '231045', '', 'michalmigelkonrad'), _okt.parse(_h)
 assert _okt.parse('') == ('', '', '', '')
 print('OKTAGON 公式の選手ページの SNS: 正常')
+
+# PFL 公式の選手ページ（sns_pfl.py。作業9 2026-12-25）：ld+json の Person の名前・生年月日・本人のアカウント。団体のアカウントは取らない
+import sns_pfl as _pfl
+_h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'pfl_fighter_tandia.html'), encoding='utf-8').read()
+assert _pfl.parse(_h) == ('Oualy Tandia', '2002-05-12', 'Oualy_Tandia', 'oualy_tandia'), _pfl.parse(_h)
+assert _pfl.parse('') == ('', '', '', '')
+print('PFL 公式の選手ページの SNS: 正常')
 # ムエタイの記録サイト muaythairecords の選手ページ（sns_mtr.py、毎月。作業9 2026-12-25）：ld+json の Person の sameAs の SNS と、ONE の大会の数
 import sns_mtr as _mtr
 _h = '''<script type="application/ld+json">{"@type": "Person", "name": "Charlie Guest", "sameAs": ["https://www.instagram.com/charlieguest96/"]}</script>
