@@ -1067,7 +1067,8 @@ def load():
                                              ('one', 'one', 'oc', '', False),
                                              # 作業E 10回目：公式の結果を自動で読んでいない MMA の団体：BOUTREVIEW の試合結果の記事（fetchers/boutreview_mma.py、毎週2回）。2026年12月からの新しい大会
                                              *(('bm_' + k, k, 'bm', '', True) for k in ('krossxover', 'pound_4_pound_fighting_championship', 'roots_of_martial_arts_network', 'bloom_fighting_championship', 'heat',
-                                                                                         'atoys_challenge_fight', 'poundout', 'breakthrough_combat', 'tribe_tokyo_fight', 'top_tier_fighting_championship', 'defeat', 'beast', 'style_fight_challenge')),
+                                                                                         'atoys_challenge_fight', 'poundout', 'breakthrough_combat', 'tribe_tokyo_fight', 'top_tier_fighting_championship', 'defeat', 'beast', 'style_fight_challenge',
+                                                                                         'outsider')),   # outsider：THE OUTSIDER 九州大会 熊本の陣（2015-08-30。リングス公式の結果ページを保存サイトで読んで data/bm_outsider に入れた。作業1 2026-12-25）
                                              # 同じ記事から、公式から毎日入る団体（DEEP・NEXUS・GRACHAN・修斗）の大会の中のキック・グラップリングの試合（公式の取り込みは MMA の試合だけ読むので）。
                                              # 既にある大会にだけ足す。MMA の試合は空いている欄を埋めるだけで、足さない（リングネームの違いで二重にならないように）
                                              *(('bm_' + k, k, 'bm', '', True) for k in BMX),
