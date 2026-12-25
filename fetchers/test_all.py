@@ -461,6 +461,13 @@ _h = '''<script type="application/ld+json">{"@type": "Person", "name": "Oleg Bor
 assert _gid.parse(_h) == ('Oleg Borisov', '', 'oleg_b', [('2025-08-15', 'https://gidstats.com/fighters/dek_tom.html')]), _gid.parse(_h)
 assert _gid.norm_url('https://gidstats.com/es/fighters/denis_silva.html') == 'https://gidstats.com/fighters/denis_silva.html'
 print('gidstats の選手ページの SNS: 正常')
+# ムエタイの記録サイト muaythairecords の選手ページ（sns_mtr.py、毎月。作業9 2026-12-25）：ld+json の Person の sameAs の SNS と、ONE の大会の数
+import sns_mtr as _mtr
+_h = '''<script type="application/ld+json">{"@type": "Person", "name": "Charlie Guest", "sameAs": ["https://www.instagram.com/charlieguest96/"]}</script>
+<a href="https://muaythairecords.com/events/one-fight-night-48-th">ONE</a><a href="https://muaythairecords.com/events/one-fight-night-44-th">ONE</a>
+<a href="https://muaythairecords.com/events/combat-fight-series-20-gb">CFS</a><a href="https://www.instagram.com/muaythairecords">site</a>'''
+assert _mtr.parse_mtr(_h) == ('Charlie Guest', '', 'charlieguest96', 2), _mtr.parse_mtr(_h)
+print('muaythairecords の選手ページの SNS: 正常')
 # Wikipedia の記事の「外部リンク」の節の SNS（sns_wikipedia.py、毎月。作業9 2026-12-25）：外部リンクの節だけを読み、ジムなどの行は外し、
 # 2つ以上あるものは空、3つ以上の記事に出るアカウントは外すこと
 import sns_wikipedia as _swp
