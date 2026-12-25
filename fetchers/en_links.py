@@ -675,6 +675,43 @@ def main():
                 out[key] = (j, next((x for x in sorted(jp.get(r, {'teams': ()})['teams']) if same_team(t, x)), '')); st['同じ名前で所属の書き方違いがつながっている'] += 1
                 if os.environ.get('EN_DEBUG'):
                     print('書き方', *key, j, sep='\t')
+    # 9) IBJJF のキッズなどで名が頭文字だけの入賞（「K. Nitta」「A. Soshi」）。同じ所属（文字も同じ）でもうつながっているローマ字の名前のうち、
+    #    名字が同じで名がその頭文字で始まる人が1人だけ、同じ所属の入賞に同じ形の別の名前（つながっていない人も）がなく、帯・年齢の流れに無理がないときにつなぐ
+    #    （作業10 2026-12-25。手で見た約40人と同じ決まり。同じ所属に「Ryoji Okada」「Renji Okada」のように2人いるときはつながない）
+    init_idx, init_ja = collections.defaultdict(set), {}
+    for (p, n, t), (j, _) in out.items():
+        tk_ = re.findall(r'[A-Za-z]+', n)
+        if t and len(tk_) == 2 and '.' not in n:
+            for g, s in ((tk_[0], tk_[1]), (tk_[1], tk_[0])):
+                init_idx[(t.strip().lower(), s.lower(), g[0].lower())].add(root(_nm(j)))
+                init_ja.setdefault(root(_nm(j)), j)
+    names_at = collections.defaultdict(set)
+    for p, ja, en, t in rows:
+        if en and t and not ja and '.' not in en:
+            names_at[t.strip().lower()].add(name_key(en))
+    linked_at = collections.defaultdict(set)
+    for (p, n, t), (j, _) in out.items():
+        if t:
+            linked_at[t.strip().lower(), name_key(n)].add(root(_nm(j)))
+    for p, ja, en, t in rows:
+        if ja or not en or not t:
+            continue
+        key = (p, re.sub(r'\s+', ' ', en).strip(), t)
+        m = re.fullmatch(r'([A-Za-z])\.\s*([A-Za-z]+)', key[1])
+        if key in out or not m:
+            continue
+        tl, ini, sur = t.strip().lower(), m[1].lower(), m[2].lower()
+        c = init_idx.get((tl, sur, ini), set())
+        if len(c) != 1:
+            continue
+        k = next(iter(c))
+        same = [nk2 for nk2 in names_at[tl] if len(nk2.split()) == 2 and any(s == sur and g[0] == ini for g, s in (nk2.split(), nk2.split()[::-1]))]
+        if any(linked_at.get((tl, nk2), set()) != {k} for nk2 in same):
+            continue
+        if fits(name_key(en), t, k):
+            out[key] = (init_ja[k], next((x for x in sorted(jp.get(k, {'teams': ()})['teams']) if same_team(t, x)), '')); st['名が頭文字だけで同じ所属に1人'] += 1
+            if os.environ.get('EN_DEBUG'):
+                print('頭文字', *key, k, sep='\t')
     st['つながらない'] += sum(1 for key, _, _ in rest if key not in out)
     if os.environ.get('EN_CAND'):
         G = collections.defaultdict(set)
