@@ -4621,13 +4621,19 @@ def main():
     for r in read_tsv(os.path.join(DATA, 'wiki', 'bouts.tsv')):
         wb[MERGED.get(r['fighter_id'], r['fighter_id'])].append(r)
     # 海外の記録サイトの通算戦績（data/records/records.tsv・bouts.tsv）。あればこちらを優先する（出典名は出さない）
+    # data/records/remap.tsv（fighter_id, to, note）：選手番号のページに別の人が出ていて、海外の記録サイトの戦績の本人は分けたページ（to）にいるときに、戦績をそちらに出す。to が空なら出さない（作業1 2026-12-26。K-1 の武尊 f10295 に総合の別の武尊の「1勝1敗」が出ていた など）
+    RREMAP = {r['fighter_id']: (r.get('to') or '') for r in read_tsv(os.path.join(DATA, 'records', 'remap.tsv')) if r.get('fighter_id')} if os.path.exists(os.path.join(DATA, 'records', 'remap.tsv')) else {}
     for r in read_tsv(os.path.join(DATA, 'records', 'records.tsv')):
         f = MERGED.get(r['fighter_id'], r['fighter_id'])
+        f = RREMAP.get(r['fighter_id'], f)
+        if not f:
+            continue
         wrec[f] = {'wiki_title': '', 'source_url': '', 'wins': r['wins'], 'losses': r['losses'], 'draws': r['draws'], 'no_contests': r['no_contests']}
         wb[f] = []
     for r in read_tsv(os.path.join(DATA, 'records', 'bouts.tsv')):
         f = MERGED.get(r['fighter_id'], r['fighter_id'])
-        if wrec.get(f, {}).get('wiki_title') == '':
+        f = RREMAP.get(r['fighter_id'], f)
+        if f and wrec.get(f, {}).get('wiki_title') == '':
             wb[f].append({'date': r['date'], 'result': r['result'], 'opponent': r['opponent'], 'method': en_method(r['method']), 'event': r['event'],
                           'rt': (f"{r['round']}R {r['time']}" if r.get('round') else '')})
     # 海外の記録サイトの選手ページの全試合（data/sherdog/fighters.tsv の record）。fighter_map で同じ人と分かった選手は、こちらで通算戦績を作り直す
