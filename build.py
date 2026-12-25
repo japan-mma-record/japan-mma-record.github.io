@@ -4866,6 +4866,18 @@ def main():
             a_ = {_gsimp(''.join(rs_)), _gsimp(''.join(reversed(rs_)))}
             b_ = {_gsimp(''.join(es_)), _gsimp(''.join(reversed(es_)))}
             return max(difflib.SequenceMatcher(None, x_, y_).ratio() for x_ in a_ for y_ in b_) >= 0.6
+
+        def _gname_far(fid, u):
+            # カタカナの名前のローマ字と gidstats の英字の名前がまったく違う（0.35 より下）ときは、試合の日が合っても結ばない
+            # （試合の相手のたどり違いで、同じ大会の別の選手に結んだ例：スティーブン・クルト＝Tagir Machmudov など。作業9 2026-12-25 10回目）
+            ps_ = [p for p in re.split(r'[\s・･=＝“”"\'()（）.．]+', unicodedata.normalize('NFKC', (fout.get(fid) or [''])[0])) if p]
+            rs_ = [bjjsame.romaji(p) for p in ps_]
+            es_ = (GN.get(u) or '').split()
+            if not rs_ or not es_ or any(r_ is None for r_ in rs_):
+                return False
+            a_ = {_gsimp(''.join(rs_)), _gsimp(''.join(reversed(rs_)))}
+            b_ = {_gsimp(''.join(es_)), _gsimp(''.join(reversed(es_)))}
+            return max(difflib.SequenceMatcher(None, x_, y_).ratio() for x_ in a_ for y_ in b_) < 0.35
         for _minov in (2, 1):
           while True:
               votes = collections.defaultdict(collections.Counter)
@@ -4885,7 +4897,7 @@ def main():
                       continue
                   gdates = [d_ for d_, _o in GD[ou][2]]
                   ov = sum(1 for dd, _o in sfights.get(fid, ()) if any(_near(dd, g_) for g_ in gdates))
-                  if ov >= 2 or (_minov == 1 and ov >= 1 and _gname_ok(fid, ou)):
+                  if (ov >= 2 and not _gname_far(fid, ou)) or (_minov == 1 and ov >= 1 and _gname_ok(fid, ou)):
                       g2f[ou], f2g[fid] = fid, ou
                       new += 1
               if not new:
