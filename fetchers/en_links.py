@@ -273,11 +273,38 @@ def main():
             if r.get('reading'):
                 BTR.append({'name_ja': r['name'], 'reading': r['reading']})
     print('ブルテリアの表だけに出た日本語名の選手', nbt)
+    # King of Kids の大会の公式ページのエントリーリスト（data/auto/kok_entries/entrants.tsv：日付・日本語名・カナの読み・区分・所属。作業10 2026-12-25、
+    # 15大会・約1,300行。Actions の textdump で読んだ）。読み（data/bjj_readings.tsv の king-of-kids.com の行）はあるのに、所属が分からずに
+    # ASJJF などのローマ字のキッズとつながらなかった。足し方はブルテリアの表と同じ（かなだけ・異体字違い・同じ所属に同じ名字の名前は新しく足さない）
+    nkk, KKR = 0, []
+    for r in tsv('auto/kok_entries/entrants.tsv'):
+        g = (r.get('gym') or '').strip()
+        k = re.sub(r'[\s　・･]', '', r.get('name') or '')
+        if not (g and JP.search(k) and len(k) >= 3 and re.search(r'[一-鿿々]', k)):
+            continue
+        if k not in jp:
+            # 同じ所属に同じ名字の人がいても、名の読みがはっきり違えば足す（後藤勇心＝ユウシン／後藤晃心＝コウシン の兄弟）。
+            # 名の最後の1字だけ違う（岸丸隼人／岸丸隼斗）・読みの分かる人と名の読みが同じなら足さない
+            _kn = (r.get('kana') or '').split()
+            _gv = rn(rom(_kn[1])) if len(_kn) == 2 else ''
+            _sm = _sur.get((k[:2], _gk(g))) or set()
+            if _fk(k) in _have or (_sm and not _gv) or any(x[:-1] == k[:-1] or any(_gv in {rn(w) for w in e.split()} for e in jp[x]['en']) for x in _sm):
+                continue
+            nkk += 1
+        elif _have[_fk(k)] > 1:
+            continue
+        if not any(_gk(t) == _gk(g) for t in jp[k]['teams']):   # 「ABLAZE 八王子」と「ABLAZE八王子」のような書き方違いは足さない（つながった行の日本語の所属が変わらないように）
+            jp[k]['teams'].add(g)
+        if r.get('division'):
+            ENT.append((k, r.get('date') or '', r['division'].replace('｜', ' '), 'kok_entry'))
+        if len((r.get('kana') or '').split()) == 2:
+            KKR.append({'name_ja': r['name'], 'reading': rom(r['kana'].split()[0]) + ' ' + rom(r['kana'].split()[1])})
+    print('King of Kids の表だけに出た日本語名の選手', nkk)
     # 大会の公式ページに名前と読み（かな・ローマ字）が並んで載っている選手（King of Kids・ブルテリアのキッズ大会・デラヒーバカップなど。
     # data/bjj_readings.tsv：name_ja, reading〔姓 名〕, source_url。作業H 2026-12-15 5回目）。JBJJF の公式結果のローマ字と同じに使う
     nr = 0
     # data/auto/jbjjf/readings.tsv：JBJJF の公式のトーナメント表（2021年〜）の「漢字 ローマ字」。入賞していない選手も全員（作業2 2026-12-17）
-    for r in tsv('bjj_readings.tsv') + tsv('auto/jbjjf/readings.tsv') + BTR:   # BTR＝ブルテリアの表の読み（作業10 2026-12-25）
+    for r in tsv('bjj_readings.tsv') + tsv('auto/jbjjf/readings.tsv') + BTR + KKR:   # BTR＝ブルテリアの表の読み（作業10 2026-12-25）
         k = re.sub(r'[\s　・･]', '', r.get('name_ja') or '')
         if k in jp and r.get('reading'):
             jp[k]['en'].add(name_key(r['reading'])); nr += 1
