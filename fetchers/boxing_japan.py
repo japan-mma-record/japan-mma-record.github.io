@@ -344,6 +344,10 @@ def parse(src):
             o['venue'] = ct
             nc += 1
     print('歴代王者の表から都市だけを入れた', nc)
+    for o in out:   # 名鑑の「所属ジム不明」は所属ではない（空にする。作業5 2026-12-26）
+        for c in ('gym1', 'gym2'):
+            if re.fullmatch(r'(?:所属)?(?:ジム)?不明', o[c] or ''):
+                o[c] = ''
     out.sort(key=lambda o: (o['date'], o['fighter1']))
     old = W.read_tsv(os.path.join(D, 'bouts.tsv'))
     if len(out) < len(old) * 0.97:
