@@ -4834,6 +4834,48 @@ def main():
                       new += 1
               if not new:
                   break
+        # 試合の相手でたどれなかった選手：カタカナの名前のローマ字が gidstats の英字の名前と近く、試合の日が合う選手を結ぶ（作業9 2026-12-25 7回目）。
+        # 近さ 0.85 以上ならこのサイトの試合の日が全部合うとき、0.73 以上なら3試合以上・半分以上の日が合うとき。候補が1つだけのときだけ
+        def _gsim(fid, u):
+            ps_ = [p for p in re.split(r'[\s・･=＝“”"\'()（）.．]+', unicodedata.normalize('NFKC', (fout.get(fid) or [''])[0])) if p]
+            rs_ = [bjjsame.romaji(p) for p in ps_]
+            es_ = (GN.get(u) or '').split()
+            if not rs_ or not es_ or any(r_ is None for r_ in rs_):
+                return 0.0
+            a_ = {_gsimp(''.join(rs_)), _gsimp(''.join(reversed(rs_)))}
+            b_ = {_gsimp(''.join(es_)), _gsimp(''.join(reversed(es_)))}
+            return max(difflib.SequenceMatcher(None, x_, y_).ratio() for x_ in a_ for y_ in b_)
+        _gbd = collections.defaultdict(set)
+        for u, v_ in GD.items():
+            if u in g2f or not (v_[0] or v_[1]):
+                continue
+            for d_, _o in v_[2]:
+                try:
+                    dd_ = datetime.date.fromisoformat(d_)
+                except Exception:
+                    continue
+                for k_ in (-1, 0, 1):
+                    _gbd[(dd_ + datetime.timedelta(k_)).isoformat()].add(u)
+        nkana = 0
+        _mmaf = {b.get(f'fighter{k}_id') for e in ev for b in bouts[e['event_id']] if not (b.get('rule') or '').strip() for k in ('1', '2')}   # 総合の試合のある選手だけ
+        for fid, fl_ in sfights.items():
+            if fid in f2g or fid not in _mmaf or not re.search(r'[ァ-ヶ]', (fout.get(fid) or [''])[0]):
+                continue
+            ds_ = {d_ for d_, _o in fl_}
+            c_ = collections.Counter(u for d_ in ds_ for u in _gbd.get(d_, ()))
+            best = []
+            for u, n_ in c_.items():
+                if u in g2f:
+                    continue
+                s_ = _gsim(fid, u)
+                if (s_ >= 0.85 and n_ == len(ds_)) or (s_ >= 0.73 and n_ >= 3 and n_ * 2 >= len(ds_)):
+                    best.append(u)
+                elif s_ >= 0.7:
+                    best.append(None)   # 近い名前の別の候補があるときは決めない
+            if len(best) == 1 and best[0]:
+                g2f[best[0]], f2g[fid] = fid, best[0]
+                nkana += 1
+        print(f'gidstats の選手ページを名前のローマ字と試合の日で結んだ選手: {nkana}')
         ngid = 0
         _ngh = {(r['handle'] or '').lower() for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')) else set()
         _hc = collections.Counter(v.lower() for u, fid in g2f.items() for v in (GD.get(u) or ('', '', []))[:2] if v)   # 2人以上の選手に結んだアカウントは付けない
