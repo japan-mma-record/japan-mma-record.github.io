@@ -31,7 +31,7 @@ FEEDS = [
     ('VF Comunica', 'https://vfcomunica.com/feed/'),
 ]
 SLOTS = [9, 12, 15, 18, 21]   # 1日に出す時刻（日本時間）。1日あたりの本数もこの数まで（2026-12-19 管理者が決めた）
-MAX_AGE_H = 48                # これより古い記事は出さない
+MAX_AGE_H = 72                # これより古い記事は出さない
 MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest']   # 前のが使えないとき（回数切れ・終了など）は次
 POSTED = os.path.join(HERE, 'data', 'news_posted.tsv')
 DONE = os.path.join(HERE, 'data', 'news_done.txt')
@@ -192,8 +192,9 @@ RULES = """あなたは日本の格闘技記録サイト「日本格闘技戦績
 海外の柔術・グラップリングのニュース記事の一覧を渡すので、日本の柔術ファンに紹介する価値の高い記事を選び、日本語の投稿文を書いてください。
 
 選び方:
-- 試合結果、大会・興行の発表、注目の対戦、選手の移籍・引退・ケガ、ルール変更など「ニュース」を選ぶ
-- 選ばないもの：商品・セール・広告、テクニック解説、ポッドキャスト、まとめ・ランキング・意見記事、食事や筋トレの記事、すでに紹介済みの話題
+- 試合結果、大会・興行の発表、注目の対戦、選手の移籍・引退・ケガ、ルール変更、選手や道場の話題、インタビューなど、柔術・グラップリングの話題なら広く選ぶ
+- 選ばないものは、商品・セール・広告、テクニック解説、ポッドキャストの宣伝、食事や筋トレの記事、すでに紹介済みの話題だけ
+- 候補に紹介できる記事があるかぎり、頼まれた件数をできるだけ選ぶ（少なめに絞らない）
 - 同じ話題の記事が複数あれば1つだけ
 - 日本の選手が関わる記事を優先する
 
@@ -333,13 +334,23 @@ def main():
     else:
         day = nowj.date() + datetime.timedelta(days=1)
     dkey = day.isoformat()
-    if not dry and os.path.exists(DONE) and open(DONE).read().strip() == dkey:
-        print(f'{dkey} のニュースの予約は済んでいる')
-        return
     if not (os.environ.get('GEMINI_API_KEY') or '').strip():
         print('GEMINI_API_KEY がまだ GitHub の Secrets に無いので、何もしない')
         return
-    slots = due_times(day)
+    # その日にもう予約した時刻は外す（1日に何回か動いて、記事が足りなかった時刻の分をあとで埋める）
+    used, old = set(), 0
+    if os.path.exists(POSTED):
+        for l in open(POSTED, encoding='utf-8'):
+            r = l.rstrip('\n').split('\t')
+            if r[0] == dkey:
+                if len(r) > 4:
+                    used.add(r[4])
+                else:
+                    old += 1   # 時刻を書いていなかったころの記録は、早い時刻から使ったものとみなす
+    slots = [t for t in due_times(day) if t.strftime('%H:%M') not in used]
+    if old:
+        first = [datetime.datetime(day.year, day.month, day.day, h, 0, tzinfo=JST) for h in SLOTS][:old]
+        slots = [t for t in slots if t not in first]
     if not dry and not slots:
         print(f'{dkey} の投稿時刻はもう過ぎている')
         return
@@ -347,8 +358,6 @@ def main():
     arts = [a for a in read_feeds(24 * 7 if dry else MAX_AGE_H) if a['url'] not in seen][:20]   # ためしは1週間分から選ぶ
     if not arts:
         print('新しい記事が無い')
-        if not dry:
-            open(DONE, 'w').write(dkey + '\n'); push([DONE], 'ニュースの投稿：新しい記事なし（自動）')
         return
     posts = write_posts(arts, titles, load_names(), len(slots) if not dry else len(SLOTS))
     if dry:
@@ -365,7 +374,7 @@ def main():
             print(text, '\n→', due.strftime('%m/%d %H:%M'))
             try:
                 schedule(text, due)
-                f.write('\t'.join([dkey, a['src'], a['url'], a['title'].replace('\t', ' ')]) + '\n')
+                f.write('\t'.join([dkey, a['src'], a['url'], a['title'].replace('\t', ' '), due.strftime('%H:%M')]) + '\n')
             except Exception as ex:
                 print('Buffer への予約に失敗:', ex); failed = True
     if not failed:
