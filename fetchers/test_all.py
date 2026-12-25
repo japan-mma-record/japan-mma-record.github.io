@@ -2570,3 +2570,5 @@ print('sd の大会の英字の選手をカタカナのページに当てる ok'
 # 大会の出典の欄は住所と「海外の記録サイト」だけ（venues.tsv などの住所のあとのメモの切れ端を出さない。build.py の src_tokens。作業5 2026-12-26）
 assert _b125.src_tokens('https://a.jp/x（「Venue: Gold Coast」。作業7） 海外の記録サイト https://en.wikipedia.org/wiki/Masato_(kickboxer) https://a.jp/x （戦績表 2026-12-26） Tapology') == ['https://a.jp/x', '海外の記録サイト', 'https://en.wikipedia.org/wiki/Masato_(kickboxer)']
 print('大会の出典の住所だけ ok')
+assert _b125.pub_note('臼田育男が優勝（GBR の速報も同じ。作業15 2026-12-26）') == '臼田育男が優勝（GBR の速報も同じ）' and _b125.pub_note('時田隆成の初防衛戦（作業12 2026-12-26）') == '時田隆成の初防衛戦' and _b125.pub_note('王座獲得（初防衛は2010年）') == '王座獲得（初防衛は2010年）'
+print('タイトルの欄のメモ ok')

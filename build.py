@@ -2268,7 +2268,7 @@ def load():
     titles = {}
     for t in read_tsv(os.path.join(DATA, 'titles.tsv')):
         if (t.get('label') or '').strip():
-            titles[(t['date'], frozenset((norm(t['fighter1_ja']), norm(t['fighter2_ja']))))] = (t['label'].strip(), (t.get('note') or '').strip())
+            titles[(t['date'], frozenset((norm(t['fighter1_ja']), norm(t['fighter2_ja']))))] = (t['label'].strip(), pub_note(t.get('note') or ''))
     for k in bouts:
         e = events.get(k) or {}
         for b in bouts[k]:
@@ -3241,6 +3241,11 @@ def rt(b):
         r += 'R'
     return ' '.join(x for x in (r, b.get('time') or '') if x)
 
+
+# titles.tsv の note（サイトのタイトルの欄の「〜が王座獲得」など）から、調べた人の名前と日付（「。作業15 2026-12-26」など）を外す（作業5 2026-12-26）
+def pub_note(s):
+    s = re.sub(r'[。、]?\s*作業[0-9０-９A-Z]+(?:\s*\d{4}-\d{2}-\d{2})?(?:\s*\d+回目)?', '', s or '')
+    return re.sub(r'\s*（\s*）', '', s).strip()
 
 # 出典の住所だけを残す（venues.tsv・event_fixes.tsv の出典の欄の住所のあとのメモ「（「Venue: …」。作業7）」などが空白で切れて、
 # 住所でない切れ端がサイトの出典に並んでいた〔約60種類。メモの中の調べものサイトの名前も出ていた〕。住所は「（」「「」「、」の前で切り、
