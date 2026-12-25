@@ -55,8 +55,35 @@ def redirects_to(titles, lang='ja'):
     return out
 
 
+CATS = ['Category:日本の総合格闘家', 'Category:日本の女子総合格闘家', 'Category:日本のキックボクサー', 'Category:日本の女子キックボクサー',
+        'Category:日本の男子プロレスラー', 'Category:日本の女子プロレスラー', 'Category:日本の柔術家', 'Category:日本のムエタイ選手',
+        'Category:日本のボクサー', 'Category:日本のシュートボクサー', 'Category:総合格闘家', 'Category:キックボクサー',
+        'Category:ブラジリアン柔術家', 'Category:ムエタイ選手', 'Category:ブレイキングダウン']
+SUB = r'格闘|キック|プロレス|柔術|ムエタイ|ボクサー|シュートボクシング|修斗|パンクラス|RIZIN|PRIDE|K-1|UFC|ONE'
+
+
+def cat_titles(skip):
+    """カテゴリ（CATS と、その下の格闘技のカテゴリ 2段まで）の記事名。skip にある記事は除く。"""
+    seen, todo, out = set(), [(c, 0) for c in CATS], set()
+    while todo:
+        c, d = todo.pop(0)
+        if c in seen:
+            continue
+        seen.add(c)
+        try:
+            ps, subs = W.members(c)
+        except SystemExit:
+            continue
+        out |= set(ps)
+        if d < 2:
+            todo += [(x, d + 1) for x in subs if re.search(SUB, x)]
+    return sorted(out - skip)
+
+
 def main():
     titles = [l.strip() for l in open(sys.argv[1], encoding='utf-8') if l.strip()]
+    if len(sys.argv) > 2 and sys.argv[2] == 'cats':   # 一覧のファイルの記事は除いて、カテゴリの記事だけ読む
+        titles = cat_titles(set(titles))
     red = {}
     tx = W.texts(titles, 'ja', red)
     for a, b in red.items():

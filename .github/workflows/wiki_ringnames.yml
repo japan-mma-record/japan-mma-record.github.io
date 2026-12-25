@@ -7,6 +7,9 @@ on:
       file:
         description: '記事名の一覧のファイル（1行1記事。リポジトリの中の住所）'
         required: true
+      cats:
+        description: 'cats と書くと、一覧のファイルの記事は除いて、選手のカテゴリの記事を読む'
+        default: ''
 jobs:
   dump:
     runs-on: ubuntu-latest
@@ -15,8 +18,9 @@ jobs:
       - uses: actions/checkout@v4
       - env:
           FILE: ${{ github.event.inputs.file }}
+          CATS: ${{ github.event.inputs.cats }}
         run: |
-          python3 fetchers/wiki_ringnames.py "$FILE" > /tmp/n.tsv
+          python3 fetchers/wiki_ringnames.py "$FILE" $CATS > /tmp/n.tsv
           wc -l /tmp/n.tsv
           echo BEGIN
           xz -9e -c /tmp/n.tsv | base64 -w 4000
