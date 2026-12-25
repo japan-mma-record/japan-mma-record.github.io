@@ -585,7 +585,7 @@ def add_overseas_kick(events, bouts):
     en = collections.defaultdict(list)
     jpn = set()
     for r in read_tsv(os.path.join(DATA, 'enwiki_kick', 'overseas.tsv')):
-        a = pn(r.get('ja_title')) or names.get(r['page']) or ''
+        a = {'Nobu Hayashi': 'ノブ・ハヤシ'}.get(r['page']) or pn(r.get('ja_title')) or names.get(r['page']) or ''   # 英語版の Nobu Hayashi の言語間リンクが別人の「堀啓」（Hiraku Hori）を指している（ノブ・ハヤシの試合が堀啓のページに入り、K-1 の大会の試合と二重になっていた。作業3 2026-12-25）
         if a:
             jpn.add(a)
         lo = [x.strip() for x in (r.get('location') or '').split(',') if x.strip()]
