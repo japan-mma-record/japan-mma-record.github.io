@@ -14,6 +14,7 @@ import collections, json, os, re, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KID = re.compile(r'キッズ|ジュニア|Jr\.?|小学|中学|KIDS|ジュブナイル|ピーウィー|ティーン|マイティーマイト|ユース|U-?1[0-7]')
+KIDEV = re.compile(r'キッズ|ジュニア修斗|ジュニア(?:キック|柔術|選手権|大会)|こども|子ども|子供|(?<!青)少年|幼年|小学|中学|ちびっ子|ジュブナイル|KIDS|Kids|Jr\. ?BORDER|幼年部')   # 大会名だけで分かるキッズの大会（「Jr.」「甲子園」は選手名や高校生の大会にも出るので見ない）
 BELT = {'白帯': 0, '青帯': 1, '紫帯': 2, '茶帯': 3, '黒帯': 4}
 gk = lambda x: re.sub(r'[\s.．・･\-‐]', '', unicodedata.normalize('NFKC', x or '')).lower()
 
@@ -29,6 +30,7 @@ def kg(w):
 def main():
     E = {e[0]: e for e in json.load(open(os.path.join(ROOT, '_site', 'data', 'events.json'), encoding='utf-8'))}
     B = json.load(open(os.path.join(ROOT, '_site', 'data', 'bouts.json'), encoding='utf-8'))
+    KIDMIX = {k for k, bs in B.items() for b in bs if KID.search(re.sub(r'ジュニア\S{0,8}級', '', str(b[9]))) or 'JUNIOR' in str(b[9]).upper()}   # キッズ・ジュニアの試合がある大会
     app = collections.defaultdict(list)   # 選手 → (日付, 大会, 名前, 階級, 所属)
     for k, bs in B.items():
         e = E.get(k)
@@ -48,8 +50,13 @@ def main():
                 gs = [g - {''} for g in evs.values()]
                 if all(gs) and not set.intersection(*gs):
                     print('same_day', fid, L[0][2], d, ' / '.join(f'{k}（{E[k][4][:12]}）' for k in evs))
-        ks = [x for x in L if KID.search(x[3])]
-        ad = [x for x in L if not KID.search(x[3])]
+        # 階級だけでなく大会名（「キッズ修斗」「Jr.キック」など）と軽い階級（40kg 以下）でもキッズ・ジュニアと見る。
+        # 大会名にジュニアと無いキッズの大会を「大人」と数えて、同じ人を候補に出していた（リーダー 12-25 07:50 ②。作業1 12-25）
+        iskid = lambda x: bool(KID.search(re.sub(r'ジュニア\S{0,8}級', '', x[3])) or re.search(r'JUNIOR|Junior', x[3]) or KIDEV.search(re.sub(r'ジュニア\S{0,8}級', '', E[x[1]][3])) or (kg(x[3]) or 99) <= 36)
+        # キッズの試合がある大会で階級が空の試合は、子どもか大人か分からないので大人に数えない
+        unk = lambda x: x[1] in KIDMIX and not re.search(r'\d|級|帯|アダルト|マスター|一般|プロ', x[3])
+        ks = [x for x in L if iskid(x)]
+        ad = [x for x in L if not iskid(x) and not unk(x)]
         if ks and ad and int(ks[-1][0][:4]) - int(ad[0][0][:4]) >= 4:
             print('kid_adult', fid, L[0][2], f'キッズ {ks[-1][0]} {ks[-1][1]} {ks[-1][4]}', '/', f'大人 {ad[0][0]} {ad[0][1]} {ad[0][4]}')
         ms = [x for x in L if 'マスター' in x[3]]   # 柔術のマスター（30歳以上）と、6年以内のキッズ・ジュニアの試合
