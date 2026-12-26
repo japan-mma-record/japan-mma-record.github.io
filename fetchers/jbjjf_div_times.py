@@ -40,8 +40,18 @@ def main(dirs):
                 if r.get('promotion') != 'jbjjf':
                     continue
                 for u in (r.get('sources') or '').split():
-                    if 'docs.google' in u and 'gid=' in u:
+                    m = re.match(r'https://docs\.google\.com/spreadsheets/d/([\w-]+)/htmlview\?gid=(\d+)', u)
+                    if m:   # 公開の「ウェブに公開」でない表（…/htmlview?gid=…）は export?format=csv で読む
+                        tabs.append((r['event_id'], f'https://docs.google.com/spreadsheets/d/{m[1]}/export?format=csv&gid={m[2]}'))
+                    elif 'docs.google' in u and 'gid=' in u:
                         tabs.append((r['event_id'], u.replace('pubhtml?', 'pub?').split('&single')[0] + '&single=true&output=csv'))
+    # 毎日の取り込み（data/auto/jbjjf）の大会は、所属の出典の欄にタブの住所（pubhtml?gid=…）がある
+    with open(os.path.join(ROOT, 'data', 'auto', 'jbjjf', 'gyms.tsv'), encoding='utf-8') as fh:
+        for r in csv.DictReader(fh, delimiter='\t'):
+            u = r.get('source') or ''
+            if 'docs.google' in u and 'gid=' in u:
+                tabs.append((r['event_id'], u.replace('pubhtml?', 'pub?').split('&single')[0] + '&single=true&output=csv'))
+    tabs = list(dict.fromkeys(tabs))
     got = collections.defaultdict(set)
     src = {}
     nread = 0
@@ -55,7 +65,7 @@ def main(dirs):
             text = fh.read()
         for div, m in header_times(text):
             got[(eid, div)].add(m)
-            src.setdefault((eid, div), u.replace('&output=csv', '').replace('pub?', 'pubhtml?'))
+            src.setdefault((eid, div), u.replace('&output=csv', '').replace('pub?', 'pubhtml?') if 'export?' not in u else re.sub(r'export\?format=csv&gid=', 'htmlview?gid=', u))
     rows = [(e, d, str(next(iter(ms))), src[(e, d)]) for (e, d), ms in sorted(got.items()) if len(ms) == 1]
     with open(OUT, 'w', encoding='utf-8', newline='') as fh:
         fh.write('event_id\tdivision\tminutes\tsource\n')
