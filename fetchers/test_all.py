@@ -2653,3 +2653,9 @@ assert _b125.pub_note('大島沙緒里の2度目の防衛戦（DEEP女子ミク�
 assert _b125.pub_note('無効試合（3R 0:31 偶然のバッティング。王座は空位のまま。作業12 2026-12-26）') == '無効試合（3R 0:31 偶然のバッティング。王座は空位のまま）'
 assert _b125.pub_note('タクミ（第3代王者）の防衛戦（引き分け）') == 'タクミ（第3代王者）の防衛戦（引き分け）'
 print('タイトルの欄の出典のメモ ok')
+# ボクシングの日本王座・OPBF・世界戦の判定の時間は 1ラウンドの長さ（男子 3:00・女子 2:00）。女子の試合に 3:00 が入っていない（build.py。作業5 2026-12-26）
+if os.path.exists(_bj):
+    _bjd = _json.load(open(_bj, encoding='utf-8'))
+    _bad = [(k, x[2], x[4]) for k, bs in _bjd.items() for x in bs if x[11] == 'ボクシング' and '女子' in x[13] and str(x[6]).startswith(('判定', '引き分け')) and x[8] == '3:00']
+    assert not _bad, _bad[:5]
+print('ボクシングの判定の時間 ok')
