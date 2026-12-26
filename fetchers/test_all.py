@@ -499,6 +499,14 @@ assert _pfl.parse(_h) == ('Oualy Tandia', '2002-05-12', 'Oualy_Tandia', 'oualy_t
 assert _pfl.parse('') == ('', '', '', '')
 print('PFL 公式の選手ページの SNS: 正常')
 
+# AgentMMA の選手ページ（sns_agentmma.py。作業9 2026-12-26）："sameAs" の本人のアカウントと海外の記録サイトの番号。サイト自身のアカウントは取らない
+import sns_agentmma as _agm
+_h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'agentmma_fighter_fissori.html'), encoding='utf-8').read()
+assert _agm.parse(_h) == ('Bryanna Fissori', '124301', 'pinkrangermma', 'pinkrangermma'), _agm.parse(_h)
+assert _agm.parse('') == ('', '', '', '')
+assert _agm.slug('Mauricio Rúa') == 'mauricio-rua'
+print('AgentMMA の選手ページの SNS: 正常')
+
 # KSW 公式の選手ページ（sns_ksw.py。作業9 2026-12-25）：題名の名前と「social-media」の欄の本人のアカウント。団体のアカウントは取らない
 import sns_ksw as _ksw
 _h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'ksw_fighter_jurkowski.html'), encoding='utf-8').read()
