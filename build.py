@@ -4726,6 +4726,15 @@ def main():
                 fout[fid][0], fout[fid][1] = c.most_common(1)[0][0], fout[fid][1] or fout[fid][0]
                 nja += 1
     print(f'試合の名前に合わせて、選手ページのローマ字の名前を日本語にした: {nja}')
+    # 選手ページの名前だけを「いちばん新しい公式の書き方」にする（data/page_names.tsv：fighter_id, name, source。試合の表記は変えない。
+    # names.tsv は試合の表記も変えるので、旧字・異体字だけ違う名前はこちらに書く。リーダーの決まり 2026-12-26 19:50。作業4）
+    npn = 0
+    for r in read_tsv(os.path.join(DATA, 'page_names.tsv')):
+        f0 = MERGED.get(r.get('fighter_id'), r.get('fighter_id'))
+        if f0 in fout and (r.get('name') or '').strip() and fout[f0][0] != r['name'].strip():
+            fout[f0][0] = r['name'].strip()
+            npn += 1
+    print(f'選手ページの名前をいちばん新しい公式の書き方にした（page_names.tsv）: {npn}')
     for fid in fout:
         v = fout[fid]
         while len(v) < 4:
