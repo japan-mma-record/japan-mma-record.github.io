@@ -20,7 +20,7 @@ jobs:
           python-version: '3.12'
       - run: python3 fetchers/sherdog.py
         env:
-          SD_BUDGET_H: '4.5'   # 突き合わせ（下の手順、約30〜45分）の時間を残す（51回目に 4.9→4.5）
+          SD_BUDGET_H: '4.0'   # 突き合わせ（下の手順、上限90分）の時間を残す（51回目に 4.9→4.5、2026-12-26 作業5 が 4.0 に。4.0時間＋90分＝330分 < 仕事の上限 355分）
       - name: このサイトの試合と突き合わせる
         if: always()
         continue-on-error: true
