@@ -11,7 +11,7 @@ def listing(urls):
     for u in urls:
         tabs = [u] if '/playlist' in u else [u.rstrip('/') + t for t in ('/videos', '/streams')]
         for t in tabs:
-            r = subprocess.run(['yt-dlp', '--flat-playlist', '--no-warnings', '--print', '%(id)s\t%(title)s\t%(duration)s', t], capture_output=True, text=True)
+            r = subprocess.run(['yt-dlp', '--flat-playlist', '--no-warnings', '--extractor-args', 'youtube:lang=ja', '--print', '%(id)s\t%(title)s\t%(duration)s', t], capture_output=True, text=True)
             ls = [x.split('\t') for x in r.stdout.splitlines() if '\t' in x]
             print(t, len(ls), r.stderr.strip()[-200:])
             out += [dict(url=t, id=x[0], title=x[1], dur=x[2] if len(x) > 2 else '') for x in ls]

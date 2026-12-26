@@ -2718,4 +2718,9 @@ if os.path.exists(_bj):
 print('判定の票の向き ok')
 assert _m126.weight('80kg契約・総合格闘技ファイト(80kgContract Mixed Martial Arts Fight)') == '80kg契約・総合格闘技ファイト'
 assert '(MMA)' in _m126.weight('エキシビション(MMA)')
+# 小数点を「・」で書いた体重・「(65-69kg)」の体重の幅（「5kg契約・55」「ライト級・KICK BOXING BOUT・65」に崩れていた。作業5 2026-12-26）
+assert _m126.weight('55・5kg契約 3分3R') == '55.5kg契約'
+assert _m126.weight('アマチュアDEEP ルールD 2分2ラウンド 59・0kg以下級').startswith('59')
+assert _m126.weight('KICK BOXING BOUT 3分1R ライト級(65-69kg)') == 'ライト級・KICK BOXING BOUT'
+assert ':' not in _m126.weight('キッズ修斗 キッズ4:32.0kg以下 3分1R')
 print('階級の欄の英語の訳 ok')

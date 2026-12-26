@@ -63,7 +63,7 @@ def main():
     for cu, (promo, ch) in chans.items():
         for tab in ('videos', 'streams'):
             try:
-                p = subprocess.run(['yt-dlp', '--flat-playlist', '--dump-single-json', '--no-warnings', cu + '/' + tab],
+                p = subprocess.run(['yt-dlp', '--flat-playlist', '--dump-single-json', '--no-warnings', '--extractor-args', 'youtube:lang=ja', cu + '/' + tab],
                                    capture_output=True, text=True, timeout=900)
                 j = json.loads(p.stdout or '{}')
             except Exception:
