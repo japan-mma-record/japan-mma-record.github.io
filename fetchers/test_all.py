@@ -2709,3 +2709,10 @@ if os.path.exists(_bj):
     _bad = [x[6] for bs in _json.load(open(_bj, encoding='utf-8')).values() for x in bs if x[6] in ('一本（Bulldog Choke）', 'DQ (Illegal Elbow)')]
     assert not _bad, _bad
 print('英語の決まり手 ok')
+# 判定の票の数は勝った選手の側を先に（延長判定・かっこで始まる形も。作業5 2026-12-26）
+if os.path.exists(_bj):
+    _bad = [(k, x[6]) for k, bs in _json.load(open(_bj, encoding='utf-8')).items() for x in bs
+            if x[5] in (1, 2) and '表記' not in str(x[6]) and re.match(r'^(?:延長|再延長|負傷|本戦)?判定[（(]?\s*(\d)\s*[-－]\s*(\d)(?=[\s/／）)]|$)', str(x[6]))
+            and int(re.match(r'^\D*(\d)\s*[-－]\s*(\d)', str(x[6]))[1]) < int(re.match(r'^\D*(\d)\s*[-－]\s*(\d)', str(x[6]))[2])]
+    assert not _bad, _bad[:5]
+print('判定の票の向き ok')
