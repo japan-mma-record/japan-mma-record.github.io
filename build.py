@@ -2042,7 +2042,9 @@ def load():
     jdt_ev = {k[0] for k in jdt}
     for eid in jdt_ev & set(bouts):
         for b in bouts[eid]:
-            mins = jdt.get((eid, re.sub(r'\s+', '', re.sub(r'（[^）]*）$', '', (b.get('weight') or '').split('・')[0]))))
+            _dv = re.sub(r'\s+', '', re.sub(r'（[^）]*）$', '', (b.get('weight') or '').split('・')[0]))
+            # 表の区分が「(No-Gi)アダルト青帯…」、試合の区分が「ノーギアダルト青帯…」の大会がある（修斗杯 2024 大阪。作業8 2026-12-26）
+            mins = jdt.get((eid, _dv)) or (jdt.get((eid, '(No-Gi)' + _dv[3:])) if _dv.startswith('ノーギ') else None)
             if not mins or re.search(r'不戦|欠場|棄権|失格|反則|ノーコンテスト|無効|没収', b.get('method') or '') or b.get('winner') not in ('1', '2'):
                 continue
             if not (b.get('round') or '').strip():
