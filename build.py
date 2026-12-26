@@ -210,6 +210,9 @@ def title_of(w):
         if re.search(r'タイトルマッチ|王座|挑戦者決定|選手権試合|GP決勝|グランプリ決勝|トーナメント決勝|防衛戦', x) and len(x) <= 40:
             x = re.sub(r'\s*\d+分\d*R?.*$|\s*\d+分1本勝負.*$', '', x).strip()
             x = re.sub(r'^(?:アマチュア)?(?:キック|ボクシング|MMA)\s*[(（]', '', x).strip(' )）')
+            # 「AWA世界選手権試合(60分1本勝負)」「準決勝:2分3+1R」の試合時間を外した残りのかっこ・「:」（11試合。作業5 2026-12-26）
+            x = re.sub(r'[:：]\s*\d+分.*$', '', x)
+            x = re.sub(r'\s*[(（:：]\s*$', '', x).strip()
             cls = (w or '').split('・')[0]
             if '級' not in x and re.search(r'級$|kg契約$', cls) and not re.search(r'トーナメント|昇格', x):
                 x = cls + x
@@ -4628,6 +4631,11 @@ def main():
                     r[_j] = ''
                     _nfree += 1
     print(f'所属の「フリー」「無所属」を空にした（試合ごと）: {_nfree}')
+    # 英語のまま残った決まり手（海外の記録サイトの大会の「一本（Bulldog Choke）」「DQ (Illegal Elbow)」など。tidy のあとに入るもの）を、書き出す直前にもう一度そろえる（作業5 2026-12-26）
+    for _rows in bout_out.values():
+        for r in _rows:
+            if len(r) > 6 and r[6] and re.search(r'[A-Za-z]{4,}', str(r[6])):
+                r[6] = methods.tidy(r[6])
     write_json('bouts.json', bout_out)
     # 画面を速くするため、試合の記録を分けて書く（管理者の指示 2026-12-11「ページの記録の読み込みも遅い」）
     #   data/b/<年>.json … その年の大会の全試合（大会のページで使う）

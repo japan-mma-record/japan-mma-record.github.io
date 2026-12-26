@@ -2695,3 +2695,17 @@ if os.path.exists(_bj):
     _r = [x for x in _json.load(open(_bj, encoding='utf-8')).get('e00316', []) if x[2] == '廣中克至']
     assert _r and _r[0][8] == '0:00', _r
 print('キング・オブ・パンクラス・3R 0:00 ok')
+# 階級の欄の試合の番号・中身の無いかっこ、title_of の試合時間の残りのかっこ・「:」（作業5 2026-12-26）
+assert _m126.weight('フェザー級・オープニングファイト第1試合') == 'フェザー級・オープニングファイト'
+assert _m126.weight('フェザー級・126ポンド()契約') == 'フェザー級・126ポンド契約'
+assert '第9試合' not in _m126.weight('メインイベント(第9試合)・日本ライト級タイトルマッチ')
+assert _b125.title_of('ライトヘビー級・異種格闘技戦・AWA世界選手権試合(60分1本勝負)') == 'ライトヘビー級AWA世界選手権試合'
+assert _b125.title_of('アトム級・J-GIRLS次期王座挑戦者決定トーナメント準決勝:2分3+1R') == 'J-GIRLS次期王座挑戦者決定トーナメント準決勝'
+print('階級の欄の試合の番号・タイトルのかっこ ok')
+# 英語のまま残った決まり手（作業5 2026-12-26）
+assert _m126.tidy('DQ (Illegal Elbow)') == '失格（反則の肘打ち）'
+assert _m126.tidy('TKO（Ankle Injury）') == 'TKO（足首の負傷）'
+if os.path.exists(_bj):
+    _bad = [x[6] for bs in _json.load(open(_bj, encoding='utf-8')).values() for x in bs if x[6] in ('一本（Bulldog Choke）', 'DQ (Illegal Elbow)')]
+    assert not _bad, _bad
+print('英語の決まり手 ok')
