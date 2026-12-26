@@ -2054,6 +2054,23 @@ def load():
                 b['time'] = f'{int(mins)}:00'
                 njt += 1
     print('JBJJF のトーナメント表の区分の試合時間で入れた R・時間:', njr, njt)
+    # IBJJF の大会（団体 ibjjf）の柔術の試合は、IBJJF のルールブック（General Competition Guidelines の Article 1 の試合時間の表、
+    # 勝敗は「ポイント→アドバンテージ→ペナルティ→レフェリー判定」で延長・サドンデスが無い）なので R を 1 にする（リーダーの答え 2026-12-26 13:50。作業8）。
+    # 時間は入れない（ルールブックの表に「決勝は試合時間の2倍」の欄があり、どの試合が決勝か分からない試合が多いため）。不戦・失格・反則・棄権などは除く。
+    nir = 0
+    for eid, bl in bouts.items():
+        ev = events.get(eid) or {}
+        # JBJJF の大会も同じ（https://www.jbjjf.com/rules/ibjjfrule/「JBJJFでは、IBJJF公式ルールブックを、JBJJF主催・公認大会において採用しています」）。ADCC の名の大会は ADCC ルール（延長あり）なので除く
+        if ev.get('promotion') not in ('ibjjf', 'jbjjf') or re.search(r'Pro League|Grand Prix|Super ?fight|Superliga|ADCC|BJJ PRO', ev.get('name') or '', re.I):
+            continue
+        for b in bl:
+            if (b.get('round') or '').strip() or not (b.get('rule') or '').startswith('柔術') or b.get('winner') not in ('1', '2'):
+                continue
+            if re.search(r'不戦|欠場|棄権|失格|反則|ノーコンテスト|無効|没収|DQ|W\.?O', b.get('method') or '', re.I):
+                continue
+            b['round'] = '1'
+            nir += 1
+    print('IBJJF・JBJJF の大会の柔術の試合で R を 1 にした（IBJJF のルールブックに延長なし）:', nir)
     # 海外の記録サイトの結果を一次情報として優先する（ユーザーの指示 2026-12-01）。fetchers/sherdog_match.py で同じ試合と分かったもの
     # （data/sherdog/bout_map.tsv）は、勝敗・R・時間をあちらに合わせ、決まり手は種類（KO・TKO・一本・判定など）が違うときだけあちらにする。直した内容は _site/data/sherdog_changes.tsv
     sdf = {(r['event_url'], r['f1_url'], r['f2_url']): r for r in read_tsv(os.path.join(DATA, 'sherdog', 'fights.tsv'))}
