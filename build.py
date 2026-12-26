@@ -2045,14 +2045,6 @@ def load():
                     if k2 != f['event_id'] and e2.get('date') == e0.get('date') and e2.get('promotion') == e0.get('promotion'):
                         cand += [b for b in bouts.get(k2, [])
                                  if all(p in (norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))) for p in parts)]
-                if not cand:
-                    # 同じ日の別の団体の大会番号に入っている試合（あとで重なりとしてまとめられる大会。e05344〔IGF〕→ e01604〔巌流島〕のタナベ vs マヌーフ など。
-                    # 名前の2人が両方合う試合が1つだけのときだけ当てる。作業6 から・作業5 2026-12-26）
-                    _vn = lambda x: re.sub('ヴ', 'ブ', re.sub('ヴ([ァィェォ])', lambda m: 'バビベボ'['ァィェォ'.index(m[1])], x))   # メルヴィン＝メルビン
-                    for k2, e2 in events.items():
-                        if k2 != f['event_id'] and e2.get('date') == e0.get('date'):
-                            cand += [b for b in bouts.get(k2, [])
-                                     if all(_vn(p) in (_vn(norm(alias(b.get('fighter1') or ''))), _vn(norm(alias(b.get('fighter2') or '')))) for p in parts)]
             if len(cand) == 1 and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method'):
                 cand[0].setdefault(f['field'], '')
             if len(cand) == 1 and f['field'] in cand[0]:
@@ -3815,6 +3807,9 @@ def main():
         if not hit and ps:   # 空白のあるローマ字の名前（作業G 2026-12-15）
             hit = [b for b in bouts.get(f['event_id'], []) if re.sub(r'[\s　]', '', str(f['match_no'])[5:]) in
                    (re.sub(r'[\s　]', '', (b.get('fighter1') or '') + (b.get('fighter2') or '')), re.sub(r'[\s　]', '', alias(b.get('fighter1') or '') + alias(b.get('fighter2') or '')))]
+        if not hit and ps:   # 「ヴィ」と「ビ」の書き方違い（巌流島 2022 e01604 の「メルヴィン・マヌーフ」と、あとから足された試合の「メルビン・マヌーフ」。作業6 から・作業5 2026-12-26）
+            _vn = lambda x: re.sub('ヴ', 'ブ', re.sub('ヴ([ァィェォ])', lambda m: 'バビベボ'['ァィェォ'.index(m[1])], x))
+            hit = [b for b in bouts.get(f['event_id'], []) if len(ps) == 2 and sorted(map(_vn, ps)) == sorted((_vn(norm(alias(b.get('fighter1') or ''))), _vn(norm(alias(b.get('fighter2') or '')))))]
         if not ps and str(f['match_no']).isdigit():
             # 試合番号で書いた訂正で、その番号の試合が後から足された試合（CJI の 25試合目から〔ほかの出典の分〕など）のときは、サイトに出る番号で当てる。
             # 書いた人はサイト（bouts.json）の番号を見て書くので、その番号の試合がちょうど1つのときだけ（作業5 2026-12-25。作業8 の CJI 1・2 の 20行など）
