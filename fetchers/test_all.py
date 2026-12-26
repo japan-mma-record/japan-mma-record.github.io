@@ -2640,3 +2640,9 @@ print('所属の「???」 ok')
 # 階級の欄の、前の区切りの終わりと同じ言葉だけの区切り（methods.weight。作業5 2026-12-26）
 assert _methods.weight('フェザー級・Aクラスルールトーナメント・トーナメント') == 'フェザー級・Aクラスルールトーナメント' and _methods.weight('異種格闘技戦・格闘技戦') == '異種格闘技戦'
 print('階級の欄の重なった言葉 ok')
+# 中止になって行われなかった試合（勝者が空で「試合中止」）は出さない（build.py。リーダー 27回目の決まり・作業5 2026-12-26）。_site が無いときは見ない
+if os.path.exists(_bj):
+    _bjd = _json.load(open(_bj, encoding='utf-8'))
+    _bad = [(k, x[0]) for k, bs in _bjd.items() for x in bs if not x[5] and re.search(r'試合中止|^中止', str(x[6]))]
+    assert not _bad, _bad[:5]
+print('中止の試合 ok')

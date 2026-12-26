@@ -3789,6 +3789,15 @@ def main():
         return out
     SAMEGYM = {(r['event_id'], r['match_no']): (r['gym1'], r['gym2']) for r in read_tsv(os.path.join(DATA, 'samename_gyms.tsv'))}
     nteam = 0
+    # 中止になって行われなかった試合（勝者が空で、決まり手の欄が「試合中止」「計量オーバーにより試合中止」など）はサイトに出さない
+    # （リーダー 27回目の決まり「中止になって行われなかった試合はサイトに残さない」。パンクラス公式の取り込みなど 約45試合。作業5 2026-12-26）。
+    # 「無効（ドクターストップによる試合中止）」のように勝敗（nc）のあるものは残す
+    _ncan = 0
+    for _k in list(bouts):
+        _n0 = len(bouts[_k])
+        bouts[_k] = [b for b in bouts[_k] if (b.get('winner') or '').strip() or not re.search(r'試合中止|^中止|により中止', b.get('method') or '')]
+        _ncan += _n0 - len(bouts[_k])
+    print(f'中止になった試合を出さなかった: {_ncan}')
     for e in ev:
         rows = []
         for b in bouts[e['event_id']]:
