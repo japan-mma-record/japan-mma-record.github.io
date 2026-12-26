@@ -546,6 +546,8 @@ def weight(w):
     rule = [re.sub(r'\s*[:：]+$', '', x.strip()).strip() for x in rule]
     rule = [_paren_bal(x) for x in rule]
     rule = [x for x in rule if x and not _ROUTINE.match(x) and not re.fullmatch(r'第?\d+試合', x)]
+    # 前の区切りの終わりと同じ言葉だけの区切り（「Aクラスルールトーナメント・トーナメント」「異種格闘技戦・格闘技戦」「BATTLE of KHAOS・KHAOS」。33試合）は外す（作業5 2026-12-26）
+    rule = [x for i, x in enumerate(rule) if not (i and len(x) >= 2 and rule[i - 1] != x and rule[i - 1].endswith(x))]
     out = wt
     if rule:
         out = (out + '・' if out else '') + '・'.join(dict.fromkeys(rule))
@@ -847,6 +849,8 @@ def tidy(m):
     m = re.sub(r'^合わせ一本（技）([^（）技]+)技([^（）技]+)$', r'合わせ一本（\1の技あり・\2の技あり）', m or '') if m else m
     # 「ノーコンテスト（ノーコンテスト）」のように、かっこの中が外と同じもの（作業5 2026-12-26）
     m = re.sub(r'^([^（）\s]+)（\1）$', r'\1', m or '') if m else m
+    m = re.sub(r'（([^（）]+)（\1））', r'（\1）', m) if m else m   # 「一本（RNC（RNC））」→「一本（RNC）」
+    m = re.sub(r'（[?？]([^（）?？]+)[?？]）', r'（\1）', m) if m else m   # 「KO（?レフェリーストップ?）」（出典の字化けの「?」）
     # かっこの片方だけのもの（「TKO（（鼻骨骨折）」「一本（0-1(三岡:ダースチョーク一本）」。15試合。作業5 2026-12-26）
     if m and m.count('（') + m.count('(') != m.count('）') + m.count(')'):
         m2 = m.replace('（（', '（', 1) if m.count('（') > m.count('）') else m.replace('））', '）', 1) if m.count('）') > m.count('（') else m

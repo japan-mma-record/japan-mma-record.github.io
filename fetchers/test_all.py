@@ -2633,3 +2633,10 @@ assert _methods.tidy('ノーコンテスト（ノーコンテスト）') == 'ノ
 print('かっこの中が外と同じ決まり手 ok')
 assert _methods.tidy('合わせ一本（技）中段突き技中段回し蹴り') == '合わせ一本（中段突きの技あり・中段回し蹴りの技あり）'
 print('新極真会の合わせ一本 ok')
+assert _methods.tidy('一本（RNC（RNC））') == '一本（RNC）' and _methods.tidy('KO（?レフェリーストップ?）') == 'KO（レフェリーストップ）'
+print('決まり手の二重の言葉・字化けの「?」 ok')
+assert _b125.gym_show('???') == '' and _b125.gym_show('one-two 新?太郎 gym/HEAT') == 'one-two 新?太郎 gym/HEAT'
+print('所属の「???」 ok')
+# 階級の欄の、前の区切りの終わりと同じ言葉だけの区切り（methods.weight。作業5 2026-12-26）
+assert _methods.weight('フェザー級・Aクラスルールトーナメント・トーナメント') == 'フェザー級・Aクラスルールトーナメント' and _methods.weight('異種格闘技戦・格闘技戦') == '異種格闘技戦'
+print('階級の欄の重なった言葉 ok')
