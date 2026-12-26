@@ -51,6 +51,7 @@ def main(dirs):
             u = r.get('source') or ''
             if 'docs.google' in u and 'gid=' in u:
                 tabs.append((r['event_id'], u.replace('pubhtml?', 'pub?').split('&single')[0] + '&single=true&output=csv'))
+    tabs += extra_tabs()
     tabs = list(dict.fromkeys(tabs))
     got = collections.defaultdict(set)
     src = {}
@@ -72,6 +73,47 @@ def main(dirs):
         for r in rows:
             fh.write('\t'.join(r) + '\n')
     print('表を読んだタブ', nread, '/', len(tabs), '区分', len(rows), '時間が2つ以上で外した区分', sum(1 for v in got.values() if len(v) > 1))
+
+
+def extra_tabs():
+    """大会の出典が表の住所だけ（…/pubhtml・…/htmlview で gid が無い）の大会の、各タブの CSV の住所（data/jbjjf_tabs_extra.tsv。
+    表の「ウェブに公開」のページの gid=… から作った。作業8 2026-12-26）"""
+    p = os.path.join(ROOT, 'data', 'jbjjf_tabs_extra.tsv')
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding='utf-8') as fh:
+        return [(r['event_id'], r['url']) for r in csv.DictReader(fh, delimiter='\t')]
+
+
+def main_extra(dirs):
+    """data/jbjjf_tabs_extra.tsv のタブだけを読み、まだ無い (大会, 区分) を data/jbjjf_div_times.tsv に足す"""
+    files = {}
+    for d in dirs:
+        for f in os.listdir(d):
+            files[f] = os.path.join(d, f)
+    have = set()
+    if os.path.exists(OUT):
+        have = {(r['event_id'], r['division']) for r in csv.DictReader(open(OUT, encoding='utf-8'), delimiter='\t')}
+    got = collections.defaultdict(set)
+    src = {}
+    nread = 0
+    tabs = extra_tabs()
+    for eid, u in tabs:
+        key = fname(u)
+        f = next((files[k] for k in files if k.endswith('.txt') and key[-60:] in k), None)
+        if not f:
+            continue
+        nread += 1
+        with open(f, encoding='utf-8', errors='replace') as fh:
+            text = fh.read()
+        for div, m in header_times(text):
+            got[(eid, div)].add(m)
+            src.setdefault((eid, div), u.replace('&output=csv', '').replace('pub?', 'pubhtml?') if 'export?' not in u else re.sub(r'export\?format=csv&gid=', 'htmlview?gid=', u))
+    rows = [(e, d, str(next(iter(ms))), src[(e, d)]) for (e, d), ms in sorted(got.items()) if len(ms) == 1 and (e, d) not in have]
+    with open(OUT, 'a', encoding='utf-8', newline='') as fh:
+        for r in rows:
+            fh.write('\t'.join(r) + '\n')
+    print('表を読んだタブ', nread, '/', len(tabs), '足した区分', len(rows), '時間が2つ以上で外した区分', sum(1 for v in got.values() if len(v) > 1))
 
 
 def pdf_times(text):
@@ -102,8 +144,10 @@ def main_pdf(dirs):
                 continue
             text = subprocess.run(['pdftotext', '-layout', os.path.join(d, f), '-'], capture_output=True, text=True).stdout
             for div, mn in pdf_times(text):
-                bydate[pdate[key]][re.sub(r'\s+', '', div)].add(mn)
-                srcs[(pdate[key], re.sub(r'\s+', '', div))] = 'https://www.jbjjf.com/entrylist/' + key
+                # 2日にわたる大会の表は done.tsv の日付が「2018-06-30 2018-07-01」のように2つある（作業8 2026-12-26 に直した。前は合わなかった）
+                for dt in pdate[key].split():
+                    bydate[dt][re.sub(r'\s+', '', div)].add(mn)
+                    srcs[(dt, re.sub(r'\s+', '', div))] = 'https://www.jbjjf.com/entrylist/' + key
     evd = {r['event_id']: r['date'] for r in rd('events.tsv')}
     have = set()
     if os.path.exists(OUT):
@@ -123,5 +167,7 @@ def main_pdf(dirs):
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--pdf']:
         main_pdf(sys.argv[2:])
+    elif sys.argv[1:2] == ['--extra']:
+        main_extra(sys.argv[2:])
     else:
         main(sys.argv[1:])
