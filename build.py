@@ -4990,6 +4990,20 @@ def main():
             for k, o in (('1', '2'), ('2', '1')):
                 if b.get(f'fighter{k}'):
                     nmd[(norm(alias(b[f'fighter{k}'])), e['date'])].add(norm(alias(b.get(f'fighter{o}') or '')))
+    # data/wiki_pin.tsv（page, fighter_id, note）：同じ名前の別の選手のページに付いてしまう記事を、決めた選手ページに付ける
+    # （「武蔵 (格闘家)」＝K-1 の武蔵 nace923a11 が、名前だけで 2024年からの DEEP の武蔵 f11310 に付いていた。作業4 2026-12-27）
+    _wpin = {r['page']: r['fighter_id'] for r in read_tsv(os.path.join(DATA, 'wiki_pin.tsv')) if r.get('page') and r.get('fighter_id')} if os.path.exists(os.path.join(DATA, 'wiki_pin.tsv')) else {}
+    for _pg, _pf in _wpin.items():
+        _k = norm(alias(wpn(_pg)))
+        _rs = [w for w in WROWS.get(_k, ()) if w['page'] == _pg]
+        if not _rs:
+            continue
+        PRO.setdefault(_pf, {'p': {}, 'b': [], 'src': []})['w'] = _rs
+        WPIN.add(_pf)
+        WROWS[_k] = [w for w in WROWS[_k] if w['page'] != _pg]
+        WTITLES[_k].discard(_pg)
+        if not WROWS[_k]:
+            del WROWS[_k]
     for k0, rows in list(WROWS.items()):
         if len(WTITLES.get(k0, ())) > 1:
             best, bestc, keep = '', 0, []
