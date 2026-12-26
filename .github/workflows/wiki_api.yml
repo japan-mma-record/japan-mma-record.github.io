@@ -1,0 +1,46 @@
+name: Wikipedia の API の問い合わせをそのまま出す（手動・調べもの用）
+# urls は空白区切りの Wikipedia の API の住所（ja・en の w/api.php）。boxing_wiki.py と同じボットの名乗りで読み、続き（continue）があれば 20回までたどる。JSON を xz・base64 でログに出す（作業8 2026-12-27）
+# 取り出し方：ログの BEGIN から END の行をつなげて base64 -d | xz -d
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'API の住所（空白区切り、20件まで）'
+        required: true
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - env:
+          URLS: ${{ github.event.inputs.urls }}
+        run: |
+          python3 - <<'PY'
+          import os, json, time, urllib.request, urllib.parse
+          UA = 'JapanMMARecordBot/1.0 (https://japan-mma-record.github.io/; record archive)'
+          out = {}
+          for u in os.environ['URLS'].split()[:20]:
+              if not (u.startswith('https://ja.wikipedia.org/w/api.php') or u.startswith('https://en.wikipedia.org/w/api.php')):
+                  continue
+              res, c = [], {}
+              for i in range(20):
+                  q = u + ('&' + urllib.parse.urlencode(c) if c else '')
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(q, headers={'User-Agent': UA}), timeout=90) as r:
+                          j = json.load(r)
+                  except Exception as e:
+                      print('ERR', q, e)
+                      break
+                  res.append(j)
+                  if 'continue' not in j:
+                      break
+                  c = j['continue']
+                  time.sleep(3)
+              out[u] = res
+              time.sleep(3)
+          json.dump(out, open('/tmp/w.json', 'w'), ensure_ascii=False)
+          print('取れた', {k: len(v) for k, v in out.items()})
+          PY
+          echo BEGIN
+          xz -9e -c /tmp/w.json | base64 -w 4000
+          echo END
