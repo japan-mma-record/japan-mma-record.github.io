@@ -2029,6 +2029,12 @@ def load():
                 w = re.sub(r'[\s　]', '', str(f['match_no'])[5:])
                 nm2 = lambda b: [re.sub(r'[\s　]', '', x + y) for x, y in ((b.get('fighter1') or '', b.get('fighter2') or ''), (alias(b.get('fighter1') or ''), alias(b.get('fighter2') or '')))]
                 cand = [b for b in bouts.get(f['event_id'], []) if w in nm2(b)]
+                if not cand:   # 異体字だけ違うもの（「吉田 滝介 齊藤優」と「齋藤 優」）
+                    cand = [b for b in bouts.get(f['event_id'], []) if w.translate(ITAIJI) in [x.translate(ITAIJI) for x in nm2(b)]]
+            if not cand and parts:   # 異体字だけ違う名前（「齊藤優」と「齋藤 優」など）も、同じ大会の中で1試合だけなら当てる（作業5 2026-12-26）
+                pi = [p.translate(ITAIJI) for p in parts]
+                cand = [b for b in bouts.get(f['event_id'], [])
+                        if all(p in (norm(alias(b.get('fighter1') or '')).translate(ITAIJI), norm(alias(b.get('fighter2') or '')).translate(ITAIJI)) for p in pi)]
             if not cand and parts and f['event_id'] in events:
                 # まとめる前は同じ日・同じ団体の別の大会番号に入っている試合（あとで1つの大会にまとめられるもの）も探す
                 e0 = events[f['event_id']]
