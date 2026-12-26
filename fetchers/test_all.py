@@ -540,6 +540,7 @@ assert _swp.parse('== 外部リンク ==\n* {{Twitter|ab.ufc}}') == (set(), set(
 _f = {'甲': ({'koh_x'}, {'koh.ig'}), 'A': ({'a1', 'a2'}, set()), 'B': ({'org'}, set()), 'C': ({'org'}, set()), 'D': ({'org'}, {'d_ig'})}
 assert _swp.to_rows(_f) == [['D', '', 'd_ig'], ['甲', 'koh_x', 'koh.ig']], _swp.to_rows(_f)
 assert _swp.parse('== Career ==\n[https://x.com/other z]\n== External links ==\n* {{Twitter|KohX}}\n* [https://instagram.com/gymacc Gym]\n', en=True) == ({'kohx'}, set())   # 英語版（official_enwiki.tsv）
+assert _swp.EN_FIGHT_WORD.search('[[Category:American male mixed martial artists]]') and not _swp.EN_FIGHT_WORD.search('[[Category:American singers]]')   # ennames（作業9 2026-12-27）
 print('Wikipedia の外部リンクの SNS の集め方: 正常')
 
 # 柔術のアルファベット表記の入賞者を日本語名につなぐ表（en_links.py、毎週の matchlog.yml）：名前・ローマ字のそろえ方（87回目）

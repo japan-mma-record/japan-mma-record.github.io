@@ -261,6 +261,56 @@ def main_names():
     run_titles(titles, FIGHT_WORD, os.path.join(HERE, 'data', 'sns', 'official_jawiki_names.tsv'), keep_old=True)
 
 
+EN_FIGHT_WORD = re.compile(r'\[\[\s*Category\s*:[^\]]*(?:mixed martial artists|kickboxers|boxers|Muay Thai practitioners|karateka|professional wrestlers|sambo practitioners|judoka|wrestlers)', re.I)
+
+
+def main_ennames():
+    """英語版 Wikipedia の選手の記事の External links（作業9 2026-12-27）。data/sns/en_names.tsv（fetchers/sns_en_names_list.py が作る。
+    SNS の無い選手の英字の名前・日本語の名前・試合の相手の英字の名前）の「名前」「名前 (fighter)」「名前 (kickboxer)」の記事を読み、
+    カテゴリに格闘技の選手の種類があり、本文に試合の相手の英字の名前が1つ以上出る記事だけ使う（同じ名前の別人の記事を避けるため）。
+    → data/sns/official_enwiki_names.tsv（団体公式と同じ形、promotion=any。build.py はその日本語の名前の選手がサイトに1人だけのときに付ける）。前の回の行は残す。"""
+    want = {}
+    for r in csv.DictReader(open(os.path.join(HERE, 'data', 'sns', 'en_names.tsv'), encoding='utf-8'), delimiter='\t'):
+        ops = [o for o in (r.get('opponents') or '').split('|') if o]
+        for suf in ('', ' (fighter)', ' (kickboxer)', ' (boxer)'):
+            want.setdefault(r['title'] + suf, (r['name_ja'], ops))
+    pages = sorted(want)
+    print('英語版の記事の候補', len(pages), flush=True)
+    found, bad = {}, 0
+    for k in range(0, len(pages), 40):
+        res = fetch(pages[k:k + 40], 'https://en.wikipedia.org/w/api.php')
+        if res is None:
+            bad += 1
+            continue
+        for t, text in res.items():
+            if t not in want or not EN_FIGHT_WORD.search(text or ''):
+                continue
+            body = text or ''
+            if not any(o in body for o in want[t][1]):
+                continue
+            found[t] = parse(text, en=True)
+        time.sleep(2)
+    if bad > len(pages) / 40 / 2:
+        sys.exit('!!! 英語版 Wikipedia に半分以上つながらなかったので書き込まない')
+    out_path = os.path.join(HERE, 'data', 'sns', 'official_enwiki_names.tsv')
+    rows, seen = [], set()
+    for t, x, ig in to_rows(found):
+        nm = want[t][0]
+        if nm in seen:
+            continue
+        seen.add(nm)
+        rows.append(['any', 'https://en.wikipedia.org/wiki/' + urllib.parse.quote(t.replace(' ', '_')), nm, x, ig])
+    if os.path.exists(out_path):
+        prev = list(csv.reader(open(out_path, encoding='utf-8'), delimiter='\t'))[1:]
+        rows += [r for r in prev if len(r) == 5 and r[2] not in seen]
+        rows.sort(key=lambda r: r[2])
+    with open(out_path, 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['promotion', 'page_url', 'name_ja', 'x', 'instagram'])
+        w.writerows(rows)
+    print('英語版で SNS のある記事', len(rows), flush=True)
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
-    main_en() if 'en' in a else main_boxing() if 'boxing' in a else main_names() if 'names' in a else main()
+    main_ennames() if 'ennames' in a else main_en() if 'en' in a else main_boxing() if 'boxing' in a else main_names() if 'names' in a else main()
