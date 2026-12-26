@@ -24,7 +24,7 @@ jobs:
       - name: このサイトの試合と突き合わせる
         if: always()
         continue-on-error: true
-        timeout-minutes: 60   # ビルド約10分＋突き合わせ約20〜30分。12月6日の回で28分かかり30分に近かったので60分に（51回目）
+        timeout-minutes: 90   # 2026-12-26 作業5：突き合わせに6回目（選手ページの戦績で選手を結ぶ。数分）を足したので90分に。ビルド約10分＋突き合わせ約20〜30分。12月6日の回で28分かかり30分に近かったので60分に（51回目）
         run: |
           pip install pykakasi
           python3 build.py > /dev/null
