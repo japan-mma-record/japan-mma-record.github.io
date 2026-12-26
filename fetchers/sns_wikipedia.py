@@ -277,19 +277,26 @@ def main_ennames():
     pages = sorted(want)
     print('英語版の記事の候補', len(pages), flush=True)
     found, bad = {}, 0
+    n_art = n_cat = 0
     for k in range(0, len(pages), 40):
         res = fetch(pages[k:k + 40], 'https://en.wikipedia.org/w/api.php')
         if res is None:
             bad += 1
             continue
         for t, text in res.items():
-            if t not in want or not EN_FIGHT_WORD.search(text or ''):
+            if t not in want:
                 continue
+            n_art += 1
+            if not EN_FIGHT_WORD.search(text or ''):
+                continue
+            n_cat += 1
             body = text or ''
             if not any(o in body for o in want[t][1]):
                 continue
             found[t] = parse(text, en=True)
+            print('記事', t, sorted(found[t][0]), sorted(found[t][1]), flush=True)
         time.sleep(2)
+    print('読めた記事', n_art, '格闘技のカテゴリ', n_cat, '相手の名前も出る', len(found), flush=True)
     if bad > len(pages) / 40 / 2:
         sys.exit('!!! 英語版 Wikipedia に半分以上つながらなかったので書き込まない')
     out_path = os.path.join(HERE, 'data', 'sns', 'official_enwiki_names.tsv')
