@@ -2109,6 +2109,10 @@ def load():
                 continue
             if not re.match(r'(ポイント|アドバンテージ|レフェリー判定|判定)', b.get('method') or ''):
                 continue
+            # IBJJF の大会の決勝（と、回戦の分からない試合）は時間を入れない。ルールブックの写しの表に「決勝は試合時間の2倍」に読める欄があり、
+            # 確かでないため（リーダーの答え 2026-12-26 19:50 ①。R＝1 は残す。JBJJF は表の区分の時間が決勝も同じなのでそのまま。作業8）
+            if ev.get('promotion') == 'ibjjf' and (re.search(r'決勝', b.get('mat') or '') and not re.search(r'準', b.get('mat') or '') or not (b.get('mat') or '').strip()):
+                continue
             m = re.match(r'(?:ノーギ)?(?:女子)?(アダルト|ジュブナイル|マスター([1-7]))(?:女子)?(白|青|紫|茶|黒)帯', re.sub(r'\s+', '', b.get('weight') or ''))
             if not m:
                 continue
