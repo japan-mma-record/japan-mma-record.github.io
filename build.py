@@ -2990,21 +2990,6 @@ def load():
             u = (r.get('source_url') or '').strip()
             if u and u not in (e.get('sources') or '').split():
                 e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
-    # ASJJF・SJJJF の大会の案内ページ（eventInfo）の「Venue」の欄の会場（data/matchlog/asjjf_venues.tsv。fetchers/asjjf_venues.py が毎週読む）を、
-    # 出典に同じ大会番号の asjjf.org の住所がある大会で会場が空のものに入れる（作業8 2026-12-27）
-    _asv = {r['asjjf_id']: r for r in read_tsv(os.path.join(DATA, 'matchlog', 'asjjf_venues.tsv')) if (r.get('venue') or '').strip()}
-    nasv = 0
-    for k, e in events.items():
-        if _asv and not (e.get('venue') or '').strip():
-            for u in (e.get('sources') or '').split():
-                a = _ask(u)
-                if a in _asv:
-                    e['venue'] = _asv[a]['venue'].strip()
-                    if _asv[a]['source'] not in (e.get('sources') or '').split():
-                        e['sources'] = ((e.get('sources') or '') + ' ' + _asv[a]['source']).strip()
-                    nasv += 1
-                    break
-    print(f'ASJJF の案内ページの会場を入れた大会: {nasv}')
     # 表彰台から作った大会（j…・m…）にも data/event_fixes.tsv の名前・日付・会場・出典を当てる（上の訂正はこれらの大会ができる前に動くため）
     for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')):
         k = r.get('event_id') or ''
@@ -3073,6 +3058,34 @@ def load():
                 e['venue'] = v
                 nav += 1
     print('会場が空だった ASJJF・SJJJF の大会に公式の一覧の会場を入れた:', nav)
+    # （公式の大会一覧 bjj_official/asjjf.tsv でも空のまま残った大会だけ）ASJJF・SJJJF の大会の案内ページ（eventInfo）の「Venue」の欄の会場（data/matchlog/asjjf_venues.tsv。fetchers/asjjf_venues.py が毎週読む）を、
+    # 出典に同じ大会番号の asjjf.org の住所がある大会で会場が空のものに入れる（作業8 2026-12-27）
+    # 案内ページの会場名は英字や書きかけのかっこ（「青山記念武道館 (aoyama」）のことがあるので、ほかの大会で同じ案内ページの会場名に
+    # 日本語の会場がすでに入っているなら（1つに決まるときだけ）その書き方を使う
+    _asv = {r['asjjf_id']: r for r in read_tsv(os.path.join(DATA, 'matchlog', 'asjjf_venues.tsv')) if (r.get('venue') or '').strip()}
+    _asvc = lambda v: re.sub(r'[\s,.、]+$', '', re.sub(r'\s*[(（][^()（）]*$', '', v or '')).strip()
+    _asvk = lambda v: re.sub(r'[\W_]+', '', unicodedata.normalize('NFKC', v or '')).lower()
+    _asvmap = collections.defaultdict(collections.Counter)
+    for k, e in events.items():
+        if (e.get('venue') or '').strip() and re.search('[ぁ-んァ-ヶ一-龥]', e['venue']):
+            for u in (e.get('sources') or '').split():
+                a = _ask(u)
+                if a in _asv:
+                    _asvmap[_asvk(_asv[a]['venue'])][e['venue'].strip()] += 1
+                    break
+    nasv = 0
+    for k, e in events.items():
+        if _asv and not (e.get('venue') or '').strip():
+            for u in (e.get('sources') or '').split():
+                a = _ask(u)
+                if a in _asv:
+                    _m = _asvmap.get(_asvk(_asv[a]['venue']))
+                    e['venue'] = _m.most_common(1)[0][0] if _m and len(_m) == 1 else _asvc(_asv[a]['venue'])
+                    if _asv[a]['source'] not in (e.get('sources') or '').split():
+                        e['sources'] = ((e.get('sources') or '') + ' ' + _asv[a]['source']).strip()
+                    nasv += 1
+                    break
+    print(f'ASJJF の案内ページの会場を入れた大会: {nasv}')
     for e in events.values():   # 同じ住所が何回も並ぶ出典（まとめた大会で50回など）を1つにする（122回目）
         e['sources'] = ' '.join(dict.fromkeys((e.get('sources') or '').split()))
     # SJJJF（スポーツ柔術日本連盟。ASJJF の日本の連盟）の名前の付いた大会は、SJJJF の大会として出す（作業D 2026-12-14。
