@@ -13,6 +13,7 @@ build.py は、出典に asjjf.org/main/eventResults/<番号>（または eventI
 import csv
 import datetime
 import html as H
+import http.cookiejar
 import os
 import re
 import sys
@@ -51,13 +52,21 @@ def show(name):
     return (m.group(1) if m else n).strip()
 
 
+# 「Mozilla/5.0」だけの名乗りだと Actions から 403 だった（2026-12-27 の1回目）。fetchers/asjjf_bracket.py と同じ名乗りとクッキーで読む。
+# 403・429 は読み直さず、5回続いたらその回はやめる
+OP = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+UA = 'Mozilla/5.0 (compatible; JapanMMARecordBot/1.0; +https://japan-mma-record.github.io/)'
+
+
 def get(url):
     for i in range(2):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30) as r:
+            with OP.open(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=30) as r:
                 return r.read().decode('utf-8', 'replace')
         except Exception as e:
             print('読めなかった', url, e)
+            if getattr(e, 'code', 0) in (403, 429):
+                return None
             time.sleep(3)
     return None
 
@@ -74,7 +83,7 @@ def main():
         if m and m.group(1) not in ids:
             ids.append(m.group(1))
     ids.sort(key=int, reverse=True)   # 新しい大会から
-    n = 0
+    n = nfail = 0
     for i in ids:
         o = old.get(i)
         if o and (o.get('venue') or (o.get('checked') and (TODAY - datetime.date.fromisoformat(o['checked'])).days < 30)):
@@ -86,7 +95,12 @@ def main():
         t = get(u)
         time.sleep(1)
         if t is None:
+            nfail += 1
+            if nfail >= 5:   # 続けて読めないときはその回はやめる（断られたサイトに何度も行かない）
+                print('5回続けて読めなかったのでやめる')
+                break
             continue
+        nfail = 0
         name, addr = parse(t)
         old[i] = {'asjjf_id': i, 'venue': show(name), 'address': addr, 'source': u, 'checked': TODAY.isoformat()}
         n += 1
