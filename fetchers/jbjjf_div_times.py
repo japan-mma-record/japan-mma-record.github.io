@@ -121,7 +121,7 @@ def pdf_times(text):
     「ピーウィー1白/灰/黄帯ライトフェザー級   -21.0kg   3分   3人」から (区分名, 分) を返す"""
     out = []
     for ln in text.split('\n'):
-        m = re.match(r'\s*(\S*(?:帯|クラス)\S*)\s+.*?(\d{1,2})分\s+\d+\s*人', ln)   # 「14 人」のように空白のある表もある（作業8 2026-12-26）
+        m = re.match(r'\s*(\S*(?:帯|クラス|級)\S*)\s+.*?(\d{1,2})分\s+\d+\s*人', ln)   # 「14 人」のように空白のある表もある（作業8 2026-12-26）
         if m and re.search(r'帯|級|クラス', m.group(1)):
             out.append((m.group(1), int(m.group(2))))
     return out
