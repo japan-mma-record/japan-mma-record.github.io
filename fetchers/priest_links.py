@@ -18,6 +18,7 @@ import btb_links as B
 
 JP = re.compile('[ぁ-んァ-ヶ一-龥]')
 DIV = re.compile(r'^■?\s*(.+?)\s*(決勝戦|準決勝|決勝)(?:\s*/.*)?$')
+ARTS = []
 PHOTO = re.compile(r'^(?:⟨[^⟩]*⟩\s*)+')
 
 
@@ -109,8 +110,27 @@ def links(bs, log=sys.stderr):
     day = B.events()
     out = collections.defaultdict(lambda: collections.defaultdict(list))
     n = collections.Counter()
+    T = {u: t for u, _, t, _ in ARTS}
+    STOP = {'asjjf', 'sjjjf', 'sjjif', 'part', 'jiu', 'jitsu', 'open', 'championship', 'the', 'dumau', 'and', 'gi', 'no', 'kids', 'japan', 'international', 'pro'}
+    def guess(u, D):
+        """日付の行が無い記事：題の英字の語（大会名）がそろう、記事の日付の200日前までの大会の日付"""
+        t = T.get(u, '').lower()
+        w = set(re.findall('[a-z]{3,}', t)) - STOP
+        y = re.findall('20\\d\\d', t)
+        if not w:
+            return None
+        hit = []
+        for k in range(0, 200):
+            dd = D - datetime.timedelta(k)
+            for _, name, _ in day.get(dd.isoformat(), []):
+                nw = set(re.findall('[a-z]{3,}', name.lower()))
+                if w <= nw and (not y or y[-1] in name):
+                    hit.append(dd)
+        return sorted(set(hit))[-2:] or None
     for u, D, ev, div, pl, nm, team in bs:
         c = B.canon(div)
+        if not ev:
+            ev = guess(u, D)
         ds = ev or [D - datetime.timedelta(k) for k in range(0, 400)]
         cand = []
         for dd in ds:
@@ -163,6 +183,8 @@ def main():
             for ja, us in v.items():
                 print(en, t, ja, us[0][0], us[0][1], len(v), sep='\t')
         return
+    global ARTS
+    ARTS = arts
     bs = bouts(arts)
     print('記事', len(arts), '試合の人', len(bs), '日付あり', sum(1 for b in bs if b[2]), file=sys.stderr)
     for r in rows(links(bs)):
