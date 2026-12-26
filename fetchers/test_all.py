@@ -2670,6 +2670,9 @@ assert _b125.pub_note('作業11 2026-12-26（修斗クロニクルの同じ大�
 assert _b125.pub_note('作業11 2026-12-26（修斗クロニクルの試合の見出し「2008年度新人王決定トーナメント1回戦」）') == ''
 # 「60kg未満級」の「未満」は消さない（methods.weight。旧 作業12 から・作業8 2026-12-27）
 assert _methods.weight('60kg未満級・一回戦') == '60kg未満級・一回戦' and _methods.weight('82kg未満契約') == '82kg未満契約' and _methods.weight('-60kg級・一回戦') == '60kg・一回戦'
+# 決まり手の欄の調べたメモのかっこはサイトに出さない（build.method_show。作業8 2026-12-27）
+assert _b125.method_show('判定3-0 (30-28,30-27,30-27)（記事表記は内田側から0-3）') == '判定3-0 (30-28,30-27,30-27)' and _b125.method_show('エキシビション（結果記載なし）') == 'エキシビション'
+assert _b125.method_show('結果記載なし') == '' and _b125.method_show('KO（右ハイキック）') == 'KO（右ハイキック）'
 # ボクシングの日本王座・OPBF・世界戦の判定の時間は 1ラウンドの長さ（男子 3:00・女子 2:00）。女子の試合に 3:00 が入っていない（build.py。作業5 2026-12-26）
 if os.path.exists(_bj):
     _bjd = _json.load(open(_bj, encoding='utf-8'))
@@ -2743,3 +2746,9 @@ assert _m126.winner_first_scores('延長判定（2-1 9:10/10:9/10:9）') == '延
 assert _m126.winner_first_scores('判定3-0（30-27・30-27・30-28）') == '判定3-0（30-27・30-27・30-28）'
 assert _m126.winner_first_scores('判定0-3（28-29・28-29・28-29）') == '判定3-0（29-28・29-28・29-28）'
 print('階級の欄の英語の訳 ok')
+# ASJJF の大会の案内ページの「Venue」の欄の読み取り（fetchers/asjjf_venues.py。作業8 2026-12-27）
+import asjjf_venues as _asv   # noqa: E402
+_asvt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'asjjf_eventinfo_venue.html'), encoding='utf-8').read().split('<!-- empty -->')
+assert _asv.parse(_asvt[0]) == ('基山町総合体育館\u3000Kiyama Taikukan', '基山町宮浦666 三養基郡 佐賀県') and _asv.parse(_asvt[1]) == ('', '')
+assert _asv.show('基山町総合体育館\u3000Kiyama Taikukan') == '基山町総合体育館' and _asv.show('Soyjoy Budokan') == 'Soyjoy Budokan'
+print('ASJJF の案内ページの会場: 正常')

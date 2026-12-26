@@ -2990,6 +2990,21 @@ def load():
             u = (r.get('source_url') or '').strip()
             if u and u not in (e.get('sources') or '').split():
                 e['sources'] = ((e.get('sources') or '') + ' ' + u).strip()
+    # ASJJF・SJJJF の大会の案内ページ（eventInfo）の「Venue」の欄の会場（data/matchlog/asjjf_venues.tsv。fetchers/asjjf_venues.py が毎週読む）を、
+    # 出典に同じ大会番号の asjjf.org の住所がある大会で会場が空のものに入れる（作業8 2026-12-27）
+    _asv = {r['asjjf_id']: r for r in read_tsv(os.path.join(DATA, 'matchlog', 'asjjf_venues.tsv')) if (r.get('venue') or '').strip()}
+    nasv = 0
+    for k, e in events.items():
+        if _asv and not (e.get('venue') or '').strip():
+            for u in (e.get('sources') or '').split():
+                a = _ask(u)
+                if a in _asv:
+                    e['venue'] = _asv[a]['venue'].strip()
+                    if _asv[a]['source'] not in (e.get('sources') or '').split():
+                        e['sources'] = ((e.get('sources') or '') + ' ' + _asv[a]['source']).strip()
+                    nasv += 1
+                    break
+    print(f'ASJJF の案内ページの会場を入れた大会: {nasv}')
     # 表彰台から作った大会（j…・m…）にも data/event_fixes.tsv の名前・日付・会場・出典を当てる（上の訂正はこれらの大会ができる前に動くため）
     for r in read_tsv(os.path.join(DATA, 'event_fixes.tsv')):
         k = r.get('event_id') or ''
@@ -3407,6 +3422,33 @@ def rt(b):
 # 出典のメモ（「（出典表記: …）」「（公式の結果ページの…）」「。別出典では…と記載」など）も外す（作業15 の知らせ。作業5 2026-12-26）
 # 「（修斗クロニクルの試合の見出し「…」。リングネームの違いは…で合わせた）」も外す（作業11 の 429行。作業8 2026-12-27）
 PUB_NOTE_MEMO = re.compile(r'日付は|出典|公式|Wikipedia|表記|記事|協会|ページ|資料|記載|記述|不明|作業|見出し|クロニクル|で合わせた')
+
+
+# 決まり手の欄の調べたメモのかっこ（「判定3-0（記事表記は清水側から0-3）」「エキシビション（結果記載なし）」「一本（「ALL一本での優勝」と記載、技・時間の記載なし）」。
+# 約45試合）はサイトに出さない。「結果記載なし」だけのものは空に（作業8 2026-12-27）
+_METHOD_MEMO = re.compile(r'記事|出典|記載')
+
+
+def method_show(m):
+    m = m or ''
+    if not _METHOD_MEMO.search(m):
+        return m
+    out, depth, buf = [], 0, ''
+    for ch in m:
+        if ch in '（(':
+            depth += 1
+        if depth:
+            buf += ch
+        else:
+            out.append(ch)
+        if ch in '）)' and depth:
+            depth -= 1
+            if not depth:
+                if not _METHOD_MEMO.search(buf):
+                    out.append(buf)
+                buf = ''
+    m = (''.join(out) + buf).strip()
+    return '' if _METHOD_MEMO.search(m) else m
 
 
 def pub_note(s):
@@ -3983,6 +4025,7 @@ def main():
             if _rule and _rule != 'ボクシング' and re.search('キック|ムエタイ|ボクシング', _rule) and (
                     e.get('promotion') in AMA_PROMOS or AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))):
                 _rule = 'アマチュア（立ち技）'
+            b['method'] = method_show(b.get('method') or '')
             rows.append([int(b['match_no']) if str(b.get('match_no') or '').isdigit() else 0,
                          b.get('fighter1_id') or '', b['fighter1'], b.get('fighter2_id') or '', b['fighter2'],
                          WIN.get(b.get('winner') or '', ''), b.get('method') or '', b.get('round') or '',

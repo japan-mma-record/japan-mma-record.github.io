@@ -33,6 +33,11 @@ jobs:
         if: steps.day.outputs.run == 'true'
         timeout-minutes: 30
         continue-on-error: true
+      - name: ASJJF の大会の会場（案内ページの Venue の欄。作業8 2026-12-27）
+        if: steps.day.outputs.run == 'true'
+        run: python3 fetchers/asjjf_venues.py
+        timeout-minutes: 20
+        continue-on-error: true
       - name: アルファベット表記の入賞を日本語名の選手につなぐ表を作り直す
         if: steps.day.outputs.run == 'true'
         run: pip install pykakasi && python3 fetchers/en_links.py
