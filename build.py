@@ -5123,30 +5123,32 @@ def main():
             a_ = {_gsimp(''.join(rs_)), _gsimp(''.join(reversed(rs_)))}
             b_ = {_gsimp(''.join(es_)), _gsimp(''.join(reversed(es_)))}
             return max(difflib.SequenceMatcher(None, x_, y_).ratio() for x_ in a_ for y_ in b_) < 0.35
-        for _minov in (2, 1):
-          while True:
-              votes = collections.defaultdict(collections.Counter)
-              for u, fid in list(g2f.items()):
-                  for d_, ou in (GD.get(u) or ('', '', []))[2]:
-                      if ou in g2f or ou not in GD:
+        def _trav():   # 試合の相手のたどり（名前のローマ字で結んだあとにもう一度回す。作業9 2026-12-26）
+            for _minov in (2, 1):
+              while True:
+                  votes = collections.defaultdict(collections.Counter)
+                  for u, fid in list(g2f.items()):
+                      for d_, ou in (GD.get(u) or ('', '', []))[2]:
+                          if ou in g2f or ou not in GD:
+                              continue
+                          opp = [o for dd, o in sfights.get(fid, ()) if _near(dd, d_)]
+                          if len(opp) == 1:
+                              votes[ou][opp[0]] += 1
+                  new = 0
+                  for ou, c in votes.items():
+                      if len(c) != 1:
                           continue
-                      opp = [o for dd, o in sfights.get(fid, ()) if _near(dd, d_)]
-                      if len(opp) == 1:
-                          votes[ou][opp[0]] += 1
-              new = 0
-              for ou, c in votes.items():
-                  if len(c) != 1:
-                      continue
-                  fid, nv = next(iter(c.items()))
-                  if fid in f2g:
-                      continue
-                  gdates = [d_ for d_, _o in GD[ou][2]]
-                  ov = sum(1 for dd, _o in sfights.get(fid, ()) if any(_near(dd, g_) for g_ in gdates))
-                  if (ov >= 2 and not _gname_far(fid, ou)) or (_minov == 1 and ov >= 1 and _gname_ok(fid, ou)):
-                      g2f[ou], f2g[fid] = fid, ou
-                      new += 1
-              if not new:
-                  break
+                      fid, nv = next(iter(c.items()))
+                      if fid in f2g:
+                          continue
+                      gdates = [d_ for d_, _o in GD[ou][2]]
+                      ov = sum(1 for dd, _o in sfights.get(fid, ()) if any(_near(dd, g_) for g_ in gdates))
+                      if (ov >= 2 and not _gname_far(fid, ou)) or (_minov == 1 and ov >= 1 and _gname_ok(fid, ou)):
+                          g2f[ou], f2g[fid] = fid, ou
+                          new += 1
+                  if not new:
+                      break
+        _trav()
         # 試合の相手でたどれなかった選手：カタカナの名前のローマ字が gidstats の英字の名前と近く、試合の日が合う選手を結ぶ（作業9 2026-12-25 7回目）。
         # 近さ 0.85 以上ならこのサイトの試合の日が全部合うとき、0.73 以上なら3試合以上・半分以上の日が合うとき。候補が1つだけのときだけ
         def _gsim(fid, u):
@@ -5189,6 +5191,9 @@ def main():
                 g2f[best[0]], f2g[fid] = fid, best[0]
                 nkana += 1
         print(f'gidstats の選手ページを名前のローマ字と試合の日で結んだ選手: {nkana}')
+        _n0 = len(g2f)
+        _trav()   # 名前で結んだ選手からも、試合の相手をたどる（前は名前で結ぶ前の1回だけで、その相手が結ばれずに残っていた。作業9 2026-12-26）
+        print(f'gidstats の選手ページを名前で結んだ選手の試合の相手から結んだ選手: {len(g2f) - _n0}')
         ngid = 0
         _ngh = {(r['handle'] or '').lower() for r in read_tsv(os.path.join(DATA, 'sns', 'ng.tsv'))} if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')) else set()
         _hc = collections.Counter(v.lower() for u, fid in g2f.items() for v in (GD.get(u) or ('', '', []))[:2] if v)   # 2人以上の選手に結んだアカウントは付けない
