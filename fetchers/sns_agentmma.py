@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(HERE, 'data', 'sns')
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 (japan-mma-record; japan.mma.record@gmail.com)'}
 BUDGET = float(os.environ.get('BUDGET_MIN', '50')) * 60
-DELAY = float(os.environ.get('AGM_DELAY', '1.5'))
+DELAY = float(os.environ.get('AGM_DELAY', '4'))
 T0 = time.time()
 
 
@@ -96,6 +96,7 @@ def main():
     if not isinstance(sm, str):
         sys.exit('!!! サイトマップが読めない')
     locs = [html.unescape(u) for u in re.findall(r'<loc>([^<]+)</loc>', sm)]
+    time.sleep(30)   # サイトマップ（30MB）のすぐあとは断られやすい
     subs = [u for u in locs if u.endswith('.xml') or 'sitemap' in u.split('/')[-1] or '/sitemap/' in u]
     pages = [u for u in locs if re.search(r'agentmma\.com/fighters/\d+-', u)]
     for s in subs:   # サイトマップが分かれているとき
@@ -107,6 +108,11 @@ def main():
             pages += [html.unescape(u) for u in re.findall(r'<loc>([^<]+)</loc>', t) if re.search(r'agentmma\.com/fighters/\d+-', u)]
     pages = list(dict.fromkeys(pages))
     cand = [u for u in pages if slug(re.sub(r'^.*/fighters/\d+-', '', u)) in want]
+    # 先に読むもの（このサイトで SNS の無い選手の分。data/sns/agentmma_want.txt に1行1つの住所。作業9 が作る）
+    pp = os.path.join(D, 'agentmma_want.txt')
+    if os.path.exists(pp):
+        first = [l.strip() for l in open(pp, encoding='utf-8') if l.strip().startswith('http')]
+        cand = list(dict.fromkeys(first + cand))
     print('選手ページ', len(pages), 'うち名前が合うもの', len(cand), '前に読んだもの', len(done), flush=True)
     n = 0
     for u in cand:
@@ -118,8 +124,14 @@ def main():
         t = get(u)
         n += 1
         time.sleep(DELAY)
+        k429 = 0
+        while t == 429 and k429 < 5 and time.time() - T0 < BUDGET:   # 断られたら 2分待って読み直す（5回続いたらやめる）
+            k429 += 1
+            print('429 なので2分待つ', k429, flush=True)
+            time.sleep(120)
+            t = get(u)
         if t == 429:
-            print('429 なのでやめる', flush=True)
+            print('429 が続くのでやめる', flush=True)
             break
         if not isinstance(t, str):
             continue
