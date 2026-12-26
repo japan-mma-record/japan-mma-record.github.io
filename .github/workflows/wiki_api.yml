@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       urls:
-        description: 'API の住所（空白区切り、20件まで）'
+        description: 'API の住所（空白区切り、150件まで）'
         required: true
 jobs:
   dump:
@@ -19,7 +19,7 @@ jobs:
           import os, json, time, urllib.request, urllib.parse
           UA = 'JapanMMARecordBot/1.0 (https://japan-mma-record.github.io/; record archive)'
           out = {}
-          for u in os.environ['URLS'].split()[:20]:
+          for u in os.environ['URLS'].split()[:150]:
               if not (u.startswith('https://ja.wikipedia.org/w/api.php') or u.startswith('https://en.wikipedia.org/w/api.php')):
                   continue
               res, c = [], {}
