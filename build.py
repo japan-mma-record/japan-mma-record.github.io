@@ -191,8 +191,18 @@ def en_method(m):
 
 def title_of(w):
     """階級の欄に書かれたタイトルマッチなどの文字を取り出す（titles.tsv にないもの用）。"""
-    ps = (w or '').split('・')
+    w2 = re.sub(r'(キング|クイーン)・オブ・(?=パンクラス)', '\\1\x02オブ\x02', w or '')
+    ps = [x.replace('\x02', '・') for x in w2.split('・')]
     for i, x in enumerate(ps):
+        # 「ネオブラッド・トーナメント決勝戦」「キング・オブ・パンクラス・タイトルマッチ」のように、前の区切り（階級・ルールでない名前）と
+        # つながった言葉は、前の区切りを付けて1つにする（「トーナメント決勝戦」「ウェルター級タイトルマッチ」だけになっていた。作業12 から・作業5 2026-12-26）
+        pre = ''
+        if i and re.match(r'(?:トーナメント|タイトルマッチ|王座)', x):
+            pv = ps[i - 1]
+            if re.fullmatch(r'(?:キング|クイーン)・オブ・パンクラス', pv):
+                pre = pv
+            elif re.fullmatch(r'(?:ネオブラッド|ネオ・?ブラッド)', pv):
+                x = pv + '・' + x
         # 「ウェルター級・王座・次期挑戦者決定戦」のように「王座」だけの区切りの後ろに「挑戦者決定戦」「決定戦」が続くときは、つないで1つにする
         # （「王座」だけを拾ってタイトルマッチの印にしていた。パンクラス 5・KROSS×OVER 1。作業12 から・作業5 2026-12-26）
         if re.search(r'王座$', x) and not re.search(r'戦|マッチ', x) and i + 1 < len(ps) and re.search(r'挑戦者決定|決定戦|防衛戦|統一戦', ps[i + 1]):
@@ -203,7 +213,7 @@ def title_of(w):
             cls = (w or '').split('・')[0]
             if '級' not in x and re.search(r'級$|kg契約$', cls) and not re.search(r'トーナメント|昇格', x):
                 x = cls + x
-            return x
+            return pre + x
     return ''
 
 
@@ -2004,6 +2014,8 @@ def load():
                     b.setdefault('_orig' + f['field'][-1], b[f['field']])   # 直す前の名前（所属の行を探すときに使う。87回目）
                 hits.append(f"{b.get('fighter1')} vs {b.get('fighter2')}〔前は「{b[f['field']] or ''}」〕")
                 b[f['field']] = f['value']
+                if f['field'] == 'time' and f['value'].strip() in ('0:00', '00:00'):
+                    b['_t0'] = 1   # 出典に「3R 0:00」（ラウンドの始まる前の TKO など）と書いてあると手で入れた時間は空にしない（作業12 から・作業5 2026-12-26）
                 n_hit += 1
         if n_hit > 1 and f['field'] not in ('note', 'public_note', 'rule'):
             FIXMULTI.append(dict(f, hits=' / '.join(hits)))   # 試合番号が重なっている大会で、2つ以上の試合に当たった訂正（別の試合まで書き換えているかもしれない。作業B 10回目）
@@ -2030,6 +2042,8 @@ def load():
                 if f['field'] in ('fighter1', 'fighter2') and cand[0][f['field']] and cand[0][f['field']] != f['value']:
                     cand[0].setdefault('_orig' + f['field'][-1], cand[0][f['field']])
                 cand[0][f['field']] = f['value']
+                if f['field'] == 'time' and f['value'].strip() in ('0:00', '00:00'):
+                    cand[0]['_t0'] = 1
                 n_hit = 1
         if not n_hit:
             fix_miss.append(f)
@@ -2413,7 +2427,7 @@ def load():
             # 「0ラウンド」「0:00」は資料に記録がないときの埋め草なので空欄（不明）にする
             if str(b.get('round') or '').strip() == '0':
                 b['round'] = ''
-            if str(b.get('time') or '').strip() in ('0:00', '00:00'):
+            if str(b.get('time') or '').strip() in ('0:00', '00:00') and not b.get('_t0'):
                 b['time'] = ''
             if (events.get(k) or {}).get('promotion') in ('kit', 'art', 'deepx', 'ifpro_gi'):   # プロ柔術・DEEP X：階級だけを書く（ノーギのときだけ「ノーギ」）
                 w = re.sub(r'\s*[・/]\s*(柔術\s*[（(]道着[）)]|グラップリング\s*[（(][^）)]*[）)]|グラップリング$)', '', b.get('weight') or '')

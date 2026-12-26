@@ -2675,3 +2675,15 @@ if os.path.exists('_site/data/events.json'):
     _bad = [e[0] for e in _json.load(open('_site/data/events.json', encoding='utf-8')) if re.search(r'（[^（）]*(?:記事|出典|告知|による)[^（）]*）\s*$', e[4] or '')]
     assert not _bad, _bad[:5]
 print('会場のメモのかっこ ok')
+# 「キング・オブ・パンクラス」を団体名として消さない・「ネオブラッド・トーナメント決勝戦」を「トーナメント決勝戦」だけにしない（作業12 から・作業5 2026-12-26）
+import methods as _m126
+assert _m126.weight('ライトヘビー級・キング・オブ・パンクラス・タイトルマッチ') == 'ライトヘビー級・キング・オブ・パンクラス・タイトルマッチ'
+assert _m126.weight('パンクラス・ライト級') == 'ライト級'
+assert _b125.title_of('ライトヘビー級・キング・オブ・パンクラス・タイトルマッチ') == 'キング・オブ・パンクラスライトヘビー級タイトルマッチ'
+assert _b125.title_of('ウェルター級・ネオブラッド・トーナメント決勝戦') == 'ネオブラッド・トーナメント決勝戦'
+assert _b125.title_of('ウェルター級・王座・次期挑戦者決定戦') == 'ウェルター級王座次期挑戦者決定戦'
+# 手で入れた「3R 0:00」（ラウンドの始まる前の TKO）を空にしない（作業12 から）
+if os.path.exists(_bj):
+    _r = [x for x in _json.load(open(_bj, encoding='utf-8')).get('e00316', []) if x[2] == '廣中克至']
+    assert _r and _r[0][8] == '0:00', _r
+print('キング・オブ・パンクラス・3R 0:00 ok')
