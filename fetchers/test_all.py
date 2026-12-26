@@ -2716,3 +2716,6 @@ if os.path.exists(_bj):
             and int(re.match(r'^\D*(\d)\s*[-－]\s*(\d)', str(x[6]))[1]) < int(re.match(r'^\D*(\d)\s*[-－]\s*(\d)', str(x[6]))[2])]
     assert not _bad, _bad[:5]
 print('判定の票の向き ok')
+assert _m126.weight('80kg契約・総合格闘技ファイト(80kgContract Mixed Martial Arts Fight)') == '80kg契約・総合格闘技ファイト'
+assert '(MMA)' in _m126.weight('エキシビション(MMA)')
+print('階級の欄の英語の訳 ok')

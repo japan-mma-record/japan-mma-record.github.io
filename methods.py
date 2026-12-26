@@ -504,6 +504,8 @@ def weight(w):
     t = re.sub(r'[(（]\s*第\s*\d+\s*試合\s*[)）]', '', t)
     t = re.sub(r'(ファイト|マッチ|メインイベント|セミファイナル)\s*第\s*\d+\s*試合', r'\1', t)
     t = re.sub(r'[(（]\s*第\s*\d+\s*部\s*第\s*\d+\s*試合\s*[)）]', '', t)
+    # 日本語のあとに並べて書いた英語の訳（「総合格闘技ファイト(80kgContract Mixed Martial Arts Fight)」「(Kick Boxing)」。約12試合。作業5 2026-12-26）
+    t = re.sub(r'[(（]\s*(?:\d+(?:\.\d+)?\s*kg\s*Contract[A-Za-z ]*|Kick ?Boxing)\s*[)）]', '', t, flags=re.I)
     t = re.sub(r'(?:^|(?<=本戦)|(?<=マット)|(?<=OP)|(?<=FIGHT)|(?<=の部)|(?<=SAMURAI))第\s*\d+\s*試合\s*', '', t)
     t = re.sub(r'[(（]\s*[)）]', '', t)
     t = re.sub(r'(?i)RIZIN ?MMAルール\s*[:：]?\s*(?:\d+分\d+R)?', ' ', t)
