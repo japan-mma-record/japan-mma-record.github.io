@@ -367,7 +367,7 @@ import methods as _methods
 assert _methods.tidy('TKO（Front Kick to the Body and Punches）') == 'TKO（ボディへの前蹴り&パンチ）'
 assert _methods.tidy('ノーコンテスト（Missed Weight）') == 'ノーコンテスト（計量オーバー）'
 assert _methods.tidy('TKO（Elbow Injury）') == 'TKO（肘の負傷）' and _methods.tidy('TKO（Finger Injury）') == 'TKO（指の負傷）'   # 作業15
-assert _methods.tidy('一本（Side-Naked Choke）') == '一本（Side-Naked Choke）'   # 知らない言葉があればそのまま
+assert _methods.tidy('一本（Sleeper Choke Neckcrank）') == '一本（Sleeper Choke Neckcrank）'   # 知らない言葉があればそのまま（Side-Naked Choke は作業5 2026-12-26 に訳を足した）
 print('英語の決まり手の日本語化: 正常')
 
 # 団体公式の YouTube 動画の一覧（yt_videos.py、毎週）：yt-dlp が読めなくなって動画が大きく減った団体は、前の一覧を残す（75回目）
@@ -2723,8 +2723,10 @@ assert _m126.weight('80kg契約・総合格闘技ファイト(80kgContract Mixed
 assert '(MMA)' in _m126.weight('エキシビション(MMA)')
 # 小数点を「・」で書いた体重・「(65-69kg)」の体重の幅（「5kg契約・55」「ライト級・KICK BOXING BOUT・65」に崩れていた。作業5 2026-12-26）
 assert _m126.weight('55・5kg契約 3分3R') == '55.5kg契約'
+assert _m126.weight('アトム級(-46kg) NEXT QUEENトーナメント 2021 3分3R延長2R') == 'アトム級・NEXT QUEENトーナメント 2021' and _m126.weight('PRIDE GRANDPRIX 2000 1回戦') == 'PRIDE GRANDPRIX 2000・1回戦'
 assert _m126.weight('57,5kg契約 3分3R(延長1R)').startswith('57.5kg契約')
 assert '未確認' not in _m126.weight('フェザー級 Pルール(Pルールの内容未確認)')
+assert _m126.tidy('一本（Choke）') == '一本（チョーク）' and _m126.tidy('失格（Illegal Low Blow）') == '失格（反則のローブロー）'   # 作業2 の英語の決まり手の一覧（作業5 2026-12-26）
 assert _m126.weight('アマチュアDEEP ルールD 2分2ラウンド 59・0kg以下級').startswith('59')
 assert _m126.weight('KICK BOXING BOUT 3分1R ライト級(65-69kg)') == 'ライト級・KICK BOXING BOUT'
 assert ':' not in _m126.weight('キッズ修斗 キッズ4:32.0kg以下 3分1R')

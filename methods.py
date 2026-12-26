@@ -523,6 +523,7 @@ def weight(w):
     t = re.sub(r'(\d+)\s*分\s*(\d+)\s*秒\s*[×x]?\s*(\d+)\s*R', r' \1分\2秒\3R ', t)
     t = re.sub(r'(?<![A-Za-z])K-1 +(?=[A-Z])', 'K-1\x01', t)
     t = re.sub(r'([A-Za-z!][A-Za-z!.&]*)[ ]+(?=[A-Za-z])', lambda m: m.group(0) if re.search(r'(?i)(?:kg|lbs?)$', m.group(1)) or m.group(1) == 'R' else m.group(1) + '\x01', t)   # 「RISING ROOKIES CUP」は1つのことば
+    t = re.sub(r'(?<=[A-Za-z!ァ-ヶー一-龥])[ ]+((?:19|20)\d\d|\d)(?=\s|$)', '\x01\\1', t)   # 「NEXT QUEENトーナメント 2021」「GRANDPRIX 2000」「Tournament 1」の年・回は前のことばと1つに（「・2021」「・1」と切れていた。作業15 から・作業5 2026-12-26）
     parts = [x.strip() for x in re.split(r'[・/／;；、,]|\s{1,}(?=\S)', t) if x.strip()]
     wt, rule = '', []
     for x in parts:
@@ -818,6 +819,13 @@ _BROKEN = [(re.compile(a), b) for a, b in (
     (r'（Kick to Head of Grounded Fighter）$', '（グラウンドの相手の頭への蹴り）'), (r'（Ankle Injury）$', '（足首の負傷）'),
     (r'（Knee and Flying Head Kick）$', '（膝蹴りと飛びハイキック）'), (r'（Flying Switch Kick and Punches）$', '（飛びスイッチキックとパンチ）'),
     (r'^一本（Double Keylock）$', '一本（ダブルリストロック）'),
+    # 作業2 の一覧（data/team/work/method_english_from_sagyo2.tsv）と、ビルドのあとに残った英語の技の名前（作業5 2026-12-26）
+    (r'^一本（Choke）$', '一本（チョーク）'), (r'^一本（Side[- ]Naked Choke）$', '一本（サイドネイキッドチョーク）'), (r'^一本（Lapel Choke）$', '一本（襟絞め）'),
+    (r'^一本（Crucifix）$', '一本（クルスフィックス）'), (r'^一本（Strikes）$', '一本（打撃によるタップ）'), (r'^一本（Chin in the Eye）$', '一本（顎で目を圧迫）'),
+    (r'^一本（Inverted 三角絞め Kimura）$', '一本（逆三角絞めからのキムラ）'), (r'^一本（Mounted 三角絞め Keylock）$', '一本（マウント三角絞めからのキーロック）'),
+    (r'^一本（Inverted 三角絞め Armbar）$', '一本（逆三角絞めからの腕十字）'),
+    (r'^TKO（Points）$', 'TKO（ポイント）'), (r'^TKO（RSC）$', 'TKO（レフェリーストップ）'),
+    (r'（Illegal Low Blow）$', '（反則のローブロー）'), (r'（Accidental Eye[- ]Poke）$', '（偶然のサミング）'),
     (r'^TKO（[12]R\d+[′\'’]\d+[′″”"]*(\S+)）$', r'TKO（\1）'),
     (r'^△\s*ドロー$', '引き分け'),
     # 決まり手の欄の頭に残ったラウンド・時間、かっこで始まるもの、「○○によるTKO」など（作業A 122回目）

@@ -2045,6 +2045,14 @@ def load():
                     if k2 != f['event_id'] and e2.get('date') == e0.get('date') and e2.get('promotion') == e0.get('promotion'):
                         cand += [b for b in bouts.get(k2, [])
                                  if all(p in (norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))) for p in parts)]
+                if not cand:
+                    # 同じ日の別の団体の大会番号に入っている試合（あとで重なりとしてまとめられる大会。e05344〔IGF〕→ e01604〔巌流島〕のタナベ vs マヌーフ など。
+                    # 名前の2人が両方合う試合が1つだけのときだけ当てる。作業6 から・作業5 2026-12-26）
+                    _vn = lambda x: re.sub('ヴ', 'ブ', re.sub('ヴ([ァィェォ])', lambda m: 'バビベボ'['ァィェォ'.index(m[1])], x))   # メルヴィン＝メルビン
+                    for k2, e2 in events.items():
+                        if k2 != f['event_id'] and e2.get('date') == e0.get('date'):
+                            cand += [b for b in bouts.get(k2, [])
+                                     if all(_vn(p) in (_vn(norm(alias(b.get('fighter1') or ''))), _vn(norm(alias(b.get('fighter2') or '')))) for p in parts)]
             if len(cand) == 1 and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method'):
                 cand[0].setdefault(f['field'], '')
             if len(cand) == 1 and f['field'] in cand[0]:
