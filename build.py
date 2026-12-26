@@ -2070,7 +2070,33 @@ def load():
                 continue
             b['round'] = '1'
             nir += 1
-    print('IBJJF・JBJJF の大会の柔術の試合で R を 1 にした（IBJJF のルールブックに延長なし）:', nir)
+    # ポイント・アドバンテージ・レフェリー判定で終わった試合の時間は、IBJJF のルールブック（2015年2月の版から。General Competition Guidelines の Article 1 の表）の
+    # 区分の試合時間：アダルト 白5・青6・紫7・茶8・黒10分、ジュブナイル 5分、マスター1 白・青5・紫・茶・黒6分、マスター2〜7 5分。
+    # JBJJF のトーナメント表の区分の見出しの時間（data/jbjjf_div_times.tsv の約2万区分）とも全部合う。2015年より前の大会と、区分の帯・年齢が分からない試合は入れない（作業8 2026-12-26）
+    nit = 0
+    for eid, bl in bouts.items():
+        ev = events.get(eid) or {}
+        if ev.get('promotion') not in ('ibjjf', 'jbjjf') or (ev.get('date') or '')[:4] < '2015' or re.search(r'Pro League|Grand Prix|Super ?fight|Superliga|ADCC|BJJ PRO', ev.get('name') or '', re.I):
+            continue
+        for b in bl:
+            if (b.get('time') or '').strip() or b.get('round') != '1' or not (b.get('rule') or '').startswith('柔術') or b.get('winner') not in ('1', '2'):
+                continue
+            if not re.match(r'(ポイント|アドバンテージ|レフェリー判定|判定)', b.get('method') or ''):
+                continue
+            m = re.match(r'(?:ノーギ)?(?:女子)?(アダルト|ジュブナイル|マスター([1-7]))(?:女子)?(白|青|紫|茶|黒)帯', re.sub(r'\s+', '', b.get('weight') or ''))
+            if not m:
+                continue
+            if m[1] == 'アダルト':
+                mins = {'白': 5, '青': 6, '紫': 7, '茶': 8, '黒': 10}[m[3]]
+            elif m[1] == 'ジュブナイル':
+                mins = 5
+            elif m[2] == '1':
+                mins = 5 if m[3] in '白青' else 6
+            else:
+                mins = 5
+            b['time'] = f'{mins}:00'
+            nit += 1
+    print('IBJJF・JBJJF の大会の柔術の試合で R を 1 にした（IBJJF のルールブックに延長なし）:', nir, '判定の時間（ルールブックの区分の試合時間）:', nit)
     # 海外の記録サイトの結果を一次情報として優先する（ユーザーの指示 2026-12-01）。fetchers/sherdog_match.py で同じ試合と分かったもの
     # （data/sherdog/bout_map.tsv）は、勝敗・R・時間をあちらに合わせ、決まり手は種類（KO・TKO・一本・判定など）が違うときだけあちらにする。直した内容は _site/data/sherdog_changes.tsv
     sdf = {(r['event_url'], r['f1_url'], r['f2_url']): r for r in read_tsv(os.path.join(DATA, 'sherdog', 'fights.tsv'))}
