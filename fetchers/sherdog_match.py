@@ -444,6 +444,82 @@ def main():
         out.append([r['event_id'], b[0], r['sd_event'], r['f1_url'], r['f2_url'], '' if b[2] == r['fighter1'] else '1', 'manual'])
         extra += 1
     print(f'手で結んだ試合 {extra}')
+    # 6回目（選手だけ）：あちらの大会ページを読んでいない大会（OKTAGON・KSW などの海外の大会。fights.tsv に無い）の試合を、あちらの選手ページの戦績
+    # （fighters.tsv の record）から作り、このサイトの試合と名前で比べる。2人とも名前がよく似ていて（合計1.5以上・どちらも0.6以上）、その日のほかの組より
+    # 明らかに高く（0.25以上の差）、勝敗も合うときだけ、選手の対応（fighter_map.tsv）にだけ足す（試合の対応 bout_map.tsv には足さない。値の上書きをしないため）。
+    # まだ対応の無い選手だけ。あちらの選手番号がもうほかのページに付いているときは足さず、同じ人の候補として data/sherdog/record_pairs.tsv に出す
+    # （片仮名の名前だけの海外の選手〔アコンヌ・ワンリス など〕が結ばれず、英字の名前の SNS が付かなかった。作業9 から・作業5 2026-12-26）
+    rvotes = collections.defaultdict(collections.Counter)
+    rseen = set()
+    rday = collections.defaultdict(list)
+    for r in rows(os.path.join(D, 'fighters.tsv')):
+        for rr in (r.get('record') or '').split('¦'):
+            p_ = rr.split('|')
+            if len(p_) < 8 or p_[4] in sev or not re.fullmatch(r'\d{4}-\d\d-\d\d', p_[0]) or p_[1] not in ('win', 'loss'):
+                continue
+            k = (p_[4], frozenset((r['url'], p_[2])))
+            if k in rseen or r['url'] == p_[2]:
+                continue
+            rseen.add(k)
+            rday[p_[0]].append({'event_url': p_[4], 'f1_url': r['url'], 'f1_name': r.get('name') or '', 'f2_url': p_[2], 'f2_name': p_[3],
+                                'winner': '1' if p_[1] == 'win' else '2'})
+    for d, sfs in sorted(rday.items()):
+        # まだ対応の無い選手（選手番号のある人）のいる試合だけ（全部と比べると何時間もかかる）
+        cands = [c for dd in near(d) for c in ours.get(dd, []) if (c[0], c[1][0], c[1][2], c[1][4]) not in used and c[1][5] in (1, 2)
+                 and ((c[1][1] and c[1][1] not in votes) or (c[1][3] and c[1][3] not in votes))]
+        if not cands:
+            continue
+        for f in sfs:
+            s1, s2 = keys_en(f['f1_name']), keys_en(f['f2_name'])
+            scored, skipped = [], 0
+            for eid, b in cands:
+                k1, k2 = kj(b[1], b[2]), kj(b[3], b[4])
+                x1 = sim(k1, s1)
+                x2 = sim(k1, s2) if x1 < 0.6 else 0
+                if x1 < 0.6 and x2 < 0.6:   # 左の選手がどちらの名前とも似ていなければ比べない（速くするため。その組の合計は 1.6 までなので、下の差はそれでも見る）
+                    skipped = 1
+                    continue
+                a = (x1, sim(k2, s2))
+                c = (x2 or sim(k1, s2), sim(k2, s1))
+                flip = sum(c) > sum(a)
+                q = c if flip else a
+                scored.append((sum(q), min(q), flip, eid, b))
+            if not scored:
+                continue
+            scored.sort(key=lambda x: -x[0])
+            tot, lo, flip, eid, b = scored[0]
+            second = max(scored[1][0] if len(scored) > 1 else 0, 1.6 if skipped else 0)
+            if tot < 1.5 or lo < 0.6 or tot - second < 0.25:
+                continue
+            want = int(f['winner']) if not flip else 3 - int(f['winner'])
+            if b[5] != want:
+                continue
+            u1, u2 = (f['f2_url'], f['f1_url']) if flip else (f['f1_url'], f['f2_url'])
+            if b[1] and b[1] not in votes:
+                rvotes[b[1]][u1] += 1
+            if b[3] and b[3] not in votes:
+                rvotes[b[3]][u2] += 1
+    taken = collections.defaultdict(set)
+    for fid, c in votes.items():
+        (u, n), = c.most_common(1)
+        if n >= 1 and (len(c) == 1 or n > sum(c.values()) / 2):
+            taken[u].add(fid)
+    radd, rpairs = {}, []
+    for fid, c in sorted(rvotes.items()):
+        if len(c) != 1:
+            continue
+        (u, n), = c.most_common(1)
+        if taken.get(u):
+            rpairs.append([fid, (F.get(fid) or [''])[0], u, ' '.join(sorted(taken[u])), ' '.join((F.get(x) or [''])[0] for x in sorted(taken[u])), n])
+        else:
+            radd[fid] = (u, n)
+    dup = collections.Counter(u for u, n in radd.values())
+    radd = {f: v for f, v in radd.items() if dup[v[0]] == 1}
+    with open(os.path.join(D, 'record_pairs.tsv'), 'w', encoding='utf-8', newline='') as fp:
+        w = csv.writer(fp, delimiter='\t', lineterminator='\n')
+        w.writerow(['fighter_id', 'name', 'url', 'other_ids', 'other_names', 'bouts'])
+        w.writerows(rpairs)
+    print(f'6回目（あちらの選手ページの戦績で、選手だけ結んだ） {len(radd)}人・ほかのページに付いている番号の候補 {len(rpairs)}組（data/sherdog/record_pairs.tsv）')
     with open(os.path.join(D, 'bout_map.tsv'), 'w', encoding='utf-8', newline='') as fp:
         w = csv.writer(fp, delimiter='\t', lineterminator='\n')
         w.writerow(['event_id', 'match_no', 'sd_event', 'f1_url', 'f2_url', 'flip', 'score'])
@@ -455,6 +531,8 @@ def main():
             (u, n), = c.most_common(1)
             if n >= 1 and (len(c) == 1 or n > sum(c.values()) / 2):
                 w.writerow([fid, u, n])
+        for fid, (u, n) in sorted(radd.items()):
+            w.writerow([fid, u, f'record{n}'])   # 6回目（数の欄は「record＋試合の数」）
     print(f'突き合わせた試合 {len(out)}・同じ人と分かった選手 {len(votes)}')
 
 

@@ -2625,3 +2625,11 @@ print('所属の「フリー」 ok')
 # いたずらの行がある Wikipedia の記事（data/wiki_ng_pages.tsv）の戦績表の行は使わない（build.py の wiki_rows。作業14 から・作業5 2026-12-26）
 assert not [r for r in _b125.wiki_rows() if r.get('page') == 'YUSHI (格闘家)']
 print('いたずらの記事の行 ok')
+# 「セコンドによるタオル投入」が「セコンドによるセコンドのタオル」になっていたもの（methods.tidy。作業12 から・作業5 2026-12-26）
+assert _methods.tidy('TKO（セコンドによるセコンドのタオル）') == 'TKO（セコンドのタオル）' and _methods.tidy('TKO（セコンドがタオル投入）') == 'TKO（セコンドのタオル）'
+assert _methods.tidy('TKO（負傷によるセコンドのタオル）') == 'TKO（負傷によるセコンドのタオル）'
+print('セコンドのタオルの重なり ok')
+assert _methods.tidy('ノーコンテスト（ノーコンテスト）') == 'ノーコンテスト'
+print('かっこの中が外と同じ決まり手 ok')
+assert _methods.tidy('合わせ一本（技）中段突き技中段回し蹴り') == '合わせ一本（中段突きの技あり・中段回し蹴りの技あり）'
+print('新極真会の合わせ一本 ok')
