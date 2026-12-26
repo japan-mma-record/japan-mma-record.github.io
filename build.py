@@ -65,6 +65,7 @@ def dec_full_time(title, method, winner):
     t = re.sub(r'(\d{1,2})回戦\(1R(\d{1,2})分(?:(\d{1,2})秒)?\)', lambda k: f'{k[2]}分{k[3] + "秒" if k[3] else ""}{k[1]}R', t)   # 「3回戦(1R2分)」（古い BOUTREVIEW の MA日本キックなど。110回目）
     # 「3分3回戦」「3分×3R」「3分2ラウンド」（1ラウンドの分数とラウンド数が続けて書かれているもの。トーナメントの「1回戦」は分数のすぐ後ろに来ない）（作業B 12回目）
     t = re.sub(r'(\d{1,2}分(?:\d{1,2}秒)?)[×xX*]?([2-9])(?:回戦|ラウンド|R)(?!\d)', r'\1\2R', t)
+    t = re.sub(r'延長(戦?)(\d)(?:ラウンド|回戦)', r'延長\1\2R', t)   # 「3分3回戦(延長1ラウンド)」「3分2ラウンド延長1ラウンド」（作業5 2026-12-26）
     t = re.sub(r'(?<![A-QS-Za-z])(?:EXR?|Ex|ex)(?:1R?|R1R)(?![\dA-Za-z])', '延長1R', t)   # 「3分3R(EX1)」「(ex1R)」「(EXR1R)」（NJKF・DEEP☆KICK。作業B 14回目）
     t = re.sub(r'延長(\d{1,2}分(?:\d{1,2}秒)?)(?!\d|[×x]?\d*R)', r'延長\g<1>1R', t)   # 「2分3R 延長1分」
     m = re.sub(r'\s', '', unicodedata.normalize('NFKC', method or ''))
@@ -3882,6 +3883,18 @@ def main():
             b['time'] = '2:00' if _wm else '3:00'
             _nbxt += 1
     print(f'ボクシングの判定の時間（1ラウンドの長さ）を入れた: {_nbxt}')
+    # どの取り込みから来た試合でも、判定で時間が空のものは見出しのルール（階級の欄・題の「3分3R」「4分2R」「3分3回戦(延長1ラウンド)」）から
+    # R・時間を足す（R が書かれていて見出しと合わないものは足さない。前は取り込みごとに dec_full_time を呼んでいて、data/core などの試合に効いていなかった。作業5 2026-12-26）
+    _ndf = 0
+    for _L in bouts.values():
+        for b in _L:
+            if (b.get('time') or '').strip() or b.get('winner') not in ('1', '2', 'draw', 'd') or b.get('rule') == 'ボクシング':
+                continue
+            _r, _t = dec_full_time(((b.get('weight') or '') + ' ' + (b.get('title') or '')).strip(), b.get('method'), b.get('winner') if b.get('winner') in ('1', '2') else '')
+            if _r and str(b.get('round') or _r).strip() == _r:
+                b['round'], b['time'] = _r, _t
+                _ndf += 1
+    print(f'判定の R・時間を見出しのルールから足した（最後のまとめ）: {_ndf}')
     for e in ev:
         rows = []
         for b in bouts[e['event_id']]:

@@ -2659,3 +2659,8 @@ if os.path.exists(_bj):
     _bad = [(k, x[2], x[4]) for k, bs in _bjd.items() for x in bs if x[11] == 'ボクシング' and '女子' in x[13] and str(x[6]).startswith(('判定', '引き分け')) and x[8] == '3:00']
     assert not _bad, _bad[:5]
 print('ボクシングの判定の時間 ok')
+# 見出しの「3分3回戦(延長1ラウンド)」「3分2ラウンド延長1ラウンド」も延長1R として読む（build.py の dec_full_time。作業5 2026-12-26）
+assert _b125.dec_full_time('60kg契約・3分3回戦(延長1ラウンド)', '延長判定2-1', '2') == ('4', '3:00')
+assert _b125.dec_full_time('バンタム級・決勝3分2ラウンド延長1ラウンド', '延長判定3-0', '1') == ('3', '3:00')
+assert _b125.dec_full_time('-65kg（4分2R）', '判定2-1', '1') == ('2', '4:00')
+print('延長1ラウンドの見出し ok')
