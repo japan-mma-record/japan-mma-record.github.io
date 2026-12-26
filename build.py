@@ -1355,7 +1355,7 @@ def load():
                                              # 109回目：BOUTREVIEW の記事から（fetchers/boutreview_kick.py の PROMOS の109回目の行）
                                              ('br_rws', 'rws_japan', 'brw', 'キック', True), ('br_zaimax', 'zaimax_muaythai', 'bzx', 'キック', True), ('br_jambull', 'korakuen_jambull', 'bjb', 'キック', True),
                                              ('br_newgate', 'new_gate_kick', 'bng', 'キック', True), ('br_twofc', 'twofc', 'btf', 'キック', True), ('br_yamato', 'yamato_fukuoka', 'bym', 'キック', True),
-                                             ('br_gaina', 'gaina_damashii', 'bgn', 'キック', True), ('br_prince', 'prince_revolution', 'bpr', 'キック', True),
+                                             ('br_gaina', 'gaina_damashii', 'bgn', 'キック', True), ('br_prince', 'prince_revolution', 'bpr', 'キック', True), ('br_xfight', 'x_fight', 'bxf', 'キック', True),
                                              # 108回目：eFight のタグ（fetchers/efight_kick.py。毎週）に足した団体。同じく一番後に読む
                                              ('efight_jambull', 'korakuen_jambull', 'ejb', 'キック', True), ('efight_goat', 'kickboxing_fes', 'egt', 'キック', True),
                                              ('efight_burst', 'burst', 'ebu', 'キック', True),
