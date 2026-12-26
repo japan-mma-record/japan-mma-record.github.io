@@ -2388,7 +2388,9 @@ def load():
                 bouts[k] = nb
                 continue
             bouts[k] = [b for b in bouts[k] if frozenset((norm(b['fighter1']), norm(b['fighter2']))) != pair]
-            if n0 - len(bouts[k]) >= 2:   # 名前の書き方をそろえた（aliases.tsv）あとに、残すほうの試合まで消していないか
+            # 理由の欄に「N試合の二重」と書いた行（同じ2人の試合が N 試合とも重複のもの。ねわざワールド84 の j089cc4bc など）は、その数を消しても注意を出さない（作業8 2026-12-26）
+            _nd = re.search(r'(\d+)試合の二重', x.get('reason') or '')
+            if n0 - len(bouts[k]) >= 2 and not (_nd and int(_nd[1]) == n0 - len(bouts[k])):   # 名前の書き方をそろえた（aliases.tsv）あとに、残すほうの試合まで消していないか
                 print(f'注意: data/exclude.tsv の {k} {x["fighter1"]} vs {x["fighter2"]} で {n0 - len(bouts[k])} 試合を消した（重複を外すつもりなら残すほうも消えている）')
     # タイトルマッチ・王座決定戦・次期挑戦者決定戦など（data/titles.tsv：promotion, date, fighter1_ja, fighter2_ja, label, source_url）
     titles = {}
