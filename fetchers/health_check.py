@@ -62,7 +62,8 @@ def all_dates(data):
     for r in rows(os.path.join(data, 'core', 'events.tsv')):   # 手で入れた分も、間の長さを知るために数える
         if r.get('promotion') in auto:
             auto[r['promotion']].append(r.get('date'))
-    auto.pop('sjjjf', None)   # 年に数回、日がまとまっているので、間の長さでは分からない（2024〜2026年で試すと、ここだけ間違って知らせた）
+    auto.pop('sjjjf', None)
+    auto.pop('bjj_local', None)   # パラエストラの記事のいろいろな地方大会の寄せ集めで、間の長さでは分からない（作業5 2026-12-26）   # 年に数回、日がまとまっているので、間の長さでは分からない（2024〜2026年で試すと、ここだけ間違って知らせた）
     out.update(auto)
     return out
 
@@ -81,6 +82,10 @@ def main(argv):
                 ok = gh(f'actions/workflows/{f}/runs?status=success&per_page=1')['workflow_runs']
             except Exception as e:
                 print(f'::warning::{f}: GitHub に聞けなかった（{e}）')
+                continue
+            if w.get('state') == 'disabled_manually':
+                # 人が意図して止めたもの（キックのアマチュアなど。ユーザーの指示 2026-12-19）は知らせない（作業1 から・作業5 2026-12-26）
+                print(f'止めてある（手で止めたので見ない）: {f}')
                 continue
             if w.get('state') != 'active':
                 bad.append(f'「{w.get("name")}」（{f}）が止められている（{w.get("state")}）。Actions の画面で開いて「Enable workflow」を押す')

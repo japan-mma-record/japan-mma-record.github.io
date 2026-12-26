@@ -3329,9 +3329,31 @@ def rt(b):
 
 
 # titles.tsv の note（サイトのタイトルの欄の「〜が王座獲得」など）から、調べた人の名前と日付（「。作業15 2026-12-26」など）を外す（作業5 2026-12-26）
+# 出典のメモ（「（出典表記: …）」「（公式の結果ページの…）」「。別出典では…と記載」など）も外す（作業15 の知らせ。作業5 2026-12-26）
+PUB_NOTE_MEMO = re.compile(r'日付は|出典|公式|Wikipedia|表記|記事|協会|ページ|資料|記載|記述|不明|作業')
+
+
 def pub_note(s):
     s = re.sub(r'[。、]?\s*作業[0-9０-９A-Z]+(?:\s*\d{4}-\d{2}-\d{2})?(?:\s*\d+回目)?', '', s or '')
-    return re.sub(r'\s*（\s*）', '', s).strip()
+    # いちばん外のかっこごとに見て、出典のメモなら丸ごと外す（入れ子のかっこも中に含める）
+    out, depth, buf = [], 0, ''
+    for ch in s:
+        if ch == '（':
+            depth += 1
+        if depth:
+            buf += ch
+        else:
+            out.append(ch)
+        if ch == '）' and depth:
+            depth -= 1
+            if not depth:
+                if not PUB_NOTE_MEMO.search(buf):
+                    out.append(buf)
+                buf = ''
+    s = ''.join(out) + buf
+    s = re.sub(r'\s*（\s*）', '', s)
+    parts = [x for x in re.split(r'(?<=。)', s) if x.strip() and not PUB_NOTE_MEMO.search(x)]
+    return ''.join(parts).strip().rstrip('。').strip()
 
 # 出典の住所だけを残す（venues.tsv・event_fixes.tsv の出典の欄の住所のあとのメモ「（「Venue: …」。作業7）」などが空白で切れて、
 # 住所でない切れ端がサイトの出典に並んでいた〔約60種類。メモの中の調べものサイトの名前も出ていた〕。住所は「（」「「」「、」の前で切り、
