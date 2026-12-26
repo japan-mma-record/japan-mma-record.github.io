@@ -96,6 +96,15 @@ def dec_full_time(title, method, winner):
             return '', ''
     return str(int(n)), '%d:%02d' % (int(mi), int(se or 0))
 
+def one_round_only(title):
+    """出典の見出しのルールが1ラウンドだけ（「3分1R」「90秒1R」「KICKBOXING BOUT 3分1R」）で、延長・ラウンド無制限の書き方が無いか（作業5 2026-12-26）"""
+    t = re.sub(r'\s', '', unicodedata.normalize('NFKC', title or ''))
+    if re.search(r'延長|EX|ex|R目|最大|無制限|サバイバル|サドンデス', t):
+        return False
+    rr = set(re.findall(r'(?:\d{1,2}分(?:\d{1,2}秒)?|\d{2,3}秒)[×x]?(\d{1,2})(?:R|回戦|ラウンド)(?!\d)', t))
+    return rr == {'1'}
+
+
 def same_by_one(cur, a1, a2, x, sbn):
     """公式の一覧の試合 x（名前 a1・a2 はそろえたもの）と同じ試合を、前からある試合 cur から探す。
     片方の選手が同じ（一方の名前がもう一方を含むのも可。2字以上）で、その選手の勝ち負け・決まり手の種類（判定／KO など／引き分け）が同じ、R も（両方にあれば）同じで、
@@ -1520,6 +1529,8 @@ def load():
                     _r, _t = dec_full_time(x.get('title'), x.get('method'), x.get('winner'))
                     if _r and str(x.get('round') or _r) == _r:   # R だけ書かれていて見出しのルールと合うときは時間だけ足す（作業B 10回目）
                         x = dict(x, round=_r, time=_t, _decfill=('time',) if x.get('round') else ('round', 'time'))
+                if not x.get('round') and one_round_only(x.get('title')) and re.match(r'(T?KO|一本|反則|失格|ドクター|レフェリー|負傷|棄権|タオル)', (x.get('method') or '').strip()):
+                    x = dict(x, round='1')   # 見出しのルールが「3分1R」「90秒1R」だけの試合の KO などは 1R（作業5 2026-12-26）
                 # K-1 公式は「森川 絆」「ケンジ ザノリニ」のように名前の間に空白がある。このサイトの書き方（森川絆・ケンジ・ザノリニ）にそろえる
                 jn = lambda n: re.sub(r'(?<=[ァ-ヶー])[ 　]+(?=[ァ-ヶ])', '・', re.sub(r'(?<=[一-龥ぁ-んァ-ヶ々ー])[ 　]+(?=[一-龥ぁ-ん々])|(?<=[一-龥々])[ 　]+(?=[ァ-ヶ])', '', (n or '').strip()))
                 f1, f2 = alias(jn(x['fighter1'])), alias(jn(x['fighter2']))

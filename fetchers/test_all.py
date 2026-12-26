@@ -2598,3 +2598,7 @@ print('引き分けの延長判定 ok')
 # 階級の欄の「・・」（かっこの中の区切りが並んだもの。作業5 2026-12-26）
 assert _methods.weight('全日本フェザー級ランキング戦 サドンデスマッチ(3分3R・延長2R)') == 'フェザー級・全日本ランキング戦・サドンデスマッチ・延長2R'
 print('階級の欄の「・・」 ok')
+# 見出しのルールが1ラウンドだけの試合の KO などは 1R（build.py の one_round_only。作業5 2026-12-26）
+assert _b125.one_round_only('KICKBOXING BOUT 3分1R ウェルター級') and _b125.one_round_only('NGM キックボクシング特別ルール 72kg以下契約 90秒1R')
+assert not _b125.one_round_only('3分3R') and not _b125.one_round_only('3分1R 延長1R') and not _b125.one_round_only('サバイバルマッチ 3分1R')
+print('1ラウンドだけの試合 ok')
