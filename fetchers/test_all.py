@@ -2670,3 +2670,8 @@ if os.path.exists(_ev):
     _eids = {e[0] for e in _json.load(open(_ev, encoding='utf-8'))}
     assert 'sd307' not in _eids and 'sd385' not in _eids and 'e27307' in _eids
 print('sd の大会の merge ok')
+# 会場の欄に調べたメモのかっこ（「（CDF2記事の告知による）」など）が出ていない（build.py。作業5 2026-12-26）
+if os.path.exists('_site/data/events.json'):
+    _bad = [e[0] for e in _json.load(open('_site/data/events.json', encoding='utf-8')) if re.search(r'（[^（）]*(?:記事|出典|告知|による)[^（）]*）\s*$', e[4] or '')]
+    assert not _bad, _bad[:5]
+print('会場のメモのかっこ ok')

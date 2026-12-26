@@ -3451,6 +3451,10 @@ def main():
                  or (e['date'], methods.event_name(e['name'])) in team_keys), key=lambda e: (e['date'], e['event_id']))
     for e in ev:
         bouts.setdefault(e['event_id'], [])
+    # 会場の欄の後ろの調べたメモのかっこ（「（CDF2記事の告知による）」など）は出さない（作業5 2026-12-26）
+    for e in ev:
+        if e.get('venue'):
+            e['venue'] = re.sub(r'\s*（[^（）]*(?:記事|出典|告知|による|作業\d)[^（）]*）\s*$', '', e['venue'])
     # 同じ会場の書き方（「東京・後楽園ホール」「後楽園ホール」「東京都・後楽園ホール」）を1通りにする（venues.py、data/venue_aliases.tsv。作業B 15回目）
     print('会場の書き方をそろえた大会:', venues.unify(ev, [(r.get('name'), r.get('to')) for r in read_tsv(os.path.join(DATA, 'venue_aliases.tsv'))]))
     # 冠スポンサーの名前（「宗明建設 Presents」「Yogibo presents」など）は大会名に出さない（管理者の指示 2026-12-11）
