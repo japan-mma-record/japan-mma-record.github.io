@@ -7,6 +7,7 @@
 - サイトの全部の選手を読むと多すぎるので、選手の一覧（サイトマップ）のうち、住所の名前の部分が
   fighter_map.tsv に結ばれた海外の記録サイトの選手の名前と同じものだけを読む（ほかの選手は読まない）。
 - AgentMMA 自身のアカウント（agentmma）は外す。2人以上の選手に出るアカウントは載せない。
+- 2026-12-26 の時点で、サイトは 1回に 2〜3ページ読むと 429（取りすぎ）を返す。断られたらその回はやめ、読み直さない（次の回に続きから）。
 使い方: python3 fetchers/sns_agentmma.py  → data/sns/agentmma.tsv（fighter_id, sd_id, x, instagram, page_url）
 前の回に読んだページは data/sns/agentmma_done.tsv に残し、読み直さない（--fresh で全部読み直す）。
 GitHub Actions（.github/workflows/sns.yml の only に agm）で動かす。build.py は OKTAGON・PFL・KSW と同じように使う（無い方だけ足す）。
@@ -92,11 +93,16 @@ def main():
             m = re.match(r'/fighter/(.+)-\d+$', r.get('url') or '')
             if m:
                 want.add(slug(m.group(1)))
-    sm = get('https://agentmma.com/fighters/sitemap.xml')
+    # 先に読む一覧（data/sns/agentmma_want.txt）にまだ読んでいない住所があれば、サイトマップ（30MB。読むと断られやすい）は読まない
+    pp = os.path.join(D, 'agentmma_want.txt')
+    first = [l.strip() for l in open(pp, encoding='utf-8') if l.strip().startswith('http')] if os.path.exists(pp) else []
+    first = [u for u in dict.fromkeys(first) if u not in done]
+    sm = '' if first else get('https://agentmma.com/fighters/sitemap.xml')
     if not isinstance(sm, str):
         sys.exit('!!! サイトマップが読めない')
     locs = [html.unescape(u) for u in re.findall(r'<loc>([^<]+)</loc>', sm)]
-    time.sleep(30)   # サイトマップ（30MB）のすぐあとは断られやすい
+    if sm:
+        time.sleep(30)   # サイトマップ（30MB）のすぐあとは断られやすい
     subs = [u for u in locs if u.endswith('.xml') or 'sitemap' in u.split('/')[-1] or '/sitemap/' in u]
     pages = [u for u in locs if re.search(r'agentmma\.com/fighters/\d+-', u)]
     for s in subs:   # サイトマップが分かれているとき
@@ -109,10 +115,7 @@ def main():
     pages = list(dict.fromkeys(pages))
     cand = [u for u in pages if slug(re.sub(r'^.*/fighters/\d+-', '', u)) in want]
     # 先に読むもの（このサイトで SNS の無い選手の分。data/sns/agentmma_want.txt に1行1つの住所。作業9 が作る）
-    pp = os.path.join(D, 'agentmma_want.txt')
-    if os.path.exists(pp):
-        first = [l.strip() for l in open(pp, encoding='utf-8') if l.strip().startswith('http')]
-        cand = list(dict.fromkeys(first + cand))
+    cand = list(dict.fromkeys(first + cand))
     print('選手ページ', len(pages), 'うち名前が合うもの', len(cand), '前に読んだもの', len(done), flush=True)
     n = 0
     for u in cand:
@@ -124,14 +127,8 @@ def main():
         t = get(u)
         n += 1
         time.sleep(DELAY)
-        k429 = 0
-        while t == 429 and k429 < 5 and time.time() - T0 < BUDGET:   # 断られたら 2分待って読み直す（5回続いたらやめる）
-            k429 += 1
-            print('429 なので2分待つ', k429, flush=True)
-            time.sleep(120)
-            t = get(u)
-        if t == 429:
-            print('429 が続くのでやめる', flush=True)
+        if t == 429:   # 断られたらその回はやめる（2026-12-26 の試しでは、1回に 2〜3ページで 429 になり、2分おきに10分待っても解けなかった）
+            print('429 なのでやめる', flush=True)
             break
         if not isinstance(t, str):
             continue
