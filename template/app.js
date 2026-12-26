@@ -144,10 +144,10 @@ function vTop(){
       <div class="gantt"><div class="in"><div id="ggantt">${topGantt()}</div><div class="axis"><span style="width:128px"></span><span class="t">${ticks}</span><span style="width:170px"></span></div></div></div></section>
   </main>`;
 }
-/* 何年前の今日の大会（選んだ競技のもの。日付は見ている人のパソコン・スマホの日付） */
+/* 何年前の今日の大会（MMA・キック・柔術などジャンルを問わず全部。日付は見ている人のパソコン・スマホの日付） */
 function onThisDay(){
   const now = new Date(), y = now.getFullYear(), md = String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  const list = D.events.filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e[1]) && e[1].slice(5)===md && +e[1].slice(0,4) < y && genre(e[2])===gNow)
+  const list = D.events.filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e[1]) && e[1].slice(5)===md && +e[1].slice(0,4) < y)   // ジャンルを問わず全部まとめて出す（ユーザーの指示 2026-12-26）
     .sort((a,b) => b[1].localeCompare(a[1]) || (b[6]-a[6]));
   if(!list.length) return '';
   const row = e => { const b = (D.meta.bjj||[]).includes(e[2]) ? null : mainBout(e[0]); const ago = y - +e[1].slice(0,4);
