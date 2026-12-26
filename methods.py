@@ -545,9 +545,10 @@ def weight(w):
         if m and wt in ('', '契約体重'):
             wt = f'{round(float(m.group(1)) * 0.45359237, 1):g}kg契約'
             continue
-        m = re.search(r'-?\s*(\d+(?:\.\d+)?)\s*kg(?:以下|未満)?(契約|級)?', x, re.I)
+        m = re.search(r'-?\s*(\d+(?:\.\d+)?)\s*kg(以下|未満)?(契約|級)?', x, re.I)
         if m and wt in ('', '契約体重') and re.fullmatch(r'(?:' + _PROMO + r')?[-\s\d.kgKG以下未満契約級戦]*', x):
-            wt = f'{float(m.group(1)):g}kg' + ('契約' if m.group(2) == '契約' or '契約' in x else '')
+            # 「60kg未満級」の「未満」は消さない（「60kg」だと 60kg 以下と読める。旧 作業12 から・作業8 2026-12-27）
+            wt = f'{float(m.group(1)):g}kg' + ('未満' + ('級' if m.group(3) == '級' else '') if m.group(2) == '未満' else '') + ('契約' if m.group(3) == '契約' or '契約' in x else '')
             continue
         if x in ('メガトン', '無差別', '無差別契約'):
             wt = wt or (x[:-2] if x.endswith('契約') else x) + '級'
