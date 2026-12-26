@@ -2013,6 +2013,25 @@ def load():
     FIXMISS[:] = fix_miss
     if fix_miss:
         print(f'注意: data/fixes.tsv のうち {len(fix_miss)} 行がどの試合にも当たらなかった（_site/data/fixes_unmatched.tsv）')
+    # JBJJF のトーナメント表（Google スプレッドシート）の区分の見出しの試合時間（「アダルト茶帯フェザー級,-67.5kg,,8分」）。
+    # JBJJF の大会は「試合は IBJJF が定めるブラジリアン柔術ルールに基づいて行われます」（大会の案内）で、IBJJF ルールは1本の試合で延長が無いので、
+    # その表から入った試合の R を 1 に、ポイント・アドバンテージ・レフェリー判定で終わった試合の時間を区分の試合時間にする（作業8 2026-12-26。
+    # 表は data/jbjjf_div_times.tsv：event_id・division・minutes・source。fetchers/jbjjf_div_times.py で作る）。data/fixes.tsv で入れた R・時間はそのまま（fixes のあとに動かすので、fixes で入った決まり手の時間も入る）。
+    jdt = {(r['event_id'], r['division']): r['minutes'] for r in read_tsv(os.path.join(DATA, 'jbjjf_div_times.tsv')) if r.get('minutes')}
+    njr = njt = 0
+    jdt_ev = {k[0] for k in jdt}
+    for eid in jdt_ev & set(bouts):
+        for b in bouts[eid]:
+            mins = jdt.get((eid, re.sub(r'\s+', '', re.sub(r'（[^）]*）$', '', (b.get('weight') or '').split('・')[0]))))
+            if not mins or re.search(r'不戦|欠場|棄権|失格|反則|ノーコンテスト|無効|没収', b.get('method') or '') or b.get('winner') not in ('1', '2'):
+                continue
+            if not (b.get('round') or '').strip():
+                b['round'] = '1'
+                njr += 1
+            if not (b.get('time') or '').strip() and re.match(r'(ポイント|アドバンテージ|レフェリー判定|判定)', b.get('method') or ''):
+                b['time'] = f'{int(mins)}:00'
+                njt += 1
+    print('JBJJF のトーナメント表の区分の試合時間で入れた R・時間:', njr, njt)
     # 海外の記録サイトの結果を一次情報として優先する（ユーザーの指示 2026-12-01）。fetchers/sherdog_match.py で同じ試合と分かったもの
     # （data/sherdog/bout_map.tsv）は、勝敗・R・時間をあちらに合わせ、決まり手は種類（KO・TKO・一本・判定など）が違うときだけあちらにする。直した内容は _site/data/sherdog_changes.tsv
     sdf = {(r['event_url'], r['f1_url'], r['f2_url']): r for r in read_tsv(os.path.join(DATA, 'sherdog', 'fights.tsv'))}
