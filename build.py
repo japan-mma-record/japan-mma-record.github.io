@@ -1054,6 +1054,8 @@ def load():
         e = events.get(r.get('event_id'))
         if not e and r.get('field') == 'merge' and (r.get('value') in events or (r.get('value') or '')[:1] == 'j' == r['event_id'][:1]):   # まとめ先も j… の大会のときは、data/podium.tsv で先に作られていればまとめる（作業D 19回目）
             _PMERGE[r['event_id']] = r['value']   # 入賞者だけの大会（番号が j… で、このあと data/podium.tsv から作る大会）を、試合のある同じ大会にまとめる（作業G 2026-12-16）
+            if r['event_id'][:1] not in ('j', 'm'):   # 後で作られる大会（海外の記録サイトにしか無い sd… など）は、下の「後で入った大会にも当てる」でまとめる（作業7 から・作業5 2026-12-26）
+                EVFIXMISS.append(r)
         elif not e:
             EVFIXMISS.append(r)
         if e and r.get('field') in ('name', 'date', 'venue', 'promotion') and (r.get('value') or '').strip():

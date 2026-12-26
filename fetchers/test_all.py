@@ -2664,3 +2664,9 @@ assert _b125.dec_full_time('60kg契約・3分3回戦(延長1ラウンド)', '延
 assert _b125.dec_full_time('バンタム級・決勝3分2ラウンド延長1ラウンド', '延長判定3-0', '1') == ('3', '3:00')
 assert _b125.dec_full_time('-65kg（4分2R）', '判定2-1', '1') == ('2', '4:00')
 print('延長1ラウンドの見出し ok')
+# event_fixes の merge で、後で作られる大会（海外の記録サイトにしか無い sd…）も、まとめ先の大会にまとめる（作業7 から・作業5 2026-12-26）。_site が無いときは見ない
+_ev = os.path.join(ROOT, '_site', 'data', 'events.json') if 'ROOT' in globals() else '_site/data/events.json'
+if os.path.exists(_ev):
+    _eids = {e[0] for e in _json.load(open(_ev, encoding='utf-8'))}
+    assert 'sd307' not in _eids and 'sd385' not in _eids and 'e27307' in _eids
+print('sd の大会の merge ok')
