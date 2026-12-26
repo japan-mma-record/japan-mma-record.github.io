@@ -2620,7 +2620,7 @@ assert _b125.title_of('ウェルター級・王座・次期挑戦者決定戦') 
 assert _b125.title_of('ライト級・王座決定戦') == 'ライト級王座決定戦' and _b125.title_of('ライト級・タイトルマッチ') == 'ライト級タイトルマッチ'
 print('次期挑戦者決定戦の見出し ok')
 # 所属の「フリー」「無所属」は書き出すときに空にする（build.py の gym_show。リーダー 27回目・作業5 2026-12-26）・「Golleta?柔術」の「?」
-for _g in ('フリー', '無所属', 'FREE', 'Free', 'ﾌﾘｰ', '無所属orフリー', ' フリー '):
+for _g in ('フリー', '無所属', 'FREE', 'Free', 'ﾌﾘｰ', '無所属orフリー', ' フリー ', '--', '不明'):
     assert _b125.gym_show(_g) == '', _g
 for _g in ('FREE & FREE', 'Freedom@oz', 'FREE STYLE 柔術', 'フリースタイル・アカデミー', 'パラエストラ東京', ''):
     assert _b125.gym_show(_g) == _g, _g
@@ -2720,7 +2720,14 @@ assert _m126.weight('80kg契約・総合格闘技ファイト(80kgContract Mixed
 assert '(MMA)' in _m126.weight('エキシビション(MMA)')
 # 小数点を「・」で書いた体重・「(65-69kg)」の体重の幅（「5kg契約・55」「ライト級・KICK BOXING BOUT・65」に崩れていた。作業5 2026-12-26）
 assert _m126.weight('55・5kg契約 3分3R') == '55.5kg契約'
+assert _m126.weight('57,5kg契約 3分3R(延長1R)').startswith('57.5kg契約')
 assert _m126.weight('アマチュアDEEP ルールD 2分2ラウンド 59・0kg以下級').startswith('59')
 assert _m126.weight('KICK BOXING BOUT 3分1R ライト級(65-69kg)') == 'ライト級・KICK BOXING BOUT'
 assert ':' not in _m126.weight('キッズ修斗 キッズ4:32.0kg以下 3分1R')
+# ジャッジごとの採点も勝った側を先に（作業5 2026-12-26）
+assert _m126.winner_first_scores('延長判定（3-0 9:10/9:10/9:10）') == '延長判定（3-0 10:9/10:9/10:9）'
+assert _m126.winner_first_scores('判定3-0（18-20・18-20・18-20）') == '判定3-0（20-18・20-18・20-18）'
+assert _m126.winner_first_scores('延長判定（2-1 9:10/10:9/10:9）') == '延長判定（2-1 9:10/10:9/10:9）'
+assert _m126.winner_first_scores('判定3-0（30-27・30-27・30-28）') == '判定3-0（30-27・30-27・30-28）'
+assert _m126.winner_first_scores('判定0-3（28-29・28-29・28-29）') == '判定3-0（29-28・29-28・29-28）'
 print('階級の欄の英語の訳 ok')
