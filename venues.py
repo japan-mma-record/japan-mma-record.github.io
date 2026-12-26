@@ -58,6 +58,13 @@ def full(p):
 def unify(ev, aliases=()):
     """大会の一覧（dict のリスト）の venue をそろえる。変えた大会の数を返す"""
     al = {key(a): b for a, b in aliases if a and b}
+    n = 0
+    for e in ev:   # 末尾に残った区切り（「青森県八戸市・」「…武道場/」。出典の書きかけ・取り込みの切れ）を外す（作業5 2026-12-26）
+        v0 = e.get('venue') or ''
+        v1 = re.sub(r'[\s・/／,、:：]+$', '', v0)
+        if v1 != v0:
+            e['venue'] = v1
+            n += 1
     raw = {}
     for e in ev:
         v = (e.get('venue') or '').strip()
@@ -76,7 +83,6 @@ def unify(ev, aliases=()):
             if p:
                 prefs[key(r)][p] += 1
                 city[key(r)][c] += 1
-    n = 0
     for e in ev:
         v = (e.get('venue') or '').strip()
         if not v:
