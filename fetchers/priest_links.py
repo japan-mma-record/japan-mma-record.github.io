@@ -155,11 +155,100 @@ def rows(out):
 def main():
     arts = []
     for p in sys.argv[1:]:
-        arts += articles(p)
+        if p != '--pairs':
+            arts += articles(p)
+    if '--pairs' in sys.argv:
+        o = pair_links(pairs(arts))
+        for (en, t), v in sorted(o.items()):
+            for ja, us in v.items():
+                print(en, t, ja, us[0][0], us[0][1], len(v), sep='\t')
+        return
     bs = bouts(arts)
     print('記事', len(arts), '試合の人', len(bs), '日付あり', sum(1 for b in bs if b[2]), file=sys.stderr)
     for r in rows(links(bs)):
         print('\t'.join(r))
+
+
+
+# ---- 2つ目のやり方：公式のトーナメント表（data/auto/asjjf_bracket・asjjf_pdf・ibjjf_bracket）の試合と、2人の組で照らす（決勝・準決勝より前の回戦も使える）----
+def bracket():
+    """{日付: [(区分の canon, ノーギか, 選手1, 所属1, 選手2, 所属2, 大会番号)]}"""
+    import csv, divja
+    T = lambda p: list(csv.DictReader(open(os.path.join(HERE, 'data', p), encoding='utf-8'), delimiter='\t')) if os.path.exists(os.path.join(HERE, 'data', p)) else []
+    out = collections.defaultdict(list)
+    for d in ('auto/asjjf_bracket', 'auto/asjjf_pdf', 'auto/ibjjf_bracket'):
+        ev = {r['event_id']: r for r in T(d + '/events.tsv')}
+        gy = {(r['event_id'], r['match_no'], r['name']): r['gym'] for r in T(d + '/gyms.tsv')}
+        for r in T(d + '/bouts.tsv'):
+            e = ev.get(r['event_id'])
+            if not e or not e.get('date'):
+                continue
+            ng = bool(re.search('no-?gi|ノーギ', e['name'], re.I))
+            c = B.canon(divja.div_ja(r['weight']) or r['weight'])
+            out[e['date']].append((c, ng, r['fighter1'], gy.get((r['event_id'], r['match_no'], r['fighter1']), ''), r['fighter2'], gy.get((r['event_id'], r['match_no'], r['fighter2']), ''), r['event_id']))
+    return out
+
+
+def pairs(arts):
+    """[(住所, 大会の日付, 区分, 回戦, (名前A, 所属A), (名前B, 所属B))]（日付の分かる記事だけ）"""
+    RD = re.compile(r'^■?\s*(.+?)\s*(決勝戦|準決勝|決勝|[０-９\d一二三四１-９]+回戦|準々決勝)(?:\s*/.*)?$')
+    out = []
+    for u, D, title, ls in arts:
+        ev = None
+        for i, x in enumerate(ls):
+            d = dates(x, D, title) if len(x) < 60 else None
+            if d:
+                ev = d
+            m = RD.match(x)
+            if m and ev:
+                ys = [y for y in ls[i + 1:i + 8] if y]
+                if len(ys) >= 3 and ys[1].lower() in ('vs', 'ｖｓ', 'vs.'):
+                    out.append((u, ev, m[1].strip(), m[2], person(ys[0]), person(ys[2]), 'ノーギ' in title or bool(re.search('no-?gi', title, re.I))))
+    return out
+
+
+def pair_links(ps, log=sys.stderr):
+    import csv
+    Y = B.Yomi()
+    br = bracket()
+    link = collections.defaultdict(set)
+    for r in csv.DictReader(open(os.path.join(HERE, 'data', 'en_links.tsv'), encoding='utf-8'), delimiter='\t'):
+        link[B.nkey(r['name_en'])].add(re.sub(r'[\s・]', '', r['name_ja']))
+    def sc(ja, en):
+        j = re.sub(r'[\s・]', '', ja)
+        if j in link.get(B.nkey(en), ()):
+            return 1.0
+        return Y.score(ja, en) if JP.search(ja) else 0
+    out = collections.defaultdict(lambda: collections.defaultdict(list))
+    n = collections.Counter()
+    for u, ev, div, rnd, (a, ta), (b, tb), ng0 in ps:
+        c = B.canon(div)
+        ng = c[4] or ng0
+        cand = []
+        for dd in {x + datetime.timedelta(k) for x in ev for k in (-1, 0, 1)}:
+            for k, ngb, f1, g1, f2, g2, eid in br.get(dd.isoformat(), []):
+                if k[:2] == c[:2] and (not c[3] or k[3] == c[3]) and (not c[2] or k[2] == c[2]) and ngb == ng:
+                    for (x1, h1), (x2, h2) in (((f1, g1), (f2, g2)), ((f2, g2), (f1, g1))):
+                        s1, s2 = sc(a, x1), sc(b, x2)
+                        cand.append((s1 + s2, min(s1, s2), max(s1, s2), (x1, h1, s1), (x2, h2, s2), eid))
+        cand.sort(reverse=True)
+        if not cand:
+            n['表に試合なし'] += 1
+            continue
+        best = cand[0]
+        sec = next((x for x in cand[1:] if {x[3][0], x[4][0]} != {best[3][0], best[4][0]}), None)
+        if best[2] < .86 or best[1] < .45 or (sec and sec[0] > best[0] - .4):
+            n['決まらない'] += 1
+            continue
+        n['試合が決まった'] += 1
+        for (ja, tm), (en, h, s) in (((a, ta), best[3]), ((b, tb), best[4])):
+            if s == 1.0 or not JP.search(ja) or (s < .5 and not re.search('[一-龥]', ja)):
+                continue
+            key = re.sub(r'[\s・]', '', ja) if re.search('[一-龥]', ja) else ja
+            out[(en, h)][key].append((u, round(s, 2), tm))
+            print('つなぐ', ev[0], div, rnd, ja, tm, '=', en, h, round(s, 2), '／相手', (b if ja == a else a), '=', (best[4] if ja == a else best[3])[0], best[5], file=log)
+    print(dict(n), file=log)
+    return out
 
 
 if __name__ == '__main__':
