@@ -153,8 +153,18 @@ def main_pdf(dirs):
     if os.path.exists(OUT):
         have = {(r['event_id'], r['division']) for r in csv.DictReader(open(OUT, encoding='utf-8'), delimiter='\t')}
     add = {}
-    for b in rd('bouts.tsv'):
-        dt, dv = evd.get(b['event_id']), re.sub(r'\s+', '', b.get('weight') or '')
+    bl = [(b['event_id'], b.get('weight') or '') for b in rd('bouts.tsv')]
+    # 表の大会の試合のうち、ほかの出典（大会の記事など）から入った試合の区分も見る（ビルドのあとの _site/data/bouts.json があれば。作業8 2026-12-26）
+    sb = os.path.join(ROOT, '_site', 'data', 'bouts.json')
+    if os.path.exists(sb):
+        import json
+        with open(sb, encoding='utf-8') as fh:
+            allb = json.load(fh)
+        for eid in evd:
+            bl += [(eid, re.sub(r'（[^）]*）$', '', (r[9] or '').split('・')[0])) for r in allb.get(eid, [])]
+    for eid0, w0 in bl:
+        b = {'event_id': eid0}
+        dt, dv = evd.get(eid0), re.sub(r'\s+', '', w0)
         ms = bydate.get(dt, {}).get(dv)
         if ms and len(ms) == 1 and (b['event_id'], dv) not in have:
             add[(b['event_id'], dv)] = (str(next(iter(ms))), srcs[(dt, dv)])
