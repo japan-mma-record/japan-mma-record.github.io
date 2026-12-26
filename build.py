@@ -153,7 +153,9 @@ def read_tsv(path):
 def wiki_rows():
     """Wikipedia の戦績表（data/sb_wiki/rows.tsv）。記事の日付が当時の記事・公式と違うと分かった試合は、data/wiki_dates.tsv
     （page, date, date_to, source）で正しい日付にする（別の大会として二重に入らないように。119回目）。"""
-    rows = read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv'))
+    # data/wiki_ng_pages.tsv（page, note）：戦績表にいたずらの行がある記事は、行を全部使わない（YUSHI (格闘家)。作業14 から・作業5 2026-12-26）
+    ng = {r['page'] for r in read_tsv(os.path.join(DATA, 'wiki_ng_pages.tsv')) if r.get('page')} if os.path.exists(os.path.join(DATA, 'wiki_ng_pages.tsv')) else set()
+    rows = [r for r in read_tsv(os.path.join(DATA, 'sb_wiki', 'rows.tsv')) if r.get('page') not in ng]
     fix = {(r['page'], r['date']): r['date_to'] for r in read_tsv(os.path.join(DATA, 'wiki_dates.tsv')) if r.get('page') and r.get('date_to')}
     for r in rows:
         if (r.get('page'), r.get('date')) in fix:
@@ -188,7 +190,12 @@ def en_method(m):
 
 def title_of(w):
     """階級の欄に書かれたタイトルマッチなどの文字を取り出す（titles.tsv にないもの用）。"""
-    for x in (w or '').split('・'):
+    ps = (w or '').split('・')
+    for i, x in enumerate(ps):
+        # 「ウェルター級・王座・次期挑戦者決定戦」のように「王座」だけの区切りの後ろに「挑戦者決定戦」「決定戦」が続くときは、つないで1つにする
+        # （「王座」だけを拾ってタイトルマッチの印にしていた。パンクラス 5・KROSS×OVER 1。作業12 から・作業5 2026-12-26）
+        if re.search(r'王座$', x) and not re.search(r'戦|マッチ', x) and i + 1 < len(ps) and re.search(r'挑戦者決定|決定戦|防衛戦|統一戦', ps[i + 1]):
+            x = x + ps[i + 1]
         if re.search(r'タイトルマッチ|王座|挑戦者決定|選手権試合|GP決勝|グランプリ決勝|トーナメント決勝|防衛戦', x) and len(x) <= 40:
             x = re.sub(r'\s*\d+分\d*R?.*$|\s*\d+分1本勝負.*$', '', x).strip()
             x = re.sub(r'^(?:アマチュア)?(?:キック|ボクシング|MMA)\s*[(（]', '', x).strip(' )）')
@@ -1049,6 +1056,8 @@ def load():
         elif not e:
             EVFIXMISS.append(r)
         if e and r.get('field') in ('name', 'date', 'venue', 'promotion') and (r.get('value') or '').strip():
+            if r['field'] == 'name':   # 名前を変える前の名前（下の「同じ日の大会を1つにまとめる」で残す番号を、名前の訂正で変えないため。作業15 から・作業5 2026-12-26）
+                e.setdefault('_name0', e.get('name') or '')
             e[r['field']] = r['value'].strip()
         elif e and r.get('field') == 'nomerge':   # 同じ日・同じ団体の別の大会（名古屋の公武堂ファイトなど）を、下の「同じ日の大会を1つにまとめる」から外す（2026-12-08）
             e['_nomerge'] = True
@@ -2136,9 +2145,16 @@ def load():
             continue
         def src(e):
             return {t for t in (e.get('sources') or '').split() if t.startswith('http')}
-        def jname(e):   # 日本の資料の名前（「ROMAN - …」のような海外式の名前でないもの）を優先
-            return (not methods.headline(e['name']), len(e['name'].strip()) > 4, bool(re.search(r'[ぁ-んァ-ヶ一-龥]', e['name'])), ' - ' not in e['name'], len(src(e)))
+        def jname(e, n=None):   # 日本の資料の名前（「ROMAN - …」のような海外式の名前でないもの）を優先
+            n = n or e['name']
+            return (not methods.headline(n), len(n.strip()) > 4, bool(re.search(r'[ぁ-んァ-ヶ一-龥]', n)), ' - ' not in n, len(src(e)))
         main = max(evs, key=jname)
+        # data/event_fixes.tsv の name で名前を変えたため、残る番号が変わった大会（名前を変える前なら別の番号が残る）を
+        # _site/data/sameday_name_main.tsv に出す（Dynamite!! 2003・2005・2006 の e04669→e02025 など。作業15 から・作業5 2026-12-26）。
+        # 今ある番号を変えないため選び方はそのまま。大会名を直したら、この表に出た大会の番号で書いた fixes.tsv の行が当たっているか確かめる
+        _m0 = max(evs, key=lambda e: jname(e, e.get('_name0')))
+        if _m0 is not main:
+            SAMEDAY_NAME.append((main['promotion'], main['date'], main['event_id'], main['name'], _m0['event_id'], _m0.get('_name0') or _m0['name']))
         for o in evs:
             if o is main:
                 continue
@@ -3063,6 +3079,7 @@ URLDATES = collections.defaultdict(set)   # 取り込みの出典のページの
 DROPPED = []   # キック・グラップリングだけなので載せなかった、海外の団体の大会と、同じ日の別の大会に入っている試合だけの大会（_site/data/dropped_events.tsv。作業B 10回目）
 FIXMULTI = []  # data/fixes.tsv で、2つ以上の試合に当たった行（_site/data/fixes_multi.tsv）
 EVFIXMISS = []   # data/event_fixes.tsv で、大会番号が見つからなかった行（_site/data/fixes_unmatched.tsv の後ろに event_fixes として書く）
+SAMEDAY_NAME = []   # 大会名の訂正で、同じ日の大会のまとめで残る番号が変わったもの（_site/data/sameday_name_main.tsv。作業5 2026-12-26）
 FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
 SDBIRTH = {}
 SBGYM = []
@@ -3082,6 +3099,7 @@ def gym_cut(x):
                 break
             d -= 1
     x = re.sub('[\ue000-\uf8ff]', '', x)
+    x = re.sub(r'(?<=[A-Za-zァ-ヶー])[?？](?=柔術)', '', x)   # 「Golleta?柔術」「ゴロッタ?柔術」（出典の字化けの「?」。作業5 2026-12-26）
     x = re.sub(r'(?<=.)[/／]\s*(?:\d{2,3}(?:[.・]\d+)?\s*kg|\d{1,2}歳|\d{1,2}位|\d{1,2}点|戦極育成選手|戦極トライアウト生|(?:トライアウト)?20\d\d[^/／]*)$', '', x)
     x = re.sub(r'^(?:KOR|THA|CHN|JPN|BRA|USA|RUS)[/／](?=.)', '', x)   # 国の記号「KOR/KHANジム」（作業B 15回目）
     x = '' if re.fullmatch(r'\d{2,3}cm(?:/[\d.]+kg)?|(?:戦極|SRC|GRACHAN)育成選手', x.strip()) else x   # 「藤原/50・2kg」「y-park/22歳」「截空道/6位」（119回目）
@@ -3089,10 +3107,31 @@ def gym_cut(x):
     return '' if GYM_COUNTRY.fullmatch(x.strip()) else x
 
 
+# 所属の「フリー」「無所属」（とその書き方違い）は所属ではないので、サイトには出さない（25日 01:50 の決まり「フリーは入れない」を、ビルドで全部空にする。
+# リーダー 27回目・作業5 2026-12-26）。build.py の中の選手の分け（split_person.tsv の「フリー」「無所属」の行）・同じ所属でつなぐ処理には元の値を使い、
+# 書き出す直前（bouts.json・入賞の pd/・選手の pf/・選手の所属）だけで空にする
+FREE_GYM = re.compile(r'(?:フリー|フリーランス|無所属|無所属orフリー|free|freelance|所属なし)', re.I)
+
+
+def gym_show(x):
+    """書き出す所属：「フリー」「無所属」などは空にする（作業5 2026-12-26）"""
+    return '' if x and FREE_GYM.fullmatch(unicodedata.normalize('NFKC', x).strip()) else x
+
+
 # 所属の欄に国の名前だけが書かれているもの（外国人選手の「（タイ）」）。所属ではないので空にする（119回目）
 GYM_COUNTRY = re.compile(r'(?:タイ|韓国|中国|台湾|香港|モンゴル|ベトナム|ミャンマー|カンボジア|フィリピン|アメリカ|米国|カナダ|メキシコ|ブラジル|ロシア|ウクライナ|ポーランド|イラン|トルコ|モロッコ|オランダ|フランス|イギリス|英国|ドイツ|イタリア|'
                          r'スペイン|ベルギー|スウェーデン|オーストラリア|豪州|ノルウェー|フィンランド|デンマーク|ギリシャ|カザフスタン|アルメニア|スロバキア|オーストリア|リトアニア|チュニジア)(?:王国|国|共和国|連邦)?(?:出身|代表)?|\d{1,2}歳'
                          r'|U\.?K\.?|THA|KOR|ITA|FRA')   # 国名・国の記号だけのもの（K-1 の海外予選の「ノルウェー」、RISE の「THA」、マット・スケルトンの「U.K.」。作業3 2026-12-25）
+
+
+def records_owner(fid, merged, remap):
+    """data/records の戦績を出す選手番号（作業1 の data/records/remap.tsv。作業5 2026-12-26）。
+    remap の行は元の番号でも、まとめた後の番号でも当たる。行き先（to）がまとめられて消えた番号なら、まとめ先に出す。to が空なら ''（出さない）"""
+    for k in (fid, merged.get(fid, fid)):
+        if k in remap:
+            to = remap[k]
+            return merged.get(to, to) if to else ''
+    return merged.get(fid, fid)
 
 
 MERGED = {}   # 消えた選手番号 → まとめ先の選手番号（Wikipediaの記録の付け替えに使う）
@@ -4447,6 +4486,14 @@ def main():
                     u['v'] = '後楽園ホール（東京）'
                 u.setdefault('src', []).append('https://gonkaku.jp/articles/25712')
     write_json('events.json', ev_list)
+    _nfree = 0
+    for _rows in bout_out.values():   # 所属の「フリー」「無所属」を空にする（gym_show。作業5 2026-12-26）
+        for r in _rows:
+            for _j in (16, 17):
+                if len(r) > _j and r[_j] and not gym_show(r[_j]):
+                    r[_j] = ''
+                    _nfree += 1
+    print(f'所属の「フリー」「無所属」を空にした（試合ごと）: {_nfree}')
     write_json('bouts.json', bout_out)
     # 画面を速くするため、試合の記録を分けて書く（管理者の指示 2026-12-11「ページの記録の読み込みも遅い」）
     #   data/b/<年>.json … その年の大会の全試合（大会のページで使う）
@@ -4548,11 +4595,11 @@ def main():
     os.makedirs(os.path.join(OUT, 'pd'), exist_ok=True)
     for k in meta['pd']:
         with open(os.path.join(OUT, 'pd', f'{k}.json'), 'w', encoding='utf-8') as fp:
-            json.dump([p[:3] + [GNAME((p[3] or '').strip())] + p[4:] if len(p) > 3 else p for p in PODIUM[k]], fp, ensure_ascii=False, separators=(',', ':'))   # 所属の書き方をそろえる
+            json.dump([p[:3] + [gym_show(GNAME((p[3] or '').strip()))] + p[4:] if len(p) > 3 else p for p in PODIUM[k]], fp, ensure_ascii=False, separators=(',', ':'))   # 所属の書き方をそろえる（「フリー」は空に）
     os.makedirs(os.path.join(OUT, 'pf'), exist_ok=True)
     # 同じ道場の選手（いちばん新しい入賞の所属が同じ選手。入賞の多い順に8人）
     tkey = lambda t: re.sub(r'[\s・･　\-_.,]', '', unicodedata.normalize('NFKC', t or '')).lower()
-    cur_team = {fid: tkey(v[0][4]) for fid, v in PF.items() if v and v[0][4]}
+    cur_team = {fid: tkey(v[0][4]) for fid, v in PF.items() if v and gym_show(v[0][4])}
     by_team = collections.defaultdict(list)
     for fid, t in cur_team.items():
         by_team[t].append(fid)
@@ -4563,7 +4610,7 @@ def main():
             ids = sorted((x for x in by_team[t] if x != fid), key=lambda x: (-len(PF[x]), x))[:8]
             same = [[x, fout[x][0], sum(1 for r in PF[x] if r[3] == '1'), len(PF[x])] for x in ids if x in fout]
         with open(os.path.join(OUT, 'pf', f'{fid}.json'), 'w', encoding='utf-8') as fp:
-            json.dump({'r': v, 's': same}, fp, ensure_ascii=False, separators=(',', ':'))
+            json.dump({'r': [x[:4] + [gym_show(x[4])] + x[5:] if len(x) > 4 else x for x in v], 's': same}, fp, ensure_ascii=False, separators=(',', ':'))   # 所属の「フリー」は空に（作業5 2026-12-26）
     write_json('meta.json', meta)
     write_json('upcoming.json', upcoming)
 
@@ -4658,15 +4705,13 @@ def main():
     # data/records/remap.tsv（fighter_id, to, note）：選手番号のページに別の人が出ていて、海外の記録サイトの戦績の本人は分けたページ（to）にいるときに、戦績をそちらに出す。to が空なら出さない（作業1 2026-12-26。K-1 の武尊 f10295 に総合の別の武尊の「1勝1敗」が出ていた など）
     RREMAP = {r['fighter_id']: (r.get('to') or '') for r in read_tsv(os.path.join(DATA, 'records', 'remap.tsv')) if r.get('fighter_id')} if os.path.exists(os.path.join(DATA, 'records', 'remap.tsv')) else {}
     for r in read_tsv(os.path.join(DATA, 'records', 'records.tsv')):
-        f = MERGED.get(r['fighter_id'], r['fighter_id'])
-        f = RREMAP.get(r['fighter_id'], f)
+        f = records_owner(r['fighter_id'], MERGED, RREMAP)
         if not f:
             continue
         wrec[f] = {'wiki_title': '', 'source_url': '', 'wins': r['wins'], 'losses': r['losses'], 'draws': r['draws'], 'no_contests': r['no_contests']}
         wb[f] = []
     for r in read_tsv(os.path.join(DATA, 'records', 'bouts.tsv')):
-        f = MERGED.get(r['fighter_id'], r['fighter_id'])
-        f = RREMAP.get(r['fighter_id'], f)
+        f = records_owner(r['fighter_id'], MERGED, RREMAP)
         if f and wrec.get(f, {}).get('wiki_title') == '':
             wb[f].append({'date': r['date'], 'result': r['result'], 'opponent': r['opponent'], 'method': en_method(r['method']), 'event': r['event'],
                           'rt': (f"{r['round']}R {r['time']}" if r.get('round') else '')})
@@ -5294,7 +5339,7 @@ def main():
                     have.add(w['date'])
         if SDBIRTH.get(fid):   # 生年月日は海外の記録サイトを優先
             r['p']['birth'] = SDBIRTH[fid]
-        pr = {k: (GNAME(v) if k == 'gym' else v) for k, v in r['p'].items() if k not in ('ja', 'h', 'u')}
+        pr = {k: (gym_show(GNAME(v)) if k == 'gym' else v) for k, v in r['p'].items() if k not in ('ja', 'h', 'u')}
         with open(os.path.join(OUT, 'pr', f'{fid}.json'), 'w', encoding='utf-8') as fp:
             xs = profiles.extras(r, have)
             got = {x0[0] for x0 in xs} | have
@@ -5356,6 +5401,10 @@ def main():
         fp.write('event_id\tdate\tpromotion\tname\tbouts\tfirst\trule\tsources\n')
         for k, e, n, b in DROPPED:
             fp.write('\t'.join(re.sub(r'[\t\n]', ' ', str(x or '')) for x in (k, e.get('date'), e.get('promotion'), e.get('name'), n, f"{b.get('fighter1')} vs {b.get('fighter2')}", b.get('rule'), e.get('sources'))) + '\n')
+    with open(os.path.join(OUT, 'data', 'sameday_name_main.tsv'), 'w', encoding='utf-8') as fp:   # 作業5 2026-12-26
+        fp.write('promotion\tdate\tkept_id\tkept_name\tid_without_name_fix\tname_before_fix\n')
+        for x in SAMEDAY_NAME:
+            fp.write('\t'.join(re.sub(r'[\t\n]', ' ', str(v or '')) for v in x) + '\n')
     with open(os.path.join(OUT, 'data', 'fixes_multi.tsv'), 'w', encoding='utf-8') as fp:
         fp.write('event_id\tmatch_no\tfield\tvalue\tsource\thits\n')
         for r in FIXMULTI:

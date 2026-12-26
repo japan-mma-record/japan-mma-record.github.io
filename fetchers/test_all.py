@@ -2602,3 +2602,26 @@ print('階級の欄の「・・」 ok')
 assert _b125.one_round_only('KICKBOXING BOUT 3分1R ウェルター級') and _b125.one_round_only('NGM キックボクシング特別ルール 72kg以下契約 90秒1R')
 assert not _b125.one_round_only('3分3R') and not _b125.one_round_only('3分1R 延長1R') and not _b125.one_round_only('サバイバルマッチ 3分1R')
 print('1ラウンドだけの試合 ok')
+# data/records/remap.tsv：海外の記録サイトの戦績を出す選手番号（build.py の records_owner。作業1 の4行を作業5 が見た 2026-12-26）
+assert _b125.records_owner('f1', {}, {'f1': 'n2'}) == 'n2' and _b125.records_owner('f1', {}, {'f1': ''}) == ''
+assert _b125.records_owner('f1', {'f1': 'f9'}, {}) == 'f9' and _b125.records_owner('f1', {'f1': 'f9'}, {'f9': 'n2'}) == 'n2'
+assert _b125.records_owner('f1', {'n2': 'n3'}, {'f1': 'n2'}) == 'n3' and _b125.records_owner('f5', {}, {'f1': 'n2'}) == 'f5'
+print('戦績の付け替え（records/remap.tsv） ok')
+# 見出しの「・王座・次期挑戦者決定戦」の「王座」だけをタイトルマッチにしない（build.py の title_of。作業12 から・作業5 2026-12-26）
+assert _b125.title_of('ウェルター級・王座・次期挑戦者決定戦') == 'ウェルター級王座次期挑戦者決定戦'
+assert _b125.title_of('ライト級・王座決定戦') == 'ライト級王座決定戦' and _b125.title_of('ライト級・タイトルマッチ') == 'ライト級タイトルマッチ'
+print('次期挑戦者決定戦の見出し ok')
+# 所属の「フリー」「無所属」は書き出すときに空にする（build.py の gym_show。リーダー 27回目・作業5 2026-12-26）・「Golleta?柔術」の「?」
+for _g in ('フリー', '無所属', 'FREE', 'Free', 'ﾌﾘｰ', '無所属orフリー', ' フリー '):
+    assert _b125.gym_show(_g) == '', _g
+for _g in ('FREE & FREE', 'Freedom@oz', 'FREE STYLE 柔術', 'フリースタイル・アカデミー', 'パラエストラ東京', ''):
+    assert _b125.gym_show(_g) == _g, _g
+assert _b125.gym_cut('Golleta?柔術') == 'Golleta柔術' and _b125.gym_cut('ゴロッタ?柔術') == 'ゴロッタ柔術'
+if os.path.exists(_bj):
+    _bjd = _json.load(open(_bj, encoding='utf-8'))
+    _bad = [(k, x[0]) for k, bs in _bjd.items() for x in bs for g in x[16:18] if isinstance(g, str) and g and not _b125.gym_show(g)]
+    assert not _bad, _bad[:5]
+print('所属の「フリー」 ok')
+# いたずらの行がある Wikipedia の記事（data/wiki_ng_pages.tsv）の戦績表の行は使わない（build.py の wiki_rows。作業14 から・作業5 2026-12-26）
+assert not [r for r in _b125.wiki_rows() if r.get('page') == 'YUSHI (格闘家)']
+print('いたずらの記事の行 ok')
