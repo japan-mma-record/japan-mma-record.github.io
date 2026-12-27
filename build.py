@@ -2272,6 +2272,7 @@ def load():
             main['sources'] = ' '.join(toks)
             if not main.get('venue'):
                 main['venue'] = o.get('venue', '')
+            EVMERGED[o['event_id']] = main_id   # まとめた大会 → まとめ先（gyms_unmatched.tsv の見張りで使う。作業8 2026-12-27）
             events.pop(o['event_id'], None)
     # 同じ団体・同じ名前で、日付が3日以内の大会（2日間開催など）は1つにまとめる（初日の日付にする）
     # （_MV は上の同じ日の大会のまとめで作ったもの。新人王戦の2日目の所属 約3,700人分が消えていた。作業6 2026-12-24）
@@ -2315,6 +2316,7 @@ def load():
             for t in (o.get('sources') or '').split():
                 if t not in (main.get('sources') or '').split():
                     main['sources'] = ((main.get('sources') or '') + ' ' + t).strip()
+            EVMERGED[o['event_id']] = main['event_id']
             events.pop(o['event_id'], None)
     for _j, (_e0, _m0, _n0, _g0) in enumerate(SBGYM):
         _k = (_e0, str(_m0))
@@ -3182,6 +3184,7 @@ LD = {}
 SAMEID = {}
 PRO = {}
 SDCHG = []
+EVMERGED = {}   # 同じ日・同じ団体などでまとめた大会 → まとめ先の大会番号（作業8 2026-12-27）
 GYM_USED = set()   # 所属を当てた（大会, 名前）。使われなかった data/gyms.tsv の行は _site/data/gyms_unmatched.tsv
 GYM_ROWS = []
 URLDATES = collections.defaultdict(set)   # 取り込みの出典のページの住所 → 載っている大会の日付（1ページに何大会も載る出典を見分ける。作業B 10回目）
@@ -5687,6 +5690,10 @@ def main():
         for eid0, no0, nm0, k0, g0 in GYM_ROWS:
             if (eid0, k0) not in GYM_USED:
                 rows0 = bout_out.get(eid0)
+                _t = eid0
+                for _ in range(5):
+                    if _t in EVMERGED:
+                        _t = EVMERGED[_t]; OE2E[eid0].add(_t)
                 if rows0 is None and eid0 in OE2E:
                     # まとめられた大会のもとの番号の行：まとめ先の大会で同じ名前の選手に同じ所属が入っていれば merged_same_gym、ほかは merged（作業8 2026-12-27。
                     # 前は no_event に数えていて、見張りの「大会が無い」が 1,260行と多く見えた）
