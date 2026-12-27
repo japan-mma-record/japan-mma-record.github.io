@@ -9,6 +9,8 @@ LIST = 'https://www.deep2001.com/result/'
 HEAD = re.compile(r'第\s*(\d+)\s*試合\s*(.*)$')
 # 「セミファイナルファイナル DEEPフェザー級 5分3R」のように試合の番号が書かれていない見出し（DEEP TOKYO IMPACT 2026 6th ROUND。106回目）。番号は上の試合の番号から1引く
 HEADL = re.compile(r'^(?:ダブル|トリプル)?(?:メインイベント|セミファイナル|コーメインイベント)\S*\s*()(.*)$')
+# 「DEEPフェザー級 5分2R」だけで「第N試合」の無い見出し（DEEP OSAKA IMPACT 2026 6th ROUND の第1〜3試合。作業11 2026-12-27）
+HEADW = re.compile(r'^()((?:DEEP|DEEP JEWELS)\s*\S*級.*\d+R.*)$')
 MARK = '○●△×'
 
 
@@ -24,6 +26,9 @@ def gym_of(s):
 
 def norm_mark(l):
     # 勝ちの印は「○」のほかに「￮」（半角の丸）「〇」「◯」が使われることがある（DEEP 134 は「￮」）
+    # 負けの印に「⚫︎」（黒い大きな丸＋字形の選び）が使われることがある（DEEP OSAKA IMPACT 2026 6th ROUND。作業11 2026-12-27）
+    if l[:1] == '⚫':
+        return '●' + l[1:].lstrip('\ufe0e\ufe0f')
     return '○' + l[1:] if l[:1] in '￮〇◯' else l
 
 
@@ -32,7 +37,12 @@ def parse(lines, url):
     if not lines:
         return None, []
     if '【試合結果】' not in lines:
-        return None, []
+        # 見出しの【試合結果】が無く、大会名・日付の行のすぐ下に結果が並ぶ形（DEEP OSAKA IMPACT 2026 6th ROUND。作業11 2026-12-27）
+        k = next((k for k in range(1, min(len(lines), 60)) if re.match(r'^\d{4}年\d{1,2}月\d{1,2}日(?:[（(][^）)]*[）)])?\s*.*$', lines[k])
+                  and any(HEAD.search(x) for x in lines[k + 1:k + 4]) and not lines[k + 1].startswith('に')), None)
+        if k is None:
+            return None, []
+        lines = lines[:k + 1] + ['【試合結果】'] + lines[k + 1:]
     top = lines.index('【試合結果】')
     name = date = venue = ''
     for k in range(top - 1, max(-1, top - 6), -1):
@@ -48,7 +58,7 @@ def parse(lines, url):
     ls = lines[lines.index('【試合結果】') + 1:]
     bouts, i = [], 0
     while i < len(ls):
-        h = HEAD.search(ls[i]) or (HEADL.match(ls[i]) if i + 2 < len(ls) and ls[i + 1][:1] in MARK + '〇' and ls[i + 2][:1] in MARK + '〇' else None)
+        h = HEAD.search(ls[i]) or ((HEADL.match(ls[i]) or HEADW.match(ls[i])) if i + 2 < len(ls) and ls[i + 1][:1] in MARK + '〇' and ls[i + 2][:1] in MARK + '〇' else None)
         if not h:
             if ls[i].startswith('【') or re.match(r'^\d{4}年\d{1,2}月', ls[i]):
                 break
