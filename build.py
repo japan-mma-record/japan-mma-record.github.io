@@ -3657,7 +3657,21 @@ def main():
     # 試合ごとに選手ページを付け直す（data/bout_ids.tsv：event_id, match_no, name, fighter_id, name_to, source）。
     # 同じ人だと海外の記録サイト・Wikipedia・公式で確かめた試合を、その選手ページにつなぐ。name_to があれば名前もその表記に直す
     nbid = 0
+    # 海外の記録サイトにしか無い大会（sd…）の試合番号は、あちらの読み直しで変わることがある。その番号の試合にその名前が無く、
+    # 同じ大会でその名前の試合が1つだけなら、その試合の番号に読み替える（作業4 の頼み。作業8 2026-12-27）
+    _BIDROWS = []
+    nbidsd = 0
     for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')):
+        if r['event_id'].startswith('sd') and r.get('name'):
+            _bl = bouts.get(r['event_id'], [])
+            if not any(str(b.get('match_no') or '0') == str(r['match_no'] or '0') and norm(r['name']) in (norm(b.get('fighter1')), norm(b.get('fighter2'))) for b in _bl):
+                _c = [b for b in _bl if norm(r['name']) in (norm(b.get('fighter1')), norm(b.get('fighter2')))]
+                if len(_c) == 1:
+                    r = dict(r, match_no=str(_c[0].get('match_no') or '0'))
+                    nbidsd += 1
+        _BIDROWS.append(r)
+    print(f'bout_ids.tsv の sd… の大会で、試合番号が変わっていたので名前で当て直した行: {nbidsd}')
+    for r in _BIDROWS:
         for b in bouts.get(r['event_id'], []):
             if str(b.get('match_no') or '0') != str(r['match_no'] or '0'):
                 continue
@@ -3673,7 +3687,7 @@ def main():
                     nbid += 1
     print(f'試合ごとに付け直した選手ページ: {nbid}')
     # 外国人選手のページを、海外の記録サイトの選手番号で自動でまとめる・分ける（sdperson.py。117回目）。bout_ids.tsv で手で決めた試合は動かさない
-    _nm, _ns, _sdlog = sdperson.link(events, bouts, fighters, DATA, read_tsv, norm, {(r['event_id'], str(r['match_no'] or '0'), norm(x)) for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')) for x in (r['name'], r.get('name_to') or r['name'])})
+    _nm, _ns, _sdlog = sdperson.link(events, bouts, fighters, DATA, read_tsv, norm, {(r['event_id'], str(r['match_no'] or '0'), norm(x)) for r in _BIDROWS for x in (r['name'], r.get('name_to') or r['name'])})
     print(f'海外の記録サイトの選手番号でつないだ外国人選手: {_nm}組・分けた同じ名前の別の人: {_ns}人')
     for x in _sdlog[:40]:
         print('   ', *x)
@@ -3924,7 +3938,7 @@ def main():
         return fid
     ngym, ngx = 0, [0]
     # source に「split_person」と書いた bout_ids.tsv の行（split_person.tsv の分け方を見たうえで手で決めた試合）だけ。ほかの行は今までどおり split_person.tsv を先にする（作業4 2026-12-24）
-    BIDPIN = {(r['event_id'], str(r['match_no'] or '0'), norm(x)) for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')) if r.get('fighter_id') and 'split_person' in (r.get('source') or '') for x in (r['name'], r.get('name_to') or r['name'])}
+    BIDPIN = {(r['event_id'], str(r['match_no'] or '0'), norm(x)) for r in _BIDROWS if r.get('fighter_id') and 'split_person' in (r.get('source') or '') for x in (r['name'], r.get('name_to') or r['name'])}
     nbidpin = [0]
     nnogi = [0]
     OE2E = collections.defaultdict(set)

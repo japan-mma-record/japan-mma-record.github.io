@@ -439,8 +439,15 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
                 if f != a and f not in _r:
                     _r.append(f)
             c = _r
+            c0 = c
             if not at and (len(byname[x]) > 1 or len(c) > 1) and not (x == y and len(byname[x]) == 2):   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ（同じ名前のページが2つだけで、その2つをまとめると書いてあるときは、所属の書き方が違ってもまとめる。作業H 10回目）
                 c = [f for f in c if gyms(f) & gyms(a)] or [f for f in c if _gov(gyms(f), gyms(a))]
+            if not c and a.startswith('n') and JP.search(x) and re.fullmatch(r'[A-Z][A-Z .\-]*', y.partition('@')[0].strip()):
+                # まとめ先がリングネーム（TOMA・ISODA など）の選手番号（f…）のページで、そのページの試合が bout_ids.tsv で本名（x）にもなっているとき
+                # （本名の名前でもリングネームでも同じ f… のページに当たる）は、総合と柔術で所属の書き方が違っても、そこへまとめる（作業4 の頼み。作業8 2026-12-27）
+                c = [f for f in c0 if f.startswith('f') and f in byname.get(_nm(x), ())]
+                if len(c) == 1:
+                    MANUAL_LOG.append((x, y, 'to_f_ringname', a + ' ' + c[0]))
             if len(c) != 1:
                 MANUAL_LOG.append((x, y, f'to_pages_{len(c)}', a + ' ' + ','.join(c)))
                 continue

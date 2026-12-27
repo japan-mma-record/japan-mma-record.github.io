@@ -340,7 +340,9 @@ if os.path.exists(_bj):
                     continue
                 if abs((_dt3.date.fromisoformat(_ED[_ks[_i]][1]) - _dt3.date.fromisoformat(_ED[_ks[_j]][1])).days) <= 3:
                     _cnt[(_ks[_i], _ks[_j])] += 1
-    _dup = [(a, b, n) for (a, b), n in _cnt.items() if n >= 4]
+    # ギの大会とノーギの大会（同じ日・同じ選手どうしでも別の試合。SJJIF World・KOK キッズフェスティバル。リーダーの決め事(m) 2026-12-27。作業8）
+    _ng = lambda t: bool(re.search(r'(?i)no[-\s]?gi|ノーギ', t))
+    _dup = [(a, b, n) for (a, b), n in _cnt.items() if n >= 4 and _ng(_ED[a][3]) == _ng(_ED[b][3])]
     for a, b, n in _dup:
         print('注意: 同じ大会が二重かもしれない', a, _ED[a][1], _ED[a][3], '／', b, _ED[b][1], _ED[b][3], f'（同じ組み合わせ {n} 試合）')
     print(f'二重の大会の見張り: {len(_dup)} 組')
