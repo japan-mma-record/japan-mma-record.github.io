@@ -458,6 +458,10 @@ def key(e):
     return (e.get('d'), e.get('p'), nums[-1].lstrip('0') if nums else '')
 
 
+def _fighters(e):
+    return {re.sub(r'\s', '', x) for c in (e.get('c') or []) for x in (c[:2] if isinstance(c, (list, tuple)) else (c.get('a'), c.get('b'))) if x}
+
+
 def merge(old, new_lists):
     out = {}
     for e in old:
@@ -476,10 +480,17 @@ def merge(old, new_lists):
             else:
                 # 番号が片方にしかない同じ日・同じ団体の大会は同じ大会とみなす
                 same = [] if e.get('g') == 'bjj' else [kk for kk in out if kk[0] == k[0] and kk[1] == k[1] and (not kk[2] or not k[2])]
+                # 同じ日・同じ団体に昼と夜の2大会があるとき（DEEP OSAKA IMPACT 2026 6th・7th ROUND）、番号の無い大会（eFight）のカードを
+                # 違う方の大会に入れていた。カードがどちらにもあるときは、同じ選手が1人でもいる大会とだけまとめる（作業8 2026-12-27）
+                if same and e.get('c'):
+                    hit = [kk for kk in same if _fighters(out[kk]) & _fighters(e)]
+                    same = hit or [kk for kk in same if not out[kk].get('c')][:1] if len(same) > 1 or out[same[0]].get('c') else same
                 if same:
                     o = out[same[0]]
                     if len(e.get('c') or []) > len(o.get('c') or []):
                         o['c'] = e['c']; o['m'] = e.get('m')
+                    if src_name != 'eFight' and k[2] and len(e.get('n') or '') > len(o.get('n') or ''):
+                        o['n'] = e['n']   # 番号のある公式の大会名にする（作業8 2026-12-27）
                     o['src'] = list(dict.fromkeys((o.get('src') or []) + (e.get('src') or [])))
                 else:
                     out[k] = e

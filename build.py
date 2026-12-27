@@ -3919,6 +3919,10 @@ def main():
     # source に「split_person」と書いた bout_ids.tsv の行（split_person.tsv の分け方を見たうえで手で決めた試合）だけ。ほかの行は今までどおり split_person.tsv を先にする（作業4 2026-12-24）
     BIDPIN = {(r['event_id'], str(r['match_no'] or '0'), norm(x)) for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')) if r.get('fighter_id') and 'split_person' in (r.get('source') or '') for x in (r['name'], r.get('name_to') or r['name'])}
     nbidpin = [0]
+    nnogi = [0]
+    OE2E = collections.defaultdict(set)
+    NOGI_RX = re.compile(r'ノーギ|no[-‐ ]?gi', re.I)
+    NOGI_BOTH_RX = re.compile(r'(\bgi|bjj|jiu[- ]?jitsu|柔術|道着)[^&＆・/+]{0,8}?\s*(&|＆|・|/|\+|\band\b)\s*(no[-‐ ]?gi|ノーギ)|(no[-‐ ]?gi|ノーギ)\s*(&|＆|・|/|\+|\band\b)\s*(gi\b|道着|柔術|bjj)', re.I)
     bout_out = {}
     used = set()
     AMA_PROMOS = set(site.get('amateur_promotions') or [])
@@ -4038,6 +4042,12 @@ def main():
             if _rule and _rule != 'ボクシング' and re.search('キック|ムエタイ|ボクシング', _rule) and (
                     e.get('promotion') in AMA_PROMOS or AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))):
                 _rule = 'アマチュア（立ち技）'
+            # ノーギの区分の試合は、公開用の bouts.json ではルールを「グラップリング」にする（リーダーの決め事 2026-12-27 07:50 (i)。作業8）。
+            # 区分名か大会名に「ノーギ」「No-Gi」「NOGI」とあるものだけ。道着とノーギの両方がある大会（「Gi & No-Gi」など）は区分名だけで見る。
+            # build.py の中（静的ページを作る選手・突き合わせ）は「柔術」のまま。選手一覧（template/app.js の NOTBJJ）はどちらも数えないので変わらない
+            if _rule == '柔術' and (NOGI_RX.search(b.get('weight') or '') or NOGI_RX.search(e.get('name') or '') and not NOGI_BOTH_RX.search(e.get('name') or '')):
+                _rule = 'グラップリング'
+                nnogi[0] += 1
             b['method'] = method_show(b.get('method') or '')
             rows.append([int(b['match_no']) if str(b.get('match_no') or '').isdigit() else 0,
                          b.get('fighter1_id') or '', b['fighter1'], b.get('fighter2_id') or '', b['fighter2'],
@@ -4051,8 +4061,12 @@ def main():
                 nteam += 1
             used.update(x for x in (b.get('fighter1_id'), b.get('fighter2_id')) if x)
         bout_out[e['event_id']] = rows
+        for b in bouts[e['event_id']]:
+            if b.get('_oeid') and b['_oeid'] != e['event_id']:
+                OE2E[b['_oeid']].add(e['event_id'])   # まとめる前の大会番号 → まとめ先（gyms_unmatched.tsv の見張りで使う）
     print(f'所属が入った選手（試合ごと）: {ngym}')
     print(f'bout_ids.tsv で手で決めたので、split_person.tsv の所属での分け方をしなかった試合: {nbidpin[0]}')
+    print(f'ノーギの区分・大会の柔術の試合を、公開用のルールの欄で「グラップリング」にした: {nnogi[0]:,}')
     # 同じ名前・同じ所属で選手ページが分かれている選手を自動でつなぐ（gymperson.py。117回目）
     _pin = {r['fighter_id'] for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')) if (r.get('fighter_id') or '').startswith('n') and re.search('別|海外の記録サイトで同じ選手', r.get('source') or '')} | SPLITID   # 「別の人」と決めた行のページだけ
     _gp, _gplog = gymperson.link(ev, bout_out, vkey, gkey, {r['name'] for r in read_tsv(os.path.join(DATA, 'split_person.tsv')) if r.get('name') and 'リングネームの別の人' not in (r.get('note') or '')}, _pin,
@@ -4630,7 +4644,8 @@ def main():
         for r in rows:
             if r[6]:   # 暫定王者はその行だけ記す
                 line.append({'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 1, 'def': 0}); continue
-            if cur and norm(cur['n']) == norm(r[3]):
+            # 改名した王者の防衛（DEEP メガトン級 どすこい羅頭魔勢→レヴァン・ラズマゼ）も、選手ページが同じなら防衛に数える（作業8 2026-12-27）
+            if cur and (norm(cur['n']) == norm(r[3]) or cur['f'] and cur['f'] == r[2]):
                 cur['def'] += 1; continue
             cur = {'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 0, 'def': 0}; line.append(cur)
         champ_out.append([pr, div, [[c['d'], c['e'], c['f'], c['n'], c['o'], c['i'], c['def']] for c in line]])
@@ -5668,7 +5683,12 @@ def main():
         for eid0, no0, nm0, k0, g0 in GYM_ROWS:
             if (eid0, k0) not in GYM_USED:
                 rows0 = bout_out.get(eid0)
-                if rows0 is None:
+                if rows0 is None and eid0 in OE2E:
+                    # まとめられた大会のもとの番号の行：まとめ先の大会で同じ名前の選手に同じ所属が入っていれば merged_same_gym、ほかは merged（作業8 2026-12-27。
+                    # 前は no_event に数えていて、見張りの「大会が無い」が 1,260行と多く見えた）
+                    _nm = gk2(nm0)
+                    note = 'merged_same_gym' if any(gk2(g0) and (_nm == gk2(r0[2]) and gk2(g0) == gk2(r0[16]) or _nm == gk2(r0[4]) and gk2(g0) == gk2(r0[17])) for t0 in OE2E[eid0] for r0 in bout_out.get(t0, [])) else 'merged'
+                elif rows0 is None:
                     note = 'no_event'
                 else:
                     cand = [r0 for r0 in rows0 if not no0 or str(r0[0]) == str(no0)]

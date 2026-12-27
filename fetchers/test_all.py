@@ -61,6 +61,11 @@ assert any(r[1] == 'DEEP 135 IMPACT' and r[0] == '2026-12-13' for r in rows), ro
 assert upcoming.promo_of('DEEP 135 IMPACT') == 'DEEP' and upcoming.promo_of('DEEP☆KICK 81') == '' and upcoming.promo_of('PANCRASE 369') == 'パンクラス'
 v, c = upcoming.parse_efight_event(read('efight_event.html'))
 assert len(c) == 9 and c[0][0] == 'イリー・プロハースカ', c[:2]
+# 同じ日の昼・夜の2大会（DEEP OSAKA IMPACT 2026 6th・7th）に、番号の無い eFight の大会のカードを違う方へ入れない（作業8 2026-12-27）
+_ef = {'d': '2026-12-26', 'n': 'DEEP OSAKA IMPACT', 'p': 'DEEP', 'c': [['延命そら', '小川道的', ''], ['甲', '乙', '']], 'src': ['ef']}
+_m = upcoming.merge([], [('eFight', [_ef]), ('DEEP', [{'d': '2026-12-26', 'n': 'DEEP OSAKA IMPACT 2026 6th ROUND', 'p': 'DEEP', 'c': [['延命そら', '小川道的', '']], 'src': ['6']},
+                                                     {'d': '2026-12-26', 'n': 'DEEP OSAKA IMPACT 2026 7th ROUND', 'p': 'DEEP', 'c': [['ストラッサー起一', '真野アミル', '']], 'src': ['7']}])])
+assert sorted((x['n'][-9:], x['c'][0][0]) for x in _m) == [('6th ROUND', '延命そら'), ('7th ROUND', 'ストラッサー起一')], _m
 import shootboxing   # シュートボクシング公式の結果ページの名前・所属（古いページは所属が名前の（ ）の中。肩書き・国名は所属にしない）
 assert shootboxing.split_name('菅原悠次（シーザージム/SB日本ライト級1位）', '') == ('菅原悠次', 'シーザージム')
 assert shootboxing.split_name('MASAYA（シーザージム/SB日本スーパーライト級1位）※松花征也から改名', '') == ('MASAYA', 'シーザージム')

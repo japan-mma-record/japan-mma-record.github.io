@@ -9,16 +9,23 @@
   海外の記録サイトの日本の大会の突き合わせ率 … data/sherdog の日本で開かれた大会・試合のうち、bout_map.tsv で結びついたもの（あちらの記録から足した sd の大会も含む）
   シュートボクシングの2009年以前 … 団体が shoot_boxing で日付が2010年より前の大会と、その試合
   空手・空道を除いた決まり手が空・R・時間が空 … ルールが「空手（フルコンタクト）」「空道・その他」の試合を除いた数（2026-12-26 から）
+  2026-12-27 から：ノーギの柔術の試合の公開用のルールが「グラップリング」になったので、区分名・大会名にノーギとあるグラップリングの試合も柔術として除く
+  （同じ日のビルドで比べると、前からグラップリングだったノーギの試合 約240試合の分だけ大会数・試合数・空きが減る。作業8）
 """
 import csv
 import datetime
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(ROOT, '_site', 'data')
 D = os.path.join(ROOT, 'data')
+
+
+NOGI = re.compile(r'ノーギ|no[-‐ ]?gi', re.I)   # build.py の NOGI_RX・NOGI_BOTH_RX と同じ
+BOTH = re.compile(r'(\bgi|bjj|jiu[- ]?jitsu|柔術|道着)[^&＆・/+]{0,8}?\s*(&|＆|・|/|\+|\band\b)\s*(no[-‐ ]?gi|ノーギ)|(no[-‐ ]?gi|ノーギ)\s*(&|＆|・|/|\+|\band\b)\s*(gi\b|道着|柔術|bjj)', re.I)
 
 
 def rows(p):
@@ -35,7 +42,8 @@ def main():
     sb_e = sb_b = 0
     for e in E:
         bs = B.get(e[0], [])
-        nb = [b for b in bs if b[11] != '柔術']
+        # ノーギの区分の柔術の試合は、公開用のルールの欄が「グラップリング」になった（2026-12-27 作業8）。前と同じ数え方にするため柔術として除く
+        nb = [b for b in bs if b[11] != '柔術' and not (b[11] == 'グラップリング' and (NOGI.search(b[9] or '') or NOGI.search(e[3] or '') and not BOTH.search(e[3] or '')))]
         if e[0].startswith(('j', 'm')) or (bs and not nb) or (not bs and e[2] in ('jbjjf', 'asjjf', 'ibjjf')):
             if not bs:
                 bjj0 += 1

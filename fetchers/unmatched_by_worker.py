@@ -18,11 +18,12 @@ S = os.path.join(ROOT, '_site', 'data')
 D = os.path.join(ROOT, 'data')
 csv.field_size_limit(10 ** 9)
 
-# 団体 → 係（data/team/assignments.md の分け方。5団体は作業11〜15。ほかは「（団体の係が決まっていない）」）
-PROMO = {'shooto': '作業11', 'shooto_ama': '作業11', 'pancrase': '作業12', 'pancrase_ama': '作業12', 'deep': '作業13', 'deep_jewels': '作業13', 'deep_ama': '作業13',
-         'jewels': '作業13', 'rizin': '作業14', 'breakingdown': '作業14', 'pride': '作業15', 'dynamite': '作業15', 'igf': '作業15',
-         'k1': '作業3', 'k1_max': '作業3', 'krush': '作業3', 'shoot_boxing': '作業3',
-         'boxing_japan': '作業6', 'boxing_opbf': '作業6', 'boxing_world': '作業6', 'boxing_shinjinou': '作業2'}
+# 団体 → 係（data/team/assignments.md の分け方。2026-12-27 から作業員5人：MMA 5団体＝作業11、キック・空手＝作業1、ボクシング＝作業8、柔術＝作業8。
+# ほかは「（団体の係が決まっていない）」。作業8 2026-12-27 に5人の分けに直した）
+PROMO = {'shooto': '作業11', 'shooto_ama': '作業11', 'pancrase': '作業11', 'pancrase_ama': '作業11', 'deep': '作業11', 'deep_jewels': '作業11', 'deep_ama': '作業11',
+         'jewels': '作業11', 'rizin': '作業11', 'breakingdown': '作業11', 'pride': '作業11', 'dynamite': '作業11', 'igf': '作業11',
+         'k1': '作業1', 'k1_max': '作業1', 'krush': '作業1', 'shoot_boxing': '作業1',
+         'boxing_japan': '作業8', 'boxing_opbf': '作業8', 'boxing_world': '作業8', 'boxing_shinjinou': '作業8'}
 BJJ = ('jbjjf', 'asjjf', 'ibjjf', 'sjjif', 'sjjjf', 'jjfj', 'bjj_local', 'paraestra')
 
 
@@ -75,7 +76,7 @@ def main():
             ex[k].append(f"{r['event_id']} {r['match_no']} {r['field']}={r['value']}")
     for r in rows(os.path.join(S, 'gyms_unmatched.tsv')):
         p = promo(r['event_id'])
-        kind = 'gyms（大会が無い）' if r.get('note') == 'no_event' else 'gyms' + (f"（{r['note']}）" if r.get('note') else '')
+        kind = 'gyms（大会が無い）' if r.get('note') == 'no_event' else 'gyms（まとめた大会のもとの番号）' if r.get('note') in ('merged', 'merged_same_gym') else 'gyms' + (f"（{r['note']}）" if r.get('note') else '')
         k = (kind, owner(gsrc.get((r['event_id'], r['match_no'], r['name'], r['gym']), ''), p), p)
         cnt[k] += 1
         if len(ex[k]) < 3:
