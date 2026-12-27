@@ -1565,7 +1565,8 @@ def load():
                 wt = (x['title'] or '').split(' / ')[0] if re.search(r'kg|㎏|級', (x['title'] or '').split(' / ')[0]) else ''
                 ob = have.get(frozenset((sbn(f1), sbn(f2))))
                 # 同じ出典の中で試合番号の違う試合は別の試合（兄弟の「仁部遥眞」「仁部眞優」が同じ相手と戦った など）。前からある試合とだけ比べる（作業E 18回目）
-                cmpb = [b for b in cur if b.get('_mhsrc') != r['sb_id'] or b.get('_mhno') == str(x.get('match_no') or '')] if SRCDIR.startswith('mh_') else cur
+                # 修斗クロニクル（ama_shootowiki・ama_shootowikig）も同じ：同じ大会のジャケットとネイキッドの決勝で同じ2人が戦った試合（2010 中国フレッシュマン 和田教良 vs 中田一誠 など10組）が1つにまとめられて消えていた（作業11 2026-12-27）
+                cmpb = [b for b in cur if b.get('_mhsrc') != r['sb_id'] or b.get('_mhno') == str(x.get('match_no') or '')] if SRCDIR.startswith('mh_') or SRCDIR in ('ama_shootowiki', 'ama_shootowikig') else cur
                 resc = False   # 前は同じ出典の中のほかの試合にまとめられて消えていた試合
                 if not ob:   # 片方の名前が同じで、もう片方が「ピラポン」と「ピラポン・ノーナクシンジム」のように一方を含むなら同じ試合
                     a1, a2 = sbn(f1), sbn(f2)
@@ -1595,7 +1596,10 @@ def load():
                             break
                 if not ob and SRCDIR in OFFLATE:   # 前からある大会に後から足す公式の一覧：片方の選手が同じで、勝ち負けと決まり手の種類が同じなら同じ試合（外国の選手・ジム名付きのリングネームの書き方が違うため。作業A 125回目）
                     ob, fzflip = same_by_one(cur[:ncur0], sbn(f1), sbn(f2), x, sbn)   # 同じ公式の中では見ない（トーナメントで何試合もする選手がいる）
-                if not ob and len(cmpb) < len(cur):
+                if not ob and len(cmpb) < len(cur) and not SRCDIR.startswith('mh_'):
+                    # 修斗クロニクル：同じ2人の2試合目（ジャケットとネイキッドなど）だけを 9001 からの番号で残す。ほかの試合の番号は変えない（作業11 2026-12-27）
+                    resc = any(frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))) == frozenset((sbn(f1), sbn(f2))) for b in cur)
+                elif not ob and len(cmpb) < len(cur):
                     a1, a2 = sbn(f1), sbn(f2)
                     for b in cur:
                         c1, c2 = sbn(b.get('fighter1')), sbn(b.get('fighter2'))
