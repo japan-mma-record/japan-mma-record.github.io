@@ -60,7 +60,8 @@ def parse(lines, url):
     while i < len(ls):
         h = HEAD.search(ls[i]) or ((HEADL.match(ls[i]) or HEADW.match(ls[i])) if i + 2 < len(ls) and ls[i + 1][:1] in MARK + '〇' and ls[i + 2][:1] in MARK + '〇' else None)
         if not h:
-            if ls[i].startswith('【') or re.match(r'^\d{4}年\d{1,2}月', ls[i]):
+            # 【中止対戦カード】の下にオープニングファイトの結果が続く形があるので、中止の見出しでは止めない（DEEP OSAKA IMPACT 2026 7th ROUND。作業11 2026-12-27）
+            if (ls[i].startswith('【') and '中止' not in ls[i]) or re.match(r'^\d{4}年\d{1,2}月', ls[i]):
                 break
             i += 1
             continue

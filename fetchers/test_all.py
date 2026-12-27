@@ -26,6 +26,8 @@ assert [(x['method'], x['round'], x['time']) for x in b if x['match_no'] == 7][0
 ev, b = deep.parse(text_lines(read('deep_osaka_impact_2026_6th.html')), 'x')   # 【試合結果】の見出しが無い・負けの印「⚫︎」・第1〜3試合に番号が無い（作業11 2026-12-27）
 assert ev['date'] == '2026-12-26' and ev['name'] == 'DEEP OSAKA IMPACT 2026 6th ROUND' and len(b) == 13, (ev, len(b))
 assert [(x['match_no'], x['fighter1'], x['winner']) for x in b[:1]] == [(11, '切嶋龍輝', '2')] and [x['match_no'] for x in b[8:11]] == [3, 2, 1], [(x['match_no'], x['fighter1']) for x in b]
+ev, b = deep.parse(text_lines(read('deep_osaka_impact_2026_7th.html')), 'x')   # 【中止対戦カード】の下のオープニングファイトも読む（作業11 2026-12-27）
+assert ev['name'] == 'DEEP OSAKA IMPACT 2026 7th ROUND' and len(b) == 10 and (b[-1]['fighter1'], b[-1]['winner'], b[-1]['method']) == ('加藤礼人', '1', '判定2-1'), [(x['match_no'], x['fighter1']) for x in b]
 ev, b = shooto.parse(read('shooto_299.html'), 'x')
 assert ev['date'] == '2026-06-28' and len(b) == 10, (ev, len(b))
 assert b[0]['winner'] == '2' and b[1]['method'] == '一本（三角絞め）' and b[1]['time'] == '2:19'
