@@ -2764,3 +2764,15 @@ _asvt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', '
 assert _asv.parse(_asvt[0]) == ('基山町総合体育館\u3000Kiyama Taikukan', '基山町宮浦666 三養基郡 佐賀県') and _asv.parse(_asvt[1]) == ('', '')
 assert _asv.show('基山町総合体育館\u3000Kiyama Taikukan') == '基山町総合体育館' and _asv.show('Soyjoy Budokan') == 'Soyjoy Budokan'
 print('ASJJF の案内ページの会場: 正常')
+
+# 試合ごとの冠スポンサー「【… PRESENTS】」が階級・タイトルの欄に出ない（K-1・Krush 公式。作業5 2026-12-30）。
+# アマチュアのボクシング（決め事(n)。DEAD HEAT AMATEUR・アマチュアBOXFIGHT など）は出さない。_site が無いときは見ない
+if os.path.exists('_site/data/bouts.json') and os.path.exists('_site/data/events.json'):
+    _bj30 = _json.load(open('_site/data/bouts.json', encoding='utf-8'))
+    _ev30 = {e[0]: e for e in _json.load(open('_site/data/events.json', encoding='utf-8'))}
+    _sp = [(k, x[9]) for k, L in _bj30.items() for x in L if re.search(r'【[^】]*presents', (x[9] or '') + ' '.join(str(y) for y in x[12:16]), re.I)]
+    assert not _sp, _sp[:5]
+    _ab = [(k, x[2], x[4]) for k, L in _bj30.items() for x in L if x[11] == 'ボクシング' and k in _ev30
+           and (_ev30[k][2] == 'dead_heat_amateur' or re.search('アマチュア', (x[9] or '') + _ev30[k][3]))]
+    assert not _ab, _ab[:5]
+    print('冠スポンサーの【… PRESENTS】・アマチュアのボクシング ok')
