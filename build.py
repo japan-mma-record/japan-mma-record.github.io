@@ -3079,6 +3079,8 @@ def load():
                 if a in _asv:
                     _asvmap[_asvk(_asv[a]['venue'])][e['venue'].strip()] += 1
                     break
+    # 英字の会場名を日本語に直す表（data/matchlog/asjjf_venue_ja.tsv：venue_en, venue_ja, note。作業8 2026-12-30）。上の対応で決まらないときだけ使う
+    _asvja = {_asvk(r['venue_en']): r['venue_ja'].strip() for r in read_tsv(os.path.join(DATA, 'matchlog', 'asjjf_venue_ja.tsv')) if (r.get('venue_ja') or '').strip()}
     nasv = 0
     for k, e in events.items():
         if _asv and not (e.get('venue') or '').strip():
@@ -3086,12 +3088,19 @@ def load():
                 a = _ask(u)
                 if a in _asv:
                     _m = _asvmap.get(_asvk(_asv[a]['venue']))
-                    e['venue'] = _m.most_common(1)[0][0] if _m and len(_m) == 1 else _asvc(_asv[a]['venue'])
+                    e['venue'] = _m.most_common(1)[0][0] if _m and len(_m) == 1 else _asvja.get(_asvk(_asv[a]['venue'])) or _asvc(_asv[a]['venue'])
                     if _asv[a]['source'] not in (e.get('sources') or '').split():
                         e['sources'] = ((e.get('sources') or '') + ' ' + _asv[a]['source']).strip()
                     nasv += 1
                     break
     print(f'ASJJF の案内ページの会場を入れた大会: {nasv}')
+    # 公式の一覧・案内ページから入った英字の会場名（日本の会場）を、上の表（asjjf_venue_ja.tsv）の日本語の書き方にする（作業8 2026-12-30）
+    nvja = 0
+    for e in events.values():
+        if e.get('promotion') in ('asjjf', 'sjjjf', 'sjjif') and _asvja.get(_asvk(e.get('venue'))):
+            e['venue'] = _asvja[_asvk(e['venue'])]
+            nvja += 1
+    print('ASJJF の英字の会場名を日本語にした大会:', nvja)
     for e in events.values():   # 同じ住所が何回も並ぶ出典（まとめた大会で50回など）を1つにする（122回目）
         e['sources'] = ' '.join(dict.fromkeys((e.get('sources') or '').split()))
     # SJJJF（スポーツ柔術日本連盟。ASJJF の日本の連盟）の名前の付いた大会は、SJJJF の大会として出す（作業D 2026-12-14。
