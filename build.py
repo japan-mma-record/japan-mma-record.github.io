@@ -1547,6 +1547,9 @@ def load():
             have = {frozenset((sbn(b.get('fighter1')), sbn(b.get('fighter2')))): b for b in cur}
             nmax = max([int(b['match_no']) for b in cur if str(b.get('match_no') or '').isdigit() and int(b['match_no']) < 9000] or [0])
             for x in sbb.get(r['sb_id'], []):
+                if '【' in (x.get('title') or '') and re.search(r'presents', x['title'], re.I):
+                    # 試合ごとの冠スポンサー（K-1・Krush 公式の「【KAISER GROUP PRESENTS】K-1 WORLD MAX 2026 …」）は階級・タイトルの欄に出さない（作業5 2026-12-30。前は「フェザー級・【明光電気株式会社・PRESENTS】…」）
+                    x = dict(x, title=re.sub(r'【[^【】]*?presents\s*】\s*', '', x['title'], flags=re.I).strip())
                 if SRCDIR in ('rise', 'hoostcup') and x.get('round') and not x.get('time') and re.match(r'(延長)?判定', x.get('method') or ''):
                     # RISE 公式の判定の試合の「R」は、最終ラウンドではなくダウンのあったラウンド（THE MATCH 2022 那須川天心 vs 武尊〔3分3R、1R にダウン〕が「1」）なので使わない。HOOST CUP 公式も同じ（2026-06-07 の 3分3R の判定が「1R」「2R」）（作業B 10回目）
                     x = dict(x, round='')
@@ -3173,6 +3176,8 @@ def load():
             r = b.get('rule') or ''
             if r == 'アマチュア（立ち技）':
                 return True
+            if r == 'ボクシング':   # アマチュアのボクシングも載せない（決め事(n) 2026-12-30。残す12団体に無い。作業5）
+                return not (pk or '').startswith('boxing_') and (pk in _AP or bool(_AB.search((b.get('weight') or '') + ' ' + (b.get('title') or '') + ' ' + (events[k].get('name') or ''))))
             return r != 'ボクシング' and bool(re.search('キック|ムエタイ|ボクシング', r)) and (pk in _AP or bool(_AB.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))))
         L2 = [b for b in L if not _kama(b)]
         if len(L2) != len(L):
