@@ -18,12 +18,14 @@ S = os.path.join(ROOT, '_site', 'data')
 D = os.path.join(ROOT, 'data')
 csv.field_size_limit(10 ** 9)
 
-# 団体 → 係（data/team/assignments.md の分け方。2026-12-27 から作業員5人：MMA 5団体＝作業11、キック・空手＝作業1、ボクシング＝作業8、柔術＝作業8。
-# ほかは「（団体の係が決まっていない）」。作業8 2026-12-27 に5人の分けに直した）
-PROMO = {'shooto': '作業11', 'shooto_ama': '作業11', 'pancrase': '作業11', 'pancrase_ama': '作業11', 'deep': '作業11', 'deep_jewels': '作業11', 'deep_ama': '作業11',
-         'jewels': '作業11', 'rizin': '作業11', 'breakingdown': '作業11', 'pride': '作業11', 'dynamite': '作業11', 'igf': '作業11',
-         'k1': '作業1', 'k1_max': '作業1', 'krush': '作業1', 'shoot_boxing': '作業1',
-         'boxing_japan': '作業8', 'boxing_opbf': '作業8', 'boxing_world': '作業8', 'boxing_shinjinou': '作業8'}
+# 団体 → 係（data/team/assignments.md の分け方）。2026-12-30 07:05 のユーザーの指示で10人の体制に戻した：
+# MMA 5団体＝作業6（作業11〜15 の残りを引き継ぐ）、K-1・Krush・シュートボクシング＝作業3、ボクシングの日本王座・OPBF・世界戦＝作業5、
+# 新人王＝作業2、柔術＝作業8。ほかは「（団体の係が決まっていない）」。（作業5 2026-12-30。前は 27日の5人の分け）
+_M = '作業6'
+PROMO = {'shooto': _M, 'shooto_ama': _M, 'pancrase': _M, 'pancrase_ama': _M, 'deep': _M, 'deep_jewels': _M, 'deep_ama': _M,
+         'jewels': _M, 'rizin': _M, 'breakingdown': _M, 'pride': _M, 'dynamite': _M, 'igf': _M,
+         'k1': '作業3', 'k1_max': '作業3', 'krush': '作業3', 'shoot_boxing': '作業3',
+         'boxing_japan': '作業5', 'boxing_opbf': '作業5', 'boxing_world': '作業5', 'boxing_shinjinou': '作業2'}
 BJJ = ('jbjjf', 'asjjf', 'ibjjf', 'sjjif', 'sjjjf', 'jjfj', 'bjj_local', 'paraestra')
 
 
@@ -36,7 +38,10 @@ def rows(p):
 
 def worker_of(src):
     m = re.search(r'作業\s*(\d+)', src or '')
-    return f'作業{m[1]}' if m else ''
+    if not m:
+        return ''
+    # 作業11〜15（5団体の再確認係）は 2026-12-30 から止めたまま。残りは作業6 が引き継ぐ
+    return '作業6' if 11 <= int(m[1]) <= 15 else f'作業{m[1]}'
 
 
 def main():
