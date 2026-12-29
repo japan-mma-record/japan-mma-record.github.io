@@ -3204,6 +3204,7 @@ GYM_ROWS = []
 URLDATES = collections.defaultdict(set)   # 取り込みの出典のページの住所 → 載っている大会の日付（1ページに何大会も載る出典を見分ける。作業B 10回目）
 DROPPED = []   # キック・グラップリングだけなので載せなかった、海外の団体の大会と、同じ日の別の大会に入っている試合だけの大会（_site/data/dropped_events.tsv。作業B 10回目）
 FIXMULTI = []  # data/fixes.tsv で、2つ以上の試合に当たった行（_site/data/fixes_multi.tsv）
+_RDLINK = []   # IBJJF のトーナメント表のローマ字の選手を JBJJF の読みでつないだ組（_site/data/ibjjf_reading_links.tsv に書く。作業8 2026-12-30）
 EVFIXMISS = []   # data/event_fixes.tsv で、大会番号が見つからなかった行（_site/data/fixes_unmatched.tsv の後ろに event_fixes として書く）
 SAMEDAY_NAME = []   # 大会名の訂正で、同じ日の大会のまとめで残る番号が変わったもの（_site/data/sameday_name_main.tsv。作業5 2026-12-26）
 FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
@@ -4376,6 +4377,60 @@ def main():
                         OLDID[r[n]][f] += 1
                     r[n] = f
                     nbl[w] += 1
+    # IBJJF の大会のトーナメント表で、入賞していないためにローマ字のまま残った選手（上の 1)・2) は入賞者の名前と所属だけで引く）を、
+    # JBJJF の公式のトーナメント表・大会の公式ページの「漢字＋ローマ字」の読み（data/auto/jbjjf/readings.tsv・data/bjj_readings.tsv）が
+    # 1人の日本語名に決まり、その日本語名の選手ページ（1つだけ）がサイトの柔術の試合で同じ所属に出ていて、帯・年齢の流れに無理がないときだけつなぐ（作業8 2026-12-30）。
+    # 読みは、姓と名の順番・大文字小文字・長音（ou・oo・uu）・訓令式（si・ti・tu・hu・zi）の違いだけを同じとみなす
+    def _rdk(x):
+        x = re.sub(r'[^a-z ]', '', unicodedata.normalize('NFKD', x or '').encode('ascii', 'ignore').decode().lower())
+        for a, b in (('ou', 'o'), ('oo', 'o'), ('uu', 'u'), ('si', 'shi'), ('ti', 'chi'), ('tu', 'tsu'), ('hu', 'fu'), ('zi', 'ji'), ('shii', 'shi')):
+            x = x.replace(a, b)
+        return ' '.join(sorted(x.split()))
+    _rd2j = collections.defaultdict(set)
+    for _r in read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'readings.tsv')) + read_tsv(os.path.join(DATA, 'bjj_readings.tsv')):
+        if _r.get('reading') and _jpn(_r.get('name_ja')) and len(_rdk(_r['reading']).split()) >= 2:
+            _rd2j[_rdk(_r['reading'])].add(re.sub(r'[\s　]', '', _r['name_ja']))
+    _j2f = collections.defaultdict(set)
+    _fg2 = collections.defaultdict(set)
+    _fhist = collections.defaultdict(list)
+    for k, rows in bout_out.items():
+        if k not in _dt:
+            continue
+        for r in rows:
+            for n, g in ((1, 16), (3, 17)):
+                if r[n] and _jpn(r[n + 1]):
+                    _j2f[re.sub(r'[\s　]', '', r[n + 1])].add(r[n])
+                    if len(r) > g and r[g]:
+                        _fg2[r[n]].add(gkey(GNAME(r[g])))
+                    _fhist[r[n]].append([_dt[k], k, r[9] or '', ''])
+    _ibk = {e['event_id'] for e in ev if e.get('promotion') == 'ibjjf'}
+    nrd = 0
+    _RDLINK.clear()
+    for k, rows in bout_out.items():
+        if k not in _ibk or k not in _dt:
+            continue
+        for r in rows:
+            for n, o, g in ((1, 3, 16), (3, 1, 17)):
+                if not r[n + 1] or _jpn(r[n + 1]) or _jpn((fout.get(r[n]) or [''])[0]) or not (len(r) > g and r[g]):
+                    continue
+                js = _rd2j.get(_rdk(r[n + 1])) or set()
+                if len(js) != 1:
+                    continue
+                fs = _j2f.get(next(iter(js))) or set()
+                if len(fs) != 1:
+                    continue
+                f = next(iter(fs))
+                if f == r[n] or f == r[o] or f in SPLITID or f not in fout or gkey(GNAME(r[g])) not in _fg2.get(f, ()):
+                    continue
+                if not bjjsame.ok(list(PF.get(f, ())) + _fhist.get(f, []) + [[_dt[k], k, r[9] or '', '']]):
+                    continue
+                _moved.add(r[n])
+                if r[n]:
+                    OLDID[r[n]][f] += 1
+                _RDLINK.append((k, r[0], r[n + 1], r[g], r[n], f, next(iter(js))))
+                r[n] = f
+                nrd += 1
+    print(f'IBJJF のトーナメント表のローマ字の選手を、JBJJF の読みと所属で日本語名の選手ページにつないだ: {nrd:,}人分')
     # 決勝の勝ち負けと優勝・準優勝の突き合わせ（bjjsame.finals。作業H 2026-12-16 7回目）：
     #   同じ大会・同じ区分の同じ名前の選手は、試合も入賞の選手ページにつなぐ（同じ名前の別の人が2人出ている大会で、試合だけもう1人のページに付いていた）。
     #   「クレイグ・ハッチソン」（記事の試合）と「Craig Hutchison」（公式の結果）のように書き方が違う同じ人のページは1つにする
@@ -5698,6 +5753,10 @@ def main():
     with open(os.path.join(OUT, 'data', 'sameday_name_main.tsv'), 'w', encoding='utf-8') as fp:   # 作業5 2026-12-26
         fp.write('promotion\tdate\tkept_id\tkept_name\tid_without_name_fix\tname_before_fix\n')
         for x in SAMEDAY_NAME:
+            fp.write('\t'.join(re.sub(r'[\t\n]', ' ', str(v or '')) for v in x) + '\n')
+    with open(os.path.join(OUT, 'data', 'ibjjf_reading_links.tsv'), 'w', encoding='utf-8') as fp:   # 作業8 2026-12-30
+        fp.write('event_id\tmatch_no\tname_en\tgym\tfrom_page\tto_page\tname_ja\n')
+        for x in _RDLINK:
             fp.write('\t'.join(re.sub(r'[\t\n]', ' ', str(v or '')) for v in x) + '\n')
     with open(os.path.join(OUT, 'data', 'fixes_multi.tsv'), 'w', encoding='utf-8') as fp:
         fp.write('event_id\tmatch_no\tfield\tvalue\tsource\thits\n')
