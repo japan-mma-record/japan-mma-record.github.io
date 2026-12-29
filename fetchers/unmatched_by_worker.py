@@ -26,6 +26,7 @@ PROMO = {'shooto': _M, 'shooto_ama': _M, 'pancrase': _M, 'pancrase_ama': _M, 'de
          'jewels': _M, 'rizin': _M, 'breakingdown': _M, 'pride': _M, 'dynamite': _M, 'igf': _M,
          'k1': '作業3', 'k1_max': '作業3', 'krush': '作業3', 'shoot_boxing': '作業3',
          'boxing_japan': '作業5', 'boxing_opbf': '作業5', 'boxing_world': '作業5', 'boxing_shinjinou': '作業2'}
+DROP, STANDUP, SITE_BJJ = set(), set(), set()
 BJJ = ('jbjjf', 'asjjf', 'ibjjf', 'sjjif', 'sjjjf', 'jjfj', 'bjj_local', 'paraestra')
 
 
@@ -45,7 +46,17 @@ def worker_of(src):
 
 
 def main():
+    global DROP, STANDUP, SITE_BJJ
+    site = json.load(open(os.path.join(D, 'site.json'), encoding='utf-8'))
+    DROP = set(site.get('kick_amateur_drop') or [])
+    STANDUP = set(site.get('standup_promotions') or [])
+    SITE_BJJ = set(site.get('bjj_promotions') or []) | set(site.get('grappling_promotions') or [])
     ev = {e[0]: e for e in json.load(open(os.path.join(S, 'events.json'), encoding='utf-8'))}
+    # サイトに無い大会の団体（data/core/events.tsv：event_id, promotion, …。2026-12-30 作業5：消したキックのアマの団体を分けるため）
+    srcev = {}
+    for r in csv.reader(open(os.path.join(D, 'core', 'events.tsv'), encoding='utf-8'), delimiter='\t'):
+        if len(r) > 1:
+            srcev.setdefault(r[0], r[1])
     src = {}
     for name in ('fixes.tsv', 'fixes_official.tsv'):
         for r in rows(os.path.join(D, name)):
@@ -60,16 +71,30 @@ def main():
         e = ev.get(eid)
         if e:
             return e[2]
-        return 'j（柔術）' if re.match(r'^(?:j[0-9a-f]{8}|m\d+)$', eid) else '（サイトに無い大会）'
+        if re.match(r'^(?:j[0-9a-f]{8}|m\d+)$', eid):
+            return 'j（柔術）'
+        x = srcev.get(eid)
+        if x and x in DROP:
+            return '（消した団体：' + x + '）'
+        return '（サイトに無い大会' + (f'：{x}' if x else '') + '）'
 
-    def owner(s, p):
+    def owner(s, p, gym=False):
         w = worker_of(s)
         if w:
             return w
+        m = re.match(r'（サイトに無い大会：(.+)）$', p)
+        if m:
+            p = m[1]
         if p in PROMO:
             return PROMO[p]
-        if p.startswith(BJJ) or p == 'j（柔術）':
+        if p.startswith(BJJ) or p == 'j（柔術）' or p in SITE_BJJ:
             return '作業8（柔術）'
+        if p.startswith('（消した団体'):
+            return '（直さなくてよい：サイトから消した団体）'
+        if p in STANDUP:   # 所属は作業7（キックの所属）、ほかの直しは作業1（今のキック）
+            return '作業7' if gym else '作業1'
+        if p and not p.startswith('（'):
+            return '作業6'   # ほかの MMA 団体
         return '（団体の係が決まっていない）'
 
     cnt, ex = collections.Counter(), collections.defaultdict(list)
@@ -82,7 +107,7 @@ def main():
     for r in rows(os.path.join(S, 'gyms_unmatched.tsv')):
         p = promo(r['event_id'])
         kind = 'gyms（大会が無い）' if r.get('note') == 'no_event' else 'gyms（まとめた大会のもとの番号）' if r.get('note') in ('merged', 'merged_same_gym') else 'gyms' + (f"（{r['note']}）" if r.get('note') else '')
-        k = (kind, owner(gsrc.get((r['event_id'], r['match_no'], r['name'], r['gym']), ''), p), p)
+        k = (kind, owner(gsrc.get((r['event_id'], r['match_no'], r['name'], r['gym']), ''), p, True), p)
         cnt[k] += 1
         if len(ex[k]) < 3:
             ex[k].append(f"{r['event_id']} {r['match_no']} {r['name']}＝{r['gym']}")

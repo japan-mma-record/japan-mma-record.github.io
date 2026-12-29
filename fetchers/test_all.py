@@ -2776,3 +2776,24 @@ if os.path.exists('_site/data/bouts.json') and os.path.exists('_site/data/events
            and (_ev30[k][2] == 'dead_heat_amateur' or re.search('アマチュア', (x[9] or '') + _ev30[k][3]))]
     assert not _ab, _ab[:5]
     print('冠スポンサーの【… PRESENTS】・アマチュアのボクシング ok')
+
+# 階級の欄のすみつきかっこ（「【キッズ修斗】」「延長1R】」「【】」「【→ルール説明】」）と TENKAICHI の「Fight・5」（作業5 2026-12-30）
+import methods as _m30   # noqa: E402
+assert _m30.weight('60kg・Fight・延長1R】') == '60kg・Fight', _m30.weight('60kg・Fight・延長1R】')
+assert _m30.weight('ウェルター級・【】') == 'ウェルター級'
+assert _m30.weight('バンタム級・全日本ランキング戦・サドンデスマッチ【→ルール説明】') == 'バンタム級・全日本ランキング戦・サドンデスマッチ'
+assert _m30.weight('アトム級・Fight・4【ミネルヴァ公式戦・ファイト】') == 'アトム級・ミネルヴァ公式戦・ファイト'
+assert '【' not in _m30.weight('28kg・【キッズ修斗】キッズ3') and '】' not in _m30.weight('28kg・【キッズ修斗】キッズ3')
+print('階級の欄のすみつきかっこ ok')
+
+# K-1・Krush の歴代王者の階級の書き方をそろえる（「ライト級K-1 WORLD GP」「K-1 WORLD GPライト級」「ライト級」が別の階級に分かれ防衛が数えられていなかった。作業5 2026-12-30）
+import build as _b30   # noqa: E402
+assert _b30.kick_div('k1', 'ライト級K-1 WORLD GP', '2026-12-29') == ('k1', 'K-1 WORLD GPライト級')
+assert _b30.kick_div('k1_max', 'ライト級', '2026-09-12') == ('k1', 'K-1 WORLD GPライト級')
+assert _b30.kick_div('k1', 'フェザー級第7代K-1 WORLD GP', '2026-05-31') == ('k1', 'K-1 WORLD GPフェザー級')
+assert _b30.kick_div('k1', 'ヘビー級', '2007-03-04') == ('k1', 'ヘビー級')   # 昔の K-1 の階級だけの書き方はそのまま
+assert _b30.kick_div('krush', 'スーパーウェルター級第7代Krush', '2026-12-13') == ('krush', 'Krushスーパー・ウェルター級')
+assert _b30.kick_div('k1', 'ウェルター級ISKA', '2000-11-01') == ('k1', 'ウェルター級ISKA')
+assert _b30.kick_div('deep', 'ライト級', '2026-01-01') == ('deep', 'ライト級')
+assert _b30.title_of('ウェルター級WKBA世界王座決定戦(10回戦') == 'ウェルター級WKBA世界王座決定戦(10回戦)'
+print('K-1・Krush の歴代王者の階級・タイトルのかっこ ok')

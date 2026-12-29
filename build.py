@@ -216,6 +216,9 @@ def title_of(w):
             cls = (w or '').split('・')[0]
             if '級' not in x and re.search(r'級$|kg契約$', cls) and not re.search(r'トーナメント|昇格', x):
                 x = cls + x
+            # 片方だけのかっこ（「…王座決定戦(10回戦」「バンタム級王座決定戦】」）をそろえる（作業5 2026-12-30）
+            x = re.sub(r'[(（]\s*(?:本戦|[^()（）]*1本勝負|\d+分)[^()（）]*$', '', re.sub(r'[【】]', '', x)).strip()   # 試合時間の書きかけ「(本戦」「(時間無制限1本勝負」
+            x = methods._paren_bal(x)
             return pre + x
     return ''
 
@@ -3334,6 +3337,37 @@ def fhref(fid, pre='../'):
     return f'{pre}f/{fid}.html' if fid in STATIC else f'{pre}index.html#f-{fid}'
 
 
+def kick_div(pr, div, date):
+    """K-1・Krush の歴代王者の階級の書き方をそろえる（作業5 2026-12-30）。同じベルトが「K-1 WORLD GPライト級」「ライト級K-1 WORLD GP」「ライト級」
+    「フェザー級第7代K-1 WORLD GP」「スーパーウェルター級第7代Krush」に分かれ、防衛が数えられていなかった。
+    K-1 WORLD GP のベルトは k1 と k1_max（K-1 WORLD MAX の大会）のどちらで争われても k1 の1本にまとめる。
+    団体名の無い階級だけの書き方は、K-1 は今の K-1（2014年から）の大会、Krush は Krush の大会のものだけ、その団体のベルトとみなす"""
+    if pr not in ('k1', 'k1_max', 'krush'):
+        return pr, div
+    d = re.sub(r'第\d+代', '', div).strip()
+    d = re.sub(r'スーパー・?(?=[ァ-ヶ])', 'スーパー・', d)
+    d = re.sub(r'(-\d+(?:\.\d+)?kg)級$', r'\1', d)
+    m = re.fullmatch(r'(K-1 WORLD GP|Krush)\s*(女子)?\s*((?:スーパー・)?[ァ-ヶー]+級|-\d+(?:\.\d+)?kg)', d)
+    if m:
+        brand, w = m[1], (m[2] or '') + m[3]
+    else:
+        m = re.fullmatch(r'(女子)?\s*((?:スーパー・)?[ァ-ヶー]+級|-\d+(?:\.\d+)?kg)\s*(K-1 WORLD GP|Krush)', d)
+        if m:
+            brand, w = m[3], (m[1] or '') + m[2]
+        else:
+            m = re.fullmatch(r'(女子)?((?:スーパー・)?[ァ-ヶー]+級|-\d+(?:\.\d+)?kg)', d)
+            if not m:
+                return pr, div
+            if pr == 'krush':
+                brand = 'Krush'
+            elif date >= '2014':
+                brand = 'K-1 WORLD GP'
+            else:
+                return pr, d
+            w = (m[1] or '') + m[2]
+    return ('k1' if brand == 'K-1 WORLD GP' else 'krush'), brand + (' ' if w[0] == '-' else '') + w
+
+
 def strip_sponsor(n):
     """大会名から冠スポンサー（「○○ Presents」「（○○ presents）」）を外す。外すと空になるときはそのまま"""
     if not n or not re.search(r'presents', n, re.I):
@@ -4726,7 +4760,7 @@ def main():
                 continue
             interim = '暫定' in lab
             div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|タイトルマッチ|王座統一戦|防衛戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
-            champs[(e['promotion'], div)].append([e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab])
+            champs[kick_div(e['promotion'], div, e['date'])].append([e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab])
     champ_out = []
     bxline = collections.defaultdict(list)   # ボクシング：団体と階級ごとの日本の世界王者（相手の国の王者は、日本の選手と戦った試合しか無いので出さない）
     for (pr, div), rows in champs.items():
