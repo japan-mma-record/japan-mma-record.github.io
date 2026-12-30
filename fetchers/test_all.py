@@ -2804,3 +2804,8 @@ print('階級の欄の「Fight」「−」「3m×2R+EX1R」 ok')
 assert _m30.weight('ライト級・※ヒジ打ちなし') == 'ライト級・ヒジなし' and _m30.weight('フェザー級・肘無し)') == 'フェザー級・ヒジなし'
 assert _m30.weight('REBELSルール(肘有り') == 'REBELSルール・ヒジあり' and _m30.weight('蹴拳ムエタイ肘なしルール') == '蹴拳ムエタイ肘なしルール'
 print('ヒジの有無の書き方 ok')
+assert _b30.kick_div('bellator', 'Bellatorバンタム級', '2014-05-03') == ('bellator', 'Bellator世界バンタム級')
+assert _b30.kick_div('bigbang', 'ウェルター級Bigbang', '2024-09-29') == ('bigbang', 'ウェルター級')
+print('Bellator・Bigbang の歴代王者の階級 ok')
+assert _b30.kick_div('one', 'フライ級', '2026-12-19', 'フライ級・グラップリング(ONEサブミッション・グラップリング)・タイトルマッチ') == ('one', 'ONEフライ級（グラップリング）')
+print('ONE の取り込みの王座の階級 ok')

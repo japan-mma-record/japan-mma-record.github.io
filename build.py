@@ -3337,11 +3337,22 @@ def fhref(fid, pre='../'):
     return f'{pre}f/{fid}.html' if fid in STATIC else f'{pre}index.html#f-{fid}'
 
 
-def kick_div(pr, div, date):
+def kick_div(pr, div, date, weight=''):
     """K-1・Krush の歴代王者の階級の書き方をそろえる（作業5 2026-12-30）。同じベルトが「K-1 WORLD GPライト級」「ライト級K-1 WORLD GP」「ライト級」
     「フェザー級第7代K-1 WORLD GP」「スーパーウェルター級第7代Krush」に分かれ、防衛が数えられていなかった。
     K-1 WORLD GP のベルトは k1 と k1_max（K-1 WORLD MAX の大会）のどちらで争われても k1 の1本にまとめる。
     団体名の無い階級だけの書き方は、K-1 は今の K-1（2014年から）の大会、Krush は Krush の大会のものだけ、その団体のベルトとみなす"""
+    div = re.sub(r'^[&＆]\s*|(?<=[^\d\s])[‐\-－]+$', '', div).strip() or div   # 「ライトヘビー級‐」「フェザー級ISSHIN-」「&WPMF世界フライ級ダブル」の切れ残り
+    if pr == 'one' and re.fullmatch(r'(?:女子)?(?:スーパー)?[ァ-ヶー]+級', div):
+        # 取り込みの ONE の大会（Friday Fights など）は階級の欄が「フライ級・キック(ONEムエタイ)・タイトルマッチ」。ほかの ONE の王座の書き方「ONEフライ級（ムエタイ）」にそろえる（作業5 2026-12-30）
+        m = re.search(r'ONE\s*(ムエタイ|キックボクシング|サブミッション・?グラップリング|MMA)', weight or '')
+        if m:
+            return pr, f"ONE{div}（{'グラップリング' if 'グラップリング' in m[1] else m[1]}）"
+        return pr, div
+    if pr == 'bellator':   # Bellator のベルトは世界王座だけ（「Bellatorバンタム級」と「Bellator世界バンタム級」は同じ）
+        return pr, re.sub(r'^Bellator(?!世界)\s*', 'Bellator世界', div)
+    if pr == 'bigbang':   # Bigbang の大会の団体名の無い階級は Bigbang のベルト（「ウェルター級Bigbang」と「ウェルター級」は同じ）
+        return pr, re.sub(r'^((?:女子)?(?:スーパー)?[ァ-ヶー]+級)\s*Bigbang$', r'\1', div)
     if pr not in ('k1', 'k1_max', 'krush'):
         return pr, div
     d = re.sub(r'第\d+代', '', div).strip()
@@ -4765,7 +4776,7 @@ def main():
                 continue
             interim = '暫定' in lab
             div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|タイトルマッチ|王座統一戦|防衛戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
-            champs[kick_div(e['promotion'], div, e['date'])].append([e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab])
+            champs[kick_div(e['promotion'], div, e['date'], b.get('weight') or '')].append([e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab])
     champ_out = []
     bxline = collections.defaultdict(list)   # ボクシング：団体と階級ごとの日本の世界王者（相手の国の王者は、日本の選手と戦った試合しか無いので出さない）
     for (pr, div), rows in champs.items():
