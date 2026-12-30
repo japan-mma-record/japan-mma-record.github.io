@@ -2352,7 +2352,9 @@ def load():
             # 会場が違うものは、名前が同じでも別の大会（「プロフェッショナル修斗公式戦」のような一般的な名前の別大会がある）
             v1, v2 = re.sub(r'\s', '', main.get('venue') or ''), re.sub(r'\s', '', o.get('venue') or '')
             # data/event_fixes.tsv の nomerge の大会（公式の結果ページも海外の記録サイトも1日ずつ別の大会のもの。パンクラスの 1994年の KING OF PANCRASE の2日目など）もまとめない（作業12 2026-12-25）
-            if gap > 3 or (v1 and v2 and v1 not in v2 and v2 not in v1) or (gap > 0 and o.get('_nomerge')):
+            # 新人王戦の予選は同じ大会名（「2007年度 東日本新人王」）で毎晩あるので、日付の違う夜をまとめない（1965-09-06 と 09-09 の後楽園ホールなどが
+            # 初日の1大会になり、あとの夜の試合の日付が初日になっていた 約600夜・約2,200試合。作業5 41回目）
+            if gap > 3 or (v1 and v2 and v1 not in v2 and v2 not in v1) or (gap > 0 and o.get('_nomerge')) or (gap > 0 and o.get('promotion') == 'boxing_shinjinou'):
                 main = o
                 continue
             n0 = len(bouts[main['event_id']])
@@ -2655,6 +2657,9 @@ def load():
     _ngk = lambda d, pl, n, dv: ((d or '')[:7], str(pl or ''), norm(n).lower(), div_ja(dv))
     _ngs = {_ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) for r in read_tsv(os.path.join(DATA, 'podium.tsv'))
             if r.get('promotion') == 'jbjjf' and 'ノーギ' in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '')}
+    # アマの MMA（JMMAF・DEEP・パンクラス・MMA甲子園 ほか）の入賞の区分は podium.tsv の書き方のまま（div_ja を通すと「フェザー級 MainTournament A」「フェザー級 OpenTournament B」が
+    # 全部「フェザー級」に、「ライトフライ級」が「ライト級」に、「バンタム級・オープントーナメント・A」が「オープンクラス」になっていた。受け箱 584 行・作業6。作業5 2026-12-31）
+    PODIUM_RAW_MMA = {'jmmaf', 'deep', 'deep_ama', 'pancrase', 'pancrase_ama', 'mma_koshien', 'rizin_koshien', 'shooto'}
     for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushinkan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'adcc_japan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'shooto_podium', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkarate', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kudo', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'standup_ama', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'zendokai_rf', 'podium.tsv')):
         if r.get('promotion') == 'jbjjf' and 'ノーギ' not in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '') and \
                 _ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) in _ngs:
@@ -2689,7 +2694,7 @@ def load():
         _rd = r.get('division') or ''
         if re.search(r'ノーギ|no-?gi', nm, re.I) and not re.search(r'[&＆]\s*no-?gi|no-?gi\s*[&＆]|道着|グラップリング', nm, re.I):
             _rd = re.sub(r'(?i)ノーギ|no-?gi', '', _rd)   # ノーギだけの大会は、区分の「ノーギ」を外す（道着とノーギが両方ある大会だけ「ノーギ…」と分ける。作業D 2026-12-15）
-        PODIUM[k].append([_rd if pr.startswith('boxing_') or pr in ('shinkarate', 'daidojuku', 'zendokai_rf', 'stand_up_ama', 'kyokushin', 'shinkyokushin', 'kyokushinkan') or pr in ('shooto_ama', 'shooto') and '帯' not in _rd and 'j-shooto.com' in (r.get('source_url') or '') else div_ja(_rd), r.get('place', ''), re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', r.get('name_ja') or r.get('name_en', ''), flags=re.I), r.get('team', ''), (r.get('entrants') or '').strip()])
+        PODIUM[k].append([_rd if pr.startswith('boxing_') or pr in ('shinkarate', 'daidojuku', 'zendokai_rf', 'stand_up_ama', 'kyokushin', 'shinkyokushin', 'kyokushinkan') or pr in ('shooto_ama', 'shooto') and '帯' not in _rd and 'j-shooto.com' in (r.get('source_url') or '') or pr in PODIUM_RAW_MMA and '帯' not in _rd else div_ja(_rd), r.get('place', ''), re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', r.get('name_ja') or r.get('name_en', ''), flags=re.I), r.get('team', ''), (r.get('entrants') or '').strip()])
     # 柔術の入賞記録（data/matchlog/：BJJ MATCH LOG の全大会。サイトの管理者の了解済みで、出典には各大会の公式ページを書く）
     # 同じ団体・同じ日の大会がすでにあればそこに足し（同じ区分・同じ順位・同じ名前の入賞は重ねない）、なければ新しい大会にする。
     # 選手番号（athlete_id）が同じ入賞は同じ選手としてまとめる（PAID）。

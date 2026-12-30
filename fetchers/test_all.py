@@ -3014,3 +3014,16 @@ if os.path.exists(_cj36):
     _s40 = [c for p, d, l in _json.load(open(_cj36, encoding='utf-8')) for c in l if c[1] == 'ovk20140517' and c[3] == '佐藤嘉洋']
     assert _s40 and _s40[0][5] == 1, _s40
     print('champ_holder の暫定 ok（作業5 40回目）')
+# アマの MMA の入賞の区分は podium.tsv のまま（JMMAF の「フェザー級 MainTournament A」などが「フェザー級」に縮まない。受け箱 584 行・作業5 41回目）
+assert 'PODIUM_RAW_MMA' in open(os.path.join(_root, 'build.py'), encoding='utf-8').read()
+if os.path.isdir(_pd40):
+    _jm41 = [x[0] for f in os.listdir(_pd40) for x in (_json.load(open(os.path.join(_pd40, f), encoding='utf-8')) if f.startswith('e0989') else [])]
+    if _jm41:
+        assert any('MainTournament' in d or 'OpenTournament' in d or 'トーナメント' in d for d in _jm41), _jm41[:10]
+    print('アマの MMA の入賞の区分 ok（作業5 41回目）')
+# 新人王戦の予選の別の夜を1つの大会にまとめない（1965-09-06 と 09-09、2007-04-02 と 04-03。作業5 41回目）
+_ej41 = os.path.join(_root, '_site', 'data', 'events.json')
+if os.path.exists(_ej41):
+    _ids41 = {e[0] for e in _json.load(open(_ej41, encoding='utf-8'))}
+    assert {'bs1965-09-06', 'bs1965-09-09', 'bs2007-04-03'} <= _ids41, [k for k in ('bs1965-09-06', 'bs1965-09-09', 'bs2007-04-03') if k not in _ids41]
+    print('新人王戦の別の夜を分ける ok（作業5 41回目）')
