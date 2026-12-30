@@ -79,8 +79,8 @@ def main():
         mx = None   # 柔術の帯が、前の試合より後の試合で下がっている（帯は下がらない）。所属が違えば別の人の見込みが高い
         for d, k, nm, w, g in L:
             m = re.search(r'(白帯|青帯|紫帯|茶帯|黒帯)', w)
-            if not m or KID.search(w):
-                continue
+            if not m or KID.search(w) or re.search(r'帯ルール|茶黒ルール|帯\s*[/／]|ヒール無し|サブオンリー', w):
+                continue   # トライフォースチャレンジなどの「青帯ルール」「ヒール無し 白帯/青帯」は試合の組の決まりで、選手の帯ではない（作業8 2026-12-30）
             r = BELT[m.group(1)]
             if mx and r < mx[0]:
                 print('belt', fid, nm, f'{mx[1]} {mx[2]} {mx[3]}', '/', f'後 {d} {k} {m.group(1)} {g}', '（所属が同じ）' if gk(g) == gk(mx[3]) else '')
