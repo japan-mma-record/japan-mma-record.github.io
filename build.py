@@ -5303,6 +5303,15 @@ def main():
     os.makedirs(os.path.join(OUT, 'pd'), exist_ok=True)
     # 同じ大会・同じ区分・同じ順位で、同じ選手ページの入賞が2行あるもの（別の出典の名前の書き方違い：ADCC JAPAN の公式の「Hikaru Sakamoto」とパラエストラのブログの「坂本輝」など）は1行にする（作業8 2026-12-30）
     _pdd = 0
+    # 入賞の所属が空のものに、同じ選手の前と後ろ（1年以内）の柔術・グラップリングの大会の所属が全部同じときの所属（data/podium_gyms.tsv：event_id, name, gym, source。作業8 2026-12-30）
+    _pgy = {(r.get('event_id'), re.sub(r'[\s　]', '', r.get('name') or '')): (r.get('gym') or '').strip() for r in read_tsv(os.path.join(DATA, 'podium_gyms.tsv'))}
+    _pgn = 0
+    for k in meta['pd']:
+        for p in PODIUM[k]:
+            if len(p) > 3 and not (p[3] or '').strip() and (k, re.sub(r'[\s　]', '', p[2] or '')) in _pgy:
+                p[3] = _pgy[(k, re.sub(r'[\s　]', '', p[2] or ''))]
+                _pgn += 1
+    print(f'入賞の空の所属を data/podium_gyms.tsv で入れた: {_pgn}（表の行 {len(_pgy)}）')
     for k in meta['pd']:
         _s, _o = set(), []
         for p in PODIUM[k]:

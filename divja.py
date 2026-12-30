@@ -173,6 +173,10 @@ def div_ja(raw):
     if m:
         lv = {'beginner': 'ビギナー', 'intermediate': 'インターミディエイト', 'professional': 'プロフェッショナル', 'pro': 'プロフェッショナル', 'advanced': 'アドバンス'}.get((m.group(2) or '').lower(), '')
         return div_ja(('女子 ' if m.group(1).lower().startswith(('f', 'wo')) else '男子 ') + (lv + ' ' if lv else '') + m.group(3).replace(' ', '') + 'kg')
+    m = re.fullmatch(r'Absolute\s+(Beginner|Intermediate|Professional|Pro|Advanced)\s*\+?18\s*Years\s*Old\s*\((Male|Female)\)\s*/\s*Open\s*Weight', s, re.I)
+    if m:   # 同じ ADCC JAPAN の無差別（公式は「男子 インターミディエイト 体重無制限」。作業8 2026-12-30）
+        lv = {'beginner': 'ビギナー', 'intermediate': 'インターミディエイト', 'professional': 'プロフェッショナル', 'pro': 'プロフェッショナル', 'advanced': 'アドバンス'}[m.group(1).lower()]
+        return div_ja(('女子 ' if m.group(2).lower() == 'female' else '男子 ') + lv + ' 体重無制限')
     if re.search(r'[ぁ-んァ-ヶ一-龥]', s):
         if '階級別' in s:
             # ジムの戦績に「アダルト紫帯 階級別 優勝」とだけあって階級が書かれていないもの。前は「アダルト紫帯」になり、同じ順位の無差別級の入賞と1つにまとまっていた（作業D 2026-12-15 11回目）
