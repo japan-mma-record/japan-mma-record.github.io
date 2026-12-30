@@ -4585,6 +4585,20 @@ def main():
                 js = _rd2j.get(_rdk(r[n + 1])) or set()
                 if len(js) != 1:
                     continue
+                # 同じ大会・同じ区分の入賞にその日本語名の選手が1人だけいれば、その選手ページにつなぐ（所属の照らしは要らない。
+                # Master International Asia 2026 の「Kenji Hirai」＝優勝の平井見治 が、別の人〔Carpe Diem Okinawa の白帯〕のページに付いていた。作業8 2026-12-30 34回目）
+                _dv = bjjsame._dk(div_ja(r[9] or '') or r[9] or '')
+                _pp = {p[5] for p in PODIUM.get(k, []) if len(p) > 5 and p[5] and re.sub(r'[\s　]', '', p[2] or '') == next(iter(js)) and bjjsame._dk(div_ja(p[0] or '') or p[0] or '') == _dv}
+                if len(_pp) == 1 and not re.match(r'[A-Z]\.? \S+$', r[n + 1] or ''):   # 公式が頭文字だけにした名前（キッズ）はつながない（bjjsame.finals と同じ）
+                    f = next(iter(_pp))
+                    if f != r[n] and f != r[o] and f not in SPLITID and f in fout:
+                        _moved.add(r[n])
+                        if r[n]:
+                            OLDID[r[n]][f] += 1
+                        _RDLINK.append((k, r[0], r[n + 1], r[g], r[n], f, next(iter(js)) + '（同じ大会・区分の入賞）'))
+                        r[n] = f
+                        nrd += 1
+                    continue
                 fs = _j2f.get(next(iter(js))) or set()
                 if len(fs) != 1:
                     continue
