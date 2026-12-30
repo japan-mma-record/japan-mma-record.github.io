@@ -4284,7 +4284,16 @@ def main():
                     p.append('')
                 p[5:] = ['']
                 continue
-            if key in SAMEID or norm(raw).lower() in SAMEID:
+            _bxfid = ''
+            if str((ev_by_id.get(k) or {}).get('promotion') or '').startswith('boxing') and norm(bxper(nm, ev_by_id[k]['date'])) not in _bxsame:
+                # ボクシングの新人王の表彰などは、同じ名前のほかの競技の選手（same_person.tsv でまとめた名前）より先に、その人のボクシングの試合のページにつなぐ
+                # （前田稔輝の新人王 2019 の三賞が DEEP☆KICK の前田稔揮のページに付いていた。作業4 2026-12-30）
+                for _c in (nm, nm.replace('・', '')):
+                    _b0 = 'n' + hashlib.md5(('ボクシング|' + norm(bxper(_c, ev_by_id[k]['date']))).encode()).hexdigest()[:9]
+                    if _b0 in fout:
+                        _bxfid = _b0
+                        break
+            if not _bxfid and (key in SAMEID or norm(raw).lower() in SAMEID):
                 fid = SAMEID.get(key) or SAMEID[norm(raw).lower()]
                 fid = split_id(nm, p[3] or '', p[0]) or split_id(fighters.get(fid) or nm, p[3] or '', p[0]) or fid   # data/split_person.tsv に所属まで書いた同じ名前の別の人は、分けるほうを先にする（山田将大・鈴木洋平 など。作業H 2026-12-15 3回目）
                 if fid not in fout:
@@ -4297,7 +4306,7 @@ def main():
                 continue
             if not key:
                 continue
-            fid = split_id(nm, p[3] or '', p[0]) or here.get(key) or okid((ev_by_id.get(k) or {}).get('promotion'), key, (p[3] or '').strip()) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
+            fid = _bxfid or split_id(nm, p[3] or '', p[0]) or here.get(key) or okid((ev_by_id.get(k) or {}).get('promotion'), key, (p[3] or '').strip()) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
             if not fid and str((ev_by_id.get(k) or {}).get('promotion') or '').startswith('boxing'):
                 # ボクシング（新人王の表彰など）：試合の選手ページは「ボクシング|名前」から作る番号なので、同じ番号のページがあればそこにつなぐ。
                 # その日の試合が世界戦の大会（bx…）に入っていて、同じ大会の試合で見つからない人（ユーリ阿久井政悟など）・「ジョージ・橋本」と「ジョージ橋本」の中黒の違い（作業5 2026-12-25）
