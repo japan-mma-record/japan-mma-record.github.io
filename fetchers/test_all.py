@@ -2894,3 +2894,8 @@ if os.path.exists(_cj36):
 if os.path.exists(_cj36):
     assert any(c[1] == 'e20515' and c[3] == '大沢昇' for p, d, l in _c37b for c in l), 'e20515'
     print('決まり手の「勝者扱い」から歴代王者 ok（作業5 37回目）')
+# 「王座戦」「王者決定戦」「王座認定試合」の勝者も歴代王者に・王者のいない空の歴代は出さない（作業5 37回目）
+if os.path.exists(_cj36):
+    assert all(l for p, d, l in _c37b), [d for p, d, l in _c37b if not l][:5]
+    assert any(c[1] == 'e05120' and c[3] == '森興二' for p, d, l in _c37b for c in l), 'ZST 王者決定戦'
+    print('王座戦・王者決定戦の歴代王者と空の歴代 ok（作業5 37回目）')

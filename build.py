@@ -4945,7 +4945,10 @@ def main():
             lab = b.get('title') or title_of(b.get('weight'))
             if not lab and b.get('champ_holder'):   # 「アトム級・ミネルヴァ・王者決定戦」（title_of は「王者決定戦」を拾わない）
                 lab = re.sub(r'\s*\d+回戦$', '', re.sub(r'[・･]', '', b.get('weight') or ''))
-            if not lab or not re.search(r'タイトルマッチ|王座決定戦|王座統一|防衛戦' + ('|王者決定戦' if b.get('champ_holder') else ''), lab) or re.search(r'挑戦者|トーナメント', lab):
+            # 「SBスーパーライト級王座戦」「パンクラス…暫定王座戦」「第2代ZSTフェザー級王者決定戦」「GRACHANライト級暫定王者決定戦」「NJKF王座認定試合」も王座の試合（語の終わりにあるときだけ。
+            # 「王者決定戦進出試合」「王座決定リーグ戦」「全沖縄王座決定（トーナメントの各試合）」は入れない。作業5 37回目）
+            if not lab or not (re.search(r'タイトルマッチ|王座決定戦|王座統一|防衛戦' + ('|王者決定戦' if b.get('champ_holder') else ''), lab)
+                               or re.search(r'(?:王座戦|王者決定戦|王座認定(?:試合|戦)|王座決戦)$', lab.strip()) and not re.search(r'挑戦|リーグ|準決勝|進出', lab)) or re.search(r'挑戦者|トーナメント', lab):
                 continue   # 「王者決定戦」（DUEL.8 ミネルヴァ アトム級 C-CHAN）は champ_holder の行がある試合だけ（「王者決定戦進出試合」なども多いので。作業5 37回目）
             w = WIN.get(b.get('winner') or '', '')
             # 公式記録は引き分けでも、延長の優勢・規定で王座を得た選手（data/fixes.tsv の field=champ_holder に王座を得た選手の名前と出典）は、
@@ -4968,7 +4971,8 @@ def main():
             if w not in (1, 2):
                 continue
             interim = '暫定' in lab
-            div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|王者決定戦|タイトルマッチ|王座統一戦|防衛戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
+            div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|王者決定戦|タイトルマッチ|王座統一戦|防衛戦|王座戦|王座認定試合|王座認定戦|王座決戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
+            div = re.sub(r'(?:初代|第\d+代)\s*', '', div).strip() or div   # 「第2代ZSTウェルター級」「GRACHAN初代ライト級」も同じ王座の歴代に（作業5 37回目）
             row = [e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab, dnote]
             # ボクシングの日本王座・OPBF は、どの表の大会（世界戦の興行 bx… など）でも、同じ王座の1本の歴代にする。
             # 「OPBF東洋太平洋・日本スーパーフライ級」（2つの王座を懸けた試合）は両方の王座の歴代に入れる（2026-04-14 吉田京太郎が獲得 → 12-29 の初防衛が
@@ -5032,7 +5036,8 @@ def main():
             if cur and (norm(cur['n']) == norm(r[3]) or cur['f'] and cur['f'] == r[2]):
                 cur['def'] += 1; continue
             cur = {'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 0, 'def': 0, 'x': r[8]}; line.append(cur)
-        champ_out.append([pr, div, [[c['d'], c['e'], c['f'], c['n'], c['o'], c['i'], c['def']] + ([c['x']] if c.get('x') else []) for c in line]])
+        if line:   # 引き分けの防衛戦の行だけで王者のいない歴代は出さない（作業5 37回目）
+            champ_out.append([pr, div, [[c['d'], c['e'], c['f'], c['n'], c['o'], c['i'], c['def']] + ([c['x']] if c.get('x') else []) for c in line]])
     bxcur = {}
     for org, act, e, b in bx_rows:
         m = re.match(r'[A-Z・]*(女子)?世界(.+?級)(暫定)?', b['_bx'])
