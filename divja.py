@@ -76,6 +76,8 @@ def ja_canon(s):
         m = re.match(r'^(白|灰|黄|オレンジ|橙|緑|青|紫|茶|黒)(?=アダルト|マスター|シニア|ジュブナイル|ジュベニウ|ジュベニール|ティーン|キッズ|ジュニア)', t2)
         # 「アダルト茶アブソルート」「マスター茶メイオペサード」のように、年代のすぐ後に色だけを書いたもの（作業H 2026-12-15 3回目）
         m = m or re.search(r'(?:アダルト|マスター\d?|シニア\d?)(白|青|紫|茶|黒)(?=アブソ|ガロ|プルーマ|ペナ|レー|メジオ|メイオ|ペサ|スーペル|スーパー|ルースター|フェザー|ライト|ミドル|ミディアム|ヘビー|ウルトラ|オープン)', t2)
+        # 「ジュニア 灰」「ピーウィー 男女／灰」（レグナムなどのキッズの試合の区分。帯の字の無い色だけ。前は帯が落ちて、ほかの帯の区分と1つにまとまっていた。作業8 2026-12-30）
+        m = m or re.search(r'(?:ジュニア|ピーウィー|ティーン|マイティーマイト|キッズ|プレミリン|ミリン|インファンティウ)\d?(?:男女)?[/／]?(白|灰|黄|オレンジ|橙|緑|青|紫|茶|黒)$', t2)
         if m:
             belts = m.group(1).replace('橙', 'オレンジ')
     belt = belts or ''
@@ -115,7 +117,7 @@ def ja_canon(s):
                    
                    (r'U-?(\d{2})(?!\d)', lambda m: 'U' + m.group(1)), (r'団体戦', lambda m: m.group(0)),
                    # 「抑え込みルール」（NRC のキッズ）・コンバットレスリングの「ベテラン1」「マスターA」は、前は落ちて、同じ階級のほかの部門と1つにまとまっていた（作業8 2026-12-30）
-                   (r'抑え込みルール', lambda m: m.group(0)), (r'セクション\d', lambda m: m.group(0)), (r'ベテラン(?:[1-9A-E](?![\d.]))?', lambda m: m.group(0)), (r'(?<=マスター)([A-C])(?![a-z])', lambda m: 'クラス' + m.group(1))):
+                   (r'抑え込みルール', lambda m: m.group(0)), (r'セクション\d', lambda m: m.group(0)), (r'(?<![A-Za-z])([AB])ルール', lambda m: m.group(1) + 'ルール'), (r'ベテラン(?:[1-9A-E](?![\d.]))?', lambda m: m.group(0)), (r'(?<=マスター)([A-C])(?![a-z])', lambda m: 'クラス' + m.group(1))):
         m = re.search(r_, t2)
         if m:
             ex.append(f_(m))
@@ -156,7 +158,7 @@ def ja_canon(s):
     if 'パラ柔術' in t2:
         nogi = 'パラ柔術 ' + nogi
     # 「男女混合 ミリン・インファンティウ白・黄帯 -32kg」（JJFJ のキッズ）は、前は「男女混合」が落ちて男子の同じ区分と1つにまとまっていた（作業8 2026-12-30）
-    head = nogi + ('男女混合' if '男女混合' in t2 and not fem else '女子' if fem else '') + age + (belt + '帯' if belt else '') + lvl + ''.join('・' + x for x in ex)
+    head = nogi + ('男女混合' if ('男女混合' in t2 or re.search(r'男女[/／]', t2)) and not fem else '女子' if fem else '') + age + (belt + '帯' if belt else '') + lvl + ''.join('・' + x for x in ex)
     kg = kg or kgn
     return (head.lstrip('・') + (' ' + wt if wt else '') + (f'（{kg}）' if kg else '')).strip()
 
