@@ -4115,6 +4115,8 @@ def main():
             # ノーギの区分の試合は、公開用の bouts.json ではルールを「グラップリング」にする（リーダーの決め事 2026-12-27 07:50 (i)。作業8）。
             # 区分名か大会名に「ノーギ」「No-Gi」「NOGI」とあるものだけ。道着とノーギの両方がある大会（「Gi & No-Gi」など）は区分名だけで見る。
             # build.py の中（静的ページを作る選手・突き合わせ）は「柔術」のまま。選手一覧（template/app.js の NOTBJJ）はどちらも数えないので変わらない
+            # 決まった値に無いルールの書き方（「柔術（ノーギ）」「キッズMMA」）を決まった値に（作業5 2026-12-30。合わせて6試合）
+            _rule = {'柔術（ノーギ）': 'グラップリング', 'キッズMMA': 'アマチュア（MMA）'}.get(_rule, _rule)
             if _rule == '柔術' and (NOGI_RX.search(b.get('weight') or '') or NOGI_RX.search(e.get('name') or '') and not NOGI_BOTH_RX.search(e.get('name') or '')):
                 _rule = 'グラップリング'
                 nnogi[0] += 1

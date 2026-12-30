@@ -57,6 +57,9 @@ def main():
     for r in csv.reader(open(os.path.join(D, 'core', 'events.tsv'), encoding='utf-8'), delimiter='\t'):
         if len(r) > 1:
             srcev.setdefault(r[0], r[1])
+    for r in rows(os.path.join(D, 'event_fixes.tsv')):   # 団体の付け替え（BRAVE-43 → tohoku_brave など）
+        if r.get('field') == 'promotion' and r.get('value'):
+            srcev[r['event_id']] = r['value']
     src = {}
     for name in ('fixes.tsv', 'fixes_official.tsv'):
         for r in rows(os.path.join(D, name)):
