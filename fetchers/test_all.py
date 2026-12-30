@@ -2927,3 +2927,8 @@ if os.path.exists(_cj36):
     _sy = [c for p, d, l in _c37b if p == 'boxing_japan' and d == '日本スーパーフェザー級' for c in l if c[3] == '末吉大']
     assert _sy and _sy[0][6] == 4, _sy
     print('王座統一戦の引き分けの防衛 ok（作業5 38回目）')
+# 階級の欄の別の王座の名前（RISE世界・S1・WMC日本）を王座に付け、団体の自分の王座の歴代に混ぜない（RISE世界 バンタム級 志朗 2023-03-26 が RISE の王座の歴代に混ざっていた。作業5 38回目）
+if os.path.exists(_cj36):
+    _sr = [c for p, d, l in _c37b if p == 'rise' and d == 'RISE世界バンタム級' for c in l if c[3] == '志朗']
+    assert _sr and _sr[0][0] == '2023-03-26', _sr
+    print('階級の欄の別の王座の名前 ok（作業5 38回目）')

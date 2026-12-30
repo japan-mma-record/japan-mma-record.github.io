@@ -4971,6 +4971,15 @@ def main():
                 w, dnote = 1, '\x00draw'
             if w not in (1, 2):
                 continue
+            # 題が「バンタム級タイトルマッチ」だけで、階級の欄に別の認定団体・世界・インターの王座の名前がある試合（「バンタム級・RISE世界・タイトルマッチ」
+            # 「スーパーフェザー級・WMC日本・タイトルマッチ」「フライ級・S1・世界タイトルマッチ」）は、その名前を王座に付ける。付けないと団体の自分の王座の歴代に混ざり、
+            # 同じ王者の王座が間にはさまった別の王座で2つに分かれていた（RISE バンタム級 志朗、NJKF フライ級 西田光汰、BOM スーパーフェザー級 梅沢武彦 など 約170試合。作業5 38回目）
+            if b.get('weight') and re.fullmatch(r'(?:女子)?[^\s・]*級(?:世界)?(?:タイトルマッチ|王座決定戦)', lab):
+                _bp = [x for x in b['weight'].split('・') if '級' not in x and x != '世界' and re.search(
+                    r'世界|WMC|WPMF|WBC|S1|ISKA|WKA|WKBA|WPKC|WMF|WMO|UKF|U\.K\.F|ラジャダムナン|ルンピニー|ランシット|インター|イーストアジア|Energy Fight|イノベーション|CMA', x)
+                       and not re.search(r'タイトル|決定戦|ルール|ヒジ|回戦|メイン|PRESENTS|kg|^\d+$', x)]
+                if _bp:
+                    lab = ''.join(x.strip() for x in _bp) + lab   # 「WBCムエタイ・インターナショナル」は2つをつなぐ
             interim = '暫定' in lab
             div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|王者決定戦|タイトルマッチ|王座統一戦|防衛戦|王座戦|王座認定試合|王座認定戦|王座決戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
             div = re.sub(r'(?:初代|第\d+代)\s*', '', div).strip() or div   # 「第2代ZSTウェルター級」「GRACHAN初代ライト級」も同じ王座の歴代に（作業5 37回目）
