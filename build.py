@@ -4599,6 +4599,10 @@ def main():
                         _RDLINK.append((k, r[0], r[n + 1], r[g], r[n], f, next(iter(js)) + '（同じ大会・区分の入賞）'))
                         r[n] = f
                         nrd += 1
+                        if len(r) > g and not r[g]:   # 試合に所属が無ければ、その入賞の所属（同じ大会・区分の公式の結果）を入れる
+                            _pg = next((p[3] for p in PODIUM.get(k, []) if len(p) > 5 and p[5] == f and p[3]), '')
+                            if _pg:
+                                r[g] = GNAME(_pg.strip())
                     continue
                 if k in _ibk2 or not (len(r) > g and r[g]):   # 下の読みと所属でつなぐ分は、試合に所属があるときだけ
                     continue
