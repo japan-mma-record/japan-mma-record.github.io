@@ -101,9 +101,13 @@ def parse(page, sb_id, year=''):
     bouts = []
     head, fs, pend = '', [], None
 
+    ama = [False]   # 「〈オープニングイベント〉」「NEXT☆LEVEL提供試合」の行より下の OP の試合（アマチュア。決め事(w)・作業5 2026-12-30）
+
     def add(t):
         (m1, n1, g1), (m2, n2, g2) = fs
         if re.search(r'不戦|中止|エキシ|空手', t + head):   # フルコンタクト空手の試合はキックではないので入れない
+            return
+        if ama[0] or re.search(r'NEXT\s*[☆・]?\s*LEVEL', head):   # NEXT☆LEVEL（アマチュア）の提供試合は入れない（キックのアマチュアは載せない）
             return
         method, rd, tm = method_of(t, head)
         if re.match(r'\d+:', tm or '') and int(tm.split(':')[0]) >= 6:   # ありえない時間（ZERO 32 駿希 vs 和美 の公式の「3R 51:00」。書き違い）は入れない（作業5 2026-12-25）
@@ -168,6 +172,11 @@ def parse(page, sb_id, year=''):
             add('')   # 決まり手の行が無いまま次の試合の見出し（勝敗は印で分かる。TOP☆RUN の王座決定戦など）
             fs = []   # 決まり手の行が無いまま次の試合の見出し（「▼第4試合 …」「第1試合 山本竜輝 vs 高橋颯汰」）：見出しを決まり手にしない（112回目）
         fs, pend = [], None
+        _nx = unicodedata.normalize('NFKC', x)
+        if not x.startswith('▼') and len(_nx) < 40 and re.search(r'オープニングイベント|NEXT\s*[☆・]?\s*LEVEL\s*提供', _nx):
+            ama[0] = True
+        elif x.startswith('▼') and not re.search(r'OP|オープニング', _nx):
+            ama[0] = False
         if x.startswith('▼'):
             head = unicodedata.normalize('NFKC', x).lstrip('▼').strip()
         elif head and len(x) < 60 and re.search(r'\d+分\d*R|タイトルマッチ|kg|契約', x) and not re.search(r'[。、]', x):

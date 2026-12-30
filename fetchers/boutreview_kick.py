@@ -616,6 +616,9 @@ def run(posts, only):
             evs.append(v['ev'])
             bs.extend(v['bouts'])
         path = os.path.join(ROOT, 'data', folder)
+        # 手で足した大会（BOUTREVIEW でない出典。作業3 が団体公式の全試合結果から足した PRINCE REVOLUTION 13大会・S-BATTLE など）は残す。
+        # 前は取り込み直すたびに消える形で、読めた大会が前の半分より少ないとして br_prince が止まり、ほかの団体の分まで保存されなかった（作業5 36回目）
+        evs, bs = keep_manual(path, evs, bs)
         if common.shrank(os.path.join(path, 'events.tsv'), len(evs), least=5):
             print('!!! 読めた大会が前より大きく少ないので書き込まない', folder, len(evs))
             ok = False
@@ -631,6 +634,29 @@ def run(posts, only):
             w.writerows(bs)
         print(folder, '大会', len(evs), '試合', len(bs))
     return ok
+
+
+def keep_manual(path, evs, bs):
+    """今の events.tsv・bouts.tsv のうち、大会の出典が BOUTREVIEW でなく、同じ日の大会が今回の取り込みに無いものを、evs・bs に足して返す。"""
+    ep, bp = os.path.join(path, 'events.tsv'), os.path.join(path, 'bouts.tsv')
+    if not os.path.exists(ep):
+        return evs, bs
+    have = {e['sb_id'] for e in evs}
+    with open(ep, encoding='utf-8') as fp:
+        old = [r for r in csv.DictReader(fp, delimiter='\t') if r.get('sb_id') and r['sb_id'] not in have and 'boutreview.com' not in (r.get('url') or '')]
+    if not old:
+        return evs, bs
+    ids = {r['sb_id'] for r in old}
+    ob = []
+    if os.path.exists(bp):
+        with open(bp, encoding='utf-8') as fp:
+            ob = [r for r in csv.DictReader(fp, delimiter='\t') if r.get('sb_id') in ids]
+    keys = ['sb_id', 'date', 'name', 'venue', 'url']
+    bkeys = ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gym2', 'winner', 'method', 'round', 'time', 'video']
+    evs = sorted(evs + [{k: r.get(k) or '' for k in keys} for r in old], key=lambda e: e['sb_id'])
+    bs = bs + [{k: r.get(k) or '' for k in bkeys} for r in ob]
+    print('  手で足した大会を残した', os.path.basename(path), len(old), '大会', len(ob), '試合')
+    return evs, bs
 
 
 if __name__ == '__main__':

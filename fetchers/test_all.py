@@ -712,13 +712,14 @@ assert _e['date'] == '2026-09-20' and _e['name'] == '株式会社アドバンス
 assert (_b[1]['fighter2'], _b[1]['winner'], _b[1]['method']) == ('鉢田歩揮', '2', '判定3-0'), _b[1]   # 「⚪︎」も勝ち
 # 2019〜2021年の記事：日付・会場が本文の頭の「4月7日テクスピア大阪で行われた」「6月9日(日) 大阪市・平野区民ホールにおいて」だけ（97回目）
 _e, _b = deepkick.parse(read('deepkick_39.html'), 'x', '201904')
-assert (_e['date'], _e['name'], _e['venue']) == ('2019-04-07', 'DEEP☆KICK 39', 'テクスピア大阪') and len(_b) == 18, (_e, len(_b))
+assert (_e['date'], _e['name'], _e['venue']) == ('2019-04-07', 'DEEP☆KICK 39', 'テクスピア大阪') and len(_b) == 11, (_e, len(_b))
 _e, _b = deepkick.parse(read('deepkick_zero_20190609.html'), 'x', '201906')
-assert (_e['date'], _e['name'], _e['venue']) == ('2019-06-09', 'DEEP☆KICK ZERO', '大阪市・平野区民ホール') and len(_b) == 11, (_e, len(_b))
+assert (_e['date'], _e['name'], _e['venue']) == ('2019-06-09', 'DEEP☆KICK ZERO', '大阪市・平野区民ホール') and len(_b) == 9, (_e, len(_b))
 _e, _b = deepkick.parse(read('deepkick_81.html'), 'x', '20261213')
-assert (_e['date'], _e['venue']) == ('2026-12-06', '泉大津市・テクスピア大阪') and len(_b) == 13 and sum(x['winner'] == 'nc' for x in _b) == 1, (_e, len(_b))   # ページの下の「大会情報」の会場（次の大会の案内は使わない。98回目）。由知 vs 長谷川心 の無効試合も（120回目）
+assert (_e['date'], _e['venue']) == ('2026-12-06', '泉大津市・テクスピア大阪') and len(_b) == 11 and sum(x['winner'] == 'nc' for x in _b) == 1, (_e, len(_b))   # ページの下の「大会情報」の会場（次の大会の案内は使わない。98回目）。由知 vs 長谷川心 の無効試合も（120回目）
 _e, _b = deepkick.parse(read('deepkick_45.html'), 'x', '202008')
-assert (_e['date'], _e['name'], _e['venue']) == ('2020-07-26', 'DEEP☆KICK 45', '泉大津市・テクスピア大阪') and len(_b) == 10, (_e, len(_b))   # 本文に日付が無く、下の「大会情報」の「同日開催」（前の大会の日付）（101回目）
+assert (_e['date'], _e['name'], _e['venue']) == ('2020-07-26', 'DEEP☆KICK 45', '泉大津市・テクスピア大阪') and len(_b) == 9, (_e, len(_b))   # 本文に日付が無く、下の「大会情報」の「同日開催」（前の大会の日付）（101回目）
+assert not any('OP' in x['label'] and 'NEXT' in x['title'] for x in deepkick.parse(read('deepkick_39.html'), 'x', '201904')[1])   # NEXT☆LEVEL（アマチュア）の OP の試合は入れない（決め事(w)。作業5 36回目。39・45・81・ZERO で 18→11・10→9・13→11・11→9）
 print('DEEP☆KICK 公式: 正常')
 
 # Bigbang 公式（bigbang.py、90回目に足した）：「勝者 名前」と対戦の名前を照らす・「勝者 城戸康裕（防衛1）」・引き分け・不戦勝は入れない
@@ -2847,3 +2848,18 @@ assert _b36._sdloc('BankAtlantic Center, Sunrise, Florida, United States') == 'B
 print('海外の記録サイトの会場名と町の名前のつながり ok（作業5 36回目）')
 assert _m36.weight('級フライ級決勝') == 'フライ級・決勝' and _m36.weight('バンタム級(61.2kg級)') == 'バンタム級'
 print('階級の欄の頭の「級」・「(61.2kg級)」 ok（作業5 36回目）')
+# BOUTREVIEW のキックの取り込みが、手で足した大会（BOUTREVIEW でない出典）を消さないこと（br_prince が止まっていた件。作業5 36回目）
+import tempfile as _tf36, boutreview_kick as _brk36
+_d36 = _tf36.mkdtemp()
+open(os.path.join(_d36, 'events.tsv'), 'w', encoding='utf-8').write('sb_id\tdate\tname\tvenue\turl\n20220227\t2022-02-27\tPRINCE REVOLUTION 27\t大分\thttps://princekickboxing.com/2022/02/10194/\n20211114\t2021-11-14\tPRINCE REVOLUTION 26\t大分\thttps://www.boutreview.com/3/reports/item_63982.html\n')
+open(os.path.join(_d36, 'bouts.tsv'), 'w', encoding='utf-8').write('sb_id\tmatch_no\tlabel\ttitle\tfighter1\tgym1\tfighter2\tgym2\twinner\tmethod\tround\ttime\tvideo\n20220227\t1\t\t\tA\t\tB\t\t1\tKO\t1\t1:00\t\n20211114\t1\t\t\tC\t\tD\t\t1\tKO\t1\t1:00\t\n')
+_e36, _bb36 = _brk36.keep_manual(_d36, [], [])
+assert [e['sb_id'] for e in _e36] == ['20220227'] and [b['fighter1'] for b in _bb36] == ['A'], (_e36, _bb36)
+print('BOUTREVIEW のキックの取り込みで手で足した大会を残す ok（作業5 36回目）')
+# キックの認定団体の王座は興行の団体が違っても1本の歴代（決め事(u)。kick_title_bodies.tsv。作業5 36回目）
+_cj36 = os.path.join(_root, '_site', 'data', 'champs.json')
+if os.path.exists(_cj36) and os.path.exists(os.path.join(_root, 'data', 'team', 'work', 'kick_title_bodies.tsv')):
+    _c36 = _json.load(open(_cj36, encoding='utf-8'))
+    _w36 = [c[0] for c in _c36 if c[1] == 'WBCムエタイ日本スーパーライト級']
+    assert len(_w36) == 1 and not any(c[1] == 'スーパーライト級WBCムエタイ日本' for c in _c36), _w36
+    print('キックの認定団体の王座の歴代のまとめ ok（作業5 36回目）')

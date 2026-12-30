@@ -3241,6 +3241,19 @@ def load():
             bouts[k] = L2
             if not L2 and not PODIUM.get(k):
                 events.pop(k, None); bouts.pop(k, None)
+    # プロの団体の大会の中の、階級・題の欄に「アマチュアSルール」「アマチュアMMA」「アマ修斗」などとある MMA の試合（ルールが空＝プロの MMA）は
+    # 「アマチュア（MMA）」にする（DEEP・DEEP JEWELS の大会の「アマチュアSルール」の試合が取り込みのたびにプロの MMA で入っていた。決め事(w)。作業5 36回目）
+    _APR = set(site.get('amateur_promotions') or [])
+    _AMX = re.compile(r'アマチュア|アマ修斗|アマ\s*MMA|アマ総合|アマDEEP|アマパンクラス')
+    _namx = []
+    for k, L in bouts.items():
+        if (events.get(k) or {}).get('promotion') in _APR:
+            continue
+        for b in L:
+            if not (b.get('rule') or '').strip() and _AMX.search((b.get('weight') or '') + ' ' + (b.get('title') or '')):
+                b['rule'] = 'アマチュア（MMA）'
+                _namx.append((k, b.get('fighter1'), b.get('fighter2'), (b.get('weight') or '')[:30]))
+    print('プロの大会の中の「アマチュア…ルール」の MMA の試合をアマチュア（MMA）にした:', len(_namx), _namx[:10])
     _sba = [(k, b.get('fighter1'), b.get('fighter2')) for k, L in bouts.items() for b in L if b.get('_sbama')]
     print('シュートボクシングの大会の中の SB アマチュアの試合（残してプロの戦績に数えない）:', len(_sba), _sba[:12])
     return site, promos, events, bouts, fighters
@@ -4932,6 +4945,28 @@ def main():
             # NKB・J-NETWORK・INNOVATION・NJKF・REBELS の王座をほかの団体との合同の大会で）は、その団体の歴代に（作業5 2026-12-30 35回目）
             own = next((k for rx, k in _BELT_OWNER if re.search(rx, kd[1])), None)
             champs[kick_div(own, kd[1], e['date']) if own and own != kd[0] else kd].append(row)
+    # キックの認定団体の王座（WPMF日本・WMC日本・WBCムエタイ日本・ラジャダムナン認定・全日本キック など）は、興行の団体が違っても1本の歴代に
+    # （決め事(u)。表は作業3 の data/team/work/kick_title_bodies.tsv：今の鍵〔団体, 階級名〕→ まとめた後の階級名。まとめた歴代の団体は、
+    # その王座の試合がいちばん多い団体〔同じ数なら名前の順〕。作業5 36回目）
+    _ktb = os.path.join(DATA, 'team', 'work', 'kick_title_bodies.tsv')
+    if os.path.exists(_ktb):
+        with open(_ktb, encoding='utf-8') as fp:
+            _kr = [r for r in csv.reader((l for l in fp if not l.startswith('#')), delimiter='\t') if len(r) >= 8 and r[7].startswith('まとめる')]
+        _to = {(r[1], r[0]): r[3] for r in _kr if r[3]}
+        _cnt = collections.Counter()
+        for (pk, dv), rows in champs.items():
+            if (pk, dv) in _to:
+                _cnt[(_to[(pk, dv)], pk)] += len(rows)
+        _home = {}
+        for (m, pk), n in sorted(_cnt.items(), key=lambda kv: (-kv[1], kv[0][1])):
+            _home.setdefault(m, pk)
+        _nk = 0
+        for key in [k for k in champs if k in _to and _to[k] in _home]:
+            nk = (_home[_to[key]], _to[key])
+            if nk != key:
+                champs[nk] = sorted(champs.pop(key) + champs.get(nk, []), key=lambda r: r[0])
+                _nk += 1
+        print('キックの認定団体の王座を1本の歴代にまとめた（kick_title_bodies.tsv）:', _nk, '本 →', len(_home), '本')
     champ_out = []
     bxline = collections.defaultdict(list)   # ボクシング：団体と階級ごとの日本の世界王者（相手の国の王者は、日本の選手と戦った試合しか無いので出さない）
     for (pr, div), rows in champs.items():

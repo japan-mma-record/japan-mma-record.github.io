@@ -21,7 +21,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 fetchers/boutreview_kick.py $DIRS
+      - id: fetch
+        run: python3 fetchers/boutreview_kick.py $DIRS
+        continue-on-error: true   # 1つの団体が「読めた大会が前より大きく少ない」で止まっても、ほかの団体の分は保存する（その団体は前の値のまま。作業5 2026-12-30）
         env:
           DIRS: ${{ github.event.inputs.dirs }}
       - name: 保存
@@ -32,3 +34,6 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "BOUTREVIEW の記事からキックの試合結果を取り込んだ（自動）"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && break; sleep 10; done
+      - name: 取り込みが止まった団体があれば赤い×にする（記録の「!!!」の行を見る）
+        if: steps.fetch.outcome == 'failure'
+        run: exit 1
