@@ -2890,3 +2890,7 @@ if os.path.exists(_cj36):
     _r37 = [c for p, d, l in _c37b if p == 'bellator' and d == 'Bellator世界ウェルター級' for c in l if c[3] == 'ローリー・マクドナルド']
     assert _r37 and _r37[0][6] >= 2, _r37
     print('タイトルマッチの引き分けの防衛 ok（作業5 37回目）')
+# 決まり手の欄の「（延長戦で大沢が勝者扱い）」から王座を得た選手（e20515 全日本キック協会 1971 大沢昇。作業5 37回目）
+if os.path.exists(_cj36):
+    assert any(c[1] == 'e20515' and c[3] == '大沢昇' for p, d, l in _c37b for c in l), 'e20515'
+    print('決まり手の「勝者扱い」から歴代王者 ok（作業5 37回目）')

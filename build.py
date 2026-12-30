@@ -4951,6 +4951,13 @@ def main():
             # 公式記録は引き分けでも、延長の優勢・規定で王座を得た選手（data/fixes.tsv の field=champ_holder に王座を得た選手の名前と出典）は、
             # その選手を王者として歴代に入れ、相手の欄に「引き分け・王座獲得」と書く（受け箱 462 行。NJKF の梅沢武彦 2021-02-12 ほか。作業5 37回目）
             dnote = ''
+            # 決まり手の欄に「（延長戦で大沢が勝者扱い）」のように王座を得た選手が書いてある引き分けも同じ（名前が2人のうち1人だけに当たるとき。作業5 37回目）
+            _mh = re.search(r'([^\s（(、・]+?)が(?:勝者扱い|新王者|王座獲得)', b.get('method') or '') if w not in (1, 2) and not b.get('champ_holder') else None
+            if _mh:
+                _nm = lambda i: re.sub(r'[\s　]', '', b.get(f'fighter{i}') or '')
+                _hh = [i for i in (1, 2) if _nm(i) and (_nm(i) in _mh[1] or any(_mh[1].endswith(_nm(i)[:n]) for n in range(2, len(_nm(i)) + 1)))]
+                if len(_hh) == 1:
+                    b['champ_holder'] = b[f'fighter{_hh[0]}']
             if w not in (1, 2) and b.get('champ_holder') and re.search(r'引き分け|ドロー|draw', (b.get('winner') or '') + (b.get('method') or ''), re.I):
                 ch = norm(alias(b['champ_holder']))
                 w = next((i for i in (1, 2) if ch and ch in (norm(alias(b.get(f'fighter{i}') or '')), norm(b.get(f'fighter{i}') or ''))), '')
