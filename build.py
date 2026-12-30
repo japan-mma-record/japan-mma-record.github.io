@@ -1483,6 +1483,8 @@ def load():
                                              ('mh_shinkarate_one', 'shinkarate', 'sko', 'キック', True), ('mh_standup_ama_one', 'stand_up_ama', 'suo', 'キック', True), ('mh_kudo', 'daidojuku', 'kdo', '空道・その他', True),
                                              # 極真会館・新極真会の全日本・全世界の試合（公式のトーナメント表・大会の記事から。作業K 2026-12-17）
                                              ('kyokushin', 'kyokushin', 'kyk', '空手（フルコンタクト）', True), ('shinkyokushin', 'shinkyokushin', 'skk', '空手（フルコンタクト）', True),
+                                             # 極真館（盧山初雄館長）の全日本・全世界の顔面ありの大会（GBR の速報。作業2 が data/kyokushinkan に。決め事(af) 作業5 2026-12-31）
+                                             ('kyokushinkan', 'kyokushinkan', 'kkn', '空手（フルコンタクト）', True),
                                              ('gap_bouts', 'kick_gap', 'gap', 'キック', True)):
         if not URLDATES:
             for p in sorted(glob.glob(os.path.join(DATA, '*', 'events.tsv'))):
@@ -2653,7 +2655,7 @@ def load():
     _ngk = lambda d, pl, n, dv: ((d or '')[:7], str(pl or ''), norm(n).lower(), div_ja(dv))
     _ngs = {_ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) for r in read_tsv(os.path.join(DATA, 'podium.tsv'))
             if r.get('promotion') == 'jbjjf' and 'ノーギ' in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '')}
-    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'adcc_japan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'shooto_podium', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkarate', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kudo', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'standup_ama', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'zendokai_rf', 'podium.tsv')):
+    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushinkan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'adcc_japan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'shooto_podium', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkarate', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kudo', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'standup_ama', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'zendokai_rf', 'podium.tsv')):
         if r.get('promotion') == 'jbjjf' and 'ノーギ' not in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '') and \
                 _ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) in _ngs:
             continue
@@ -2687,7 +2689,7 @@ def load():
         _rd = r.get('division') or ''
         if re.search(r'ノーギ|no-?gi', nm, re.I) and not re.search(r'[&＆]\s*no-?gi|no-?gi\s*[&＆]|道着|グラップリング', nm, re.I):
             _rd = re.sub(r'(?i)ノーギ|no-?gi', '', _rd)   # ノーギだけの大会は、区分の「ノーギ」を外す（道着とノーギが両方ある大会だけ「ノーギ…」と分ける。作業D 2026-12-15）
-        PODIUM[k].append([_rd if pr.startswith('boxing_') or pr in ('shinkarate', 'daidojuku', 'zendokai_rf', 'stand_up_ama', 'kyokushin', 'shinkyokushin') or pr in ('shooto_ama', 'shooto') and '帯' not in _rd and 'j-shooto.com' in (r.get('source_url') or '') else div_ja(_rd), r.get('place', ''), re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', r.get('name_ja') or r.get('name_en', ''), flags=re.I), r.get('team', ''), (r.get('entrants') or '').strip()])
+        PODIUM[k].append([_rd if pr.startswith('boxing_') or pr in ('shinkarate', 'daidojuku', 'zendokai_rf', 'stand_up_ama', 'kyokushin', 'shinkyokushin', 'kyokushinkan') or pr in ('shooto_ama', 'shooto') and '帯' not in _rd and 'j-shooto.com' in (r.get('source_url') or '') else div_ja(_rd), r.get('place', ''), re.sub(r'\s*\(?(?:DUPLICATED?|REPETIDO|REPITIDO)\b[\s:\-]*\d+\)?$', '', r.get('name_ja') or r.get('name_en', ''), flags=re.I), r.get('team', ''), (r.get('entrants') or '').strip()])
     # 柔術の入賞記録（data/matchlog/：BJJ MATCH LOG の全大会。サイトの管理者の了解済みで、出典には各大会の公式ページを書く）
     # 同じ団体・同じ日の大会がすでにあればそこに足し（同じ区分・同じ順位・同じ名前の入賞は重ねない）、なければ新しい大会にする。
     # 選手番号（athlete_id）が同じ入賞は同じ選手としてまとめる（PAID）。
@@ -3287,7 +3289,7 @@ SB_AMA_NOTE = re.compile(r'（アマチュア）|アマチュアクラス|アマ
 PODIUM = {}
 # 極真会館・新極真会（作業K 2026-12-17）。大会に出た選手は、このサイトの同じ名前の柔術・キック・MMA の選手と同じ人かどうか名前だけでは分からないので、
 # 出典で同じ人と確かめた選手（data/kyokushin/same_person.tsv：name, fighter_id, note）のほかは、空手だけの選手ページにする
-KARATE = {'kyokushin', 'shinkyokushin'}
+KARATE = {'kyokushin', 'shinkyokushin', 'kyokushinkan'}   # 極真館は決め事(af)
 KNAME = {r['name']: r['to'] for r in read_tsv(os.path.join(DATA, 'kyokushin', 'names.tsv'))}
 _PODEN = {}   # 表彰台（data/podium.tsv）の入賞のローマ字の名前（大会, 何番目）
 PAID = {}

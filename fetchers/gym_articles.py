@@ -202,7 +202,7 @@ def out(dirs, history):
     gp.LONG = 160
     D = datetime.date.fromisoformat
     S = json.load(open(f'{REPO}/data/site.json'))
-    skip = set(S['bjj_promotions']) | set(S['grappling_promotions']) | {p for p in S['standup_promotions'] if p.startswith('boxing')} | {'kyokushin', 'shinkyokushin'}
+    skip = set(S['bjj_promotions']) | set(S['grappling_promotions']) | {p for p in S['standup_promotions'] if p.startswith('boxing')} | {'kyokushin', 'shinkyokushin', 'kyokushinkan'}
     known, have = collections.Counter(), set(gp.have)
     for x in open(f'{REPO}/data/gyms.tsv', encoding='utf-8').read().splitlines()[1:]:
         p = x.split('\t')

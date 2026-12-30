@@ -17,7 +17,7 @@ def main(dirs, history):
     import gym_paren as gp
     D = datetime.date.fromisoformat
     S = json.load(open(f'{REPO}/data/site.json'))
-    skip = set(S['bjj_promotions']) | set(S['grappling_promotions']) | {p for p in S['standup_promotions'] if p.startswith('boxing')} | {'kyokushin', 'shinkyokushin', 'breakingdown', 'ganryujima'}
+    skip = set(S['bjj_promotions']) | set(S['grappling_promotions']) | {p for p in S['standup_promotions'] if p.startswith('boxing')} | {'kyokushin', 'shinkyokushin', 'kyokushinkan', 'breakingdown', 'ganryujima'}
     fold = lambda s: re.sub(r'[ \t\r\f\v・．.\-－‐’\'`]', '', gp.vfold(s).replace('　', ' ')).lower()
     canon = collections.defaultdict(collections.Counter)
     for x in open(f'{REPO}/data/gyms.tsv', encoding='utf-8').read().splitlines()[1:]:

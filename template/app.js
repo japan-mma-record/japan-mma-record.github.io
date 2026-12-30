@@ -79,7 +79,7 @@ const GEN=[['mma','MMA'],['bjj','柔術'],['kick','キック'],['box','ボクシ
 const GKEY='jfr-genre'; let gNow='mma'; try { const g=localStorage.getItem(GKEY); if(GEN.some(x=>x[0]===g)) gNow=g; } catch(e) {}
 // トップに出す8団体。ここに無い団体は「全〇団体」から
 const GTOP={ mma:['rizin','shooto','deep','pancrase','deep_jewels','grachan','ufc','one'], kick:['k1','krush','rise','knockout','shoot_boxing','njkf','new_japan_kickboxing','nkb'],
-  bjj:['jbjjf','ibjjf','asjjf','sjjjf','jjfj','adcc','quintet','paraestra'], box:['boxing_world','boxing_opbf','boxing_japan','boxing_shinjinou'], karate:['kyokushin','shinkyokushin','daidojuku','seidokaikan','towa_cup'],
+  bjj:['jbjjf','ibjjf','asjjf','sjjjf','jjfj','adcc','quintet','paraestra'], box:['boxing_world','boxing_opbf','boxing_japan','boxing_shinjinou'], karate:['kyokushin','shinkyokushin','kyokushinkan','daidojuku','seidokaikan','towa_cup'],
   ama:['shooto_ama','deep_ama','jmmaf','shinkarate','k1_ama','rise_ama','shoot_boxing_ama','next_level_kick'] };
 let GMAP=null;
 function genre(k){ if(!GMAP){ GMAP=new Map(); const put=(a,g)=>(a||[]).forEach(x=>GMAP.set(x,g)); put(D.meta.standup,'kick'); put(D.meta.grappling,'bjj'); put(D.meta.bjj,'bjj'); put(D.meta.amateur,'ama'); put(['boxing_world','boxing_japan','boxing_opbf','boxing_shinjinou'],'box'); put(KARATE,'karate'); } return GMAP.get(k)||'mma'; }
@@ -439,7 +439,7 @@ function vEvents(){
     <div class="chips" id="ychips">${years.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===evYear}">${y}</button>`).join('')}</div>
     <div class="list">${out}</div></main>`;
 }
-const KARATE=['kyokushin','shinkyokushin','daidojuku','seidokaikan','towa_cup','pro_karatedo_tatsujin','yuuseikai'];   // 正道会館・トーワ杯などの空手の大会もキックと分けて空手に（ユーザーの指示 2026-12-25「空手とボクシングを分けて」）
+const KARATE=['kyokushin','shinkyokushin','kyokushinkan','daidojuku','seidokaikan','towa_cup','pro_karatedo_tatsujin','yuuseikai'];   // 正道会館・トーワ杯などの空手の大会もキックと分けて空手に（ユーザーの指示 2026-12-25「空手とボクシングを分けて」）
 // 元：   // 空手の団体（作業K 2026-12-17。空道は空手に入れる：ユーザーの指示 2026-12-19）
 let pQ='';
 function pcard(p,tag){ return `<a href="#${pkey(p.k)}"><b>${esc(pl(p.k))}</b><span>${tag?`${gname(genre(p.k))}　`:''}${p.a}–${p.b}年　${fmt(p.n)}大会${p.bo?`・${fmt(p.bo)}試合`:''}${((D.meta.pdn||{})[p.k])?`・入賞${fmt(D.meta.pdn[p.k])}件`:''}</span></a>`; }
