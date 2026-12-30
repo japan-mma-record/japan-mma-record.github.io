@@ -2982,3 +2982,30 @@ if os.path.exists(_cj36):
     _c39c = {(p, d): l for p, d, l in _json.load(open(_cj36, encoding='utf-8'))}
     assert ('gladiator', 'ウェルター級（グラップリング）') in _c39c and not any(c[3] == '森戸新士' for c in _c39c.get(('gladiator', 'ウェルター級'), [])), [k for k in _c39c if k[0] == 'gladiator']
     print('MMA とほかの競技の王座の歴代を分ける ok（作業5 39回目）')
+# 歴代王者の見出しに冠スポンサー（「…presents」）を入れない。KNOCK OUT-RED ライト級は1本（作業1 の受け箱 565行・作業5 40回目）
+if os.path.exists(_cj36):
+    _c40 = _json.load(open(_cj36, encoding='utf-8'))
+    assert not any('presents' in d.lower() for p, d, l in _c40), [d for p, d, l in _c40 if 'presents' in d.lower()]
+    _k40 = [c[3] for p, d, l in _c40 if p == 'knockout' and d == 'ライト級KNOCK OUT-RED' for c in l]
+    assert 'ゴンナパー・ウィラサクレック' in _k40 and '重森陽太' in _k40, _k40
+    print('歴代王者の冠スポンサー ok（作業5 40回目）')
+# 入賞の空の所属を、同じ大会の同じ選手の試合の所属で入れる（作業8 の頼み・作業5 40回目）
+assert '入賞の空の所属を、同じ大会の同じ選手の試合の所属で入れた' in open(os.path.join(_root, 'build.py'), encoding='utf-8').read()
+_pd40 = os.path.join(_root, '_site', 'pd')
+if os.path.isdir(_pd40) and os.path.exists(os.path.join(_root, '_site', 'data', 'bouts.json')):
+    _bo40 = _json.load(open(os.path.join(_root, '_site', 'data', 'bouts.json'), encoding='utf-8'))
+    _n40 = 0
+    for _f40 in os.listdir(_pd40)[:3000]:
+        _rows40 = _bo40.get(_f40[:-5]) or []
+        if not _rows40:
+            continue
+        _g40 = {}
+        for _r in _rows40:
+            for _i, _j in ((1, 16), (3, 17)):
+                if len(_r) > _j and _r[_i] and (_r[_j] or '').strip():
+                    _g40.setdefault(_r[_i], set()).add(_r[_j].strip())
+        for _p in _json.load(open(os.path.join(_pd40, _f40), encoding='utf-8')):
+            if len(_p) > 5 and _p[5] and not (_p[3] or '').strip() and len(_g40.get(_p[5], ())) == 1:
+                _n40 += 1
+    assert _n40 < 50, _n40
+    print('入賞の所属を同じ大会の試合の所属で ok（作業5 40回目）')

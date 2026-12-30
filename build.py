@@ -4995,6 +4995,11 @@ def main():
             lab = b.get('title') or title_of(b.get('weight'))
             if not lab and b.get('champ_holder'):   # 「アトム級・ミネルヴァ・王者決定戦」（title_of は「王者決定戦」を拾わない）
                 lab = re.sub(r'\s*\d+回戦$', '', re.sub(r'[・･]', '', b.get('weight') or ''))
+            # 王座の名前の頭・間の冠スポンサー（「風間印房presents KNOCK OUT-RED…」「株式会社永和presents DEEP☆KICK-70kg…」「(株式会社ファイティングロードPRESENTS)」）は
+            # 王座の名前でないので外す（前からの歴代と別の1本に分かれていた 16本。作業1 の受け箱 565行・作業5 40回目）
+            _nopres = lambda x: (re.sub(r'^(?:株式会社|有限会社)\s*', '', re.sub(r'[^\s・級【】（）()]*?\s*presents\s*[:：]?\s*', '', re.sub(
+                r'[（(【][^（）()【】]*?presents\s*[）)】]', '', x, flags=re.I), flags=re.I).strip()) or x) if x and re.search(r'presents', x, re.I) else x
+            lab = _nopres(lab)
             # 「SBスーパーライト級王座戦」「パンクラス…暫定王座戦」「第2代ZSTフェザー級王者決定戦」「GRACHANライト級暫定王者決定戦」「NJKF王座認定試合」も王座の試合（語の終わりにあるときだけ。
             # 「王者決定戦進出試合」「王座決定リーグ戦」「全沖縄王座決定（トーナメントの各試合）」は入れない。作業5 37回目）
             if not lab or not (re.search(r'タイトルマッチ|王座決定戦|王座統一|防衛戦' + ('|王者決定戦' if b.get('champ_holder') else ''), lab)
@@ -5032,7 +5037,7 @@ def main():
                     r'世界|WMC|WPMF|WBC|S1|ISKA|WKA|WKBA|WPKC|WMF|WMO|UKF|U\.K\.F|ラジャダムナン|ルンピニー|ランシット|インター|イーストアジア|Energy Fight|イノベーション|CMA', x)
                        and not re.search(r'タイトル|決定戦|ルール|ヒジ|回戦|メイン|PRESENTS|kg|^\d+$', x)]
                 if _bp:
-                    lab = ''.join(x.strip() for x in _bp) + lab   # 「WBCムエタイ・インターナショナル」は2つをつなぐ
+                    lab = _nopres(''.join(x.strip() for x in _bp)) + lab   # 「WBCムエタイ・インターナショナル」は2つをつなぐ（冠スポンサーは外す）
             interim = '暫定' in lab
             div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|王者決定戦|タイトルマッチ|王座統一戦|防衛戦|王座戦|王座認定試合|王座認定戦|王座決戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
             div = re.sub(r'(?:初代|第\d+代)\s*', '', div).strip() or div   # 「第2代ZSTウェルター級」「GRACHAN初代ライト級」も同じ王座の歴代に（作業5 37回目）
@@ -5348,6 +5353,23 @@ def main():
                 p[3] = _pgy[(k, re.sub(r'[\s　]', '', p[2] or ''))]
                 _pgn += 1
     print(f'入賞の空の所属を data/podium_gyms.tsv で入れた: {_pgn}（表の行 {len(_pgy)}）')
+    # 入賞の所属が空で、同じ大会の試合に同じ選手ページの試合があり、その試合の所属が1つだけのときは、その所属を入れる
+    # （同じ大会の出典の所属。修斗アマ・新極真・空道・JMMAF・極真 ほか 約1,160行。作業8 の頼み・作業5 40回目）
+    _pbg = 0
+    for k in meta['pd']:
+        _rows = bout_out.get(k) or []
+        if not _rows:
+            continue
+        _gby = collections.defaultdict(set)
+        for r in _rows:
+            for _i, _g in ((1, 16), (3, 17)):
+                if len(r) > _g and r[_i] and (r[_g] or '').strip() and not re.fullmatch(r'(?:フリー|無所属|なし|-|－)', (r[_g] or '').strip()):
+                    _gby[r[_i]].add(r[_g].strip())
+        for p in PODIUM[k]:
+            if len(p) > 5 and p[5] and not (p[3] or '').strip() and len(_gby.get(p[5], ())) == 1:
+                p[3] = next(iter(_gby[p[5]]))
+                _pbg += 1
+    print(f'入賞の空の所属を、同じ大会の同じ選手の試合の所属で入れた: {_pbg}')
     for k in meta['pd']:
         _s, _o = set(), []
         for p in PODIUM[k]:
