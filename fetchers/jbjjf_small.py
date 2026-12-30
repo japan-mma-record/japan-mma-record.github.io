@@ -54,7 +54,7 @@ def write(name, rows):
             w.writerow({k: str(r.get(k) or '') for k in COLS[name]})
 
 
-BAD = re.compile('欠場|棄権|不戦|失格|キャンセル')
+BAD = re.compile('欠場|棄権|不戦|失格|キャンセル|の勝者|の敗者')   # 「2-44の勝者」は相手がまだ決まっていない欄（作業8 2026-12-30）
 
 
 def pairs_only(bouts):

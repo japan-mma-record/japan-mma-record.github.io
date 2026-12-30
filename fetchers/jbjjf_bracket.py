@@ -192,7 +192,7 @@ def usable(bouts):
             continue
         pairs = collections.Counter(frozenset((b['f1'], b['f2'])) for b in l)
         for b in l:
-            if b['winner'] and not re.search('欠場|棄権|不戦|失格|キャンセル', b['f1'] + b['f2']) and pairs[frozenset((b['f1'], b['f2']))] == 1:
+            if b['winner'] and not re.search(r'欠場|棄権|不戦|失格|キャンセル|の勝者|の敗者', b['f1'] + b['f2']) and pairs[frozenset((b['f1'], b['f2']))] == 1:
                 out.append(b)
     return out
 

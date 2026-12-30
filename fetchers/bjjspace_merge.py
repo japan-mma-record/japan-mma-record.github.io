@@ -32,6 +32,19 @@ def meth(s):
         return ''
     a, x, y = m.group(1).lower(), m.group(2), m.group(3)
     return {'points': f'ポイント{x}-{y}', 'submission': '一本', 'decision': 'レフェリー判定', 'dq': '反則', 'advantages': f'アドバンテージ{x}-{y}'}.get(a, '')
+def fix_row(r):
+    """写しの読み違い（作業8 2026-12-30）：相手の欄に、同じ区分の「X No Show, 0–0 Match 2 A def. B … Match 3 W def. L」が続けて入っている行は、
+    最後の「Match N W def. L」の W が勝者の欄と同じ名前のときだけ L を相手にする（違えば None＝入れない）。「Unnamed athlete」（名前の無い選手）との試合も入れない。"""
+    if 'Unnamed athlete' in r['fighter1'] + r['fighter2']:
+        return None
+    wk = 'fighter1' if r['winner'] == '1' else 'fighter2'
+    for a in ('fighter1', 'fighter2'):
+        if ' def. ' in r[a] or re.search(r'Match \d', r[a]):
+            m = re.match(r'\d+ (.+?) def\. (.+?)\s*$', r[a].split('Match ')[-1])
+            if a == wk or not m or k(m.group(1)) != k(r[wk]) or not m.group(2).strip():
+                return None
+            r = dict(r, **{a: m.group(2).strip()})
+    return r
 rows = []
 for fn in sorted(glob.glob(os.path.join(D, 'bjjspace', 'jjfj_*.tsv'))):
     rows += list(csv.DictReader(open(fn, encoding='utf-8'), delimiter='\t'))
@@ -40,7 +53,12 @@ for r in rows:
     eid = EV.get(r['event'])
     if not eid or r['winner'] not in ('1', '2'):
         continue
-    n[eid] = n.get(eid, 0) + 1; no = str(950000 + n[eid])
+    n[eid] = n.get(eid, 0) + 1; no = str(950000 + n[eid])   # 番号は入れない行でも進める（ほかの表の試合の番号を変えないため）
+    # 写しの読み違い（作業8 2026-12-30）：相手の欄に、同じ区分の「X No Show, 0–0 Match 2 A def. B … Match 3 W def. L」が続けて入っている行は、
+    # 最後の「W def. L」の W が勝者の欄と同じ名前のときだけ L を相手にする（違えばこの行は入れない）。「Unnamed athlete」（名前の無い選手）との試合は入れない。
+    r = fix_row(r)
+    if r is None:
+        continue
     f1, f2 = name(r['fighter1'], r['team1']), name(r['fighter2'], r['team2'])
     out.append({'event_id': eid, 'match_no': no, 'fighter1_id': '', 'fighter1': f1, 'fighter2_id': '', 'fighter2': f2, 'winner': r['winner'],
                 'method': meth(r['result']), 'round': '', 'time': '', 'weight': div(r['division']), 'note': '', 'rule': '柔術',
