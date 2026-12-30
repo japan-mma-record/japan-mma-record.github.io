@@ -300,6 +300,30 @@ def main():
         if len((r.get('kana') or '').split()) == 2:
             KKR.append({'name_ja': r['name'], 'reading': rom(r['kana'].split()[0]) + ' ' + rom(r['kana'].split()[1])})
     print('King of Kids の表だけに出た日本語名の選手', nkk)
+    # JBJJF の 2011〜2015年のエントリーリスト（作業2 が保存サイトで読んだ data/team/work/jbjjf_entry_readings.tsv を
+    # fetchers/jbjjf_old_entries.py で日付つきにした data/jbjjf_entries/entrants_old.tsv）。読みは無い。
+    # 足し方はブルテリアの表と同じ（かなだけ・異体字違い・同じ所属に同じ名字の名前は新しく足さない。所属の書き方違いも足さない。作業10 2026-12-30）
+    nold = 0
+    for r in tsv('jbjjf_entries/entrants_old.tsv'):
+        g = (r.get('gym') or '').strip()
+        k = re.sub(r'[\s　・･]', '', r.get('name') or '')
+        if not (g and JP.search(k) and len(k) >= 3 and re.search(r'[一-鿿々]', k)):
+            continue
+        _new = k not in jp
+        if _new:
+            if _fk(k) in _have or _sur.get((k[:2], _gk(g))):
+                continue
+            nold += 1
+        elif _have[_fk(k)] > 1:
+            continue
+        # もういる人には、英字だけの所属（「TATORU」「FREE」）は足さない。「タトル」の人の日本語の所属が「TATORU」に変わらないように
+        if not _new and not JP.search(g) and any(JP.search(t) for t in jp[k]['teams']):
+            pass
+        elif not any(_gk(t) == _gk(g) or set(tks(t)) & set(tks(g)) for t in jp[k]['teams']):
+            jp[k]['teams'].add(g)
+        if r.get('division'):
+            ENT.append((k, r.get('date') or '', r['division'], 'jbjjf_old_entry'))
+    print('JBJJF の 2011〜2015年のエントリーリストだけに出た日本語名の選手', nold)
     # 大会の公式ページに名前と読み（かな・ローマ字）が並んで載っている選手（King of Kids・ブルテリアのキッズ大会・デラヒーバカップなど。
     # data/bjj_readings.tsv：name_ja, reading〔姓 名〕, source_url。作業H 2026-12-15 5回目）。JBJJF の公式結果のローマ字と同じに使う
     nr = 0
