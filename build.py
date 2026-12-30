@@ -3314,6 +3314,7 @@ SAMEDAY_NAME = []   # 大会名の訂正で、同じ日の大会のまとめで�
 FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
 SDBIRTH = {}
 SBGYM = []
+BXONLY = set()   # ボクシングだけの選手ページの番号（「ボクシング|名前」から作ったもの。aliases.tsv で名前を変えない。作業5 42回目）
 OFFVID = {}   # 公式の結果ページの試合動画（大会id, 試合番号, 選手1の名前）→ URL
 GNAME = lambda x: x
 
@@ -3843,6 +3844,7 @@ def main():
                     nid = 'n' + hashlib.md5(('ボクシング|' + n).encode()).hexdigest()[:9]
                     b[f'fighter{k}_id'] = nid
                     fighters.setdefault(nid, _pn)
+                    BXONLY.add(nid)
     # 選手番号のない名前にも選手ページを作る（同じ名前の試合を名前だけでまとめる。番号は n＋名前から作る）
     for e in ev:
         for b in bouts[e['event_id']]:
@@ -3903,9 +3905,17 @@ def main():
     print(f'海外の記録サイトの選手番号でつないだ外国人選手: {_nm}組・分けた同じ名前の別の人: {_ns}人')
     for x in _sdlog[:40]:
         print('   ', *x)
+    _bxna = []
     for fid0, nm0 in list(fighters.items()):
         if isinstance(nm0, str) and alias(nm0) != nm0:
+            # ボクシングだけの選手ページ（上の「ボクシング|名前」の番号）は、aliases.tsv（ほかの競技の名前のそろえ）で名前を変えない。
+            # 大橋秀行（ボクシングの世界王者）が キングダムの MMA の行「大橋秀行→大橋秀幸」で、伊藤俊介（日本ライト級王者）が 柔術の行「伊藤俊介→伊藤俊亮」で、
+            # ボクシングの選手ページの名前が別の字になっていた（試合の名前は元のまま）。ボクシングの同じ人の書き方は data/boxing/person.tsv で書く（作業5 42回目）
+            if fid0 in BXONLY:
+                _bxna.append(f'{nm0}→{alias(nm0)}')
+                continue
             fighters[fid0] = alias(nm0)   # 選手名簿の名前も data/aliases.tsv の書き方にそろえる
+    print(f'ボクシングだけの選手ページで aliases.tsv の名前に変えなかった: {len(_bxna)}', ' / '.join(_bxna[:60]))
     bjj_set = set(site.get('bjj_promotions') or []) | set(site.get('grappling_promotions') or [])
     ndup = 0
     for e in ev:
@@ -4033,8 +4043,11 @@ def main():
             # ボクシングの世界戦・OPBF の海外の選手は国名を所属の欄に出す（ユーザーの指示 2026-12-19 15:10「世界タイトル、東洋太平洋の外人は国名」。
             # ほかの団体では国名だけの所属は空にしている〔gym_cut〕ので、ボクシングの大会〔bx・bj・bo・bs〕だけそのまま。作業6）
             gv = g0.strip() if re.match(r'b[xjos]\d', eid0 or '') and GYM_COUNTRY.fullmatch(g0.strip()) else GNAME(g0)
-            GYM.setdefault((eid0, mno0, k0), gv)
-            GYM.setdefault((eid0, '', k0), gv)
+            # aliases.tsv で別の名前に変わる選手でも、試合の名前がそのまま（ボクシングの大会など）のときに当たるよう、元の名前でも引けるようにする
+            # （大橋秀行〔ボクシング〕が aliases.tsv の 大橋秀行→大橋秀幸〔キングダムの MMA〕で 大橋秀幸 の鍵になり、世界戦 7試合の所属 ヨネクラ が空だった。作業5 42回目）
+            for _kk in dict.fromkeys((k0, re.sub(r'\s', '', nm0))):
+                GYM.setdefault((eid0, mno0, _kk), gv)
+                GYM.setdefault((eid0, '', _kk), gv)
     # ローマ字だけで載っている入賞者（IBJJF の公式結果など）を、日本語の名前が分かっている選手（data/en_links.tsv：
     # 同じローマ字の名前と日本語の名前が並んで載っている出典から作った対応表）なら日本語の名前にする。
     # そうしないと、日本の選手の入賞が選手ページに付かない（管理者の指示 2026-12-16「選手の戦績にIBJJF ASIAの結果が反映されてない人が多い」）。
