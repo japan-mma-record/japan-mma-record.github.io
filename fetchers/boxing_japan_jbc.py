@@ -269,6 +269,12 @@ def monthly(srcs):
         for r in T[kind]:
             if r['date'][:7] in months and id(r) not in hit:
                 msgs.append(f"報告書に無い（海外・日付の違い・報告書の抜け） {kind} {r['date']} {r.get('venue', '')} {r['fighter1']} {r['fighter2']} {r['title']}")
+    # 前の回に「（新）」で足した試合は、次の回には表（bouts.tsv）にあるので見出しの読みでなく表の行として読まれ、印が消えて
+    # 次の parse で表から落ちていた（2026-12-23 柴田尊文 vs 小林孝彦。作業5 2026-12-30 35回目）。前の回の印を残す
+    old = {(r['kind'], r['date'], frozenset((J.nk(r['fighter1']), J.nk(r['fighter2'])))) for r in J.read_tsv(OUT) if r['title'].endswith('（新）')}
+    for r in rows:
+        if (r['kind'], r['date'], frozenset((J.nk(r['fighter1']), J.nk(r['fighter2'])))) in old and not re.search(r'（(?:新|候補)）$', r['title']):
+            r['title'] += '（新）'
     keep = [r for r in J.read_tsv(OUT) if r['date'] not in days]
     rows = sorted(keep + rows, key=lambda o: (o['date'], o['kind'], o['weight'], o['fighter1']))
     with open(OUT, 'w', encoding='utf-8', newline='') as fp:

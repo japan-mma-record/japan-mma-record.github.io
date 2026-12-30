@@ -192,6 +192,9 @@ def en_method(m):
 def title_of(w):
     """階級の欄に書かれたタイトルマッチなどの文字を取り出す（titles.tsv にないもの用）。"""
     w2 = re.sub(r'(キング|クイーン)・オブ・(?=パンクラス)', '\\1\x02オブ\x02', w or '')
+    # かぎかっこの中の「・」では区切らない（「「SHOOT BOXING CENTRAL・ワンデートーナメント」次期挑戦者決定トーナメント」が
+    # 「ワンデートーナメント」次期…」に切れていた。作業5 2026-12-30 35回目）
+    w2 = re.sub(r'[「『][^「」『』]*[」』]', lambda m: m.group(0).replace('・', '\x02'), w2)
     ps = [x.replace('\x02', '・') for x in w2.split('・')]
     for i, x in enumerate(ps):
         # 「ネオブラッド・トーナメント決勝戦」「キング・オブ・パンクラス・タイトルマッチ」のように、前の区切り（階級・ルールでない名前）と
@@ -207,7 +210,7 @@ def title_of(w):
         # （「王座」だけを拾ってタイトルマッチの印にしていた。パンクラス 5・KROSS×OVER 1。作業12 から・作業5 2026-12-26）
         if re.search(r'王座$', x) and not re.search(r'戦|マッチ', x) and i + 1 < len(ps) and re.search(r'挑戦者決定|決定戦|防衛戦|統一戦', ps[i + 1]):
             x = x + ps[i + 1]
-        if re.search(r'タイトルマッチ|王座|挑戦者決定|選手権試合|GP決勝|グランプリ決勝|トーナメント決勝|防衛戦', x) and len(x) <= 40:
+        if re.search(r'タイトルマッチ|王座|挑戦者決定|選手権試合|GP決勝|グランプリ決勝|トーナメント決勝|防衛戦', x) and (len(x) <= 40 or len(x) <= 60 and re.search(r'[「『]', x)):
             x = re.sub(r'\s*\d+分\d*R?.*$|\s*\d+分1本勝負.*$', '', x).strip()
             x = re.sub(r'^(?:アマチュア)?(?:キック|ボクシング|MMA)\s*[(（]', '', x).strip(' )）')
             # 「AWA世界選手権試合(60分1本勝負)」「準決勝:2分3+1R」の試合時間を外した残りのかっこ・「:」（11試合。作業5 2026-12-26）
@@ -2440,6 +2443,8 @@ def load():
             b['time'] = methods.time(b.get('time'))       # 時間の書き方をそろえる（「2分43秒」→「2:43」など）
             if re.fullmatch(r'[1-9]R', str(b.get('round') or '').strip()):
                 b['round'] = str(b['round']).strip()[0]   # 「1R」→「1」（WARDOG の結果ページの書き方）
+            if re.fullmatch(r'(?i)EXR?|延長R', str(b.get('round') or '').strip()):
+                b['round'] = '延長'   # 英語の略「EXR」（RESILIENCE08 など）は「延長」にそろえる（作業5 2026-12-30 35回目）
             if b.get('winner') == 'draw' and (b.get('method') or '').strip() == '時間切れ':
                 b['method'] = '引き分け（時間切れ）'
             # 引き分けの試合の決まり手が「判定1-1」「判定0-1（29-29・…）」だけのときは「引き分け（判定1-1）」の形にそろえる（2026-12-07）

@@ -260,8 +260,20 @@ def parse(src):
     for t in allp:
         PAGE.setdefault(W.nk(re.sub(r'\s*\(.*', '', t)), t)
     for m in man:
-        if any(W.days(o['date'], m['date']) <= 2 and {person(m['fighter1'], m['date']), person(m['fighter2'], m['date'])} == {person(o['fighter1'], o['date']), person(o['fighter2'], o['date'])} for o in out):
+        hit = [o for o in out if W.days(o['date'], m['date']) <= 2 and {person(m['fighter1'], m['date']), person(m['fighter2'], m['date'])} == {person(o['fighter1'], o['date']), person(o['fighter2'], o['date'])}]
+        if hit:
             print('手で足した行は、もう記事の戦績表にある', m['date'], m['fighter1'], m['fighter2'])
+            # 記事の戦績表の行に無い細かさ（「判定」だけの行の票の数・空の会場・R・時間）は手の行から入れる。勝者が同じ向きで合うときだけ
+            # （1988-05-19 大和武士 vs 金並英男 の「判定3-0」が記事に載ったとき「判定」になっていた。作業5 2026-12-30 35回目）
+            o = hit[0]
+            sw = person(m['fighter1'], m['date']) != person(o['fighter1'], o['date'])
+            mw = {'1': '2', '2': '1'}.get(m.get('winner'), m.get('winner')) if sw else m.get('winner')
+            if mw == o['winner'] and o['date'] == m['date']:
+                if m.get('method') and o['method'] and not re.search(r'\d', o['method']) and re.search(r'\d', m['method']) and m['method'].startswith(o['method']):
+                    o['method'] = m['method']
+                for c in ('venue', 'round', 'time'):
+                    if not o[c] and m.get(c) and (c == 'venue' or o['method'] == m.get('method')):
+                        o[c] = m[c]
             continue
         o = {c: m.get(c, '') or '' for c in COLS}
         for n in '12':
