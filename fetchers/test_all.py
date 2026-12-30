@@ -2910,3 +2910,8 @@ if os.path.exists(_cj36):
     assert all(l for p, d, l in _c37b), [d for p, d, l in _c37b if not l][:5]
     assert any(c[1] == 'e05120' and c[3] == '森興二' for p, d, l in _c37b for c in l), 'ZST 王者決定戦'
     print('王座戦・王者決定戦の歴代王者と空の歴代 ok（作業5 37回目）')
+# 同じ選手が別の日の「王座決定戦」で取り直したのは新しい戴冠（淵上誠 OPBF ミドル級 2011-12-12 と 2012-10-12。作業5 38回目）
+if os.path.exists(_cj36):
+    _fc = [c for p, d, l in _c37b if p == 'boxing_opbf' and d == 'OPBF東洋太平洋ミドル級' for c in l if c[3] == '淵上誠']
+    assert [c[0] for c in _fc] == ['2011-12-12', '2012-10-12'], _fc
+    print('王座決定戦で取り直した同じ王者 ok（作業5 38回目）')
