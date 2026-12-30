@@ -37,6 +37,9 @@ def ja_canon(s):
     # 「ぺサード」（ひらがなの「ぺ」）・全角の「ｋｇ」なども読めるように（作業D 2026-12-14）
     s0 = s
     s = unicodedata.normalize('NFKC', s).replace('ぺ', 'ペ').replace('べ', 'ベ')
+    # 「白帯 20キロ以下」（スプラッシュのキッズの大会）の「キロ」は kg と同じ（前は体重が落ちて、ほかの体重の区分と1つにまとまっていた。作業8 2026-12-30）
+    s = re.sub(r'(?<=\d)\s*キロ', 'kg', s)
+    s = re.sub(r'(\d),(\d{1,2})\s*kg', r'\1.\2kg', s)   # 「ジュニア1白帯 -30,20 kg」（PEACE CUP。小数点がカンマ。作業8 2026-12-30）
     kg = (re.search(r'[（(]([^）)]*(?:kg|lb|ｋｇ)[^）)]*)[）)]', s, re.I) or [None, ''])[1]
     t = re.sub(r'[（(][^）)]*[）)]', '', s)
     t = re.sub(r'[■□●◆※\s　・/／]', '', t) if False else re.sub(r'[■□●◆\s　・]', '', t)
@@ -53,9 +56,15 @@ def ja_canon(s):
             if j == 'マスター' and m.group(1) and int(m.group(1)) >= 30:   # 「マスター36」（年齢で書いたもの）は「マスター2」
                 age = j + str(MAGE.get(int(m.group(1)), int(m.group(1))))
             # 「ティーン2-3」「ジュニア3・ティーン1」のように年代がまたがる合同の区分（ブルテリアキッズオープンなど。作業F 2026-12-14）
-            m2 = re.match(r'(?:-(\d)(?![\d.]|kg)|・?(ジュニア|ティーン|ピーウィー|キッズ)(\d))', t2[m.end():]) if m.group(1) else None
+            m2 = re.match(r'(?:-(\d)(?![\d.]|kg)|・?(ジュニア|ティーン|ピーウィー|キッズ|ミリン|インファンティウ)(\d))', t2[m.end():]) if m.group(1) else None   # 「ミリン2・インファンティウ1」（JJFJ。作業8 2026-12-30）
             if m2:
                 age += ('-' + m2.group(1)) if m2.group(1) else ('・' + m2.group(2) + m2.group(3))
+            # 「ミリン・インファンティウ白・黄帯」「プレミリン・ミリン白帯」（JJFJ のキッズの2つの年代の合同の区分）は、前は最初の年代だけになり、
+            # 「ミリン白/黄帯」の区分と1つにまとまって優勝が2人に見えていた（作業8 2026-12-30）
+            elif not m.group(1) and j in ('プレミリン', 'ミリン', 'インファンティウ'):
+                m3 = re.match(r'(ミリン|インファンティウ|インファンチウ|ジュブナイル|ジュベニウ)(?!\d)', t2[m.end():])
+                if m3:
+                    age += '・' + ('インファンティウ' if m3.group(1).startswith('インファン') else 'ジュブナイル' if m3.group(1).startswith('ジュ') else m3.group(1))
             break
     belts = []
     t2 = re.sub(r'(?<=[白灰黄橙緑青紫茶黒])&(?=[白灰黄橙緑青紫茶黒])', '/', t2)   # 「女子/黒＆茶＆紫帯」は「黒/茶/紫帯」（前は最後の「紫帯」だけになっていた。作業H 2026-12-15 5回目）
@@ -79,6 +88,18 @@ def ja_canon(s):
         age = m.group(0)
     if not age and (m := re.search(r'\d{1,2}[〜~]\d{1,2}歳', t2)):   # ADCC の「男子 15〜18歳 ビギナー -65kg」
         age = m.group(0).replace('~', '〜')
+    if not age and (m := re.search(r'(?<![\d.])(\d{1,2})(?:[-〜~](\d{1,2}))?[歳才](?!以上|以下|代)', t2)):   # 「白帯/8-9才」「白帯/10才」（NEWAZA WORLD OPEN 2012。作業8 2026-12-30）
+        age = m.group(1) + ('〜' + m.group(2) if m.group(2) else '') + '歳'
+    # 「キッズ柔術 8-9歳重量級」「キッズグラップリング 12歳重量級」（NRC）・「女子キッズ（キッズ3）」「女子キッズ（インファント）」（AJP）は、
+    # 前は年齢が落ちて、ほかの年齢の同じ階級と1つにまとまっていた（作業8 2026-12-30）
+    if age == 'キッズ' and (m := re.search(r'(?<![\d.])(\d{1,2})(?:[-〜~](\d{1,2}))?歳(?!以上|以下)', t2)):
+        age = 'キッズ' + m.group(1) + ('〜' + m.group(2) if m.group(2) else '') + '歳'
+    elif age == 'キッズ' and (m := re.search(r'[（(](キッズ\d|インファント)[）)]', s)):
+        age = 'キッズ（' + m.group(1) + '）'
+    # 「アダルト茶帯 146-160LBS」（マリアナスプロジャパン2018 の体重のポンドの区分。前は落ちて、茶帯の区分が1つになっていた。作業8 2026-12-30）
+    lbs = (re.search(r'(\d{2,3}(?:-\d{2,3})?|\d{2,3}\+?)\s*LBS', s, re.I) or [None, ''])[1]
+    if lbs and not kg:
+        kg = lbs + 'lbs'
     # 同じ階級に部門がいくつもある大会（コンバットレスリングの「スタンドの部・グランドの部・3年未満の部」、「クラスA・B・C」、DEEP X の「リアルキング・フューチャーキング」など）は、
     # 部門の名前を残す（前は落ちて、1つの区分に優勝が何人もいるように見えていた。作業H 2026-12-15 3回目）
     ex, kgn = [], ''
@@ -92,7 +113,9 @@ def ja_canon(s):
     for r_, f_ in ((r'デスマッチトーナメント', lambda m: m.group(0)), (r'(スタンド|グランド|寝技)の部', lambda m: m.group(0)), (r'(?:競技歴)?([一二三四五1-5])年未満(?:の部)?', lambda m: str('一二三四五'.find(m.group(1)) + 1 or m.group(1)) + '年未満の部'),
                    (r'クラス([A-Ca-c])(?![a-z])', lambda m: 'クラス' + m.group(1).upper()), (r'チャレンジトーナメント|チャンピオンシップ|リアルキング|フューチャーキング|おやじクラス|エリート|プログレス', lambda m: m.group(0)), (r'ジャケット|ネイキッド', lambda m: m.group(0)),   # 修斗グラップリングの道着あり・なし
                    
-                   (r'U-?(\d{2})(?!\d)', lambda m: 'U' + m.group(1)), (r'団体戦', lambda m: m.group(0))):
+                   (r'U-?(\d{2})(?!\d)', lambda m: 'U' + m.group(1)), (r'団体戦', lambda m: m.group(0)),
+                   # 「抑え込みルール」（NRC のキッズ）・コンバットレスリングの「ベテラン1」「マスターA」は、前は落ちて、同じ階級のほかの部門と1つにまとまっていた（作業8 2026-12-30）
+                   (r'抑え込みルール', lambda m: m.group(0)), (r'セクション\d', lambda m: m.group(0)), (r'ベテラン(?:[1-9A-E](?![\d.]))?', lambda m: m.group(0)), (r'(?<=マスター)([A-C])(?![a-z])', lambda m: 'クラス' + m.group(1))):
         m = re.search(r_, t2)
         if m:
             ex.append(f_(m))
@@ -100,9 +123,9 @@ def ja_canon(s):
     m = re.search(r'([^\d]*?)級', t2)
     seg = t2
     # 「オープンクラスライト」「オープンクラス（ヘビー）」「オープンヘビー」：体重で2つに分かれた無差別（作業D 2026-12-15）
-    mo = re.search(r'(?:オープン(?:クラス)?|(?:アブソルート|無差別)級?)[\s　]*[（(]?[\s　]*(ライト|ヘビー)(?!フェザー)', s)
+    mo = re.search(r'(?:オープン(?:クラス)?|(?:アブソルート|無差別)級?)[\s　]*[（(]?[\s　]*(ライト|ヘビー|軽量級|重量級)(?!フェザー)', s)
     if mo:
-        wt = 'オープンクラス ' + mo.group(1)
+        wt = 'オープンクラス ' + {'軽量級': 'ライト', '重量級': 'ヘビー'}.get(mo.group(1), mo.group(1))   # 「茶帯オープンクラス（軽量級）／（重量級）」（作業8 2026-12-30）
     elif re.search(r'帯\s*ライトオープン', s):   # 「アダルト黒帯ライトオープンクラス」
         wt = 'オープンクラス ライト'
     for j, r in JWT if not wt else []:
@@ -115,18 +138,25 @@ def ja_canon(s):
             wt = m.group(0).replace('＋', '+')
     if not wt and '体重無制限' in t2:
         wt = '体重無制限'
-    if not wt and not kg and (m := re.search(r'(?:軽中|軽|中|重)量級[A-D]?', t2)):   # 「女子紫茶黒帯 軽量級」「キッズ ミリン 中量級」
+    if not wt and not kg and (m := re.search(r'(?:軽中|軽重|軽|中|重)量級[A-D]?', t2)):   # 「女子紫茶黒帯 軽量級」「キッズ ミリン 中量級」
         wt = m.group(0)
     if wt and not kg and wt[-1:] in '級ス' and (m := re.search(r'(?:[-~～+＋]\s*)?\d+(?:\.\d+)?\s*kg(?:未満|以下|以上|超)?', re.sub(r'合計[^ ]*', '', t2), re.I)):
         kg = m.group(0).replace('＋', '+')   # 「フェザー級 -62kg」「ミドル（年代） 74kg」のように、階級の名前と体重が並ぶもの
+    # 「キンダーガーテン白帯 ライト級 B」（SJJIF ワールド 2015〜2017年のキッズの、同じ階級の2つ目の山）は、前は「B」が落ちて1つ目の山と1つにまとまり、
+    # 優勝が2人に見えていた（作業8 2026-12-30）
+    if wt and wt.endswith('級') and (mb := re.search(r'級\s*([A-D])\s*$', s)):
+        wt += ' ' + mb.group(1)
     if not (age or belt or wt):
         return s0
+    if 'グラップリング' not in t2 and re.match(r'grap+l+ing', t2, re.I):   # 「GRAPLLING/マスター青帯/紫帯プルーマ級」（COPA DE SAITAMA。前は柔術の同じ区分とまざっていた。作業8 2026-12-30）
+        t2 = 'グラップリング' + t2
     nogi = ('修斗グラップリング' if '修斗グラップリング' in t2 else 'Giグラップリング' if 'Giグラップリング' in t2 else 'グラップリング') if 'グラップリング' in t2 else 'ノーギ' if re.search(r'ノーギ|no-?gi', t2, re.I) else ''   # 道着とグラップリングを同じ大会で行うローカル大会（作業F 2026-12-14）
     if not nogi and re.search(r'[（(]ノーギ[）)]', s):   # 「ADCC部門（ノーギ） アダルトアドバンス」
         nogi = 'ノーギ'
     if 'パラ柔術' in t2:
         nogi = 'パラ柔術 ' + nogi
-    head = nogi + ('女子' if fem else '') + age + (belt + '帯' if belt else '') + lvl + ''.join('・' + x for x in ex)
+    # 「男女混合 ミリン・インファンティウ白・黄帯 -32kg」（JJFJ のキッズ）は、前は「男女混合」が落ちて男子の同じ区分と1つにまとまっていた（作業8 2026-12-30）
+    head = nogi + ('男女混合' if '男女混合' in t2 and not fem else '女子' if fem else '') + age + (belt + '帯' if belt else '') + lvl + ''.join('・' + x for x in ex)
     kg = kg or kgn
     return (head.lstrip('・') + (' ' + wt if wt else '') + (f'（{kg}）' if kg else '')).strip()
 
