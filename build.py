@@ -5300,6 +5300,19 @@ def main():
         pdn[ev_by_id[k]['promotion']] += len(PODIUM[k])
     meta['pdn'] = dict(pdn)   # 団体ごとの入賞の数（団体の一覧に出す）
     os.makedirs(os.path.join(OUT, 'pd'), exist_ok=True)
+    # 同じ大会・同じ区分・同じ順位で、同じ選手ページの入賞が2行あるもの（別の出典の名前の書き方違い：ADCC JAPAN の公式の「Hikaru Sakamoto」とパラエストラのブログの「坂本輝」など）は1行にする（作業8 2026-12-30）
+    _pdd = 0
+    for k in meta['pd']:
+        _s, _o = set(), []
+        for p in PODIUM[k]:
+            _q = (p[0], str(p[1]), p[5]) if len(p) > 5 and p[5] else None
+            if _q and _q in _s:
+                _pdd += 1
+                continue
+            _s.add(_q)
+            _o.append(p)
+        PODIUM[k][:] = _o
+    print(f'同じ大会・区分・順位で同じ選手ページの入賞の二重を外した: {_pdd}')
     for k in meta['pd']:
         with open(os.path.join(OUT, 'pd', f'{k}.json'), 'w', encoding='utf-8') as fp:
             json.dump([p[:3] + [gym_show(GNAME((p[3] or '').strip()))] + p[4:] if len(p) > 3 else p for p in PODIUM[k]], fp, ensure_ascii=False, separators=(',', ':'))   # 所属の書き方をそろえる（「フリー」は空に）

@@ -167,6 +167,12 @@ def div_ja(raw):
     s = str(raw or '').strip()
     if not s:
         return s
+    # ADCC JAPAN の英語の区分（パラエストラのブログの写し「Male +18 Years Old (Intermediate) / -76 kg」・JBJJF の ADCC 予選の「Woman -59.9kg」）は、
+    # 公式の日本語の区分（「男子 インターミディエイト -76kg」）と同じ書き方に（前は英語のまま別の区分になり、同じ入賞が2つ出ていた。作業8 2026-12-30）
+    m = re.fullmatch(r'(Male|Female|Men|Women|Woman)\s*(?:\+?18\s*Years\s*Old\s*)?(?:\((Beginner|Intermediate|Professional|Pro|Advanced)\))?\s*/?\s*([-+]\s*\d+(?:\.\d+)?)\s*kg', s, re.I)
+    if m:
+        lv = {'beginner': 'ビギナー', 'intermediate': 'インターミディエイト', 'professional': 'プロフェッショナル', 'pro': 'プロフェッショナル', 'advanced': 'アドバンス'}.get((m.group(2) or '').lower(), '')
+        return div_ja(('女子 ' if m.group(1).lower().startswith(('f', 'wo')) else '男子 ') + (lv + ' ' if lv else '') + m.group(3).replace(' ', '') + 'kg')
     if re.search(r'[ぁ-んァ-ヶ一-龥]', s):
         if '階級別' in s:
             # ジムの戦績に「アダルト紫帯 階級別 優勝」とだけあって階級が書かれていないもの。前は「アダルト紫帯」になり、同じ順位の無差別級の入賞と1つにまとまっていた（作業D 2026-12-15 11回目）
