@@ -13,7 +13,7 @@
 使い方: python3 fetchers/romaji_left.py   （先に python3 fetchers/en_links.py で en_links.tsv を作り直しておく）
   → data/team/work/romaji_left.tsv（count, name_en, team, promotions, belts, first, last, jp_name）と、標準出力に数
 """
-import collections, csv, os, re, sys
+import collections, csv, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
@@ -46,6 +46,9 @@ def jpname(n):
 def main():
     linked = {(r['promotion'], re.sub(r'\s+', ' ', r['name_en']).strip(), r['team']) for r in tsv('en_links.tsv')}
     linked_teams = {r['team'].strip().lower() for r in tsv('en_links.tsv') if r['team']}
+    # build.py の enja() と同じく、団体・姓と名の順番・所属の空白や記号の違いを見ずに引く（「Now Or  Never」と「Now Or Never」など。作業10 2026-12-30）
+    _lk = lambda n, t: (' '.join(sorted(re.findall(r'[a-z]+', unicodedata.normalize('NFKD', n or '').encode('ascii', 'ignore').decode().lower()))), re.sub(r'[\W_]', '', (t or '').lower()))
+    linked2 = {_lk(r['name_en'], r['team']) for r in tsv('en_links.tsv') if r.get('name_ja')}
     alias_en = {r['name'].strip().lower() for r in tsv('gym_aliases.tsv') if r.get('to') and JP.search(r['to']) and not JP.search(r['name'])}
     teams = load_teams()
     tier_cache = {}
@@ -81,7 +84,7 @@ def main():
     agg = collections.defaultdict(lambda: {'n': 0, 'p': collections.Counter(), 'b': set(), 'd': []})
     total = collections.Counter()
     for p, en, t, d, div in rows:
-        if (p, en, t) in linked:
+        if (p, en, t) in linked or _lk(en, t) in linked2:
             continue
         total['ローマ字のまま'] += 1
         if not japan(t):
