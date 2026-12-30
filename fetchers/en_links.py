@@ -497,6 +497,10 @@ def main():
             part = [h for h in hits if kj(h) < len(h)]
             if len({old(h) for h in full}) == 1 and all(not re.search(r'[一-龥々]', h) or h[0] == full[0][0] for h in part):
                 hits = [max(full, key=lambda h: (len(jp[h]['teams']), h))]
+        if len(hits) > 1 and len({root(h) for h in hits}) == 1:
+            # 書き方違いの同じ人（aliases.tsv・same_person.tsv で1人にまとめた「井原京輔→伊原京輔」など）は1人と数える（作業10 2026-12-31）
+            r0 = root(hits[0])
+            hits = [r0 if (r0 in hits or r0 in jp) else max(hits, key=lambda h: (len(jp[h]['teams']), h))]
         if len(hits) == 1 and not born(nk, t, root(hits[0])):   # 同じジム・同じ読みでも、キッズの区分の年が合わない（別の子、または親子。作業H 2026-12-16 10回目）
             if os.environ.get('EN_DEBUG'):
                 print('年が合わない', en, t, hits[0], conv(ER[(nk, t)]), _cj.get(root(hits[0])), sep='\t')
