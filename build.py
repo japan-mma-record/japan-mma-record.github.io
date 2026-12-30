@@ -4424,6 +4424,9 @@ def main():
     for _r in read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'readings.tsv')) + read_tsv(os.path.join(DATA, 'bjj_readings.tsv')):
         if _r.get('reading') and _jpn(_r.get('name_ja')) and len(_rdk(_r['reading']).split()) >= 2:
             _rd2j[_rdk(_r['reading'])].add(re.sub(r'[\s　]', '', _r['name_ja']))
+    for _r in read_tsv(os.path.join(DATA, 'en_links.tsv')):   # つなぐ表（名前と所属で確かめた組）の英字の名前も読みとして使う（所属は下で試合の所属と照らす）
+        if _r.get('name_en') and _jpn(_r.get('name_ja')) and len(_rdk(_r['name_en']).split()) >= 2:
+            _rd2j[_rdk(_r['name_en'])].add(re.sub(r'[\s　]', '', _r['name_ja']))
     _j2f = collections.defaultdict(set)
     _fg2 = collections.defaultdict(set)
     _fhist = collections.defaultdict(list)
@@ -4437,7 +4440,7 @@ def main():
                     if len(r) > g and r[g]:
                         _fg2[r[n]].add(gkey(GNAME(r[g])))
                     _fhist[r[n]].append([_dt[k], k, r[9] or '', ''])
-    _ibk = {e['event_id'] for e in ev if e.get('promotion') == 'ibjjf'}
+    _ibk = {e['event_id'] for e in ev if e.get('promotion') in ('ibjjf', 'jjfj')}
     nrd = 0
     _RDLINK.clear()
     for k, rows in bout_out.items():
@@ -4464,7 +4467,7 @@ def main():
                 _RDLINK.append((k, r[0], r[n + 1], r[g], r[n], f, next(iter(js))))
                 r[n] = f
                 nrd += 1
-    print(f'IBJJF のトーナメント表のローマ字の選手を、JBJJF の読みと所属で日本語名の選手ページにつないだ: {nrd:,}人分')
+    print(f'IBJJF・JJFJ のトーナメント表のローマ字の選手を、JBJJF の読み・つなぐ表と所属で日本語名の選手ページにつないだ: {nrd:,}人分')
     # 決勝の勝ち負けと優勝・準優勝の突き合わせ（bjjsame.finals。作業H 2026-12-16 7回目）：
     #   同じ大会・同じ区分の同じ名前の選手は、試合も入賞の選手ページにつなぐ（同じ名前の別の人が2人出ている大会で、試合だけもう1人のページに付いていた）。
     #   「クレイグ・ハッチソン」（記事の試合）と「Craig Hutchison」（公式の結果）のように書き方が違う同じ人のページは1つにする

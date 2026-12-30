@@ -32,7 +32,8 @@ def ekey(s):
     s = re.sub(r'\s', '', unicodedata.normalize('NFKC', s or ''))
     for w in ('ブラジリアン', '柔術', 'トーナメント', '選手権', '大会', '&シニア'):
         s = s.replace(w, '')
-    return s
+    # エントリーリストの見出しの書き方違い（「第9回全日本マスターズ選手権大会」「第２回全日本NO-GI選手権」。作業8 2026-12-30）
+    return re.sub('(?i)no-?gi', 'ノーギ', s).replace('マスターズ', 'マスター')
 
 
 def main():
