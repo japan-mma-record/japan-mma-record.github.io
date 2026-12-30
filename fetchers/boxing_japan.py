@@ -303,7 +303,10 @@ def parse(src):
     import boxing_japan_jbc as JB
     JB.new_rows(out, CFG['kind'], G.COUNTRY)
     JB.apply(out, CFG['kind'])
-    for o in mans:
+    mid = {id(o) for o in mans}
+    for o in out:   # 時間は全部の行、会場は手で足した行だけ（作業5 2026-12-30 35回目）
+        if id(o) not in mid and (o['time'] or not o['round'] or not re.search('KO', o['method']) or '終了' in o['method']):
+            continue
         # 手で足した行（名鑑など）の空の会場・時間を、選手の記事の本文のその日の文から（作業5 2026-12-21 7回目）。相手の名前（名字）が同じ文にあるときだけ
         ss = []
         for a, b in (('1', '2'), ('2', '1')):
@@ -311,13 +314,13 @@ def parse(src):
             opp = re.split(r'[・ 　]', o['fighter' + b])[-1]
             opp = opp[:2] if re.match(r'^[一-龥々]{3,}$', opp) else opp
             ss += [q for q in I.get((pg, o['date']), []) if pg and opp in re.split(r'\d+月\s?\d+日', q[:220])[0 if not re.match(r'\s*(?:\d{4}年)?\d+月', q) else 1]]
-        if ss and not o['venue']:
+        if ss and not o['venue'] and id(o) in mid:
             v = re.sub(r'^.*(?:選ばれ|連勝で|[都道府県市区]の)', '', W.prose_venue(ss))
             v = {'大学講堂': ''}.get(v, v)   # 「日本大学講堂」の頭が切れたもの
             if v:
                 o['venue'] = W.jploc_pref(v, [])
                 nman[0] += 1
-        if ss and not o['time'] and o['round'] and re.search('KO', o['method']):
+        if ss and not o['time'] and o['round'] and re.search('KO', o['method']) and '終了' not in o['method']:
             ts = {f'{int(x[1])}:{int(x[2] or 0):02d}' for q in ss for x in [re.search(rf"(?<!\d){o['round']}(?:回|R|ラウンド)(?:目)?(?:[にで]?)\s*(\d)分(?:(\d+)秒)?", re.split(r'\d+月\s?\d+日', q[:260])[0 if not re.match(r'\s*(?:\d{4}年)?\d+月', q) else 1])] if x}
             if len(ts) == 1:
                 o['time'] = ts.pop()

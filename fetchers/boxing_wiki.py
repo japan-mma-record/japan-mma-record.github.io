@@ -426,12 +426,16 @@ def mname(m, win, n):
     return {'棄権': 'TKO（棄権）', 'RTD': 'TKO（棄権）', '反則': '反則', '失格': '反則', 'DQ': '反則'}.get(s, s if s not in ('-', '') else '')
 
 
+NPT = [0]   # 本文から KO の時間を入れた数
+
+
 def parse(src):
     P = json.load(open(os.path.join(src, 'pages.json'), encoding='utf-8'))
     M = json.load(open(os.path.join(src, 'more.json'), encoding='utf-8'))
     D = os.path.join(ROOT, 'data', 'boxing')
     today = datetime.date.today().isoformat()
     champs = set()
+    NPT[0] = 0
     L = P.get('日本のボクシング世界王者一覧', '')
     for row in re.split(r'\n\|-', L[:L.find('== 脚注')]):
         m = re.search(r'^\| *\d+\s*\n\| *\[\[([^\]|#]+)', row, re.M)   # 「非」（非公認）の人はここでは足さない
@@ -551,6 +555,16 @@ def parse(src):
         ss = [s for t in (v['apage'], v['bpage'] or byname.get(nk(v['b']), '')) for s in I.get((t, v['date']), [])]
         pv = prose_venue(ss)
         method = mname(r['method'], win, n)
+        if not r['time'] and r['round'] and not r['end'] and re.search('KO', method) and '終了' not in method:
+            # KO・TKO の時間を、両方の選手の記事の本文のその日の文（「9回2分15秒TKO」）から。値が1つに決まるときだけ（作業5 2026-12-30 35回目）
+            sur = lambda n: (lambda z: z[:2] if re.match(r'^[一-龥々]{3,}$', z) else z)(re.split(r'[・ 　]', n)[-1])
+            sp = [q for t, o in ((v['apage'], v['b']), (v['bpage'] or byname.get(nk(v['b']), ''), v['a'])) for q in I.get((t, v['date']), []) if sur(o) in q[:260]]
+            ts = {f'{int(x[1])}:{int(x[2] or 0):02d}' for q in sp
+                  for x in [re.search(rf"(?<!\d){r['round']}(?:回|R|ラウンド)(?:目)?(?:[にで]?)\s*(\d)分(?:(\d+)秒)?", re.split(r'\d+月\s?\d+日', q[:260])[0])] if x}
+            ts = {t for t in ts if t <= '3:00'}
+            if len(ts) == 1:
+                r['time'] = ts.pop()
+                NPT[0] += 1
         if r['end'] and method in ('TKO', 'KO') and r['round']:
             method += f"（{r['round']}R終了）"
         src_ = 'https://ja.wikipedia.org/wiki/' + urllib.parse.quote(v['apage'].replace(' ', '_'))
@@ -622,7 +636,7 @@ def parse(src):
             for r in rs:
                 fp.write('\t'.join(str(v).replace('\t', ' ') for v in r.values()) + '\n')
     json.dump(out, open(os.path.join(src, 'out.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-    print('大会', len(E), '試合', len(BT), '会場が空', sum(not e['venue'] for e in E))
+    print('大会', len(E), '試合', len(BT), '会場が空', sum(not e['venue'] for e in E), '本文から KO の時間', NPT[0])
 
 
 def jploc_pref(ven, ens):
