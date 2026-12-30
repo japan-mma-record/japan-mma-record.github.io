@@ -1063,6 +1063,10 @@ assert _dj('白帯/8-9才') == '8〜9歳白帯' and _dj('30歳代の部') == '30
 assert _dj('ジュニア 灰') == 'ジュニア灰帯' and _dj('ピーウィー 男女／灰') == '男女混合ピーウィー灰帯' and _dj('グラップリング/Aルール 75kg以下級 6分1R') == 'グラップリング・Aルール 75kg以下'
 assert _dj('Girls Gi / ジュニア1白帯 -36,20 kg') == '女子ジュニア1白帯 -36.20kg' and _dj('Boys Gi / ジュニア1白帯 -36,20 kg') == 'ジュニア1白帯 -36.20kg'
 assert _dj('白帯軽重量級') == '白帯 軽重量級' and _dj('団体戦 男子ライト級 エキスパート セクション2 合計360kg以下') == 'エキスパート・団体戦・セクション2 ライト級'
+# Smoothcomp の英語の区分（PEACE CUP）とローマ数字の年代（作業8 2026-12-31）
+assert _dj('Male Gi(大人男性ギ) / Blue / Master 4 (46+) / -70 kg (Feather)') == 'マスター4青帯 フェザー級（-70kg）', _dj('Male Gi(大人男性ギ) / Blue / Master 4 (46+) / -70 kg (Feather)')
+assert _dj('Boys Gi（キッズ男子） / Grey - Green / Teen / -73,0 kg') == 'ティーン灰/緑帯（-73.0kg）' and _dj('Male No-Gi(大人男性ノーギ) / Blue / Adult / -67,50 kg (Feather)') == 'ノーギアダルト青帯 フェザー級（-67.50kg）'
+assert _dj('キッズ男子ティーン III 灰帯 -65,0 kg') == 'ティーン3灰帯 -65.0kg'
 print('divja ok')
 
 # アマチュアの立ち技の試合を画面の「キック戦績」に数えないこと（107回目）：template/app.js の kickRows はルールの文字に

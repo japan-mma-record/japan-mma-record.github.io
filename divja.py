@@ -177,6 +177,18 @@ def div_ja(raw):
     if m:   # 同じ ADCC JAPAN の無差別（公式は「男子 インターミディエイト 体重無制限」。作業8 2026-12-30）
         lv = {'beginner': 'ビギナー', 'intermediate': 'インターミディエイト', 'professional': 'プロフェッショナル', 'pro': 'プロフェッショナル', 'advanced': 'アドバンス'}[m.group(1).lower()]
         return div_ja(('女子 ' if m.group(2).lower() == 'female' else '男子 ') + lv + ' 体重無制限')
+    # Smoothcomp の英語の区分（PEACE CUP など。パラエストラのブログの写し）「Male Gi（大人男性ギ） / Blue / Master 4 (46+) / -70 kg (Feather)」
+    # 「Boys Gi（キッズ男子） / Grey - Green / Teen / -73,0 kg」（前は日本語の字があるので帯・年代が落ちて「-70kg」だけになっていた。作業8 2026-12-31）
+    m = re.fullmatch(r'(Male|Female|Men|Women|Boys|Girls|Mixed)\s*(No[\s-]*Gi|Gi)\s*(?:[（(][^)）]*[)）])?\s*/\s*([^/]+?)\s*/\s*([^/]+?)\s*/\s*([^/]+?)', s, re.I)
+    if m and not re.search(r'[ぁ-んァ-ヶ一-龥]', m.group(3) + m.group(4) + m.group(5)):
+        w = m.group(5)
+        kg = re.search(r'([-+]\s*\d+(?:[.,]\d+)?)\s*kg', w, re.I)
+        cls = re.sub(r'[-+]\s*\d+(?:[.,]\d+)?\s*kg', ' ', w, flags=re.I)
+        e = ('Female ' if m.group(1).lower() in ('female', 'women', 'girls') else '') + m.group(4) + ' ' + m.group(3) + ' ' + re.sub(r'[()]', ' ', cls)
+        r = div_ja(e.strip() + (' (' + kg.group(1).replace(' ', '').replace(',', '.') + 'kg)' if kg else ''))
+        return ('ノーギ' if 'no' in m.group(2).lower() else '') + r
+    # 「キッズ男子ティーン III 灰帯」のローマ数字の年代（同じ PEACE CUP。作業8 2026-12-31）
+    s = re.sub(r'(ピーウィー|ジュニア|ティーン|マイティー?マイト|ジュブナイル|マスター)\s*(III|II|IV|I)(?![A-Za-z])', lambda x: x.group(1) + {'I': '1', 'II': '2', 'III': '3', 'IV': '4'}[x.group(2)], s)
     if re.search(r'[ぁ-んァ-ヶ一-龥]', s):
         if '階級別' in s:
             # ジムの戦績に「アダルト紫帯 階級別 優勝」とだけあって階級が書かれていないもの。前は「アダルト紫帯」になり、同じ順位の無差別級の入賞と1つにまとまっていた（作業D 2026-12-15 11回目）
