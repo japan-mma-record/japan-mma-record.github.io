@@ -48,8 +48,12 @@ def lines(t):
     return [s.strip() for s in html.unescape(t).split('\n') if s.strip()]
 
 
+# 字の違い（髙／高 など）は同じとみなして探す（作業9 25回目）。付けるときは作業9 が所属と照らす
+FOLD = str.maketrans('髙﨑嵜齋齊斎邊邉澤濱廣國眞德槇冨栁瀨淸靜龍渕條塚隆', '高崎崎斉斉斉辺辺沢浜広国真徳槙富柳瀬清静竜淵条塚隆')
+
+
 def norm(s):
-    return re.sub(r'[\s\u3000・]', '', s or '')
+    return re.sub(r'[\s\u3000・]', '', s or '').translate(FOLD)
 
 
 def parse_index(t):
