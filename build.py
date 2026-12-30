@@ -3475,6 +3475,9 @@ def sp_group(name):
     return _SPG.get(k) or {k}
 
 
+_ROWRULE = {}   # 歴代王者の行（id）→ 試合のルール（作業5 39回目）
+
+
 def kick_div(pr, div, date, weight=''):
     """K-1・Krush の歴代王者の階級の書き方をそろえる（作業5 2026-12-30）。同じベルトが「K-1 WORLD GPライト級」「ライト級K-1 WORLD GP」「ライト級」
     「フェザー級第7代K-1 WORLD GP」「スーパーウェルター級第7代Krush」に分かれ、防衛が数えられていなかった。
@@ -5049,6 +5052,37 @@ def main():
             # NKB・J-NETWORK・INNOVATION・NJKF・REBELS の王座をほかの団体との合同の大会で）は、その団体の歴代に（作業5 2026-12-30 35回目）
             own = next((k for rx, k in _BELT_OWNER if re.search(rx, kd[1])), None)
             champs[kick_div(own, kd[1], e['date']) if own and own != kd[0] else kd].append(row)
+            _ROWRULE[id(row)] = b.get('rule') or ''
+    # MMA の王座とキック・グラップリングなどの王座の両方がある団体（GLADIATOR・ACF・HEAT・TRIBELATE・IMPACT ほか）で、階級の欄に競技の名前が無く
+    # 同じ「ウェルター級」の歴代にまざっていた MMA 以外の王座は、「ウェルター級（グラップリング）」のように競技の名前を付けて分ける（作業5 39回目）
+    _rcl = lambda rr: 'MMA' if rr in ('', 'アマチュア（MMA）') else {'空手（フルコンタクト）': '空手', '空道・その他': '空道ほか', 'アマチュア（立ち技）': 'キック'}.get(rr, rr)
+    _pkr = collections.defaultdict(collections.Counter)
+    for (pk, dv), rows in champs.items():
+        for r in rows:
+            if id(r) in _ROWRULE:
+                _pkr[pk][_rcl(_ROWRULE[id(r)])] += 1
+    _nrs = 0
+    for (pk, dv) in list(champs):
+        if len(_pkr.get(pk) or ()) < 2:
+            continue
+        # いちばん多い競技はそのまま、ほかの競技の王座に名前を付ける。MMA の王座が全体の4分の1以上あれば MMA をそのまま（GLADIATOR・HEAT）
+        major = 'MMA' if _pkr[pk]['MMA'] >= max(3, sum(_pkr[pk].values()) / 4) else _pkr[pk].most_common(1)[0][0]
+        keep, move = [], collections.defaultdict(list)
+        for r in champs[(pk, dv)]:
+            rc = _rcl(_ROWRULE.get(id(r), ''))
+            if rc == major or id(r) not in _ROWRULE or re.search(r'キック|KICK|Kick|ムエタイ|グラップリング|空手|ボクシング|柔術|MMA|総合|[(（]', dv):
+                keep.append(r)
+            else:
+                move[dv + '（' + rc + '）'].append(r)
+        for nd, rows in move.items():
+            champs[(pk, nd)] = sorted(champs.get((pk, nd), []) + rows, key=lambda r: r[0])
+            _nrs += len(rows)
+        if move:
+            if keep:
+                champs[(pk, dv)] = keep
+            else:
+                del champs[(pk, dv)]
+    print('MMA とほかの競技の王座がまざっていた歴代を競技で分けた王者:', _nrs)
     # キックの認定団体の王座（WPMF日本・WMC日本・WBCムエタイ日本・ラジャダムナン認定・全日本キック など）は、興行の団体が違っても1本の歴代に
     # （決め事(u)。表は作業3 の data/team/work/kick_title_bodies.tsv：今の鍵〔団体, 階級名〕→ まとめた後の階級名。まとめた歴代の団体は、
     # その王座の試合がいちばん多い団体〔同じ数なら名前の順〕。作業5 36回目）

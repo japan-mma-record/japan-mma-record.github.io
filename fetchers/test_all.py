@@ -2961,3 +2961,8 @@ if os.path.exists(_cj36):
     _h39 = [c for p, d, l in _c39b if p == 'heat' and d == 'ライト級キックルール' for c in l if c[3] == '皇治']
     assert _h39 and _h39[0][6] >= 1, _h39   # 2015-11-29「キックルールタイトルマッチ・ISKAライト級世界前哨戦」は防衛
     assert not any(c[3] == '隆聖' for p, d, l in _c39b if p == 'krush' and d == 'Krush -53kg' for c in l)   # 「王座決定戦・出場者決定戦」
+# MMA とほかの競技の王座がまざっていた歴代を競技で分ける（GLADIATOR のウェルター級のグラップリングの王者。作業5 39回目）
+if os.path.exists(_cj36):
+    _c39c = {(p, d): l for p, d, l in _json.load(open(_cj36, encoding='utf-8'))}
+    assert ('gladiator', 'ウェルター級（グラップリング）') in _c39c and not any(c[3] == '森戸新士' for c in _c39c.get(('gladiator', 'ウェルター級'), [])), [k for k in _c39c if k[0] == 'gladiator']
+    print('MMA とほかの競技の王座の歴代を分ける ok（作業5 39回目）')
