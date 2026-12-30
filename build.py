@@ -4818,7 +4818,7 @@ def main():
             if f in _back:
                 continue
             for gq, t in _manq[norm(fout[f][0])]:
-                if gs and all(gq in h or h in gq for h in gs):
+                if gs and all(any(q in h or h in q for q in gq.split('|') if q) for h in gs):   # 「名前@所属A|所属B」と | で区切れば、どれかの所属に当たればよい（松井崇の MAX柔術と B-CLUB。作業4 2026-12-30）
                     c = ({t} if t in fout else _byn.get(norm(t), set())) - {f}   # まとめ先に選手ページの番号も書ける（同じ名前の別の人のページが3つ以上ある大橋秀幸・山内雄輔 など。作業4 2026-12-30）
                     if len(c) == 1 and not (norm(t) == norm(fout[f][0]) and (_psz[f] > _psz[next(iter(c))] or _back.get(next(iter(c))) == f)):
                         _back[f] = next(iter(c))
