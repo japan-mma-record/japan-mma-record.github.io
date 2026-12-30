@@ -2863,3 +2863,9 @@ if os.path.exists(_cj36) and os.path.exists(os.path.join(_root, 'data', 'team', 
     _w36 = [c[0] for c in _c36 if c[1] == 'WBCムエタイ日本スーパーライト級']
     assert len(_w36) == 1 and not any(c[1] == 'スーパーライト級WBCムエタイ日本' for c in _c36), _w36
     print('キックの認定団体の王座の歴代のまとめ ok（作業5 36回目）')
+# 新人王戦の同じ日・同じ大会名で、会場の書き方だけ違う大会は1つ（大阪府立体育会館＝ボディメーカーコロシアム＝エディオンアリーナ大阪。作業5 36回目）
+_ej36 = os.path.join(_root, '_site', 'data', 'events.json')
+if os.path.exists(_ej36):
+    _bs36 = [e[0] for e in _json.load(open(_ej36, encoding='utf-8')) if e[2] == 'boxing_shinjinou' and e[1] == '2014-09-14']
+    assert len(_bs36) == 1, _bs36
+    print('新人王戦の会場の書き方違いの大会のまとめ ok（作業5 36回目）')

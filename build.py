@@ -1743,6 +1743,15 @@ def load():
     # 大会の id：同じ日・同じ会場の世界戦の大会（bx＋日付）があればそこに入れる。無ければ 団体の頭（bj・bo・bs）＋日付（同じ日に別の会場なら -2・-3）。
     # 世界戦の大会に入った試合は、世界戦の勝ち負け（下の bxw）には数えない（'_bxo'）。MMA の戦績には数えない（ルールは「ボクシング」）
     _vk = lambda v: re.sub(r'[\s・　]', '', v or '')
+    # 新人王戦の同じ日・同じ大会名の会場の書き方の違い（「大阪府立体育会館第2競技場」「ボディメーカーコロシアム（大阪府立体育会館）第2競技場」
+    # 「エディオンアリーナ大阪第2競技場（大阪府立体育会館）」「大阪府立体育会館」、頭の「大阪・」）は同じ会場とみなす（別の大会に分かれていた 6日。作業5 36回目）
+    def _vk2(v):
+        v = unicodedata.normalize('NFKC', v or '')
+        v = re.sub(r'ボディメーカーコロシアム|エディオンアリーナ大阪|大阪府立体育会館', '大阪府立体育会館', v)
+        v = re.sub(r'[(（][^()（）]*[)）]', '', v).replace('第一競技場', '第1競技場').replace('第二競技場', '第2競技場')
+        v = re.sub(r'^(?:東京|大阪|愛知|兵庫|京都|神奈川|福岡|北海道|静岡|広島|岡山|沖縄)(?:都|府|県)?・', '', v)
+        return _vk(v)
+    _samev = lambda a, b: _vk(a) == _vk(b) or (_vk2(a) and _vk2(b) and (_vk2(a) == _vk2(b) or (_vk2(a).startswith(_vk2(b)) or _vk2(b).startswith(_vk2(a))) and '大阪府立体育会館' in _vk2(a)))
     # リングネーム・書き方の違う同じ人（data/boxing/person.tsv：name, to, from, until, source, note。日付の範囲の中だけ）。試合での名前はそのまま、選手ページを1つにする（作業5 2026-12-21）
     global BXPER
     BXPER = collections.defaultdict(list)
@@ -1770,7 +1779,7 @@ def load():
                     k = _hd + d + ('' if i == 1 else f'-{i}')
                     if k not in events:
                         events[k] = {'event_id': k, 'promotion': _pk, 'date': d, 'name': r.get('event') or f"{r['fighter1']} vs {r['fighter2']}（{r['title']}）", 'venue': v, 'sources': r['url'], '_offsrc': k}
-                    if (_vk(events[k]['venue']) == _vk(v) or not v or not events[k]['venue']) and (_pk != 'boxing_shinjinou' or events[k]['name'] == r.get('event')):   # 新人王戦は大会名（〇年度 東日本新人王・全日本新人王決定戦など）が同じときだけ同じ大会（作業2 2026-12-20）
+                    if (_vk(events[k]['venue']) == _vk(v) or not v or not events[k]['venue'] or _pk == 'boxing_shinjinou' and _samev(events[k]['venue'], v)) and (_pk != 'boxing_shinjinou' or events[k]['name'] == r.get('event')):   # 新人王戦は大会名（〇年度 東日本新人王・全日本新人王決定戦など）が同じときだけ同じ大会（作業2 2026-12-20）
                         eid = k
                         if v and not events[k]['venue']:
                             events[k]['venue'] = v
