@@ -2958,3 +2958,6 @@ if os.path.exists(_cj36):
     _c39b = _json.load(open(_cj36, encoding='utf-8'))
     assert not any('前哨' in x[1] or x[1].endswith('ノン') or '準決勝' in x[1] or 'ブロック' in x[1] for x in _c39b), [x[:2] for x in _c39b if '前哨' in x[1] or x[1].endswith('ノン')]
     print('前哨戦・ノンタイトルマッチを歴代王者に入れない ok（作業5 39回目）')
+    _h39 = [c for p, d, l in _c39b if p == 'heat' and d == 'ライト級キックルール' for c in l if c[3] == '皇治']
+    assert _h39 and _h39[0][6] >= 1, _h39   # 2015-11-29「キックルールタイトルマッチ・ISKAライト級世界前哨戦」は防衛
+    assert not any(c[3] == '隆聖' for p, d, l in _c39b if p == 'krush' and d == 'Krush -53kg' for c in l)   # 「王座決定戦・出場者決定戦」
