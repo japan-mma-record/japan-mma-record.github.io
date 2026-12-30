@@ -3993,6 +3993,8 @@ def main():
         return unicodedata.normalize('NFKC', re.sub(r'[\s・･　]', '', n or '')).translate(ITAIJI).lower()
     for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjjmetrics', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjjspace', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'jbjjf_old_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'gyms.tsv')):   # 後ろは JBJJF・IBJJF・ASJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
         g = GNAME((r.get('gym') or '').strip())
+        if re.match(r'b[xjos]\d', r.get('event_id') or '') and GYM_COUNTRY.fullmatch((r.get('gym') or '').strip()):
+            g = r['gym'].strip()   # ボクシングの世界戦・OPBF の海外の選手の国名は data/gyms.tsv の行でもそのまま（下の SBGYM と同じ。作業5 41回目）
         if not g or not r.get('event_id') or not r.get('name'):
             continue
         k = re.sub(r'\s', '', alias(r['name']))

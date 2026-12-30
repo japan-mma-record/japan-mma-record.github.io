@@ -3033,3 +3033,9 @@ assert _pn._divk('男性マスター4青帯フェザー級') == _pn._divk('Male 
 assert _pn.same_spot({'spot': {(_pn._divk('マスター4青帯 フェザー級'), '1', _pn.gkey('パラエストラ川崎'))}}, ('男性マスター4青帯フェザー級', '1', '田中亮', 'パラエストラ川崎'))
 assert not _pn.same_spot({'spot': {(_pn._divk('マスター4青帯 フェザー級'), '3', _pn.gkey('パラエストラ川崎'))}}, ('男性マスター4青帯フェザー級', '3', '田中亮', 'パラエストラ川崎'))
 print('パラエストラのブログの入賞の二重（英字の名前） ok（作業8 39回目）')
+# data/gyms.tsv の行のボクシングの海外の選手の国名（女子の世界戦の相手 イタリア・メキシコ）も所属に出す（作業5 41回目）
+_bj41 = os.path.join(_root, '_site', 'data', 'bouts.json')
+if os.path.exists(_bj41):
+    _b41 = _json.load(open(_bj41, encoding='utf-8')).get('bx2026-12-24') or []
+    assert any(len(b) > 17 and b[4] == 'ステファニー・シルバ' and b[17] == 'イタリア' for b in _b41), [b[:5] + b[16:18] for b in _b41]
+    print('ボクシングの海外の選手の国名（gyms.tsv の行） ok（作業5 41回目）')
