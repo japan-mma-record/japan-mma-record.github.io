@@ -535,7 +535,7 @@ function vChamps(pk){
   const chips=`<div class="chips" id="cchips">${ps.map(p=>`<a class="lnk" href="#c-${esc(p)}" aria-current="${p===cur}">${esc(pl(p))}</a>`).join('')}</div>`;
   const divs=CH.filter(x=>x[0]===cur);
   const body=divs.map(([p,div,line])=>{ let n=0; return `<h2 class="sec">${esc(div)}</h2><div class="tbl"><table><thead><tr><th class="num">代</th><th>王者</th><th class="num">獲得日</th><th>相手</th><th>大会</th><th class="num">防衛</th></tr></thead><tbody>${line.map(c=>{ const ord=c[5]?'暫定':`${++n}`; const e=D.events.find(x=>x[0]===c[1]);
-    return `<tr><td class="num">${ord}</td><td>${flink(c[2],c[3])}</td><td class="num">${esc(c[0].replace(/-/g,'.'))}</td><td>${esc(c[4])}</td><td>${e?`<a class="u" href="#e-${esc(e[0])}">${esc(e[3])}</a>`:''}</td><td class="num">${c[5]?'':c[6]}</td></tr>`; }).join('')}</tbody></table></div>`; }).join('');
+    return `<tr><td class="num">${ord}</td><td>${flink(c[2],c[3])}</td><td class="num">${esc(c[0].replace(/-/g,'.'))}</td><td>${esc(c[4])}${c[7]?`<small>（${esc(c[7])}）</small>`:''}</td><td>${e?`<a class="u" href="#e-${esc(e[0])}">${esc(e[3])}</a>`:''}</td><td class="num">${c[5]?'':c[6]}</td></tr>`; }).join('')}</tbody></table></div>`; }).join('');
   return `<main class="wrap"><div class="sh"><h1>歴代王者</h1></div><p class="sub" style="font-size:13px">このサイトに記録があるタイトルマッチ・王座決定戦の勝者を、古い順に並べたものです。記録が欠けている時期は、代や防衛回数が実際と違うことがあります。</p>${chips}${body||'<p class="sub">記録がありません。</p>'}</main>`;
 }
 function vAbout(){

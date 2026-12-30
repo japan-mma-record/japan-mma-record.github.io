@@ -2061,7 +2061,7 @@ def load():
                 hit = (f['_src'], mn) in (b.get('_from') or [])
             else:
                 hit = (mn[5:] in (b.get('fighter1') or '') + ' ' + (b.get('fighter2') or '')) if mn.startswith('name:') else str(b.get('match_no')) == mn   # 「name:選手名」なら名前で試合を特定する
-            if hit and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method', 'fighter1_id', 'fighter2_id'):
+            if hit and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method', 'fighter1_id', 'fighter2_id', 'champ_holder'):
                 b.setdefault(f['field'], '')   # 海外の記録サイトから入った試合には階級などの欄が無いことがある
             if hit and f['field'] in b:
                 if f['field'] in ('fighter1', 'fighter2') and b[f['field']] and b[f['field']] != f['value']:
@@ -2096,7 +2096,7 @@ def load():
                     if k2 != f['event_id'] and e2.get('date') == e0.get('date') and e2.get('promotion') == e0.get('promotion'):
                         cand += [b for b in bouts.get(k2, [])
                                  if all(p in (norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))) for p in parts)]
-            if len(cand) == 1 and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method'):
+            if len(cand) == 1 and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method', 'champ_holder'):
                 cand[0].setdefault(f['field'], '')
             if len(cand) == 1 and f['field'] in cand[0]:
                 if f['field'] in ('fighter1', 'fighter2') and cand[0][f['field']] and cand[0][f['field']] != f['value']:
@@ -3236,7 +3236,9 @@ def load():
         if pk in kkeep or k not in bouts:
             continue
         L = bouts[k]
-        _AB = re.compile(r'アマチュア|アマキック|サマックレン|セミプロ|クラス[BC](?![a-zA-Z])|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
+        _AB = re.compile(r'アマチュア|アマキック|サマックレン|(?:ジュニア|キッズ|Jr\.?\s*)セミプロ|クラス[BC](?![a-zA-Z])|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
+        # 「セミプロ」の試合は残す（決め事(s) 2026-12-30：SB・Stand up・BURST・LEGEND・RISE・MA日本のセミプロはプロと同じに数える。
+        # ジュニアセミプロ・Jr. のセミプロは子どもの試合なので外す。受け箱 466 行。作業5 37回目）
         _AP = set(site.get('amateur_promotions') or [])
         def _kama(b):
             r = b.get('rule') or ''
@@ -4105,7 +4107,7 @@ def main():
     bout_out = {}
     used = set()
     AMA_PROMOS = set(site.get('amateur_promotions') or [])
-    AMA_BOUT = re.compile(r'アマチュア|アマキック|サマックレン|セミプロ|クラス[BC](?![a-zA-Z])|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
+    AMA_BOUT = re.compile(r'アマチュア|アマキック|サマックレン|(?:ジュニア|キッズ|Jr\.?\s*)セミプロ|クラス[BC](?![a-zA-Z])|NEXT[☆・]?LEVEL|TOP☆RUN|KAMINARIMON|キッズ|中学生|ジュニアハイスクール|(ジュニア|Jr\.?)\s*[-‐－]?\s*\d+(\.\d+)?\s*([kK]g|㎏|ｋｇ)')   # TOP☆RUN は DEEP☆KICK の「アマチュア選手のみの大会」（公式 https://www.deep-kick.com/2023/02/05/article-1001294086/）
     # タッグマッチ（名前が「A＆B」）の試合は、組んだ選手それぞれの戦績にも入れる（管理者の指示 2026-12-11）
     NAMEID = collections.defaultdict(set)
     for fid0, nm0 in fighters.items():
@@ -4941,14 +4943,26 @@ def main():
                         bx_rows.append((m[1], m[2], e, b))
                 continue
             lab = b.get('title') or title_of(b.get('weight'))
-            if not lab or not re.search(r'タイトルマッチ|王座決定戦|王座統一|防衛戦', lab) or re.search(r'挑戦者|トーナメント', lab):
-                continue
+            if not lab and b.get('champ_holder'):   # 「アトム級・ミネルヴァ・王者決定戦」（title_of は「王者決定戦」を拾わない）
+                lab = re.sub(r'\s*\d+回戦$', '', re.sub(r'[・･]', '', b.get('weight') or ''))
+            if not lab or not re.search(r'タイトルマッチ|王座決定戦|王座統一|防衛戦' + ('|王者決定戦' if b.get('champ_holder') else ''), lab) or re.search(r'挑戦者|トーナメント', lab):
+                continue   # 「王者決定戦」（DUEL.8 ミネルヴァ アトム級 C-CHAN）は champ_holder の行がある試合だけ（「王者決定戦進出試合」なども多いので。作業5 37回目）
             w = WIN.get(b.get('winner') or '', '')
+            # 公式記録は引き分けでも、延長の優勢・規定で王座を得た選手（data/fixes.tsv の field=champ_holder に王座を得た選手の名前と出典）は、
+            # その選手を王者として歴代に入れ、相手の欄に「引き分け・王座獲得」と書く（受け箱 462 行。NJKF の梅沢武彦 2021-02-12 ほか。作業5 37回目）
+            dnote = ''
+            if w not in (1, 2) and b.get('champ_holder') and re.search(r'引き分け|ドロー|draw', (b.get('winner') or '') + (b.get('method') or ''), re.I):
+                ch = norm(alias(b['champ_holder']))
+                w = next((i for i in (1, 2) if ch and ch in (norm(alias(b.get(f'fighter{i}') or '')), norm(b.get(f'fighter{i}') or ''))), '')
+                dnote = '引き分け・王座獲得' if w else ''
+            # タイトルマッチ・防衛戦の引き分けは、王者がそのまま防衛したものとして防衛の数に入れる（ボクシングの世界戦と同じ。王座決定戦の引き分けは入れない。作業5 37回目）
+            if w not in (1, 2) and b.get('winner') == 'draw' and re.search(r'タイトルマッチ|防衛戦', lab) and not re.search(r'決定戦', lab):
+                w, dnote = 1, '\x00draw'
             if w not in (1, 2):
                 continue
             interim = '暫定' in lab
-            div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|タイトルマッチ|王座統一戦|防衛戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
-            row = [e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab]
+            div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|王者決定戦|タイトルマッチ|王座統一戦|防衛戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
+            row = [e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab, dnote]
             # ボクシングの日本王座・OPBF は、どの表の大会（世界戦の興行 bx… など）でも、同じ王座の1本の歴代にする。
             # 「OPBF東洋太平洋・日本スーパーフライ級」（2つの王座を懸けた試合）は両方の王座の歴代に入れる（2026-04-14 吉田京太郎が獲得 → 12-29 の初防衛が
             # 別の王座の新しい王者として出ていた。世界戦の興行の中の日本王座・OPBF も「boxing_world」の別の歴代になっていた。作業5 2026-12-30 35回目）
@@ -4986,18 +5000,32 @@ def main():
                 champs[nk] = sorted(champs.pop(key) + champs.get(nk, []), key=lambda r: r[0])
                 _nk += 1
         print('キックの認定団体の王座を1本の歴代にまとめた（kick_title_bodies.tsv）:', _nk, '本 →', len(_home), '本')
+    # 同じ団体の同じ王座が「アトム級ミネルヴァ」と「ミネルヴァアトム級」、「フェザー級SB日本」と「SB日本フェザー級」のように
+    # 階級と王座の名前の順だけ違う2本（kick_title_bodies.tsv でまとめた後も）に分かれていたものを、両方あるときだけ「王座の名前＋階級」の1本にする（作業5 37回目）
+    _nsw = 0
+    for (pk, dv) in list(champs):
+        m = re.fullmatch(r'((?:女子)?(?:スーパー・?)?[ァ-ヶー]+級)\s*([^\s級\d]{2,20})', dv)
+        if m and (pk, m[2] + m[1]) in champs and (pk, dv) in champs:
+            nk = (pk, m[2] + m[1])
+            champs[nk] = sorted(champs.pop((pk, dv)) + champs[nk], key=lambda r: r[0])
+            _nsw += 1
+    print('階級と王座の名前の順だけ違う歴代王者を1本にした:', _nsw)
     champ_out = []
     bxline = collections.defaultdict(list)   # ボクシング：団体と階級ごとの日本の世界王者（相手の国の王者は、日本の選手と戦った試合しか無いので出さない）
     for (pr, div), rows in champs.items():
         line = []; cur = None
         for r in rows:
+            if r[8] == '\x00draw':   # 引き分けの防衛戦：今の王者が2人のどちらかなら防衛に数える。そうでなければ何もしない
+                if cur and not r[6] and (cur['f'] and cur['f'] in (r[2], r[4]) or norm(cur['n']) in (norm(r[3]), norm(r[5]))):
+                    cur['def'] += 1
+                continue
             if r[6]:   # 暫定王者はその行だけ記す
-                line.append({'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 1, 'def': 0}); continue
+                line.append({'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 1, 'def': 0, 'x': r[8]}); continue
             # 改名した王者の防衛（DEEP メガトン級 どすこい羅頭魔勢→レヴァン・ラズマゼ）も、選手ページが同じなら防衛に数える（作業8 2026-12-27）
             if cur and (norm(cur['n']) == norm(r[3]) or cur['f'] and cur['f'] == r[2]):
                 cur['def'] += 1; continue
-            cur = {'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 0, 'def': 0}; line.append(cur)
-        champ_out.append([pr, div, [[c['d'], c['e'], c['f'], c['n'], c['o'], c['i'], c['def']] for c in line]])
+            cur = {'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 0, 'def': 0, 'x': r[8]}; line.append(cur)
+        champ_out.append([pr, div, [[c['d'], c['e'], c['f'], c['n'], c['o'], c['i'], c['def']] + ([c['x']] if c.get('x') else []) for c in line]])
     bxcur = {}
     for org, act, e, b in bx_rows:
         m = re.match(r'[A-Z・]*(女子)?世界(.+?級)(暫定)?', b['_bx'])

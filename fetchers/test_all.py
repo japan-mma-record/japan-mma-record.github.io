@@ -2869,3 +2869,24 @@ if os.path.exists(_ej36):
     _bs36 = [e[0] for e in _json.load(open(_ej36, encoding='utf-8')) if e[2] == 'boxing_shinjinou' and e[1] == '2014-09-14']
     assert len(_bs36) == 1, _bs36
     print('新人王戦の会場の書き方違いの大会のまとめ ok（作業5 36回目）')
+# 公式記録は引き分けで王座を得た選手（fixes.tsv の champ_holder）を歴代王者に入れる（受け箱 462 行。作業5 37回目）
+if os.path.exists(_cj36):
+    _c37 = _json.load(open(_cj36, encoding='utf-8'))
+    _h37 = {(c[1], c[3]) for p, d, l in _c37 for c in l if len(c) > 7 and c[7] == '引き分け・王座獲得'}
+    assert ('nj10655', '梅沢武彦') in _h37 and ('nk5075', '乱牙') in _h37, _h37
+    print('引き分けで王座を得た選手の歴代王者 ok（作業5 37回目）')
+# 「セミプロ」のキックの試合は外さない・プロに数える（決め事(s)）。ジュニアセミプロは外す（作業5 37回目）
+_ab37 = re.compile(r'アマチュア|アマキック|サマックレン|(?:ジュニア|キッズ|Jr\.?\s*)セミプロ')
+_src37 = open(os.path.join(_root, 'build.py'), encoding='utf-8').read()
+assert '|セミプロ|' not in _src37 and '(?:ジュニア|キッズ|Jr\\.?\\s*)セミプロ' in _src37
+assert not _ab37.search('セミプロキックボクシング 70kg契約 2分3R') and _ab37.search('ジュニアセミプロキックボクシング 40.5kg契約')
+print('セミプロの試合を残す ok（作業5 37回目）')
+if os.path.exists(_cj36):
+    _c37b = _json.load(open(_cj36, encoding='utf-8'))
+    assert not any(c[0] == 'njkf' and c[1] == 'アトム級ミネルヴァ' for c in _c37b)
+    print('階級と王座の名前の順だけ違う歴代王者のまとめ ok（作業5 37回目）')
+# タイトルマッチの引き分けは王者の防衛に数える（ローリー・マクドナルド 2018-05-12 ジョン・フィッチ戦〔引き分け〕。作業5 37回目）
+if os.path.exists(_cj36):
+    _r37 = [c for p, d, l in _c37b if p == 'bellator' and d == 'Bellator世界ウェルター級' for c in l if c[3] == 'ローリー・マクドナルド']
+    assert _r37 and _r37[0][6] >= 2, _r37
+    print('タイトルマッチの引き分けの防衛 ok（作業5 37回目）')
