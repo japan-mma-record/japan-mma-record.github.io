@@ -4573,14 +4573,15 @@ def main():
                         _fg2[r[n]].add(gkey(GNAME(r[g])))
                     _fhist[r[n]].append([_dt[k], k, r[9] or '', ''])
     _ibk = {e['event_id'] for e in ev if e.get('promotion') in ('ibjjf', 'jjfj')}
+    _ibk2 = {e['event_id'] for e in ev if e.get('promotion') in ('ajp_tokyo', 'ajp_world')}   # AJP の大会は、下の「同じ大会・区分の入賞」でつなぐ分だけ（作業8 2026-12-30 34回目）
     nrd = 0
     _RDLINK.clear()
     for k, rows in bout_out.items():
-        if k not in _ibk or k not in _dt:
+        if (k not in _ibk and k not in _ibk2) or k not in _dt:
             continue
         for r in rows:
             for n, o, g in ((1, 3, 16), (3, 1, 17)):
-                if not r[n + 1] or _jpn(r[n + 1]) or _jpn((fout.get(r[n]) or [''])[0]) or not (len(r) > g and r[g]):
+                if not r[n + 1] or _jpn(r[n + 1]) or _jpn((fout.get(r[n]) or [''])[0]):
                     continue
                 js = _rd2j.get(_rdk(r[n + 1])) or set()
                 if len(js) != 1:
@@ -4598,6 +4599,8 @@ def main():
                         _RDLINK.append((k, r[0], r[n + 1], r[g], r[n], f, next(iter(js)) + '（同じ大会・区分の入賞）'))
                         r[n] = f
                         nrd += 1
+                    continue
+                if k in _ibk2 or not (len(r) > g and r[g]):   # 下の読みと所属でつなぐ分は、試合に所属があるときだけ
                     continue
                 fs = _j2f.get(next(iter(js))) or set()
                 if len(fs) != 1:
