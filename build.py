@@ -3360,6 +3360,12 @@ def fhref(fid, pre='../'):
     return f'{pre}f/{fid}.html' if fid in STATIC else f'{pre}index.html#f-{fid}'
 
 
+# 王座の名前 → その王座を持つ団体（歴代王者をどの団体の大会で争われても1本にする。認定団体〔WPMF・WMC・WBCムエタイ・ラジャダムナン など〕は入れない）
+_BELT_OWNER = [(r'^Bellator', 'bellator'), (r'^DEEP ?JEWELS', 'deep_jewels'), (r'^DEEP(?!☆| ?☆)(?!.*JEWELS)', 'deep'), (r'^DREAM', 'dream'), (r'^修斗', 'shooto'),
+               (r'^WSOF', 'wsof'), (r'^キング・オブ・パンクラス', 'pancrase'), (r'級NKB$', 'nkb'), (r'級J-NETWORK$', 'j_network'),
+               (r'級INNOVATION(日本)?$', 'japan_kickboxing_innovation'), (r'級NJKF$', 'njkf'), (r'^REBELS|級REBELS(-MUAYTHAI)?$', 'rebels')]
+
+
 def kick_div(pr, div, date, weight=''):
     """K-1・Krush の歴代王者の階級の書き方をそろえる（作業5 2026-12-30）。同じベルトが「K-1 WORLD GPライト級」「ライト級K-1 WORLD GP」「ライト級」
     「フェザー級第7代K-1 WORLD GP」「スーパーウェルター級第7代Krush」に分かれ、防衛が数えられていなかった。
@@ -4865,7 +4871,10 @@ def main():
                 continue
             # PFL の大会で懸けた Bellator の王座（2024年 PFL vs Bellator）は Bellator の歴代に（作業5 2026-12-30 35回目）
             kd = kick_div(e['promotion'], div, e['date'], b.get('weight') or '')
-            champs[kick_div('bellator', kd[1], e['date']) if kd[1].startswith('Bellator') else kd].append(row)
+            # ほかの団体の大会で懸けた、団体の名前の付いた王座（DEEP JEWELS の王座を DEEP の大会で、修斗の世界王座を VTJ・海外の大会で、
+            # NKB・J-NETWORK・INNOVATION・NJKF・REBELS の王座をほかの団体との合同の大会で）は、その団体の歴代に（作業5 2026-12-30 35回目）
+            own = next((k for rx, k in _BELT_OWNER if re.search(rx, kd[1])), None)
+            champs[kick_div(own, kd[1], e['date']) if own and own != kd[0] else kd].append(row)
     champ_out = []
     bxline = collections.defaultdict(list)   # ボクシング：団体と階級ごとの日本の世界王者（相手の国の王者は、日本の選手と戦った試合しか無いので出さない）
     for (pr, div), rows in champs.items():
