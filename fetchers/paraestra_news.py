@@ -36,7 +36,7 @@ SIX = re.compile(r'MARIANAS|ヒクソン|REVERSAL JIU JITSU CUP|NEXUS (GAMES|FES
 OUTSIDE = re.compile(r'レスリング|サンボ|相撲|角力|柔道|空道|合気|コンバット|パンクラチオン|ボクシング|キック|プロレス')
 MMA = re.compile(r'アマ(チュア)?修斗|修斗クラス|フリーファイト|総合|MMA|パンクラス|キックボク|打撃|クラス[BCD]|空道|レスリング|サンボ|ボクシング|SBルール|GLADIATOR \d', re.I)
 GR = re.compile(r'グラップ|GRAPP|ノーギ|NO-?GI|サブミッション|SUBMISSION|QUINTET|クインテット|ADCC|UNRIVALED|FINISH|キャッチ|組み?技|Level-?G', re.I)
-BJ = re.compile(r'柔術|BJJ|B\.J\.J|JIU|[白青紫茶黒灰黄橙緑]帯|オレンジ帯|道衣|道着|カーニバル|ジャンボリー|JAM'
+BJ = re.compile(r'柔術|BJJ|B\.J\.J|JIU|[白青紫茶黒灰黄橙緑]帯|オレンジ帯|ピーウィー|マイティー?マイト|帯混合|道衣|道着|カーニバル|ジャンボリー|JAM'
                 r'|(?<!No-)(?<!No )(?<!No)\bGi\b|/\s*(White|Blue|Purple|Brown|Black|Grey|Gray|Yellow|Orange|Green)\b', re.I)   # Smoothcomp の英語の区分「Male Gi（大人男性ギ） / Blue / Adult / -76 kg」（作業8 2026-12-31。前は柔術と分からず入賞を落としていた）
 FOREIGN = re.compile(r'韓国|EMIRATES|スウェーデン|SWEDISH|アジア競技大会|米国|アメリカ|ブラジル|中国/|中国・(上海|北京)|タイ/|フィリピン|台湾|香港|シンガポール|豪州|オーストラリア|ソウル|カザフ|UAE|アラブ|ポルトガル|英国|イギリス|フランス|ドイツ|イタリア|ロシア|グアム|サイパン|ハワイ|カリフォルニア|ロングビーチ|ニューヨーク|ラスベガス|アナハイム|アーバイン|リオ|サンパウロ|モンゴル', re.I)
 KEN = '北海道|青森|岩手|宮城|秋田|山形|福島|茨城|栃木|群馬|埼玉|千葉|東京|神奈川|新潟|富山|石川|福井|山梨|長野|岐阜|静岡|愛知|三重|滋賀|京都|大阪|兵庫|奈良|和歌山|鳥取|島根|岡山|広島|山口|徳島|香川|愛媛|高知|福岡|佐賀|長崎|熊本|大分|宮崎|鹿児島|沖縄'
