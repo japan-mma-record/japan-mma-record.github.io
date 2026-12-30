@@ -24,7 +24,8 @@ for fn in sorted(glob.glob(sys.argv[1]+'/*.txt')):
     for i,l in enumerate(txt):
         if l.startswith('【結果】'):
             mm=next((re.search(r'archives/(\d+)\.html',x) for x in (txt[i-1],txt[i-2],txt[i-3]) if re.search(r'Permalink.*archives/(\d+)\.html',x)),None)
-            cur={'title':l,'lines':[],'y':ay,'m':am,'url':('https://btbrasil.livedoor.biz/archives/%s.html'%mm[1]) if mm else None}; arts.append(cur); continue
+            # 記事のページそのもの（2018年より前の月の一覧は本文が「続きを読む」で切れるので記事を読む）は、ファイル名の番号を記事の住所にする（作業10 2026-12-31）
+            cur={'title':l,'lines':[],'y':ay,'m':am,'url':('https://btbrasil.livedoor.biz/archives/%s.html'%mm[1]) if mm else (('https://btbrasil.livedoor.biz/archives/%s.html'%re.search(r'archives_(\d+)_html',fn)[1]) if re.search(r'archives_(\d+)_html',fn) else None)}; arts.append(cur); continue
         if cur is None: continue
         if l.startswith('Comments(') or 'Today' in l: 
             cur=None; continue
