@@ -2096,6 +2096,10 @@ def load():
                     if k2 != f['event_id'] and e2.get('date') == e0.get('date') and e2.get('promotion') == e0.get('promotion'):
                         cand += [b for b in bouts.get(k2, [])
                                  if all(p in (norm(alias(b.get('fighter1') or '')), norm(alias(b.get('fighter2') or ''))) for p in parts)]
+            if not cand and parts:   # same_person.tsv で同じ人とした別の書き方の名前（aliases.tsv から移した名前など。作業4 の頼み・作業5 39回目）
+                spk = lambda n: frozenset(sp_group(re.sub(r'[\s　]', '', alias(n or ''))))
+                ps2 = [spk(p) for p in str(f['match_no'])[5:].split(' ') if p]
+                cand = [b for b in bouts.get(f['event_id'], []) if all(p in (spk(b.get('fighter1')), spk(b.get('fighter2'))) for p in ps2)]
             if len(cand) == 1 and f['field'] in ('weight', 'title', 'note', 'public_note', 'rule', 'round', 'time', 'method', 'champ_holder'):
                 cand[0].setdefault(f['field'], '')
             if len(cand) == 1 and f['field'] in cand[0]:
@@ -3433,6 +3437,44 @@ _BELT_OWNER = [(r'^Bellator', 'bellator'), (r'^DEEP ?JEWELS', 'deep_jewels'), (r
                (r'級INNOVATION(日本)?$', 'japan_kickboxing_innovation'), (r'級NJKF$', 'njkf'), (r'^REBELS|級REBELS(-MUAYTHAI)?$', 'rebels')]
 
 
+# キックの認定団体の王座の歴代の見出しにする鍵（決め事(aa)。kick_title_bodies.tsv の「認定団体」→ 団体の鍵。興行の団体と同じ名前のものはその鍵、
+# ほかは歴代王者だけに出す鍵〔promotions.tsv に表示名、main は空＝団体の一覧に出さない〕。作業5 39回目）
+KICK_BODY_KEY = {'WPMF日本': 'wpmf_japan', 'WPMF世界': 'wpmf_world', 'WBCムエタイ日本': 'wbc_muaythai', 'WBCムエタイ日本統一': 'wbc_muaythai', 'WBCムエタイ世界': 'wbc_muaythai',
+                 '全日本キックボクシング連盟': 'ajkf', 'ラジャダムナンスタジアム': 'rajadamnern_stadium', 'ルンピニースタジアム': 'lumpinee_stadium',
+                 'WMC日本': 'wmc_japan', 'WMC世界': 'wmc', 'WMCインターコンチネンタル': 'wmc', 'M-1': 'm1_muaythai', 'M-1世界': 'm1_muaythai', 'WKA世界': 'wka',
+                 'WBKF': 'wbkf', 'DBS': 'dbs', '西日本統一': 'west_japan_unified', 'ミネルヴァ': 'minerva', 'RKA': 'rka', 'RKS': 'rks', '聖域統一': 'seiiki',
+                 'プロムエタイ協会': 'pro_muaythai_association', 'WKBA': 'wkba', 'W clutch': 'w_clutch', 'ISKA': 'iska'}
+
+
+_SPG = None
+def sp_group(name):
+    """data/same_person.tsv で同じ人とした名前の組（空白を外した名前の集まり。自分を含む）。名前で当てる fixes・gyms の行が、
+    aliases.tsv から same_person.tsv へ移した名前（試合の名前が元の書き方に戻る）でも当たるように使う（作業4 の頼み。作業5 39回目）"""
+    global _SPG
+    if _SPG is None:
+        _SPG = {}
+        par = {}
+        def root(x):
+            while par.get(x, x) != x:
+                x = par[x]
+            return x
+        for r in read_tsv(os.path.join(DATA, 'same_person.tsv')):
+            a, b = re.sub(r'[\s　]', '', r.get('name') or ''), re.sub(r'[\s　]', '', r.get('to') or '')
+            if a and b and a != b:
+                ra, rb = root(a), root(b)
+                if ra != rb:
+                    par[ra] = rb
+                par.setdefault(a, a); par.setdefault(b, b)
+        grp = collections.defaultdict(set)
+        for x in par:
+            grp[root(x)].add(x)
+        for g in grp.values():
+            for x in g:
+                _SPG[x] = g
+    k = re.sub(r'[\s　]', '', name or '')
+    return _SPG.get(k) or {k}
+
+
 def kick_div(pr, div, date, weight=''):
     """K-1・Krush の歴代王者の階級の書き方をそろえる（作業5 2026-12-30）。同じベルトが「K-1 WORLD GPライト級」「ライト級K-1 WORLD GP」「ライト級」
     「フェザー級第7代K-1 WORLD GP」「スーパーウェルター級第7代Krush」に分かれ、防衛が数えられていなかった。
@@ -3901,7 +3943,7 @@ def main():
     # data/gym_aliases.tsv（name, to）に書いた書き方、なければいちばん多く使われている書き方にする
     # 87回目：アポストロフィの違い（K'z＝K’z＝K`z）、會＝会、英字の間の「ー」（T-Pleasure＝TーPleasure）、「/」の有無（リバーサルジム新宿/Me,We）も同じ所属とする
     _GKT = str.maketrans({'會': '会', '’': '', '‘': '', '`': '', "'": '', '′': '', '´': '', '\u0301': '', '−': '-', '／': '/'})
-    gkey = lambda x: re.sub(r'[\s.．・･\-‐/]', '', re.sub(r'(?<=[A-Za-z])ー(?=[A-Za-z])', '-', unicodedata.normalize('NFKC', x or '').translate(_GKT))).lower()
+    gkey = lambda x: re.sub(r'[\s.．・･\-‐‑‒–—―−/]', '', re.sub(r'(?<=[A-Za-z])ー(?=[A-Za-z])', '-', unicodedata.normalize('NFKC', x or '').translate(_GKT))).lower()
     gcnt = collections.Counter((r.get('gym') or '').strip() for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) if (r.get('gym') or '').strip())
     GCANON = {}
     for g0, _c in gcnt.most_common():
@@ -4021,6 +4063,11 @@ def main():
     def gym_of(eid, no, name):
         k = re.sub(r'\s', '', name or '')
         g = GYM.get((eid, str(no or '').strip(), k)) or GYM.get((eid, '', k)) or ''
+        if not g:   # same_person.tsv で同じ人とした別の書き方の名前で書いた行（作業5 39回目）
+            for k2 in sorted(sp_group(k) - {k}):
+                g = GYM.get((eid, str(no or '').strip(), k2)) or GYM.get((eid, '', k2)) or ''
+                if g:
+                    k = k2; break
         if g:
             GYM_USED.add((eid, k))
         else:
@@ -5007,6 +5054,7 @@ def main():
         with open(_ktb, encoding='utf-8') as fp:
             _kr = [r for r in csv.reader((l for l in fp if not l.startswith('#')), delimiter='\t') if len(r) >= 8 and r[7].startswith('まとめる')]
         _to = {(r[1], r[0]): r[3] for r in _kr if r[3]}
+        _bodyof = {r[3]: r[2] for r in _kr if r[3]}
         _cnt = collections.Counter()
         for (pk, dv), rows in champs.items():
             if (pk, dv) in _to:
@@ -5016,11 +5064,26 @@ def main():
             _home.setdefault(m, pk)
         _nk = 0
         for key in [k for k in champs if k in _to and _to[k] in _home]:
-            nk = (_home[_to[key]], _to[key])
+            # 歴代の見出しは認定団体の名前で（決め事(aa)。鍵は KICK_BODY_KEY、表示名は promotions.tsv。大会の一覧・団体のページには出さない。作業5 39回目）
+            nk = (KICK_BODY_KEY.get(_bodyof.get(_to[key]), _home[_to[key]]), _to[key])
             if nk != key:
                 champs[nk] = sorted(champs.pop(key) + champs.get(nk, []), key=lambda r: r[0])
                 _nk += 1
         print('キックの認定団体の王座を1本の歴代にまとめた（kick_title_bodies.tsv）:', _nk, '本 →', len(_home), '本')
+    # 表（kick_title_bodies.tsv）に無い、1つの興行の団体だけに出る認定団体の王座も、階級名が「階級＋認定団体」「認定団体＋階級」だけのものは
+    # その認定団体の見出しの歴代に（bom の「WMC日本ウェルター級」、njkf の「ウェルター級WBCムエタイ日本」など。決め事(aa)。作業5 39回目）
+    _bre = '|'.join(re.escape(b) for b in sorted(KICK_BODY_KEY, key=len, reverse=True))
+    _nb = 0
+    for (pk, dv) in sorted(champs):
+        m = re.fullmatch(rf'((?:女子)?(?:スーパー・?|ジュニア|ライト)?[ァ-ヶー]+級)({_bre})', dv) or re.fullmatch(rf'({_bre})((?:女子)?(?:スーパー・?|ジュニア|ライト)?[ァ-ヶー]+級)', dv)
+        if not m:
+            continue
+        body, cls = (m[2], m[1]) if m[2] in KICK_BODY_KEY else (m[1], m[2])
+        nk = (KICK_BODY_KEY[body], body + cls)
+        if nk != (pk, dv):
+            champs[nk] = sorted(champs.pop((pk, dv)) + champs.get(nk, []), key=lambda r: r[0])
+            _nb += 1
+    print('認定団体の王座を認定団体の見出しの歴代に移した（表に無い分）:', _nb)
     # 同じ団体の同じ王座が「アトム級ミネルヴァ」と「ミネルヴァアトム級」、「フェザー級SB日本」と「SB日本フェザー級」のように
     # 階級と王座の名前の順だけ違う2本（kick_title_bodies.tsv でまとめた後も）に分かれていたものを、両方あるときだけ「王座の名前＋階級」の1本にする（作業5 37回目）
     _nsw = 0
@@ -5077,7 +5140,7 @@ def main():
     champ_out.sort(key=lambda x: (x[0], x[1]))
     champ_out += champ_bx
     write_json('champs.json', champ_out)
-    meta = {'built': site['built'], 'plabel': {p: pname(promos, p) for p in {e['promotion'] for e in ev}},
+    meta = {'built': site['built'], 'plabel': {p: pname(promos, p) for p in {e['promotion'] for e in ev} | {c[0] for c in champ_out}},
             'listed': [p for p, r in promos.items() if r.get('main')],
             'world': site.get('world_promotions') or [], 'grappling': site.get('grappling_promotions') or [], 'bjj': site.get('bjj_promotions') or [], 'standup': site.get('standup_promotions') or [], 'amateur': site.get('amateur_promotions') or [], 'first': site.get('first_promotions') or []}
     # 団体戦のチームとメンバー（data/teams.tsv）
@@ -5582,6 +5645,32 @@ def main():
     # このサイトの選手番号が無い（あちらにしかない大会の選手）ときは、その大会での名前から選手番号を出す。無い方だけ足す
     # PFL・KSW 公式の選手ページの SNS（data/sns/pfl.tsv・ksw.tsv、fetchers/sns_pfl.py・sns_ksw.py）も同じ形（作業9 2026-12-25）
     # AgentMMA の選手ページの SNS（data/sns/agentmma.tsv、fetchers/sns_agentmma.py。作業9 2026-12-26）も同じ形
+    # 選手番号で結べない行は、その団体の大会のこのサイトの試合の選手（カタカナ・英字の名前）と、公式の住所の英字の名前で照らす
+    # （近さ 0.85 以上が1人だけで、2番目と 0.1 以上はなれているときだけ。作業9 の提案・作業5 39回目）
+    _okpk = {'OKTAGON': 'oktagon', 'PFL': 'pfl', 'KSW': 'ksw'}
+    _okc = collections.defaultdict(dict)
+    for e in ev:
+        if e.get('promotion') in _okpk.values():
+            for rw in bout_out.get(e['event_id'], []):
+                for i, n in ((1, 2), (3, 4)):
+                    if rw[i] in fout and (sdperson.foreign(rw[n]) or re.fullmatch(r"[A-Za-z][A-Za-z .'-]+", rw[n] or '')):
+                        _okc[e['promotion']][rw[i]] = rw[n]
+    _okused = collections.defaultdict(set)
+    _okname = collections.Counter()
+    for _okn in _okpk:
+        if os.path.exists(os.path.join(DATA, 'sns', _okpk[_okn] + '.tsv')):
+            for r in read_tsv(os.path.join(DATA, 'sns', _okpk[_okn] + '.tsv')):
+                _okname[(_okn, re.sub(r'-\d+$', '', (r.get('page_url') or '').rstrip('/').rsplit('/', 1)[-1]))] += 1
+    def _okmatch(okn, r):
+        pk = _okpk.get(okn)
+        slug = re.sub(r'-\d+$', '', (r.get('page_url') or '').rstrip('/').rsplit('/', 1)[-1])
+        if not pk or not slug or _okname[(okn, slug)] > 1:
+            return ''
+        sc = sorted(((sdperson.sim(slug.replace('-', ' '), v), f) for f, v in _okc[pk].items()), reverse=True)[:2]
+        if sc and sc[0][0] >= 0.85 and (len(sc) < 2 or sc[0][0] - sc[1][0] >= 0.1):
+            return sc[0][1]
+        return ''
+    nokm = 0
     for _okn, _okt in (('OKTAGON', os.path.join(DATA, 'sns', 'oktagon.tsv')), ('PFL', os.path.join(DATA, 'sns', 'pfl.tsv')), ('KSW', os.path.join(DATA, 'sns', 'ksw.tsv')), ('AgentMMA', os.path.join(DATA, 'sns', 'agentmma.tsv'))):
         if not os.path.exists(_okt):
             continue
@@ -5593,6 +5682,10 @@ def main():
                 fid = fid0 or ('n' + hashlib.md5(norm(nm0).encode()).hexdigest()[:9] if (nm0 or '').strip() else '')
             if fid not in fout and len(OLDID.get(fid) or ()) == 1:
                 fid = next(iter(OLDID[fid]))
+            if (not fid or fid not in fout) and _okn in _okpk:
+                fid = _okmatch(_okn, r)
+                if fid:
+                    nokm += 1
             if not fid or fid not in fout:
                 continue
             x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
@@ -5601,6 +5694,7 @@ def main():
                     x['p'][key] = r[col]
                     nok += 1
         print(f'{_okn} 公式の選手ページから付けた SNS: {nok}')
+    print(f'OKTAGON・PFL・KSW 公式の選手ページを、その団体の試合の選手の名前で結んだ行: {nokm}')
     # 次に、職業が格闘技の選手の Wikidata の項目の日本語の名前（data/sns/wikidata_occ.tsv、fetchers/sns_wikidata_occ.py。作業9 2026-12-25）。無い方だけ足す。
     # 名前がこのサイトに1人だけで、その職業の試合（ボクサー＝ボクシング、柔術家＝柔術・グラップリング、ほか＝それ以外）があり、
     # 生年月日が両方にあれば同じときだけ。カタカナ・英字だけの名前（外国の同じ名前の別人が多い）は、生年月日が両方にあって同じときだけ

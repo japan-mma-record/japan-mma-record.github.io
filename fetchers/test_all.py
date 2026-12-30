@@ -2896,7 +2896,7 @@ assert not _ab37.search('セミプロキックボクシング 70kg契約 2分3R'
 print('セミプロの試合を残す ok（作業5 37回目）')
 if os.path.exists(_cj36):
     _c37b = _json.load(open(_cj36, encoding='utf-8'))
-    assert not any(c[0] == 'njkf' and c[1] == 'アトム級ミネルヴァ' for c in _c37b)
+    assert not any(c[1] == 'アトム級ミネルヴァ' for c in _c37b)
     print('階級と王座の名前の順だけ違う歴代王者のまとめ ok（作業5 37回目）')
 # タイトルマッチの引き分けは王者の防衛に数える（ローリー・マクドナルド 2018-05-12 ジョン・フィッチ戦〔引き分け〕。作業5 37回目）
 if os.path.exists(_cj36):
@@ -2932,3 +2932,24 @@ if os.path.exists(_cj36):
     _sr = [c for p, d, l in _c37b if p == 'rise' and d == 'RISE世界バンタム級' for c in l if c[3] == '志朗']
     assert _sr and _sr[0][0] == '2023-03-26', _sr
     print('階級の欄の別の王座の名前 ok（作業5 38回目）')
+# キックの認定団体の歴代の見出しは認定団体の名前（決め事(aa)。KICK_BODY_KEY。表に無い「階級＋認定団体」も。作業5 39回目）
+if os.path.exists(_cj36):
+    _c39 = _json.load(open(_cj36, encoding='utf-8'))
+    _k39 = {(c[0], c[1]) for c in _c39}
+    assert ('wbc_muaythai', 'WBCムエタイ日本スーパーライト級') in _k39 and ('minerva', 'ミネルヴァアトム級') in _k39, sorted(k for k in _k39 if 'ミネルヴァ' in k[1] or 'WBCムエタイ日本スーパーライト' in k[1])
+    assert not any(c[0] != 'wmc_japan' and c[1] == 'WMC日本ウェルター級' for c in _c39)
+    if os.path.exists(os.path.join(_root, '_site', 'data', 'meta.json')):
+        _pl39 = _json.load(open(os.path.join(_root, '_site', 'data', 'meta.json'), encoding='utf-8')).get('plabel', {})
+        assert _pl39.get('minerva') == 'ミネルヴァ' and _pl39.get('wbc_muaythai') == 'WBCムエタイ', (_pl39.get('minerva'), _pl39.get('wbc_muaythai'))
+    print('キックの認定団体の歴代の見出し ok（作業5 39回目）')
+# 所属の名前のくらべで「–」「—」も「-」と同じ（作業10 の頼み。作業5 39回目）
+_src39 = open(os.path.join(_root, 'build.py'), encoding='utf-8').read()
+assert "[\\s.．・･\\-‐‑‒–—―−/]" in _src39
+# same_person.tsv の名前の組（sp_group）。fixes・gyms の名前の行の当て方に使う（作業4 の頼み。作業5 39回目）
+sys.path.insert(0, _root)
+import build as _b39
+_sp39 = [(r['name'], r['to']) for r in _b39.read_tsv(os.path.join(_root, 'data', 'same_person.tsv')) if r.get('name') and r.get('to') and r['name'].replace(' ', '') != r['to'].replace(' ', '')]
+if _sp39:
+    _a39, _t39 = _sp39[0]
+    assert _t39.replace(' ', '').replace('　', '') in _b39.sp_group(_a39) and _a39.replace(' ', '').replace('　', '') in _b39.sp_group(_t39)
+print('所属の「–」・same_person の名前の組 ok（作業5 39回目）')

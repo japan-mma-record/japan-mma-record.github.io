@@ -92,7 +92,7 @@ def team_key(s):
 
 _TK = {}
 _GAL = None
-_gk = lambda s: re.sub(r'[/\s　・･.,\'’`\-‐ー]', '', unicodedata.normalize('NFKC', s or '').replace('會', '会')).lower()
+_gk = lambda s: re.sub(r'[/\s　・･.,\'’`\-‐‑‒–—―−ー]', '', unicodedata.normalize('NFKC', s or '').replace('會', '会')).lower()
 def canon(s):
     """所属のそろえ先（data/gym_aliases.tsv。「Impacto Bjj Obu」→「IMPACTO JAPAN B.J.J」など。作業D 2026-12-15）"""
     global _GAL
