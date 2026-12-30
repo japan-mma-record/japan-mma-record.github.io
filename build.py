@@ -485,6 +485,8 @@ _OV_COUNTRY = {'United States': 'アメリカ', 'South Korea': '韓国', 'China'
                'USA': 'アメリカ', 'US': 'アメリカ', 'U.S.': 'アメリカ', 'Hawaii': 'アメリカ ハワイ', 'Hawai': 'アメリカ ハワイ', 'Nevada': 'アメリカ ネバダ', 'New York': 'アメリカ ニューヨーク', 'California': 'アメリカ カリフォルニア',
                'Korea': '韓国', 'Republic of Korea': '韓国', 'UK': 'イギリス', 'United Kingdom': 'イギリス', 'UAE': 'アラブ首長国連邦', 'Turkmenistan': 'トルクメニスタン', 'Monaco': 'モナコ', 'Morocco': 'モロッコ', 'Iran': 'イラン'}
 
+_OV_CTRY_RE = re.compile(r'^(' + '|'.join(re.escape(v) for v in sorted(set(_OV_COUNTRY.values()), key=len, reverse=True)) + r') (?=[A-Za-z0-9"\'(])')   # 海外の会場の「国 会場名」（作業5 2026-12-30）
+
 
 def add_sherdog_overseas(events, bouts, fighters, site=None, today=None):
     """日本の選手の海外の総合の試合のうち、このサイトに無いものを、海外の記録サイトの選手のページ（data/sherdog/fighters.tsv の record）から
@@ -3623,6 +3625,9 @@ def main():
     for e in ev:
         if e.get('venue'):
             e['venue'] = re.sub(r'\s*（[^（）]*(?:記事|出典|告知|による|作業\d)[^（）]*）\s*$', '', e['venue'])
+            # 海外の会場の国と会場名の間の区切りを「・」にそろえる（「韓国 Jangchung Gymnasium, Seoul」→「韓国・…」。海外の記録サイトから足した大会 約830。
+            # ほかの大会は「アメリカ・…」で書いていた。作業5 2026-12-30 35回目）
+            e['venue'] = _OV_CTRY_RE.sub(lambda m: m[1].replace(' ', '・') + '・', e['venue'])
     # 同じ会場の書き方（「東京・後楽園ホール」「後楽園ホール」「東京都・後楽園ホール」）を1通りにする（venues.py、data/venue_aliases.tsv。作業B 15回目）
     print('会場の書き方をそろえた大会:', venues.unify(ev, [(r.get('name'), r.get('to')) for r in read_tsv(os.path.join(DATA, 'venue_aliases.tsv'))]))
     # 冠スポンサーの名前（「宗明建設 Presents」「Yogibo presents」など）は大会名に出さない（管理者の指示 2026-12-11）
