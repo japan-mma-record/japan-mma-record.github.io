@@ -4295,7 +4295,7 @@ def main():
                         break
             if not _bxfid and (key in SAMEID or norm(raw).lower() in SAMEID):
                 fid = SAMEID.get(key) or SAMEID[norm(raw).lower()]
-                fid = split_id(nm, p[3] or '', p[0]) or split_id(fighters.get(fid) or nm, p[3] or '', p[0]) or fid   # data/split_person.tsv に所属まで書いた同じ名前の別の人は、分けるほうを先にする（山田将大・鈴木洋平 など。作業H 2026-12-15 3回目）
+                fid = split_id(nm, p[3] or '', p[0]) or split_id(fighters.get(fid) or nm, p[3] or '', p[0]) or (split_id(nm, '記載なし' + str((ev_by_id.get(k) or {}).get('promotion') or ''), p[0]) if not (p[3] or '').strip() else '') or fid   # data/split_person.tsv に所属まで書いた同じ名前の別の人は、分けるほうを先にする（山田将大・鈴木洋平 など。作業H 2026-12-15 3回目）
                 if fid not in fout:
                     fout[fid] = [fighters.get(fid, nm), '', 1]
                 while len(p) < 5:
@@ -4306,7 +4306,7 @@ def main():
                 continue
             if not key:
                 continue
-            fid = _bxfid or split_id(nm, p[3] or '', p[0]) or here.get(key) or okid((ev_by_id.get(k) or {}).get('promotion'), key, (p[3] or '').strip()) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')
+            fid = _bxfid or split_id(nm, p[3] or '', p[0]) or (split_id(nm, '記載なし' + str((ev_by_id.get(k) or {}).get('promotion') or ''), p[0]) if not (p[3] or '').strip() else '') or here.get(key) or okid((ev_by_id.get(k) or {}).get('promotion'), key, (p[3] or '').strip()) or (grap[key][0] if len(grap.get(key, [])) == 1 else '')   # 所属の書かれていない入賞も、試合と同じく split_person.tsv の「記載なし＋団体の番号」で分ける（空道のジュニアの今井悠太。作業4 2026-12-30）
             if not fid and str((ev_by_id.get(k) or {}).get('promotion') or '').startswith('boxing'):
                 # ボクシング（新人王の表彰など）：試合の選手ページは「ボクシング|名前」から作る番号なので、同じ番号のページがあればそこにつなぐ。
                 # その日の試合が世界戦の大会（bx…）に入っていて、同じ大会の試合で見つからない人（ユーリ阿久井政悟など）・「ジョージ・橋本」と「ジョージ橋本」の中黒の違い（作業5 2026-12-25）
