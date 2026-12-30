@@ -4104,12 +4104,18 @@ def main():
     # IBJJF・JBJJF の大会の柔術の判定の R・時間（上の「ルールブックの区分の試合時間」と同じ決まり）を、まとめたあとの大会にももう一度当てる。
     # 2日目の大会（e08380 など）からまとめられた試合や、あとの段で決まり手が入った試合（BJJ Metrics・記事の決まり手）に入っていなかった（作業8 2026-12-30）
     _evp = {e['event_id']: e for e in ev}
-    _nrb = 0
+    _nrb = _nrr = 0
     for _k, _L in bouts.items():
         _e = _evp.get(_k) or {}
-        if _e.get('promotion') not in ('ibjjf', 'jbjjf') or (_e.get('date') or '')[:4] < '2015' or re.search(r'Pro League|Grand Prix|Super ?fight|Superliga|ADCC|BJJ PRO', _e.get('name') or '', re.I):
+        if _e.get('promotion') not in ('ibjjf', 'jbjjf') or re.search(r'Pro League|Grand Prix|Super ?fight|Superliga|ADCC|BJJ PRO', _e.get('name') or '', re.I):
             continue
         for b in _L:
+            if (not (b.get('round') or '').strip() and (b.get('rule') or '').startswith('柔術') and b.get('winner') in ('1', '2')
+                    and not re.search(r'不戦|欠場|棄権|失格|反則|ノーコンテスト|無効|没収|DQ|W\.?O', b.get('method') or '', re.I)):
+                b['round'] = '1'   # 延長の無いルール（上の「R を 1 にした」と同じ決まり）
+                _nrr += 1
+            if (_e.get('date') or '')[:4] < '2015':
+                continue
             if (b.get('time') or '').strip() or (b.get('round') or '1').strip() != '1' or not (b.get('rule') or '').startswith('柔術') or b.get('winner') not in ('1', '2'):
                 continue
             if not re.match(r'(ポイント|アドバンテージ|レフェリー判定|判定)', b.get('method') or '') or re.search(r'不戦|欠場|棄権|失格|反則|延長|サドンデス', b.get('method') or ''):
@@ -4130,7 +4136,7 @@ def main():
                 mins = 5 if m[3] in '白青' else 6
             b['round'], b['time'] = '1', f'{mins}:00'
             _nrb += 1
-    print(f'IBJJF・JBJJF の柔術の判定の R・時間（まとめたあとの試合）: {_nrb}')
+    print(f'IBJJF・JBJJF の柔術の判定の R・時間（まとめたあとの試合）: {_nrb}、R だけ: {_nrr}')
     for e in ev:
         rows = []
         for b in bouts[e['event_id']]:
