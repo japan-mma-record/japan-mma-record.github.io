@@ -4457,6 +4457,11 @@ def main():
     for _r in read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'readings.tsv')) + read_tsv(os.path.join(DATA, 'bjj_readings.tsv')):
         if _r.get('reading') and _jpn(_r.get('name_ja')) and len(_rdk(_r['reading']).split()) >= 2:
             _rd2j[_rdk(_r['reading'])].add(re.sub(r'[\s　]', '', _r['name_ja']))
+    _rjx = re.compile(r'^([ぁ-んァ-ヶー一-龥々\uf900-\ufaff・･\s　]*[ぁ-んァ-ヶー一-龥々\uf900-\ufaff][ぁ-んァ-ヶー一-龥々\uf900-\ufaff・･\s　]*?)[\s　]+([A-Za-z][A-Za-z .\'’\-]+)$')
+    for _r in read_tsv(os.path.join(DATA, 'matchlog', 'podium.tsv')):   # JBJJF の公式結果のページ（2008〜2016年ごろ）の「伊原京輔 Ihara Kyousuke」の形の入賞者の名前も読みとして使う（作業8 2026-12-30 33回目）
+        _m = _rjx.match((_r.get('name') or '').strip())
+        if _m and len(_rdk(_m.group(2)).split()) >= 2 and len(re.sub(r'[\s　・･]', '', _m.group(1))) >= 2:
+            _rd2j[_rdk(_m.group(2))].add(re.sub(r'[\s　]', '', _m.group(1)))
     for _r in read_tsv(os.path.join(DATA, 'en_links.tsv')):   # つなぐ表（名前と所属で確かめた組）の英字の名前も読みとして使う（所属は下で試合の所属と照らす）
         if _r.get('name_en') and _jpn(_r.get('name_ja')) and len(_rdk(_r['name_en']).split()) >= 2:
             _rd2j[_rdk(_r['name_en'])].add(re.sub(r'[\s　]', '', _r['name_ja']))
