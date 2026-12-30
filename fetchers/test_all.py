@@ -1229,6 +1229,17 @@ _T = """┌浜田 幹也（鳥取/PUREBRED柔術チーム鳥取）
 ┗冨田 昌信（広島/総合格闘技道場BURST）""".split('\n')   # 罫線のトーナメント表
 assert sorted((x[0], x[2], x[4], x[6]) for x in _pn.tree(_T)) == sorted([('浜田幹也', '青山直樹', '2', False), ('下田一男', '天野信彦', '1', False), ('青山直樹', '下田一男', '2', False),
     ('松井幸司', '兼重洋平', '1', False), ('松井幸司', '冨田昌信', '2', False), ('下田一男', '冨田昌信', '1', True)]), _pn.tree(_T)
+# Smoothcomp の英語の区分・キッズの帯の色（灰・黄）も柔術の区分として読む（作業8 2026-12-31。PEACE CUP の入賞を落としていた）
+_p = _pn.parse("""■Boys Gi（キッズ男子） / Grey - Green / Teen / -73,0 kg
+準優勝　澤井 駆音（パラエストラ広島）
+■Male Gi（大人男性ギ） / Blue / Master 4 (46+) / -70 kg (Feather)
+優勝　　山田 英臣（パラエストラ広島）
+■男性ジュニア灰帯 -33,20 kg
+優勝　　大和 孝太郎（パラエストラ北九州）
+■Male No-Gi（大人男性ノーギ） / Blue / Adult / -67,50 kg (Feather)
+３位　　ミウラ ケント（パラエストラ広島）""".split('\n'), 'PEACE CUP HIROSHIMA 02')[1]
+assert [x[1:3] for x in _p] == [('2', '澤井駆音'), ('1', '山田英臣'), ('1', '大和孝太郎'), ('3', 'ミウラ・ケント')], _p
+assert not _pn.BJ.search('XXX No-Gi Championship') and _pn.BJ.search('Male Gi / Blue')
 # パラエストラのブログの漢字の名前と、公式のローマ字の入賞をつなぐ（fetchers/paraestra_names.py。作業G 2026-12-16）
 import paraestra_names as _pz
 _L = """［日時］2016年8月14日（日）
