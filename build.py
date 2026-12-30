@@ -4460,6 +4460,10 @@ def main():
                     nm = _c
             ja = enja(ev_by_id[k].get('promotion'), raw, p[3]) if k in ev_by_id else None
             ja = ja or (AJA.get(aid) if aid else None)
+            # data/split_person.tsv に区分（@…）まで書いて分けたローマ字の名前は、その区分の入賞を英字のつなぐ表・選手番号で日本語名にしない
+            # （Urakawa Tatsumasa：G-face のキッズ6 の浦川辰誠と同じ選手番号だが、同じ年の大人の青帯は別の人。作業10 2026-12-31）
+            if ja and not _jpn(raw) and any(_d for _n, _xs, _d in SPLIT.get(norm(unicodedata.normalize('NFKC', raw)).lower(), ())) and split_id(raw, p[3] or '', p[0]):
+                ja, nm = None, raw
             if ja:
                 nm = ja
             if k in ev_by_id and ev_by_id[k].get('promotion') in KARATE:   # 極真（作業K）
