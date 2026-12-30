@@ -2810,3 +2810,9 @@ print('Bellator・Bigbang の歴代王者の階級 ok')
 assert _b30.kick_div('one', 'フライ級', '2026-12-19', 'フライ級・グラップリング(ONEサブミッション・グラップリング)・タイトルマッチ') == ('one', 'ONEフライ級（グラップリング）')
 print('ONE の取り込みの王座の階級 ok')
 assert _b30.kick_div('grachan', 'GRACHAN バンタム級', '2016-10-10') == ('grachan', 'GRACHANバンタム級')
+# Boxing Timeline の索引・選手ページ（sns_boxingtimeline.py。作業9 2026-12-30）：索引の名前・かな・所属・次のページと、選手ページの「アカウント」の欄だけ
+import sns_boxingtimeline as _btl
+_bi, _bn = _btl.parse_index('<a href="/aikawa-gaku/"><img src=x></a><div><span>名前</span><a href="/aikawa-gaku/">相川 学己</a><span>(</span><span>あいかわ がく</span><span>)</span></div><dt>所属</dt><dd>三迫ボクシングジム</dd><a href="/search/?kana=%E3%81%82&amp;next=ao-tadashi">もっと見る</a>')
+assert _bi == [('aikawa-gaku', '相川 学己', 'あいかわ がく', '三迫ボクシングジム')] and _bn.endswith('&next=ao-tadashi'), (_bi, _bn)
+assert _btl.parse_boxer('<a href="https://twitter.com/intent/tweet?text=x">t</a><h3>アカウント</h3><dt>Instagram</dt><a href="https://www.instagram.com/takahashi_world/">i</a><a href="https://twitter.com/BoxingTimeline">s</a>') == ('', 'takahashi_world')
+print('Boxing Timeline の索引・選手ページ ok')
