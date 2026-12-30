@@ -356,7 +356,7 @@ def enloc(loc, date=''):
             ps[-1:] = [m[1], m[2]]
         elif ps[-1] in CITYC:
             ps.append(CITYC[ps[-1]])
-    c = next((CTRY[p] for p in reversed(ps) if p in CTRY), '')
+    c = next((CTRY[p] for p in ps if p in ('Hong Kong', 'Macau', 'Macao')), '') or next((CTRY[p] for p in reversed(ps) if p in CTRY), '')   # 「…, Hong Kong, China」は香港（作業5 2026-12-30）
     ps = [p for p in ps if p not in CTRY]
     return (c + '・' if c else '') + ', '.join(ps[:2] if len(ps) > 1 else ps)
 
@@ -387,7 +387,7 @@ def prose_venue(ss):
         s = s[:110]
         m = re.match(r'^(?:に|、|の|\s|（[^）]*）)*([^、。（）「」『』]{0,28}?' + FAC + r'(?:第[一二123]競技場|第[一二]体育館|[・\w]{0,8}ホール)?)(?:（[^）]*）)?(?:の[^、。]{1,12})?(?:で|にて|において|に於いて|に)(?!勝|敗)', s)
         if m and len(m[1]) >= 4 and not re.search(r'王者|王座|対戦|挑戦|選手|ジム|戦で|級|無敗|現地', m[1]):
-            v = re.sub(r'^.*(?:同じ|として|試合を|戦を|となった|地元・|ぶりに|初めて|^- ?)', '', m[1])
+            v = re.sub(r'^.*(?:同じ|として|試合を|戦を|となった|地元・|ぶりに|初めて|\d+勝後に|^- ?)', '', m[1])
             v = v.replace('日大講堂', '日本大学講堂')
             v = re.sub(r'^.*代々木(?:競技場)?第([一二])体育館$', r'東京・国立代々木競技場第\1体育館', v)
             v = re.sub(r'^(?:敵地|地元|故郷|日本|初の海外となる)(?:・|の|、)?', '', v)

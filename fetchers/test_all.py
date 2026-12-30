@@ -2810,7 +2810,10 @@ print('片方だけの角かっこ・かぎかっこの中の区切り ok（作�
 assert _bx.enloc('Coca-Cola Arena, Dubai', '2026-12-24') == 'アラブ首長国連邦・Coca-Cola Arena, Dubai'
 assert _bx.enloc('Changchung Gymnasium, Seoul South Korea') == '韓国・Changchung Gymnasium, Seoul' and _bx.enloc('City Gymnasium, Moriguchi') == '大阪・守口市'
 assert _bx.enloc('MGM Grand, Las Vegas, Nevada, U.S.') == 'アメリカ・MGM Grand, Las Vegas' and _bx.enloc('South Point Hotel Casino, Las Vegas') == 'アメリカ・South Point Hotel Casino, Las Vegas'
+assert _bx.enloc('Hong Kong Convention and Exhibition Centre, Wan Chai, Hong Kong, China') == '香港・Hong Kong Convention and Exhibition Centre, Wan Chai'
 print('ボクシングの英語版の会場の国の抜け ok（作業5 35回目）')
+assert _bx.prose_venue(['、1戦1勝後に大阪府立体育会館で古川明裕と日本スーパーウェルター級王座決定戦を行い']) == '大阪府立体育会館'
+print('ボクシングの本文の会場の頭の「1戦1勝後に」 ok（作業5 35回目）')
 assert _b30.kick_div('bellator', 'Bellatorバンタム級', '2014-05-03') == ('bellator', 'Bellator世界バンタム級')
 assert _b30.kick_div('bigbang', 'ウェルター級Bigbang', '2024-09-29') == ('bigbang', 'ウェルター級')
 print('Bellator・Bigbang の歴代王者の階級 ok')
