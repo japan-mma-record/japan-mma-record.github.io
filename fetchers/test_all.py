@@ -3027,3 +3027,9 @@ if os.path.exists(_ej41):
     _ids41 = {e[0] for e in _json.load(open(_ej41, encoding='utf-8'))}
     assert {'bs1965-09-06', 'bs1965-09-09', 'bs2007-04-03'} <= _ids41, [k for k in ('bs1965-09-06', 'bs1965-09-09', 'bs2007-04-03') if k not in _ids41]
     print('新人王戦の別の夜を分ける ok（作業5 41回目）')
+# パラエストラのブログの入賞：同じ大会・同じ区分の優勝・準優勝に、同じ所属の英字の名前の人がもういれば足さない（JHOOD 2024 田中亮＝Tanaka Ryou。作業8 39回目）
+_hv39 = {'spot': {(_pn._divk('Male Blue Master 4 Feather'), '1', _pn.gkey('Paraestra Kawasaki'))}}
+assert _pn._divk('男性マスター4青帯フェザー級') == _pn._divk('Male Blue Master 4 Feather'), (_pn._divk('男性マスター4青帯フェザー級'), _pn._divk('Male Blue Master 4 Feather'))
+assert _pn.same_spot({'spot': {(_pn._divk('マスター4青帯 フェザー級'), '1', _pn.gkey('パラエストラ川崎'))}}, ('男性マスター4青帯フェザー級', '1', '田中亮', 'パラエストラ川崎'))
+assert not _pn.same_spot({'spot': {(_pn._divk('マスター4青帯 フェザー級'), '3', _pn.gkey('パラエストラ川崎'))}}, ('男性マスター4青帯フェザー級', '3', '田中亮', 'パラエストラ川崎'))
+print('パラエストラのブログの入賞の二重（英字の名前） ok（作業8 39回目）')
