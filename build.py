@@ -2083,7 +2083,10 @@ def load():
     jdt_ev = {k[0] for k in jdt}
     for eid in jdt_ev & set(bouts):
         for b in bouts[eid]:
-            _dv = re.sub(r'\s+', '', re.sub(r'（[^）]*）$', '', (b.get('weight') or '').split('・')[0]))
+            _wj = b.get('weight') or ''
+            if '/' in _wj and re.search(r'[A-Za-z]', _wj):   # BJJ Metrics の英語の区分（作業8 2026-12-30）
+                _wj = div_ja(_wj)
+            _dv = re.sub(r'\s+', '', re.sub(r'（[^）]*）$', '', _wj.split('・')[0]))
             # 表の区分が「(No-Gi)アダルト青帯…」、試合の区分が「ノーギアダルト青帯…」の大会がある（修斗杯 2024 大阪。作業8 2026-12-26）
             mins = jdt.get((eid, _dv)) or (jdt.get((eid, '(No-Gi)' + _dv[3:])) if _dv.startswith('ノーギ') else None)
             if not mins or re.search(r'不戦|欠場|棄権|失格|反則|ノーコンテスト|無効|没収', b.get('method') or '') or b.get('winner') not in ('1', '2'):
@@ -2128,7 +2131,10 @@ def load():
             # 確かでないため（リーダーの答え 2026-12-26 19:50 ①。R＝1 は残す。JBJJF は表の区分の時間が決勝も同じなのでそのまま。作業8）
             if ev.get('promotion') == 'ibjjf' and (re.search(r'決勝', b.get('mat') or '') and not re.search(r'準', b.get('mat') or '') or not (b.get('mat') or '').strip()):
                 continue
-            m = re.match(r'(?:ノーギ)?(?:女子)?(アダルト|ジュブナイル|マスター([1-7]))(?:女子)?(白|青|紫|茶|黒)帯', re.sub(r'\s+', '', b.get('weight') or ''))
+            _wj = b.get('weight') or ''
+            if '/' in _wj and re.search(r'[A-Za-z]', _wj):   # BJJ Metrics の試合の区分は英語（「Male / Adult / Black / Rooster」）なので日本語の書き方にしてから見る（作業8 2026-12-30）
+                _wj = div_ja(_wj)
+            m = re.match(r'(?:ノーギ)?(?:女子)?(アダルト|ジュブナイル|マスター([1-7]))(?:女子)?(白|青|紫|茶|黒)帯', re.sub(r'\s+', '', _wj))
             if not m:
                 continue
             if m[1] == 'アダルト':
@@ -4095,6 +4101,36 @@ def main():
                 b['round'], b['time'] = _r, _t
                 _ndf += 1
     print(f'判定の R・時間を見出しのルールから足した（最後のまとめ）: {_ndf}')
+    # IBJJF・JBJJF の大会の柔術の判定の R・時間（上の「ルールブックの区分の試合時間」と同じ決まり）を、まとめたあとの大会にももう一度当てる。
+    # 2日目の大会（e08380 など）からまとめられた試合や、あとの段で決まり手が入った試合（BJJ Metrics・記事の決まり手）に入っていなかった（作業8 2026-12-30）
+    _evp = {e['event_id']: e for e in ev}
+    _nrb = 0
+    for _k, _L in bouts.items():
+        _e = _evp.get(_k) or {}
+        if _e.get('promotion') not in ('ibjjf', 'jbjjf') or (_e.get('date') or '')[:4] < '2015' or re.search(r'Pro League|Grand Prix|Super ?fight|Superliga|ADCC|BJJ PRO', _e.get('name') or '', re.I):
+            continue
+        for b in _L:
+            if (b.get('time') or '').strip() or (b.get('round') or '1').strip() != '1' or not (b.get('rule') or '').startswith('柔術') or b.get('winner') not in ('1', '2'):
+                continue
+            if not re.match(r'(ポイント|アドバンテージ|レフェリー判定|判定)', b.get('method') or '') or re.search(r'不戦|欠場|棄権|失格|反則|延長|サドンデス', b.get('method') or ''):
+                continue
+            if _e.get('promotion') == 'ibjjf' and (re.search(r'決勝', b.get('mat') or '') and not re.search(r'準', b.get('mat') or '') or not (b.get('mat') or '').strip()):
+                continue
+            _wj = b.get('weight') or ''
+            if '/' in _wj and re.search(r'[A-Za-z]', _wj):
+                _wj = div_ja(_wj)
+            m = re.match(r'(?:ノーギ)?(?:女子)?(アダルト|ジュブナイル|マスター([1-7]))(?:女子)?(白|青|紫|茶|黒)帯', re.sub(r'\s+', '', _wj))
+            if not m:
+                continue
+            if m[1] == 'アダルト':
+                mins = {'白': 5, '青': 6, '紫': 7, '茶': 8, '黒': 10}[m[3]]
+            elif m[1] == 'ジュブナイル' or m[2] != '1':
+                mins = 5
+            else:
+                mins = 5 if m[3] in '白青' else 6
+            b['round'], b['time'] = '1', f'{mins}:00'
+            _nrb += 1
+    print(f'IBJJF・JBJJF の柔術の判定の R・時間（まとめたあとの試合）: {_nrb}')
     for e in ev:
         rows = []
         for b in bouts[e['event_id']]:
