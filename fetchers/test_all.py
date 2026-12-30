@@ -1067,6 +1067,7 @@ assert _dj('白帯軽重量級') == '白帯 軽重量級' and _dj('団体戦 男
 assert _dj('Male Gi(大人男性ギ) / Blue / Master 4 (46+) / -70 kg (Feather)') == 'マスター4青帯 フェザー級（-70kg）', _dj('Male Gi(大人男性ギ) / Blue / Master 4 (46+) / -70 kg (Feather)')
 assert _dj('Boys Gi（キッズ男子） / Grey - Green / Teen / -73,0 kg') == 'ティーン灰/緑帯（-73.0kg）' and _dj('Male No-Gi(大人男性ノーギ) / Blue / Adult / -67,50 kg (Feather)') == 'ノーギアダルト青帯 フェザー級（-67.50kg）'
 assert _dj('キッズ男子ティーン III 灰帯 -65,0 kg') == 'ティーン3灰帯 -65.0kg'
+assert _dj('キッズ（ティーン）オレンジ/緑帯 62kg') == 'ティーンオレンジ/緑帯 62kg' and _dj('女子キッズ（ジュニア）黄帯 44kg') == '女子ジュニア黄帯 44kg'
 print('divja ok')
 
 # アマチュアの立ち技の試合を画面の「キック戦績」に数えないこと（107回目）：template/app.js の kickRows はルールの文字に
