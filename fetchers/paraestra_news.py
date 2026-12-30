@@ -211,9 +211,11 @@ def parse(lines, name):
             if rule(div):
                 trees.setdefault((div, rule(div)), []).append(l)
             i += 1; continue
-        m = re.match(r'^(?:[A-ZＡ-Ｚ](?:コート|マット)\s*)?[【\[［]\s*第?\s*([0-9０-９]+)\s*試合[^】\]］]*[】\]］]\s*(.*)$', l) or re.match(r'^第\s*([0-9０-９]+)\s*試合\s*(.*)$', l)
+        # 頭に「オープニングマッチ」「メイン」「第2マット」「柔術」などが付いた【第1試合】も読む（「柔術」「グラップリング」「キッズ」は区分に残す。作業8 2026-12-31）
+        m = re.match(r'^([^。、【\[［]{0,20}?)\s*[【\[［]\s*第?\s*([0-9０-９]+)\s*試合[^】\]］]*[】\]］]\s*(.*)$', l) or re.match(r'^()第\s*([0-9０-９]+)\s*試合\s*(.*)$', l)
         if m:
-            no, div, place = int(nf(m[1])), nf(m[2]).strip('/ '), ''
+            pre = nf(m[1]) if (GR.search(m[1]) or BJ.search(m[1]) or 'キッズ' in m[1]) else ''
+            no, div, place = int(nf(m[2])), (pre + ' ' + nf(m[3]).strip('/ ')).strip(), ''
             i += 1; continue
         # 1行の試合
         m = re.match(r'^([○◯〇●×✕✖△▲])\s*(.+?[)）])\s*[\[［](.*?)[\]］]\s*(.+?[)）])\s*([○◯〇●×✕✖△▲])$', l)
