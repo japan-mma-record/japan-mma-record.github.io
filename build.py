@@ -2642,7 +2642,17 @@ def load():
     PAID = {}
     mt = read_tsv(os.path.join(DATA, 'matchlog', 'tournaments.tsv'))
     mp = collections.defaultdict(list)
+    # JBJJF の【公式結果】の記事から毎日読む入賞（data/auto/jbjjf/podium.tsv）がある大会は、BJJ MATCH LOG の行のうち、記事の同じ区分に同じ順位・同じ名前が
+    # 無いものを使わない（記事があとで直されたとき〔Kingz Cup WEST 2026 のマスター2白帯オープン・東日本2026 のマスター5黒帯オープンの優勝〕に、古い順位が重なって出ないように。作業8 2026-12-30）
+    _ajn = lambda x: re.sub(r'[\s　]', '', x or '')
+    _ajb = collections.defaultdict(lambda: collections.defaultdict(set))
+    for r in read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')):
+        _ajb[(r.get('source_url') or '').strip()][_ajn(r.get('division'))].add((r.get('place'), _ajn(r.get('name_ja') or r.get('name_en'))))
+    _ajt = {t.get('tid'): _ajb[(t.get('official_url') or '').strip()] for t in mt if (t.get('official_url') or '').strip() in _ajb}
     for r in read_tsv(os.path.join(DATA, 'matchlog', 'podium.tsv')):
+        _aj = _ajt.get(r.get('tid'))
+        if _aj and _ajn(r.get('division')) in _aj and (r.get('place'), _ajn(r.get('name'))) not in _aj[_ajn(r.get('division'))]:
+            continue
         if r.get('tid') == '510':
             continue   # GroundImpact WEST JAPAN 2016 のページには、2017年の East JAPAN 2017 の入賞者が丸ごと載っている（作業H 2026-12-15 4回目）
         if (r.get('tid'), re.sub(r'\s', '', r.get('name') or '')) == ('1022', '松田泰地'):

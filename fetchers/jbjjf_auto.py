@@ -260,6 +260,26 @@ def podium_one(url, h, info):
     return f'ok:{len(rows)}'
 
 
+def podium_recheck(url, h):
+    """読んだあとで記事の入賞者が直されることがある（Kingz Cup WEST 2026 のマスター2白帯オープンの優勝と準優勝、東日本2026 のマスター5黒帯オープンの優勝）。
+    大会から21日のあいだは記事を読み直し、入賞者が前に読んだものと違えば、その記事の行を書き直す（作業8 2026-12-30）。"""
+    rows = jp.parse(jp.lines_of_html(h)) if h else []
+    if not rows:
+        return
+    allr = read('podium.tsv')
+    old = [r for r in allr if r['source_url'] == url]
+    if not old:
+        return
+    key = lambda r: (r['division'], str(r['place']), r['name_ja'], r['name_en'], r['team'])
+    new = [dict(old[0], division=r[0], place=r[1], name_ja=r[2], name_en=r[3], team=r[4], entrants=r[5] if len(r) > 5 else '') for r in rows]
+    if sorted(map(key, old)) == sorted(map(key, new)):
+        return
+    p = os.path.join(OUT, 'podium.tsv')
+    os.remove(p)
+    add('podium.tsv', [r for r in allr if r['source_url'] != url] + new)
+    print(f'入賞者を読み直した（記事が直されていた）: {url} {len(old)}→{len(new)}件', flush=True)
+
+
 def recent(url, days=21):
     """記事の月（住所の /年/月/）の終わりから days 日たっていないか。"""
     m = re.search(r'/(20\d\d)/(\d\d)/\d+/', url)
@@ -306,6 +326,11 @@ def main():
         return
     for url, _t in ps:
         if url in done and url in pdone:
+            if recent(url):
+                try:
+                    podium_recheck(url, fetch(url) or '')
+                except Exception as e:
+                    print('[JBJJF] 入賞者の読み直しに失敗:', url, e)
             continue
         h = fetch(url) or ''
         if url not in pdone:
