@@ -3875,6 +3875,7 @@ def main():
     # 同じ大会でその名前の試合が1つだけなら、その試合の番号に読み替える（作業4 の頼み。作業8 2026-12-27）
     _BIDROWS = []
     nbidsd = 0
+    nbidbx, _bxbidmiss, _BXNI = 0, [], collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')):
         if r['event_id'].startswith('sd') and r.get('name'):
             _bl = bouts.get(r['event_id'], [])
@@ -3883,8 +3884,27 @@ def main():
                 if len(_c) == 1:
                     r = dict(r, match_no=str(_c[0].get('match_no') or '0'))
                     nbidsd += 1
+        # ボクシングの大会（bx・bj・bo・bs＋日付）は、新人王戦の別の夜を分けるなどで大会の番号（日付・-2）と試合番号が変わることがある。
+        # その番号の試合にその名前が無ければ、日付の前後3日のボクシングの大会でその名前の試合が1つだけのとき、その試合に読み替える
+        # （作業4 の頼み 2026-12-31：bs2010-03-30→bs2010-03-31 など5行が黙って効かなくなっていた。作業5 42回目）
+        _bm = re.match(r'b[xjos](\d{4}-\d\d-\d\d)', r['event_id'])
+        if _bm and r.get('name') and not any(str(b.get('match_no') or '0') == str(r['match_no'] or '0') and norm(r['name']) in (norm(b.get('fighter1')), norm(b.get('fighter2'))) for b in bouts.get(r['event_id'], [])):
+            if not _BXNI:
+                for _ek, _bl2 in bouts.items():
+                    if re.match(r'b[xjos]\d{4}-\d\d-\d\d', _ek):
+                        for _b2 in _bl2:
+                            for _kk in ('1', '2'):
+                                _BXNI[norm(_b2.get('fighter' + _kk))].append((_ek, _b2))
+            _d0 = datetime.date.fromisoformat(_bm.group(1))
+            _c = [(_ek, _b2) for _ek, _b2 in _BXNI.get(norm(r['name']), []) if abs((datetime.date.fromisoformat(_ek[2:12]) - _d0).days) <= 3]
+            if len(_c) == 1:
+                r = dict(r, event_id=_c[0][0], match_no=str(_c[0][1].get('match_no') or '0'))
+                nbidbx += 1
+            else:
+                _bxbidmiss.append(r)
         _BIDROWS.append(r)
     print(f'bout_ids.tsv の sd… の大会で、試合番号が変わっていたので名前で当て直した行: {nbidsd}')
+    print(f'bout_ids.tsv のボクシングの大会で、大会の番号・試合番号が変わっていたので前後3日の同じ名前の試合に当て直した行: {nbidbx}・当たらない行: {len(_bxbidmiss)}', ' / '.join(f"{x['event_id']} {x['name']}" for x in _bxbidmiss[:20]))
     for r in _BIDROWS:
         for b in bouts.get(r['event_id'], []):
             if str(b.get('match_no') or '0') != str(r['match_no'] or '0'):
