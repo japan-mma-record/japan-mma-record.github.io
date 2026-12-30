@@ -3200,6 +3200,13 @@ def load():
         _AP = set(site.get('amateur_promotions') or [])
         def _kama(b):
             r = b.get('rule') or ''
+            # シュートボクシングの大会の中の SB アマチュアの試合（オープニングマッチ・アマチュアクラス・Jr・キッズなど）は、
+            # 「アマチュアシュートボクシング」として残す（12-19 16:24 の決まり）。消さずに、プロの戦績に数えない印 _sbama を付ける
+            # （公開用の bouts.json ではルールを「アマチュア（立ち技）」に、選手の静的ページのキックの戦績にも数えない。受け箱 340・341 行。作業5 2026-12-30）
+            if pk == 'shoot_boxing' and re.search('キック|ムエタイ|シュート', r):
+                if _AB.search((b.get('weight') or '') + ' ' + (b.get('title') or '')) or SB_AMA_NOTE.search(b.get('note') or ''):
+                    b['_sbama'] = True
+                return False
             if r == 'アマチュア（立ち技）':
                 return True
             if r == 'ボクシング':   # アマチュアのボクシングも載せない（決め事(n) 2026-12-30。残す12団体に無い。作業5）
@@ -3210,9 +3217,14 @@ def load():
             bouts[k] = L2
             if not L2 and not PODIUM.get(k):
                 events.pop(k, None); bouts.pop(k, None)
+    _sba = [(k, b.get('fighter1'), b.get('fighter2')) for k, L in bouts.items() for b in L if b.get('_sbama')]
+    print('シュートボクシングの大会の中の SB アマチュアの試合（残してプロの戦績に数えない）:', len(_sba), _sba[:12])
     return site, promos, events, bouts, fighters
 
 
+# シュートボクシングの大会の試合の備考で、SB アマチュアの試合と分かる書き方（GSB のブログの「オープニングマッチ OP1（アマチュア）」
+# 「アマチュアクラス第1試合」「オープニングアマチュアファイト」、GBR・eFight の「SBアマチュアワンマッチルール」など。作業5 2026-12-30）
+SB_AMA_NOTE = re.compile(r'（アマチュア）|アマチュアクラス|アマチュアファイト|アマチュアワンマッチ|SBアマチュア|アマチュア\s*(ルール|の部|クラス|部門)|オープニングマッチ\s*OP\d')
 PODIUM = {}
 # 極真会館・新極真会（作業K 2026-12-17）。大会に出た選手は、このサイトの同じ名前の柔術・キック・MMA の選手と同じ人かどうか名前だけでは分からないので、
 # 出典で同じ人と確かめた選手（data/kyokushin/same_person.tsv：name, fighter_id, note）のほかは、空手だけの選手ページにする
@@ -4190,7 +4202,7 @@ def main():
             # 「ジュニア」「Jr」は、すぐ後に体重（kg）が続くもの（子どもの部。NJKF の Jr.40kg級・MAJr28kg級・DEEP☆KICK のジュニア-30kg 日本統一王座など）だけ見る
             # （ジュニアカーディナル級・WMAF世界Jr王座のような重さの階級の名前は見ない）。
             if _rule and _rule != 'ボクシング' and re.search('キック|ムエタイ|ボクシング', _rule) and (
-                    e.get('promotion') in AMA_PROMOS or AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))):
+                    e.get('promotion') in AMA_PROMOS or b.get('_sbama') or AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))):
                 _rule = 'アマチュア（立ち技）'
             # ノーギの区分の試合は、公開用の bouts.json ではルールを「グラップリング」にする（リーダーの決め事 2026-12-27 07:50 (i)。作業8）。
             # 区分名か大会名に「ノーギ」「No-Gi」「NOGI」とあるものだけ。道着とノーギの両方がある大会（「Gi & No-Gi」など）は区分名だけで見る。
@@ -5966,7 +5978,7 @@ def main():
             x1 = e.get('promotion') == 'boxing_world' and not b.get('_bxo')   # ボクシングの世界戦はキックの戦績と分けて数える（作業J）
             if x1:
                 bxw[{str(side): '勝', 'draw': '分', 'nc': '無効試合'}.get(win, '敗')] += 1
-            k1 = 1 if (not ama and not x1 and b.get('rule') in ('キック', 'ボクシング', 'ラウェイ') and not AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))) else 0   # プロの大会の中のアマチュアの試合も数えない（107回目）
+            k1 = 1 if (not ama and not x1 and b.get('rule') in ('キック', 'ボクシング', 'ラウェイ') and not b.get('_sbama') and not AMA_BOUT.search((b.get('weight') or '') + ' ' + (b.get('title') or ''))) else 0   # プロの大会の中のアマチュアの試合も数えない（107回目）
             if win == str(side): w += c1; kw['w'] += k1; r = '勝'; ok = 'w'
             elif win in ('1', '2'): l += c1; kw['l'] += k1; r = '負'; ok = 'l'
             elif win == 'draw': d += c1; kw['d'] += k1; r = '分'

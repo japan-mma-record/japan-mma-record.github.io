@@ -2826,3 +2826,11 @@ _bi, _bn = _btl.parse_index('<a href="/aikawa-gaku/"><img src=x></a><div><span>�
 assert _bi == [('aikawa-gaku', '相川 学己', 'あいかわ がく', '三迫ボクシングジム')] and _bn.endswith('&next=ao-tadashi'), (_bi, _bn)
 assert _btl.parse_boxer('<a href="https://twitter.com/intent/tweet?text=x">t</a><h3>アカウント</h3><dt>Instagram</dt><a href="https://www.instagram.com/takahashi_world/">i</a><a href="https://twitter.com/BoxingTimeline">s</a>') == ('', 'takahashi_world')
 print('Boxing Timeline の索引・選手ページ ok')
+# シュートボクシングの大会の中の SB アマチュアの試合は消さずに「アマチュア（立ち技）」にする（受け箱 340・341 行。作業5 36回目）
+if os.path.exists(_bj):
+    _sbj = _json.load(open(_bj, encoding='utf-8'))
+    _sbr = {(x[2], x[4]): x[11] for k in ('e10052', 'e10051', 'e10054') for x in _sbj.get(k, [])}
+    if _sbr:
+        assert _sbr.get(('清水楓眞', '高杉魁')) == 'アマチュア（立ち技）' and _sbr.get(('高杉魁', '近藤大晟')) == 'アマチュア（立ち技）', _sbr
+        assert _sbr.get(('小松巌', '大林久志')) == 'アマチュア（立ち技）' and _sbr.get(('玉川和輝', 'ヤン・ジウ')) == 'キック', _sbr
+    print('シュートボクシングの大会の中の SB アマチュアの試合 ok（作業5 36回目）')
