@@ -2953,3 +2953,8 @@ if _sp39:
     _a39, _t39 = _sp39[0]
     assert _t39.replace(' ', '').replace('　', '') in _b39.sp_group(_a39) and _a39.replace(' ', '').replace('　', '') in _b39.sp_group(_t39)
 print('所属の「–」・same_person の名前の組 ok（作業5 39回目）')
+# 「…タイトルマッチ前哨戦」「ノンタイトルマッチ」の勝者は歴代王者に入れない（作業5 39回目）
+if os.path.exists(_cj36):
+    _c39b = _json.load(open(_cj36, encoding='utf-8'))
+    assert not any('前哨' in x[1] or x[1].endswith('ノン') or '準決勝' in x[1] or 'ブロック' in x[1] for x in _c39b), [x[:2] for x in _c39b if '前哨' in x[1] or x[1].endswith('ノン')]
+    print('前哨戦・ノンタイトルマッチを歴代王者に入れない ok（作業5 39回目）')
