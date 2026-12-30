@@ -4811,7 +4811,17 @@ def main():
                 continue
             interim = '暫定' in lab
             div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|タイトルマッチ|王座統一戦|防衛戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
-            champs[kick_div(e['promotion'], div, e['date'], b.get('weight') or '')].append([e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab])
+            row = [e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab]
+            # ボクシングの日本王座・OPBF は、どの表の大会（世界戦の興行 bx… など）でも、同じ王座の1本の歴代にする。
+            # 「OPBF東洋太平洋・日本スーパーフライ級」（2つの王座を懸けた試合）は両方の王座の歴代に入れる（2026-04-14 吉田京太郎が獲得 → 12-29 の初防衛が
+            # 別の王座の新しい王者として出ていた。世界戦の興行の中の日本王座・OPBF も「boxing_world」の別の歴代になっていた。作業5 2026-12-30 35回目）
+            bm = re.fullmatch(r'((?:(?:OPBF東洋太平洋|WBOアジアパシフィック|日本)・?)+)(女子.+級|.+級)', div) if e['promotion'].startswith('boxing') and '世界' not in div else None
+            if bm and re.search(r'日本|OPBF', bm[1]):
+                for org, pk in (('日本', 'boxing_japan'), ('OPBF東洋太平洋', 'boxing_opbf')):
+                    if org in bm[1]:
+                        champs[(pk, org + bm[2])].append(row)
+                continue
+            champs[kick_div(e['promotion'], div, e['date'], b.get('weight') or '')].append(row)
     champ_out = []
     bxline = collections.defaultdict(list)   # ボクシング：団体と階級ごとの日本の世界王者（相手の国の王者は、日本の選手と戦った試合しか無いので出さない）
     for (pr, div), rows in champs.items():
