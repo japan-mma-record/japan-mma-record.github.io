@@ -3009,3 +3009,8 @@ if os.path.isdir(_pd40) and os.path.exists(os.path.join(_root, '_site', 'data', 
                 _n40 += 1
     assert _n40 < 50, _n40
     print('入賞の所属を同じ大会の試合の所属で ok（作業5 40回目）')
+# fixes.tsv の champ_holder の「名前（暫定）」は暫定王者として歴代に（英雄伝説 2014 佐藤嘉洋。作業3 の頼み・作業5 40回目）
+if os.path.exists(_cj36):
+    _s40 = [c for p, d, l in _json.load(open(_cj36, encoding='utf-8')) for c in l if c[1] == 'ovk20140517' and c[3] == '佐藤嘉洋']
+    assert _s40 and _s40[0][5] == 1, _s40
+    print('champ_holder の暫定 ok（作業5 40回目）')

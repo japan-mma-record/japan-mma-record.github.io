@@ -5020,7 +5020,7 @@ def main():
                 if len(_hh) == 1:
                     b['champ_holder'] = b[f'fighter{_hh[0]}']
             if w not in (1, 2) and b.get('champ_holder') and re.search(r'引き分け|ドロー|draw', (b.get('winner') or '') + (b.get('method') or ''), re.I):
-                ch = norm(alias(b['champ_holder']))
+                ch = norm(alias(re.sub(r'\s*[（(]暫定[）)]\s*$', '', b['champ_holder'])))   # 「佐藤嘉洋（暫定）」は暫定王者の認定（作業3 の頼み・作業5 40回目）
                 w = next((i for i in (1, 2) if ch and ch in (norm(alias(b.get(f'fighter{i}') or '')), norm(b.get(f'fighter{i}') or ''))), '')
                 dnote = '引き分け・王座獲得' if w else ''
             # タイトルマッチ・防衛戦の引き分けは、王者がそのまま防衛したものとして防衛の数に入れる（ボクシングの世界戦と同じ。王座決定戦の引き分けは入れない。作業5 37回目）
@@ -5038,7 +5038,7 @@ def main():
                        and not re.search(r'タイトル|決定戦|ルール|ヒジ|回戦|メイン|PRESENTS|kg|^\d+$', x)]
                 if _bp:
                     lab = _nopres(''.join(x.strip() for x in _bp)) + lab   # 「WBCムエタイ・インターナショナル」は2つをつなぐ（冠スポンサーは外す）
-            interim = '暫定' in lab
+            interim = '暫定' in lab or bool(re.search(r'[（(]暫定[）)]\s*$', b.get('champ_holder') or ''))
             div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|王者決定戦|タイトルマッチ|王座統一戦|防衛戦|王座戦|王座認定試合|王座認定戦|王座決戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
             div = re.sub(r'(?:初代|第\d+代)\s*', '', div).strip() or div   # 「第2代ZSTウェルター級」「GRACHAN初代ライト級」も同じ王座の歴代に（作業5 37回目）
             row = [e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab, dnote, b.get('tnote') or '']
