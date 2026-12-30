@@ -4863,7 +4863,9 @@ def main():
                     if org in bm[1]:
                         champs[(pk, org + bm[2])].append(row)
                 continue
-            champs[kick_div(e['promotion'], div, e['date'], b.get('weight') or '')].append(row)
+            # PFL の大会で懸けた Bellator の王座（2024年 PFL vs Bellator）は Bellator の歴代に（作業5 2026-12-30 35回目）
+            kd = kick_div(e['promotion'], div, e['date'], b.get('weight') or '')
+            champs[kick_div('bellator', kd[1], e['date']) if kd[1].startswith('Bellator') else kd].append(row)
     champ_out = []
     bxline = collections.defaultdict(list)   # ボクシング：団体と階級ごとの日本の世界王者（相手の国の王者は、日本の選手と戦った試合しか無いので出さない）
     for (pr, div), rows in champs.items():
