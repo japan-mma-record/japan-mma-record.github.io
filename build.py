@@ -445,7 +445,7 @@ def add_sherdog_only(site, events, bouts, fighters, today=None):
             continue
         nm_ = re.search(r'\b(LFA|KSW|ACA|Oktagon|Cage Warriors) (\d+)', e.get('name') or '') if follow else None   # 「CW 214 - Cage Warriors 214: Unplugged」→「Cage Warriors 214」（これまでの書き方）
         events[eid] = {'event_id': eid, 'promotion': promo, 'date': d, 'name': f"{nm_[1].replace('Oktagon', 'OKTAGON')} {nm_[2]}" if nm_ else methods.event_name(e.get('name')),
-                       'venue': (e.get('location') or '').split(',')[0].strip(), 'sources': '海外の記録サイト', '_loc': e.get('location') or ''}
+                       'venue': _sdloc(e.get('location')).split(',')[0].strip(), 'sources': '海外の記録サイト', '_loc': e.get('location') or ''}
         for i, f in enumerate(sorted(fs, key=lambda f: int(f['match_no']) if str(f.get('match_no') or '').isdigit() else 0)):
             b = {'event_id': eid, 'match_no': f.get('match_no') or '', 'winner': f.get('winner') or '', 'method': f.get('method') or '',
                  'round': f.get('round') or '', 'time': f.get('time') or '', 'weight': '', 'note': '', 'rule': ''}
@@ -484,6 +484,28 @@ _OV_COUNTRY = {'United States': 'アメリカ', 'South Korea': '韓国', 'China'
                'Saudi Arabia': 'サウジアラビア', 'Jordan': 'ヨルダン', 'Kuwait': 'クウェート', 'Peru': 'ペルー', 'Chile': 'チリ', 'Tajikistan': 'タジキスタン', 'Azerbaijan': 'アゼルバイジャン', 'Armenia': 'アルメニア',
                'USA': 'アメリカ', 'US': 'アメリカ', 'U.S.': 'アメリカ', 'Hawaii': 'アメリカ ハワイ', 'Hawai': 'アメリカ ハワイ', 'Nevada': 'アメリカ ネバダ', 'New York': 'アメリカ ニューヨーク', 'California': 'アメリカ カリフォルニア',
                'Korea': '韓国', 'Republic of Korea': '韓国', 'UK': 'イギリス', 'United Kingdom': 'イギリス', 'UAE': 'アラブ首長国連邦', 'Turkmenistan': 'トルクメニスタン', 'Monaco': 'モナコ', 'Morocco': 'モロッコ', 'Iran': 'イラン'}
+
+_SDLOC_NAMES = None
+def _sdloc(loc):
+    """海外の記録サイトの会場で、会場名と町の名前がつながったもの（「Budokan HallTokyo, Tokyo, Japan」「Verizon Wireless TheaterHouston, Texas」
+    「TroccaderosGold Coast, Australia」。あちらのページの区切りの抜け。約60大会）を「Budokan Hall, Tokyo, …」に分ける。
+    町の名前は、区切りの正しい会場の2つ目より後ろに出てくる名前（4字以上）だけを使う（「BankAtlantic Center」「PalaCesaroni」は分けない。作業5 36回目）"""
+    global _SDLOC_NAMES
+    lo = [x.strip() for x in (loc or '').split(',')]
+    if not lo or not re.search(r'[a-z.)][A-Z]', lo[0]):
+        return loc or ''
+    if _SDLOC_NAMES is None:
+        _SDLOC_NAMES = set()
+        for r in read_tsv(os.path.join(DATA, 'sherdog', 'events.tsv')):
+            q = [x.strip() for x in (r.get('location') or '').split(',') if x.strip()]
+            if len(q) >= 2 and not re.search(r'[a-z][A-Z]', q[0]):
+                _SDLOC_NAMES.update(x for x in q[1:] if len(x) >= 4 and re.match('[A-Z]', x))
+        _SDLOC_NAMES = sorted(_SDLOC_NAMES, key=len, reverse=True)
+    c = next((c for c in _SDLOC_NAMES if lo[0].endswith(c) and len(lo[0]) > len(c) and re.match(r'[a-z.)\d]', lo[0][-len(c) - 1])), None)
+    if not c:
+        return loc
+    return ', '.join([lo[0][:-len(c)].strip(), c] + (lo[2:] if len(lo) > 1 and lo[1] == c else lo[1:]))
+
 
 _OV_CTRY_RE = re.compile(r'^(' + '|'.join(re.escape(v) for v in sorted(set(_OV_COUNTRY.values()), key=len, reverse=True)) + r') (?=[A-Za-z0-9"\'(])')   # 海外の会場の「国 会場名」（作業5 2026-12-30）
 
@@ -616,8 +638,10 @@ def add_sherdog_overseas(events, bouts, fighters, site=None, today=None):
         if eid in events:
             continue   # 選手のページどうしで日付の違う大会（先の日付に入れた）
         e = sev[u]
-        lo = [x.strip() for x in e['location'].split(',') if x.strip()]
+        lo = [x.strip() for x in _sdloc(e['location']).split(',') if x.strip()]
         c = _OV_COUNTRY.get(lo[-1])
+        if lo[-1] == 'China' and len(lo) > 1 and lo[-2] in ('Hong Kong', 'Macau', 'Macao'):   # 「…, Kowloon, Hong Kong, China」は香港・マカオ（ボクシングと同じ。36回目）
+            c, lo = {'Hong Kong': '香港'}.get(lo[-2], 'マカオ'), lo[:-1]
         # 「Wonju Gymnasium, Wonju, Gangwon, South Korea」→「韓国 Wonju Gymnasium, Wonju」
         events[eid] = {"event_id": eid, "promotion": "immaf" if re.search(r'/events/IMMAF', u) else 'overseas_mma', 'date': d,   # IMMAF はアマチュアの世界大会（site.json の amateur_promotions）
                        'name': methods.event_name(e.get('name')),
@@ -780,7 +804,7 @@ def add_overseas_kick(events, bouts):
         for i, g in enumerate(gs):
             eid = 'ovk' + d.replace('-', '') + ('' if i == 0 else chr(97 + i))
             xs = g['xs']
-            events[eid] = {'event_id': eid, 'promotion': 'overseas_kick', 'date': d, 'name': methods.event_name(next((x['ev'] for x in xs if re.search(r'[ぁ-んァ-ヶ一-龥]', x['ev'])), xs[0]['ev'])) or '海外のキックの大会',
+            events[eid] = {'event_id': eid, 'promotion': 'overseas_kick', 'date': d, 'name': re.sub(r'^(?:不明|詳細不明|大会名不明)\s*[（(]([^()（）]+)[)）]$', r'\1', methods.event_name(next((x['ev'] for x in xs if re.search(r'[ぁ-んァ-ヶ一-龥]', x['ev'])), xs[0]['ev'])) or '海外のキックの大会'),   # 「不明（イタリア）」は国の名前だけに（36回目）
                            'venue': next((x['venue'] for x in xs if x['venue']), ''), 'sources': ' '.join(sorted({s for x in xs for s in (x['src'], x.get('src2')) if s})), '_loc': next((x['loc'] for x in xs if x['loc']), '')}
             if g['key'] == '_rajadamnern' or re.search(r'ラジャダムヌン', events[eid]['name']):
                 events[eid].update(venue='ラジャダムナン・スタジアム（タイ・バンコク）', _loc=events[eid]['_loc'] or 'Bangkok, Thailand')

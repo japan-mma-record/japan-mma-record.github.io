@@ -2834,3 +2834,16 @@ if os.path.exists(_bj):
         assert _sbr.get(('清水楓眞', '高杉魁')) == 'アマチュア（立ち技）' and _sbr.get(('高杉魁', '近藤大晟')) == 'アマチュア（立ち技）', _sbr
         assert _sbr.get(('小松巌', '大林久志')) == 'アマチュア（立ち技）' and _sbr.get(('玉川和輝', 'ヤン・ジウ')) == 'キック', _sbr
     print('シュートボクシングの大会の中の SB アマチュアの試合 ok（作業5 36回目）')
+import methods as _m36
+assert _m36.weight('第3試合 ライト級級') == 'ライト級' and _m36.weight('ミニマム（48kg）級・2分3+1R') == 'ミニマム級・2分3+1R'
+assert _m36.weight('スーパーフライ級級3回戦') == 'スーパーフライ級・3回戦' and _m36.weight('ライト級・級') == 'ライト級'
+print('階級の欄の「級級」「ミニマム（48kg）級」 ok（作業5 36回目）')
+assert _m36.weight('80kg契約 総合格闘技ファイト(80kgContract Mixed Martial Arts Fight') == '80kg契約・総合格闘技ファイト'
+print('階級の欄の閉じかっこの無い英語の訳 ok（作業5 36回目）')
+import build as _b36
+assert _b36._sdloc('Budokan HallTokyo, Tokyo, Japan') == 'Budokan Hall, Tokyo, Japan'
+assert _b36._sdloc('TroccaderosGold Coast, Australia') == 'Troccaderos, Gold Coast, Australia'
+assert _b36._sdloc('BankAtlantic Center, Sunrise, Florida, United States') == 'BankAtlantic Center, Sunrise, Florida, United States'
+print('海外の記録サイトの会場名と町の名前のつながり ok（作業5 36回目）')
+assert _m36.weight('級フライ級決勝') == 'フライ級・決勝' and _m36.weight('バンタム級(61.2kg級)') == 'バンタム級'
+print('階級の欄の頭の「級」・「(61.2kg級)」 ok（作業5 36回目）')
