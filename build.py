@@ -4673,6 +4673,8 @@ def main():
             for n, o, g in ((1, 3, 16), (3, 1, 17)):
                 if not r[n + 1] or _jpn(r[n + 1]) or _jpn((fout.get(r[n]) or [''])[0]):
                     continue
+                if r[n] in SPLITID:   # data/split_person.tsv で分けた別の人（区分で分けた Urakawa Tatsumasa の大人の分など）は、読みで日本語名のページに戻さない（作業10 2026-12-31）
+                    continue
                 js = _rd2j.get(_rdk(r[n + 1])) or set()
                 if len(js) != 1:
                     continue
