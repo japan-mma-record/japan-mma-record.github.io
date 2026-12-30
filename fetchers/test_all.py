@@ -2807,6 +2807,10 @@ print('ヒジの有無の書き方 ok')
 assert _m30.weight('[ライト級3分×2') == 'ライト級・3分×2' and _m30.weight('ライト級[3分×2R]') == 'ライト級'
 assert _b30.title_of('フェザー級・「SHOOT BOXING CENTRAL・ワンデートーナメント」次期挑戦者決定トーナメント決勝戦') == '「SHOOT BOXING CENTRAL・ワンデートーナメント」次期挑戦者決定トーナメント決勝戦'
 print('片方だけの角かっこ・かぎかっこの中の区切り ok（作業5 35回目）')
+assert _bx.enloc('Coca-Cola Arena, Dubai', '2026-12-24') == 'アラブ首長国連邦・Coca-Cola Arena, Dubai'
+assert _bx.enloc('Changchung Gymnasium, Seoul South Korea') == '韓国・Changchung Gymnasium, Seoul' and _bx.enloc('City Gymnasium, Moriguchi') == '大阪・守口市'
+assert _bx.enloc('MGM Grand, Las Vegas, Nevada, U.S.') == 'アメリカ・MGM Grand, Las Vegas' and _bx.enloc('South Point Hotel Casino, Las Vegas') == 'アメリカ・South Point Hotel Casino, Las Vegas'
+print('ボクシングの英語版の会場の国の抜け ok（作業5 35回目）')
 assert _b30.kick_div('bellator', 'Bellatorバンタム級', '2014-05-03') == ('bellator', 'Bellator世界バンタム級')
 assert _b30.kick_div('bigbang', 'ウェルター級Bigbang', '2024-09-29') == ('bigbang', 'ウェルター級')
 print('Bellator・Bigbang の歴代王者の階級 ok')

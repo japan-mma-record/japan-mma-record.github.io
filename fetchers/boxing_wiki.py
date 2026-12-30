@@ -320,6 +320,12 @@ FAC = r'(?:体育館|体育会館|ホール|アリーナ|ドーム|スタジア�
 
 KNOWN = {v for _, v in JPV} | {'東京・蔵前国技館', '東京・両国国技館'}
 
+# 国の名前を書かない英語版の会場の都市 → 国（CTRY の英語名。作業5 2026-12-30 35回目）
+CITYC = {'Dubai': 'United Arab Emirates', 'Abu Dhabi': 'United Arab Emirates', 'Las Vegas': 'United States', 'Windhoek': 'Namibia', 'Chaguanas': 'Trinidad and Tobago',
+         'Antofagasta': 'Chile', 'Colombo': 'Sri Lanka'}
+for _k, _v in (('United Arab Emirates', 'アラブ首長国連邦'), ('UAE', 'アラブ首長国連邦'), ('Namibia', 'ナミビア'), ('Trinidad and Tobago', 'トリニダード・トバゴ'), ('Chile', 'チリ'), ('Sri Lanka', 'スリランカ')):
+    CTRY.setdefault(_k, _v)
+
 
 def jploc(loc, date=''):
     if 'Kokugikan' in loc:   # 国技館は1984年まで蔵前、1985年1月から両国（英語版は昔の試合も両国と書いていることがある）
@@ -341,6 +347,15 @@ def enloc(loc, date=''):
     if 'Japan' in loc or re.search('Tokyo|Osaka|Yokohama', loc) and not re.search('U\\.S|USA', loc):
         return jploc(loc, date)
     ps = [p.strip() for p in loc.split(',') if p.strip()]
+    # 国の名前の無い書き方（「City Gymnasium, Moriguchi」「Coca-Cola Arena, Dubai」「…, Seoul South Korea」）。作業5 2026-12-30 35回目
+    if not any(p in CTRY for p in ps) and len(ps) > 1 and ps[-1].split()[0] in JPC and not re.search(r'[A-Z]{2}|Las Vegas', ps[-1]):
+        return jploc(loc + ', Japan', date) or loc
+    if ps and not any(p in CTRY for p in ps):
+        m = re.match(r'(.+?)\s+(' + '|'.join(re.escape(k) for k in sorted(CTRY, key=len, reverse=True) if ' ' in k or len(k) > 4) + r')$', ps[-1])
+        if m:
+            ps[-1:] = [m[1], m[2]]
+        elif ps[-1] in CITYC:
+            ps.append(CITYC[ps[-1]])
     c = next((CTRY[p] for p in reversed(ps) if p in CTRY), '')
     ps = [p for p in ps if p not in CTRY]
     return (c + '・' if c else '') + ', '.join(ps[:2] if len(ps) > 1 else ps)
