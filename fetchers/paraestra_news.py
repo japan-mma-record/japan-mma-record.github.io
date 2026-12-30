@@ -240,8 +240,8 @@ def parse(lines, name):
             if p and place and div and rule(div):
                 pod.append((div, place, p[0], p[1]))
             i += 1; continue
-        if l[0] in '■◎◆●□★' :
-            div, place, no = nf(re.sub(r'^[■◎◆●□★]\s*', '', l)), '', None
+        if l[0] in '■◎◆●□★◼▪◾' :   # 「◼️」（絵文字の四角。BRAVE-58 の記事。前は区分が変わらず前の試合の区分に入賞を入れていた。作業8 2026-12-31）
+            div, place, no = nf(re.sub(r'^[■◎◆●□★◼▪◾]\ufe0f?\s*', '', l)), '', None
             div = re.sub(r'\s*/?\s*\d+名(参加)?.*$', '', div)
             i += 1; continue
         m = re.match(r'^[［\[<＜]\s*(.+?)\s*[］\]>＞]$', l)
