@@ -3342,7 +3342,8 @@ def kick_div(pr, div, date, weight=''):
     「フェザー級第7代K-1 WORLD GP」「スーパーウェルター級第7代Krush」に分かれ、防衛が数えられていなかった。
     K-1 WORLD GP のベルトは k1 と k1_max（K-1 WORLD MAX の大会）のどちらで争われても k1 の1本にまとめる。
     団体名の無い階級だけの書き方は、K-1 は今の K-1（2014年から）の大会、Krush は Krush の大会のものだけ、その団体のベルトとみなす"""
-    div = re.sub(r'^[&＆]\s*|(?<=[^\d\s])[‐\-－]+$', '', div).strip() or div   # 「ライトヘビー級‐」「フェザー級ISSHIN-」「&WPMF世界フライ級ダブル」の切れ残り
+    div = re.sub(r'^[&＆]\s*|(?<=[^\d\s])[‐\-－]+$', '', div).strip() or div
+    div = re.sub(r'(?<=[A-Za-z])\s+(?=[ァ-ヶ一-龥])', '', div)   # 「GRACHAN バンタム級」と「GRACHANバンタム級」は同じ   # 「ライトヘビー級‐」「フェザー級ISSHIN-」「&WPMF世界フライ級ダブル」の切れ残り
     if pr == 'one' and re.fullmatch(r'(?:女子)?(?:スーパー)?[ァ-ヶー]+級', div):
         # 取り込みの ONE の大会（Friday Fights など）は階級の欄が「フライ級・キック(ONEムエタイ)・タイトルマッチ」。ほかの ONE の王座の書き方「ONEフライ級（ムエタイ）」にそろえる（作業5 2026-12-30）
         m = re.search(r'ONE\s*(ムエタイ|キックボクシング|サブミッション・?グラップリング|MMA)', weight or '')

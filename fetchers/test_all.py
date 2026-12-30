@@ -2809,3 +2809,4 @@ assert _b30.kick_div('bigbang', 'ウェルター級Bigbang', '2024-09-29') == ('
 print('Bellator・Bigbang の歴代王者の階級 ok')
 assert _b30.kick_div('one', 'フライ級', '2026-12-19', 'フライ級・グラップリング(ONEサブミッション・グラップリング)・タイトルマッチ') == ('one', 'ONEフライ級（グラップリング）')
 print('ONE の取り込みの王座の階級 ok')
+assert _b30.kick_div('grachan', 'GRACHAN バンタム級', '2016-10-10') == ('grachan', 'GRACHANバンタム級')
