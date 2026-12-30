@@ -4966,7 +4966,8 @@ def main():
                 w = next((i for i in (1, 2) if ch and ch in (norm(alias(b.get(f'fighter{i}') or '')), norm(b.get(f'fighter{i}') or ''))), '')
                 dnote = '引き分け・王座獲得' if w else ''
             # タイトルマッチ・防衛戦の引き分けは、王者がそのまま防衛したものとして防衛の数に入れる（ボクシングの世界戦と同じ。王座決定戦の引き分けは入れない。作業5 37回目）
-            if w not in (1, 2) and b.get('winner') == 'draw' and re.search(r'タイトルマッチ|防衛戦', lab) and not re.search(r'決定戦', lab):
+            # 正規と暫定の「王座統一戦」の引き分けも、正規の王者の防衛（日本スーパーフェザー級 末吉大 vs 三代大訓 2018-10-06。記事の「4度目の防衛」と数が合う。作業5 38回目）
+            if w not in (1, 2) and b.get('winner') == 'draw' and re.search(r'タイトルマッチ|防衛戦|王座統一戦', lab) and not re.search(r'決定戦', lab):
                 w, dnote = 1, '\x00draw'
             if w not in (1, 2):
                 continue

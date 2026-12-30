@@ -2921,3 +2921,8 @@ if os.path.exists(_cj36):
     _ck = [c for p, d, l in _c37b if p == 'boxing_japan' and d == '日本スーパーウェルター級' for c in l if c[3] == 'クレイジー・キム' and c[5] == 1]
     assert len(_ck) == 1 and _ck[0][6] >= 5, _ck
     print('暫定王者の暫定の防衛 ok（作業5 38回目）')
+# 王座統一戦の引き分けは正規の王者の防衛（末吉大 日本スーパーフェザー級 2017-10-07 からの防衛 4。作業5 38回目）
+if os.path.exists(_cj36):
+    _sy = [c for p, d, l in _c37b if p == 'boxing_japan' and d == '日本スーパーフェザー級' for c in l if c[3] == '末吉大']
+    assert _sy and _sy[0][6] == 4, _sy
+    print('王座統一戦の引き分けの防衛 ok（作業5 38回目）')
