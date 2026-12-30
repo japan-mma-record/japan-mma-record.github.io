@@ -4603,7 +4603,7 @@ def main():
                     if len(r) > g and r[g]:
                         _fg2[r[n]].add(gkey(GNAME(r[g])))
                     _fhist[r[n]].append([_dt[k], k, r[9] or '', ''])
-    _ibk = {e['event_id'] for e in ev if e.get('promotion') in ('ibjjf', 'jjfj')}
+    _ibk = {e['event_id'] for e in ev if e.get('promotion') in ('ibjjf', 'jjfj', 'asjjf', 'sjjjf', 'sjjif')}   # ASJJF・SJJJF・SJJIF のトーナメント表も同じにつなぐ（作業8 の提案。作業10 2026-12-30 23回目：約650試合・約150人。キッズの頭文字だけの名前はつながない）
     _ibk2 = {e['event_id'] for e in ev if e.get('promotion') in ('ajp_tokyo', 'ajp_world')}   # AJP の大会は、下の「同じ大会・区分の入賞」でつなぐ分だけ（作業8 2026-12-30 34回目）
     nrd = 0
     _RDLINK.clear()
@@ -4651,7 +4651,7 @@ def main():
                 _RDLINK.append((k, r[0], r[n + 1], r[g], r[n], f, next(iter(js))))
                 r[n] = f
                 nrd += 1
-    print(f'IBJJF・JJFJ のトーナメント表のローマ字の選手を、JBJJF の読み・つなぐ表と所属で日本語名の選手ページにつないだ: {nrd:,}人分')
+    print(f'IBJJF・JJFJ・ASJJF・SJJJF・SJJIF のトーナメント表のローマ字の選手を、JBJJF の読み・つなぐ表と所属で日本語名の選手ページにつないだ: {nrd:,}人分')
     # 決勝の勝ち負けと優勝・準優勝の突き合わせ（bjjsame.finals。作業H 2026-12-16 7回目）：
     #   同じ大会・同じ区分の同じ名前の選手は、試合も入賞の選手ページにつなぐ（同じ名前の別の人が2人出ている大会で、試合だけもう1人のページに付いていた）。
     #   「クレイグ・ハッチソン」（記事の試合）と「Craig Hutchison」（公式の結果）のように書き方が違う同じ人のページは1つにする
