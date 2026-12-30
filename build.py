@@ -4973,7 +4973,7 @@ def main():
             interim = '暫定' in lab
             div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|王者決定戦|タイトルマッチ|王座統一戦|防衛戦|王座戦|王座認定試合|王座認定戦|王座決戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
             div = re.sub(r'(?:初代|第\d+代)\s*', '', div).strip() or div   # 「第2代ZSTウェルター級」「GRACHAN初代ライト級」も同じ王座の歴代に（作業5 37回目）
-            row = [e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab, dnote]
+            row = [e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab, dnote, b.get('tnote') or '']
             # ボクシングの日本王座・OPBF は、どの表の大会（世界戦の興行 bx… など）でも、同じ王座の1本の歴代にする。
             # 「OPBF東洋太平洋・日本スーパーフライ級」（2つの王座を懸けた試合）は両方の王座の歴代に入れる（2026-04-14 吉田京太郎が獲得 → 12-29 の初防衛が
             # 別の王座の新しい王者として出ていた。世界戦の興行の中の日本王座・OPBF も「boxing_world」の別の歴代になっていた。作業5 2026-12-30 35回目）
@@ -5024,20 +5024,24 @@ def main():
     champ_out = []
     bxline = collections.defaultdict(list)   # ボクシング：団体と階級ごとの日本の世界王者（相手の国の王者は、日本の選手と戦った試合しか無いので出さない）
     for (pr, div), rows in champs.items():
-        line = []; cur = None
+        line = []; cur = None; curi = None
         for r in rows:
             if r[8] == '\x00draw':   # 引き分けの防衛戦：今の王者が2人のどちらかなら防衛に数える。そうでなければ何もしない
                 if cur and not r[6] and (cur['f'] and cur['f'] in (r[2], r[4]) or norm(cur['n']) in (norm(r[3]), norm(r[5]))):
                     cur['def'] += 1
                 continue
             if r[6]:   # 暫定王者はその行だけ記す
-                line.append({'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 1, 'def': 0, 'x': r[8]}); continue
+                # 同じ暫定王者が続けて暫定王座を守った試合（「暫定タイトルマッチ」の防衛）は、その暫定王者の防衛に数える
+                # （日本スーパーウェルター級 クレイジー・キム 2003〜2006 の暫定の防衛 6 が別々の暫定王者として6行に出ていた。「暫定王座決定戦」で取り直したのは別の行。作業5 38回目）
+                if curi and (norm(curi['n']) == norm(r[3]) or curi['f'] and curi['f'] == r[2]) and not re.search(r'(?:王座|王者)決定戦', r[7] or ''):
+                    curi['def'] += 1; continue
+                curi = {'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 1, 'def': 0, 'x': r[8]}; line.append(curi); continue
             # 改名した王者の防衛（DEEP メガトン級 どすこい羅頭魔勢→レヴァン・ラズマゼ）も、選手ページが同じなら防衛に数える（作業8 2026-12-27）
             # ただし同じ選手でも、別の日の「王座決定戦」「王者決定戦」で勝ったのは返上・剥奪のあとに取り直した新しい戴冠（防衛ではない）。
             # OPBF の歴代は日本の選手の出た試合だけなので、間の外国の王者が無くて同じ選手が続くことがある（淵上誠 OPBF ミドル級 2011・2012、清田祐三 2013 など。作業5 38回目）
-            if cur and (norm(cur['n']) == norm(r[3]) or cur['f'] and cur['f'] == r[2]) and not (re.search(r'(?:王座|王者)決定戦', r[7] or '') and r[0] != cur['d']):
+            if cur and (norm(cur['n']) == norm(r[3]) or cur['f'] and cur['f'] == r[2]) and not (re.search(r'(?:王座|王者)決定戦', r[7] or '') and r[0] != cur['d'] and '防衛' not in (r[9] if len(r) > 9 else '')):   # 備考に「防衛」とあれば防衛（寺地拳四朗 2016-08-07 日本・OPBF）
                 cur['def'] += 1; continue
-            cur = {'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 0, 'def': 0, 'x': r[8]}; line.append(cur)
+            cur = {'d': r[0], 'e': r[1], 'f': r[2], 'n': r[3], 'o': r[5], 'i': 0, 'def': 0, 'x': r[8]}; line.append(cur); curi = None   # 正規の王者が替われば暫定は終わり
         if line:   # 引き分けの防衛戦の行だけで王者のいない歴代は出さない（作業5 37回目）
             champ_out.append([pr, div, [[c['d'], c['e'], c['f'], c['n'], c['o'], c['i'], c['def']] + ([c['x']] if c.get('x') else []) for c in line]])
     bxcur = {}

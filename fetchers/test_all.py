@@ -2915,3 +2915,8 @@ if os.path.exists(_cj36):
     _fc = [c for p, d, l in _c37b if p == 'boxing_opbf' and d == 'OPBF東洋太平洋ミドル級' for c in l if c[3] == '淵上誠']
     assert [c[0] for c in _fc] == ['2011-12-12', '2012-10-12'], _fc
     print('王座決定戦で取り直した同じ王者 ok（作業5 38回目）')
+# 同じ暫定王者の暫定の防衛は1行にまとめて防衛に数える（クレイジー・キム 日本スーパーウェルター級 2003-04-14 からの暫定。作業5 38回目）
+if os.path.exists(_cj36):
+    _ck = [c for p, d, l in _c37b if p == 'boxing_japan' and d == '日本スーパーウェルター級' for c in l if c[3] == 'クレイジー・キム' and c[5] == 1]
+    assert len(_ck) == 1 and _ck[0][6] >= 5, _ck
+    print('暫定王者の暫定の防衛 ok（作業5 38回目）')
