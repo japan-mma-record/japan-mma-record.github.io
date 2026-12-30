@@ -184,7 +184,8 @@ def div_ja(raw):
         w = m.group(5)
         kg = re.search(r'([-+]\s*\d+(?:[.,]\d+)?)\s*kg', w, re.I)
         cls = re.sub(r'[-+]\s*\d+(?:[.,]\d+)?\s*kg', ' ', w, flags=re.I)
-        e = ('Female ' if m.group(1).lower() in ('female', 'women', 'girls') else '') + m.group(4) + ' ' + m.group(3) + ' ' + re.sub(r'[()]', ' ', cls)
+        age = re.sub(r'\b(IV|III|II|I)\b', lambda x: {'I': '1', 'II': '2', 'III': '3', 'IV': '4'}[x.group(1)], m.group(4))   # 「Teen I (13yrs)」「Junior III」
+        e = ('Female ' if m.group(1).lower() in ('female', 'women', 'girls') else '') + age + ' ' + m.group(3) + ' ' + re.sub(r'[()]', ' ', cls)
         r = div_ja(e.strip() + (' (' + kg.group(1).replace(' ', '').replace(',', '.') + 'kg)' if kg else ''))
         return ('ノーギ' if 'no' in m.group(2).lower() else '') + r
     # 「キッズ男子ティーン III 灰帯」のローマ数字の年代（同じ PEACE CUP。作業8 2026-12-31）
