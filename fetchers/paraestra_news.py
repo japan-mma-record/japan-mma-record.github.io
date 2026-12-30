@@ -53,6 +53,32 @@ def nf(s):
     return unicodedata.normalize('NFKC', s).strip()
 
 
+_DJ = None
+
+
+def _divk(d):
+    global _DJ
+    if _DJ is None:
+        try:
+            from divja import div_ja as _DJ
+        except Exception:
+            _DJ = lambda x: x
+    return re.sub(r'[\s　]', '', _DJ(d or '') or d or '')
+
+
+def same_spot(have, p):
+    """同じ大会・同じ区分の優勝・準優勝に、同じ所属のローマ字の名前の人がもういる（公式の結果の「Tanaka Ryou」と記事の「田中亮」。
+    1人しかいない順位なので同じ人。作業8 2026-12-31：JHOOD DEVILOCK MASTER CUP 2024 のマスター4青帯フェザー級）"""
+    d, pl, n, g = p
+    if pl not in ('1', '2') or not g or not re.search(r'[^\x00-\x7f]', n):
+        return False
+    return (_divk(d), pl, gkey(g)) in have.get('spot', ())
+
+
+def gkey(g):
+    return re.sub(r'[\s　・･.\-_]', '', nf(g or '')).lower()
+
+
 def key(n):
     n = nf(n)
     for a, b in (('髙', '高'), ('﨑', '崎'), ('澤', '沢'), ('邊', '辺'), ('邉', '辺'), ('齋', '斎'), ('齊', '斉'), ('廣', '広'), ('櫻', '桜'), ('眞', '真'), ('濱', '浜'), ('嶋', '島'), ('國', '国'), ('龍', '竜'), ('條', '条')):
@@ -417,6 +443,10 @@ def site():
                 continue
             x = get((e[2], e[1], e[3]))
             x['id'] = x['id'] or e[0]
+            pp = os.path.join(ROOT, '_site', 'pd', e[0] + '.json')
+            if os.path.exists(pp):   # 入賞のうち英字の名前の人の（区分, 順位, 所属）。same_spot で使う
+                x.setdefault('spot', set()).update((_divk(q[0]), q[1], gkey(q[3])) for q in json.load(open(pp, encoding='utf-8'))
+                                                   if len(q) > 3 and q[3] and not re.search(r'[^\x00-\x7f]', q[2] or ''))
             for b in bo.get(e[0], []):
                 if (e[0], frozenset((key(b[2]), key(b[4])))) in own or (str(b[0]).isdigit() and int(b[0]) >= 500 and any(k[0] == e[0] for k in own)):   # 前に自分で足した試合
                     continue
@@ -529,7 +559,7 @@ def build(arts, old=None, log=print):
         nb = [b for b in bs if not ({key(b[2]), key(b[4])} & have['fight'])] if k else bs
         if k and PRO.search(k[2]) and not (how == '名前' or 'BRAVE' in nm.upper()):
             nb = []
-        np_ = [p for p in ps if key(p[2]) not in have['who']]
+        np_ = [p for p in ps if key(p[2]) not in have['who'] and not same_spot(have, p)]
         if k and len({key(p[2]) for p in np_}) <= .5 * len({key(p[2]) for p in ps}):   # 半分以上がもう載っている大会は公式の全部の結果があるので、残りは名前の書き方違い
             np_ = []
         if not (nb or np_):
