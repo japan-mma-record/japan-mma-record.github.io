@@ -4747,21 +4747,24 @@ def main():
                 _manq[norm(_b)].append((gkey(_g), r['to'].strip()))
     if _manq:
         _pg = collections.defaultdict(set)
+        _psz = collections.Counter()   # ページの試合・入賞の数（同じ名前どうしの「名前@所属 → 名前」で、大きいほうを小さいほうへ動かさないため。作業4 2026-12-30）
         for rows in bout_out.values():
             for r in rows:
                 for n, g in ((1, 16), (3, 17)):
                     if len(r) > g and r[g] and norm(fout.get(r[n], [''])[0]) in _manq:
                         _pg[r[n]].add(gkey(r[g]))
+                        _psz[r[n]] += 1
         for f, v in PF.items():
             if f in fout and norm(fout[f][0]) in _manq:
                 _pg[f] |= {gkey(p[4]) for p in v if len(p) > 4 and p[4]}
+                _psz[f] += len(v)
         for f, gs in _pg.items():
             if f in _back:
                 continue
             for gq, t in _manq[norm(fout[f][0])]:
                 if gs and all(gq in h or h in gq for h in gs):
                     c = _byn.get(norm(t), set()) - {f}
-                    if len(c) == 1:
+                    if len(c) == 1 and not (norm(t) == norm(fout[f][0]) and (_psz[f] > _psz[next(iter(c))] or _back.get(next(iter(c))) == f)):
                         _back[f] = next(iter(c))
                     break
     _merge(_back)
