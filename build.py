@@ -4770,7 +4770,7 @@ def main():
                 continue
             for gq, t in _manq[norm(fout[f][0])]:
                 if gs and all(gq in h or h in gq for h in gs):
-                    c = _byn.get(norm(t), set()) - {f}
+                    c = ({t} if t in fout else _byn.get(norm(t), set())) - {f}   # まとめ先に選手ページの番号も書ける（同じ名前の別の人のページが3つ以上ある大橋秀幸・山内雄輔 など。作業4 2026-12-30）
                     if len(c) == 1 and not (norm(t) == norm(fout[f][0]) and (_psz[f] > _psz[next(iter(c))] or _back.get(next(iter(c))) == f)):
                         _back[f] = next(iter(c))
                     break
