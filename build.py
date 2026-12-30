@@ -1080,13 +1080,16 @@ def load():
         if nh:
             mats[k0 + (nh.group(1),)] = nh.group(2)
             continue
+        if r.get('event_id'):   # 大会の番号のある行（IBJJF のトーナメント表）は、その大会の試合にだけ当てる（同じ日のギとノーギの大会で区分の名前が同じ。作業8 2026-12-30）
+            k0 = (r['event_id'],) + k0
         mats[k0 + (no.group(1) if no else '',)] = r['label']
         mats.setdefault(k0, r['label'])
     for k in bouts:
         e = events.get(k) or {}
         for b in bouts[k]:
             k0 = (e.get('date'), frozenset((norm(b['fighter1']), norm(b['fighter2']))), norm((b.get('weight') or '').split('・')[0]))
-            b['mat'] = mats.get(k0 + (str(b.get('match_no') or ''),)) or mats.get(k0, '')
+            mn = str(b.get('match_no') or '')
+            b['mat'] = mats.get((k,) + k0 + (mn,)) or mats.get((k,) + k0) or mats.get(k0 + (mn,)) or mats.get(k0, '')
     # 大会をまとめる前の大会番号・試合番号を覚えておく（data/gyms.tsv はまとめる前の番号で書かれていることがあるので、所属を探すときにも使う）
     for k in bouts:
         for b in bouts[k]:
@@ -2695,7 +2698,11 @@ def load():
     for r in read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')):
         _ajb[(r.get('source_url') or '').strip()][_ajn(r.get('division'))].add((r.get('place'), _ajn(r.get('name_ja') or r.get('name_en'))))
     _ajt = {t.get('tid'): _ajb[(t.get('official_url') or '').strip()] for t in mt if (t.get('official_url') or '').strip() in _ajb}
+    # BJJ MATCH LOG の写しの順位が、当時の記事と大会の試合の表の決勝と逆の入賞（data/matchlog/podium_fix.tsv：tid, division, name, place, source）は順位を直す（作業8 2026-12-30）
+    _pfx = {(r.get('tid'), r.get('division'), r.get('name')): r.get('place') for r in read_tsv(os.path.join(DATA, 'matchlog', 'podium_fix.tsv'))}
     for r in read_tsv(os.path.join(DATA, 'matchlog', 'podium.tsv')):
+        if (r.get('tid'), r.get('division'), r.get('name')) in _pfx:
+            r['place'] = _pfx[(r.get('tid'), r.get('division'), r.get('name'))]
         _aj = _ajt.get(r.get('tid'))
         if _aj and _ajn(r.get('division')) in _aj and (r.get('place'), _ajn(r.get('name'))) not in _aj[_ajn(r.get('division'))]:
             continue

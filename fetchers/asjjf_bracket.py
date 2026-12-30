@@ -363,7 +363,9 @@ def spell_same(a, b):
 
 
 def dkey(d):
-    return re.sub(r'[^a-z0-9]', '', norm(d).lower())
+    # 語の順はそろえない（入賞者の一覧は「Male Adult Blue Open Heavy」、表は「Male Blue Adult Open Heavy」のことがある。
+    # 順が違うと優勝のくらべが効かず、2024 Marianas Pro Japan の青帯オープンヘビーで決勝の勝者と入賞の1位が逆のまま入っていた。作業8 2026-12-30）
+    return ''.join(sorted(re.sub(r'[^a-z0-9]', '', w) for w in norm(d).lower().split()))
 
 
 def official_list():

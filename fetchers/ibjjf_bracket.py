@@ -49,7 +49,7 @@ COLS = {
     'events.tsv': ['event_id', 'promotion', 'date', 'name', 'venue', 'sources'],
     'bouts.tsv': ['event_id', 'match_no', 'fighter1_id', 'fighter1', 'fighter2_id', 'fighter2', 'winner', 'method', 'round', 'time', 'weight', 'note', 'rule'],
     'gyms.tsv': ['event_id', 'match_no', 'name', 'gym', 'source'],
-    'mats.tsv': ['date', 'fighter1', 'fighter2', 'division', 'label'],
+    'mats.tsv': ['date', 'fighter1', 'fighter2', 'division', 'label', 'event_id'],   # event_id：同じ日のギとノーギの大会で区分の名前が同じなので、どの大会の試合かを書く（作業8 2026-12-30）
     'done.tsv': ['tid', 'status', 'categories', 'bouts', 'checked'],
 }
 # 名前で日本の大会と分かるもの（アジア選手権・マスター国際アジア・アジアのキッズは東京で開かれる）
@@ -311,7 +311,7 @@ def main():
                 gy.append(dict(event_id=eid, match_no=str(no), name=m['b'], gym=m['bteam'], source=url))
                 matno = re.search(r'\d+', m['mat'] or '')
                 if d and matno and m['no']:
-                    mt.append(dict(date=d, fighter1=m['a'], fighter2=m['b'], division=div,
+                    mt.append(dict(event_id=eid, date=d, fighter1=m['a'], fighter2=m['b'], division=div,
                                    label=f'MAT{matno.group()}-{m["no"]}' + ('・決勝' if m['final'] else '')))
         if tid in gs and not rows:
             print(tid, name0, '日本の所属の選手の試合なし（区分', len(links), '読めない区分', miss, '）')
@@ -331,7 +331,8 @@ def main():
                        sources=f'https://ibjjf.com/events/{tid}/results https://www.ibjjfdb.com/ChampionshipResults/{tid}/PublicResults {BASE}/tournaments/{tid}/categories')
         bouts = [r for r in bouts if r['event_id'] != eid] + rows
         gyms = [r for r in gyms if r['event_id'] != eid] + gy
-        mats = [r for r in mats if r.get('date') != date or r.get('division', '') not in {x['division'] for x in mt}] + mt
+        # 前のこの大会の行を消す。大会の番号の無い古い行は日付と区分で消す（同じ日のギとノーギの大会は区分の名前が同じなので、ほかの大会の番号のある行は残す。作業8 2026-12-30）
+        mats = [r for r in mats if r.get('event_id') != eid and (r.get('event_id') or r.get('date') != date or r.get('division', '') not in {x['division'] for x in mt})] + mt
         st = 'partial' if (miss or tid in live) else 'done'
         done[tid] = dict(tid=tid, status=st, categories=str(len(links)), bouts=str(len(rows)), checked=today)
         print(f'{tid} {date} {name}: 区分 {len(links)}、試合 {len(rows)}、決勝が表彰台と違う区分 {nbad}、読めない区分 {miss}')
