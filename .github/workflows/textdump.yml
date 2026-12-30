@@ -3,6 +3,7 @@ name: たくさんのページを文字にしてまとめて出す（手動・�
 # PDF・画像（jpg・png・svg）はそのままの形で入る。links に html と書くと、ページの HTML もそのまま入る。
 # 年などを選んで送信する検索の画面は「https://…/#post=by_date=2005」のように #post= のあとに送る中身を書く（作業2 2026-12-21）
 # 取り出し方：ログの「BEGIN」から「END」の行をつなげて base64 -d | tar xz
+# 注意：ダウンロードしたログ（runs/<番号>/logs の zip）は、行の頭の時刻の前に BOM（EF BB BF）が付く行があるので、時刻と一緒に消してからつなぐ（例 sed -E 's/^\xEF\xBB\xBF//; s/^[0-9T:.Z-]+ //'）。消さないと base64 -d が途中で止まり、一部のページしか出ない（作業7 2026-12-30）
 on:
   workflow_dispatch:
     inputs:
