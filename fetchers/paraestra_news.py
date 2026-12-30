@@ -423,6 +423,20 @@ def site():
     return S
 
 
+def _near(a, b, days=2):
+    try:
+        return abs((datetime.date.fromisoformat(a[:10]) - datetime.date.fromisoformat(b[:10])).days) <= days
+    except ValueError:
+        return True
+
+
+def _prev_month(d):
+    try:
+        return (datetime.date.fromisoformat(d[:8] + '01') - datetime.timedelta(days=1)).isoformat()[:7]
+    except ValueError:
+        return ''
+
+
 def matchlog():
     """月 → [(大会名, 入賞した人)]（data/matchlog。もうサイトに出ている大会）"""
     T = {r['tid']: r for r in rd(os.path.join(ROOT, 'data', 'matchlog', 'tournaments.tsv'))}
@@ -431,7 +445,7 @@ def matchlog():
         W.setdefault(r['tid'], set()).add(key(r['name']))
     M = {}
     for t, r in T.items():
-        M.setdefault(r['date'][:7], []).append((r['name'], W.get(t, set())))
+        M.setdefault(r['date'][:7], []).append((r['name'], W.get(t, set()), r['date']))
     return M
 
 
@@ -498,7 +512,9 @@ def build(arts, old=None, log=print):
         who = {key(x[2]) for x in ps} | {key(x[2]) for x in bs} | {key(x[4]) for x in bs}
         pk = promo_of(nm + ' ' + (nf(title) if not raw else ''), date)
         k, how = find(S, byd, nm, date, who, pk)
-        if not k and any(len(who & w) >= max(2, .3 * len(who)) or (len(who) <= 2 and who & w) for _, w in M.get(date[:7], [])):
+        # 同じ人が同じ月のほかの大会で入賞しているだけで「もうある」にしない（日付が3日以内の大会だけ。
+        # 前は ZST PRE-STAGE 87・心技舘JOF・極 其之十三 などの試合を落としていた。作業8 2026-12-31）
+        if not k and any(_near(d2, date, 3) and (len(who & w) >= max(2, .3 * len(who)) or (len(who) <= 2 and who & w)) for _, w, d2 in M.get(date[:7], []) + M.get(_prev_month(date), [])):
             log('もうある（入賞の記録）', aid, date, nm); continue
         if k and k[0] in FED:
             continue
