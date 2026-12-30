@@ -35,8 +35,13 @@ def get(u, t=25):
         return r.url, b.decode('utf-8', 'replace')
 
 
+SNSLINK = os.environ.get('SNSLINK') == '1'   # 1 なら X・Instagram のリンクの住所を「⟨SNS:住所⟩」で文字に残す（選手紹介の SNS 用。作業9 2026-12-30）
+
+
 def text(t):
     t = re.sub(r'(?s)<script.*?</script>|<style.*?</style>|<!--.*?-->|<svg.*?</svg>', '', t)
+    if SNSLINK:
+        t = re.sub(r'(?i)<a\b[^>]*?href=["\']?(https?://(?:www\.)?(?:instagram\.com|twitter\.com|x\.com)/[^"\' >]+)[^>]*>', lambda m: ' ⟨SNS:' + m.group(1) + '⟩ ', t)
     t = re.sub(r'<img[^>]+alt="([^"]{2,80})"[^>]*>', r' \1 ', t)
     t = re.sub(r'(?i)<br\s*/?>|</p>|</div>|</tr>|</li>|</h\d>|</dd>|</dt>|</td>|</th>', '\n', t)
     return html.unescape(re.sub(r'<[^>]+>', '', t))
@@ -47,7 +52,7 @@ def crawl(seed):
     dup = set()
 
     def put(u, s):
-        ls = [x for x in (re.sub(r'\s+', ' ', x).strip() for x in s.split('\n')) if re.search(r'[一-龥]', x) and x not in dup]
+        ls = [x for x in (re.sub(r'\s+', ' ', x).strip() for x in s.split('\n')) if (re.search(r'[一-龥]', x) or '⟨SNS:' in x) and (x not in dup or '⟨SNS:' in x)]
         dup.update(ls)
         if ls:
             out.append('## ' + u + '\n' + '\n'.join(x[:1500] for x in ls))

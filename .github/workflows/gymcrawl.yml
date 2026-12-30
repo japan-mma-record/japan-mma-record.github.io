@@ -12,6 +12,9 @@ on:
       secs:
         description: '1つのサイトにかける秒数'
         default: '240'
+      sns:
+        description: '1 なら X・Instagram のリンクの住所も文字に残す（作業9）'
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -26,4 +29,5 @@ jobs:
           SEEDS: ${{ github.event.inputs.seeds }}
           PAGES: ${{ github.event.inputs.pages }}
           SECS: ${{ github.event.inputs.secs }}
+          SNSLINK: ${{ github.event.inputs.sns }}
         run: python3 fetchers/gymcrawl.py
