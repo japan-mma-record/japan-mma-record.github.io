@@ -17,11 +17,13 @@ def rom(s): return ''.join(x['hepburn'] for x in kks.convert(s)).lower()
 N=lambda s: re.sub(r'[\s級・]','',re.sub(r'[（(][^）)]*[）)]','',unicodedata.normalize('NFKC',s or '').replace('オレンジ','橙').replace('アブソルート','オープンクラス')))
 arts=[]
 for fn in sorted(glob.glob(sys.argv[1]+'/*.txt')):
-    m=re.search(r'archives_(\d{4})_(\d\d)',fn); ay,am=int(m[1]),int(m[2])
     txt=open(fn).read().split('\n'); cur=None
+    m=re.search(r'archives_(\d{4})_(\d\d)',fn) or next((re.search(r'(\d{4})年(\d\d)月\d+日',l) for l in txt if re.search(r'(\d{4})年(\d\d)月\d+日',l)), None)
+    if not m: continue
+    ay,am=int(m[1]),int(m[2])
     for i,l in enumerate(txt):
         if l.startswith('【結果】'):
-            mm=re.search(r'archives/(\d+)\.html',txt[i-1])
+            mm=next((re.search(r'archives/(\d+)\.html',x) for x in (txt[i-1],txt[i-2],txt[i-3]) if re.search(r'Permalink.*archives/(\d+)\.html',x)),None)
             cur={'title':l,'lines':[],'y':ay,'m':am,'url':('https://btbrasil.livedoor.biz/archives/%s.html'%mm[1]) if mm else None}; arts.append(cur); continue
         if cur is None: continue
         if l.startswith('Comments(') or 'Today' in l: 
@@ -57,9 +59,13 @@ for a in arts:
         m=re.match(r'(優　?勝|準優勝|３　?位|3　?位)\s*(.*)',l)
         if m:
             pl='1' if '優' in m[1] and '準' not in m[1] else '2' if '準' in m[1] else '3'
-            for part in re.split(r'　(?=[^　/]+ ?/)',m[2]):
-                if '/' in part:
-                    n,g=part.rsplit('/',1); ents.append((div,pl,n.strip(),g.strip()))
+            if '/' in m[2]:
+                for part in re.split(r'　(?=[^　/]+ ?/)',m[2]):
+                    if '/' in part:
+                        n,g=part.rsplit('/',1); ents.append((div,pl,n.strip(),g.strip()))
+            else:   # 昔の書き方「名前（所属）」（2019〜2022年ごろ）
+                for n,g in re.findall(r'([^（）()　]+)[（(]([^）)]*)[）)]',m[2]):
+                    ents.append((div,pl,n.strip(),g.strip()))
         elif len(l)<40 and not re.match(r'\d+/\d+',l): div=l
     for d,p,n,g in ents:
         if not d: continue
