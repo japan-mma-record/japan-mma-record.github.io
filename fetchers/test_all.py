@@ -2779,7 +2779,7 @@ if os.path.exists('_site/data/bouts.json') and os.path.exists('_site/data/events
 
 # 階級の欄のすみつきかっこ（「【キッズ修斗】」「延長1R】」「【】」「【→ルール説明】」）と TENKAICHI の「Fight・5」（作業5 2026-12-30）
 import methods as _m30   # noqa: E402
-assert _m30.weight('60kg・Fight・延長1R】') == '60kg・Fight', _m30.weight('60kg・Fight・延長1R】')
+assert _m30.weight('60kg・Fight・延長1R】') == '60kg', _m30.weight('60kg・Fight・延長1R】')
 assert _m30.weight('ウェルター級・【】') == 'ウェルター級'
 assert _m30.weight('バンタム級・全日本ランキング戦・サドンデスマッチ【→ルール説明】') == 'バンタム級・全日本ランキング戦・サドンデスマッチ'
 assert _m30.weight('アトム級・Fight・4【ミネルヴァ公式戦・ファイト】') == 'アトム級・ミネルヴァ公式戦・ファイト'
@@ -2797,3 +2797,10 @@ assert _b30.kick_div('k1', 'ウェルター級ISKA', '2000-11-01') == ('k1', '�
 assert _b30.kick_div('deep', 'ライト級', '2026-01-01') == ('deep', 'ライト級')
 assert _b30.title_of('ウェルター級WKBA世界王座決定戦(10回戦') == 'ウェルター級WKBA世界王座決定戦(10回戦)'
 print('K-1・Krush の歴代王者の階級・タイトルのかっこ ok')
+assert _m30.weight('63kg・Krush・Fight') == '63kg・Krush'
+assert _m30.weight('フライ級・ビギナー修斗ワンマッチ・−') == 'フライ級・ビギナー修斗ワンマッチ'
+assert _m30.weight('バンタム級・Aクラスルール・3m×2R+EX1R') == 'バンタム級・Aクラスルール'
+print('階級の欄の「Fight」「−」「3m×2R+EX1R」 ok')
+assert _m30.weight('ライト級・※ヒジ打ちなし') == 'ライト級・ヒジなし' and _m30.weight('フェザー級・肘無し)') == 'フェザー級・ヒジなし'
+assert _m30.weight('REBELSルール(肘有り') == 'REBELSルール・ヒジあり' and _m30.weight('蹴拳ムエタイ肘なしルール') == '蹴拳ムエタイ肘なしルール'
+print('ヒジの有無の書き方 ok')
