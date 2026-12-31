@@ -107,4 +107,13 @@ def unify(ev, aliases=()):
         if new != v:
             e['venue'] = new
             n += 1
+    # data/venue_aliases.tsv の name が、上でそろえたあとの書き方（サイトに出た書き方）で書かれた行と、
+    # 「中央区総合スポーツセンター」のように市区の名前が無いと分からない会場（上で元のまま残る）の行は、そのまま to にする
+    # （「大阪府大阪市・阿倍野区民センター大ホール」「東京・中央区立総合スポーツセンター」が直らなかった。作業7 の気づき・作業5 43回目）
+    for e in ev:
+        v = (e.get('venue') or '').strip()
+        t = al.get(key(v)) if v else None
+        if t and t != v:
+            e['venue'] = t
+            n += 1
     return n

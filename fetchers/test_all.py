@@ -3047,3 +3047,10 @@ if os.path.exists(_bj41):
     _x43 = [(k, g) for k, L in _b43.items() if not re.match(r'b[xjos]\d', k) for b in L for g in b[16:18] if isinstance(g, str) and _c43.fullmatch(g)]
     assert not _x43, _x43[:10]
     print('ボクシング以外の国名だけの所属を出さない（「27=タイ」） ok（作業5 43回目）')
+# venue_aliases の name がそろえたあとの書き方の行・市区の名前の要る会場の行もそのまま to にする（2回通しても変わらない。作業5 43回目）
+_ev43 = [{'venue': '大阪府大阪市・阿倍野区民センター大ホール'}, {'venue': '東京・中央区立総合スポーツセンター'}]
+_al43 = [('大阪府大阪市・阿倍野区民センター大ホール', '大阪・阿倍野区民センター'), ('東京・中央区立総合スポーツセンター', '東京・中央区総合スポーツセンター')]
+_ven.unify(_ev43, _al43)
+assert [e['venue'] for e in _ev43] == ['大阪・阿倍野区民センター', '東京・中央区総合スポーツセンター'], _ev43
+assert _ven.unify(_ev43, _al43) == 0, _ev43
+print('会場のそろえの別名（そろえたあとの書き方・市区の要る会場） ok（作業5 43回目）')
