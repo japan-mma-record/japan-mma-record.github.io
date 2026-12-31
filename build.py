@@ -4048,6 +4048,23 @@ def main():
     # 柔術の入賞者の所属も、大文字小文字・空白・点・アクセントだけの違い（Club Barbarian と CLUB BARBARIAN）は、いちばん多い書き方にそろえる（作業H 2026-12-15）
     for g0, _c in sorted(collections.Counter((p[3] or '').strip() for ps in PODIUM.values() for p in ps if len(p) > 3 and (p[3] or '').strip()).items(), key=lambda x: (-x[1], x[0])):
         GCANON.setdefault(gkey(g0), g0)
+    # 自動の取り込み（柔術のトーナメント表・修斗などの公式・data/auto/gyms.tsv）と公式の表から読んだ所属（SBGYM：ボクシング・キックの公式の結果など）だけに出る書き方も、
+    # 点・空白・全角・大文字小文字だけの違いはいちばん多い書き方にそろえる（data/gyms.tsv・入賞に出る書き方があればそちらのまま。作業7 の頼み。作業5 2026-12-31 46回目）
+    _gx = collections.Counter()
+    for _f in (('auto', 'jbjjf'), ('auto', 'ibjjf_bracket'), ('bjjmetrics',), ('bjjspace',), ('auto', 'asjjf_bracket'), ('auto', 'jbjjf_small'), ('bjj_reports',),
+               ('auto', 'bullterrier_bracket'), ('auto', 'kok_bracket'), ('jbjjf_old_bracket',), ('auto', 'btbrasil_local'), ('auto', 'paraestra_news'), ('auto', 'asjjf_pdf'), ('auto',)):
+        for r in read_tsv(os.path.join(DATA, *_f, 'gyms.tsv')):
+            if (r.get('gym') or '').strip():
+                _gx[r['gym'].strip()] += 1
+    for _e0, _m0, _n0, _g0 in SBGYM:
+        if (_g0 or '').strip() and not (re.match(r'b[xjos]\d', _e0 or '') and GYM_COUNTRY.fullmatch(_g0.strip())):
+            _gx[_g0.strip()] += 1
+    _ngx = 0
+    for g0, _c in sorted(_gx.items(), key=lambda x: (-x[1], -len(x[0]), x[0])):   # 同じ数なら空白・点のある長い書き方（「3RD Place okinawa」）
+        if gkey(g0) not in GCANON:
+            _ngx += 1
+        GCANON.setdefault(gkey(g0), g0)
+    print(f'所属のそろえ先に、自動の取り込み・公式の表だけに出る書き方を足した: {_ngx:,}種')
     # data/gym_aliases.tsv の to（そろえ先）。87回目にアポストロフィ・會＝会などを同じとみなしたので、同じ所属に2つのそろえ先（DRAGON'S DEN と DRAGON’S DEN など）が
     # できたときは、ユーザーの指示の行、次に data/gyms.tsv で多い書き方を使う
     GAL = [(r['name'].strip(), r['to'].strip(), 'ユーザーの指示' in (r.get('note') or '')) for r in read_tsv(os.path.join(DATA, 'gym_aliases.tsv')) if r.get('name') and r.get('to')]
