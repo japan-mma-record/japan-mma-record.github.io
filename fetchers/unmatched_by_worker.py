@@ -57,6 +57,18 @@ def main():
     for r in csv.reader(open(os.path.join(D, 'core', 'events.tsv'), encoding='utf-8'), delimiter='\t'):
         if len(r) > 1:
             srcev.setdefault(r[0], r[1])
+    # 取り込みのフォルダの大会（mh4oa50 など。build.py の一覧の「('フォルダ', '団体', '番号の頭', …)」）も、番号の頭で団体を引く（作業5 2026-12-31。
+    # 沖縄のアマのキックの 92行が「団体の係が決まっていない」に入っていた）
+    _pre = sorted(re.findall(r"\('[a-z0-9_]+', '([a-z0-9_]+)', '([a-z0-9]+)', '[^']*', (?:True|False)\)", open(os.path.join(os.path.dirname(D), 'build.py'), encoding='utf-8').read()),
+                  key=lambda t: -len(t[1]))
+    def _by_prefix(eid):
+        return next((pk for pk, pre in _pre if eid.startswith(pre) and eid[len(pre):len(pre) + 1].isalnum()), '')
+    for r in rows(os.path.join(D, 'fixes.tsv')) + rows(os.path.join(D, 'gyms.tsv')):
+        k = r.get('event_id') or ''
+        if k and k not in srcev and k not in ev:
+            x = _by_prefix(k)
+            if x:
+                srcev[k] = x
     for r in rows(os.path.join(D, 'event_fixes.tsv')):   # 団体の付け替え（BRAVE-43 → tohoku_brave など）
         if r.get('field') == 'promotion' and r.get('value'):
             srcev[r['event_id']] = r['value']
