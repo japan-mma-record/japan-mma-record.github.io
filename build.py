@@ -1012,6 +1012,8 @@ def load():
         k = next((_bysrc[u] for u in (e.get('sources') or '').split() if u in _bysrc), None)
         if not k:
             continue
+        if e['event_id'] != k:
+            EVMERGED.setdefault(e['event_id'], k)   # 足さなかった試合（すでにある）の所属の行も gyms_unmatched.tsv で「まとめた大会」と分かるように（no_event が約2万2千行。作業5 2026-12-31）
         _dv = lambda w: re.sub(r'[（(][^）)]*[）)]|\s', '', unicodedata.normalize('NFKC', (w or '').split('・')[0]))
         # 1つの記事に2日分（別の日・別の会場）の結果がある大会は、もう1つの日の大会にある試合も「すでにある」とみなす
         # （記事は後の日の大会の出典なので、前の日の2人・3人の区分の265試合が両方の日に入っていた。作業A 122回目）
@@ -6401,6 +6403,16 @@ def main():
             fp.write(f"{f['event_id']}\t{f['match_no']}\t{f['field']}\t{f['value']}\n")
         for f in EVFIXMISS:
             fp.write(f"{f.get('event_id')}\tevent_fixes\t{f.get('field')}\t{f.get('value')}\n")
+    # JBJJF のトーナメント表の参加2人の区分の大会（jb…）は、出典の【公式結果】の記事の住所でサイトの大会を引き、まとめた大会として数える
+    # （試合はほかの取り込みですでにあり、jb… の番号の所属の行が no_event に約2万行数えられていた。作業5 2026-12-31）
+    _jbsrc = {}
+    for e in ev:
+        for u in (e.get('sources') or '').split():
+            _jbsrc.setdefault(u.rstrip('/'), e['event_id'])
+    for e in read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'events.tsv')):
+        _k = next((_jbsrc[u.rstrip('/')] for u in (e.get('sources') or '').split() if u.rstrip('/') in _jbsrc), None)
+        if _k and e['event_id'] not in bout_out:
+            EVMERGED.setdefault(e['event_id'], _k)
     with open(os.path.join(OUT, 'data', 'gyms_unmatched.tsv'), 'w', encoding='utf-8') as fp:
         # note 列（87回目）：same_gym＝その大会（同じ試合番号）の選手にすでに同じ所属が入っている（名前の違う2つの出典の行で、害は無い）、
         # no_event＝その大会番号がサイトに無い（ほかの大会にまとめた・グラップリングだけで載せない大会）。空のものが本当に当たっていない行
