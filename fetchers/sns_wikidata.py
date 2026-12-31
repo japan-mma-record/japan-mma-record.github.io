@@ -32,6 +32,43 @@ def ask(titles):
     return None
 
 
+def bindings_from_api(ents):
+    """wbgetentities（sites=jawiki）の entities から、SPARQL の結果と同じ形（title・x・ig）の行を作る（fetchers/test_all.py で確かめる）。"""
+    out = []
+    for e in ents.values():
+        t = e.get('sitelinks', {}).get('jawiki', {}).get('title')
+        if not t:
+            continue
+        for pr, k in (('P2002', 'x'), ('P2003', 'ig')):
+            for c in e.get('claims', {}).get(pr, []):
+                v = c.get('mainsnak', {}).get('datavalue', {}).get('value')
+                if isinstance(v, str):
+                    out.append({'title': {'value': t}, k: {'value': v}})
+    return out
+
+
+def ask_api(titles):
+    """SPARQL（query.wikidata.org）が読めないとき（Actions から 429 が多い）に、Wikidata の API の wbgetentities（sites=jawiki）で引く（作業9 2027-01-01）。"""
+    out = []
+    for k in range(0, len(titles), 50):
+        u = 'https://www.wikidata.org/w/api.php?' + urllib.parse.urlencode({'action': 'wbgetentities', 'sites': 'jawiki', 'titles': '|'.join(titles[k:k + 50]),
+                                                                           'props': 'claims|sitelinks', 'sitefilter': 'jawiki', 'format': 'json'})
+        j = None
+        for i in range(4):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA['User-Agent']}), timeout=90) as r:
+                    j = json.load(r)
+                break
+            except Exception as e:
+                print('retry', i, e, flush=True)
+                time.sleep(10 * (i + 1))
+        if j is None:
+            return None
+        out += bindings_from_api(j.get('entities', {}))
+        time.sleep(1)
+    return out
+
+
 def add(res, xs, igs):
     """SPARQL の結果（results.bindings）から、記事名ごとの X・Instagram のユーザー名を集める（fetchers/test_all.py で確かめる）。"""
     for b in res:
@@ -60,6 +97,8 @@ def main():
     bad = 0
     for k in range(0, len(pages), 150):
         res = ask(pages[k:k + 150])
+        if res is None:
+            res = ask_api(pages[k:k + 150])
         if res is None:
             bad += 1
             continue

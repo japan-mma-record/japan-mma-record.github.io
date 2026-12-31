@@ -447,6 +447,13 @@ _sw.add([{'title': {'value': '選手甲'}, 'x': {'value': '@koh_x'}, 'ig': {'val
          {'title': {'value': 'B'}}], _xs, _igs)
 assert sorted(_sw.to_rows(_xs, _igs)) == [['選手乙', '', 'otsu_ig'], ['選手甲', 'koh_x', 'koh_ig']], _sw.to_rows(_xs, _igs)
 print('Wikidata の SNS の集め方: 正常')
+_b = _sw.bindings_from_api({'Q1': {'sitelinks': {'jawiki': {'title': '選手丙'}}, 'claims': {'P2002': [{'mainsnak': {'datavalue': {'value': 'hei'}}}],
+                                                                                      'P2003': [{'mainsnak': {'datavalue': {'value': 'hei_ig'}}}]}},
+                            'Q2': {'sitelinks': {}, 'claims': {'P2002': [{'mainsnak': {'datavalue': {'value': 'nolink'}}}]}}})
+_xs, _igs = _c.defaultdict(set), _c.defaultdict(set)
+_sw.add(_b, _xs, _igs)
+assert _sw.to_rows(_xs, _igs) == [['選手丙', 'hei', 'hei_ig']], _b
+print('Wikidata の選手の SNS（API で読んだとき）: 正常')
 # 海外の選手の SNS を Wikidata の海外の記録サイトの選手番号（P2818）で結ぶ（sns_wikidata_sherdog.py、毎月。作業9 2026-12-25）：
 # 番号は最後の数字だけで比べ、2つ以上ある・2つ以上の項目に出るアカウント・2つ以上の選手ページに結ばれた番号は外すこと
 import sns_wikidata_sherdog as _wsd
