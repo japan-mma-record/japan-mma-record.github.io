@@ -3952,7 +3952,8 @@ def main():
     nbidbx, _bxbidmiss, _BXNI = 0, [], collections.defaultdict(list)
     nbidmg = 0
     for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')):
-        if r['event_id'].startswith('sd') and r.get('name'):
+        # sd… 以外の大会も同じ（取り込みの番号のずれ。その大会でその名前の試合が1つだけなら同じ人。bout_ids_unmatched.tsv の「その番号の試合にその名前が無い」。作業5 2027-01-01）
+        if r['event_id'] in bouts and r.get('name'):
             _bl = bouts.get(r['event_id'], [])
             if not any(str(b.get('match_no') or '0') == str(r['match_no'] or '0') and norm(r['name']) in (norm(b.get('fighter1')), norm(b.get('fighter2'))) for b in _bl):
                 _c = [b for b in _bl if norm(r['name']) in (norm(b.get('fighter1')), norm(b.get('fighter2')))]
@@ -3992,7 +3993,7 @@ def main():
             else:
                 _bxbidmiss.append(r)
         _BIDROWS.append(r)
-    print(f'bout_ids.tsv の sd… の大会で、試合番号が変わっていたので名前で当て直した行: {nbidsd}')
+    print(f'bout_ids.tsv の試合番号が変わっていたので、同じ大会の同じ名前の試合（1つだけ）に当て直した行: {nbidsd}')
     print(f'bout_ids.tsv のまとめて無くなった大会の行を、まとめ先の大会の同じ名前の試合に当て直した行: {nbidmg}')
     print(f'bout_ids.tsv のボクシングの大会で、大会の番号・試合番号が変わっていたので前後3日の同じ名前の試合に当て直した行: {nbidbx}・当たらない行: {len(_bxbidmiss)}', ' / '.join(f"{x['event_id']} {x['name']}" for x in _bxbidmiss[:20]))
     _bidmiss = []   # どの試合にも当たらなかった行（決め事(be)。data/team/work/bout_ids_unmatched.tsv に書き出す。作業5 2027-01-01）
@@ -4002,7 +4003,8 @@ def main():
             if str(b.get('match_no') or '0') != str(r['match_no'] or '0'):
                 continue
             for k in ('1', '2'):
-                if norm(b.get(f'fighter{k}')) == norm(r['name']):
+                # 試合の名前がもう name_to の書き方に直っている行（data/fixes.tsv で名前を直した試合）も当てる（作業5 2027-01-01）
+                if norm(b.get(f'fighter{k}')) in {norm(r['name']), norm(r.get('name_to') or r['name'])}:
                     _hit = True
                     _n = norm(r.get('name_to') or r['name'])
                     # 名前だけから作った番号（n…）を書いた行は、その名前があとで same_person.tsv でまとめられていれば、まとめた先のページにつなぐ（作業B 11回目）
