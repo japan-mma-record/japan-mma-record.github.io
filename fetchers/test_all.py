@@ -883,6 +883,8 @@ assert (_e['date'], _e['name'], _e['venue']) == ('2026-10-31', 'Krush.193', '後
 assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time'], _b[0]['video']) == ('ケンジ・ザノリニ', '1', 'KO', '2', '0:54', 'https://youtu.be/oE9rCBqccis'), _b[0]
 assert (_b[2]['winner'], _b[2]['method']) == ('2', '判定3-0')
 assert (_b[0]['k1_id1'], _b[0]['k1_id2'], _b[1]['k1_id2']) == ('1813', '1814', '1817'), _b[0]   # 名前のリンク先の公式の選手番号（作業3 2026-12-25）
+_k1h = '<title>Krush.90|x</title><h4 class="c-match-card-headline">第1試合</h4><div class="fighter__figure "><p class="fighter__name">A</p></div><div class="fighter__figure --lose"><p class="fighter__name">B</p></div><p class="info__text">判定<span class="info__detail">3\u20100</span></p>'
+assert k1group.parse_event(_k1h, 'kr90', 'u')[1][0]['method'] == '判定3-0'   # 票の U+2010 の「‐」（受け箱 723・作業5）
 print('K-1 JAPAN GROUP 公式: 正常')
 
 # UWF系の取り込み（uwf.py）：プロレス試合結果データベースの記事（勝ちの印 ○・〇、「3回0分50秒」、名前の後ろの D0E3・注5 を外す）

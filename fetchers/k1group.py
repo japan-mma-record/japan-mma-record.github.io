@@ -72,6 +72,9 @@ def parse_event(page, eid, url):
             dm2 = re.search(r'<span[^>]*class="info__detail"[^>]*>(.*?)</span>', inner, re.S)
             detail = txt(dm2.group(1)) if dm2 else ''
             meth_main = txt(re.sub(r'<span.*', '', inner, flags=re.S))
+        # 公式の票は「判定3‐0」と U+2010 などの別のダッシュのことがある（Krush 2012〜2013。作業3 の受け箱 723）。数字の間なら - に
+        detail = re.sub(r'(?<=\d)\s*[\u2010\u2011\u2012\u2013\u2212\uff0d]\s*(?=\d)', '-', detail)
+        meth_main = re.sub(r'(?<=\d)\s*[\u2010\u2011\u2012\u2013\u2212\uff0d]\s*(?=\d)', '-', meth_main)
         l1, l2 = '--lose' in c1, '--lose' in c2
         winner = ''
         if l1 and not l2:
@@ -88,7 +91,7 @@ def parse_event(page, eid, url):
             rd, tm = m.group(1), f'{int(m.group(2))}:{int(m.group(3)):02d}'
         method = meth_main
         if meth_main.startswith('判定'):
-            sm = re.search(r'(\d-\d)', detail)
+            sm = re.search(r'(\d-\d)', detail) or re.search(r'(\d-\d)', meth_main)
             if sm:
                 a, b = sm.group(1).split('-')
                 method = '判定' + (f'{max(a, b)}-{min(a, b)}')
