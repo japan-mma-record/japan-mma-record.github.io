@@ -4803,6 +4803,10 @@ def main():
                     _px = gkey(r[g].rstrip()[:-2])
                     _c = {_j for _t, _j in _enkt.get(_enk(r[n + 1]), ()) if _t.startswith(_px)}
                     j = next(iter(_c)) if len(_c) == 1 else None
+                if not j and len(_enk(r[n + 1]).split()) >= 2:   # 試合の所属と表の所属の一方が他方の頭（8字以上）：「Paraestra Chiba Network」と「Paraestra Chiba」、「CARPE DIEM SETAGAYA」と「Carpe Diem」など（作業10 2026-12-31 29回目。下でページが1つ・帯と年齢の流れも確かめる）
+                    _bks = {x for x in (gkey(r[g]), gkey(GNAME(r[g]))) if x}
+                    _c = {_j for _t, _j in _enkt.get(_enk(r[n + 1]), ()) if _t and any(len(min(_t, _b, key=len)) >= 8 and (_t.startswith(_b) or _b.startswith(_t)) for _b in _bks)}
+                    j = next(iter(_c)) if len(_c) == 1 else None
                 if not j or not _jpn(j):
                     if not j and _enk(r[n + 1]) in _enkn:
                         _ENLSKIP.append((k, r[0], r[n + 1], r[g], r[n], '', '所属が表と違う（表の所属：' + ' / '.join(sorted(_enkn[_enk(r[n + 1])]))[:80] + '）'))
