@@ -204,6 +204,21 @@ def main():
         if en and (name_key(en), t.lower()) not in _ml:
             recs.append((r.get('year') or '', r.get('division') or ''))
             rows.append(('ibjjf', '', en, t))
+    # ASJJF・SJJIF・SJJJF のトーナメント表（data/auto/asjjf_bracket）だけに出て入賞の無い名前・所属は、上の入賞の一覧に無いので
+    # en_links_manual.tsv に書いた行が表に出ず、ビルドの「入賞の無い試合のローマ字の選手をつなぐ」段で使えなかった。
+    # 手の行（en_links_manual.tsv の名前と所属。「×」の行は除く）に当たるものだけ足す（自動のつなぎは今までどおり入賞だけで決める。作業10 2026-12-31 30回目）
+    _mn = collections.defaultdict(list)
+    for m in tsv('en_links_manual.tsv'):
+        if m.get('name_en') and m.get('name_ja') and m['name_ja'] != '×':
+            _mn[name_key(m['name_en'])].append(re.compile(m.get('team') or '.', re.I))
+    _bp = {r['event_id']: r.get('promotion') or 'asjjf' for r in tsv('auto/asjjf_bracket/events.tsv')}
+    _have = {(name_key(en), t) for _, _, en, t in rows if en}
+    for r in tsv('auto/asjjf_bracket/gyms.tsv'):
+        en, t = ibjjfjp.clean(r.get('name')), (r.get('gym') or '').strip()
+        if en and t and not JP.search(en) and any(_x.search(t) for _x in _mn.get(name_key(en), ())) and (name_key(en), t) not in _have:
+            _have.add((name_key(en), t))
+            recs.append(('', ''))
+            rows.append((_bp.get(r.get('event_id'), 'asjjf'), '', en, t))
     # 日本語名の選手：名前ごとに、使った所属と、JBJJF の公式結果に載ったローマ字
     jp = collections.defaultdict(lambda: {'teams': set(), 'en': set()})
     for p, ja, en, t in rows:
