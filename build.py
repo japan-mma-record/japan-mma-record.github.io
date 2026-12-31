@@ -4754,6 +4754,71 @@ def main():
                 _RDLINK.append((k, r[0], r[n + 1], r[g], r[n], f, next(iter(js))))
                 r[n] = f
                 nrd += 1
+    # 入賞していない試合（トーナメント表）のローマ字の選手を、つなぐ表（data/en_links.tsv：名前と所属で確かめた組）の日本語名の選手ページにつなぐ（作業10 2026-12-31 28回目）。
+    # 上の 2) と読みの段は、つなぎ先のページに入賞者の同じローマ字の名前・日本語の名前の試合があるときしか当たらず、入賞が日本語名につながっただけの
+    # 選手（伊藤浩二〔Taisho〕・伊東慶・大貫健一〔リバーサル立川ALPHA〕・遠藤亮平〔NEVER QUIT〕など。作業4 の受け箱 2026-12-31）の、入賞の無い大会の試合が
+    # ローマ字だけの別のページに残っていた。つなぐ表の（名前・所属）が1つの日本語名に決まり、その名前の選手ページがサイトに1つだけで、帯・年齢の流れに無理がないときだけ
+    _jpage = collections.defaultdict(set)
+    for _f, _v in fout.items():
+        if _v and _jpn(_v[0]) and _f not in SPLITID:
+            _jpage[re.sub(r'[\s　・･]', '', _v[0])].add(_f)
+    _enja4 = collections.defaultdict(set)
+    for (_p, _n, _t), _j in ENJA.items():
+        if gkey(GNAME(_t)):
+            _enja4[(_enk(_n), gkey(GNAME(_t)))].add(re.sub(r'[\s　]', '', _j))
+    nenl = 0
+    _ENLSKIP = []
+    _enkn = collections.defaultdict(set)
+    for (_p, _n, _t), _j in ENJA.items():
+        if _jpn(_j):
+            _enkn[_enk(_n)].add(_t + '→' + _j)
+    _enkt = collections.defaultdict(set)
+    for (_p, _n, _t), _j in ENJA.items():
+        if _jpn(_j):
+            _enkt[_enk(_n)].add((gkey(_t), re.sub(r'[\s　]', '', _j)))
+            if gkey(GNAME(_t)):
+                _enkt[_enk(_n)].add((gkey(GNAME(_t)), re.sub(r'[\s　]', '', _j)))
+    for k, rows in bout_out.items():
+        if k not in _dt or k not in ev_by_id:
+            continue
+        for r in rows:
+            for n, o, g in ((1, 3, 16), (3, 1, 17)):
+                if not r[n + 1] or _jpn(r[n + 1]) or _jpn((fout.get(r[n]) or [''])[0]) or r[n] in SPLITID:
+                    continue
+                if not (len(r) > g and r[g]) or re.match(r'[A-Z]\.? \S+$', r[n + 1] or ''):
+                    continue
+                j = enja(ev_by_id[k].get('promotion'), r[n + 1], r[g])
+                if not j:   # 試合の所属は日本語の書き方にそろえてあることがあるので、つなぐ表の所属もそろえて引く
+                    _c = _enja4.get((_enk(r[n + 1]), gkey(GNAME(r[g])))) if len(_enk(r[n + 1]).split()) >= 2 else None
+                    j = next(iter(_c)) if _c and len(_c) == 1 else None
+                if not j and (r[g] or '').rstrip().endswith('..') and len(gkey(r[g].rstrip()[:-2])) >= 8:   # ASJJF の表で途中で切れた所属（「Reversal Gym Tachikawa ..」）は、表の所属の頭と照らす
+                    _px = gkey(r[g].rstrip()[:-2])
+                    _c = {_j for _t, _j in _enkt.get(_enk(r[n + 1]), ()) if _t.startswith(_px)}
+                    j = next(iter(_c)) if len(_c) == 1 else None
+                if not j or not _jpn(j):
+                    if not j and _enk(r[n + 1]) in _enkn:
+                        _ENLSKIP.append((k, r[0], r[n + 1], r[g], r[n], '', '所属が表と違う（表の所属：' + ' / '.join(sorted(_enkn[_enk(r[n + 1])]))[:80] + '）'))
+                    continue
+                fs = _jpage.get(re.sub(r'[\s　・･]', '', alias(j))) or _jpage.get(re.sub(r'[\s　・･]', '', j)) or set()
+                if len(fs) != 1:
+                    _ENLSKIP.append((k, r[0], r[n + 1], r[g], r[n], j, 'ページが%d' % len(fs) + ' '.join(sorted(fs))[:60]))
+                    continue
+                f = next(iter(fs))
+                if f == r[n] or f == r[o] or f not in fout:
+                    continue
+                if not bjjsame.ok(list(PF.get(f, ())) + _fhist.get(f, []) + [[_dt[k], k, r[9] or '', '']]):
+                    _ENLSKIP.append((k, r[0], r[n + 1], r[g], r[n], j, '帯・年齢の流れ ' + f))
+                    continue
+                _moved.add(r[n])
+                if r[n]:
+                    OLDID[r[n]][f] += 1
+                _RDLINK.append((k, r[0], r[n + 1], r[g], r[n], f, j + '（つなぐ表）'))
+                r[n] = f
+                nenl += 1
+    print(f'入賞の無い試合のローマ字の選手を、つなぐ表（en_links.tsv）の日本語名の選手ページにつないだ: {nenl:,}人分')
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, 'data', 'enl_bout_skip.tsv') if os.path.isdir(os.path.join(OUT, 'data')) else os.path.join(OUT, 'enl_bout_skip.tsv'), 'w', encoding='utf-8') as _fo:   # つながなかった理由（確かめ用）
+        _fo.write('event_id\tmatch_no\tname_en\tgym\tfrom_page\tname_ja\treason\n' + ''.join('\t'.join(map(str, x)) + '\n' for x in _ENLSKIP))
     print(f'IBJJF・JJFJ・ASJJF・SJJJF・SJJIF のトーナメント表のローマ字の選手を、JBJJF の読み・つなぐ表と所属で日本語名の選手ページにつないだ: {nrd:,}人分')
     # 決勝の勝ち負けと優勝・準優勝の突き合わせ（bjjsame.finals。作業H 2026-12-16 7回目）：
     #   同じ大会・同じ区分の同じ名前の選手は、試合も入賞の選手ページにつなぐ（同じ名前の別の人が2人出ている大会で、試合だけもう1人のページに付いていた）。
