@@ -44,6 +44,60 @@ def ask(q=None):
     return None
 
 
+API = 'https://www.wikidata.org/w/api.php'
+
+
+def bindings_from_entities(ents):
+    """wbgetentities の entities から、SPARQL の結果と同じ形（sd・x・ig）の行を作る（fetchers/test_all.py で確かめる）。
+    1つの項目の番号とアカウントの組ごとに1行。rows_from がそのまま使える。"""
+    def vals(e, p):
+        return [c['mainsnak']['datavalue']['value'] for c in e.get('claims', {}).get(p, [])
+                if c.get('mainsnak', {}).get('datavalue') and isinstance(c['mainsnak']['datavalue'].get('value'), str)]
+    out = []
+    for e in ents.values():
+        for sd in vals(e, 'P2818'):
+            for x in vals(e, 'P2002'):
+                out.append({'sd': {'value': sd}, 'x': {'value': x}})
+            for ig in vals(e, 'P2003'):
+                out.append({'sd': {'value': sd}, 'ig': {'value': ig}})
+    return out
+
+
+def ask_api():
+    """SPARQL（query.wikidata.org）が 429 などで読めないとき（GitHub Actions から多い）に、Wikidata の API の検索
+    （haswbstatement）で「海外の記録サイトの選手番号と X か Instagram を持つ項目」を集め、wbgetentities で読む（作業9 2027-01-01）。"""
+    def get(params):
+        u = API + '?' + urllib.parse.urlencode(dict(params, format='json'))
+        for i in range(4):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA['User-Agent']}), timeout=90) as r:
+                    return json.load(r)
+            except Exception as e:
+                print('retry', i, e, flush=True)
+                time.sleep(10 * (i + 1))
+        return None
+    qids = set()
+    for q in ('haswbstatement:P2818 haswbstatement:P2003', 'haswbstatement:P2818 haswbstatement:P2002'):
+        off = 0
+        while off is not None and off < 10000:
+            j = get({'action': 'query', 'list': 'search', 'srsearch': q, 'srnamespace': 0, 'srlimit': 500, 'srprop': '', 'sroffset': off})
+            if not j:
+                return None
+            qids.update(s['title'] for s in j.get('query', {}).get('search', []))
+            off = j.get('continue', {}).get('sroffset')
+            time.sleep(1)
+    qids = sorted(qids)
+    print('Wikidata の API の検索で見つけた項目', len(qids), flush=True)
+    ents = {}
+    for k in range(0, len(qids), 50):
+        j = get({'action': 'wbgetentities', 'ids': '|'.join(qids[k:k + 50]), 'props': 'claims'})
+        if not j:
+            return None
+        ents.update(j.get('entities', {}))
+        time.sleep(1)
+    return bindings_from_entities(ents)
+
+
 def num(s):
     m = re.search(r'(\d+)\s*/?\s*$', s or '')
     return m.group(1) if m else ''
@@ -131,6 +185,9 @@ def main():
             fmap[n].add(r['fighter_id'])
     print('番号の結ばれた選手ページ', len(fmap), flush=True)
     res = ask()
+    if not res:
+        print('SPARQL が読めないので Wikidata の API の検索で読む', flush=True)
+        res = ask_api()
     if not res:
         sys.exit('!!! Wikidata につながらなかったので書き込まない')
     print('Wikidata の項目（SNS あり）', len(res), flush=True)

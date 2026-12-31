@@ -457,6 +457,12 @@ _r = _wsd.rows_from([{'sd': {'value': 'Conor-McGregor-29688'}, 'x': {'value': '@
                     {'29688': {'n1'}, '111': {'n2'}, '222': {'n3'}, '333': {'n4'}, '444': {'n5', 'n6'}})
 assert _r == [['n2', '111', '', 'ig111'], ['n4', '333', '', 'ig333'], ['n1', '29688', 'TheNotoriousMMA', 'thenotoriousmma']], _r
 print('Wikidata の SNS（海外の記録サイトの選手番号）: 正常')
+_b = _wsd.bindings_from_entities({'Q1': {'claims': {'P2818': [{'mainsnak': {'datavalue': {'value': 'Conor-McGregor-29688'}}}],
+                                                   'P2002': [{'mainsnak': {'datavalue': {'value': 'TheNotoriousMMA'}}}],
+                                                   'P2003': [{'mainsnak': {'datavalue': {'value': 'thenotoriousmma'}}}]}},
+                                    'Q2': {'claims': {'P2002': [{'mainsnak': {'datavalue': {'value': 'nosd'}}}]}}})
+assert _wsd.rows_from(_b, {'29688': {'n1'}}) == [['n1', '29688', 'TheNotoriousMMA', 'thenotoriousmma']], _b
+print('Wikidata の SNS（API の検索で読んだとき）: 正常')
 # 職業が格闘技の選手の Wikidata の項目（sns_wikidata_occ.py、毎月。作業9 2026-12-25）：日本語の名前が1つ・アカウントが1つ・ほかの項目に出ないものだけ
 import sns_wikidata_occ as _woc
 _it = {}
