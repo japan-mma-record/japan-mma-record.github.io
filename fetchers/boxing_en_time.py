@@ -38,7 +38,7 @@ def main(a):
     alias = collections.defaultdict(set)
     for r in rd(os.path.join(ROOT, 'data', 'boxing', 'person.tsv')):
         alias[r['name']].add(r['to']); alias[r['to']].add(r['name'])
-    tabs = {k: rd(os.path.join(ROOT, 'data', f'boxing_{k}', 'bouts.tsv')) for k in ('japan', 'opbf')}
+    tabs = {k: rd(os.path.join(ROOT, 'data', f'boxing_{k}', 'bouts.tsv')) for k in ('japan', 'opbf', 'shinjinou')}   # 新人王戦（data/boxing_shinjinou/fixes.tsv の field=time に写す。作業5 43回目）
     extra = collections.defaultdict(set)   # 日本語の名前 → 英語版の記事（titlehistories のローマ字から）
     if th:
         import unicodedata

@@ -4239,7 +4239,7 @@ def main():
         _ncan += _n0 - len(bouts[_k])
     print(f'中止になった試合を出さなかった: {_ncan}')
     # プロボクシングの日本王座・OPBF・世界戦・新人王の判定・引き分け（負傷・技術・途中の判定を除く。最後のラウンドを戦い切った試合）で、R があり時間が空のものに
-    # 新人王（全部男子の階級）も同じ。1ラウンドの長さ（男子 3:00・女子 2:00）を入れる（出典：プロボクシングのルール「男子の場合は1ラウンドを3分」「女子の場合は1ラウンド2分」
+    # 新人王（全部男子の階級。題に「日本」の無い 1948・1954年の「関西〇〇級新人王」も。作業5 43回目）も同じ。1ラウンドの長さ（男子 3:00・女子 2:00）を入れる（出典：プロボクシングのルール「男子の場合は1ラウンドを3分」「女子の場合は1ラウンド2分」
     # https://spaia.jp/column/boxing/1937 。キックの団体のルールで判定の時間を入れたのと同じ形。作業5 2026-12-26）
     _bxw = {norm(b.get(f'fighter{k}') or '') for _L in bouts.values() for b in _L if b.get('rule') == 'ボクシング'
             and '女子' in (b.get('title') or '') + (b.get('weight') or '') for k in (1, 2)}
@@ -4249,7 +4249,7 @@ def main():
             _rtd = re.search(r'(\d{1,2})R終了', b.get('method') or '')   # 「TKO（9R終了）」（ラウンドの間の棄権・ストップ）も、そのラウンドの終わりの時間
             if (b.get('rule') != 'ボクシング' or (b.get('time') or '').strip() or not re.fullmatch(r'\d{1,2}', (b.get('round') or '').strip())
                     or (not (_rtd and _rtd.group(1) == b['round'].strip()) and (not re.match(r'(?:判定|引き分け)', b.get('method') or '') or re.search(r'負傷|技術|途中|反則|失格|棄権|ストップ|無効', b.get('method') or '')))
-                    or not re.search(r'日本|OPBF|東洋|世界', b.get('title') or '')):
+                    or not re.search(r'日本|OPBF|東洋|世界|新人王', b.get('title') or '')):
                 continue
             _wm = '女子' in (b.get('title') or '') + (b.get('weight') or '')
             if not _wm and (norm(b.get('fighter1') or '') in _bxw or norm(b.get('fighter2') or '') in _bxw):
