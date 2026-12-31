@@ -3644,7 +3644,7 @@ def podium_html(ps, fout=None):
             t = f'{n}（{p[2]}）' if p[2] and ja(n) and not ja(p[2]) else p[2]
             return f'<a class="u nb" href="{fhref(f)}">{html.escape(t)}</a>'
         return html.escape(p[2])
-    rows = ''.join(f'<tr><td>{html.escape(div_ja(p[0]))}{"（" + p[4] + "人参加）" if len(p) > 4 and p[4] else ""}</td><td>{PL.get(str(p[1]), html.escape(str(p[1])))}</td><td>{nm(p)}</td><td>{html.escape(p[3])}</td></tr>' for p in ps)
+    rows = ''.join(f'<tr><td>{html.escape(div_ja(p[0]))}{"（" + p[4] + "人参加）" if len(p) > 4 and p[4] else ""}</td><td>{PL.get(str(p[1]), html.escape(str(p[1])))}</td><td>{nm(p)}</td><td>{html.escape(gym_show(GNAME((p[3] or '').strip())) if len(p) > 3 else '')}</td></tr>' for p in ps)   # 静的ページの入賞の所属も、画面（pd の JSON）と同じく書き方をそろえる（作業7 40回目）
     return f'<h2 class="sec">入賞者</h2><div class="tbl"><table><thead><tr><th>階級</th><th>順位</th><th>選手</th><th>所属</th></tr></thead><tbody>{rows}</tbody></table></div>'
 
 
