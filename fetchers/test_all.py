@@ -3085,3 +3085,28 @@ assert [(b['match_no'], b['final']) for b in _jsm.trios([_mk46(37, '大石', '�
 assert [(b['match_no'], b['final']) for b in _jsm.trios([_mk46(1, 'A', 'B', '1', '1回戦'), _mk46(2, 'B', 'C', '2', '1回戦'), _mk46(3, 'A', 'C', '1', '決勝')])] == [(1, False), (2, False), (3, True)]
 assert _jsm.trios([_mk46(1, 'A', 'B', '1', '1回戦'), _mk46(2, 'C欠場', 'D欠場', '', '1回戦'), _mk46(3, 'A', 'C', '1', '決勝')]) == []
 print('JBJJF の3人の区分の欠場と再戦 ok（作業5 46回目）')
+# 決め事(bf)：ほかの人の build.py の直し（作業5 2027-01-01）
+# ①静的ページの入賞の所属も GNAME（所属の書き方のそろえ）を通す（build.py の podium_html。作業7 40回目）
+_g0 = _b125.GNAME
+_b125.GNAME = lambda x: 'そろえた' + x if x else x
+try:
+    _ph = _b125.podium_html([['Adult Blue Light', '1', '山田太郎', 'ジムA', '', '']])
+    assert '<td>そろえたジムA</td>' in _ph and '優勝' in _ph, _ph
+finally:
+    _b125.GNAME = _g0
+# ②記事から毎日読む JBJJF の入賞（data/auto/jbjjf/podium.tsv）にも data/matchlog/podium_fix.tsv の順位を当てる（作業8 2027-01-01）。
+#   podium_fix の行の大会（tid の公式の住所）が毎日の入賞にあるのに、区分・名前の行が無い（黙って当たらない）ことが無いこと
+_d0 = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
+_rdq = lambda p: list(_csv.DictReader(open(p, encoding='utf-8'), delimiter='\t', quoting=_csv.QUOTE_NONE))
+_tid0 = {(t.get('official_url') or '').strip(): t.get('tid') for t in _rdq(os.path.join(_d0, 'matchlog', 'tournaments.tsv')) if (t.get('official_url') or '').strip()}
+import collections as _col0   # noqa: E402
+_ajk = _col0.defaultdict(set)
+for _r in _rdq(os.path.join(_d0, 'auto', 'jbjjf', 'podium.tsv')):
+    if _tid0.get((_r.get('source_url') or '').strip()):
+        _ajk[_tid0[(_r.get('source_url') or '').strip()]].add((_r.get('division'), _r.get('name_ja') or _r.get('name_en')))
+_pfm = [(r['tid'], r['division'], r['name']) for r in _rdq(os.path.join(_d0, 'matchlog', 'podium_fix.tsv')) if r['tid'] in _ajk and (r['division'], r['name']) not in _ajk[r['tid']]]
+assert not _pfm, _pfm
+# ③data/en_links_manual.tsv の手の行の所属（正規表現）が読めること（読めない行は build.py が黙って飛ばす。作業10 2026-12-31 31回目）
+for _m in _rdq(os.path.join(_d0, 'en_links_manual.tsv')):
+    re.compile(_m.get('team') or '.')
+print('ほかの人の build.py の直し（入賞の所属のそろえ・毎日の入賞の順位の直し・つなぐ表の手の行） ok（決め事(bf)。作業5）')

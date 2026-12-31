@@ -430,6 +430,11 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
                 MANUAL_LOG.append((x, y, 'mixed', a))
                 continue
             c = [f for f in pick(y) if f != a]
+            # まとめ先（to）に選手番号（f…・n…）を書いた行は、その番号のページにまとめる（同じ名前のページが2つあって名前では決められないとき。
+            # 山内雄輔→f08928 など。作業4 の受け箱 691。作業5 2027-01-01）
+            _byid = bool(re.fullmatch(r'f\d+|n[0-9a-f]{9}', y.strip())) and y.strip() in name
+            if _byid:
+                c = [y.strip()] if y.strip() != a else []
             # まとめ先の名前のページが2つあっても、上でもう1つにまとめた（out）ものなら1つと数える
             # （北川成二：試合の f… と入賞だけの n… が上の「同じ名前・同じ所属の2ページ」でまとまる。Seiji Kitagawa → 北川成二。作業5 2026-12-25）
             _r = []
@@ -440,9 +445,9 @@ def finals(bout_out, podium, pages, name, gkey, dates, keep=(), manual=(), split
                     _r.append(f)
             c = _r
             c0 = c
-            if not at and (len(byname[x]) > 1 or len(c) > 1) and not (x == y and len(byname[x]) == 2):   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ（同じ名前のページが2つだけで、その2つをまとめると書いてあるときは、所属の書き方が違ってもまとめる。作業H 10回目）
+            if not _byid and not at and (len(byname[x]) > 1 or len(c) > 1) and not (x == y and len(byname[x]) == 2):   # 同じ名前の別の人が分けてあるときは、所属の重なるページだけ（同じ名前のページが2つだけで、その2つをまとめると書いてあるときは、所属の書き方が違ってもまとめる。作業H 10回目）
                 c = [f for f in c if gyms(f) & gyms(a)] or [f for f in c if _gov(gyms(f), gyms(a))]
-            if not c and a.startswith('n') and JP.search(x) and re.fullmatch(r'[A-Z][A-Z .\-]*', y.partition('@')[0].strip()):
+            if not _byid and not c and a.startswith('n') and JP.search(x) and re.fullmatch(r'[A-Z][A-Z .\-]*', y.partition('@')[0].strip()):
                 # まとめ先がリングネーム（TOMA・ISODA など）の選手番号（f…）のページで、そのページの試合が bout_ids.tsv で本名（x）にもなっているとき
                 # （本名の名前でもリングネームでも同じ f… のページに当たる）は、総合と柔術で所属の書き方が違っても、そこへまとめる（作業4 の頼み。作業8 2026-12-27）
                 c = [f for f in c0 if f.startswith('f') and f in byname.get(_nm(x), ())]

@@ -1177,6 +1177,7 @@ def load():
             have = {frozenset((b.get('fighter1'), b.get('fighter2'))): b for b in bouts.get(tgt, [])}
             src_b = bouts.pop(r['event_id'], [])
             MERGED_TO[r['event_id']] = tgt   # data/fixes.tsv のまとめる前の大会番号の行を、まとめ先の試合に当てるため（作業5 2026-12-26）
+            EVMERGED.setdefault(r['event_id'], tgt)   # bout_ids.tsv のまとめる前の大会番号の行も（main の付け直しで使う。作業5 2027-01-01）
             for b in src_b:
                 d = have.get(frozenset((b.get('fighter1'), b.get('fighter2'))), b)
                 d.setdefault('_from', []).append((r['event_id'], str(b.get('match_no') or '')))
@@ -1622,6 +1623,8 @@ def load():
                         if not eid and len(mine & n0) >= max(3, min(len(mine), len(n0)) / 2):
                             eid = c
             newev = not eid
+            if eid and eid != EPRE + r['sb_id']:
+                EVMERGED.setdefault(EPRE + r['sb_id'], eid)   # 同じ日の大会に足した取り込みの大会（mh…・br… など）の番号 → 足した先（bout_ids.tsv の行の読み替えに使う。作業5 2027-01-01）
             if not eid:
                 eid = EPRE + r['sb_id']
                 events[eid] = {'event_id': eid, 'promotion': PKEY, 'date': r['date'], 'name': methods.event_name(r['name']), 'venue': r['venue'], 'sources': r['url']}
@@ -3947,6 +3950,7 @@ def main():
     _BIDROWS = []
     nbidsd = 0
     nbidbx, _bxbidmiss, _BXNI = 0, [], collections.defaultdict(list)
+    nbidmg = 0
     for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')):
         if r['event_id'].startswith('sd') and r.get('name'):
             _bl = bouts.get(r['event_id'], [])
@@ -3955,6 +3959,20 @@ def main():
                 if len(_c) == 1:
                     r = dict(r, match_no=str(_c[0].get('match_no') or '0'))
                     nbidsd += 1
+        # まとめて無くなった大会（同じ日・同じ団体の大会のまとめ〔EVMERGED〕・event_fixes の merge〔MERGED_TO〕。週刊ファイトの mh… など）の行は、
+        # まとめ先の大会でその名前の試合が1つだけなら、その試合に読み替える（bout_ids_unmatched.tsv で「大会が無い」約880行の大半。作業5 2027-01-01）
+        if r['event_id'] not in bouts and r.get('name'):
+            _t, _seen = r['event_id'], set()
+            while _t not in bouts and _t not in _seen and _t in EVMERGED:
+                _seen.add(_t)
+                _t = EVMERGED[_t]
+            if _t in bouts:
+                _c = [b for b in bouts[_t] if norm(r['name']) in (norm(b.get('fighter1')), norm(b.get('fighter2')))]
+                if len(_c) > 1:   # 同じ名前の試合が2つ以上：まとめる前の番号（_from・_oeid/_ono）が同じ試合
+                    _c = [b for b in _c if (r['event_id'], str(r['match_no'] or '')) in (b.get('_from') or []) or (b.get('_oeid'), b.get('_ono')) == (r['event_id'], str(r['match_no'] or '')) or (b.get('_mhsrc') and r['event_id'].endswith(str(b['_mhsrc'])) and str(b.get('_mhno') or '') == str(r['match_no'] or ''))]
+                if len(_c) == 1:
+                    r = dict(r, event_id=_t, match_no=str(_c[0].get('match_no') or '0'))
+                    nbidmg += 1
         # ボクシングの大会（bx・bj・bo・bs＋日付）は、新人王戦の別の夜を分けるなどで大会の番号（日付・-2）と試合番号が変わることがある。
         # その番号の試合にその名前が無ければ、日付の前後3日のボクシングの大会でその名前の試合が1つだけのとき、その試合に読み替える
         # （作業4 の頼み 2026-12-31：bs2010-03-30→bs2010-03-31 など5行が黙って効かなくなっていた。作業5 42回目）
@@ -3975,13 +3993,17 @@ def main():
                 _bxbidmiss.append(r)
         _BIDROWS.append(r)
     print(f'bout_ids.tsv の sd… の大会で、試合番号が変わっていたので名前で当て直した行: {nbidsd}')
+    print(f'bout_ids.tsv のまとめて無くなった大会の行を、まとめ先の大会の同じ名前の試合に当て直した行: {nbidmg}')
     print(f'bout_ids.tsv のボクシングの大会で、大会の番号・試合番号が変わっていたので前後3日の同じ名前の試合に当て直した行: {nbidbx}・当たらない行: {len(_bxbidmiss)}', ' / '.join(f"{x['event_id']} {x['name']}" for x in _bxbidmiss[:20]))
+    _bidmiss = []   # どの試合にも当たらなかった行（決め事(be)。data/team/work/bout_ids_unmatched.tsv に書き出す。作業5 2027-01-01）
     for r in _BIDROWS:
+        _hit = False
         for b in bouts.get(r['event_id'], []):
             if str(b.get('match_no') or '0') != str(r['match_no'] or '0'):
                 continue
             for k in ('1', '2'):
                 if norm(b.get(f'fighter{k}')) == norm(r['name']):
+                    _hit = True
                     _n = norm(r.get('name_to') or r['name'])
                     # 名前だけから作った番号（n…）を書いた行は、その名前があとで same_person.tsv でまとめられていれば、まとめた先のページにつなぐ（作業B 11回目）
                     b[f'fighter{k}_id'] = SAMEID.get(_n.lower(), r['fighter_id']) if r['fighter_id'] == 'n' + hashlib.md5(_n.encode()).hexdigest()[:9] else r['fighter_id']
@@ -3990,7 +4012,23 @@ def main():
                         b[f'fighter{k}'] = r['name_to']
                     fighters.setdefault(r['fighter_id'], re.sub(r'[\s　]+', '', r.get('name_to') or b[f'fighter{k}']))
                     nbid += 1
-    print(f'試合ごとに付け直した選手ページ: {nbid}')
+        if not _hit:
+            _bl = bouts.get(r['event_id'])
+            if _bl is None:
+                _why = '大会が無い'
+            else:
+                _same = [str(b.get('match_no') or '0') for b in _bl if norm(r['name']) in (norm(b.get('fighter1')), norm(b.get('fighter2')))]
+                _why = ('その番号の試合にその名前が無い（同じ大会のその名前の試合の番号：' + '・'.join(_same) + '）') if _same else \
+                    ('その名前の試合が大会に無い（名前が直された・試合が外された見込み）' if any(str(b.get('match_no') or '0') == str(r['match_no'] or '0') for b in _bl) else 'その番号の試合が無い・その名前の試合も無い')
+            _bidmiss.append(dict(r, why=_why))
+    print(f'試合ごとに付け直した選手ページ: {nbid}・当たらなかった行: {len(_bidmiss)}（data/team/work/bout_ids_unmatched.tsv）')
+    try:   # 決め事(be)：ビルドのたびに上書き（作業4 が毎回見て直す。作業5 2027-01-01）
+        with open(os.path.join(DATA, 'team', 'work', 'bout_ids_unmatched.tsv'), 'w', encoding='utf-8', newline='') as _f:
+            _f.write('event_id\tmatch_no\tname\tfighter_id\tname_to\tsource\twhy\n')
+            for _r in _bidmiss:
+                _f.write('\t'.join(str(_r.get(c) or '').replace('\t', ' ').replace('\n', ' ') for c in ('event_id', 'match_no', 'name', 'fighter_id', 'name_to', 'source', 'why')) + '\n')
+    except OSError:
+        pass
     # 外国人選手のページを、海外の記録サイトの選手番号で自動でまとめる・分ける（sdperson.py。117回目）。bout_ids.tsv で手で決めた試合は動かさない
     _nm, _ns, _sdlog = sdperson.link(events, bouts, fighters, DATA, read_tsv, norm, {(r['event_id'], str(r['match_no'] or '0'), norm(x)) for r in _BIDROWS for x in (r['name'], r.get('name_to') or r['name'])})
     print(f'海外の記録サイトの選手番号でつないだ外国人選手: {_nm}組・分けた同じ名前の別の人: {_ns}人')
@@ -5025,7 +5063,7 @@ def main():
     _back = {}
     for f, nm in _snew.items():
         t = _man.get(norm(nm))
-        c = _byn.get(norm(t), set()) - {f} if t else set()
+        c = (({t} if t in fout else _byn.get(norm(t), set())) - {f}) if t else set()   # まとめ先に選手番号を書いた行も（作業4 の受け箱 691。作業5 2027-01-01）
         if len(c) == 1:
             _back[f] = next(iter(c))
     # 「名前@所属」と書いた行（同じ名前の別の人がいるローマ字の名前）は、その所属の試合・入賞だけのページを、まとめ先の名前のページが1つだけならそこへまとめる
@@ -5194,6 +5232,42 @@ def main():
         if not _hit:
             _finmiss.append(f"{r['event_id']} {r.get('match_no')} {r['name']}（試合が無い）")
     print(f'bout_ids.tsv の「最後まで」の行で、最後の段でもう一度付け直した試合: {_fin}・当たらない行: {len(_finmiss)}', ' / '.join(_finmiss[:20]))
+    # 入賞を選手番号のページへ付ける手の表（data/podium_ids.tsv：event_id〔空なら日付で探す〕, date, division, name, fighter_id, source）。
+    # 所属の空いた入賞・同じ大会に試合の無い入賞は bjj_same_page の「名前@所属」でも当てられないので、行ごとに付け先を書く（外岡真徳の正道会館の全日本・
+    # Kikuchi Bruno の ASJJF のマスター黒帯 など。作業4 の受け箱 692。作業5 2027-01-01）。最後の段（ほかのまとめのあと）で付け直す
+    _pid, _pidmiss = 0, []
+    _pidp = os.path.join(DATA, 'podium_ids.tsv')
+    for r in (read_tsv(_pidp) if os.path.exists(_pidp) else []):
+        _fid = (r.get('fighter_id') or '').strip()
+        _dv = (r.get('division') or '').strip()
+        _ks = [r['event_id'].strip()] if (r.get('event_id') or '').strip() else [k for k in PODIUM if k in ev_ids and (ev_by_id.get(k) or {}).get('date') == (r.get('date') or '').strip()]
+        _hit = 0
+        for k in _ks:
+            for p in PODIUM.get(k, []):
+                if norm(p[2]) != norm(r.get('name')) or not (p[0] == _dv or norm(p[0]) == norm(div_ja(_dv)) or norm(p[0]) == norm(_dv)):
+                    continue
+                _hit += 1
+                if _fid not in fout:
+                    _pidmiss.append(f"{k} {r.get('name')}→{_fid}（ページが無い）")
+                    continue
+                _old = p[5] if len(p) > 5 else ''
+                if _old == _fid:
+                    continue
+                while len(p) < 5:
+                    p.append('')
+                p[5:] = [_fid]
+                _mv = [x for x in PF.get(_old, []) if x[1] == k and x[2] == p[0] and str(x[3]) == str(p[1])] if _old else []
+                if _old:
+                    PF[_old] = [x for x in PF.get(_old, []) if x not in _mv]
+                    if not PF[_old]:
+                        PF.pop(_old, None)
+                PF[_fid].extend(_mv or [[(ev_by_id.get(k) or {}).get('date', ''), k, p[0], str(p[1]), GNAME((p[3] or '').strip())]])
+                if _old and _old.startswith('n') and _old not in PF and not any(_old in (x[1], x[3]) for rows in bout_out.values() for x in rows):
+                    fout.pop(_old, None)
+                _pid += 1
+        if not _hit:
+            _pidmiss.append(f"{r.get('date')} {r.get('division')} {r.get('name')}（入賞が無い）")
+    print(f'podium_ids.tsv で入賞を付け直した: {_pid}・当たらない行: {len(_pidmiss)}', ' / '.join(_pidmiss[:20]))
     # 同じ大会・同じ区分・同じ順位・同じ所属に、同じ選手が名前の書き方違い（「Moribe Shinsuke」と「Shinsuke Moribe」など）で2行あるものは1行にする（作業H 2026-12-15）
     ndup = nfillt = nfillb = 0
     for k, ps in PODIUM.items():
