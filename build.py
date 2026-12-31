@@ -5488,8 +5488,8 @@ def main():
     for d in by_fb.values():
         for fid, L in d.items():
             if fid in _pn and fid in fout:
-                _pk = _enk(fout[fid][0])
-                _tot[fid] += sum(1 for x in L if _enk(x[3][2] if x[3][1] == fid else x[3][4] if x[3][3] == fid else '') == _pk)
+                _pk = set(_enk(fout[fid][0]).split())
+                _tot[fid] += sum(1 for x in L if (lambda e: e and set(e.split()) <= _pk)(_enk(x[3][2] if x[3][1] == fid else x[3][4] if x[3][3] == fid else '')))
     _names = {re.sub(r'[\s　・･]', '', v[0]) for v in fout.values() if v and v[0]}
     for fid, c in _pn.items():
         if fid not in fout or JP.search(fout[fid][0] or ''):
@@ -5497,11 +5497,12 @@ def main():
         js = {re.sub(r'[・･]', '', j) for j, _ in c}   # 「ヘイトール・ゴメス」「ヘイトールゴメス」は同じ名前
         if len(js) != 1:
             continue
-        _pk = _enk(fout[fid][0])
-        j = max((j for j, e in c if e == _pk), key=lambda j: (c[(j, _pk)], '・' in j), default=None)
+        _pk = set(_enk(fout[fid][0]).split())   # ページの名前の語が試合の名前の語を全部含む（「David Lamar Harris」と「Harris David」）
+        _ok = lambda e: len(e.split()) >= 2 and set(e.split()) <= _pk
+        j = max((j for j, e in c if _ok(e)), key=lambda j: (sum(v for (j2, e), v in c.items() if j2 == j and _ok(e)), '・' in j), default=None)
         if not j or re.sub(r'[・･]', '', j) in _names:
             continue
-        if sum(v for (_, e), v in c.items() if e == _pk) * 2 < _tot.get(fid, 0):
+        if sum(v for (_, e), v in c.items() if _ok(e)) * 2 < _tot.get(fid, 0):
             continue
         fout[fid][0], fout[fid][1] = j, fout[fid][1] or fout[fid][0]
         _names.add(re.sub(r'[・･]', '', j))
