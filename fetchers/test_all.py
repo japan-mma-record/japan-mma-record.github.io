@@ -473,6 +473,16 @@ _woc.add([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'ja': {'value
 _woc.add([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'ja': {'value': '選手甲'}, 'ig': {'value': 'koh.ig'}}], 'kick', _it)
 assert _woc.rows_from(_it) == [['Q1', '選手甲', '1990-01-02', 'kick mma', 'koh', 'koh.ig']], _woc.rows_from(_it)
 print('Wikidata の SNS（職業が格闘技の項目）: 正常')
+_it, _al = {}, {}
+_woc.items_from_entities({'Q5': {'labels': {'ja': {'value': '選手丙'}}, 'aliases': {'ja': [{'value': 'リングネーム丙'}]},
+                                 'claims': {'P2002': [{'mainsnak': {'datavalue': {'value': 'hei_x'}}}],
+                                            'P569': [{'mainsnak': {'datavalue': {'value': {'time': '+1991-03-04T00:00:00Z'}}}}]}},
+                          'Q6': {'labels': {}, 'claims': {'P2003': [{'mainsnak': {'datavalue': {'value': 'nolabel'}}}]}},
+                          'Q7': {'labels': {'ja': {'value': '選手丁'}}, 'claims': {'P2003': [{'mainsnak': {'datavalue': {'value': 'tei'}}}],
+                                 'P569': [{'mainsnak': {'datavalue': {'value': {'time': '+1980-00-00T00:00:00Z'}}}}]}}}, 'kick', _it, _al)
+assert _woc.rows_from(_it) == [['Q5', '選手丙', '1991-03-04', 'kick', 'hei_x', ''], ['Q7', '選手丁', '', 'kick', '', 'tei']], _woc.rows_from(_it)
+assert _al == {'Q5': {'リングネーム丙'}}, _al
+print('Wikidata の SNS（職業の項目を API の検索で読んだとき）: 正常')
 _ar = _woc.alias_rows([{'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'alias': {'value': 'コウ'}},
                        {'item': {'value': 'http://www.wikidata.org/entity/Q1'}, 'alias': {'value': '選手甲'}},
                        {'item': {'value': 'http://www.wikidata.org/entity/Q9'}, 'alias': {'value': 'キュウ'}}],

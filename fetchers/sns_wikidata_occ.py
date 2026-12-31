@@ -108,10 +108,91 @@ def add(res, kind, items):
             v['ig'].add(b['ig']['value'].lstrip('@'))
 
 
+# SPARQL（query.wikidata.org）が読めないとき（Actions から 429 が多い）の職業の項目（作業9 2027-01-01。OCC のラベルで引いた結果と同じもの）
+OCC_QIDS = {'Q11607585': 'mma', 'Q11296761': 'kick', 'Q388513': 'kick', 'Q11338576': 'boxing', 'Q13474373': 'pro',
+            'Q20751891': 'bjj', 'Q16303386': 'bjj', 'Q6665249': 'mma', 'Q23927336': 'mma', 'Q12369333': 'mma'}
+API = 'https://www.wikidata.org/w/api.php'
+
+
+def items_from_entities(ents, kind, items, aliases):
+    """wbgetentities の entities（labels・aliases は ja、claims）を add と同じ形で items に足し、日本語の別名を aliases に
+    （qid → set）集める（fetchers/test_all.py で確かめる）。"""
+    def vals(e, pr):
+        return [c['mainsnak']['datavalue']['value'] for c in e.get('claims', {}).get(pr, [])
+                if c.get('mainsnak', {}).get('datavalue')]
+    for q, e in ents.items():
+        ja = e.get('labels', {}).get('ja', {}).get('value', '').strip()
+        xs = [v for v in vals(e, 'P2002') if isinstance(v, str)]
+        igs = [v for v in vals(e, 'P2003') if isinstance(v, str)]
+        if not ja or not (xs or igs):
+            continue
+        v = items.setdefault(q, {'ja': set(), 'birth': set(), 'kinds': set(), 'x': set(), 'ig': set()})
+        v['ja'].add(ja)
+        v['kinds'].add(kind)
+        for b in vals(e, 'P569'):
+            t = b.get('time', '') if isinstance(b, dict) else ''
+            if re.match(r'\+\d{4}-\d\d-\d\d', t) and not t[6:11].endswith('-00') and t[6:8] != '00':
+                v['birth'].add(t[1:11])
+        v['x'].update(a.lstrip('@') for a in xs)
+        v['ig'].update(a.lstrip('@') for a in igs)
+        for a in e.get('aliases', {}).get('ja', []):
+            aliases.setdefault(q, set()).add(a['value'].strip())
+
+
+def main_api():
+    """Wikidata の API の検索（haswbstatement・haslabel:ja）と wbgetentities で、main と同じ表を作る。"""
+    def get(params):
+        u = API + '?' + urllib.parse.urlencode(dict(params, format='json'))
+        for i in range(4):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA['User-Agent']}), timeout=90) as r:
+                    return json.load(r)
+            except Exception as e:
+                print('retry', i, e, flush=True)
+                time.sleep(10 * (i + 1))
+        return None
+    items, aliases = {}, {}
+    for occ, kind in OCC_QIDS.items():
+        qids = set()
+        for q in (f'haswbstatement:P106={occ} haswbstatement:P2003 haslabel:ja', f'haswbstatement:P106={occ} haswbstatement:P2002 haslabel:ja'):
+            off = 0
+            while off is not None and off < 10000:
+                j = get({'action': 'query', 'list': 'search', 'srsearch': q, 'srnamespace': 0, 'srlimit': 500, 'srprop': '', 'sroffset': off})
+                if not j:
+                    sys.exit('!!! Wikidata の API につながらなかったので書き込まない')
+                qids.update(s_['title'] for s_ in j.get('query', {}).get('search', []))
+                off = j.get('continue', {}).get('sroffset')
+                time.sleep(1)
+        qids = sorted(qids)
+        print(kind, occ, len(qids), flush=True)
+        for k in range(0, len(qids), 50):
+            j = get({'action': 'wbgetentities', 'ids': '|'.join(qids[k:k + 50]), 'props': 'labels|aliases|claims', 'languages': 'ja'})
+            if j:
+                items_from_entities(j.get('entities', {}), kind, items, aliases)
+            time.sleep(1)
+    rows = rows_from(items)
+    if len(rows) < 100:
+        sys.exit(f'!!! 集まった項目が少ない（{len(rows)}）ので書き込まない')
+    with open(os.path.join(HERE, 'data', 'sns', 'wikidata_occ.tsv'), 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['qid', 'name_ja', 'birth', 'kinds', 'x', 'instagram'])
+        w.writerows(rows)
+    print('書いた項目', len(rows))
+    ares = [{'item': {'value': q}, 'alias': {'value': a}} for q, s_ in aliases.items() for a in s_]
+    arows = alias_rows(ares, rows)
+    if arows:
+        with open(os.path.join(HERE, 'data', 'sns', 'wikidata_occ_alias.tsv'), 'w', encoding='utf-8', newline='') as f:
+            w = csv.writer(f, delimiter='\t', lineterminator='\n')
+            w.writerow(['qid', 'name_ja', 'birth', 'kinds', 'x', 'instagram'])
+            w.writerows(arows)
+    print('別名の行', len(arows))
+
+
 def main():
     res = ask(Q_OCC % ' '.join(json.dumps(k) + '@en' for k in OCC))
     if not res:
-        sys.exit('!!! Wikidata につながらなかったので書き込まない')
+        print('SPARQL が読めないので Wikidata の API の検索で読む', flush=True)
+        return main_api()
     occs = collections.defaultdict(set)
     for b in res:
         occs[OCC[b['l']['value']]].add(b['occ']['value'].rsplit('/', 1)[-1])
