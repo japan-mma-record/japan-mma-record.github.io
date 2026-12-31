@@ -4846,6 +4846,13 @@ def main():
     for (_p, _n, _t), _j in ENJA.items():
         if gkey(GNAME(_t)):
             _enja4[(_enk(_n), gkey(GNAME(_t)))].add(re.sub(r'[\s　]', '', _j))
+    _ENMAN = collections.defaultdict(list)   # data/en_links_manual.tsv の手の行（下の「表に無い所属」のとき。作業10 2026-12-31 31回目）
+    for _m in read_tsv(os.path.join(DATA, 'en_links_manual.tsv')):
+        if _m.get('name_en') and _m.get('name_ja') and (_m.get('team') or '').strip() not in ('', '.', '.*'):   # 所属を問わない行（「.」）は使わない
+            try:
+                _ENMAN[_enk(_m['name_en'])].append((re.compile(_m.get('team') or '.', re.I), re.sub(r'[\s　]', '', _m['name_ja'])))
+            except re.error:
+                pass
     nenl = 0
     _ENLSKIP = []
     ENL_PAGENAME = collections.defaultdict(collections.Counter)
@@ -4880,6 +4887,12 @@ def main():
                     _bks = {x for x in (gkey(r[g]), gkey(GNAME(r[g]))) if x}
                     _c = {_j for _t, _j in _enkt.get(_enk(r[n + 1]), ()) if _t and any(len(min(_t, _b, key=len)) >= 8 and (_t.startswith(_b) or _b.startswith(_t)) for _b in _bks)}
                     j = next(iter(_c)) if len(_c) == 1 else None
+                _vm = not j
+                if not j and len(_enk(r[n + 1]).split()) >= 2:   # つなぐ表（en_links.tsv）は入賞と ASJJF の表の名前・所属だけで作るので、ほかのトーナメント表（ヒクソン杯・BJJ Metrics・JBJJF の表など）の
+                    # 所属の書き方は表に無い。data/en_links_manual.tsv の手の行（名前と所属の正規表現。「×」は除く）に、試合の所属（元の書き方か日本語の書き方）が当たり、1つの日本語名に決まるときも使う（作業10 2026-12-31 31回目）
+                    _c = {_j for _rx, _j in _ENMAN.get(_enk(r[n + 1]), ()) if _rx.search(r[g] or '') or _rx.search(GNAME(r[g]) or '')}
+                    j = next(iter(_c)) if len(_c) == 1 and '×' not in _c else None
+                    _vm = _vm and bool(j)
                 if not j or not _jpn(j):
                     if not j and _enk(r[n + 1]) in _enkn:
                         _ENLSKIP.append((k, r[0], r[n + 1], r[g], r[n], '', '所属が表と違う（表の所属：' + ' / '.join(sorted(_enkn[_enk(r[n + 1])]))[:80] + '）'))
@@ -4899,7 +4912,7 @@ def main():
                 _moved.add(r[n])
                 if r[n]:
                     OLDID[r[n]][f] += 1
-                _RDLINK.append((k, r[0], r[n + 1], r[g], r[n], f, j + '（つなぐ表）'))
+                _RDLINK.append((k, r[0], r[n + 1], r[g], r[n], f, j + ('（手の行）' if _vm else '（つなぐ表）')))
                 r[n] = f
                 nenl += 1
     print(f'入賞の無い試合のローマ字の選手を、つなぐ表（en_links.tsv）の日本語名の選手ページにつないだ: {nenl:,}人分')
