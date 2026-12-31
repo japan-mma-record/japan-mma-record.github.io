@@ -3110,3 +3110,13 @@ assert not _pfm, _pfm
 for _m in _rdq(os.path.join(_d0, 'en_links_manual.tsv')):
     re.compile(_m.get('team') or '.')
 print('ほかの人の build.py の直し（入賞の所属のそろえ・毎日の入賞の順位の直し・つなぐ表の手の行） ok（決め事(bf)。作業5）')
+# data/podium_ids.tsv の行（入賞を選手番号のページへ付ける手の表）が、作ったサイトの大会の入賞（_site/pd/大会.json）でその番号に付いていること（作業5 2027-01-01。_site が無いときは見ない）
+_pdd = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '_site', 'pd')
+if os.path.isdir(_pdd):
+    for _r in _rdq(os.path.join(_d0, 'podium_ids.tsv')):
+        _pf = os.path.join(_pdd, (_r.get('event_id') or '').strip() + '.json')
+        if (_r.get('event_id') or '').strip() and os.path.exists(_pf):
+            import json as _jpd   # noqa: E402
+            _ps = [p for p in _jpd.load(open(_pf, encoding='utf-8')) if p[2] == _r['name']]
+            assert _ps and all(len(p) > 5 and p[5] == _r['fighter_id'] for p in _ps if _r['division'] in p[0]), (_r, _ps)
+print('入賞を選手番号のページへ付ける表（podium_ids.tsv） ok（作業5）')
