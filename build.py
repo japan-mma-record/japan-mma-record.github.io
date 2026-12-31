@@ -2713,7 +2713,16 @@ def load():
     # アマの MMA（JMMAF・DEEP・パンクラス・MMA甲子園 ほか）の入賞の区分は podium.tsv の書き方のまま（div_ja を通すと「フェザー級 MainTournament A」「フェザー級 OpenTournament B」が
     # 全部「フェザー級」に、「ライトフライ級」が「ライト級」に、「バンタム級・オープントーナメント・A」が「オープンクラス」になっていた。受け箱 584 行・作業6。作業5 2026-12-31）
     PODIUM_RAW_MMA = {'jmmaf', 'deep', 'deep_ama', 'pancrase', 'pancrase_ama', 'mma_koshien', 'rizin_koshien', 'shooto'}
-    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushinkan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'adcc_japan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'shooto_podium', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkarate', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kudo', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'standup_ama', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'zendokai_rf', 'podium.tsv')):
+    # JBJJF の記事から毎日読む入賞（data/auto/jbjjf/podium.tsv）も、記事とトーナメント表で順位が逆の区分は data/matchlog/podium_fix.tsv の順位にする
+    # （記事の読み直し〔fetchers/jbjjf_auto.py の podium_recheck〕で手の直しが消えないように。決め事(at)・作業8 2027-01-01）
+    _aj_tid = {(t.get('official_url') or '').strip(): t.get('tid') for t in read_tsv(os.path.join(DATA, 'matchlog', 'tournaments.tsv')) if (t.get('official_url') or '').strip()}
+    _aj_pfx = {(r.get('tid'), r.get('division'), r.get('name')): r.get('place') for r in read_tsv(os.path.join(DATA, 'matchlog', 'podium_fix.tsv'))}
+    _aj_rows = read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv'))
+    for r in _aj_rows:
+        _k = (_aj_tid.get((r.get('source_url') or '').strip()), r.get('division'), r.get('name_ja') or r.get('name_en'))
+        if _k[0] and _k in _aj_pfx:
+            r['place'] = _aj_pfx[_k]
+    for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushinkan', 'podium.tsv')) + _aj_rows + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'adcc_japan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'shooto_podium', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkarate', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kudo', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'standup_ama', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'zendokai_rf', 'podium.tsv')):
         if r.get('promotion') == 'jbjjf' and 'ノーギ' not in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '') and \
                 _ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) in _ngs:
             continue
@@ -2760,6 +2769,9 @@ def load():
     _ajn = lambda x: re.sub(r'[\s　]', '', x or '')
     _ajb = collections.defaultdict(lambda: collections.defaultdict(set))
     for r in read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'podium.tsv')):
+        _k = (_aj_tid.get((r.get('source_url') or '').strip()), r.get('division'), r.get('name_ja') or r.get('name_en'))
+        if _k[0] and _k in _aj_pfx:
+            r['place'] = _aj_pfx[_k]   # 上と同じに podium_fix の順位にする
         _ajb[(r.get('source_url') or '').strip()][_ajn(r.get('division'))].add((r.get('place'), _ajn(r.get('name_ja') or r.get('name_en'))))
     _ajt = {t.get('tid'): _ajb[(t.get('official_url') or '').strip()] for t in mt if (t.get('official_url') or '').strip() in _ajb}
     # BJJ MATCH LOG の写しの順位が、当時の記事と大会の試合の表の決勝と逆の入賞（data/matchlog/podium_fix.tsv：tid, division, name, place, source）は順位を直す（作業8 2026-12-30）
