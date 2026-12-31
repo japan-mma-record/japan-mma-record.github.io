@@ -5477,24 +5477,27 @@ def main():
     # （入賞もローマ字のページにまとまった「Gomes Heitor」→ヘイトール・ゴメス など）は、ページの名前がその英字の名前のままで、つなぐ表で当たった試合がそのページの試合の半分以上
     # （ほかの名前・所属の試合が多くない）なら、ページの名前だけをその日本語名にする（試合の表記は変えない。作業10 2026-12-31 29回目）
     nja3 = 0
-    _tot = collections.Counter()
-    for d in by_fb.values():
-        for fid, L in d.items():
-            _tot[fid] += len(L)
     _pn = collections.defaultdict(collections.Counter)
     for f0, c in ENL_PAGENAME.items():
         _pn[MERGED.get(f0, f0)].update(c)
+    _tot = collections.Counter()   # そのページの、ページの名前と同じ英字の名前の試合の数
+    for d in by_fb.values():
+        for fid, L in d.items():
+            if fid in _pn and fid in fout:
+                _pk = _enk(fout[fid][0])
+                _tot[fid] += sum(1 for x in L if _enk(x[3][2] if x[3][1] == fid else x[3][4] if x[3][3] == fid else '') == _pk)
     _names = {re.sub(r'[\s　・･]', '', v[0]) for v in fout.values() if v and v[0]}
     for fid, c in _pn.items():
         if fid not in fout or JP.search(fout[fid][0] or ''):
             continue
-        js = {j for j, _ in c}
+        js = {re.sub(r'[・･]', '', j) for j, _ in c}   # 「ヘイトール・ゴメス」「ヘイトールゴメス」は同じ名前
         if len(js) != 1:
             continue
-        j = next(iter(js))
-        if _enk(fout[fid][0]) not in {e for _, e in c} or re.sub(r'[・･]', '', j) in _names:
+        _pk = _enk(fout[fid][0])
+        j = max((j for j, e in c if e == _pk), key=lambda j: (c[(j, _pk)], '・' in j), default=None)
+        if not j or re.sub(r'[・･]', '', j) in _names:
             continue
-        if sum(c.values()) * 2 < _tot.get(fid, 0):
+        if sum(v for (_, e), v in c.items() if e == _pk) * 2 < _tot.get(fid, 0):
             continue
         fout[fid][0], fout[fid][1] = j, fout[fid][1] or fout[fid][0]
         _names.add(re.sub(r'[・･]', '', j))
