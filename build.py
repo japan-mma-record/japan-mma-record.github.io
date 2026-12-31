@@ -839,6 +839,7 @@ def load():
     for r in read_tsv(os.path.join(DATA, 'core', 'bouts.tsv')):
         r['fighter1'], r['fighter2'] = alias(r.get('fighter1')), alias(r.get('fighter2'))
         r['winner'] = {'d': 'draw', 'n': 'nc'}.get((r.get('winner') or '').strip().lower(), (r.get('winner') or '').strip().lower())   # 「D」「NC」と書いた行も引き分け・無効試合として読む（作業B 11回目）
+        r['_core'] = 1   # data/core の表の行（下の柔術の同じ試合のまとめで、同じ表の番号の違う2行〔3人の区分の決勝の再戦〕をまとめないため。作業5 42回目）
         bouts[r['event_id']].append(r)
     fighters = {r['fighter_id']: r['name'] for r in read_tsv(os.path.join(DATA, 'core', 'fighters.tsv'))}
     renamed = {}
@@ -3314,6 +3315,7 @@ SAMEDAY_NAME = []   # 大会名の訂正で、同じ日の大会のまとめで�
 FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
 SDBIRTH = {}
 SBGYM = []
+CORE_ROW = {}   # data/core の表から来た試合の行（bout_out の行の id）。作業5 42回目
 BXONLY = set()   # ボクシングだけの選手ページの番号（「ボクシング|名前」から作ったもの。aliases.tsv で名前を変えない。作業5 42回目）
 OFFVID = {}   # 公式の結果ページの試合動画（大会id, 試合番号, 選手1の名前）→ URL
 GNAME = lambda x: x
@@ -4371,6 +4373,8 @@ def main():
                 used.update(t1 + t2)
                 nteam += 1
             used.update(x for x in (b.get('fighter1_id'), b.get('fighter2_id')) if x)
+            if b.get('_core') and str(b.get('match_no') or '').isdigit():
+                CORE_ROW[id(rows[-1])] = b.get('_oeid') or e['event_id']   # まとめる前の大会の番号
         bout_out[e['event_id']] = rows
         for b in bouts[e['event_id']]:
             if b.get('_oeid') and b['_oeid'] != e['event_id']:
@@ -4926,7 +4930,7 @@ def main():
     # 決まり手・時間・所属は書かれている方を残す。同じ区分で2回戦うことのある3人の区分は、回やマットの番号が違うので残る
     _rd = lambda s: re.sub(r'^MAT[\d\-A-Z]*・?', '', s or '')
     _mt = lambda s: (re.match(r'MAT[\d\-A-Z]*', s or '') or [''])[0]
-    ndb = 0
+    ndb, _ncore = 0, [0]
     for k, rows in bout_out.items():
         if (ev_by_id.get(k) or {}).get('promotion') not in bjj_set:
             continue
@@ -4940,6 +4944,11 @@ def main():
                     if (o[1] if o[5] == 1 else o[3] if o[5] == 2 else '') != w or (o[6] and r[6] and o[6] != r[6] and not o[6].startswith(r[6]) and not r[6].startswith(o[6])):
                         continue
                     x, y = _rd(o[15]), _rd(r[15])
+                    # 同じ data/core の表の、試合番号の違う2行は別の試合（3人の区分の「1試合目 A vs B → 決勝 A vs B」の再戦）。まとめない
+                    # （作業8 の受け箱 2026-12-31：JBJJF の 10組の決勝が消えていた。作業5 42回目）
+                    if id(o) in CORE_ROW and CORE_ROW[id(o)] == CORE_ROW.get(id(r)) and o[0] != r[0]:
+                        _ncore[0] += 1
+                        continue
                     if (x == y or not x or not y) and (not _mt(o[15]) or not _mt(r[15]) or _mt(o[15]) == _mt(r[15])) and not (_mt(o[15]) and _mt(o[15]) == _mt(r[15]) and o[0] != r[0]):
                         d = o
                         break
@@ -4964,6 +4973,7 @@ def main():
             rows[:] = keep2
             bouts[k] = [b for b in bouts[k] if (str(int(b['match_no']) if str(b.get('match_no') or '').isdigit() else 0), b['fighter1'], b['fighter2']) not in _dead]
     print(f'柔術の同じ試合が名前の書き方違いで2つあったもの（1つにした）: {ndb:,}試合')
+    print(f'  うち同じ data/core の表の番号の違う2行なのでまとめなかった（3人の区分の再戦など）: {_ncore[0]:,}組')
     for k, bl in bouts.items():   # 大会のもとの試合の表にも同じ番号を付ける（試合の並びは bout_out と同じとは限らないので、名前で合わせる）
         m = {r[n + 1]: r[n] for r in bout_out.get(k, []) for n in (1, 3) if r[n + 1] and not _jpn(r[n + 1])}
         for b in bl:
