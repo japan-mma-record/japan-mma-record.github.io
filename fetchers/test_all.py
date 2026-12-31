@@ -3130,6 +3130,6 @@ _rz = ('<h1>『X presents 超RIZIN.6 祭り』試合結果一覧</h1><div data-h
        '<p>12月31日(木)にバンテリンドーム ナゴヤにて開催される『X presents 超RIZIN.6 祭り』のPPV</p>')
 ev, b = rizin.parse(_rz, 'https://jp.rizinff.com/_ct/1')
 assert ev and ev['date'] == '2026-12-31' and ev['venue'] == 'バンテリンドーム ナゴヤ', ev
-assert len(b) == 2 and b[1]['match_no'] == '' and b[1]['weight'].startswith('RIZIN甲子園2026 決勝戦・') and b[1]['time'] == '5:00', b
+assert len(b) == 2 and b[1]['match_no'] == '' and b[1]['weight'] == '61.0kg・RIZIN甲子園2026 決勝戦・RIZIN甲子園 MMA特別ルール：5分2R' and b[0]['weight'] == '61.0kg・RIZIN MMAルール：5分 3R' and b[1]['time'] == '5:00', b
 assert rizin.parse(_rz.replace('(木)', '(金)'), 'https://jp.rizinff.com/_ct/1')[0] is None   # 曜日が合わなければ取り込まない
 print('RIZIN の年の無い日付・第N試合の無い見出し ok（作業5）')

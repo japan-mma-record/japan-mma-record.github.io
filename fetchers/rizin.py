@@ -83,6 +83,11 @@ def parse(page, url):
         if h2 and not VS.match(l):
             cur = {'open': False, 'no': '', 'rule': '', 'vs': None, 'res': '', 'label': h2.group(1).strip()}
             continue
+        if cur is not None and not cur['vs'] and not cur['rule'] and not cur.get('title') and 'ルール' not in l \
+                and re.search(r'タイトルマッチ|トーナメント|GP', l) \
+                and re.sub(r'\s', '', l) != re.sub(r'\s', '', cur.get('label') or ''):
+            cur['title'] = l.strip()   # 「フェザー級タイトルマッチ」「RIZIN ヘビー級GP JAPANトーナメント 決勝」
+            continue
         if cur is None:
             continue
         if 'ルール' in l and not cur['rule']:
@@ -110,10 +115,15 @@ def parse(page, url):
                     no = cur['no'] if not cur['open'] else 0
                     label = cur.get('label') or ''
                     if label:
-                        label = re.sub(r'(RIZIN甲子園)\s+(\d{4})', r'\1\2', label) + '・' 
+                        label = re.sub(r'(RIZIN甲子園)\s+(\d{4})', r'\1\2', label) + '・'
+                    # 階級の欄は data/core の RIZIN の大会と同じ形「66.0kg・RIZIN MMAルール：5分 3R」「57.0kg・フライ級タイトルマッチ RIZIN MMAルール：5分 3R」（作業5 2027-01-01）
+                    kg = re.search(r'[（(]\s*(\d+(?:\.\d+)?)\s*kg\s*[）)]', rule)
+                    rule_s = re.sub(r'[（(]\s*\d+(?:\.\d+)?\s*kg\s*[）)]', '', rule).strip()
+                    if cur.get('title'):
+                        rule_s = cur['title'] + ' ' + rule_s
                     bouts.append({'match_no': no, 'fighter1': n1, 'fighter2': n2, 'winner': win, 'method': meth,
                                   'round': r.group(1), 'time': t,
-                                  'weight': ('オープニングファイト ' if cur['open'] else '') + label + rule.replace('RIZIN MMAルール：', '')})
+                                  'weight': (kg.group(1) + 'kg・' if kg else '') + ('オープニングファイト・' if cur['open'] else '') + label + rule_s})
                 cur = None
     # オープニングファイトは本戦より前の番号にする
     for b in bouts:
