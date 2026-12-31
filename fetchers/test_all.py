@@ -3039,3 +3039,11 @@ if os.path.exists(_bj41):
     _b41 = _json.load(open(_bj41, encoding='utf-8')).get('bx2026-12-24') or []
     assert any(len(b) > 17 and b[4] == 'ステファニー・シルバ' and b[17] == 'イタリア' for b in _b41), [b[:5] + b[16:18] for b in _b41]
     print('ボクシングの海外の選手の国名（gyms.tsv の行） ok（作業5 41回目）')
+# 所属の頭の年齢「27=タイ」を外してから国名だけの所属を空にする・ポルトガル・ベラルーシ・ニュージーランド・ブルガリアも国名（作業7 の気づき・作業5 43回目）。
+# ボクシングの大会（bx・bj・bo・bs）の海外の選手の国名はそのまま（上の 41回目）
+if os.path.exists(_bj41):
+    _b43 = _json.load(open(_bj41, encoding='utf-8'))
+    _c43 = re.compile(r'(?:タイ|ポルトガル|ベラルーシ|ニュージーランド|ブルガリア|フランス|韓国|中国|ブラジル|オランダ|アメリカ|ロシア|イギリス)')
+    _x43 = [(k, g) for k, L in _b43.items() if not re.match(r'b[xjos]\d', k) for b in L for g in b[16:18] if isinstance(g, str) and _c43.fullmatch(g)]
+    assert not _x43, _x43[:10]
+    print('ボクシング以外の国名だけの所属を出さない（「27=タイ」） ok（作業5 43回目）')
