@@ -79,6 +79,13 @@ def parse(h):
         main = re.split(r'\s*[※＊]', how)[0]
         main = re.sub(r'^\s*\d+R\s*(\d+分)?\s*(\d+秒)?\s*[、,]?\s*', '', main).strip(' 、')
         main = re.sub(r'^終了時\s*[、,]\s*', '', main)   # 「1R終了時、ドクターストップ」
+        # 「延長R判定3-0」・ルールの「3分2R 延長3分1R」より後の R の「3R判定3-0」は延長の判定（2015年6月27日。作業5 2026-12-31）
+        nr = re.search(r'(\d+)\s*分\s*(\d+)\s*R\s*延長', title or '')
+        if re.match(r'延長\s*R?\s*判定', main):
+            main = re.sub(r'^延長\s*R?\s*判定', '延長判定', main)
+            rnd = rnd or (str(int(nr[2]) + 1) if nr else '')
+        elif re.match(r'判定', main) and nr and rnd and int(rnd) > int(nr[2]):
+            main = '延長' + main
         if rnd and not tm and re.match(r'判定', main):   # 本戦の最終ラウンドの判定は、ルール（「3分3R」「5分1R」）の1ラウンドの時間（2026-12-08・61回目）
             rl = rule_len(title)
             if rl and str(rl[1]) == rnd:

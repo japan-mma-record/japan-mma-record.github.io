@@ -81,6 +81,7 @@ def method_of(s):
     m = re.match(r'^(\d+)\s*R\s*(T?KO)', s)
     if m:
         return m[2], m[1], ''
+    s = re.sub(r'^(\d)\s*-\s*(\d)\s*判定', r'判定\1-\2', s)   # 「2-0判定 29-29.30-28.30-29」（票が先。KICK Insist22。作業5 2026-12-31）
     if re.match(r'^(延長)?判定|^ドロー|^引き?分', s):
         ex = re.match(r'^(延長)?判定\s*(\d)\s*-\s*(\d)', s)
         if ex:
