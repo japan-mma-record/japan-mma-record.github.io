@@ -2694,6 +2694,9 @@ assert _methods.tidy('一本（RNC（RNC））') == '一本（RNC）' and _metho
 # かっこの頭に残る「・」（作業3 の受け箱 664）。空手の「一本（本戦・…）」の本戦は残す（決め事(ax)。作業5 2026-12-31）
 assert _methods.tidy('一本（本戦・中段突き）') == '一本（本戦・中段突き）' and _methods.tidy('一本（延長2回・上段廻し蹴り）') == '一本（延長2回・上段廻し蹴り）' and _methods.tidy('TKO（・パンチ）') == 'TKO（パンチ）'
 assert _methods.tidy('一本（RNC、）') == '一本（RNC）' and _methods.tidy('一本（、RNC）') == '一本（RNC）'
+# 全体が1つのかっこの決まり手・アマ修斗の表の字の残り・かっこの中の2つ以上の空白（作業5 2027-01-01）
+assert _methods.tidy('（レフェリーストップ 肩固め）') == 'レフェリーストップ（肩固め）' and _methods.tidy('（ペナルティ差）') == 'ペナルティ差' and _methods.tidy('（2-5）') == '（2-5）'
+assert _methods.tidy('KO（s  KO ミドルキック）') == 'KO（ミドルキック）' and _methods.tidy('TKO（s   ハイキック）') == 'TKO（ハイキック）' and _methods.tidy('反則（失格  スラム）') == '反則（失格・スラム）'
 print('決まり手の二重の言葉・字化けの「?」 ok')
 assert _b125.gym_show('???') == '' and _b125.gym_show('one-two 新?太郎 gym/HEAT') == 'one-two 新?太郎 gym/HEAT'
 print('所属の「???」 ok')
