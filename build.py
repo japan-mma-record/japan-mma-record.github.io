@@ -5372,6 +5372,25 @@ def main():
                 fout[fid][0], fout[fid][1] = c.most_common(1)[0][0], fout[fid][1] or fout[fid][0]
                 nja += 1
     print(f'試合の名前に合わせて、選手ページのローマ字の名前を日本語にした: {nja}')
+    # 上の続き：試合の名前に海外の記録の英字（「Toru Nakamura」など）が少し残っているだけで、ページの名前が英字のままの選手
+    # （中村亨 27試合・Toru Nakamura 1試合 など）は、日本語の名前の試合のほうが多く、ページの名前が「名 姓」の英字（リングネームの大文字・記号の入った名前は除く）なら、
+    # いちばん多い日本語の書き方をページの名前にする（試合の表記は変えない。作業10 2026-12-31）
+    nja2 = 0
+    _cnt = collections.defaultdict(collections.Counter)
+    for d in by_fb.values():
+        for fid, L in d.items():
+            if fid not in fout or JP.search(fout[fid][0] or '') or not re.fullmatch(r"[A-Z][a-z]+(?: [A-Z][a-z]+)+", fout[fid][0] or ''):
+                continue
+            for x in L:
+                n = re.sub(r'[\s　]+', '', (x[3][2] if x[3][1] == fid else x[3][4] if x[3][3] == fid else '') or '')
+                if n:
+                    _cnt[fid][n] += 1
+    for fid, c in _cnt.items():
+        j = sum(v for n, v in c.items() if JP.search(n))
+        if j > sum(c.values()) - j:
+            fout[fid][0], fout[fid][1] = max((n for n in c if JP.search(n)), key=lambda n: c[n]), fout[fid][1] or fout[fid][0]
+            nja2 += 1
+    print(f'日本語の名前の試合のほうが多いのに英字のままだった選手ページの名前を日本語にした: {nja2}')
     # 選手ページの名前だけを「いちばん新しい公式の書き方」にする（data/page_names.tsv：fighter_id, name, source。試合の表記は変えない。
     # names.tsv は試合の表記も変えるので、旧字・異体字だけ違う名前はこちらに書く。リーダーの決まり 2026-12-26 19:50。作業4）
     npn = 0
