@@ -1,5 +1,5 @@
 name: Wikipedia の API の問い合わせをそのまま出す（手動・調べもの用）
-# urls は空白区切りの Wikipedia の API の住所（各言語版の w/api.php。作業9 2027-01-01 に ja・en 以外も）。boxing_wiki.py と同じボットの名乗りで読み、続き（continue）があれば 20回までたどる。JSON を xz・base64 でログに出す（作業8 2026-12-27）
+# urls は空白区切りの Wikipedia の API の住所（各言語版の w/api.php。作業9 2027-01-01 に ja・en 以外も。Wikidata の www.wikidata.org/w/api.php も）。boxing_wiki.py と同じボットの名乗りで読み、続き（continue）があれば 20回までたどる。JSON を xz・base64 でログに出す（作業8 2026-12-27）
 # 取り出し方：ログの BEGIN から END の行をつなげて base64 -d | xz -d
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
           UA = 'JapanMMARecordBot/1.0 (https://japan-mma-record.github.io/; record archive)'
           out = {}
           for u in os.environ['URLS'].split()[:150]:
-              if not re.match(r'https://[a-z-]+\.wikipedia\.org/w/api\.php', u):   # ほかの言語版も（作業9 2027-01-01）
+              if not re.match(r'https://(?:[a-z-]+\.wikipedia|www\.wikidata)\.org/w/api\.php', u):   # ほかの言語版・Wikidata の API も（作業9 2027-01-01）
                   continue
               res, c = [], {}
               for i in range(20):
