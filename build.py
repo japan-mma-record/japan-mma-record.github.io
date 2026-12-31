@@ -4703,6 +4703,14 @@ def main():
     _j2f = collections.defaultdict(set)
     _fg2 = collections.defaultdict(set)
     _fhist = collections.defaultdict(list)
+    def _okrows(L):   # 同じ大会・同じ区分の行は1つに（入賞とその区分の試合、同じ区分の何試合かは同じ人の記録で、bjjsame.ok の「同じ区分に2人」に当てない。作業10 2026-12-31 30回目）
+        _s, _o = set(), []
+        for _x in L:
+            _kx = (_x[1], re.sub(r'[\s　]', '', _x[2] or ''))
+            if _kx not in _s:
+                _s.add(_kx)
+                _o.append(_x)
+        return _o
     for k, rows in bout_out.items():
         if k not in _dt:
             continue
@@ -4755,7 +4763,7 @@ def main():
                 f = next(iter(fs))
                 if f == r[n] or f == r[o] or f in SPLITID or f not in fout or gkey(GNAME(r[g])) not in _fg2.get(f, ()):
                     continue
-                if not bjjsame.ok(list(PF.get(f, ())) + _fhist.get(f, []) + [[_dt[k], k, r[9] or '', '']]):
+                if not bjjsame.ok(_okrows(list(PF.get(f, ())) + _fhist.get(f, []) + [[_dt[k], k, r[9] or '', '']])):
                     continue
                 _moved.add(r[n])
                 if r[n]:
@@ -4822,7 +4830,7 @@ def main():
                 f = next(iter(fs))
                 if f == r[n] or f == r[o] or f not in fout:
                     continue
-                if not bjjsame.ok(list(PF.get(f, ())) + _fhist.get(f, []) + [[_dt[k], k, r[9] or '', '']]):
+                if not bjjsame.ok(_okrows(list(PF.get(f, ())) + _fhist.get(f, []) + [[_dt[k], k, r[9] or '', '']])):
                     _ENLSKIP.append((k, r[0], r[n + 1], r[g], r[n], j, '帯・年齢の流れ ' + f))
                     continue
                 _moved.add(r[n])
