@@ -1081,6 +1081,7 @@ def load():
             SAMEID[n] = tid
     # 柔術の試合番号（マット番号つき、data/bjj_mats.tsv：date, fighter1, fighter2, label 例「MAT2-33・準々決勝」）
     mats = {}
+    matseq = {}   # 同じ2人・同じ区分の行を表の順に（作業8 2026-12-31）
     for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bjjheroes', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'jbjjf_old_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'mats.tsv')):
         k0 = (r['date'], frozenset((norm(alias(r['fighter1'])), norm(alias(r['fighter2'])))), norm((r.get('division') or '').split('・')[0]))
         no = re.match(r'MAT\d+-(\d+)', r['label'])
@@ -1092,12 +1093,30 @@ def load():
             k0 = (r['event_id'],) + k0
         mats[k0 + (no.group(1) if no else '',)] = r['label']
         mats.setdefault(k0, r['label'])
+        matseq.setdefault(k0, []).append(r['label'])
     for k in bouts:
         e = events.get(k) or {}
-        for b in bouts[k]:
+        seen_k0 = {}
+        for b in sorted(bouts[k], key=lambda x: int(x['match_no']) if str(x.get('match_no') or '').isdigit() else 10 ** 9):
             k0 = (e.get('date'), frozenset((norm(b['fighter1']), norm(b['fighter2']))), norm((b.get('weight') or '').split('・')[0]))
             mn = str(b.get('match_no') or '')
             b['mat'] = mats.get((k,) + k0 + (mn,)) or mats.get((k,) + k0) or mats.get(k0 + (mn,)) or mats.get(k0, '')
+            # 同じ2人が同じ区分で2回あたった試合（3人の区分の1回戦と決勝の再戦など）は、上の当て方だと2試合とも最初の行の番号になる。
+            # 表の行の数とこの大会の試合の数が同じなら、試合の番号の順に表の行の順で当てる（作業8 2026-12-31）
+            for kk in ((k,) + k0, k0):
+                seq = matseq.get(kk)
+                if seq and len(seq) > 1:
+                    i = seen_k0.get(kk, 0)
+                    seen_k0[kk] = i + 1
+                    if mats.get((k,) + k0 + (mn,)) is None and mats.get(k0 + (mn,)) is None and i < len(seq):
+                        b['_matseq'] = (kk, i)
+                    break
+        # 数が合うときだけ順に当てる（数が合わないときは今までどおり）
+        cnt = collections.Counter(b['_matseq'][0] for b in bouts[k] if b.get('_matseq'))
+        for b in bouts[k]:
+            ms = b.pop('_matseq', None)
+            if ms and cnt[ms[0]] == len(matseq[ms[0]]):
+                b['mat'] = matseq[ms[0]][ms[1]]
     # 大会をまとめる前の大会番号・試合番号を覚えておく（data/gyms.tsv はまとめる前の番号で書かれていることがあるので、所属を探すときにも使う）
     for k in bouts:
         for b in bouts[k]:
