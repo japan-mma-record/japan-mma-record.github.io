@@ -153,7 +153,9 @@ def run(limit=10, dry=False):
         except Exception as e:
             print(f'[RIZIN] 読み取り失敗 {u}: {e}'); continue
         if not ev or not bouts:
-            print(f'[RIZIN] 取り込まず（日付が書かれていない・結果なし・ページの形が変わった可能性）: {u}'); continue
+            # 日付・大会名が読めなかったときだけ Actions の画面に注意として出す（MMA の試合が無い大会は毎日出るので出さない。
+            # 超RIZIN.6 が日付の形で止まっていたのに気づくのが遅れた。作業5 2027-01-01）
+            print(f'{"" if ev else "::warning::"}[RIZIN] 取り込まず（日付が書かれていない・結果なし・ページの形が変わった可能性）: {u}'); continue
         ev['event_id'] = 'a-rizin-' + re.sub(r'\D', '', ev['date']) + '-' + u.rsplit('/', 1)[-1]
         for b in bouts:
             b['event_id'] = ev['event_id']
