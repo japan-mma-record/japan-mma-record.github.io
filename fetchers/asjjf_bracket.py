@@ -46,7 +46,7 @@ COLS = {
     'events.tsv': ['event_id', 'promotion', 'date', 'name', 'venue', 'sources'],
     'bouts.tsv': ['event_id', 'match_no', 'fighter1_id', 'fighter1', 'fighter2_id', 'fighter2', 'winner', 'method', 'round', 'time', 'weight', 'note', 'rule'],
     'gyms.tsv': ['event_id', 'match_no', 'name', 'gym', 'source'],
-    'mats.tsv': ['date', 'fighter1', 'fighter2', 'division', 'label'],
+    'mats.tsv': ['date', 'fighter1', 'fighter2', 'division', 'label', 'event_id'],   # event_id：同じ日の別の大会（ギ・ノーギ）の同じ2人の試合と分けるため（作業8 2026-12-31）
     'done.tsv': ['id', 'status', 'divisions', 'bouts', 'checked'],
 }
 MON = {m: i + 1 for i, m in enumerate(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])}
@@ -492,7 +492,7 @@ def main():
                     gy.append(dict(event_id=eid, match_no=str(no), name=b, gym=f['bteam'], source=url))
                 m = re.search(r'\d+', f['mat'])
                 if m:
-                    mt.append(dict(date='', fighter1=a, fighter2=b, division=div, label=f"MAT{m.group()}-{f['no']}"))
+                    mt.append(dict(date='', fighter1=a, fighter2=b, division=div, label=f"MAT{m.group()}-{f['no']}", event_id=eid))
                 alldays.append(f['key'])
         date = mdate if re.match(r'\d{4}-\d\d-\d\d$', mdate or '') and not mdate.endswith('-01') else (odate if re.match(r'\d{4}-\d\d-\d\d$', odate or '') else '')
         if not date and alldays:
@@ -511,7 +511,7 @@ def main():
         bouts = [r for r in bouts if r['event_id'] != eid] + rows
         gyms = [r for r in gyms if r['event_id'] != eid] + gy
         _mk = {(x['fighter1'], x['fighter2'], x['division']) for x in mt}   # 同じ日の別の大会（ノーギ・キッズ）の行は消さない
-        mats = [r for r in mats if r.get('date') != date or (r['fighter1'], r['fighter2'], r.get('division', '')) not in _mk] + mt
+        mats = [r for r in mats if (r.get('event_id') != eid if r.get('event_id') else (r.get('date') != date or (r['fighter1'], r['fighter2'], r.get('division', '')) not in _mk))] + mt
         done[aid] = dict(id=aid, status='done', divisions=str(len(vids)), bouts=str(len(rows)), checked=today)
         nev += 1
         if nev % 10 == 0:
