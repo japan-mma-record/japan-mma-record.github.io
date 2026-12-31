@@ -2498,14 +2498,16 @@ def load():
             pair = frozenset((norm(x['fighter1']), norm(x['fighter2'])))
             n0 = len(bouts[k])
             if (x.get('keep_first') or '').strip():   # 5列目 keep_first に何か書くと、同じ組み合わせの最初の1試合を残して2つ目以降だけを外す（同じ試合が二重のとき。102回目）
+                # keep_first が「last」なら、最後の1試合を残す（JBJJF の表で欠場の枠に選手を移したため、1回戦と準決勝に同じ2人の試合が出るときに準決勝を残す。作業8 2027-01-01）
+                last = x['keep_first'].strip() == 'last'
                 kept, nb = False, []
-                for b in bouts[k]:
+                for b in (reversed(bouts[k]) if last else bouts[k]):
                     if frozenset((norm(b['fighter1']), norm(b['fighter2']))) == pair:
                         if kept:
                             continue
                         kept = True
                     nb.append(b)
-                bouts[k] = nb
+                bouts[k] = nb[::-1] if last else nb
                 continue
             bouts[k] = [b for b in bouts[k] if frozenset((norm(b['fighter1']), norm(b['fighter2']))) != pair]
             # 理由の欄に「N試合の二重」と書いた行（同じ2人の試合が N 試合とも重複のもの。ねわざワールド84 の j089cc4bc など）は、その数を消しても注意を出さない（作業8 2026-12-26）
