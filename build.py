@@ -4088,6 +4088,7 @@ def main():
     global GNAME
     # そろえ先が「（所属なし）」の書き方（戦績・体重・職業だけのもの）は所属を空にする。目に見えない字（ゼロ幅の空白など）は外す（作業B 10回目）
     GEMPTY = {gkey(_n) for _n, _t, _u in GAL if _t == '（所属なし）'}
+    GEMPTY |= {gkey(x) for x in ('TEAM', 'ジム', 'GYM', 'チーム')}   # 名前の無い「TEAM」「ジム」だけの所属（取り込みで後ろが切れたもの。8試合。作業5 2026-12-31）
     _GZW = re.compile('[\u200b-\u200f\u2060\ufeff\ufe0e\ufe0f]')
     GNAME = lambda x: (lambda y: '' if gkey(y) in GEMPTY else GCANON.get(gkey(y), y))(gym_cut(_GZW.sub('', x)).strip()) if x else x
     GYM_ROWS[:] = []

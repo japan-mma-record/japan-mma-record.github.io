@@ -101,7 +101,8 @@ def trios(bouts):
         if {win(pre[0]), win(pre[1])} != {f['f1'], f['f2']}:
             continue
         nb = sum(bad(b['f1'] + b['f2']) for b in l)
-        if len({x for b in l for x in (b['f1'], b['f2']) if not bad(x)}) not in ((3,) if not nb else (2, 3)):
+        # 欠場のある区分は、のこりの名前が決勝の2人だけのとき（再戦・決勝だけ）に限る（表の読み違いで所属の名前「アクシス柔術アカデミー」が選手の欄に入る区分があった。jb44190）
+        if len({x for b in l for x in (b['f1'], b['f2']) if not bad(x)}) != (2 if nb else 3):
             continue
         for b in l:
             if not BAD.search(b['f1'] + b['f2']):
