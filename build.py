@@ -5457,6 +5457,7 @@ def main():
     # いちばん多い日本語の書き方をページの名前にする（試合の表記は変えない。作業10 2026-12-31）
     nja2 = 0
     _cnt = collections.defaultdict(collections.Counter)
+    _cntb = collections.defaultdict(collections.Counter)
     for d in by_fb.values():
         for fid, L in d.items():
             if fid not in fout or JP.search(fout[fid][0] or '') or not re.fullmatch(r"[A-Z][a-z]+(?: [A-Z][a-z]+)+", fout[fid][0] or ''):
@@ -5465,6 +5466,9 @@ def main():
                 n = re.sub(r'[\s　]+', '', (x[3][2] if x[3][1] == fid else x[3][4] if x[3][3] == fid else '') or '')
                 if n:
                     _cnt[fid][n] += 1
+                    # 柔術の大会で所属のある試合だけ、下でつなぐ表の名前を日本語の側に数える（同じ英字の総合の試合〔P4P の Masayuki Maeda など〕は数えない）
+                    if not JP.search(n) and ev_promo.get(x[0]) in BJJP and ((x[3][16] if x[3][1] == fid else x[3][17]) if len(x[3]) > 17 else ''):
+                        _cntb[fid][n] += 1
     # つなぐ表（data/en_links.tsv）でそのページの日本語の名前につながるローマ字の試合の名前（トーナメント表の「Matsuura Masakazu」→松浦將和 など）は日本語の名前の側に数える（作業10 2026-12-31 29回目）
     _enr = collections.defaultdict(set)
     for (_p, _n, _t), _j in ENJA.items():
@@ -5472,7 +5476,7 @@ def main():
             _enr[re.sub(r'\s+', '', _n).lower()].add(re.sub(r'[\s　]+', '', _j))
     for fid, c in _cnt.items():
         _jn = {n for n in c if JP.search(n)}
-        j = sum(v for n, v in c.items() if JP.search(n) or (_enr.get(n.lower(), set()) & _jn))
+        j = sum(v for n, v in c.items() if JP.search(n)) + sum(v for n, v in _cntb[fid].items() if _enr.get(n.lower(), set()) & _jn)
         if j > sum(c.values()) - j:
             fout[fid][0], fout[fid][1] = max((n for n in c if JP.search(n)), key=lambda n: c[n]), fout[fid][1] or fout[fid][0]
             nja2 += 1
