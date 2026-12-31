@@ -67,7 +67,7 @@ def jvenue(v):
 
 def clean_fighter(s):
     s = re.sub(r'^[・･\s]+', '', s.strip())   # 先頭の「・」（箇条書きの印）を取る
-    s = re.sub(r'^[\d０-９]+\s*[.．]\s*', '', s)
+    s = re.sub(r'^[\d０-９]+\s*[.．:：]\s*', '', s)   # 「1. 名前」「1: 名前」（赤・青の番号。作業5 2026-12-31）
     s = re.sub(r'^(王者|挑戦者|暫定王者)\s*[：:]', '', s)
     s = re.sub(r'[：:]\s*(王者|挑戦者|暫定王者)$', '', s)
     s = re.split(r'\s*[（(]', s, maxsplit=1)[0]

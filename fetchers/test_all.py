@@ -3061,3 +3061,6 @@ assert _pm44('判定-3-0 (30-27/30-27/30-27)')[0] == '判定3-0'
 assert _pm44(_hc44.norm_mt('3R 判定 本戦1-0 (30-30/29-29/30-29) 延長1-0'), '51Kg契約3分3R(延長1R)')[:2] == ('延長判定1-0', '4')
 assert _pm44(_hc44.norm_mt('判定3-0 (30-27/30-26/30-26)'))[0] == '判定3-0'
 print('HOOST CUP の「判定-3-0」・本戦と延長の票 ok（作業5 44回目）')
+# 今後の予定のカードの名前の頭の「1: 」「2: 」（赤・青の番号）を外す（PANCRASE BLOOD. 13。作業5 45回目）
+assert upcoming.clean_fighter('1: 猿魔') == '猿魔' and upcoming.clean_fighter('2：小沼 魁成') == '小沼 魁成' and upcoming.clean_fighter('1. 甲') == '甲'
+print('予定のカードの名前の番号 ok（作業5 45回目）')
