@@ -87,13 +87,21 @@ def trios(bouts):
         pre = [b for b in l if b['round'] != '決勝']
         if len(fin) != 1 or len(pre) != 2:
             continue
-        if any(b['winner'] not in ('1', '2') or not b['f1'] or not b['f2'] or b['f1'] == b['f2'] for b in l):
+        # 1回戦の1試合が「欠場」「棄権」などのとき（相手は不戦で決勝へ）は、その試合は入れず、のこりの2試合を入れる。1回戦と決勝が同じ2人の再戦になる
+        # （e08497 PANCRASE JIU-JITSU CUP 2022 マスター4青帯フェザー級：大石 vs 加藤〔加藤の勝ち〕、吉永 欠場、決勝 加藤 vs 大石〔大石の勝ち・優勝〕。作業8 の受け箱 659。作業5 2026-12-31）
+        bad = lambda x: bool(BAD.search(x or ''))
+        if bad(fin[0]['f1'] + fin[0]['f2']):
             continue
-        win = lambda b: b['f1'] if b['winner'] == '1' else b['f2']
+        if any(bad(b['f1']) == bad(b['f2']) for b in pre if bad(b['f1'] + b['f2'])):
+            continue
+        if any(b['winner'] not in ('1', '2') or not b['f1'] or not b['f2'] or b['f1'] == b['f2'] for b in l if not bad(b['f1'] + b['f2'])):
+            continue
+        win = lambda b: (b['f2'] if bad(b['f1']) else b['f1']) if bad(b['f1'] + b['f2']) else b['f1'] if b['winner'] == '1' else b['f2']
         f = fin[0]
         if {win(pre[0]), win(pre[1])} != {f['f1'], f['f2']}:
             continue
-        if len({x for b in l for x in (b['f1'], b['f2'])}) != 3:
+        nb = sum(bad(b['f1'] + b['f2']) for b in l)
+        if len({x for b in l for x in (b['f1'], b['f2']) if not bad(x)}) not in ((3,) if not nb else (2, 3)):
             continue
         for b in l:
             if not BAD.search(b['f1'] + b['f2']):

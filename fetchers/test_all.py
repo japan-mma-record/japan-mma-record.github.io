@@ -1513,6 +1513,8 @@ _t3 = _jsm.trios(jbjjf_bracket.parse(os.path.join(here, 'tests', 'jbjjf_bracket_
 assert [(b['match_no'], b['f1'], b['f2'], b['winner'], b['final']) for b in _t3 if b['division'] == 'マスター6茶帯ライト級'] == [
     ('92', '小池孝典', '福井久紀', '1', False), ('99', '福井久紀', '松本良太郎', '2', False), ('105', '小池孝典', '松本良太郎', '2', True)], _t3
 assert [(b['match_no'], b['final']) for b in _t3 if b['division'] == 'マスター1紫帯ミドル級'] == [('31', True)], _t3   # 欠場の付いた2試合は入れない
+# 1回戦の1試合が欠場（「欠場安田昌平」）で、のこりの1回戦と決勝が同じ2人の再戦（森岡の勝ち→決勝は桑原の勝ち・優勝 桑原）も入れる（作業5 46回目）
+assert [(b['match_no'], b['final']) for b in _t3 if b['division'] == 'マスター1紫帯オープンクラス'] == [('96', False), ('108', True)], _t3
 print('JBJJF のトーナメント表の参加3人の区分の読み取り ok（作業G）')
 # 第14回全日本ノーギ（2026年12月13日）：勝ち上がりの印が空の決勝は表の「優勝」「準優勝」から、準決勝は決勝に書かれた名前から勝者を決める（作業G 10回目）
 _p13 = os.path.join(here, 'tests', 'jbjjf_bracket_20261213.csv')
@@ -2689,8 +2691,8 @@ print('かっこの中が外と同じ決まり手 ok')
 assert _methods.tidy('合わせ一本（技）中段突き技中段回し蹴り') == '合わせ一本（中段突きの技あり・中段回し蹴りの技あり）'
 print('新極真会の合わせ一本 ok')
 assert _methods.tidy('一本（RNC（RNC））') == '一本（RNC）' and _methods.tidy('KO（?レフェリーストップ?）') == 'KO（レフェリーストップ）'
-# かっこの頭に残る「・」（「一本（本戦・中段突き）」の本戦を消したあと。作業3 の受け箱 664。作業5 2026-12-31）
-assert _methods.tidy('一本（本戦・中段突き）') == '一本（中段突き）' and _methods.tidy('TKO（・パンチ）') == 'TKO（パンチ）'
+# かっこの頭に残る「・」（作業3 の受け箱 664）。空手の「一本（本戦・…）」の本戦は残す（決め事(ax)。作業5 2026-12-31）
+assert _methods.tidy('一本（本戦・中段突き）') == '一本（本戦・中段突き）' and _methods.tidy('一本（延長2回・上段廻し蹴り）') == '一本（延長2回・上段廻し蹴り）' and _methods.tidy('TKO（・パンチ）') == 'TKO（パンチ）'
 assert _methods.tidy('一本（RNC、）') == '一本（RNC）' and _methods.tidy('一本（、RNC）') == '一本（RNC）'
 print('決まり手の二重の言葉・字化けの「?」 ok')
 assert _b125.gym_show('???') == '' and _b125.gym_show('one-two 新?太郎 gym/HEAT') == 'one-two 新?太郎 gym/HEAT'
@@ -3074,3 +3076,9 @@ assert _jsm.divk('マスター2紫帯フェザー級（-70kg）・柔術') == '�
 # 階級の「126ポンド(フェザー級)契約」の階級を取ったあとの「()」（作業5 46回目）
 assert _methods.weight('126ポンド(フェザー級)契約 3分5R') == 'フェザー級・126ポンド契約'
 print('JBJJF の区分の鍵のノーギ・階級の空のかっこ ok（作業5 46回目）')
+# JBJJF の3人の区分で1回戦の1試合が欠場：のこりの1回戦と決勝（同じ2人の再戦）を入れる（e08497。作業8 の受け箱 659。作業5 46回目）
+_mk46 = lambda no, a, b, w, r: {'division': 'D', 'n': 3, 'match_no': no, 'f1': a, 'f2': b, 'winner': w, 'round': r}
+assert [(b['match_no'], b['final']) for b in _jsm.trios([_mk46(37, '大石', '加藤', '2', '1回戦'), _mk46(38, '吉永（欠場）', '大石', '', '1回戦'), _mk46(47, '加藤', '大石', '2', '決勝')])] == [(37, False), (47, True)]
+assert [(b['match_no'], b['final']) for b in _jsm.trios([_mk46(1, 'A', 'B', '1', '1回戦'), _mk46(2, 'B', 'C', '2', '1回戦'), _mk46(3, 'A', 'C', '1', '決勝')])] == [(1, False), (2, False), (3, True)]
+assert _jsm.trios([_mk46(1, 'A', 'B', '1', '1回戦'), _mk46(2, 'C欠場', 'D欠場', '', '1回戦'), _mk46(3, 'A', 'C', '1', '決勝')]) == []
+print('JBJJF の3人の区分の欠場と再戦 ok（作業5 46回目）')

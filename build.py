@@ -3589,7 +3589,7 @@ def strip_sponsor(n):
     if not n or not re.search(r'presents', n, re.I):
         return n
     m = re.sub(r'[（(]\s*[^（）()]*?\s*presents\s*[）)]', '', n, flags=re.I)
-    m = re.sub(r'^[「『]?\s*[^「」『』]*?\s*presents\s*', '', m, flags=re.I) if not re.search(r'[（(][^（）()]*presents', n, re.I) else m
+    m = re.sub(r'^[「『]?\s*[^「」『』]*?\s*presents\s*[:：]?\s*', '', m, flags=re.I) if not re.search(r'[（(][^（）()]*presents', n, re.I) else m
     m = re.sub(r'\s+', ' ', m).strip(' 　')
     if n.startswith('「') and not m.startswith('「') and m.endswith('」'):
         m = m[:-1]
@@ -5118,6 +5118,35 @@ def main():
         if f not in _used and f.startswith('n'):
             fout.pop(f, None)
     print(f'柔術の試合のローマ字の選手を日本語名の選手ページにつないだ: 同じ大会の入賞者 {nbl[0]:,}人分・名前と所属 {nbl[1]:,}人分（空になったページ {sum(f not in _used for f in _moved):,}）')
+    # bout_ids.tsv の source に「最後まで」と書いた行は、ここ（ローマ字のまとめ・帯の照らし・入賞者とのつなぎのあと）でもう一度その選手ページに付け直す。
+    # ASJJF（as…）の試合は前の段で付け直しても、あとの段で戻されることがあった（Sato Takumi のカタナジム・Kikuchi Bruno のマスター黒帯 など。
+    # 作業4 の頼み。作業5 2026-12-31 46回目）。付け先のページがもう無いとき（ほかのページにまとめられた）は付け直さずログに出す
+    _fin, _finmiss = 0, []
+    for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')):
+        if '最後まで' not in (r.get('source') or ''):
+            continue
+        _fid = r.get('fighter_id') or ''
+        _nms = {norm(r.get('name')), norm(r.get('name_to') or r.get('name'))}
+        _hit = False
+        for row in bout_out.get(r['event_id'], []):
+            if str(row[0]) != str(r.get('match_no') or '0'):
+                continue
+            for n in (1, 3):
+                if norm(row[n + 1]) in _nms:
+                    _hit = True
+                    if _fid not in fout:
+                        _finmiss.append(f"{r['event_id']} {r['name']}→{_fid}（ページが無い）")
+                    elif row[n] != _fid:
+                        _old = row[n]
+                        row[n] = _fid
+                        _fin += 1
+                        if r.get('name_to'):
+                            row[n + 1] = r['name_to']
+                        if _old and _old.startswith('n') and _old not in PF and not any(_old in (x[1], x[3]) for rows in bout_out.values() for x in rows):
+                            fout.pop(_old, None)
+        if not _hit:
+            _finmiss.append(f"{r['event_id']} {r.get('match_no')} {r['name']}（試合が無い）")
+    print(f'bout_ids.tsv の「最後まで」の行で、最後の段でもう一度付け直した試合: {_fin}・当たらない行: {len(_finmiss)}', ' / '.join(_finmiss[:20]))
     # 同じ大会・同じ区分・同じ順位・同じ所属に、同じ選手が名前の書き方違い（「Moribe Shinsuke」と「Shinsuke Moribe」など）で2行あるものは1行にする（作業H 2026-12-15）
     ndup = nfillt = nfillb = 0
     for k, ps in PODIUM.items():

@@ -106,12 +106,17 @@ def _sub(t):
         body = h.group(1)
         if '一本' in body.replace('一本', '', 0)[1:] and body.count('一本') > 1:
             return None                     # 1つの欄に2試合分が書かれているものは触らない
+        # 空手の「一本（本戦・中段突き）」「一本（延長2回・上段廻し蹴り）」の本戦・延長は残す（決め事(ao)(ax)。判定の「判定5-0（本戦・技あり）」と同じ形。作業5 2026-12-31）
+        pm = re.match(r'^\s*[(（]\s*((?:本戦|(?:再|最終)?延長(?:\d+回)?))\s*[・･]\s*(?=[^)）])', body)
+        pre = pm.group(1) + '・' if pm else ''
+        if pm:
+            body = '（' + body[pm.end():]
         body, tag = _clean_body(body)
         if not body or body in ('一本', 'ギブアップ', 'タップアウト'):
-            return '一本' + tag
+            return '一本' + (f'（{pre[:-1]}）' if pre else '') + tag
         if '一本' in body or len(body) > 30:
             return None
-        return f'一本（{body}）{tag}'
+        return f'一本（{pre}{body}）{tag}'
     # 技の名前だけ → 一本（技の名前）（前についた「1R 3:10」などの時間は取る）
     body = re.sub(r'^(?:\d+\s*[×x]\s*\d+R\s*)?(?:\d+R\s*)?(?:\d+\s*[:：]\s*\d+|\d+\s*分(?:\s*\d+\s*秒)?)?\s*', '', t.strip())
     if body[:1] in '(（' and body[-1:] in ')）':
