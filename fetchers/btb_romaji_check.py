@@ -70,7 +70,7 @@ for a in arts:
         elif len(l)<40 and not re.match(r'\d+/\d+',l): div=l
     for d,p,n,g in ents:
         if not d: continue
-        c=[r for r in rows if N(div_ja(r['division']) or r['division'])==N(d) and r['place']==p]
+        c=[r for r in rows if N(div_ja(r['division']) or r['division'])==N(div_ja(d) or d) and r['place']==p]   # 記事の区分も div_ja を通す（「キッド6」→キッズ6。作業10 29回目)
         un=[r for r in c if not r['name_ja'] and r['name_en'] and (r['promotion'],r['name_en'],r['team']) not in L]
         ja=[r for r in c if r['name_ja'] or (r['promotion'],r['name_en'],r['team']) in L]
         # btbrasil の名前がもう公式の日本語名か、つながった名前にある？
