@@ -1,7 +1,8 @@
 """RIZIN公式サイト（jp.rizinff.com）の「試合結果一覧」記事から、新しい大会を取り込む。
 一覧: https://jp.rizinff.com/_tags/試合結果
 各試合の行は「（WIN）選手A vs. 選手B（LOSE）」の形で、勝敗がはっきり書かれている。
-大会の日付が本文に「YYYY年M月D日」で書かれていない記事は、日付を確かめられないので取り込まない。
+大会の日付が本文に「YYYY年M月D日」で書かれていない記事は、本文の「M月D日(曜)」と記事の公開日（data-pubdate）から年を決める
+（公開日の前 14日以内で、曜日が合うときだけ。超RIZIN.6 の記事が「12月31日(木)」だけだった。作業5 2027-01-01）。それも無ければ取り込まない。
 """
 import re, urllib.parse, html as H
 from common import fetch, text_lines, known_sources, is_known, append, is_out_of_scope
@@ -10,6 +11,8 @@ PROMO = 'rizin'
 LIST = 'https://jp.rizinff.com/_tags/' + urllib.parse.quote('試合結果')
 VS = re.compile(r'^（(WIN|LOSE|DRAW|-|－)）\s*(.+?)\s+vs\.?\s+(.+?)\s*（(WIN|LOSE|DRAW|-|－)）$')
 HEAD = re.compile(r'^(OPENING FIGHT\s*)?第\s*(\d+)\s*試合／')
+# 「第N試合」の無い見出し（「DELiGHTWORKS presents RIZIN甲子園 2026 決勝戦／A vs. B」「狼煙三番勝負 其の参／A vs. B」。超RIZIN.6。作業5 2027-01-01）
+HEAD2 = re.compile(r'^(?:\S+\s+presents\s+)?([^／]{2,40}?)\s*／\s*\S.*\svs\.?\s')
 RES = re.compile(r'^(\d+)R\s*(?:(\d+)分(\d+)秒|(\d+)秒)?\s*(.*)$')
 
 
@@ -23,6 +26,32 @@ def dec_time(meth, rule, rnd):
     if len(ms) != 1 or re.search(r'延長|[+＋]', rule) or ms[0][1] != str(rnd):
         return ''
     return f'{int(ms[0][0])}:00'
+
+
+def date_from_weekday(L, page, url, name):
+    """本文の「12月31日(木)にバンテリンドーム ナゴヤにて開催される『（大会名）』」と記事の公開日（data-href がこの記事の
+    data-pubdate）から年を決める。大会名が同じ行で「…にて開催」と書かれ、公開日の前 14日以内で、曜日が合うときだけ。
+    返すのは (日付, 会場)。合わなければ ('', '')。"""
+    import datetime
+    m = re.search(r'data-href="' + re.escape(url) + r'"\s*data-pubdate="(\d{4})-(\d{2})-(\d{2})"', page)
+    if not m or not name:
+        return '', ''
+    pub = datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    WD = '月火水木金土日'
+    for l in L:
+        if name not in l:
+            continue
+        d = re.search(r'(\d{1,2})月(\d{1,2})日\s*[（(]\s*([月火水木金土日])\s*[）)]\s*に\s*(.{1,30}?)\s*にて開催', l)
+        if not d:
+            continue
+        for y in (pub.year, pub.year - 1):
+            try:
+                c = datetime.date(y, int(d.group(1)), int(d.group(2)))
+            except ValueError:
+                continue
+            if c <= pub and (pub - c).days <= 14 and WD[c.weekday()] == d.group(3):
+                return c.isoformat(), d.group(4).strip()
+    return '', ''
 
 
 def parse(page, url):
@@ -39,13 +68,20 @@ def parse(page, url):
         if m:
             date = f'{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}'
             break
+    venue = ''
+    if not date:
+        date, venue = date_from_weekday(L, page, url, name)
     if not name or not date:
         return None, []
     bouts, cur = [], None
     for l in L:
         h = HEAD.match(l)
         if h:
-            cur = {'open': bool(h.group(1)), 'no': int(h.group(2)), 'rule': '', 'vs': None, 'res': ''}
+            cur = {'open': bool(h.group(1)), 'no': int(h.group(2)), 'rule': '', 'vs': None, 'res': '', 'label': ''}
+            continue
+        h2 = HEAD2.match(l) if (cur is None or not cur['vs']) else None
+        if h2 and not VS.match(l):
+            cur = {'open': False, 'no': '', 'rule': '', 'vs': None, 'res': '', 'label': h2.group(1).strip()}
             continue
         if cur is None:
             continue
@@ -72,15 +108,18 @@ def parse(page, url):
                     if not t:
                         t = dec_time(meth, rule, r.group(1))
                     no = cur['no'] if not cur['open'] else 0
+                    label = cur.get('label') or ''
+                    if label:
+                        label = re.sub(r'(RIZIN甲子園)\s+(\d{4})', r'\1\2', label) + '・' 
                     bouts.append({'match_no': no, 'fighter1': n1, 'fighter2': n2, 'winner': win, 'method': meth,
                                   'round': r.group(1), 'time': t,
-                                  'weight': ('オープニングファイト ' if cur['open'] else '') + rule.replace('RIZIN MMAルール：', '')})
+                                  'weight': ('オープニングファイト ' if cur['open'] else '') + label + rule.replace('RIZIN MMAルール：', '')})
                 cur = None
     # オープニングファイトは本戦より前の番号にする
     for b in bouts:
         if b['match_no'] == 0:
             b['match_no'] = ''   # オープニングファイトは番号なし（階級欄に「オープニングファイト」と書く）
-    return {'promotion': PROMO, 'date': date, 'name': name, 'venue': '', 'sources': url}, bouts
+    return {'promotion': PROMO, 'date': date, 'name': name, 'venue': venue, 'sources': url}, bouts
 
 
 def run(limit=10, dry=False):

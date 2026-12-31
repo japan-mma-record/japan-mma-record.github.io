@@ -3120,3 +3120,16 @@ if os.path.isdir(_pdd):
             _ps = [p for p in _jpd.load(open(_pf, encoding='utf-8')) if p[2] == _r['name']]
             assert _ps and all(len(p) > 5 and p[5] == _r['fighter_id'] for p in _ps if _r['division'] in p[0]), (_r, _ps)
 print('入賞を選手番号のページへ付ける表（podium_ids.tsv） ok（作業5）')
+# RIZIN の結果一覧に「YYYY年M月D日」が無く「12月31日(木)に…にて開催される『大会名』」だけのとき、記事の公開日と曜日で年を決める。
+# 「第N試合」の無い見出し（RIZIN甲子園の決勝・狼煙三番勝負）も読む（超RIZIN.6。作業5 2027-01-01）
+_rz = ('<h1>『X presents 超RIZIN.6 祭り』試合結果一覧</h1><div data-href="https://jp.rizinff.com/_ct/1"\n\t\tdata-pubdate="2027-01-01"></div>'
+       '<p>第1試合／A vs. B</p><p>RIZIN MMAルール：5分 3R（61.0kg）</p><p>（LOSE）梅野源治   vs. 井原良太郎  （WIN）</p><p>3R 判定（0-3）</p>'
+       '<p>DELiGHTWORKS presents RIZIN甲子園 2026 決勝戦／松尾 vs. 金子</p><p>RIZIN甲子園 MMA特別ルール：5分2R（61.0kg）</p>'
+       '<p>（LOSE）松尾クリスチャンアキラ   vs. 金子蒼空  （WIN）</p><p>2R 判定（0-3）</p>'
+       '<p>12月14日（月）8時よりチケット販売『X presents 超RIZIN.6 祭り』</p>'
+       '<p>12月31日(木)にバンテリンドーム ナゴヤにて開催される『X presents 超RIZIN.6 祭り』のPPV</p>')
+ev, b = rizin.parse(_rz, 'https://jp.rizinff.com/_ct/1')
+assert ev and ev['date'] == '2026-12-31' and ev['venue'] == 'バンテリンドーム ナゴヤ', ev
+assert len(b) == 2 and b[1]['match_no'] == '' and b[1]['weight'].startswith('RIZIN甲子園2026 決勝戦・') and b[1]['time'] == '5:00', b
+assert rizin.parse(_rz.replace('(木)', '(金)'), 'https://jp.rizinff.com/_ct/1')[0] is None   # 曜日が合わなければ取り込まない
+print('RIZIN の年の無い日付・第N試合の無い見出し ok（作業5）')
