@@ -3951,7 +3951,23 @@ def main():
     nbidsd = 0
     nbidbx, _bxbidmiss, _BXNI = 0, [], collections.defaultdict(list)
     nbidmg = 0
-    for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')):
+    # 番号がずれた同じ選手の行が同じ大会に何行かあり、その名前の試合の数と行の数が同じで、どの行も同じ選手ページを指すときは、
+    # 番号の順に読み替える（JBJJF の表の大会で1人が2〜5試合ある 堀口由莉菜・野村優眞・森井翼 など。作業5 2027-01-01）
+    _BIDALL = read_tsv(os.path.join(DATA, 'bout_ids.tsv'))
+    _bmis = collections.defaultdict(list)
+    for r in _BIDALL:
+        if r['event_id'] in bouts and r.get('name') and not any(str(b.get('match_no') or '0') == str(r['match_no'] or '0') and norm(r['name']) in (norm(b.get('fighter1')), norm(b.get('fighter2'))) for b in bouts[r['event_id']]):
+            _bmis[(r['event_id'], norm(r['name']))].append(r)
+    _ino = lambda x: int(x) if str(x or '').isdigit() else 10 ** 9
+    nbidmany = 0
+    for (_ek, _nk), _rs in _bmis.items():
+        _cb = sorted([b for b in bouts[_ek] if _nk in (norm(b.get('fighter1')), norm(b.get('fighter2')))], key=lambda b: _ino(b.get('match_no')))
+        if len(_rs) >= 2 and len(_rs) == len(_cb) and len({r.get('fighter_id') for r in _rs}) == 1:
+            for r, b in zip(sorted(_rs, key=lambda r: _ino(r.get('match_no'))), _cb):
+                r['match_no'] = str(b.get('match_no') or '0')
+                nbidmany += 1
+    print(f'bout_ids.tsv の同じ選手の番号のずれた何行かを、その名前の試合に番号の順に当て直した行: {nbidmany}')
+    for r in _BIDALL:
         # sd… 以外の大会も同じ（取り込みの番号のずれ。その大会でその名前の試合が1つだけなら同じ人。bout_ids_unmatched.tsv の「その番号の試合にその名前が無い」。作業5 2027-01-01）
         if r['event_id'] in bouts and r.get('name'):
             _bl = bouts.get(r['event_id'], [])
