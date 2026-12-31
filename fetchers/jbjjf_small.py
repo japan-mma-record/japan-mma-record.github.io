@@ -103,12 +103,12 @@ def trios(bouts):
 
 
 def divk(w):
-    return re.sub(r'[（(][^）)]*[）)]|\s', '', unicodedata.normalize('NFKC', (w or '').split('・')[0]))
+    return re.sub(r'[（(][^）)]*[）)]|\s', '', re.sub(r'(?i)(?:ノーギ)?[（(]\s*no-?\s*gi\s*[）)]', 'ノーギ', unicodedata.normalize('NFKC', (w or '').split('・')[0])))
 
 
 def have(url, name, year):
     """今までに入っている試合（区分, 2人）。出典に同じ記事がある大会と、同じ年の同じ名前の JBJJF の大会（2日に分かれた大会）のもの。"""
-    out = set()
+    out = collections.Counter()   # 同じ2人が同じ区分で2回（3人の区分の1回戦と決勝の再戦）あるものは数で持つ（作業5 2026-12-31）
     for d in ('core', os.path.join('auto', 'jbjjf')):
         ids = set()
         base = os.path.join(os.path.dirname(here), 'data', d)
@@ -119,7 +119,7 @@ def have(url, name, year):
         with open(os.path.join(base, 'bouts.tsv'), encoding='utf-8', newline='') as f:
             for r in csv.DictReader(f, delimiter='\t'):
                 if r['event_id'] in ids:
-                    out.add((divk(r.get('weight')), frozenset((ja.norm(r['fighter1']), ja.norm(r['fighter2'])))))
+                    out[(divk(r.get('weight')), frozenset((ja.norm(r['fighter1']), ja.norm(r['fighter2']))))] += 1
     return out
 
 
@@ -214,13 +214,18 @@ def one(url):
                     if not ja.norm(w) or (not any(same_name(w, x) for x in art) if art else ja.norm(w) != ja.norm(b.get('champ'))):
                         badd.add(b['division'])
             nbad += len(badd)
+            # 表の中で同じ区分・同じ2人の試合が何回あるか。今までの取り込みにそれより少なく入っているときは、その区分の2人の試合を全部書く
+            # （build.py が数で照らして、足りない分だけ足す。e08497 PANCRASE JIU-JITSU CUP 2022 マスター4青帯フェザー級 の決勝の再戦〔大石 vs 加藤〕が
+            #   1回戦と同じ2人なので「すでにある」とされて落ちていた。作業8 の受け箱 659。作業5 2026-12-31）
+            tcount = collections.Counter((divk(b['division']), frozenset((ja.norm(b['f1']), ja.norm(b['f2'])))) for b in bb if b.get('rest'))
             for b in bb:
                 if divs and ja.norm(b['division']) not in divs:
                     continue
                 if b['division'] in badd and (b['final'] or not b.get('rest')):
                     continue
                 if b.get('rest'):
-                    if (divk(b['division']), frozenset((ja.norm(b['f1']), ja.norm(b['f2'])))) in old:
+                    _k = (divk(b['division']), frozenset((ja.norm(b['f1']), ja.norm(b['f2']))))
+                    if old[_k] >= tcount[_k]:
                         continue
                     nrest += 1
                 k = (b['division'], b['match_no'], frozenset((b['f1'], b['f2'])))

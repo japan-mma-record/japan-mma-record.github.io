@@ -2689,6 +2689,9 @@ print('かっこの中が外と同じ決まり手 ok')
 assert _methods.tidy('合わせ一本（技）中段突き技中段回し蹴り') == '合わせ一本（中段突きの技あり・中段回し蹴りの技あり）'
 print('新極真会の合わせ一本 ok')
 assert _methods.tidy('一本（RNC（RNC））') == '一本（RNC）' and _methods.tidy('KO（?レフェリーストップ?）') == 'KO（レフェリーストップ）'
+# かっこの頭に残る「・」（「一本（本戦・中段突き）」の本戦を消したあと。作業3 の受け箱 664。作業5 2026-12-31）
+assert _methods.tidy('一本（本戦・中段突き）') == '一本（中段突き）' and _methods.tidy('TKO（・パンチ）') == 'TKO（パンチ）'
+assert _methods.tidy('一本（RNC、）') == '一本（RNC）' and _methods.tidy('一本（、RNC）') == '一本（RNC）'
 print('決まり手の二重の言葉・字化けの「?」 ok')
 assert _b125.gym_show('???') == '' and _b125.gym_show('one-two 新?太郎 gym/HEAT') == 'one-two 新?太郎 gym/HEAT'
 print('所属の「???」 ok')
@@ -3065,3 +3068,9 @@ print('HOOST CUP の「判定-3-0」・本戦と延長の票 ok（作業5 44回�
 # 今後の予定のカードの名前の頭の「1: 」「2: 」（赤・青の番号）を外す（PANCRASE BLOOD. 13。作業5 45回目）
 assert upcoming.clean_fighter('1: 猿魔') == '猿魔' and upcoming.clean_fighter('2：小沼 魁成') == '小沼 魁成' and upcoming.clean_fighter('1. 甲') == '甲'
 print('予定のカードの名前の番号 ok（作業5 45回目）')
+# JBJJF の小さな区分の取り込みの区分の鍵：「(No-Gi)」「ノーギ(No-Gi)」はノーギの区分（道着の区分と同じ鍵にしない。作業5 46回目）
+assert _jsm.divk('(No-Gi)マスター2紫帯フェザー級（-67.5kg）・柔術') == _jsm.divk('ノーギ(No-Gi)マスター2紫帯フェザー級（-67.5kg）') == 'ノーギマスター2紫帯フェザー級'
+assert _jsm.divk('マスター2紫帯フェザー級（-70kg）・柔術') == 'マスター2紫帯フェザー級'
+# 階級の「126ポンド(フェザー級)契約」の階級を取ったあとの「()」（作業5 46回目）
+assert _methods.weight('126ポンド(フェザー級)契約 3分5R') == 'フェザー級・126ポンド契約'
+print('JBJJF の区分の鍵のノーギ・階級の空のかっこ ok（作業5 46回目）')

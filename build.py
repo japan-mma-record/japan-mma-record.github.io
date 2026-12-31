@@ -1019,14 +1019,38 @@ def load():
             continue
         if e['event_id'] != k:
             EVMERGED.setdefault(e['event_id'], k)   # 足さなかった試合（すでにある）の所属の行も gyms_unmatched.tsv で「まとめた大会」と分かるように（no_event が約2万2千行。作業5 2026-12-31）
-        _dv = lambda w: re.sub(r'[（(][^）)]*[）)]|\s', '', unicodedata.normalize('NFKC', (w or '').split('・')[0]))
+        # 「(No-Gi)マスター2紫帯…」はノーギの区分（かっこを外すと道着の区分と同じ鍵になり、再戦と見て足してしまう。作業5 2026-12-31）
+        _dv = lambda w: re.sub(r'[（(][^）)]*[）)]|\s', '', re.sub(r'(?i)(?:ノーギ)?[（(]\s*no-?\s*gi\s*[）)]', 'ノーギ', unicodedata.normalize('NFKC', (w or '').split('・')[0])))
         # 1つの記事に2日分（別の日・別の会場）の結果がある大会は、もう1つの日の大会にある試合も「すでにある」とみなす
         # （記事は後の日の大会の出典なので、前の日の2人・3人の区分の265試合が両方の日に入っていた。作業A 122回目）
         _sib = [k2 for k2, e2 in events.items() if e2.get('promotion') == 'jbjjf' and norm(e2.get('name')) == norm(events[k].get('name'))
                 and (e2.get('date') or '')[:4] == (events[k].get('date') or '')[:4]]
-        _have = {(_dv(b.get('weight')), frozenset((norm(b.get('fighter1')), norm(b.get('fighter2'))))) for k2 in {k, *_sib} for b in bouts.get(k2, ())}
+        # 数で照らす：同じ区分・同じ2人が2回（3人の区分の1回戦と決勝の再戦）あるとき、すでに1試合しか無ければ足りない1試合を足す（作業8 の受け箱 659。作業5 2026-12-31）
+        #   どちらがすでにあるかは勝者で照らす（すでにある試合と同じ勝者の行を先に「すでにある」とする）
+        _wn = lambda b: norm(b.get('fighter1') if str(b.get('winner')) == '1' else b.get('fighter2') if str(b.get('winner')) == '2' else '')
+        _have = collections.defaultdict(list)
+        for k2 in {k, *_sib}:
+            for b in bouts.get(k2, ()):
+                _have[(_dv(b.get('weight')), frozenset((norm(b.get('fighter1')), norm(b.get('fighter2')))))].append(_wn(b))
+        _byk = collections.defaultdict(list)
         for b in _sm.get(e['event_id'], []):
-            if (_dv(b.get('weight')), frozenset((norm(b['fighter1']), norm(b['fighter2'])))) in _have:
+            _byk[(_dv(b.get('weight')), frozenset((norm(b['fighter1']), norm(b['fighter2']))))].append(b)
+        _skip = set()
+        for _hk, _l in _byk.items():
+            _ex = list(_have.get(_hk, ()))
+            if not _ex:
+                continue
+            _rest = []
+            for b in _l:
+                if _wn(b) in _ex:
+                    _ex.remove(_wn(b))
+                    _skip.add(id(b))
+                else:
+                    _rest.append(b)
+            for b in _rest[:max(0, len(_rest) - max(0, len(_l) - len(_have[_hk])))]:
+                _skip.add(id(b))
+        for b in _sm.get(e['event_id'], []):
+            if id(b) in _skip:
                 continue
             b['_oeid'], b['_ono'] = e['event_id'], str(b.get('match_no') or '').strip()
             bouts[k].append(b)

@@ -70,6 +70,7 @@ def _clean_body(body):
         body = re.sub(r'^[※*=＝\s]+|[※*\s]+$', '', body)
         body = re.sub(r'(?:本戦|延長R?|\d+R|\d+\s*分\s*[\d.]*\s*秒?|[\d.]+\s*秒|\d+[’\'.:]\d+”?|\bR\b)\s*', '', body)
         body = re.sub(r'[(（]\s*(?:延長R?|本戦)?\s*[)）]', '', body)
+        body = re.sub(r'^[・･、,\s]+|[・･、,\s]+$', '', body)   # 「本戦・中段突き」の「本戦」を消したあとの頭の「・」（作業3 の受け箱 664。作業5 2026-12-31）
         body = _outer(body)
         body = re.sub(r'^[(（]?(?:テクニカル・?サブミッション|バーバルタップアウト|タップアウト|ギブアップ|一本|タップ)[)）]?\s*[:：;/／]?\s*', '', body)
         body = re.sub(r'^[(（](.*)[)）]$', r'\1', body) if re.fullmatch(r'[(（][^()（）]*[)）]', body) else body
@@ -557,6 +558,7 @@ def weight(w):
         if m and not wt:
             wt = (m.group(1) or m.group(2) or '') + m.group(3) + '級'
             rest = (x[:m.start()] + x[m.end():]).strip(' （）()')
+            rest = re.sub(r'[(（]\s*[)）]', '', rest).strip()   # 「126ポンド(フェザー級)契約」の階級を取ったあとの「()」（作業5 2026-12-31）
             rest = re.sub(r'-?[\d.]+\s*kg(?:以下|未満)?(?:契約)?', '', rest, flags=re.I).strip()
             rest = re.sub(r'^(?:' + _PROMO + r')', '', rest).strip()
             if rest and not _ROUTINE.match(rest) and not re.fullmatch(r'\d+分\d+R', rest):
@@ -902,6 +904,8 @@ def tidy(m):
     m = re.sub(r'^([^（）\s]+)（\1）$', r'\1', m or '') if m else m
     m = re.sub(r'（([^（）]+)（\1））', r'（\1）', m) if m else m   # 「一本（RNC（RNC））」→「一本（RNC）」
     m = re.sub(r'（[?？]([^（）?？]+)[?？]）', r'（\1）', m) if m else m   # 「KO（?レフェリーストップ?）」（出典の字化けの「?」）
+    m = re.sub(r'（[・･、]+(?=[^）])', '（', m) if m else m   # 「TKO（・パンチ）」「一本（、RNC）」のかっこの頭の「・」「、」（作業5 2026-12-31）
+    m = re.sub(r'(?<=[^（])[・･、]+）', '）', m) if m else m   # 「一本（RNC、）」のかっこの終わりの「、」
     # かっこの片方だけのもの（「TKO（（鼻骨骨折）」「一本（0-1(三岡:ダースチョーク一本）」。15試合。作業5 2026-12-26）
     if m and m.count('（') + m.count('(') != m.count('）') + m.count(')'):
         m2 = m.replace('（（', '（', 1) if m.count('（') > m.count('）') else m.replace('））', '）', 1) if m.count('）') > m.count('（') else m
