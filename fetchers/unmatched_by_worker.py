@@ -86,7 +86,7 @@ def main():
         e = ev.get(eid)
         if e:
             return e[2]
-        if re.match(r'^(?:j[0-9a-f]{8}|m\d+)$', eid):
+        if re.match(r'^(?:j[0-9a-f]{8}|m\d+|jb\d+)$', eid):   # jb…＝JBJJF のトーナメント表の2人・3人の区分（作業5 45回目）
             return 'j（柔術）'
         x = srcev.get(eid)
         if x and x in DROP:
@@ -121,7 +121,7 @@ def main():
             ex[k].append(f"{r['event_id']} {r['match_no']} {r['field']}={r['value']}")
     for r in rows(os.path.join(S, 'gyms_unmatched.tsv')):
         p = promo(r['event_id'])
-        kind = 'gyms（大会が無い）' if r.get('note') == 'no_event' else 'gyms（まとめた大会のもとの番号）' if r.get('note') in ('merged', 'merged_same_gym') else 'gyms' + (f"（{r['note']}）" if r.get('note') else '')
+        kind = 'gyms（大会が無い）' if r.get('note') == 'no_event' else 'gyms（まとめた大会・同じ所属が入っている。害なし）' if r.get('note') == 'merged_same_gym' else 'gyms（まとめた大会のもとの番号）' if r.get('note') == 'merged' else 'gyms' + (f"（{r['note']}）" if r.get('note') else '')
         k = (kind, owner(gsrc.get((r['event_id'], r['match_no'], r['name'], r['gym']), ''), p, True), p)
         cnt[k] += 1
         if len(ex[k]) < 3:
