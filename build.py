@@ -4775,6 +4775,7 @@ def main():
             _enja4[(_enk(_n), gkey(GNAME(_t)))].add(re.sub(r'[\s　]', '', _j))
     nenl = 0
     _ENLSKIP = []
+    ENL_PAGENAME = collections.defaultdict(collections.Counter)
     _enkn = collections.defaultdict(set)
     for (_p, _n, _t), _j in ENJA.items():
         if _jpn(_j):
@@ -4809,6 +4810,8 @@ def main():
                 fs = _jpage.get(re.sub(r'[\s　・･]', '', alias(j))) or _jpage.get(re.sub(r'[\s　・･]', '', j)) or set()
                 if len(fs) != 1:
                     _ENLSKIP.append((k, r[0], r[n + 1], r[g], r[n], j, 'ページが%d' % len(fs) + ' '.join(sorted(fs))[:60]))
+                    if not fs and r[n]:   # その日本語名のページが無い：ローマ字のページの名前だけを日本語名にする候補（下の「ページの名前」の段。作業10 2026-12-31 29回目）
+                        ENL_PAGENAME[r[n]][(re.sub(r'[\s　]+', '', j), _enk(r[n + 1]))] += 1
                     continue
                 f = next(iter(fs))
                 if f == r[n] or f == r[o] or f not in fout:
@@ -5458,12 +5461,45 @@ def main():
                 n = re.sub(r'[\s　]+', '', (x[3][2] if x[3][1] == fid else x[3][4] if x[3][3] == fid else '') or '')
                 if n:
                     _cnt[fid][n] += 1
+    # つなぐ表（data/en_links.tsv）でそのページの日本語の名前につながるローマ字の試合の名前（トーナメント表の「Matsuura Masakazu」→松浦將和 など）は日本語の名前の側に数える（作業10 2026-12-31 29回目）
+    _enr = collections.defaultdict(set)
+    for (_p, _n, _t), _j in ENJA.items():
+        if _n and _j and JP.search(_j):
+            _enr[re.sub(r'\s+', '', _n).lower()].add(re.sub(r'[\s　]+', '', _j))
     for fid, c in _cnt.items():
-        j = sum(v for n, v in c.items() if JP.search(n))
+        _jn = {n for n in c if JP.search(n)}
+        j = sum(v for n, v in c.items() if JP.search(n) or (_enr.get(n.lower(), set()) & _jn))
         if j > sum(c.values()) - j:
             fout[fid][0], fout[fid][1] = max((n for n in c if JP.search(n)), key=lambda n: c[n]), fout[fid][1] or fout[fid][0]
             nja2 += 1
     print(f'日本語の名前の試合のほうが多いのに英字のままだった選手ページの名前を日本語にした: {nja2}')
+    # 入賞の無い試合のローマ字の選手で、つなぐ表（data/en_links.tsv：名前と所属で確かめた組）が1つの日本語名に決まるのに、その日本語名の選手ページがサイトに無かった
+    # （入賞もローマ字のページにまとまった「Gomes Heitor」→ヘイトール・ゴメス など）は、ページの名前がその英字の名前のままで、つなぐ表で当たった試合がそのページの試合の半分以上
+    # （ほかの名前・所属の試合が多くない）なら、ページの名前だけをその日本語名にする（試合の表記は変えない。作業10 2026-12-31 29回目）
+    nja3 = 0
+    _tot = collections.Counter()
+    for d in by_fb.values():
+        for fid, L in d.items():
+            _tot[fid] += len(L)
+    _pn = collections.defaultdict(collections.Counter)
+    for f0, c in ENL_PAGENAME.items():
+        _pn[MERGED.get(f0, f0)].update(c)
+    _names = {re.sub(r'[\s　・･]', '', v[0]) for v in fout.values() if v and v[0]}
+    for fid, c in _pn.items():
+        if fid not in fout or JP.search(fout[fid][0] or ''):
+            continue
+        js = {j for j, _ in c}
+        if len(js) != 1:
+            continue
+        j = next(iter(js))
+        if _enk(fout[fid][0]) not in {e for _, e in c} or re.sub(r'[・･]', '', j) in _names:
+            continue
+        if sum(c.values()) * 2 < _tot.get(fid, 0):
+            continue
+        fout[fid][0], fout[fid][1] = j, fout[fid][1] or fout[fid][0]
+        _names.add(re.sub(r'[・･]', '', j))
+        nja3 += 1
+    print(f'つなぐ表で日本語名に決まるのに、その名前のページが無く英字のままだった選手ページの名前を日本語にした: {nja3}')
     # 選手ページの名前だけを「いちばん新しい公式の書き方」にする（data/page_names.tsv：fighter_id, name, source。試合の表記は変えない。
     # names.tsv は試合の表記も変えるので、旧字・異体字だけ違う名前はこちらに書く。リーダーの決まり 2026-12-26 19:50。作業4）
     npn = 0
