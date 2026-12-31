@@ -47,6 +47,12 @@ LINE = re.compile(r'\S+　([○●△])(\d+)R(判定|KO|TKO|負傷判定|反則|
 
 def main(dirs):
     pages, byname = load_pages(dirs)
+    byopp = collections.defaultdict(set)
+    for pid, lines in pages.items():
+        for l in lines:
+            m = re.match(r'(\d{4}/\d\d/\d\d)　.*　([^　()]+)\([^()]*\)\s*$', l)
+            if m:
+                byopp[(m.group(1), m.group(2).replace(' ', ''))].add(pid)
     S = os.path.join(ROOT, '_site', 'data')
     ev = {e[0]: e for e in json.load(open(os.path.join(S, 'events.json')))}
     bouts = json.load(open(os.path.join(S, 'bouts.json')))
@@ -62,7 +68,9 @@ def main(dirs):
                 continue
             got = []
             for side, me in enumerate((x[2], x[4])):
-                for pid in byname.get(me, ()):
+                # その人の名鑑のページ（名前・本名）か、相手の名前が行の相手の欄にある名鑑のページ（リングネームの人。ライオン古山＝古山哲夫 など）
+                cand = set(byname.get(me, ())) | set(byopp.get((d, x[4] if side == 0 else x[2]), ()))
+                for pid in cand:
                     ls = [l for l in pages[pid] if l.startswith(d + '　')]
                     if len(ls) != 1:
                         continue
