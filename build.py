@@ -5177,7 +5177,14 @@ def main():
                 if _bp:
                     lab = _nopres(''.join(x.strip() for x in _bp)) + lab   # 「WBCムエタイ・インターナショナル」は2つをつなぐ（冠スポンサーは外す）
             interim = '暫定' in lab or bool(re.search(r'[（(]暫定[）)]\s*$', b.get('champ_holder') or ''))
-            div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|王者決定戦|タイトルマッチ|王座統一戦|防衛戦|王座戦|王座認定試合|王座認定戦|王座決戦)[）)]?$', '', lab).replace('暫定', '').strip() or lab
+            # 王座の名前に付いた試合の順番・回戦の数・副題（「ダブルメインイベントI」「トリプルメインイベントII」「メインイベント2nd」「セミファイナル」
+            # 「…タイトルマッチ5回戦」「…王座決定戦(10回戦)」「~王座統一戦~」）は王座の名前でないので、歴代の分け方からは外す（表に出す題はそのまま。
+            # MA日本・NJKF・KOS・W clutch・KODO などで同じ王座が1試合ずつの別の歴代に分かれていた。作業5 45回目）
+            _lab0 = re.sub(r'[~〜～][^~〜～]*[~〜～]', '', lab)
+            _lab0 = re.sub(r'(?:ダブル|トリプル|W|4大|1部)?(?:メインイベント|セミファイナル)\s*(?:IV|I{1,3}|\d+(?:st|nd|rd|th)?|[１-９])?\s*', '', _lab0)
+            _lab0 = re.sub(r'\s*[（(]?\d+回戦[）)]?\s*$', '', _lab0).strip() or lab
+            div = re.sub(r'[（(]?(初代|第\d+代|暫定|世界)?(王座決定戦|王者決定戦|タイトルマッチ|王座統一戦|防衛戦|王座戦|王座認定試合|王座認定戦|王座決戦)[）)]?$', '', _lab0).replace('暫定', '').strip() or lab
+            div = div if re.search(r'\s[A-Z]王座$', div) else re.sub(r'(?<=\S)王座$', '', div).strip() or div   # 「スーパーバンタム級ジャパンカップ王座」「バンタム級RKS王座」（「ACF D王座」はそのまま）
             div = re.sub(r'(?:初代|第\d+代)\s*', '', div).strip() or div   # 「第2代ZSTウェルター級」「GRACHAN初代ライト級」も同じ王座の歴代に（作業5 37回目）
             row = [e['date'], e['event_id'], b.get(f'fighter{w}_id') or '', b[f'fighter{w}'], b.get(f'fighter{3-w}_id') or '', b[f'fighter{3-w}'], 1 if interim else 0, lab, dnote, b.get('tnote') or '']
             # ボクシングの日本王座・OPBF は、どの表の大会（世界戦の興行 bx… など）でも、同じ王座の1本の歴代にする。
