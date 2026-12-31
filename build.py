@@ -1011,6 +1011,11 @@ def load():
     for e in read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'events.tsv')):
         k = next((_bysrc[u] for u in (e.get('sources') or '').split() if u in _bysrc), None)
         if not k:
+            # この時点ではまだ出典に記事の住所の無い大会（入賞の段であとから住所が付く e08544 第15回全日本マスター 2021 など）は、
+            # JBJJF の同じ日・同じ名前の大会が1つだけならそこに足す（13大会 30試合が出ていなかった。作業5 2026-12-31）
+            _c = [k2 for k2, e2 in events.items() if e2.get('promotion') == 'jbjjf' and e2.get('date') == e.get('date') and norm(e2.get('name')) == norm(e.get('name'))]
+            k = _c[0] if len(_c) == 1 else None
+        if not k:
             continue
         if e['event_id'] != k:
             EVMERGED.setdefault(e['event_id'], k)   # 足さなかった試合（すでにある）の所属の行も gyms_unmatched.tsv で「まとめた大会」と分かるように（no_event が約2万2千行。作業5 2026-12-31）
