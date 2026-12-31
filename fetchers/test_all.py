@@ -3133,3 +3133,6 @@ assert ev and ev['date'] == '2026-12-31' and ev['venue'] == 'バンテリンド�
 assert len(b) == 2 and b[1]['match_no'] == '' and b[1]['weight'] == '61.0kg・RIZIN甲子園2026 決勝戦・RIZIN甲子園 MMA特別ルール：5分2R' and b[0]['weight'] == '61.0kg・RIZIN MMAルール：5分 3R' and b[1]['time'] == '5:00', b
 assert rizin.parse(_rz.replace('(木)', '(金)'), 'https://jp.rizinff.com/_ct/1')[0] is None   # 曜日が合わなければ取り込まない
 print('RIZIN の年の無い日付・第N試合の無い見出し ok（作業5）')
+_rz2 = _rz.replace('<p>第1試合／A vs. B</p>', '<p>第1試合／RIZINフェザー級タイトルマッチ A vs. B</p><p>フェザー級タイトルマッチ</p>')
+assert rizin.parse(_rz2, 'https://jp.rizinff.com/_ct/1')[1][0]['weight'] == '61.0kg・RIZINフェザー級タイトルマッチ RIZIN MMAルール：5分 3R'   # 歴代王者を前からの RIZIN の王座につなぐ
+print('RIZIN のタイトルマッチの見出し ok（作業5）')

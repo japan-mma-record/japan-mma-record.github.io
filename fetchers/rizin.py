@@ -77,7 +77,7 @@ def parse(page, url):
     for l in L:
         h = HEAD.match(l)
         if h:
-            cur = {'open': bool(h.group(1)), 'no': int(h.group(2)), 'rule': '', 'vs': None, 'res': '', 'label': ''}
+            cur = {'open': bool(h.group(1)), 'no': int(h.group(2)), 'rule': '', 'vs': None, 'res': '', 'label': '', 'head': l}
             continue
         h2 = HEAD2.match(l) if (cur is None or not cur['vs']) else None
         if h2 and not VS.match(l):
@@ -87,6 +87,8 @@ def parse(page, url):
                 and re.search(r'タイトルマッチ|トーナメント|GP', l) \
                 and re.sub(r'\s', '', l) != re.sub(r'\s', '', cur.get('label') or ''):
             cur['title'] = l.strip()   # 「フェザー級タイトルマッチ」「RIZIN ヘビー級GP JAPANトーナメント 決勝」
+            if not cur['title'].startswith('RIZIN') and ('RIZIN' + re.sub(r'\s', '', cur['title'])) in re.sub(r'\s', '', cur.get('head') or ''):
+                cur['title'] = 'RIZIN' + cur['title']   # 見出しの「第14試合／RIZINフェザー級タイトルマッチ …」に合わせる（歴代王者の表を前からの RIZIN の王座につなぐため）
             continue
         if cur is None:
             continue
