@@ -1106,12 +1106,14 @@ def load():
     # 柔術の試合番号（マット番号つき、data/bjj_mats.tsv：date, fighter1, fighter2, label 例「MAT2-33・準々決勝」）
     mats = {}
     matseq = {}   # 同じ2人・同じ区分の行を表の順に（作業8 2026-12-31）
+    mathash = set()
     for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bjjheroes', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'jbjjf_old_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'mats.tsv')):
         k0 = (r['date'], frozenset((norm(alias(r['fighter1'])), norm(alias(r['fighter2'])))), norm((r.get('division') or '').split('・')[0]))
         no = re.match(r'MAT\d+-(\d+)', r['label'])
         nh = re.match(r'#(\d+)・(.*)$', r['label'])   # 「#12・決勝」：同じ2人が同じ区分で2回あたったとき（1回戦と決勝）、試合の番号でどちらの試合かを書く（作業5 2026-12-24）
         if nh:
             mats[k0 + (nh.group(1),)] = nh.group(2)
+            mathash.add(k0)
             continue
         if r.get('event_id'):   # 大会の番号のある行（IBJJF のトーナメント表）は、その大会の試合にだけ当てる（同じ日のギとノーギの大会で区分の名前が同じ。作業8 2026-12-30）
             k0 = (r['event_id'],) + k0
@@ -1132,7 +1134,7 @@ def load():
                 if seq and len(seq) > 1:
                     i = seen_k0.get(kk, 0)
                     seen_k0[kk] = i + 1
-                    if mats.get((k,) + k0 + (mn,)) is None and mats.get(k0 + (mn,)) is None and i < len(seq):
+                    if k0 not in mathash and i < len(seq):   # 「#12・決勝」の行で当てた区分はそのまま
                         b['_matseq'] = (kk, i)
                     break
         # 数が合うときだけ順に当てる（数が合わないときは今までどおり）
