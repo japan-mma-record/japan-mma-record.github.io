@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """ボクシングの「その日の全部の試合」の表から、空の会場を入れる（作業7 2026-12-21）。
 
-data/boxing/cards.tsv … 2001〜2006年のプロボクシングの興行の全試合（date, venue, fighter1, fighter2, gym1, gym2, winner, method, round, time, weight, label, url）。
-  出典：boxnews.net の月ごとの試合結果（2000年4月・2001年3月〜2004年7月の42か月。2026-12-30 に作業7 が残りの24か月〔textdump で取り、会場の略し書きは前の18か月と同じ書き方にそろえ、そろえ方の分からないものは出典の字のまま〕を足した）、ameblo.jp/boxmens1 の月ごとの試合結果（2004年5月〜2006年12月）、
+data/boxing/cards.tsv … 2001〜2006年（と 2007〜2017年の一部の月）のプロボクシングの興行の全試合（date, venue, fighter1, fighter2, gym1, gym2, winner, method, round, time, weight, label, url）。
+  出典：boxnews.net の月ごとの試合結果（2000年4月・2001年3月〜2004年7月の42か月。2026-12-30 に作業7 が残りの24か月〔textdump で取り、会場の略し書きは前の18か月と同じ書き方にそろえ、そろえ方の分からないものは出典の字のまま〕を足した）、ameblo.jp/boxmens1 の月ごとの試合結果（2004年5月〜2006年12月。2026-12-31 に作業7 が同じブログの 2007〜2017年の月の結果〔93本・2,879試合。全部の月ではない〕を足した）、
   ameblo.jp/arurodgers（2002年4月〜12月・2003年8〜9月）、千里馬神戸ジムの公式の試合結果（2003〜2006年）。
 data/boxing_shinjinou/jbc_cards.tsv … JBC の公式の試合報告書の全興行（2006年7月〜。作業2）。
 fill(out) は boxing_japan.py（日本王座・OPBF）と boxing_shinjinou_tk.py（新人王戦）の最後から呼ばれる。
