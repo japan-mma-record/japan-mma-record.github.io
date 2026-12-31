@@ -265,6 +265,8 @@ def parse(src):
     import boxing_shinjinou_tk as TK   # 2019〜2021年度の全試合のページ（tk.tsv）と日ごとの会場の表（day_venues.tsv）。作業2 2026-12-21
     TK.apply(out, verbose=False)
     JB.fix_year(out)
+    import boxing_cards as BC   # その日の全試合の表（data/boxing/cards.tsv：ボクシングニュースの月の全試合結果など）から空の KO の時間（日本王座・OPBF と同じ。作業5 2026-12-31 43回目）
+    BC.times(out)
     # 記事の戦績表の書き間違いの直し（data/boxing_shinjinou/fixes.tsv：date, fighter, field, value, source, note。作業7 2026-12-21）
     for r in W.read_tsv(os.path.join(D, 'fixes.tsv')):
         for o in out:
