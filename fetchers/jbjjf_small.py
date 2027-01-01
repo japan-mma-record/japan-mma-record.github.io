@@ -12,6 +12,7 @@ build.py は、出典に同じ記事の住所がある大会（手で入れた�
   優勝の照らし合わせは、記事の表彰台か、表の区分の見出しの「優勝」のどちらかと同じならよい。すでにある試合は書かない。
   urls を渡さないとき（毎日の jbjjf.yml の2つ目の手順）は、jbjjf_auto.py が読んだ記事（data/auto/jbjjf/done.tsv）のうち、まだ読んでいないものと、
   大会から21日以内のもの（表があとで書き足されるため）を読む。年明けからも2人・3人の区分が自動で入る。
+2027-01-01（作業8）：道着とノーギで表が別の大会（ヒカルド･デラヒーバ杯 2026 など）は、表の題に「ノーギ部門」があれば区分の頭に「ノーギ」を付ける（前は道着の区分に入っていた）。
 使い方: JBJJF_SMALL_URLS="https://www.jbjjf.com/2024/08/42129/ ..." python3 fetchers/jbjjf_small.py（GitHub Actions の jbjjf_small.yml）
 """
 import collections
@@ -186,7 +187,11 @@ def one(url):
             first[ja.norm(re.sub(r'[（(].*', '', r[0]))] |= {ja.norm(x).lower() for x in (r[2], r[3]) if x}
     for sid in sheets:
         pub = f'https://docs.google.com/spreadsheets/d/{ja.dd(sid)}/pubhtml'
-        ts = ja.tabs(fetch(pub) or '')
+        _ph = fetch(pub) or ''
+        ts = ja.tabs(_ph)
+        # 道着とノーギで表が別の大会（ヒカルド･デラヒーバ杯 2026 の「［ノーギ部門］」の表など）は、ノーギの表の区分の名前に「ノーギ」が無いので
+        # 道着の区分と同じ名前になり、道着の区分に入ってしまっていた。表の題に「ノーギ部門」があれば区分の頭に「ノーギ」を付ける（作業8 2027-01-01）
+        nogi = bool(re.search(r'<title>[^<]*ノーギ部門', _ph))
         with concurrent.futures.ThreadPoolExecutor(4) as ex:
             raws = list(ex.map(lambda t: fetch(f'https://docs.google.com/spreadsheets/d/{ja.dd(sid)}/pub?gid={t[1]}&single=true&output=csv'), ts))
         csvs = [(t[0], t[1], raw) for t, raw in zip(ts, raws)]
@@ -215,6 +220,10 @@ def one(url):
                 bb, tm = [], {}
             finally:
                 os.unlink(path)
+            for b in bb:
+                if nogi and not re.match(r'(?i)\s*(ノーギ|[（(]\s*no-?\s*gi)', b['division']):
+                    b['div0'] = b['division']
+                    b['division'] = 'ノーギ' + b['division']
             badd = set()
             for b in bb:   # 決勝の勝者が記事の優勝者と合わない区分は、区分ごと入れない
                 if b['final']:
@@ -246,7 +255,7 @@ def one(url):
                 rows.append({'event_id': eid, 'match_no': no, 'fighter1': b['f1'], 'fighter2': b['f2'], 'winner': b['winner'],
                              'weight': div + '・柔術（JBJJFルール）', 'rule': '柔術', 'note': f"参加{b['n']}人の区分" if not b.get('rest') else ''})
                 for kk in ('f1', 'f2'):
-                    g = tm.get((b['division'], b[kk]))
+                    g = tm.get((b.get('div0', b['division']), b[kk]))
                     if g:
                         gy.append({'event_id': eid, 'match_no': no, 'name': b[kk], 'gym': g, 'source': f'{pub}?gid={gid}&single=true'})
     ev = {'event_id': eid, 'promotion': 'jbjjf', 'date': date, 'name': info['name'], 'venue': info['venue'], 'sources': url}
