@@ -6605,6 +6605,14 @@ def main():
             for key in ('x', 'ig'):
                 if (x['p'].get(key) or '').lower() == (r.get('handle') or '').lstrip('@').lower():
                     x['p'].pop(key, None)
+    # X のアカウント名は英数字と _ の15文字まで。それより長いもの・ほかの文字の入るもの（Wikidata などで Instagram の名前が X の欄に
+    # 入っていたもの）は X としては付けない。Instagram の名前の終わりの「.」（文の句点が混ざったもの）は外す（作業9 2027-01-01）
+    for x in PRO.values():
+        p = x.get('p') or {}
+        if p.get('x') and not re.fullmatch(r'[A-Za-z0-9_]{1,15}', p['x']):
+            p.pop('x', None)
+        if p.get('ig') and p['ig'].endswith('.'):
+            p['ig'] = p['ig'].rstrip('.')
     fdates = collections.defaultdict(set)   # 選手ごとの、このサイトにある試合の日（名前だけの選手も）
     for e in ev:
         for b in bouts[e['event_id']]:
