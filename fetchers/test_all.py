@@ -3268,3 +3268,16 @@ if os.path.exists(_p54):   # サイトを作る前の自己チェック（Action
             assert not any(_JT54.match(r[13] or '') for r in _bo54.get(_k54, [])), _k54   # 日本王座の試合は海外の大会に無い
     assert [r[2] for r in _bo54['bo1984-10-07']] == ['亀田昭雄'] and _ev54['bo1984-10-07-2'][4].startswith('インドネシア')
     print('会場の分からない日本王座・OPBF の試合を海外の大会に入れない（BX_ABROAD） ok（作業5）')
+
+# キックの取り込みの階級の読み方（build.kick_weight。作業1 2027-01-01 の直し。テストは作業5 2027-01-02 56回目）
+import build as _b56   # noqa: E402
+assert _b56.kick_weight('69Kg契約3分3R', '') == '69kg契約3分3R'
+assert _b56.kick_weight('3分3R', '58.5kg契約') == '58.5kg契約'
+assert _b56.kick_weight('', 'オープニングファイト第1試合 【64kg契約 / 3分3R・延長1R】') == '64kg契約 / 3分3R・延長1R'
+assert _b56.kick_weight('', 'オープニングファイト第1試合&lt;br&gt;Krush -53kg Fight') == 'Krush -53kg Fight'
+assert _b56.kick_weight('', 'プレリミナリーファイト第1試合◎Krush -53kg Fight') == 'Krush -53kg Fight'
+assert _b56.kick_weight('', 'メインイベント[第11試合] 57kg契約') == '57kg契約'
+assert _b56.kick_weight('', '(第9試)/フェザー級') == ''
+assert _b56.kick_weight('', 'オープニングファイト253kg契約') == ''
+assert _b56.kick_weight('?Kg契約・?分3R', '') == ''
+print('キックの取り込みの階級の読み方（kick_weight） ok（作業5）')

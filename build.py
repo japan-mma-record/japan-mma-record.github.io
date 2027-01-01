@@ -97,6 +97,25 @@ def dec_full_time(title, method, winner):
             return '', ''
     return str(int(n)), '%d:%02d' % (int(mi), int(se or 0))
 
+def kick_weight(title, label):
+    """キックの公式・記事の取り込みの見出し（title）と「label」の欄から階級を読む（作業1 2027-01-01 の直しを関数にした。テストは fetchers/test_all.py。作業5 2027-01-02）"""
+    wt = (title or '').split(' / ')[0] if re.search(r'kg|㎏|級', (title or '').split(' / ')[0], re.I) else ''   # 「69Kg契約3分3R」の大文字の Kg も（HOOST CUP 公式など。作業1 2027-01-01）
+    if not wt and re.search(r'kg|㎏|級', label or '', re.I):
+        # 取り込みで見出しが2つに割れ、階級が「label」の欄に入った試合（eFight の新日本キック「58.5kg契約 / 3分3R」、
+        # K-1 公式の Krush「オープニングファイト第1試合 【64kg契約 / 3分3R・延長1R】」）。「【」の後ろ、または欄の全部が階級のときだけ（作業1 2027-01-01）
+        lb = re.sub(r'&lt;br&gt;|<br\s*/?>', ' ', label).strip()   # Krush 公式の「オープニングファイト第1試合&lt;br&gt;Krush -53kg Fight」
+        lb = re.split(r'【|◎', lb)[-1]   # 「プレリミナリーファイト第1試合◎Krush -53kg Fight」も
+        # 頭の「メインイベント[第11試合] 」「セミファイナル(第9試合)」「第2試合」「プレリムファイト4 」を外す（RISE 公式・eFight。数字だけの「57kg契約」の数字は外さない）
+        lb = re.sub(r'^(?:ダブル)?(?:メインイベント|セミファイナル|プレリム(?:ファイト)?\s*\d*|オープニング(?:ファイト|マッチ)?|OP)?\s*(?:[\[［(（]\s*第\d+試合\s*[\]］)）]|第\d+試合)?\s*', '', lb)
+        lb = re.sub(r'^(?:SuperFight!|[/:：・])\s*', '', lb)
+        # 「(第9試)/フェザー級」のような崩れた見出し・「オープニングファイト253kg契約」（試合番号と体重がつながって読めない）は使わない
+        bad = re.match(r'[(（\[［<＜]\s*第', lb) or re.search(r'(?:ファイト|マッチ|プレリム|OP)\d+(?:\.\d+)?\s*kg', label, re.I)
+        if not bad and not re.search(r'試合|メイン|セミ|ファイナル|オープニング|^OP', lb) and re.search(r'kg|㎏|級', lb, re.I):
+            wt = lb.strip(' 　【】[]［］')
+    wt = '' if re.search(r'\?\s*kg', wt, re.I) else re.sub(r'(?<=\d)\s*(?:Kg|KG|kG)', 'kg', wt)   # 大文字は kg にそろえる。「?Kg契約・?分3R」（GBR の分からない試合）は入れない
+    return wt
+
+
 def one_round_only(title):
     """出典の見出しのルールが1ラウンドだけ（「3分1R」「90秒1R」「KICKBOXING BOUT 3分1R」）で、延長・ラウンド無制限の書き方が無いか（作業5 2026-12-26）"""
     t = re.sub(r'\s', '', unicodedata.normalize('NFKC', title or ''))
@@ -1695,20 +1714,7 @@ def load():
                 if PKEY in KARATE:
                     f1, f2 = KNAME.get(jn(x['fighter1']), jn(x['fighter1'])), KNAME.get(jn(x['fighter2']), jn(x['fighter2']))
                 ama = bool(re.search(r'アマチュア|STC|Jr|ジュニア|キッズ|U-?1[0-9]', x['title'] or ''))
-                wt = (x['title'] or '').split(' / ')[0] if re.search(r'kg|㎏|級', (x['title'] or '').split(' / ')[0], re.I) else ''   # 「69Kg契約3分3R」の大文字の Kg も（HOOST CUP 公式など。作業1 2027-01-01）
-                if not wt and re.search(r'kg|㎏|級', x.get('label') or '', re.I):
-                    # 取り込みで見出しが2つに割れ、階級が「label」の欄に入った試合（eFight の新日本キック「58.5kg契約 / 3分3R」、
-                    # K-1 公式の Krush「オープニングファイト第1試合 【64kg契約 / 3分3R・延長1R】」）。「【」の後ろ、または欄の全部が階級のときだけ（作業1 2027-01-01）
-                    lb = re.sub(r'&lt;br&gt;|<br\s*/?>', ' ', x['label']).strip()   # Krush 公式の「オープニングファイト第1試合&lt;br&gt;Krush -53kg Fight」
-                    lb = re.split(r'【|◎', lb)[-1]   # 「プレリミナリーファイト第1試合◎Krush -53kg Fight」も
-                    # 頭の「メインイベント[第11試合] 」「セミファイナル(第9試合)」「第2試合」「プレリムファイト4 」を外す（RISE 公式・eFight。数字だけの「57kg契約」の数字は外さない）
-                    lb = re.sub(r'^(?:ダブル)?(?:メインイベント|セミファイナル|プレリム(?:ファイト)?\s*\d*|オープニング(?:ファイト|マッチ)?|OP)?\s*(?:[\[［(（]\s*第\d+試合\s*[\]］)）]|第\d+試合)?\s*', '', lb)
-                    lb = re.sub(r'^(?:SuperFight!|[/:：・])\s*', '', lb)
-                    # 「(第9試)/フェザー級」のような崩れた見出し・「オープニングファイト253kg契約」（試合番号と体重がつながって読めない）は使わない
-                    bad = re.match(r'[(（\[［<＜]\s*第', lb) or re.search(r'(?:ファイト|マッチ|プレリム|OP)\d+(?:\.\d+)?\s*kg', x['label'], re.I)
-                    if not bad and not re.search(r'試合|メイン|セミ|ファイナル|オープニング|^OP', lb) and re.search(r'kg|㎏|級', lb, re.I):
-                        wt = lb.strip(' 　【】[]［］')
-                wt = '' if re.search(r'\?\s*kg', wt, re.I) else re.sub(r'(?<=\d)\s*(?:Kg|KG|kG)', 'kg', wt)   # 大文字は kg にそろえる。「?Kg契約・?分3R」（GBR の分からない試合）は入れない
+                wt = kick_weight(x.get('title'), x.get('label'))
                 ob = have.get(frozenset((sbn(f1), sbn(f2))))
                 # 同じ出典の中で試合番号の違う試合は別の試合（兄弟の「仁部遥眞」「仁部眞優」が同じ相手と戦った など）。前からある試合とだけ比べる（作業E 18回目）
                 # 修斗クロニクル（ama_shootowiki・ama_shootowikig）も同じ：同じ大会のジャケットとネイキッドの決勝で同じ2人が戦った試合（2010 中国フレッシュマン 和田教良 vs 中田一誠 など10組）が1つにまとめられて消えていた（作業11 2026-12-27）
@@ -2162,6 +2168,8 @@ def load():
     # data/fixes_official.tsv：公式の結果ページを取り込みの道具（fetchers/official_rt.py）で読んで埋めた R・時間（同じ形。作業5 2026-12-23）
     for f in [rule_fix(x) for x in read_tsv(os.path.join(DATA, 'fixes.tsv')) + read_tsv(os.path.join(DATA, 'fixes_official.tsv'))]:
         n_hit, hits = 0, []
+        hitb = []   # 当たった試合（あとで exclude.tsv で消える二重の行だけに当たった訂正を見つけるため。作業5 2027-01-02）
+        FIXHITB.append((f, hitb))
         if f['event_id'] not in bouts and f['event_id'] in MERGED_TO:
             # まとめて無くなった大会の行は、まとめ先の試合に当てる（番号の行は、まとめる前のその大会のその番号だった試合にだけ。作業5 2026-12-26）
             f = dict(f, event_id=MERGED_TO[f['event_id']], _src=f['event_id'])
@@ -2177,6 +2185,7 @@ def load():
                 if f['field'] in ('fighter1', 'fighter2') and b[f['field']] and b[f['field']] != f['value']:
                     b.setdefault('_orig' + f['field'][-1], b[f['field']])   # 直す前の名前（所属の行を探すときに使う。87回目）
                 hits.append(f"{b.get('fighter1')} vs {b.get('fighter2')}〔前は「{b[f['field']] or ''}」〕")
+                hitb.append(b)
                 b[f['field']] = f['value']
                 if f['field'] == 'time' and f['value'].strip() in ('0:00', '00:00'):
                     b['_t0'] = 1   # 出典に「3R 0:00」（ラウンドの始まる前の TKO など）と書いてあると手で入れた時間は空にしない（作業12 から・作業5 2026-12-26）
@@ -2219,6 +2228,7 @@ def load():
                 if f['field'] == 'time' and f['value'].strip() in ('0:00', '00:00'):
                     cand[0]['_t0'] = 1
                 n_hit = 1
+                hitb.append(cand[0])
         if not n_hit:
             fix_miss.append(f)
     FIXMISS[:] = fix_miss
@@ -2555,6 +2565,7 @@ def load():
         elif k in bouts:
             pair = frozenset((norm(x['fighter1']), norm(x['fighter2'])))
             n0 = len(bouts[k])
+            EXREASON[(k, pair)] = x.get('reason') or ''
             if (x.get('keep_first') or '').strip():   # 5列目 keep_first に何か書くと、同じ組み合わせの最初の1試合を残して2つ目以降だけを外す（同じ試合が二重のとき。102回目）
                 # keep_first が「last」なら、最後の1試合を残す（JBJJF の表で欠場の枠に選手を移したため、1回戦と準決勝に同じ2人の試合が出るときに準決勝を残す。作業8 2027-01-01）
                 last = x['keep_first'].strip() == 'last'
@@ -2572,6 +2583,20 @@ def load():
             _nd = re.search(r'(\d+)試合の二重', x.get('reason') or '')
             if n0 - len(bouts[k]) >= 2 and not (_nd and int(_nd[1]) == n0 - len(bouts[k])):   # 名前の書き方をそろえた（aliases.tsv）あとに、残すほうの試合まで消していないか
                 print(f'注意: data/exclude.tsv の {k} {x["fighter1"]} vs {x["fighter2"]} で {n0 - len(bouts[k])} 試合を消した（重複を外すつもりなら残すほうも消えている）')
+    # data/fixes.tsv の行で、当たった試合が全部 exclude.tsv で消えた（Wikipedia の戦績表から入った二重の行など）ものは、当たらなかった行（FIXMISS）に回す。
+    # あとの段（名前をつないだあと）でもう一度名前で当てる。e08924 の「name:中川健太郎 KAZUTO」が消える二重の行にだけ当たって効いていなかった（作業5 2027-01-02 56回目）
+    _alive = {id(b) for _bl in bouts.values() for b in _bl}
+    for f, _hb in FIXHITB:
+        if _hb and not any(id(b) in _alive for b in _hb) and f not in FIXMISS:
+            # 残った同じ試合に同じ値がもう入っていれば害なし。そうでない行だけ書き出す（当て直しはしない：番号の行がほかの試合に当たる・選手番号が変わるので。作業5 2027-01-02）
+            _nm = lambda b: {norm(b.get('fighter1') or ''), norm(b.get('fighter2') or '')} - {''}   # alias() はここで呼ばない（選手番号の選び方が変わった）
+            _same = [b for b in bouts.get(f['event_id'], []) if any(_nm(b) & _nm(h) for h in _hb)]   # 残った試合のうち、2人のどちらかが同じもの
+            _dup = any(re.search(r'二重|重複|同じ試合', EXREASON.get((f['event_id'], frozenset((norm(h.get('fighter1') or ''), norm(h.get('fighter2') or '')))), '')) for h in _hb)
+            if _dup and not any(str(b.get(f['field']) or '') == str(f['value'] or '') for b in _same):   # 二重として消した試合だけ（キッズの試合などわざと消した試合の訂正は見ない）
+                FIXGONE.append(dict(f, hits=' / '.join(f"{h.get('fighter1')} vs {h.get('fighter2')}" for h in _hb)))
+    FIXHITB.clear()
+    if FIXGONE:
+        print(f'注意: data/fixes.tsv で、当たった試合が全部 exclude.tsv で消えて効いていない行: {len(FIXGONE)}（_site/data/fixes_gone.tsv。残った試合の名前で書き直す）')
     # タイトルマッチ・王座決定戦・次期挑戦者決定戦など（data/titles.tsv：promotion, date, fighter1_ja, fighter2_ja, label, source_url）
     titles = {}
     for t in read_tsv(os.path.join(DATA, 'titles.tsv')):
@@ -3446,6 +3471,9 @@ _RDLINK = []   # IBJJF のトーナメント表のローマ字の選手を JBJJF
 EVFIXMISS = []   # data/event_fixes.tsv で、大会番号が見つからなかった行（_site/data/fixes_unmatched.tsv の後ろに event_fixes として書く）
 SAMEDAY_NAME = []   # 大会名の訂正で、同じ日の大会のまとめで残る番号が変わったもの（_site/data/sameday_name_main.tsv。作業5 2026-12-26）
 FIXMISS = []   # data/fixes.tsv で、どの試合にも当たらなかった行（_site/data/fixes_unmatched.tsv）
+FIXHITB = []   # data/fixes.tsv の行と当たった試合（作業5 2027-01-02）
+FIXGONE = []   # 当たった試合が全部 exclude.tsv で消えた行（作業5 2027-01-02）
+EXREASON = {}   # exclude.tsv で消した試合（大会, 2人）→ 理由
 SDBIRTH = {}
 SBGYM = []
 CORE_ROW = {}   # data/core の表から来た試合の行（bout_out の行の id）。作業5 42回目
@@ -6926,6 +6954,10 @@ def main():
         fp.write('event_id\tmatch_no\tfield\tvalue\tsource\thits\n')
         for r in FIXMULTI:
             fp.write('\t'.join(re.sub(r'[\t\n]', ' ', str(r.get(k) or '')) for k in ('event_id', 'match_no', 'field', 'value', 'source', 'hits')) + '\n')
+    with open(os.path.join(OUT, 'data', 'fixes_gone.tsv'), 'w', encoding='utf-8') as fp:   # 当たった試合が全部 exclude.tsv で消えて効いていない訂正（作業5 2027-01-02）
+        fp.write('event_id\tmatch_no\tfield\tvalue\thits\tsource\n')
+        for f in FIXGONE:
+            fp.write('\t'.join(str(f.get(c) or '').replace('\t', ' ').replace('\n', ' ') for c in ('event_id', 'match_no', 'field', 'value', 'hits', 'source')) + '\n')
     with open(os.path.join(OUT, 'data', 'fixes_unmatched.tsv'), 'w', encoding='utf-8') as fp:
         fp.write('event_id\tmatch_no\tfield\tvalue\n')
         for f in FIXMISS:
