@@ -3239,11 +3239,14 @@ from divja import div_ja as _dj8
 assert _dj8('Juvenile boys / -69 kg (Light) / White / Juvenile 1 & 2') == 'ジュブナイル白帯 ライト級' and _dj8('Male / Master 1 (30+) / Blue / Feather') == 'マスター1青帯 フェザー級'
 print('区分名のかっこの中の階級（div_ja） ok（作業8）')
 # 会場の分からない日本王座・OPBF の試合を、同じ日の海外の会場の大会に入れない（build.py の BX_ABROAD。作業5 2027-01-01 54回目）
-_ev54 = {e[0]: e for e in _json.load(open(os.path.join(_root, '_site', 'data', 'events.json'), encoding='utf-8'))}
-_bo54 = _json.load(open(os.path.join(_root, '_site', 'data', 'bouts.json'), encoding='utf-8'))
-_JT54 = re.compile(r'^(?:OPBF東洋太平洋・)?日本')
-for _k54, _e54 in _ev54.items():
-    if _k54[:2] in ('bx', 'bo') and _e54[4] and re.match(r'(韓国|タイ|アメリカ|アルゼンチン|インドネシア|メキシコ|フィリピン)', _e54[4]):
-        assert not any(_JT54.match(r[13] or '') for r in _bo54.get(_k54, [])), _k54   # 日本王座の試合は海外の大会に無い
-assert [r[2] for r in _bo54['bo1984-10-07']] == ['亀田昭雄'] and _ev54['bo1984-10-07-2'][4].startswith('インドネシア')
-print('会場の分からない日本王座・OPBF の試合を海外の大会に入れない（BX_ABROAD） ok（作業5）')
+_p54 = os.path.join(_root, '_site', 'data', 'events.json')
+if os.path.exists(_p54):   # サイトを作る前の自己チェック（Actions）では飛ばす
+    import json as _json
+    _ev54 = {e[0]: e for e in _json.load(open(os.path.join(_root, '_site', 'data', 'events.json'), encoding='utf-8'))}
+    _bo54 = _json.load(open(os.path.join(_root, '_site', 'data', 'bouts.json'), encoding='utf-8'))
+    _JT54 = re.compile(r'^(?:OPBF東洋太平洋・)?日本')
+    for _k54, _e54 in _ev54.items():
+        if _k54[:2] in ('bx', 'bo') and _e54[4] and re.match(r'(韓国|タイ|アメリカ|アルゼンチン|インドネシア|メキシコ|フィリピン)', _e54[4]):
+            assert not any(_JT54.match(r[13] or '') for r in _bo54.get(_k54, [])), _k54   # 日本王座の試合は海外の大会に無い
+    assert [r[2] for r in _bo54['bo1984-10-07']] == ['亀田昭雄'] and _ev54['bo1984-10-07-2'][4].startswith('インドネシア')
+    print('会場の分からない日本王座・OPBF の試合を海外の大会に入れない（BX_ABROAD） ok（作業5）')
