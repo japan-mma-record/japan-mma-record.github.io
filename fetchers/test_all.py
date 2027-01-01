@@ -3201,3 +3201,13 @@ _l = [dict(division='D', n=3, f1='A', f2='B', winner='1', match_no='1', champ='A
 assert [(x['match_no'], x['f1'], x['f2'], x['winner'], x['final']) for x in _js.trios_nofinal(_l)] == [('1', 'A', 'B', '1', False), ('2', 'B', 'C', '2', False), ('2F', 'A', 'C', '1', True)]
 assert _js.trios_nofinal([dict(x, champ='') for x in _l]) == [] and _js.trios_nofinal([dict(x, second='B') for x in _l]) == []   # 見出しの優勝・準優勝が無い・2試合の勝者と違うときは足さない
 print('JBJJF の3人の区分の決勝（trios_nofinal） ok（作業8・作業5）')
+# data/cancelled_bouts.tsv の中止の試合に、今後の予定のカードでも【中止】を付ける（build.py の cancel_upcoming。作業5 2027-01-01 53回目）
+_bs53 = open(os.path.join(_root, 'build.py'), encoding='utf-8').read()
+_i53 = _bs53.index('def cancel_upcoming')
+_ns53 = {'re': re}
+exec(_bs53[_i53:_bs53.index('\ndef ', _i53 + 5)], _ns53)
+_u53 = [{'d': '2027-01-16', 'c': [['若松 佑弥', 'A'], ['B', 'C', '3R'], ['D', 'E', '【中止】x']]}, {'d': '2027-02-01', 'c': [['若松佑弥', 'A', '']]}]
+assert _ns53['cancel_upcoming'](_u53, [{'event_id': 'a-one-20270116-x', 'fighter1': 'A', 'fighter2': '若松佑弥'}, {'event_id': 'k1g1', 'fighter1': 'C', 'fighter2': 'B'},
+                                       {'event_id': 'k1g2', 'fighter1': 'D', 'fighter2': 'E'}], {}) == 2
+assert _u53[0]['c'] == [['若松 佑弥', 'A', '【中止】'], ['B', 'C', '【中止】3R'], ['D', 'E', '【中止】x']] and _u53[1]['c'] == [['若松佑弥', 'A', '']]   # 日付の違う大会には付けない
+print('中止の試合を今後の予定のカードに（cancel_upcoming） ok（作業5）')

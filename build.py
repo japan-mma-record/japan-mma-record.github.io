@@ -3431,6 +3431,30 @@ OFFVID = {}   # 公式の結果ページの試合動画（大会id, 試合番号
 GNAME = lambda x: x
 
 
+def cancel_upcoming(upcoming, rows, evdate):
+    """data/cancelled_bouts.tsv の行（event_id, fighter1, fighter2, …）の2人の今後の予定のカードに【中止】を付け、付けた数を返す。
+    大会の日は、その大会がサイトにあればその日（evdate）、無ければ大会番号の中の8桁の日付。どちらも無い行は同じ2人のカードならどの日でも（作業5 2027-01-01 53回目）"""
+    ck = lambda x: re.sub(r'[\s・･　]', '', x or '')
+    cx = []
+    for r in rows:
+        eid = (r.get('event_id') or '').strip()
+        m8 = re.search(r'(20\d\d)(\d\d)(\d\d)', eid)
+        d = evdate.get(eid) or (f'{m8[1]}-{m8[2]}-{m8[3]}' if m8 else '')
+        if (r.get('fighter1') or '').strip() and (r.get('fighter2') or '').strip():
+            cx.append((d, frozenset((ck(r['fighter1']), ck(r['fighter2'])))))
+    n = 0
+    for u in upcoming:
+        for c in u.get('c') or []:
+            if len(c) >= 2 and any((not d0 or d0 == u.get('d')) and pr == frozenset((ck(c[0]), ck(c[1]))) for d0, pr in cx) \
+                    and not str(c[2] if len(c) > 2 else '').startswith('【中止】'):
+                if len(c) > 2:
+                    c[2] = '【中止】' + (c[2] or '')
+                else:
+                    c.append('【中止】')
+                n += 1
+    return n
+
+
 def gym_cut(x):
     """所属の後ろに続く体重・学年・電話番号などを外す（「GSB多治見）69.0kg」「NEW GROUND）139/35・小4」。開くかっこの無い「）」から後ろを切る。118回目）"""
     d = 0
@@ -4212,9 +4236,11 @@ def main():
     GYM_ROWS[:] = []
     # 同じ大会・同じ試合番号の行で、名前が異体字（渡邊＝渡辺、齋藤＝斎藤、嶋＝島 など）だけ違うときにも当てるための索引（2026-12-11・85回目）
     GYMV = {}
+    _GYMHAND = set()   # data/gyms.tsv（手の表）の行の鍵。後ろの自動の取り込みの行（「Free」など）で上書きしない（作業7 の頼み。作業5 2027-01-01 53回目）
+    _NHAND = len(read_tsv(os.path.join(DATA, 'gyms.tsv')))
     def vkey(n):
         return unicodedata.normalize('NFKC', re.sub(r'[\s・･　]', '', n or '')).translate(ITAIJI).lower()
-    for r in read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjjmetrics', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjjspace', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'jbjjf_old_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'gyms.tsv')):   # 後ろは JBJJF・IBJJF・ASJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
+    for _ri, r in enumerate(read_tsv(os.path.join(DATA, 'gyms.tsv')) +read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjjmetrics', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjjspace', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf_small', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'jbjjf_old_bracket', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'gyms.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'gyms.tsv'))):   # 後ろは JBJJF・IBJJF・ASJJF の日本の大会のトーナメント表の自動の取り込み（fetchers/jbjjf_auto.py・ibjjf_bracket.py）
         g = GNAME((r.get('gym') or '').strip())
         if re.match(r'b[xjos]\d', r.get('event_id') or '') and GYM_COUNTRY.fullmatch((r.get('gym') or '').strip()):
             g = r['gym'].strip()   # ボクシングの世界戦・OPBF の海外の選手の国名は data/gyms.tsv の行でもそのまま（下の SBGYM と同じ。作業5 41回目）
@@ -4222,7 +4248,11 @@ def main():
             continue
         k = re.sub(r'\s', '', alias(r['name']))
         GYM_ROWS.append((r['event_id'], str(r.get('match_no') or '').strip(), r['name'], k, g))
-        GYM[(r['event_id'], str(r.get('match_no') or '').strip(), k)] = g
+        _gk = (r['event_id'], str(r.get('match_no') or '').strip(), k)
+        if _gk not in _GYMHAND or _ri < _NHAND:
+            GYM[_gk] = g
+        if _ri < _NHAND:
+            _GYMHAND.add(_gk)
         GYM.setdefault((r['event_id'], '', k), g)
         GYMV.setdefault((r['event_id'], str(r.get('match_no') or '').strip(), vkey(k)), []).append((k, g))
         if str(r.get('match_no') or '').strip():   # 試合番号の書いてある行も、番号なしで探せるようにする（87回目）
@@ -5659,6 +5689,11 @@ def main():
                 if u.get('d') == '2027-01-22':
                     u['v'] = '後楽園ホール（東京）'
                 u.setdefault('src', []).append('https://gonkaku.jp/articles/25712')
+        # data/cancelled_bouts.tsv の中止の試合は、今後の予定（upcoming）のカードにも【中止】を付ける（cancel_upcoming。作業5 2027-01-01 53回目）
+        _evd = {e0['event_id']: e0.get('date') or '' for e0 in ev}
+        _evd.update({k0: v0[1] for k0, v0 in _apd.items() if k0 not in _evd and v0[1]})
+        _ncx = cancel_upcoming(upcoming, read_tsv(os.path.join(DATA, 'cancelled_bouts.tsv')), _evd)
+        print(f'今後の予定のカードに data/cancelled_bouts.tsv で【中止】を付けた: {_ncx}')
     write_json('events.json', ev_list)
     _nfree = 0
     for _rows in bout_out.values():   # 所属の「フリー」「無所属」を空にする（gym_show。作業5 2026-12-26）

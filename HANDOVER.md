@@ -103,6 +103,9 @@ GitHub の「Actions」の左の一覧の名前と、動かしているプログ
 | 年に1回のデータ保存（yearly-archive.yml） | 毎年1月1日 12:00 | （リリースを作るだけ） | なし | なし |
 | ページの中身をのぞく（peek.yml）・動画の題名を調べる（ytinfo.yml）・ページのリンクを調べる（linkprobe.yml）・YouTube の動画を探す（ytsearch.yml） | 手で動かすときだけ | 調べもの用（ytsearch.yml は「動画ID・チャンネル・題名・説明文の頭（約150字）」を出す。動画のページそのもの・説明文の全文は、probe-web からも Actions の yt-dlp からも「bot ではないことを確認」で読めない。2026年12月11日・83回目） | なし | なし |
 
+- **中止の試合（data/cancelled_bouts.tsv：event_id, fighter1, fighter2, weight, note, source）**：大会のページの試合の表の下に訂正線で「中止」と出る（戦績には数えない。template/app.js の meta.cx）。同じ2人の今後の予定（upcoming）のカードにも【中止】が付く（build.py の cancel_upcoming。日付は大会番号の8桁か、その大会の日。どちらも無い行は同じ2人ならどの日でも）。event_id は自動の大会の番号（a-rizin-…）でもよい（同じ団体・同じ日の大会に当たる）。data/upcoming_cancel.tsv（date, fighter1, fighter2, note）も今までどおり効く（作業5 2027-01-01）。
+- **data/gyms.tsv（手の表）の所属は、後ろの自動の取り込み（トーナメント表の asjjf_pdf・asjjf_bracket ほか）の同じ大会・試合・名前の行より先に効く**（前は後ろの「Free」などで上書きされていた。作業5 2027-01-01）。
+- **completion.py の「柔術で試合0の大会」は、空手・空道の団体（daidojuku・shinkarate・zendokai_rf・極真系・正道会館・SHIDOKAN と、試合のルールでいちばん多いのが空手・空道・立ち技の団体）の入賞だけの大会を数えない**（2027-01-01 15:36 のビルドで 2028→1247。決め事(bp)。作業5）。
 - **data/team/work/bout_ids_unmatched.tsv の「大会が無い（…）」**：かっこの中はビルドで大会を消した理由（載せないアマの団体〔kick_amateur_drop〕・exclude.tsv・アマの試合を外して空になった・dropped_events.tsv など。build.py の EVDROPPED）。かっこ付きの行は直さなくてよい（2027-01-01 は 874行のうち 871行がこれ。作業5）。「害なし（その番号の試合はもう付け先のページ…）」の行も直さなくてよい（名前の書き方が変わっただけ）。「／同じ大会の試合 N はもう付け先のページ」と付いた行は、番号だけ直せば当たる見込み。
 - **ボクシングの日本王座・OPBF・新人王の表（data/boxing_japan・boxing_opbf・boxing_shinjinou の bouts.tsv）は自動の取り込みで作り直される**。作り直すとき、前の表の同じ試合（同じ日・同じ2人・同じ勝者）に手で書き足した出典の住所・決まり手の票（「判定」→「判定3-0」）・空だった R・KO の時間・詳しい会場（「富山」より「富山・富山市体育館」）・備考は残す（所属はわざと空にすることがあるので戻さない）（fetchers/boxing_japan.py の keep_old。2027-01-01 の boxing_wiki で名鑑の住所 106行が消えたので足した。作業5）。値そのものを直すときは fixes.tsv に書く。
 

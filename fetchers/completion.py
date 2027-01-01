@@ -11,6 +11,8 @@
   空手・空道を除いた決まり手が空・R・時間が空 … ルールが「空手（フルコンタクト）」「空道・その他」の試合を除いた数（2026-12-26 から）
   2026-12-27 から：ノーギの柔術の試合の公開用のルールが「グラップリング」になったので、区分名・大会名にノーギとあるグラップリングの試合も柔術として除く
   （同じ日のビルドで比べると、前からグラップリングだったノーギの試合 約240試合の分だけ大会数・試合数・空きが減る。作業8）
+  2027-01-01 から：「柔術で試合0の大会」から、空手・空道・新空手などの入賞だけの大会（大会番号が j で始まるが柔術でないもの。約800）を外す（決め事(bp)。作業5 53回目）。
+  分野は団体で決める：NONBJJ の団体か、その団体の試合のルールでいちばん多いものが空手・空道・立ち技のもの
 """
 import csv
 import datetime
@@ -28,6 +30,10 @@ NOGI = re.compile(r'ノーギ|no[-‐ ]?gi', re.I)   # build.py の NOGI_RX・NO
 BOTH = re.compile(r'(\bgi|bjj|jiu[- ]?jitsu|柔術|道着)[^&＆・/+]{0,8}?\s*(&|＆|・|/|\+|\band\b)\s*(no[-‐ ]?gi|ノーギ)|(no[-‐ ]?gi|ノーギ)\s*(&|＆|・|/|\+|\band\b)\s*(gi\b|道着|柔術|bjj)', re.I)
 
 
+NONBJJ = {'daidojuku', 'shinkarate', 'zendokai_rf', 'kyokushinkan', 'kyokushin', 'shinkyokushin', 'seidokaikan', 'shidokan'}   # 空手・空道の団体（入賞だけの大会がある）
+NONBJJ_RULES = ('空手（フルコンタクト）', '空道・その他', 'アマチュア（立ち技）', 'キック')
+
+
 def rows(p):
     with open(p, encoding='utf-8', newline='') as fp:
         return list(csv.DictReader(fp, delimiter='\t'))
@@ -39,13 +45,19 @@ def main():
     B = json.load(open(os.path.join(S, 'bouts.json'), encoding='utf-8'))
     ev, bt = [], []
     bjj0 = 0
+    prule = {}
+    for e in E:
+        for b in B.get(e[0], []):
+            prule.setdefault(e[2], {}).setdefault(b[11], 0)
+            prule[e[2]][b[11]] += 1
+    nonbjj = NONBJJ | {p for p, c in prule.items() if max(c, key=c.get) in NONBJJ_RULES}
     sb_e = sb_b = 0
     for e in E:
         bs = B.get(e[0], [])
         # ノーギの区分の柔術の試合は、公開用のルールの欄が「グラップリング」になった（2026-12-27 作業8）。前と同じ数え方にするため柔術として除く
         nb = [b for b in bs if b[11] != '柔術' and not (b[11] == 'グラップリング' and (NOGI.search(b[9] or '') or NOGI.search(e[3] or '') and not BOTH.search(e[3] or '')))]
         if e[0].startswith(('j', 'm')) or (bs and not nb) or (not bs and e[2] in ('jbjjf', 'asjjf', 'ibjjf')):
-            if not bs:
+            if not bs and e[2] not in nonbjj:
                 bjj0 += 1
             continue
         if not nb:
