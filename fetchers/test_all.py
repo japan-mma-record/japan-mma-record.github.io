@@ -3165,3 +3165,8 @@ _rz3 = _rz.replace('<p>3R 判定（0-3）</p>', '<p>3R終了（ノーコンテ�
 _b3 = rizin.parse(_rz3, 'https://jp.rizinff.com/_ct/1')[1][0]
 assert (_b3['winner'], _b3['method']) == ('nc', 'ノーコンテスト（体重超過）'), _b3
 print('RIZIN の「3R終了（ノーコンテスト：体重超過）」 ok（作業5）')
+import tempfile as _tf5
+_p5 = os.path.join(_tf5.mkdtemp(), 'x.tsv')
+open(_p5, 'w', encoding='utf-8').write('a\tb\n村上\x08彗\tX\x7fY\n')
+assert _b30.read_tsv(_p5) == [{'a': '村上彗', 'b': 'XY'}], _b30.read_tsv(_p5)
+print('read_tsv が見えない制御文字を外す ok（受け箱 729・作業5）')

@@ -12,7 +12,7 @@ Pythonの標準機能だけで動きます（追加のインストールは不�
   data/promotions.tsv … 団体の表示名。
   data/site.json … サイトの住所など。
 """
-import csv, functools, json, glob, os, re, sys, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
+import csv, io, functools, json, glob, os, re, sys, shutil, html, datetime, collections, urllib.parse, unicodedata, hashlib, difflib
 import methods
 import bjjsame
 import ibjjfjp
@@ -148,7 +148,14 @@ def read_tsv(path):
     if not os.path.exists(path):
         return []
     with open(path, encoding='utf-8', newline='') as fp:
-        return list(csv.DictReader(fp, delimiter='\t'))
+        txt = fp.read()
+    # 見えない制御文字（U+0000〜U+001F のタブ・改行を除くもの・U+007F）は外す（村上\x08彗・齋\x7f齋藤匡康。受け箱 729・作業5 2027-01-01）
+    if _CTRL.search(txt):
+        txt = _CTRL.sub('', txt)
+    return list(csv.DictReader(io.StringIO(txt, newline=''), delimiter='\t'))
+
+
+_CTRL = re.compile('[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
 
 
 def wiki_rows():
