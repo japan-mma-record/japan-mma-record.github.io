@@ -805,6 +805,11 @@ def _shape(m):
         sc = [tuple(map(int, x.split('-'))) for x in v.group(1).split()]
         if all(x > y for x, y in sc) or all(x < y for x, y in sc):
             return '判定3-0（' + '・'.join(f'{max(x)}-{min(x)}' for x in sc) + '）'
+        # 割れた採点（「判定 20-19 19-20 20-19」→「判定2-1（20-19・19-20・20-19）」、「判定 20-18 20-18 20-20」→「判定2-0（…）」）。
+        # 先に書いてある側が多く取ったときだけ（勝った側が先にそろえてあるとき）。作業5 2027-01-01 53回目
+        hi, lo = sum(x > y for x, y in sc), sum(x < y for x, y in sc)
+        if hi >= 2 and hi > lo:
+            return f'判定{hi}-{lo}（' + '・'.join(f'{x}-{y}' for x, y in sc) + '）'
     return m
 
 
