@@ -5570,6 +5570,22 @@ def main():
         if eid:
             teams[eid].append([r.get('team', ''), r.get('members', ''), r.get('result', '')])
     meta['teams'] = teams
+    # 中止になった試合（data/cancelled_bouts.tsv：event_id, fighter1, fighter2, weight, note, source）。大会のページに訂正線で出す。
+    # 戦績には数えない（ユーザーの指示 2027-01-01「中止になったよ。訂正線でいい」超RIZIN.6 の朝倉未来 vs ルイス・グスタボ）
+    _evids = {e0['event_id'] for e0 in ev}
+    _bypd = {}
+    for e0 in ev:
+        _bypd.setdefault((e0.get('promotion'), e0.get('date')), e0['event_id'])
+    _apd = {r['event_id']: (r.get('promotion'), r.get('date')) for r in read_tsv(os.path.join(DATA, 'auto', 'events.tsv'))}
+    CX = collections.defaultdict(list)
+    for r in read_tsv(os.path.join(DATA, 'cancelled_bouts.tsv')):
+        eid = (r.get('event_id') or '').strip()
+        if eid not in _evids:
+            eid = _bypd.get(_apd.get(eid), '')
+        if eid and r.get('fighter1') and r.get('fighter2'):
+            CX[eid].append([r['fighter1'].strip(), r['fighter2'].strip(), (r.get('weight') or '').strip(), (r.get('note') or '').strip()])
+    meta['cx'] = CX
+    print(f'中止の試合（訂正線で出す）: {sum(len(v) for v in CX.values())}')
     upcoming = []
     up_path = os.path.join(DATA, 'upcoming.json')
     if os.path.exists(up_path):
@@ -5891,6 +5907,10 @@ def main():
             rows.append(f'<tr><td class="num">{html.escape(str(b.get("match_no") or ""))}</td><td><span class="rs {"w" if res == "WIN" else "o"}">{res}</span></td>'
                         f'<td>{fl(a)}</td><td><span class="def">{"def." if res == "WIN" else "vs"}</span> {fl(c)}{unc}</td>'
                         f'<td>{html.escape(b.get("method") or "")}{rtag}</td><td class="num">{html.escape(rt(b))}</td><td>{html.escape(b.get("weight") or "")}</td></tr>')
+        for _c in (meta.get('cx') or {}).get(eid, []):
+            rows.append(f'<tr class="cx" style="text-decoration:line-through;opacity:.6"><td class="num"></td><td><span class="rs o">中止</span></td>'
+                        f'<td><span class="nb">{html.escape(_c[0])}</span></td><td><span class="def">vs</span> <span class="nb">{html.escape(_c[1])}</span></td>'
+                        f'<td>{html.escape(_c[3])}</td><td class="num"></td><td>{html.escape(_c[2])}</td></tr>')
         srcs = src_tokens(e.get('sources') or '')
         src_html = '　'.join(f'<a href="{html.escape(s)}" rel="noopener">{html.escape(re.sub("^https?://", "", urllib.parse.unquote(s))[:70])}</a>' if s.startswith('http') else html.escape(s) for s in srcs)
         pn = pname(promos, e['promotion'])
