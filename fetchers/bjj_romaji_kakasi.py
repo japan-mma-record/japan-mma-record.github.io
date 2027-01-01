@@ -7,6 +7,9 @@ bjj_romaji_pages.py は公式の読み（bjj_readings.tsv など）がある漢�
 ④その大会・区分で読みが合う漢字の名前が1つだけ、⑤ローマ字側のほかの大会の所属の半分以上が漢字側の所属のどれかと同じ、
 ⑥帯・年齢・男女が食い違わない、ものを OK にする。漢字は出典（その大会の公式の入賞・結果）に書かれたものだけ。
 使い方：build のあとに python3 fetchers/bjj_romaji_kakasi.py。出た行を目で見て data/bjj_same_page.tsv に足す。
+  python3 fetchers/bjj_romaji_kakasi.py flow … 同じ大会に出ていない組（bjj_romaji_flow.py の読みを pykakasi にしたもの）
+  python3 fetchers/bjj_romaji_kakasi.py near … 同じ所属（柔術の入賞か、総合・グラップリングなどの試合）の漢字の選手で、読みが同じか近いのが1人だけの組
+  （漢字の読みは pykakasi の1つだけなので、名の読み方が違うもの〔大翔＝Hiroto など〕は出ない。同じ読みが2人以上・所属が合わないものは出さない）
 """
 import contextlib, io
 with contextlib.redirect_stdout(io.StringIO()):
@@ -121,3 +124,55 @@ def flow():
 
 if 'flow' in sys.argv:
     flow()
+
+
+def gyms_all():
+    """所属 → その所属で入賞・試合のある漢字の名前のページ（柔術の入賞と、総合・グラップリングなどの試合の所属）"""
+    GY = collections.defaultdict(set)
+    for j in KY:
+        for r in rec.get(j, ()):
+            GY[EL.canon(r[3])].add(j)
+    for k, bs in json.load(open('_site/data/bouts.json')).items():
+        for b in bs:
+            if len(b) > 17:
+                for n, g in ((1, 16), (3, 17)):
+                    if b[n] in KY and b[g]:
+                        GY[EL.canon(b[g])].add(b[n])
+    return GY
+
+
+def near():
+    """python3 fetchers/bjj_romaji_kakasi.py near … 同じ所属（柔術の入賞か試合）の漢字の選手で、読みがぴったり同じ（mma：柔術の入賞の無いページも）、
+    または姓の読みが同じで名の読みが近い（0.8 以上。名の読み方の違い〔理久＝Riku〕・ローマ字の書き違い〔Tasuya〕）のが1人だけの組を出す。
+    目で見て、名の読みがその漢字の読み方としてあり得るもの・書き違いとわかるものだけ data/bjj_same_page.tsv に書く（作業10 2027-01-02）"""
+    import difflib
+    GY = gyms_all()
+    RD = {}
+    for j, (t, v) in KY.items():
+        RD[j] = v if t == 'one' else EL.rn(''.join(x['hepburn'] for x in kk.convert(re.sub(r'[\s　・]', '', F[j][0]))))
+    for i, v in rec.items():
+        n = F.get(i, [''])[0]
+        if not n or JP.search(n) or n in old:
+            continue
+        ws = [EL.rn(x) for x in re.split(r'[\s　]+', n) if EL.rn(x)]
+        if len(ws) != 2 or min(map(len, ws)) < 2:
+            continue
+        gi = {EL.canon(r[3]) for r in v} - NG
+        same, close = set(), set()
+        for g in gi:
+            for j in GY[g]:
+                R = RD[j]
+                if R in (ws[0] + ws[1], ws[1] + ws[0]):
+                    same.add(j)
+                    continue
+                for a, b in ((ws[0], ws[1]), (ws[1], ws[0])):
+                    if R.startswith(a) and len(a) >= 3 and difflib.SequenceMatcher(None, b, R[len(a):]).ratio() >= 0.8:
+                        close.add(j)
+        for kind, c in (('same', same), ('close', close - same if not same else set())):
+            if len(c) == 1:
+                j = next(iter(c))
+                print(kind, n, F[j][0], RD[j], sorted(v)[0][:3], sorted(v)[-1][:4], sorted(rec.get(j, [('', '', '', '')]))[-1][:4], sep='|')
+
+
+if 'near' in sys.argv:
+    near()
