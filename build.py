@@ -1693,7 +1693,7 @@ def load():
                     # 取り込みで見出しが2つに割れ、階級が「label」の欄に入った試合（eFight の新日本キック「58.5kg契約 / 3分3R」、
                     # K-1 公式の Krush「オープニングファイト第1試合 【64kg契約 / 3分3R・延長1R】」）。「【」の後ろ、または欄の全部が階級のときだけ（作業1 2027-01-01）
                     lb = x['label'].strip()
-                    lb = lb.split('【')[-1] if '【' in lb else lb
+                    lb = re.split(r'【|◎', lb)[-1]   # 「プレリミナリーファイト第1試合◎Krush -53kg Fight」も
                     if not re.search(r'試合|メイン|セミ|ファイナル|オープニング|^OP', lb) and re.search(r'kg|㎏|級', lb, re.I):
                         wt = lb.strip(' 　【】')
                 wt = '' if re.search(r'\?\s*kg', wt, re.I) else re.sub(r'(?<=\d)\s*(?:Kg|KG|kG)', 'kg', wt)   # 大文字は kg にそろえる。「?Kg契約・?分3R」（GBR の分からない試合）は入れない
