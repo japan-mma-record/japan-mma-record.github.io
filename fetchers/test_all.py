@@ -3183,3 +3183,7 @@ _q51 = [{'date': '2000-04-02', 'fighter1': '姜必求', 'fighter2': '中野博',
 assert _bj51.keep_old(_o51, _q51) == 1
 assert _o51[0]['method'] == '判定3-0' and _o51[0]['round'] == '12' and _o51[0]['url'].endswith('boxinglib.com/x')
 assert _o51[1]['method'] == 'KO' and _o51[1]['url'] == 'u' and _o51[1]['time'] == ''   # 勝者が違う前の行は使わない
+_o51b = [{'date': '1973-06-17', 'fighter1': '花形進', 'fighter2': '中田三喜雄', 'winner': '1', 'method': '判定3-0', 'round': '10', 'time': '', 'url': 'u', 'venue': '富山', 'tnote': '', 'gym1': '', 'gym2': ''}]
+_q51b = [{'date': '1973-06-17', 'fighter1': '花形進', 'fighter2': '中田三喜雄', 'winner': '1', 'method': '判定3-0', 'round': '10', 'time': '', 'url': 'u', 'venue': '富山・富山市体育館', 'tnote': '花形進が初防衛', 'gym1': '所属ジム不明', 'gym2': '船橋'}]
+assert _bj51.keep_old(_o51b, _q51b) == 1 and _o51b[0]['venue'] == '富山・富山市体育館' and _o51b[0]['tnote'] == '花形進が初防衛' and _o51b[0]['gym1'] == '' and _o51b[0]['gym2'] == ''
+print('ボクシングの自動の取り込みで前の表の住所・票・詳しい会場・備考を残す ok（作業5）')

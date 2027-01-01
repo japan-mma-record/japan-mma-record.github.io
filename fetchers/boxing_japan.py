@@ -377,7 +377,7 @@ def parse(src):
 
 
 def keep_old(out, old):
-    """前の表の同じ試合（同じ日・同じ2人）に手で足してあった出典の住所・決まり手の票・R・KO の時間を残す。
+    """前の表の同じ試合（同じ日・同じ2人）に手で足してあった出典の住所・決まり手の票・R・KO の時間・詳しい会場・備考を残す。
     自動の取り込みは記事から作り直すので、作業員が表に書き足した名鑑の住所（新人王 106行）や「判定3-0」の票が
     毎回消えていた（1月1日 9:20 の boxing_wiki。作業5 2027-01-01 51回目）。新しい値が空か、前の値の頭と同じ短い形のときだけ残す。"""
     OI = {}
@@ -407,6 +407,14 @@ def keep_old(out, old):
             ch = True
         if not o.get('time') and q.get('time') and str(q.get('round')) == str(o.get('round')) and 'KO' in (o.get('method') or ''):
             o['time'] = q['time']
+            ch = True
+        # 会場：前の方が詳しい（今回の「富山」が前の「富山・富山市体育館」の頭）か今回が空なら前のまま。備考（「…が12度目の防衛」）も今回が空なら前のまま（所属は取り込みがわざと空にすることがあるので戻さない）
+        ov, qv = o.get('venue') or '', q.get('venue') or ''
+        if qv and qv != ov and (not ov or (qv.startswith(ov) and qv[len(ov):len(ov) + 1] in '・（(')):
+            o['venue'] = qv
+            ch = True
+        if not o.get('tnote') and q.get('tnote'):
+            o['tnote'] = q['tnote']
             ch = True
         n += ch
     return n
