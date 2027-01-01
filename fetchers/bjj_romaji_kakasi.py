@@ -10,6 +10,7 @@ bjj_romaji_pages.py は公式の読み（bjj_readings.tsv など）がある漢�
   python3 fetchers/bjj_romaji_kakasi.py flow … 同じ大会に出ていない組（bjj_romaji_flow.py の読みを pykakasi にしたもの）
   python3 fetchers/bjj_romaji_kakasi.py near … 同じ所属（柔術の入賞か、総合・グラップリングなどの試合）の漢字の選手で、読みが同じか近いのが1人だけの組
   python3 fetchers/bjj_romaji_kakasi.py yomi … near と同じだが、漢字の読みをサイトの公式の読みに出てくる姓・名の読みの組み合わせで作る
+  どれも、漢字の名前に公式の読み（JBJJF のトーナメント表など）があれば照らして OK／NG:読み を出す。NG はローマ字の書き違い〔Tasuya＝tatsuya〕以外は別の人（藤巻心＝shin と Kokoro）
   （near の漢字の読みは pykakasi の1つだけなので、名の読み方が違うもの〔大翔＝Hiroto など〕は出ない。同じ読みが2人以上・所属が合わないものは出さない）
 """
 import contextlib, io
@@ -36,6 +37,21 @@ for i in F:
             KY[i] = ('one', EL.rn(ws[0]))
         elif len(ws) == 2:
             KY[i] = ('two', tuple(sorted(EL.rn(w) for w in ws)))
+
+
+OFF = collections.defaultdict(set)   # 漢字の名前 → 公式の読み（JBJJF のトーナメント表など）。これがローマ字と違えば別の人（藤巻心＝shin ≠ Kokoro。作業10 2027-01-02）
+for _f in ('bjj_readings.tsv', 'auto/jbjjf/readings.tsv'):
+    for _r in EL.tsv(_f):
+        OFF[re.sub(r'[\s　]', '', _r['name_ja'])].add(_r['reading'])
+
+
+def offcheck(i, j):
+    """公式の読みが無い → ''、ローマ字と同じ → 'OK'、違う → 'NG:読み'（書き違いのこともあるので目で見る）"""
+    rs = OFF.get(re.sub(r'[\s　・]', '', F[j][0]), set())
+    if not rs:
+        return ''
+    key = tuple(sorted(EL.rn(x) for x in re.split(r'[\s　]+', F[i][0]) if EL.rn(x)))
+    return 'OK' if any(tuple(sorted(EL.rn(x) for x in r.split())) == key for r in rs) else 'NG:' + '/'.join(sorted(rs))
 
 
 def match(i, j):
@@ -117,6 +133,8 @@ def flow():
             elif not any(f([(r[0], r[1], r[2]) for r in v], [(r[0], r[1], r[2]) for r in rec[j]]) for f in (bjjsame.close, RF.near)):
                 w = '2年以内に続かない'
         why[w or 'OK'] += 1
+        if not w and offcheck(i, j).startswith('NG'):
+            w = '公式の読みが違う'
         out.append((w or 'OK', n, F[j][0], len(v), len(rec[j]), sorted(v)[-1], sorted(rec[j])[-1], i, j, ','.join(F[x][0] for x in js)))
     print(dict(why))
     for r in sorted(out, key=lambda r: (r[0] != 'OK', r[0], -r[3])):
@@ -172,7 +190,7 @@ def near():
         for kind, c in (('same', same), ('close', close - same if not same else set())):
             if len(c) == 1:
                 j = next(iter(c))
-                print(kind, n, F[j][0], RD[j], sorted(v)[0][:3], sorted(v)[-1][:4], sorted(rec.get(j, [('', '', '', '')]))[-1][:4], sep='|')
+                print(kind, n, F[j][0], RD[j], offcheck(i, j), sorted(v)[0][:3], sorted(v)[-1][:4], sorted(rec.get(j, [('', '', '', '')]))[-1][:4], sep='|')
 
 
 if 'near' in sys.argv:
@@ -221,7 +239,7 @@ def yomi_dict():
         if len(c) == 1:
             j = c.pop()
             if pk(re.sub(r'[\s　・]', '', F[j][0])) not in (ws[0] + ws[1], ws[1] + ws[0]):
-                print(n, F[j][0], sorted(v)[0][:3], sorted(v)[-1][:4], sorted(rec.get(j, [('', '', '', '')]))[-1][:4], sep='|')
+                print(n, F[j][0], offcheck(i, j), sorted(v)[0][:3], sorted(v)[-1][:4], sorted(rec.get(j, [('', '', '', '')]))[-1][:4], sep='|')
 
 
 if 'yomi' in sys.argv:
