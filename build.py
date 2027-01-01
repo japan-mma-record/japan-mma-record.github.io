@@ -3461,6 +3461,36 @@ SAMEID = {}
 PRO = {}
 SDCHG = []
 EVMERGED = {}   # 同じ日・同じ団体などでまとめた大会 → まとめ先の大会番号（作業8 2026-12-27）
+BIDNEW = set()   # data/bout_ids.tsv で、まだ無い番号（入賞だけの名前のページ n… など）に試合を付けたときの番号（名前は試合の仮の名前。作業5 2027-01-02 57回目）
+
+
+def bidname(fout, fid, nm):
+    """bout_ids で試合を付けた入賞だけのページ（BIDNEW）は、ページ名を入賞の名前（日本語名・空白のある英字）にする。
+    試合のローマ字から作った仮の名前が「IdaTakeshi」「HAYATEKAKESU」のようになっていた（井田武・掛須颯 ほか。作業4 の受け箱 786・814）。
+    仮の名前が日本語なら、入賞の名前がローマ字のときは変えない"""
+    if fid not in BIDNEW or fid not in fout or not nm:
+        return
+    cur = fout[fid][0] or ''
+    jp = lambda x: bool(re.search(r'[ぁ-んァ-ヶ一-龥]', x or ''))
+    if jp(cur):   # 試合の名前が日本語なら今までどおり（武尊・淺野重光 などは試合の書き方のまま。直すなら page_names.tsv）
+        BIDNEW.discard(fid)
+        return
+    if jp(nm):
+        BIDNEW.discard(fid)   # 日本語名の入賞が来たら決まり（ローマ字の入賞が先に来ても、あとの日本語名の入賞を使う）
+    elif fid in BIDROMA:
+        return   # ローマ字の入賞は最初の1つだけ（入賞のページを作るときと同じ。区分ごとに書き方が違って行ったり来たりしないように）
+    else:
+        BIDROMA.add(fid)
+    new = re.sub(r'[\s　]+', '', nm) if jp(nm) else re.sub(r'\s+', ' ', nm).strip()
+    if new != cur:
+        BIDRENAMED.append(f'{fid} {cur}→{new}')
+    fout[fid][0] = new
+
+
+BIDRENAMED = []
+BIDROMA = set()
+
+
 EVDROPPED = {}   # ビルドで消した大会 → 消した理由（bout_ids_unmatched.tsv の「大会が無い」に書く。作業5 2027-01-01 51回目）
 GYM_USED = set()   # 所属を当てた（大会, 名前）。使われなかった data/gyms.tsv の行は _site/data/gyms_unmatched.tsv
 GYM_ROWS = []
@@ -4165,7 +4195,12 @@ def main():
                     if r.get('name_to'):
                         b.setdefault(f'_orig{k}', b[f'fighter{k}'])   # 直す前の名前（data/gyms.tsv の行は直す前の名前で書かれていることがあるので、所属を探すときに使う。87回目）
                         b[f'fighter{k}'] = r['name_to']
-                    fighters.setdefault(r['fighter_id'], re.sub(r'[\s　]+', '', r.get('name_to') or b[f'fighter{k}']))
+                    # 付け先がまだ無い番号（入賞だけの名前のページ n… など）のときは仮の名前。ローマ字は空白を残す（「IdaTakeshi」「RowlandLee」になっていた。
+                    # 入賞の段でそのページの入賞の名前があればそちらにする〔BIDNEW・bidname〕。作業4 の受け箱 786・814。作業5 2027-01-02 57回目）
+                    if r['fighter_id'] not in fighters:
+                        BIDNEW.add(r['fighter_id'])
+                    _bnm = r.get('name_to') or b[f'fighter{k}']
+                    fighters.setdefault(r['fighter_id'], re.sub(r'[\s　]+', '', _bnm) if re.search(r'[ぁ-んァ-ヶ一-龥]', _bnm) else re.sub(r'\s+', ' ', _bnm).strip())
                     nbid += 1
         if not _hit:
             _bl = bouts.get(r['event_id'])
@@ -4826,6 +4861,7 @@ def main():
                 fid = split_id(nm, p[3] or '', p[0]) or split_id(fighters.get(fid) or nm, p[3] or '', p[0]) or (split_id(nm, '記載なし' + str((ev_by_id.get(k) or {}).get('promotion') or ''), p[0]) if not (p[3] or '').strip() else '') or fid   # data/split_person.tsv に所属まで書いた同じ名前の別の人は、分けるほうを先にする（山田将大・鈴木洋平 など。作業H 2026-12-15 3回目）
                 if fid not in fout:
                     fout[fid] = [fighters.get(fid, nm), '', 1]
+                bidname(fout, fid, nm)
                 while len(p) < 5:
                     p.append('')
                 p[5:] = [fid]
@@ -4863,6 +4899,7 @@ def main():
                 fid = 'n' + hashlib.md5(norm(nm).encode()).hexdigest()[:9]
                 if fid not in fout:
                     fout[fid] = [re.sub(r'[\s　]+', '', nm) if re.search(r'[ぁ-んァ-ヶ一-龥]', nm) else re.sub(r'\s+', ' ', nm), '', 1]
+            bidname(fout, fid, nm)
             while len(p) < 5:
                 p.append('')
             p[5:] = [fid]
@@ -5949,6 +5986,7 @@ def main():
             fout[f0][0] = r['name'].strip()
             npn += 1
     print(f'選手ページの名前をいちばん新しい公式の書き方にした（page_names.tsv）: {npn}')
+    print(f'bout_ids で試合を付けた入賞だけのページの名前を入賞の名前にした（bidname）: {len(BIDRENAMED)}', ' / '.join(BIDRENAMED[:40]))
     for fid in fout:
         v = fout[fid]
         while len(v) < 4:

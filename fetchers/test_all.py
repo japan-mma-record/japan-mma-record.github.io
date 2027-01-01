@@ -3281,3 +3281,23 @@ assert _b56.kick_weight('', '(第9試)/フェザー級') == ''
 assert _b56.kick_weight('', 'オープニングファイト253kg契約') == ''
 assert _b56.kick_weight('?Kg契約・?分3R', '') == ''
 print('キックの取り込みの階級の読み方（kick_weight） ok（作業5）')
+
+# bout_ids で入賞だけのページに試合を付けたときのページ名（build.bidname。作業4 の受け箱 786・814。作業5 2027-01-02 57回目）
+import build as _b57   # noqa: E402
+_fo57 = {'n1': ['IdaTakeshi', '', 1], 'n2': ['掛須颯', '', 1], 'n3': ['RowlandLee', '', 1], 'n4': ['XY', '', 1]}
+_b57.BIDNEW.update({'n1', 'n2', 'n3'})
+_b57.bidname(_fo57, 'n1', '井田 武')
+_b57.bidname(_fo57, 'n2', 'Kakesu Hayate')
+_b57.bidname(_fo57, 'n3', 'Rowland  Lee')
+_b57.bidname(_fo57, 'n3', 'Lee Rowland')
+_b57.bidname(_fo57, 'n4', '別の名前')
+assert _fo57['n3'][0] == 'Rowland Lee'
+_b57.bidname(_fo57, 'n3', 'ローランド・リー')
+_b57.bidname(_fo57, 'n3', 'Rowland Lee')
+_fo57['n5'] = ['武尊', '', 1]
+_b57.BIDNEW.add('n5')
+_b57.bidname(_fo57, 'n5', '永留武尊')
+assert [_fo57[k][0] for k in ('n1', 'n2', 'n3', 'n4', 'n5')] == ['井田武', '掛須颯', 'ローランド・リー', 'XY', '武尊'], _fo57
+assert not _b57.BIDNEW
+_b57.BIDNEW.clear()
+print('bout_ids で入賞だけのページに付けたときのページ名（bidname） ok（作業5）')
