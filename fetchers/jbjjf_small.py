@@ -112,6 +112,40 @@ def trios(bouts):
     return out
 
 
+def trios_nofinal(bouts):
+    """参加3人の区分で、表から2試合（A 対 B、B 対 C）だけ読めて決勝が読めなかったもの（作業8 2027-01-01）。
+    1試合目の敗者の欄に「3rd Place」と書かれた形（第6回全日本キッズオープン2023 など）では、決勝の下の選手が別の列にあり jbjjf_bracket.parse が決勝を読めない。
+    2試合の2人と勝者が表どおりで、1試合目の敗者が2試合目に出ていて、2試合の勝者の2人が表の区分の見出しの「優勝」「準優勝」と同じときだけ、
+    決勝（優勝 対 準優勝、勝者は優勝）を足す。決勝の勝者は、このあと one() で記事の表彰台の優勝とも照らす。欠場・棄権・不戦・失格の付いた区分は入れない。"""
+    by = collections.defaultdict(list)
+    for b in bouts:
+        by[b['division']].append(b)
+    out = []
+    for d, l in by.items():
+        if l[0]['n'] != 3 or len(l) != 2:
+            continue
+        if any(BAD.search((b['f1'] or '') + (b['f2'] or '')) or b['winner'] not in ('1', '2') or not b['f1'] or not b['f2'] or b['f1'] == b['f2'] for b in l):
+            continue
+        if len({x for b in l for x in (b['f1'], b['f2'])}) != 3:
+            continue
+        win = lambda b: b['f1'] if b['winner'] == '1' else b['f2']
+        lose = lambda b: b['f2'] if b['winner'] == '1' else b['f1']
+        order = [(x, y) for x, y in ((l[0], l[1]), (l[1], l[0])) if lose(x) in (y['f1'], y['f2'])]
+        if not order:
+            continue
+        # 1試合目の敗者が2試合目も負けたときは、どちらを1試合目と見ても2試合と決勝の2人は同じ。試合番号の小さい方を1試合目にする
+        order.sort(key=lambda t: int(re.sub(r'\D', '', str(t[0]['match_no'])) or 0))
+        x, y = order[0]
+        ch, se = (l[0].get('champ') or '').strip(), (l[0].get('second') or '').strip()
+        if not ch or not se or BAD.search(ch + se) or ch == se or {win(x), win(y)} != {ch, se}:
+            continue
+        fin = dict(y, match_no=f"{y['match_no']}F", f1=win(x), f2=win(y), winner='1' if win(x) == ch else '2', round='決勝', by='podium')
+        x['final'] = y['final'] = False
+        fin['final'] = True
+        out += [x, y, fin]
+    return out
+
+
 def divk(w):
     return re.sub(r'[（(][^）)]*[）)]|\s', '', re.sub(r'(?i)(?:ノーギ)?[（(]\s*no-?\s*gi\s*[）)]', 'ノーギ', unicodedata.normalize('NFKC', (w or '').split('・')[0])))
 
@@ -213,7 +247,7 @@ def one(url):
                 path = fp.name
             try:
                 pb = jb.parse(path)
-                bb = pairs_only(pb) + trios(pb) + rest(pb)
+                bb = pairs_only(pb) + trios(pb) + trios_nofinal(pb) + rest(pb)
                 tm = jb.teams(path)
             except Exception as e:
                 print('読めないタブ', url, tname, e)
