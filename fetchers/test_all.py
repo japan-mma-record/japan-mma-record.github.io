@@ -30,6 +30,13 @@ ev, b = deep.parse(text_lines(read('deep_osaka_impact_2026_7th.html')), 'x')   #
 assert ev['name'] == 'DEEP OSAKA IMPACT 2026 7th ROUND' and len(b) == 10 and (b[-1]['fighter1'], b[-1]['winner'], b[-1]['method']) == ('加藤礼人', '1', '判定2-1'), [(x['match_no'], x['fighter1']) for x in b]
 ev, b = shooto.parse(read('shooto_299.html'), 'x')
 assert ev['date'] == '2026-06-28' and len(b) == 10, (ev, len(b))
+# オープニングファイト（DEEP「OP第2試合」「オープニング第1試合」・修斗「【OP2】」）は番号を空に（本戦の第1・2試合と重なっていた。作業5 2027-01-01）
+ev, b = deep.parse(text_lines(read('deep_tokyo_impact_2026_6th.html')), 'x')
+assert [(x['match_no'], x['fighter1']) for x in b][-3:] == [(1, '窪田大羅'), (None, '森谷風真'), (None, 'サンシャイン')], [(x['match_no'], x['fighter1']) for x in b]
+ev, b = deep.parse(text_lines(read('deep_osaka_impact_2026_6th.html')), 'x')
+assert [x['match_no'] for x in b][-5:] == [3, 2, 1, None, None], [x['match_no'] for x in b]
+ev, b = shooto.parse(read('shooto_272.html'), 'x')
+assert [(x['match_no'], x['fighter1']) for x in b][:3] == [(None, '森 秀翔'), (None, '小山 丈太郎'), (1, '水本 悠我')], [(x['match_no'], x['fighter1']) for x in b]
 assert b[0]['winner'] == '2' and b[1]['method'] == '一本（三角絞め）' and b[1]['time'] == '2:19'
 ev, b = rizin.parse(read('rizin_53.html'), 'x')
 assert ev['date'] == '2026-05-10' and ev['name'] == 'RIZIN.53' and len(b) >= 10, (ev, len(b))

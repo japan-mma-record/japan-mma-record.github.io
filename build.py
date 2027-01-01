@@ -5048,8 +5048,14 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, 'bjj_same_manual_skip.tsv'), 'w', encoding='utf-8') as _fo:   # 手の行が当たらなかった理由（作業5 2026-12-25）
         _fo.write('name\tto\treason\tpages\n' + ''.join('\t'.join(map(str, x)) + '\n' for x in bjjsame.MANUAL_LOG))
+    _nfskip = 0
     for (k, i, n), f in _fsame.items():
         r = bout_out[k][i]
+        if r[n] in SPLITID and f != r[n] and f not in SPLITID:
+            # data/split_person.tsv で分けた別の人の試合は、同じ区分の入賞者のページ・所属に付け直さない（大阪国際2024 e08434 第3試合の村田浩一〔パラエストラ和泉〕が
+            # 準優勝の村田浩一〔ラグナロク柔術〕の所属で出ていた。gyms.tsv 216179行が効かなかった理由。作業4・作業8 の頼み。作業5 2027-01-01 52回目）
+            _nfskip += 1
+            continue
         for b in bouts.get(k, []):
             for x in ('1', '2'):
                 if b.get(f'fighter{x}') == r[n + 1] and b.get(f'fighter{x}_id') == r[n] and (b.get('weight') or '') == (_w0.get((k, i), r[9]) or ''):
@@ -5058,6 +5064,7 @@ def main():
         g = next((p[3] for p in PODIUM[k] if len(p) > 5 and p[5] == f and bjjsame._dk(p[0]) == bjjsame._dk(r[9]) and p[3]), '')
         if g and len(r) > 17:
             r[16 if n == 1 else 17] = GNAME(g.strip())
+    print(f'柔術の決勝の入賞者とのつなぎで、split_person.tsv で分けた別の人の試合なので付け直さなかった: {_nfskip}')
     def _merge(mp):   # {消える番号: 残る番号} のとおりに選手ページを1つにする
         for a, b in mp.items():
             PF[b] += PF.pop(a, [])
@@ -5250,7 +5257,7 @@ def main():
     # bout_ids.tsv の source に「最後まで」と書いた行は、ここ（ローマ字のまとめ・帯の照らし・入賞者とのつなぎのあと）でもう一度その選手ページに付け直す。
     # ASJJF（as…）の試合は前の段で付け直しても、あとの段で戻されることがあった（Sato Takumi のカタナジム・Kikuchi Bruno のマスター黒帯 など。
     # 作業4 の頼み。作業5 2026-12-31 46回目）。付け先のページがもう無いとき（ほかのページにまとめられた）は付け直さずログに出す
-    _fin, _finmiss = 0, []
+    _fin, _finmiss, _fnew = 0, [], [0]
     for r in read_tsv(os.path.join(DATA, 'bout_ids.tsv')):
         if '最後まで' not in (r.get('source') or ''):
             continue
@@ -5263,6 +5270,12 @@ def main():
             for n in (1, 3):
                 if norm(row[n + 1]) in _nms:
                     _hit = True
+                    if _fid not in fout and _fid and '新しいページ' in (r.get('source') or ''):
+                        # source に「新しいページ」と書いた行は、まだ無い番号（n…・x… など）の選手ページをここで作る（同じ名前の別の人を分けるため。
+                        # 加藤惇 f09589 とセイゴ道場の Katou Atsushi。作業4 の頼み。作業5 2027-01-01 52回目）
+                        fout[_fid] = [re.sub(r'[\s　]+', '', r.get('name_to') or r['name']) if re.search(r'[ぁ-んァ-ヶ一-龥]', r.get('name_to') or r['name']) else re.sub(r'\s+', ' ', r.get('name_to') or r['name']), '', 1]
+                        fighters.setdefault(_fid, fout[_fid][0])
+                        _fnew[0] += 1
                     if _fid not in fout:
                         _finmiss.append(f"{r['event_id']} {r['name']}→{_fid}（ページが無い）")
                     elif row[n] != _fid:
@@ -5275,6 +5288,7 @@ def main():
                             fout.pop(_old, None)
         if not _hit:
             _finmiss.append(f"{r['event_id']} {r.get('match_no')} {r['name']}（試合が無い）")
+    print(f'bout_ids.tsv の「最後まで・新しいページ」の行で作った選手ページ: {_fnew[0]}')
     print(f'bout_ids.tsv の「最後まで」の行で、最後の段でもう一度付け直した試合: {_fin}・当たらない行: {len(_finmiss)}', ' / '.join(_finmiss[:20]))
     # 入賞を選手番号のページへ付ける手の表（data/podium_ids.tsv：event_id〔空なら日付で探す〕, date, division, name, fighter_id, source）。
     # 所属の空いた入賞・同じ大会に試合の無い入賞は bjj_same_page の「名前@所属」でも当てられないので、行ごとに付け先を書く（外岡真徳の正道会館の全日本・
@@ -5291,6 +5305,8 @@ def main():
                 if norm(p[2]) != norm(r.get('name')) or not (p[0] == _dv or norm(p[0]) == norm(div_ja(_dv)) or norm(p[0]) == norm(_dv)):
                     continue
                 _hit += 1
+                if _fid not in fout and _fid and '新しいページ' in (r.get('source') or ''):   # まだ無い番号のページを作る（bout_ids の「新しいページ」と同じ。作業5 2027-01-01 52回目）
+                    fout[_fid] = [fighters.get(_fid) or (re.sub(r'[\s　]+', '', r['name']) if re.search(r'[ぁ-んァ-ヶ一-龥]', r['name']) else re.sub(r'\s+', ' ', r['name'])), '', 1]
                 if _fid not in fout:
                     _pidmiss.append(f"{k} {r.get('name')}→{_fid}（ページが無い）")
                     continue

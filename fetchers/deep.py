@@ -99,13 +99,16 @@ def parse(lines, url):
             win = 'nc'
         meth = sub_head(meth)   # 「リアネイキッドチョーク」→「一本（RNC）」（作業5 2026-12-23）
         rule = h.group(2).strip()
-        bouts.append({'match_no': int(h.group(1)) if h.group(1) else None, 'fighter1': clean_name(a[1:]), 'fighter2': clean_name(b[1:]),
+        # オープニングファイト（「OP第2試合」「オープニング第1試合」）は本戦の第1・2試合と番号が重なるので、番号を空にする
+        # （手で入れた大会〔data/core〕のオープニングファイトと同じ。海外の記録サイトとの結び〔bout_map〕が本戦の同じ番号の試合と取り違えていた。作業6 の知らせ。作業5 2027-01-01 52回目）
+        op = bool(re.search(r'(?:OP|オープニング)\s*第\s*\d+\s*試合', ls[i - (4 if res else 3)]))
+        bouts.append({'match_no': None if op else (int(h.group(1)) if h.group(1) else None), 'fighter1': clean_name(a[1:]), 'fighter2': clean_name(b[1:]),
                       'winner': win, 'method': meth, 'round': rnd, 'time': tm, 'weight': rule,
-                      'gym1': gym_of(a[1:]), 'gym2': gym_of(b[1:])})
+                      'gym1': gym_of(a[1:]), 'gym2': gym_of(b[1:]), '_op': op})
     for k, b in enumerate(bouts):   # 番号の無い見出しの試合：上の試合の番号から1引く（一番上なら下の試合の番号に1足す）
-        if b['match_no'] is None:
-            up = next((x['match_no'] for x in reversed(bouts[:k]) if x['match_no']), None)
-            dn = next((x['match_no'] for x in bouts[k + 1:] if x['match_no']), None)
+        if b['match_no'] is None and not b.get('_op'):
+            up = next((x['match_no'] for x in reversed(bouts[:k]) if x['match_no'] and not x.get('_op')), None)
+            dn = next((x['match_no'] for x in bouts[k + 1:] if x['match_no'] and not x.get('_op')), None)
             b['match_no'] = up - 1 if up else (dn + 1 if dn else len(bouts) - k)
     return {'promotion': PROMO, 'date': date, 'name': name, 'venue': venue, 'sources': url}, bouts
 

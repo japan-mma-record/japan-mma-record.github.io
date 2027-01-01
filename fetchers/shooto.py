@@ -92,7 +92,9 @@ def parse(page, url):
         t = tm.group(1) if tm else ''
         if re.match(r'^0\d:', t):
             t = t[1:]
-        bouts.append({'match_no': int(no.group(1)) if no else len(bouts) + 1, 'fighter1': re.sub(r'\s+', ' ', strip(n1)),
+        # オープニングファイト（見出し「【OP2】」）は本戦の第1・2試合と番号が重なるので、番号を空にする（deep.py と同じ。作業5 2027-01-01 52回目）
+        op = not no and re.search(r'【\s*OP\s*\d+\s*】|オープニング', head)
+        bouts.append({'match_no': None if op else (int(no.group(1)) if no else len(bouts) + 1), 'fighter1': re.sub(r'\s+', ' ', strip(n1)),
                       'fighter2': re.sub(r'\s+', ' ', strip(n2)), 'winner': win, 'method': meth,
                       'round': rnd.group(1) if rnd else '', 'time': t if rnd else '', 'weight': ' '.join(title[1:]),
                       'gym1': strip(gs[0]) if len(gs) == 2 else '', 'gym2': strip(gs[1]) if len(gs) == 2 else ''})
