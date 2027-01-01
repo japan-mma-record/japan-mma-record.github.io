@@ -1692,10 +1692,15 @@ def load():
                 if not wt and re.search(r'kg|㎏|級', x.get('label') or '', re.I):
                     # 取り込みで見出しが2つに割れ、階級が「label」の欄に入った試合（eFight の新日本キック「58.5kg契約 / 3分3R」、
                     # K-1 公式の Krush「オープニングファイト第1試合 【64kg契約 / 3分3R・延長1R】」）。「【」の後ろ、または欄の全部が階級のときだけ（作業1 2027-01-01）
-                    lb = x['label'].strip()
+                    lb = re.sub(r'&lt;br&gt;|<br\s*/?>', ' ', x['label']).strip()   # Krush 公式の「オープニングファイト第1試合&lt;br&gt;Krush -53kg Fight」
                     lb = re.split(r'【|◎', lb)[-1]   # 「プレリミナリーファイト第1試合◎Krush -53kg Fight」も
-                    if not re.search(r'試合|メイン|セミ|ファイナル|オープニング|^OP', lb) and re.search(r'kg|㎏|級', lb, re.I):
-                        wt = lb.strip(' 　【】')
+                    # 頭の「メインイベント[第11試合] 」「セミファイナル(第9試合)」「第2試合」「プレリムファイト4 」を外す（RISE 公式・eFight。数字だけの「57kg契約」の数字は外さない）
+                    lb = re.sub(r'^(?:ダブル)?(?:メインイベント|セミファイナル|プレリム(?:ファイト)?\s*\d*|オープニング(?:ファイト|マッチ)?|OP)?\s*(?:[\[［(（]\s*第\d+試合\s*[\]］)）]|第\d+試合)?\s*', '', lb)
+                    lb = re.sub(r'^(?:SuperFight!|[/:：・])\s*', '', lb)
+                    # 「(第9試)/フェザー級」のような崩れた見出し・「オープニングファイト253kg契約」（試合番号と体重がつながって読めない）は使わない
+                    bad = re.match(r'[(（\[［<＜]\s*第', lb) or re.search(r'(?:ファイト|マッチ|プレリム|OP)\d+(?:\.\d+)?\s*kg', x['label'], re.I)
+                    if not bad and not re.search(r'試合|メイン|セミ|ファイナル|オープニング|^OP', lb) and re.search(r'kg|㎏|級', lb, re.I):
+                        wt = lb.strip(' 　【】[]［］')
                 wt = '' if re.search(r'\?\s*kg', wt, re.I) else re.sub(r'(?<=\d)\s*(?:Kg|KG|kG)', 'kg', wt)   # 大文字は kg にそろえる。「?Kg契約・?分3R」（GBR の分からない試合）は入れない
                 ob = have.get(frozenset((sbn(f1), sbn(f2))))
                 # 同じ出典の中で試合番号の違う試合は別の試合（兄弟の「仁部遥眞」「仁部眞優」が同じ相手と戦った など）。前からある試合とだけ比べる（作業E 18回目）
