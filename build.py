@@ -6195,6 +6195,10 @@ def main():
     # このサイトの選手番号が無い（あちらにしかない大会の選手）ときは、その大会での名前から選手番号を出す。無い方だけ足す
     # PFL・KSW 公式の選手ページの SNS（data/sns/pfl.tsv・ksw.tsv、fetchers/sns_pfl.py・sns_ksw.py）も同じ形（作業9 2026-12-25）
     # AgentMMA の選手ページの SNS（data/sns/agentmma.tsv、fetchers/sns_agentmma.py。作業9 2026-12-26）も同じ形
+    # Wikidata の項目の X・Instagram を、海外の記録サイトの選手番号で「名前だけの選手ページ」（n…。UFC ほかの海外の選手）に付ける（data/sns/wikidata_sd_npages.tsv。作業9 2027-01-01）。
+    # wikidata_sherdog.tsv は選手番号の対応表（fighter_map）のある f… のページだけなので、n… のページは試合の対応（bout_map）で作業9 が結んだ：
+    # その選手番号がそのページの試合の3分の2以上で、(1) Wikidata の日本語の名前がページの名前と同じ、(2) 英語の名前の読みの近さ 0.6 以上、(3) 2試合以上で同じ番号だけ、のどれか。
+    # ほかのページに付いているアカウント・2つ以上の項目に出るアカウントは入れていない。兄弟（ダギ／サイギッド・アルスラナリエフ）など名前が違うものは外した
     # ほかの言語版（英・葡・露・瑞・西 ほか）の Wikipedia の選手の記事の外部リンクの節の SNS（data/sns/wikipedia_other.tsv。記事に海外の記録サイトの選手ページへのリンクが1つだけあるものを、その選手番号で結ぶ。作業9 2027-01-01）も同じ形
     # 選手番号で結べない行は、その団体の大会のこのサイトの試合の選手（カタカナ・英字の名前）と、公式の住所の英字の名前で照らす
     # （近さ 0.85 以上が1人だけで、2番目と 0.1 以上はなれているときだけ。作業9 の提案・作業5 39回目）
@@ -6222,7 +6226,7 @@ def main():
             return sc[0][1]
         return ''
     nokm = 0
-    for _okn, _okt in (('OKTAGON', os.path.join(DATA, 'sns', 'oktagon.tsv')), ('PFL', os.path.join(DATA, 'sns', 'pfl.tsv')), ('KSW', os.path.join(DATA, 'sns', 'ksw.tsv')), ('AgentMMA', os.path.join(DATA, 'sns', 'agentmma.tsv')), ('ほかの言語版の Wikipedia', os.path.join(DATA, 'sns', 'wikipedia_other.tsv'))):
+    for _okn, _okt in (('OKTAGON', os.path.join(DATA, 'sns', 'oktagon.tsv')), ('PFL', os.path.join(DATA, 'sns', 'pfl.tsv')), ('KSW', os.path.join(DATA, 'sns', 'ksw.tsv')), ('AgentMMA', os.path.join(DATA, 'sns', 'agentmma.tsv')), ('ほかの言語版の Wikipedia', os.path.join(DATA, 'sns', 'wikipedia_other.tsv')), ('Wikidata', os.path.join(DATA, 'sns', 'wikidata_sd_npages.tsv'))):
         if not os.path.exists(_okt):
             continue
         nok = 0
@@ -6244,7 +6248,7 @@ def main():
                 if r.get(col) and not x['p'].get(key):
                     x['p'][key] = r[col]
                     nok += 1
-        print(f'{_okn} ' + ('の記事' if 'Wikipedia' in _okn else '公式の選手ページ') + f'から付けた SNS: {nok}')
+        print(f'{_okn} ' + ('の記事' if 'Wikipedia' in _okn else 'の項目（海外の記録サイトの選手番号を、試合の対応〔data/sherdog/bout_map.tsv〕で名前だけの選手ページに結んだもの）' if _okn == 'Wikidata' else '公式の選手ページ') + f'から付けた SNS: {nok}')
     print(f'OKTAGON・PFL・KSW 公式の選手ページを、その団体の試合の選手の名前で結んだ行: {nokm}')
     # 次に、職業が格闘技の選手の Wikidata の項目の日本語の名前（data/sns/wikidata_occ.tsv、fetchers/sns_wikidata_occ.py。作業9 2026-12-25）。無い方だけ足す。
     # 名前がこのサイトに1人だけで、その職業の試合（ボクサー＝ボクシング、柔術家＝柔術・グラップリング、ほか＝それ以外）があり、
