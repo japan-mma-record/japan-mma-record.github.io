@@ -31,6 +31,8 @@ def meth(s):
     if not m:
         return ''
     a, x, y = m.group(1).lower(), m.group(2), m.group(3)
+    if a in ('points', 'advantages') and int(x) < int(y):   # 写しの数字は勝者が先とは限らない（「Points, 0–3」で左の選手の勝ち）。ポイント・アドバンテージの勝ちは勝者の数が多いので、多い方を先に（作業8 2027-01-01）
+        x, y = y, x
     return {'points': f'ポイント{x}-{y}', 'submission': '一本', 'decision': 'レフェリー判定', 'dq': '反則', 'advantages': f'アドバンテージ{x}-{y}'}.get(a, '')
 def fix_row(r):
     """写しの読み違い（作業8 2026-12-30）：相手の欄に、同じ区分の「X No Show, 0–0 Match 2 A def. B … Match 3 W def. L」が続けて入っている行は、

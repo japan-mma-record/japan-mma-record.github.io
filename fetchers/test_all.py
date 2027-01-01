@@ -3221,3 +3221,20 @@ _wv = _ns53['winner_first_votes']
 assert [_wv(x) for x in ('判定 19-20 18-20 18-19', '判定 20-18 20-18 20-19', '判定 20-19 19-20 20-19', '判定0-3', '判定3-0（18-20・18-20・18-20）', '判定 30-27', '判定2-1 (19-19 x3)', '一本')] == \
     ['判定20-19 20-18 19-18', '判定 20-18 20-18 20-19', '判定 20-19 19-20 20-19', '判定3-0', '判定3-0（18-20・18-20・18-20）', '判定30-27', '判定2-1 (19-19 x3)', '一本']
 print('判定の数字を勝った側を先に（winner_first_votes） ok（作業5）')
+
+# 柔術・グラップリングの「ポイントx-y」は勝った側を先に（build.py の最後の段。作業8 2027-01-01）：作ったサイトに、勝者がいて負けた側の数が先の試合が無いこと。
+# 区分名に英語の残り（bjj.space の写しの「(30+) / Blue / Feather」）が無いこと
+_p = os.path.join(here, '..', '_site', 'data', 'bouts.json')
+if os.path.exists(_p):
+    import json as _json
+    _B = _json.load(open(_p, encoding='utf-8'))
+    _bad = [(_k, _b0[0], _b0[6]) for _k, _bl in _B.items() for _b0 in _bl if len(_b0) > 11 and _b0[11] in ('柔術', 'グラップリング') and _b0[5] in (1, 2)
+            and (_m0 := re.fullmatch(r'ポイント(\d+)-(\d+)(?:[・ ]アドバンテージ ?\d+-\d+)?(?:（延長）)?', str(_b0[6]))) and int(_m0[1]) < int(_m0[2])]
+    assert not _bad, _bad[:5]
+    _bad = [(_k, _b0[0], _b0[9]) for _k, _bl in _B.items() for _b0 in _bl if len(_b0) > 11 and _b0[11] in ('柔術', 'グラップリング') and re.search(r'\(\d+\+\) / [A-Z]', _b0[9] or '')]
+    assert not _bad, _bad[:5]
+    print('柔術のポイントの数を勝った側を先に・区分名の英語の残り ok（作業8）')
+sys.path.insert(0, os.path.join(here, '..'))
+from divja import div_ja as _dj8
+assert _dj8('Juvenile boys / -69 kg (Light) / White / Juvenile 1 & 2') == 'ジュブナイル白帯 ライト級' and _dj8('Male / Master 1 (30+) / Blue / Feather') == 'マスター1青帯 フェザー級'
+print('区分名のかっこの中の階級（div_ja） ok（作業8）')

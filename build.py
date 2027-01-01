@@ -2626,7 +2626,8 @@ def load():
                     _i = next((i for i, ch in enumerate(_w) if (_d := _d + (ch in '（(') - (ch in '）)')) == 0 and ch == '・'), -1)
                     w0, rest = (_w[:_i], _w[_i + 1:]) if _i >= 0 else (_w, '')
                     w1 = div_ja(w0)
-                    if re.search(r'[（(]', w0) and w1 != w0 and not re.search(r'[（(]', w1):   # かっこの中のことば（区分の説明）は残す
+                    # 英語だけの区分（bjj.space の写しの「Male / Master 1 (30+) / Blue / Feather」）は、かっこから後ろの英語を足さない（前は「マスター1青帯 フェザー級(30+) / Blue / Feather」になり、同じ大会の同じ区分が2つに分かれていた 246試合。作業8 2027-01-01）
+                    if re.search(r'[（(]', w0) and w1 != w0 and not re.search(r'[（(]', w1) and re.search(r'[ぁ-んァ-ヶ一-龥]', w0):   # かっこの中のことば（区分の説明）は残す
                         w1 += w0[re.search(r'[（(]', w0).start():]
                     b['weight'] = w1 + ('・' + rest if rest else '')
             elif (events.get(k) or {}).get('promotion') in KARATE:   # 極真は区分（男子・女子）をそのまま残す（作業K）
@@ -5752,6 +5753,11 @@ def main():
                 if _x and int(_x[3]) < int(_x[4]):
                     r[6] = f'{_x[1]}{_x[2]}{_x[4]}-{_x[3]}' + str(r[6])[_x.end():]
                 r[6] = methods.winner_first_scores(str(r[6]))
+                # 柔術の「ポイント2-4」（勝者がいて、負けた側の数が先）も勝った側を先に。ポイントの勝ちは勝者の数が多い。アドバンテージが続く形は両方の組を一緒に入れ替える
+                # （JJFJ の表の写し・シュートボクシングのアマなどの 約570試合が選手の並びの順で、ほかの大会の「勝者が先」と混ざっていた。作業8 2027-01-01）
+                _pt = re.fullmatch(r'ポイント(\d+)-(\d+)(?:([・ ])アドバンテージ( ?)(\d+)-(\d+))?(（延長）)?', str(r[6]))
+                if _pt and int(_pt[1]) < int(_pt[2]) and len(r) > 11 and r[11] in ('柔術', 'グラップリング'):   # アマ修斗の昔の MMA の「ポイント」は触らない
+                    r[6] = f'ポイント{_pt[2]}-{_pt[1]}' + (f'{_pt[3]}アドバンテージ{_pt[4]}{_pt[6]}-{_pt[5]}' if _pt[5] else '') + (_pt[7] or '')
     write_json('bouts.json', bout_out)
     # 画面を速くするため、試合の記録を分けて書く（管理者の指示 2026-12-11「ページの記録の読み込みも遅い」）
     #   data/b/<年>.json … その年の大会の全試合（大会のページで使う）

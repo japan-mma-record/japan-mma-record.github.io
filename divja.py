@@ -199,7 +199,8 @@ def div_ja(raw):
             return r if re.search(r'級|kg|クラス', r) else (r + ' 階級別').strip()
         return ja_canon(s)
     kg = (re.search(r'\(([^)]*(?:kg|lb)[^)]*)\)', s, re.I) or [None, ''])[1]
-    t = re.sub(r'\([^)]*\)', ' ', s)
+    # かっこの中が階級の名前だけのもの（bjj.space の写しの「Juvenile boys / -69 kg (Light) / White」）は階級として読む（前は落ちて「ジュブナイル白帯」だけになっていた。作業8 2027-01-01）
+    t = re.sub(r'\(([^)]*)\)', lambda x: ' ' + x.group(1) + ' ' if re.fullmatch(r'\s*(?:rooster|light[\s-]*feather|feather|light|middle|medium[\s-]*heavy|heavy|super[\s-]*heavy|ultra[\s-]*heavy)\s*', x.group(1), re.I) else ' ', s)
     fem = re.search(r'\b(female|feminino|wom[ae]n)\b', t, re.I)
     # 「White Blue Purple」のように帯が並ぶもの（ASJJF の柔術甲子園などの合同の区分）は「白/青/紫帯」（作業D 2026-12-14。前は最初の帯だけ）
     _bs = sorted((m.start(), j) for j, r in EBELT for m in re.finditer(r, t, re.I))
