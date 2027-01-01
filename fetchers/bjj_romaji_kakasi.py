@@ -9,7 +9,8 @@ bjj_romaji_pages.py は公式の読み（bjj_readings.tsv など）がある漢�
 使い方：build のあとに python3 fetchers/bjj_romaji_kakasi.py。出た行を目で見て data/bjj_same_page.tsv に足す。
   python3 fetchers/bjj_romaji_kakasi.py flow … 同じ大会に出ていない組（bjj_romaji_flow.py の読みを pykakasi にしたもの）
   python3 fetchers/bjj_romaji_kakasi.py near … 同じ所属（柔術の入賞か、総合・グラップリングなどの試合）の漢字の選手で、読みが同じか近いのが1人だけの組
-  （漢字の読みは pykakasi の1つだけなので、名の読み方が違うもの〔大翔＝Hiroto など〕は出ない。同じ読みが2人以上・所属が合わないものは出さない）
+  python3 fetchers/bjj_romaji_kakasi.py yomi … near と同じだが、漢字の読みをサイトの公式の読みに出てくる姓・名の読みの組み合わせで作る
+  （near の漢字の読みは pykakasi の1つだけなので、名の読み方が違うもの〔大翔＝Hiroto など〕は出ない。同じ読みが2人以上・所属が合わないものは出さない）
 """
 import contextlib, io
 with contextlib.redirect_stdout(io.StringIO()):
@@ -176,3 +177,52 @@ def near():
 
 if 'near' in sys.argv:
     near()
+
+
+def yomi_dict():
+    """python3 fetchers/bjj_romaji_kakasi.py yomi … 漢字の姓・名の読みを、サイトの公式の読み（bjj_readings.tsv・auto/jbjjf/readings.tsv）に出てくる
+    読みの組み合わせから作り（「大翔」＝hiroto・「元」＝hajime など。姓の分け目は pykakasi の読みが姓の読みと同じところ）、
+    同じ所属（柔術の入賞か試合）の漢字の選手で、その読みがローマ字と同じのが1人だけの組を出す（pykakasi の読みと同じものは near で出るので出さない）。
+    目で見て、帯・年齢・階級が続くものだけ data/bjj_same_page.tsv に書く（作業10 2027-01-02）"""
+    pk = lambda s: EL.rn(''.join(x['hepburn'] for x in kk.convert(s)))
+    SUR = collections.defaultdict(set); GIV = collections.defaultdict(set)
+    KAN = re.compile(r'^[一-龥々ヶ]+$')
+    for fn in ('bjj_readings.tsv', 'auto/jbjjf/readings.tsv', 'en_links.tsv'):
+        for r in EL.tsv(fn):
+            n = re.sub(r'[\s　]', '', r['name_ja']); t = [EL.rn(x) for x in (r.get('reading') or r.get('name_en') or '').split() if EL.rn(x)]
+            if len(t) != 2 or not KAN.match(n):
+                continue
+            for k in range(1, len(n)):
+                p, q = n[:k], n[k:]
+                for a, b in ((t[1], t[0]), (t[0], t[1])):
+                    if pk(p) == a:
+                        SUR[p].add(a); GIV[q].add(b)
+    GY = gyms_all(); CC = {}
+
+    def cands(j):
+        n = re.sub(r'[\s　・]', '', F[j][0])
+        if not KAN.match(n):
+            return set()
+        return {tuple(sorted((s, g))) for k in range(1, len(n)) for s in SUR.get(n[:k], set()) | {pk(n[:k])} for g in GIV.get(n[k:], ())}
+    for i, v in rec.items():
+        n = F.get(i, [''])[0]
+        if not n or JP.search(n) or n in old:
+            continue
+        ws = [EL.rn(x) for x in re.split(r'[\s　]+', n) if EL.rn(x)]
+        if len(ws) != 2:
+            continue
+        c = set()
+        for g in {EL.canon(r[3]) for r in v} - NG:
+            for j in GY[g]:
+                if j not in CC:
+                    CC[j] = cands(j)
+                if tuple(sorted(ws)) in CC[j]:
+                    c.add(j)
+        if len(c) == 1:
+            j = c.pop()
+            if pk(re.sub(r'[\s　・]', '', F[j][0])) not in (ws[0] + ws[1], ws[1] + ws[0]):
+                print(n, F[j][0], sorted(v)[0][:3], sorted(v)[-1][:4], sorted(rec.get(j, [('', '', '', '')]))[-1][:4], sep='|')
+
+
+if 'yomi' in sys.argv:
+    yomi_dict()
