@@ -9,6 +9,7 @@ python3 build.py のあとに実行する（_site の選手・大会・入賞者
   python3 fetchers/bjj_same_candidates.py final  … トーナメント表の決勝の勝ち負けと、入賞者の一覧の優勝・準優勝が違う区分（data/bjj_podium_conflicts.tsv に書く。
                                                    名前が違うだけの同じ人は data/bjj_same_page.tsv〔選手ページの名前どうし〕に、本当に食い違うものは公式で確かめる）
   python3 fetchers/bjj_same_candidates.py gym    … 読みが同じジムの名前（ローマ字とカタカナ・漢字）。要 pykakasi
+  python3 fetchers/bjj_same_candidates.py spell  … ローマ字どうしで、つづりが少し違うだけの2ページ（同じジム。Rogerio Morino／Morino Rojerio など。作業10 2027-01-01）
 
 どちらも、合わせたときに ①帯が下がらない ②生まれ年の幅が食い違わない（キッズとマスターなど） ③男女が合う ④階級が2つより離れない
 ⑤同じ大会に両方の名前で出ていない ものだけを出す。「middle」は、その語の入った名前の選手ページがサイトに5つより多いときは出さない（よくある名前）。
@@ -183,6 +184,54 @@ def main(mode):
                 if ratio(k, k2) >= 0.92:
                     n += 1
                     print(t, cnt[t], e, cnt[e], f'同じ選手{len(pers[t] & pers[e])}人', sep='\t')
+    elif mode == 'spell':
+        # ローマ字どうしで、つづりが少し違うだけの2ページ（Fernando Sellegato と Fernando Celegato など。姓と名の順番・長音・1字の書き違い）。
+        # 所属がそのままの書き方で同じ・帯と年齢と階級が続く・同じ大会に両方が出ていないものだけ（作業10 2027-01-01 38回目）。出た組は目で見て data/bjj_same_page.tsv へ
+        def nz(x):
+            x = unicodedata.normalize('NFKD', x.lower()).encode('ascii', 'ignore').decode()
+            for a1, b1 in (('ou', 'o'), ('oh', 'o'), ('uu', 'u'), ('shi', 'si'), ('chi', 'ti'), ('tsu', 'tu'), ('ge', 'je'), ('gi', 'ji'), ('ph', 'f'), ('y', 'i'), ('c', 'k'), ('ss', 's')):
+                x = x.replace(a1, b1)
+            return re.sub(r'(.)\1+', r'\1', x)
+        def ed(x, y):
+            d = list(range(len(y) + 1))
+            for i, cx in enumerate(x, 1):
+                p, d[0] = d[0], i
+                for j, cy in enumerate(y, 1):
+                    p, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, p + (cx != cy))
+            return d[-1]
+        R = {}
+        for f, v in by.items():
+            if f in F and f.startswith('n') and not JA.search(F[f][0]):
+                w = sorted(nz(x) for x in re.findall(r"[A-Za-zÀ-ÿ'-]+", F[f][0]) if len(x) > 1)
+                if len(w) >= 2 and len(''.join(w)) >= 8:
+                    R[f] = w
+        full = {f: {tk(p[6]) for p in v if p[6] and tk(p[6]) not in ('other', 'free', 'フリー')} for f, v in by.items()}
+        gx = collections.defaultdict(set)
+        for f in R:
+            for g in full[f]:
+                gx[g].add(f)
+        seen = set()
+        for g, fs in gx.items():
+            fs = sorted(fs)
+            if len(fs) > 3000:
+                continue
+            for i, a in enumerate(fs):
+                for b in fs[i + 1:]:
+                    if (a, b) in seen or len(R[a]) != len(R[b]):
+                        continue
+                    seen.add((a, b))
+                    A, B = list(R[a]), list(R[b])
+                    diff = []
+                    for x in A:
+                        if x in B:
+                            B.remove(x)
+                        else:
+                            diff.append(x)
+                    if len(diff) > 1 or (diff and (min(len(diff[0]), len(B[0])) < 4 or ed(diff[0], B[0]) > (1 if len(diff[0]) < 7 else 2))):
+                        continue
+                    if fits(by[a], by[b]):
+                        n += 1
+                        print(a, show(a), b, show(b), sep='\t')
     elif mode == 'middle':
         K = {f: {w for w in {words(p[5]) for p in v if not JA.search(p[5])} if len(w) >= 2} for f, v in by.items()}
         ix = collections.defaultdict(set)
