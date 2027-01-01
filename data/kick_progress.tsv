@@ -1,20 +1,20 @@
 団体	大会数	試合数	期間	出典	取り込み	残り・メモ
-K-1 WGP	（自動）	（自動）	2014-	img.k-1.co.jp/k-1wgp/result	fetchers/k1group.py（毎週水曜）	2014年より前の K-1（旧 K-1）は既存のデータ。2026-12-25 作業3：公式の結果ページ 368大会 4,287試合のうち 4,236試合がサイトに同じ2人の名前である。残り51試合も名前の書き方違いでサイトにあり、抜けは無かった（data/team/work/k1_event_counts.tsv）。結果ページの名前のリンク先の公式の選手番号を fighter_ids.tsv に取り、同じ選手番号で書き方の違う名前の試合 143 を bout_ids.tsv で1つの選手ページにつないだ（data/team/work/k1_name_variants.tsv）
-Krush・Krush-EX	（自動）	（自動）	2009-	img.k-1.co.jp/krush/result・krush-ex/result	fetchers/k1group.py（毎週水曜）	
-シュートボクシング	（自動）	（自動）	2010-	shootboxing.org	fetchers/shootboxing.py（毎週水曜）	2009年以前は data/sb_progress.tsv
-RISE	346	3449	2003-2026	rise-rc.com/result/（2003年の R.I.S.E. から全大会）	fetchers/rise.py（毎週水曜、90回目）	RISE Nova（アマチュア）は入れていない
-KNOCK OUT	79	730	2021-2026	knockoutkb.com/events	fetchers/knockout.py（毎週水曜、90回目）	2016〜2020年は eFight のタグ knock-out の試合結果の記事（92回目に2017年ごろの古い形の記事も読めるようにした：vol.1 など）と BOUTREVIEW（2018年〜）、バトル・ニュースの記事（vol.0・vol.2、fetchers/battlenews_kick.py）。残りは vol.4（2017年8月20日）・KING OF KNOCK OUT 2017（12月10日、eFight には試合ごとの記事 result_s- だけ）・2019〜2020年の一部
-REBELS	4	46	-2020	eFight のタグ rebels の試合結果の記事（旧公式 rebels.co.jp は別の会社のサイトになった）	fetchers/efight_kick.py（毎週水曜、90回目）	2021年以降は KNOCK OUT（REBELS SERIES）として入る。eFight に記事の無い大会は残り
-NJKF	249	2711	2009-2026	njkf.info（WordPress の記事。試合結果・result2009〜）	fetchers/njkf.py（毎週水曜、90回目）	印の無い記事（2021年の岡山のレポートなど）・2008年以前は無い
-新日本キックボクシング協会	117	1405		eFight のタグ「新日本キック」の試合結果の記事（公式 shinnihonkickboxing.com に結果のページ無し）	fetchers/efight_kick.py（毎週水曜、90回目）	eFight に記事の無い大会は残り
-NKB（日本キックボクシング連盟）	49	538	2019-2026	nkb-r.com/main（WordPress の記事）	fetchers/nkb.py（毎週水曜、90回目）	2018年以前は公式サイトに無い
-J-NETWORK	96	1213		eFight のタグ j-network の試合結果の記事（公式サイトが無くなった）	fetchers/efight_kick.py（毎週水曜、90回目）	eFight に記事の無い大会は残り
-Bigbang	69	932	2010-2026	bigbang-kick.com/result/	fetchers/bigbang.py（毎週水曜、90回目）	アマチュア大会は入れていない
-HOOST CUP	50	695	2014-2026	hoostcup.com/13fight/（2014年から。2022年11月より前は古い形のページ）	fetchers/hoostcup.py（毎週水曜、90回目。古い形は97回目）	
-DEEP☆KICK	105	1355	2009-2026	deep-kick.com/result/	fetchers/deepkick.py（毎週水曜、90回目）	フルコンタクト空手の試合は入れない
-ジャパンキックボクシング協会	49	313	2019-2026	jka-japan-kickboxing-association.jp/result/	fetchers/jka.py（毎週水曜、90回目）	2018年以前は公式に無い
-MA日本キック（MAJKF）	88	919		eFight のタグ majapankick の試合結果の記事（公式 ma-kickboxing.com に結果の一覧は無い）	fetchers/efight_kick.py（毎週水曜、90回目）	
-WPMF日本・KHAOS	13・9	160・67		eFight のタグ wpmf・khaos の試合結果の記事	fetchers/efight_kick.py（毎週水曜、90回目）	
+K-1 WGP	（自動）	（自動）	2014-	img.k-1.co.jp/k-1wgp/result	fetchers/k1group.py（毎週水曜）	2014年より前の K-1（旧 K-1）は既存のデータ。2026-12-25 作業3：公式の結果ページ 368大会 4,287試合のうち 4,236試合がサイトに同じ2人の名前である。残り51試合も名前の書き方違いでサイトにあり、抜けは無かった（data/team/work/k1_event_counts.tsv）。結果ページの名前のリンク先の公式の選手番号を fighter_ids.tsv に取り、同じ選手番号で書き方の違う名前の試合 143 を bout_ids.tsv で1つの選手ページにつないだ（data/team/work/k1_name_variants.tsv）。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）309大会・3393試合
+Krush・Krush-EX	（自動）	（自動）	2009-	img.k-1.co.jp/krush/result・krush-ex/result	fetchers/k1group.py（毎週水曜）	2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）278大会・2902試合
+シュートボクシング	（自動）	（自動）	2010-	shootboxing.org	fetchers/shootboxing.py（毎週水曜）	2009年以前は data/sb_progress.tsv。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）359大会・2805試合
+RISE	346	3449	2003-2026	rise-rc.com/result/（2003年の R.I.S.E. から全大会）	fetchers/rise.py（毎週水曜、90回目）	RISE Nova（アマチュア）は入れていない。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）339大会・3327試合
+KNOCK OUT	79	730	2021-2026	knockoutkb.com/events	fetchers/knockout.py（毎週水曜、90回目）	2016〜2020年は eFight のタグ knock-out の試合結果の記事（92回目に2017年ごろの古い形の記事も読めるようにした：vol.1 など）と BOUTREVIEW（2018年〜）、バトル・ニュースの記事（vol.0・vol.2、fetchers/battlenews_kick.py）。残りは vol.4（2017年8月20日）・KING OF KNOCK OUT 2017（12月10日、eFight には試合ごとの記事 result_s- だけ）・2019〜2020年の一部。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）106大会・997試合
+REBELS	4	46	-2020	eFight のタグ rebels の試合結果の記事（旧公式 rebels.co.jp は別の会社のサイトになった）	fetchers/efight_kick.py（毎週水曜、90回目）	2021年以降は KNOCK OUT（REBELS SERIES）として入る。eFight に記事の無い大会は残り。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）74大会・962試合
+NJKF	249	2711	2009-2026	njkf.info（WordPress の記事。試合結果・result2009〜）	fetchers/njkf.py（毎週水曜、90回目）	印の無い記事（2021年の岡山のレポートなど）・2008年以前は無い。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）391大会・4025試合
+新日本キックボクシング協会	117	1405		eFight のタグ「新日本キック」の試合結果の記事（公式 shinnihonkickboxing.com に結果のページ無し）	fetchers/efight_kick.py（毎週水曜、90回目）	eFight に記事の無い大会は残り。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）323大会・3783試合
+NKB（日本キックボクシング連盟）	49	538	2019-2026	nkb-r.com/main（WordPress の記事）	fetchers/nkb.py（毎週水曜、90回目）	2018年以前は公式サイトに無い。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）208大会・1924試合
+J-NETWORK	96	1213		eFight のタグ j-network の試合結果の記事（公式サイトが無くなった）	fetchers/efight_kick.py（毎週水曜、90回目）	eFight に記事の無い大会は残り。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）244大会・3051試合
+Bigbang	69	932	2010-2026	bigbang-kick.com/result/	fetchers/bigbang.py（毎週水曜、90回目）	アマチュア大会は入れていない。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）82大会・1020試合
+HOOST CUP	50	695	2014-2026	hoostcup.com/13fight/（2014年から。2022年11月より前は古い形のページ）	fetchers/hoostcup.py（毎週水曜、90回目。古い形は97回目）	2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）59大会・822試合
+DEEP☆KICK	105	1355	2009-2026	deep-kick.com/result/	fetchers/deepkick.py（毎週水曜、90回目）	フルコンタクト空手の試合は入れない。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）123大会・1033試合
+ジャパンキックボクシング協会	49	313	2019-2026	jka-japan-kickboxing-association.jp/result/	fetchers/jka.py（毎週水曜、90回目）	2018年以前は公式に無い。2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）37大会・388試合
+MA日本キック（MAJKF）	88	919		eFight のタグ majapankick の試合結果の記事（公式 ma-kickboxing.com に結果の一覧は無い）	fetchers/efight_kick.py（毎週水曜、90回目）	2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）342大会・3082試合
+WPMF日本・KHAOS	13・9	160・67		eFight のタグ wpmf・khaos の試合結果の記事	fetchers/efight_kick.py（毎週水曜、90回目）	2027-01-01 作業1：今のサイトのこの団体の全部の大会（全期間・キックの試合のある大会）27大会・340試合
 NKB の2018年以前	44	455	-2018	eFight のタグ nkb の試合結果の記事	fetchers/efight_kick.py	
 K-1甲子園・ジャパンキックの2018年以前・INNOVATION	1・0・107	28・0・1139		eFight のタグ K-1甲子園・ジャパンキック・イノベーション の試合結果の記事	fetchers/efight_kick.py	
 全日本キック（AJKF、全日本キックボクシング連盟）	94	664	2000-2009	古い BOUTREVIEW のレポート（report/kick/・data/reports/・data/reports05/）	fetchers/boutreview_old_kick.py（91回目、一度だけ）	1999年のページ（表の形が違う）・2010年（AJKF の最後の年）、reports05 の住所が分からない大会は残り。J-KICK は J-NETWORK の大会の名前（「J-KICK 2018」「Kick Squad」など）なので J-NETWORK に入っている
