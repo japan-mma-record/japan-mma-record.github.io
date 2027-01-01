@@ -214,7 +214,9 @@ def from_deep(now):
         if not name or not d:
             continue
         i = next((k for k, l in enumerate(L) if '【対戦カード】' in l), 0)
-        j = next((k for k in range(i + 1, len(L)) if L[k].startswith('【')), len(L))
+        # 「【決定対戦カード】」「【全対戦カード】」「【追加対戦カード】」の見出しも（DEEP 136 IMPACT・DEEP JEWELS 56 のカードが 0 だった。作業9 の受け箱 784。作業5 2027-01-01）
+        i = i or next((k for k, l in enumerate(L) if re.match(r'^【[^】]{0,8}(?:対戦)?カード[^】]{0,8}】', l) and '結果' not in l), 0)
+        j = next((k for k in range(i + 1, len(L)) if L[k].startswith('【') and not re.match(r'^【[^】]{0,8}(?:対戦)?カード[^】]{0,8}】', L[k])), len(L))
         cards = [c for c in cards_from_lines(L[i:j]) if not re.search(r'アマチュア', c[2])] if i else []
         res.append(ev(d, name, venue, 'DEEP JEWELS' if re.search('JEWELS', name) else 'DEEP', u, cards))
     return res
@@ -556,6 +558,25 @@ def cancel_cards(lst):
                         c.append('【中止】')
 
 
+def add_cards(lst):
+    """取り込みの出典（eFight など）にまだ無い、公式で決まった追加・変更のカード（data/upcoming_add.tsv：date, event, fighter1, fighter2, label, source）を
+    その日の大会（event の字が大会名に入っているもの）に足す。同じ2人のカードがもうあれば足さない（作業9 の受け箱 769。作業5 2027-01-01）"""
+    p = os.path.join(os.path.dirname(UP), 'upcoming_add.tsv')
+    if not os.path.exists(p):
+        return
+    k = lambda x: re.sub(r'[\s・･]', '', x or '')
+    with open(p, encoding='utf-8') as fp:
+        rows = [l.rstrip('\n').split('\t') for l in fp][1:]
+    for r in rows:
+        if len(r) < 5 or not r[0]:
+            continue
+        for e in lst:
+            if e.get('d') == r[0] and r[1] and k(r[1]) in k(e.get('n')):
+                cs = e.setdefault('c', [])
+                if not any({k(r[2]), k(r[3])} == {k(c[0]), k(c[1])} for c in cs if len(c) >= 2):
+                    cs.append([r[2], r[3], r[4]])
+
+
 def run(dry=False):
     now = datetime.datetime.now(JST)
     today = now.strftime('%Y-%m-%d')
@@ -610,6 +631,7 @@ def run(dry=False):
         if tv:
             e['tv'] = tv
     merged.sort(key=lambda e: (e['d'], e.get('p') or '', e.get('n') or ''))
+    add_cards(merged)
     cancel_cards(merged)
     if not dry:
         with open(UP, 'w', encoding='utf-8') as fp:

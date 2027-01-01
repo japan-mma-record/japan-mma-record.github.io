@@ -537,6 +537,13 @@ def add_sherdog_overseas(events, bouts, fighters, site=None, today=None):
             o2p[(sev.get(r['sd_event']) or {}).get('org')][events[r['event_id']].get('promotion')] += 1
     # 結んだ試合が1つだけの大会は、その団体の大会（ONE など）と分かるときだけ同じ大会とみなす（名前の似た別の試合に当たっていることがある）
     mapped, linked = {}, {(r['sd_event'], frozenset((r['f1_url'], r['f2_url']))) for r in read_tsv(os.path.join(sd, 'bout_map.tsv'))}
+    # 試合番号 0（空）の結びだけの試合。前のビルドでこの段が「このサイトの大会に足した」試合（番号が空）を sherdog_match.py が番号 0 で結んだもの
+    # だと、次のビルドで足さなくなって消え、次の取り込みで結びが消えてまた足される、の行ったり来たりになる（作業4 の受け箱 779。19試合）。
+    # 結んだ大会（mapped）の試合なら足す側に回し、二重はいつもの busy()・seen() で防ぐ（作業5 2027-01-01 55回目）
+    _lk0 = collections.defaultdict(set)
+    for r in read_tsv(os.path.join(sd, 'bout_map.tsv')):
+        _lk0[(r['sd_event'], frozenset((r['f1_url'], r['f2_url'])))].add(r['match_no'] in ('', '0') and not r['event_id'].startswith('sd'))
+    linked0 = {k for k, v in _lk0.items() if v == {True}}
     for u, c in m2.items():
         (k, n), = c.most_common(1)
         if n >= 2 or o2p[(sev.get(u) or {}).get('org')].most_common(1)[0] == (events[k].get('promotion'), o2p[(sev.get(u) or {}).get('org')][events[k].get('promotion')]) and sum(o2p[(sev.get(u) or {}).get('org')].values()) >= 20:
@@ -619,7 +626,7 @@ def add_sherdog_overseas(events, bouts, fighters, site=None, today=None):
             loc = e.get('location') or ''
             jp = re.search(r'Japan|Nagoya|Tokyo|Osaka|Aichi|Yokohama|Fukuoka', loc)   # 「Nagoya Congress Center, Nagoya, Aichi, United States」（HEAT 28）のように国だけ間違っているものがある
             eid = 'sd' + (re.search(r'-(\d+)$', u) or [None, ''])[1]
-            if not re.match(r'\d{4}-\d\d-\d\d$', d) or d > last or not loc or jp or eid == 'sd' or events.get(eid) or (u, frozenset((r['url'], ou))) in linked:
+            if not re.match(r'\d{4}-\d\d-\d\d$', d) or d > last or not loc or jp or eid == 'sd' or events.get(eid) or (u, frozenset((r['url'], ou))) in linked and not ((u, frozenset((r['url'], ou))) in linked0 and u in mapped):
                 continue
             if re.search(r'Ultimate-Fighter-Season|Road-to-UFC-Japan', u):
                 continue   # 番組の中のエキシビション（プロの戦績に数えない）
@@ -5762,6 +5769,9 @@ def main():
                 _pt = re.fullmatch(r'ポイント(\d+)-(\d+)(?:([・ ])アドバンテージ( ?)(\d+)-(\d+))?(（延長）)?', str(r[6]))
                 if _pt and int(_pt[1]) < int(_pt[2]) and len(r) > 11 and r[11] in ('柔術', 'グラップリング'):   # アマ修斗の昔の MMA の「ポイント」は触らない
                     r[6] = f'ポイント{_pt[2]}-{_pt[1]}' + (f'{_pt[3]}アドバンテージ{_pt[4]}{_pt[6]}-{_pt[5]}' if _pt[5] else '') + (_pt[7] or '')
+                # 判定の採点の書き方の揺れ（「判定3-0 (30-28,30-29,30-27)」「延長判定（2-1 10:9/9:10/10:9）」「判定3-0 ※三者共に10-8」など 約200試合）を
+                # ほかの試合と同じ「判定3-0（30-28・30-29・30-27）」に。勝者のいる試合だけ（作業5 2027-01-01 55回目。methods.judge_shape）
+                r[6] = methods.judge_shape(r[6])
     write_json('bouts.json', bout_out)
     # 画面を速くするため、試合の記録を分けて書く（管理者の指示 2026-12-11「ページの記録の読み込みも遅い」）
     #   data/b/<年>.json … その年の大会の全試合（大会のページで使う）

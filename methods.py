@@ -957,3 +957,41 @@ def winner_first_scores(t):
         out.append(rest[last:p.start()] + p[3] + p[2] + p[1])
         last = p.end()
     return head + ''.join(out) + rest[last:]
+
+
+_JS_ONE = r'(?:([A-CＡ-Ｃ])\s*[:：]\s*|([ぁ-んァ-ヶ一-龥々ー]{1,6})(?=\d))?(\d{1,3})\s*[-－:：]\s*(\d{1,3})(?!\d)'
+_JS_LIST = re.compile(r'^\s*' + _JS_ONE + r'(?:\s*(?:[,，、/／・.]|\s)\s*' + _JS_ONE + r'){1,4}\s*[.．]?\s*$')
+
+
+def _js_items(body):
+    """「30-28,30-29,30-27」「A:20-18 B:20-18 C:20-18」「30:26 30:26 30:27」「岩永30-29/中川30-30/井上30-29」「30-27.29-28.29-28.」を
+    [('', 30, 28), …] に。ジャッジの頭文字 A・B・C は外し、名前は残す。小数の採点・ほかの言葉があれば None"""
+    if not _JS_LIST.match(body):
+        return None
+    return [(x[2] or '', int(x[3]), int(x[4])) for x in re.finditer(_JS_ONE, body)]
+
+
+def judge_shape(m):
+    """判定の採点の書き方の揺れを「判定3-0（30-28・30-29・30-27）」の形にそろえる（ビルドの最後の段。作業5 2027-01-01 55回目）。
+    「判定3-0 (30-28,30-29,30-27)」「判定3-0（A:20-18 B:20-18 C:20-18）」「判定(30:26 30:26 30:27)」「判定3-0 ※30-27.29-28.29-28.」
+    「判定（3-0：29-26、29-27、29-26）」「延長判定（2-1 10:9/9:10/10:9）」（Krush）「判定2－0 ※10－9、10－9、10－10」「判定3-0 ※3者とも20－18」など。
+    票の数が無い形は、3人とも同じ向きのときだけ「判定3-0」を足す。マスト・減点・小数の採点などほかの言葉がある形は触らない。"""
+    t = str(m or '')
+    if '判定' not in t or '.5' in t:
+        return m
+    x = re.fullmatch(r'((?:延長|再延長|負傷|本戦|テクニカル)?判定)\s*(\d)\s*[-－]\s*(\d)\s*※?\s*(?:三者|3者|３者)(?:とも|共に)\s*(\d{1,2})\s*[-－]\s*(\d{1,2})', t)
+    if x:
+        return f'{x[1]}{x[2]}-{x[3]}（三者とも{x[4]}-{x[5]}）'
+    x = re.fullmatch(r'((?:延長|再延長|負傷|本戦|テクニカル)?判定)\s*(?:(\d)\s*[-－]\s*(\d)\s*(?:[(（]\s*(.+?)\s*[)）]|※\s*(.+?))|[(（]\s*(\d)\s*[-－‐]\s*(\d)\s*(?:[：:]|\s)\s*(.+?)\s*[/／]?\s*[)）])', t)
+    if x:
+        head, v1, v2, body = x[1], x[2] or x[6], x[3] or x[7], x[4] or x[5] or x[8]
+        it = _js_items(body)
+        if it and len(it) in (3, 5) and ('(' in t or '（' in t or '※' in t or '－' in t):
+            return f'{head}{v1}-{v2}（' + '・'.join(f'{n}{a}-{b}' for n, a, b in it) + '）'
+        return m
+    x = re.fullmatch(r'((?:延長|再延長|負傷|本戦|テクニカル)?判定)\s*(?:[(（]\s*(.+?)\s*[)）]|(?=[A-C]\s*:)(.+))', t)
+    if x:
+        it = _js_items(x[2] or x[3])
+        if it and len(it) == 3 and (all(a > b for _, a, b in it) or all(a < b for _, a, b in it)):
+            return f'{x[1]}3-0（' + '・'.join(f'{n}{max(a, b)}-{min(a, b)}' for n, a, b in it) + '）'
+    return m
