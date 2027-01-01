@@ -4054,6 +4054,12 @@ def main():
                 _same = [str(b.get('match_no') or '0') for b in _bl if norm(r['name']) in (norm(b.get('fighter1')), norm(b.get('fighter2')))]
                 _why = ('その番号の試合にその名前が無い（同じ大会のその名前の試合の番号：' + '・'.join(_same) + '）') if _same else \
                     ('その名前の試合が大会に無い（名前が直された・試合が外された見込み）' if any(str(b.get('match_no') or '0') == str(r['match_no'] or '0') for b in _bl) else 'その番号の試合が無い・その名前の試合も無い')
+            if _bl:   # 付け先のページにもうつながっている試合があれば、直さなくてよい行と分かるように書く（作業5 2027-01-01 51回目）
+                _have = [str(b.get('match_no') or '0') for b in _bl if r['fighter_id'] in (b.get('fighter1_id'), b.get('fighter2_id'))]
+                if str(r['match_no'] or '0') in _have:
+                    _why = '害なし（その番号の試合はもう付け先のページ。名前の書き方が変わっただけ）'
+                elif _have:
+                    _why += '／同じ大会の試合 ' + '・'.join(_have) + ' はもう付け先のページ'
             _bidmiss.append(dict(r, why=_why))
     print(f'試合ごとに付け直した選手ページ: {nbid}・当たらなかった行: {len(_bidmiss)}（data/team/work/bout_ids_unmatched.tsv）')
     try:   # 決め事(be)：ビルドのたびに上書き（作業4 が毎回見て直す。作業5 2027-01-01）
