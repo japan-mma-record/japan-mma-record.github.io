@@ -2467,6 +2467,7 @@ def load():
         if k in _only and (_e.get('promotion') in _world or all(b.get('rule') == 'エキシビション' for b in bouts[k]) or any(norm(b[f]) in _on[_e.get('date')] for b in bouts[k] for f in ('fighter1', 'fighter2'))):
             DROPPED.append((k, events.get(k) or {}, len(bouts[k]), bouts[k][0]))
             del bouts[k]
+            EVDROPPED.setdefault(k, '載せない大会（海外の団体のキック・組技だけ／エキシビションだけ／同じ日の別の大会と同じ選手。dropped_events.tsv）')
     # 立ち技の団体（K-1・SHOOT BOXINGなど）の大会で、MMAルールの試合があったものは名前に（MMAルールあり）と付ける
     su = set(site.get('standup_promotions') or [])
     for k, bl in bouts.items():
@@ -2495,6 +2496,7 @@ def load():
         if not bouts[k]:
             bouts.pop(k, None)
             events.pop(k, None)
+            EVDROPPED.setdefault(k, 'ほかの大会と同じ試合ばかりで消した')
     # 相手の名前が「-」の試合（ASJJF の対戦表の空いた枠）は試合ではないので入れない（作業A 122回目）
     for k in bouts:
         if any((b.get('fighter1') or '').strip() == '-' or (b.get('fighter2') or '').strip() == '-' for b in bouts[k]):
@@ -2505,6 +2507,7 @@ def load():
         if not (x.get('fighter1') or '').strip():
             bouts.pop(k, None)
             events.pop(k, None)
+            EVDROPPED.setdefault(k, 'exclude.tsv で大会ごと外した')
         elif k in bouts:
             pair = frozenset((norm(x['fighter1']), norm(x['fighter2'])))
             n0 = len(bouts[k])
@@ -3310,6 +3313,7 @@ def load():
     hide = set(site.get('hidden_promotions') or [])
     for k in [k for k, e in events.items() if e.get('promotion') in hide]:
         events.pop(k, None); bouts.pop(k, None); PODIUM.pop(k, None)
+        EVDROPPED.setdefault(k, '公開を保留している団体（hidden_promotions）')
     # キックのアマチュアは載せない（管理者の指示 2026-12-19「キックのアマチュアは全て削除していい。今後も更新しなくていい」）。
     # MMA のアマチュアも、修斗・パンクラス・DEEP・JMMAF・MMA甲子園・RIZIN甲子園・アジア競技大会・BreakingDown・コンプリートファイティング・リングスアマチュアと
     # アマチュアシュートボクシングのほかは載せない（同 16:24）。kick_amateur_drop はアマチュアの団体のうち残すもの以外のすべて
@@ -3321,6 +3325,7 @@ def load():
         pk = events[k].get('promotion')
         if pk in kdrop:
             events.pop(k, None); bouts.pop(k, None); PODIUM.pop(k, None)
+            EVDROPPED.setdefault(k, f'載せないアマの団体（kick_amateur_drop：{pk}）')
             continue
         if pk in kkeep or k not in bouts:
             continue
@@ -3348,6 +3353,7 @@ def load():
             bouts[k] = L2
             if not L2 and not PODIUM.get(k):
                 events.pop(k, None); bouts.pop(k, None)
+                EVDROPPED.setdefault(k, 'アマの試合を外して試合が無くなった大会')
     # プロの団体の大会の中の、階級・題の欄に「アマチュアSルール」「アマチュアMMA」「アマ修斗」などとある MMA の試合（ルールが空＝プロの MMA）は
     # 「アマチュア（MMA）」にする（DEEP・DEEP JEWELS の大会の「アマチュアSルール」の試合が取り込みのたびにプロの MMA で入っていた。決め事(w)。作業5 36回目）
     _APR = set(site.get('amateur_promotions') or [])
@@ -3381,6 +3387,7 @@ SAMEID = {}
 PRO = {}
 SDCHG = []
 EVMERGED = {}   # 同じ日・同じ団体などでまとめた大会 → まとめ先の大会番号（作業8 2026-12-27）
+EVDROPPED = {}   # ビルドで消した大会 → 消した理由（bout_ids_unmatched.tsv の「大会が無い」に書く。作業5 2027-01-01 51回目）
 GYM_USED = set()   # 所属を当てた（大会, 名前）。使われなかった data/gyms.tsv の行は _site/data/gyms_unmatched.tsv
 GYM_ROWS = []
 URLDATES = collections.defaultdict(set)   # 取り込みの出典のページの住所 → 載っている大会の日付（1ページに何大会も載る出典を見分ける。作業B 10回目）
@@ -4041,7 +4048,8 @@ def main():
         if not _hit:
             _bl = bouts.get(r['event_id'])
             if _bl is None:
-                _why = '大会が無い'
+                # 消した理由が分かれば書く（アマの団体・exclude.tsv など。直す要らない行の見分けに。作業5 2027-01-01 51回目）
+                _why = '大会が無い' + (f'（{EVDROPPED[r["event_id"]]}）' if r["event_id"] in EVDROPPED else '')
             else:
                 _same = [str(b.get('match_no') or '0') for b in _bl if norm(r['name']) in (norm(b.get('fighter1')), norm(b.get('fighter2')))]
                 _why = ('その番号の試合にその名前が無い（同じ大会のその名前の試合の番号：' + '・'.join(_same) + '）') if _same else \
