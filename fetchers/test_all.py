@@ -71,6 +71,11 @@ assert any(r[1] == 'DEEP 135 IMPACT' and r[0] == '2026-12-13' for r in rows), ro
 assert upcoming.promo_of('DEEP 135 IMPACT') == 'DEEP' and upcoming.promo_of('DEEP☆KICK 81') == '' and upcoming.promo_of('PANCRASE 369') == 'パンクラス'
 v, c = upcoming.parse_efight_event(read('efight_event.html'))
 assert len(c) == 9 and c[0][0] == 'イリー・プロハースカ', c[:2]
+# RIZIN 公式の大会情報の一覧と大会ページ（2027年の大会が今後の予定に無かった。作業5 2027-01-02 58回目）
+_rl = upcoming.parse_rizin_list(read('rizin_event_list.html'))
+assert _rl[:4] == [['2027-05-29', '超RIZIN.7', ''], ['2027-04-24', 'RIZIN.56', ''], ['2027-03-27', 'RIZIN WORLD SERIES in HAWAII', ''], ['2027-03-06', 'RIZIN LANDMARK 17 in KAGAWA', 'https://jp.rizinff.com/_ct/17879214']], _rl[:4]
+v, c = upcoming.parse_rizin_event(read('rizin_landmark17.html'))
+assert v == 'あなぶきアリーナ香川' and [x[:2] for x in c] == [['トニー・ララミー', '伊藤裕樹'], ['イルホム・ノジモフ', '野村駿太'], ['カルシャガ・ダウトベック', '木村柊也'], ['萩原京平', '千春']] and c[0][2].startswith('フライ級タイトルマッチ'), (v, c)
 # 同じ日の昼・夜の2大会（DEEP OSAKA IMPACT 2026 6th・7th）に、番号の無い eFight の大会のカードを違う方へ入れない（作業8 2026-12-27）
 _ef = {'d': '2026-12-26', 'n': 'DEEP OSAKA IMPACT', 'p': 'DEEP', 'c': [['延命そら', '小川道的', ''], ['甲', '乙', '']], 'src': ['ef']}
 _m = upcoming.merge([], [('eFight', [_ef]), ('DEEP', [{'d': '2026-12-26', 'n': 'DEEP OSAKA IMPACT 2026 6th ROUND', 'p': 'DEEP', 'c': [['延命そら', '小川道的', '']], 'src': ['6']},
@@ -3257,6 +3262,7 @@ for _s55 in ('判定3-0 (30-28,30-28,30-27.5)', '判定（20-17、20-18、18-19�
     assert _m55.judge_shape(_s55) == _s55, _s55
 assert _m55.judge_shape('延長2回 判定3-0') == '延長2回判定3-0' and _m55.judge_shape('判定 エキストラポイント 1－0') == 'エキストラポイント1-0'
 assert _m55.judge_shape('延長判定勝ち') == '延長判定' and _m55.judge_shape('延長判定3-0 ※三者とも10-9（本戦29-29、29-30、29-28）') == '延長判定3-0（三者とも10-9。本戦29-29・29-30・29-28）'
+assert _m55.judge_shape('判定（28-26・28-25・28-25）') == '判定（28-26・28-25・28-25）'   # 票を外した行に票を作らない（作業1 の頼み）
 print('判定の採点の書き方の揺れ（judge_shape） ok（作業5）')
 # 会場の分からない日本王座・OPBF の試合を、同じ日の海外の会場の大会に入れない（build.py の BX_ABROAD。作業5 2027-01-01 54回目）
 _p54 = os.path.join(_root, '_site', 'data', 'events.json')

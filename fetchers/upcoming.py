@@ -10,7 +10,7 @@
   ・終わった大会は自動で消える
   ・今回読めなかった大会（サイトの不調など）も、前回の内容を残しておく
 """
-import datetime, json, os, re, urllib.parse, urllib.request
+import datetime, html, json, os, re, urllib.parse, urllib.request
 from common import fetch, text_lines, links, DATA
 
 UP = os.path.join(DATA, 'upcoming.json')
@@ -445,7 +445,79 @@ def from_gonkaku(now):
     return res
 
 
-SOURCES = [('eFight', from_efight), ('DEEP', from_deep), ('修斗', from_shooto), ('パンクラス', from_pancrase),
+RIZIN_LIST = 'https://jp.rizinff.com/_tags/%E5%A4%A7%E4%BC%9A%E6%83%85%E5%A0%B1'
+
+
+def parse_rizin_list(page):
+    """RIZIN 公式の「大会情報」の一覧（div.person：日付<br>大会名、ページがあれば a href）→ [日付, 大会名, ページ]。
+    2027年の大会（LANDMARK 17 香川・ハワイ・RIZIN.56・超RIZIN.7）が eFight の予定にまだ無く、今後の予定に出ていなかった（作業6・9 の報告。作業5 2027-01-02 58回目）"""
+    out = []
+    for blk in re.split(r'<div class="person">', page)[1:]:
+        h = re.search(r'<h4>(.*?)</h4>', blk, re.S)
+        if not h:
+            continue
+        parts = [re.sub(r'<[^>]+>', '', x).strip() for x in re.split(r'<br\s*/?>', h.group(1))]
+        md = re.match(r'(\d{4})年(\d{1,2})月(\d{1,2})日', parts[0] if parts else '')
+        name = ' '.join(x for x in parts[1:] if x)
+        if not md or not name:
+            continue
+        u = re.search(r'<a[^>]+href="([^"]+)"', blk[:blk.find('<h4>')])
+        u = u.group(1) if u else ''
+        if u.startswith('/'):
+            u = 'https://jp.rizinff.com' + u
+        out.append([f'{md.group(1)}-{int(md.group(2)):02d}-{int(md.group(3)):02d}', html.unescape(name), u])
+    return out
+
+
+def parse_rizin_event(page):
+    """RIZIN 公式の大会情報のページ → (会場, カード)。カードは「A vs. B」の行と、そのあとの「フライ級タイトルマッチ」「RIZIN MMAルール：5分3R（57.0kg）」の行"""
+    L = [l for l in text_lines(page) if l]
+    venue = ''
+    for k, l in enumerate(L[:-1]):
+        if l == '会場' and k > 0 and re.search(r'\d{4}年\d{1,2}月\d{1,2}日', L[k - 1]):
+            venue = L[k + 1].strip()
+            break
+    vs = re.compile(r'^(.+?)\s+vs\.?\s+(.+)$', re.I)
+    lab = {}
+    order = []
+    for k, l in enumerate(L):
+        m = vs.match(l)
+        if not m or len(l) > 80 or l.startswith(('【', '[')):   # 【試合結果】… の関連記事の題は読まない
+            continue
+        a = re.sub(r'^第\d+試合\s*[／/]\s*', '', m.group(1).strip())   # 「第15試合／RIZINライト級タイトルマッチ ルイス・グスタボ vs. 朝倉未来」
+        a = a.rsplit('／', 1)[-1].strip()   # 「狼煙三番勝負 其の参／稲田将」「RIZIN甲子園 2026 決勝戦／松尾クリスチャンアキラ」
+        if ' ' in a and (is_label(a.rsplit(' ', 1)[0]) or re.search(r'マッチ|勝負|GP|戦$', a.rsplit(' ', 1)[0])):   # 「下剋上マッチ クレベル・コイケ」
+            a = a.rsplit(' ', 1)[1]
+        pair = (clean_fighter(a), clean_fighter(m.group(2)))
+        if pair not in lab:
+            lab[pair] = ''
+            order.append(pair)
+        ls = []
+        for x in L[k + 1:k + 4]:
+            if vs.match(x) or not is_label(x):
+                break
+            ls.append(x)
+        if len(' '.join(ls)) > len(lab[pair]):
+            lab[pair] = ' '.join(ls)
+    return venue, [[a, b, lab[(a, b)]] for a, b in order if a and b]
+
+
+def from_rizin(now):
+    res = []
+    for d, name, u in parse_rizin_list(fetch(RIZIN_LIST)):
+        if d < now.strftime('%Y-%m-%d'):
+            continue
+        venue, cards = '', []
+        if u:
+            try:
+                venue, cards = parse_rizin_event(fetch(u))
+            except Exception as e:
+                print(f'[予定] RIZIN 大会ページ読めず {u}: {e}')
+        res.append(ev(d, name, venue, 'RIZIN', u or RIZIN_LIST, cards))
+    return res
+
+
+SOURCES = [('eFight', from_efight), ('RIZIN', from_rizin), ('DEEP', from_deep), ('修斗', from_shooto), ('パンクラス', from_pancrase),
            ('GRACHAN', from_grachan), ('PFC', from_pfc), ('ROMAN', from_roman), ('WARDOG', from_wardog),
            ('NEXUS', from_nexus), ('ゴング格闘技', from_gonkaku),
            ('柔術（BJJ MATCH LOG）', from_matchlog), ('IBJJF', from_ibjjf)]

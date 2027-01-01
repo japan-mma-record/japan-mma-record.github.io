@@ -1028,6 +1028,10 @@ def judge_shape(m):
         if it and len(it) in (3, 5) and ('(' in t or '（' in t or '※' in t or '－' in t):
             return f'{head}{v1}-{v2}（' + '・'.join(f'{n}{a}-{b}' for n, a, b in it) + '）'
         return m
+    # もうそろった形で票だけが無い「判定（28-26・28-25・28-25）」は、出典の票と採点が合わないので票を外した行（data/fixes.tsv。作業1 の KROSS×OVER
+    # 豪基すぎやま vs 神谷勇輝：BOUTREVIEW「判定0-2(28:26 28:25 28:25)」）。票を作らずにそのまま（作業5 2027-01-02 58回目）
+    if re.fullmatch(r'(?:延長|再延長|負傷|本戦|テクニカル)?判定（\d{1,2}-\d{1,2}(?:・\d{1,2}-\d{1,2}){2,4}）', t):
+        return m
     x = re.fullmatch(r'((?:延長|再延長|負傷|本戦|テクニカル)?判定)\s*(?:[(（]\s*(.+?)\s*[)）]|(?=[A-C]\s*:)(.+))', t)
     if x:
         it = _js_items(x[2] or x[3])

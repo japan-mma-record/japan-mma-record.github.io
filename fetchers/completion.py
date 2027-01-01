@@ -39,6 +39,28 @@ def rows(p):
         return list(csv.DictReader(fp, delimiter='\t'))
 
 
+EB = []   # （大会, 試合）。R・時間の空きの団体・年ごとの表に使う
+
+
+def rt_by_promotion(eb):
+    """R・時間の空きを団体・年ごとに data/team/work/rt_blank_by_promotion.tsv に出す（リーダーが空きを振り分けるための表。作業5 2027-01-02 58回目）"""
+    import collections
+    meta = json.load(open(os.path.join(S, 'meta.json'), encoding='utf-8'))
+    pl = meta.get('plabel') or {}
+    n, tot, rule, ptot = collections.Counter(), collections.Counter(), {}, collections.Counter()
+    for e, b in eb:
+        k = (e[2], e[1][:4])
+        tot[k] += 1
+        rule.setdefault(e[2], collections.Counter())[b[11] or 'MMA'] += 1
+        if not b[7] or not b[8]:
+            n[k] += 1
+            ptot[e[2]] += 1
+    with open(os.path.join(D, 'team', 'work', 'rt_blank_by_promotion.tsv'), 'w', encoding='utf-8') as fp:
+        fp.write('競技（ルール）\t団体\t団体名\t年\tR・時間が空\t試合数\t団体の空きの合計\n')
+        for (p, y), c in sorted(n.items(), key=lambda x: (-ptot[x[0][0]], x[0][0], x[0][1])):
+            fp.write('\t'.join(map(str, (rule[p].most_common(1)[0][0], p, pl.get(p, p) if isinstance(pl, dict) else p, y, c, tot[(p, y)], ptot[p]))) + '\n')
+
+
 def main():
     label = sys.argv[1] if len(sys.argv) > 1 else ''
     E = json.load(open(os.path.join(S, 'events.json'), encoding='utf-8'))
@@ -64,6 +86,7 @@ def main():
             continue
         ev.append(e)
         bt += nb
+        EB.extend((e, b) for b in nb)
         if e[2] == 'shoot_boxing' and e[1] < '2010':
             sb_e += 1
             sb_b += len(nb)
@@ -92,6 +115,7 @@ def main():
             f'{gyms / (2 * len(bt)) * 100:.1f}%', bjj0,
             f'{em / len(ejp) * 100:.1f}%（{em}/{len(ejp)}）・{fm / len(fj) * 100:.1f}%（{fm}/{len(fj)}）', f'{sb_e}・{sb_b}', sum(1 for b in bt if b[11] == 'キック'),
             '・'.join(str(x) for x in (sum(1 for b in nk if not b[6]), sum(1 for b in nk if not b[7] or not b[8])))]   # 最後の列：キックの試合数（90回目から）
+    rt_by_promotion(EB)
     with open(os.path.join(D, 'completion.tsv'), 'a', encoding='utf-8') as fp:
         fp.write('\t'.join(map(str, line)) + '\n')
     print('\t'.join(map(str, line)))
