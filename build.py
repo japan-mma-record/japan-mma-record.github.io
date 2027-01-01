@@ -1204,6 +1204,7 @@ def load():
                 if u not in (events[tgt].get('sources') or '').split():
                     events[tgt]['sources'] = ((events[tgt].get('sources') or '') + ' ' + u).strip()
             events.pop(r['event_id'], None)
+            _PMERGE[r['event_id']] = tgt   # 同じ番号の大会を入賞者（data/podium.tsv）から作り直さず、まとめ先に入れる（IRE vol.2 → GRACHAN30 が空の大会で残っていた。作業8 2027-01-01）
     # 会場が空の大会を補う（data/venues.tsv：event_id, promotion, date, name, venue, source_url）
     for r in read_tsv(os.path.join(DATA, 'venues.tsv')):
         e = events.get(r.get('event_id'))
