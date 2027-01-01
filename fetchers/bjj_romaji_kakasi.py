@@ -9,6 +9,7 @@ bjj_romaji_pages.py は公式の読み（bjj_readings.tsv など）がある漢�
 使い方：build のあとに python3 fetchers/bjj_romaji_kakasi.py。出た行を目で見て data/bjj_same_page.tsv に足す。
   python3 fetchers/bjj_romaji_kakasi.py flow … 同じ大会に出ていない組（bjj_romaji_flow.py の読みを pykakasi にしたもの）
   python3 fetchers/bjj_romaji_kakasi.py near … 同じ所属（柔術の入賞か、総合・グラップリングなどの試合）の漢字の選手で、読みが同じか近いのが1人だけの組
+  python3 fetchers/bjj_romaji_kakasi.py rel … 所属が違っても同じ系列・支部のジム（同じ年に両方の所属で出ている選手が3人以上）で読みが同じ漢字の選手が1人だけの組
   python3 fetchers/bjj_romaji_kakasi.py yomi … near と同じだが、漢字の読みをサイトの公式の読みに出てくる姓・名の読みの組み合わせで作る
   どれも、漢字の名前に公式の読み（JBJJF のトーナメント表など）があれば照らして OK／NG:読み を出す。NG はローマ字の書き違い〔Tasuya＝tatsuya〕以外は別の人（藤巻心＝shin と Kokoro）
   （near の漢字の読みは pykakasi の1つだけなので、名の読み方が違うもの〔大翔＝Hiroto など〕は出ない。同じ読みが2人以上・所属が合わないものは出さない）
@@ -244,3 +245,85 @@ def yomi_dict():
 
 if 'yomi' in sys.argv:
     yomi_dict()
+
+
+def rel_mode():
+    """python3 fetchers/bjj_romaji_kakasi.py rel … 所属が違っても、同じ系列・支部のジム（同じ年に両方の所属で出ている選手が3人以上いる所属の組。
+    トライフォース大島とトライフォース柔術アカデミー、THE BLACKBELT JAPAN とパラエストラ千葉、ARTA と CARPE DIEM MITA など）の漢字の選手で、
+    読み（pykakasi か、公式の読みにある姓・名の読みの組み合わせ）がローマ字と同じのが1人だけ・帯と年齢の流れ（C.fits）が合う組を出す。
+    列：続く（2年以内）|公式の読み|ローマ字|漢字|ローマ字の番号|漢字の番号|ローマ字の所属|漢字の所属|系列の人数。
+    目で見て、帯・年齢・階級が続くものだけ data/bjj_same_page.tsv に書く（同じ名前のページが2つ以上なら「名前@所属」か番号で）（作業10 2027-01-02）"""
+    import itertools, bjjsame
+    with contextlib.redirect_stdout(io.StringIO()):
+        import bjj_romaji_flow as RF
+    co = collections.Counter()
+    for i, v in rec.items():
+        by = collections.defaultdict(set)
+        for r in v:
+            g = EL.canon(r[3])
+            if g not in NG:
+                by[r[0][:4]].add(g)
+        ps = set()
+        for gs in by.values():
+            ps |= set(itertools.combinations(sorted(gs), 2))
+        for p in ps:
+            co[p] += 1
+    REL = collections.defaultdict(dict)
+    for (a, b), c in co.items():
+        if c >= 3:
+            REL[a][b] = c; REL[b][a] = c
+    pk = lambda s: EL.rn(''.join(x['hepburn'] for x in kk.convert(s)))
+    KAN = re.compile(r'^[一-龥々ヶ]+$')
+    SUR = collections.defaultdict(set); GIV = collections.defaultdict(set)
+    for fn in ('bjj_readings.tsv', 'auto/jbjjf/readings.tsv', 'en_links.tsv'):
+        for r in EL.tsv(fn):
+            n = re.sub(r'[\s　]', '', r['name_ja']); t = [EL.rn(x) for x in (r.get('reading') or r.get('name_en') or '').split() if EL.rn(x)]
+            if len(t) != 2 or not KAN.match(n):
+                continue
+            for k in range(1, len(n)):
+                for a, b in ((t[1], t[0]), (t[0], t[1])):
+                    if pk(n[:k]) == a:
+                        SUR[n[:k]].add(a); GIV[n[k:]].add(b)
+    RD, CC = {}, {}
+    for j in KY:
+        RD[j] = pk(re.sub(r'[\s　・]', '', F[j][0]))
+    def cands(j):
+        n = re.sub(r'[\s　・]', '', F[j][0])
+        if not KAN.match(n):
+            return set()
+        return {tuple(sorted((s, g))) for k in range(1, len(n)) for s in SUR.get(n[:k], set()) | {pk(n[:k])} for g in GIV.get(n[k:], ())}
+    GY = collections.defaultdict(set)
+    for j in KY:
+        for r in rec.get(j, ()):
+            GY[EL.canon(r[3])].add(j)
+    for i, v in rec.items():
+        n = F.get(i, [''])[0]
+        if not n or JP.search(n) or n in old:
+            continue
+        ws = [EL.rn(x) for x in re.split(r'[\s　]+', n) if EL.rn(x)]
+        if len(ws) != 2 or min(map(len, ws)) < 2:
+            continue
+        gi = {EL.canon(r[3]) for r in v} - NG
+        gs = set(gi)
+        for g in gi:
+            gs |= set(REL[g])
+        c = set()
+        for g in gs:
+            for j in GY[g]:
+                if j not in CC:
+                    CC[j] = cands(j)
+                if tuple(sorted(ws)) in CC[j] or RD[j] in (ws[0] + ws[1], ws[1] + ws[0]):
+                    c.add(j)
+        if len(c) != 1:
+            continue
+        j = c.pop()
+        gj = {EL.canon(r[3]) for r in rec[j]} - NG
+        if gi & gj or (i, j) in vs or not C.fits(RF.rows(i), RF.rows(j)):
+            continue
+        cont = any(f([(r[0], r[1], r[2]) for r in v], [(r[0], r[1], r[2]) for r in rec[j]]) for f in (bjjsame.close, RF.near))
+        nrel = max([REL[a].get(b, 0) for a in gi for b in gj] or [0])
+        print(cont, offcheck(i, j), n, F[j][0], i, j, ','.join(sorted(gi)), ','.join(sorted(gj)), nrel, sep='|')
+
+
+if 'rel' in sys.argv:
+    rel_mode()
