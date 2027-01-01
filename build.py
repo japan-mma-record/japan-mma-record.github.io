@@ -1113,6 +1113,7 @@ def load():
     # 柔術の試合番号（マット番号つき、data/bjj_mats.tsv：date, fighter1, fighter2, label 例「MAT2-33・準々決勝」）
     mats = {}
     matseq = {}   # 同じ2人・同じ区分の行を表の順に（作業8 2026-12-31）
+    matori = {}   # 同じ2人・同じ区分の行の左の選手（表の向き。作業8 2027-01-01）
     mathash = set()
     for r in read_tsv(os.path.join(DATA, 'bjj_mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'jbjjf', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'bjj_reports', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bjjheroes', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'bullterrier_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'jbjjf_old_bracket', 'mats.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'asjjf_pdf', 'mats.tsv')):
         k0 = (r['date'], frozenset((norm(alias(r['fighter1'])), norm(alias(r['fighter2'])))), norm((r.get('division') or '').split('・')[0]))
@@ -1127,6 +1128,7 @@ def load():
         mats[k0 + (no.group(1) if no else '',)] = r['label']
         mats.setdefault(k0, r['label'])
         matseq.setdefault(k0, []).append(r['label'])
+        matori.setdefault(k0, []).append((norm(alias(r['fighter1'])), r['label']))
     for k in bouts:
         e = events.get(k) or {}
         seen_k0 = {}
@@ -1150,6 +1152,26 @@ def load():
             ms = b.pop('_matseq', None)
             if ms and cnt[ms[0]] == len(matseq[ms[0]]):
                 b['mat'] = matseq[ms[0]][ms[1]]
+        # 同じ2人が同じ区分で2回あたったのに、表にマット番号の行が1つしか無いとき（再戦の枠にマット番号が書かれていない。ASJJF・SJJIF）、
+        # 上の当て方だと2試合とも同じ番号になる。表の行の左右の向きと同じ向きの試合が1つだけなら、その試合にだけ当て、もう1つは空にする
+        # （作業5 の same_mat_label_from_sagyo5.tsv。as1478 の Yoshikawa vs Yanagi＝MAT12-56 は 457 だけ。作業8 2027-01-01）
+        grp = collections.defaultdict(list)
+        for b in bouts[k]:
+            k0 = (e.get('date'), frozenset((norm(b['fighter1']), norm(b['fighter2']))), norm((b.get('weight') or '').split('・')[0]))
+            if len(k0[1]) == 2 and k0 not in mathash:
+                grp[k0].append(b)
+        for k0, bs in grp.items():
+            if len(bs) < 2:
+                continue
+            rows_ = matori.get((k,) + k0) or matori.get(k0) or []
+            if len(rows_) != 1 or len({b.get('mat') for b in bs}) != 1 or bs[0].get('mat') != rows_[0][1]:
+                continue
+            same = [b for b in bs if norm(b['fighter1']) == rows_[0][0]]
+            if len(same) == 1 and (k[:2] == 'as' or all(b.get('_core') for b in bs)) and len({str(b.get('match_no') or '') for b in bs}) == len(bs):
+                for b in bs:
+                    b['_core'] = 1   # 同じ表の番号の違う行（3人の区分の決勝の再戦）。下の柔術の同じ試合のまとめで、マット番号が空になった方をまとめない
+                    if b is not same[0]:
+                        b['mat'] = ''
     # 大会をまとめる前の大会番号・試合番号を覚えておく（data/gyms.tsv はまとめる前の番号で書かれていることがあるので、所属を探すときにも使う）
     for k in bouts:
         for b in bouts[k]:
