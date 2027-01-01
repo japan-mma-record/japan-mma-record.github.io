@@ -1861,6 +1861,9 @@ def load():
     BXPER = collections.defaultdict(list)
     for r in read_tsv(os.path.join(DATA, 'boxing', 'person.tsv')):
         BXPER[norm(r['name'])].append((r.get('from') or '', r.get('until') or '9999', r['to'].strip()))
+    # 海外の会場（国名・海外の都市で始まる会場の書き方。作業5 54回目）
+    global BX_ABROAD
+    BX_ABROAD = re.compile(r'(韓国|アメリカ|タイ|メキシコ|フィリピン|イギリス|アルゼンチン|ドイツ|中国|オーストラリア|パナマ|南アフリカ|インドネシア|コスタリカ|ウクライナ|ベネズエラ|イタリア|プエルトリコ|フランス|デンマーク|ロシア|ガーナ|カナダ|カンボジア|ナミビア|トリニダード|シンガポール|モナコ|チリ|スリランカ|台湾|ベトナム|マカオ|ウズベキスタン|スイス|サウジアラビア|香港|エジプト|スペイン|アラブ首長国連邦|コロンビア|ニカラグア|ドミニカ|キューバ|ブラジル|ペルー|ハンガリー|カザフスタン|モンゴル|マレーシア|ニュージーランド|ソウル|釜山|マニラ|バンコク|ラジャダムナン|ルンピニー)')
     _seen = {}   # 日本王座と OPBF の統一戦などは両方の表にあるので1試合にまとめ、題を「OPBF東洋太平洋・日本〇〇級…」にする
     for _pk, _hd in (('boxing_japan', 'bj'), ('boxing_opbf', 'bo'), ('boxing_shinjinou', 'bs')):
         _no = collections.Counter()
@@ -1875,7 +1878,7 @@ def load():
             eid = ''
             for k in ['bx' + d] + [f'bx{d}-{i}' for i in range(2, 5)]:   # 世界戦の大会（会場が空なら、その日に世界戦の大会が1つだけのとき）
                 e = events.get(k)
-                if e and (_vk(e['venue']) and _vk(v) and (_vk(v) in _vk(e['venue']) or _vk(e['venue']) in _vk(v)) or not v and 'bx' + d + '-2' not in events and _pk != 'boxing_shinjinou'):   # 新人王戦は会場が分かるときだけ世界戦の大会に入れる（作業2 2026-12-20）
+                if e and (_vk(e['venue']) and _vk(v) and (_vk(v) in _vk(e['venue']) or _vk(e['venue']) in _vk(v)) or not v and 'bx' + d + '-2' not in events and _pk != 'boxing_shinjinou' and not BX_ABROAD.match(e['venue'] or '')):   # 会場の分からない日本王座・OPBF の試合は、海外の世界戦の大会には入れない（日本王座の安里 vs 佐野 1981-11-18 が釜山の世界戦の大会に入っていた。作業5 54回目）   # 新人王戦は会場が分かるときだけ世界戦の大会に入れる（作業2 2026-12-20）
                     eid = k
                     break
             if not eid:
@@ -1883,7 +1886,8 @@ def load():
                     k = _hd + d + ('' if i == 1 else f'-{i}')
                     if k not in events:
                         events[k] = {'event_id': k, 'promotion': _pk, 'date': d, 'name': r.get('event') or f"{r['fighter1']} vs {r['fighter2']}（{r['title']}）", 'venue': v, 'sources': r['url'], '_offsrc': k}
-                    if (_vk(events[k]['venue']) == _vk(v) or not v or not events[k]['venue'] or _pk == 'boxing_shinjinou' and _samev(events[k]['venue'], v)) and (_pk != 'boxing_shinjinou' or events[k]['name'] == r.get('event')):   # 新人王戦は大会名（〇年度 東日本新人王・全日本新人王決定戦など）が同じときだけ同じ大会（作業2 2026-12-20）
+                    _abx = _pk == 'boxing_opbf' and (not v and BX_ABROAD.match(events[k]['venue'] or '') or v and BX_ABROAD.match(v) and not events[k]['venue'])   # OPBF：海外の会場の試合と会場の分からない試合は、同じ日でも同じ大会にしない（出典に会場の無い試合を海外の会場にしない。亀田 vs 金応植 1984-10-07 がジャカルタの大会に入っていた。作業5 54回目）
+                    if not _abx and (_vk(events[k]['venue']) == _vk(v) or not v or not events[k]['venue'] or _pk == 'boxing_shinjinou' and _samev(events[k]['venue'], v)) and (_pk != 'boxing_shinjinou' or events[k]['name'] == r.get('event')):   # 新人王戦は大会名（〇年度 東日本新人王・全日本新人王決定戦など）が同じときだけ同じ大会（作業2 2026-12-20）
                         eid = k
                         if v and not events[k]['venue']:
                             events[k]['venue'] = v
