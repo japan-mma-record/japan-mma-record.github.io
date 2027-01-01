@@ -19,8 +19,9 @@ for r in rd('data/sherdog/fights.tsv'):
         sdf.setdefault('sd' + m.group(1), []).append(r)
 url_pages = collections.defaultdict(collections.Counter)
 for r in rd('data/sherdog/bout_map.tsv'):
-    for b in B.get(r['event_id'], []):
-        if str(b[0]) == r['match_no']:
+    _c = [b for b in B.get(r['event_id'], []) if str(b[0]) == r['match_no']]
+    for b in (_c if len(_c) == 1 and r['match_no'] not in ('', '0') else []):   # 同じ番号の試合が2つ以上（オープニングファイト・番号の無い試合）の結びは使わない（作業5 2027-01-01）
+        if True:
             a, c = (r['f1_url'], r['f2_url']) if not r.get('flip') else (r['f2_url'], r['f1_url'])
             if b[1]: url_pages[a][b[1]] += 1
             if b[3]: url_pages[c][b[3]] += 1

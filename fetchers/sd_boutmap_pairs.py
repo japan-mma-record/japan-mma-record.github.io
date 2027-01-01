@@ -31,7 +31,7 @@ def ok(url, nm):   # 試合番号のずれで別の試合に当たっていな�
 idx = {}
 for k, bs in B.items():
     for b in bs:
-        idx[(k, str(b[0]))] = b
+        idx[(k, str(b[0]))] = None if (k, str(b[0])) in idx or not b[0] else b   # 同じ大会に同じ番号の試合が2つ以上・番号0の試合は番号だけで決まらないので使わない（作業5 2027-01-01）
 u2p = collections.defaultdict(lambda: collections.defaultdict(list))
 p2u = collections.defaultdict(lambda: collections.defaultdict(list))
 for r in csv.DictReader(open('data/sherdog/bout_map.tsv', encoding='utf-8'), delimiter='\t'):
