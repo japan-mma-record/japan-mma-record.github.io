@@ -6256,7 +6256,9 @@ def main():
             u1, u2 = r.get('f1_url') or '', r.get('f2_url') or ''
             if r.get('flip'):
                 u1, u2 = u2, u1
-            _bm[(r.get('event_id') or '', str(r.get('match_no') or ''))] = (u1, u2)
+            _bk = (r.get('event_id') or '', str(r.get('match_no') or ''))
+            # 同じ大会に同じ試合番号が2つ以上ある結び（番号の無い試合の 0・オープニングファイトと本戦の番号の重なり）は、番号だけではどの試合か決まらないので使わない（作業5 2027-01-01 52回目）
+            _bm[_bk] = None if _bk in _bm or _bk[1] in ('', '0') else (u1, u2)
         _npc = collections.defaultdict(collections.Counter)
         for _eid, _rws in bout_out.items():
             for rw in _rws:
