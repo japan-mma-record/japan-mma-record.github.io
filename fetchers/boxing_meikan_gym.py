@@ -177,7 +177,7 @@ def own_pages(folders):
 DEBUT = re.compile(r'^(?:本名で|.{0,12}の名で)?([^、。]+?)(?:所属として|より)(?:プロ)?デビュー(?:し|した)?[、。]?(.*)$')
 STEP = re.compile(r'^([^、。]+?)(?:第(\d)戦)?戦(?:より|から)([^、。]+?)(?:所属|へ移籍|に移籍|に所属)(?:した|となった|となっている|として戦っている|に戻っている|へと戻っている)?$')
 # ジムの名前が変わった文「X戦よりジム名称がB」「X戦よりジム名がBと変わった」「X戦よりBジムと名称が変わった」
-RENAME = re.compile(r'^([^、。]+?)(?:第(\d)戦)?戦(?:より|から)(?:(?:所属)?ジム(?:の)?(?:名称|名)が([^、。]+?)(?:と変わった|となった|と変わっている)?|([^、。]+?)と(?:ジム)?名称が変わった)$')
+RENAME = re.compile(r'^([^、。]+?)(?:第(\d)戦)?戦(?:より|から)(?:(?:所属)?ジム(?:の)?(?:名称|名)が([^、。]+?)(?:と変わった|となった|と変わっている|と改称した)?|([^、。]+?)と(?:ジム)?名称が変わった)$')
 
 
 def timeline(fights, sents):
@@ -209,8 +209,23 @@ def timeline(fights, sents):
             k = int(p[2]) - 1 if p[2] else 0
             if not ds or (len(ds) > 1 and not p[2]) or k >= len(ds):
                 return None
-            tl.append((ds[k], strip_gym(p[3])))
+            g = part_gym(p[3])
+            if not g:
+                return None
+            tl.append((ds[k], g))
     return tl
+
+
+def part_gym(b):
+    """移籍の文の所属の字の切れ端を直す（作業5 2027-01-01）：「東京に移住したワタナベジムに」→ ワタナベ、「親和ジムと改称した」→ 親和。
+    直せない文の形（「した」「移住」などが残る）は None（その選手は使わない）。"""
+    b = re.sub(r'(?:ジム)?と改称(?:した)?$', '', b.strip())
+    if re.search(r'した|移住|に$', b):
+        m = re.search(r'(?:した|移住した)([^ぁ-ん、。]+?)(?:ボクシング)?ジムに?$', b)
+        if not m:
+            return None
+        b = m[1]
+    return strip_gym(b)
 
 
 def own(pages, obs, name, date):

@@ -3170,3 +3170,6 @@ _p5 = os.path.join(_tf5.mkdtemp(), 'x.tsv')
 open(_p5, 'w', encoding='utf-8').write('a\tb\n村上\x08彗\tX\x7fY\n')
 assert _b30.read_tsv(_p5) == [{'a': '村上彗', 'b': 'XY'}], _b30.read_tsv(_p5)
 print('read_tsv が見えない制御文字を外す ok（受け箱 729・作業5）')
+import boxing_meikan_gym as _bmg5
+assert (_bmg5.part_gym('東京に移住したワタナベジムに'), _bmg5.part_gym('親和ジムと改称した'), _bmg5.part_gym('協栄')) == ('ワタナベ', '親和', '協栄')
+print('名鑑の移籍の文の所属の切れ端 ok（作業5）')
