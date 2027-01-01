@@ -2131,10 +2131,8 @@ def load():
         for b in bl:
             if (b.get('method') or '').startswith('+延長') and '判定' in b['method']:   # 選手名鑑の「+延長R終了 判定3-0」「+延長1R 判定5-0」→「延長判定3-0」（112回目）
                 b['method'] = re.sub(r'^\+延長[^判]*?(?:延長)?判定\s*', '延長判定', b['method'])
-            m = re.match(r'^(.*?判定)\s*(\d+)\s*[-－]\s*(\d+)(.*)$', b.get('method') or '')
-            if m and b.get('winner') in ('1', '2'):
-                x, y = sorted((int(m[2]), int(m[3])), reverse=True)
-                b['method'] = f'{m[1]}{x}-{y}{m[4]}'
+            if b.get('winner') in ('1', '2') and b.get('method'):
+                b['method'] = winner_first_votes(b['method'])
     # 個別の訂正
     fix_miss = []   # どの試合にも当たらなかった訂正（まとめる前の別の大会番号の試合など）。_site/data/fixes_unmatched.tsv に書き出す
     # data/fixes_official.tsv：公式の結果ページを取り込みの道具（fetchers/official_rt.py）で読んで埋めた R・時間（同じ形。作業5 2026-12-23）
@@ -3429,6 +3427,27 @@ CORE_ROW = {}   # data/core の表から来た試合の行（bout_out の行の 
 BXONLY = set()   # ボクシングだけの選手ページの番号（「ボクシング|名前」から作ったもの。aliases.tsv で名前を変えない。作業5 42回目）
 OFFVID = {}   # 公式の結果ページの試合動画（大会id, 試合番号, 選手1の名前）→ URL
 GNAME = lambda x: x
+
+
+def winner_first_votes(meth):
+    """判定の数字を勝った選手の側を先に（「判定0-3」→「判定3-0」。試合に勝者がいるときだけ呼ぶ）。
+    採点が3つ並ぶ形（修斗 2001年ごろの「判定 19-20 18-20 18-19」）は、前は最初の組だけ入れ替えて「判定20-19 18-20 18-19」になっていた。
+    勝った側が先の組と負けた側が先の組を数え、負けた側が先の方が多いときだけ全部の組を入れ替える（作業5 2027-01-01 53回目）"""
+    m = re.match(r'^(.*?判定)\s*(\d+)\s*[-－]\s*(\d+)(.*)$', meth or '')
+    if not m:
+        return meth
+    pp = list(re.finditer(r'(?<![\d.])(\d{1,3})\s*([-－])\s*(\d{1,3})(?![\d.])', m[4]))
+    if pp and re.search(r'\d', m[4][:pp[0].start()]) is None and not re.match(r'\s*[（(]', m[4]):
+        al = [(int(m[2]), int(m[3]))] + [(int(p0[1]), int(p0[3])) for p0 in pp]
+        if sum(a < c for a, c in al) <= sum(a > c for a, c in al):
+            return meth
+        out, last = [], 0
+        for p0 in pp:
+            out.append(m[4][last:p0.start()] + p0[3] + p0[2] + p0[1])
+            last = p0.end()
+        return f'{m[1]}{m[3]}-{m[2]}' + ''.join(out) + m[4][last:]
+    x, y = sorted((int(m[2]), int(m[3])), reverse=True)
+    return f'{m[1]}{x}-{y}{m[4]}'
 
 
 def cancel_upcoming(upcoming, rows, evdate):
