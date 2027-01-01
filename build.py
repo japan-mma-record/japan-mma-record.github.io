@@ -6729,16 +6729,41 @@ def main():
                     x['p'][key] = next(iter(v[key]))
             nos += 1
         print(f'団体公式の選手ページから付けた SNS: {nos}')
+    # 英字の名前のページが日本語の名前のページにつながって（data/en_links.tsv・en_links_manual.tsv・same_person.tsv）番号が変わったとき、
+    # manual.tsv の古い番号（英字の名前の番号）を、つないだ先の日本語の名前のページに付け直すための表（作業9 2027-01-01。
+    # クレイグ・ハッチソン・コール・アバテ・杉野亜蓮・龍之介〔中島龍之介〕ほかの SNS が、番号が変わって消えていた）
+    _ENID = collections.defaultdict(set)
+    _nh = lambda s_: 'n' + hashlib.md5(norm((s_ or '').strip()).encode()).hexdigest()[:9]
+    _nm2f = collections.defaultdict(set)
+    for _f, _v in fout.items():
+        _nm2f[norm((_v[0] if isinstance(_v, (list, tuple)) else (_v.get('name') if isinstance(_v, dict) else '')) or '')].add(_f)
+    for _fn, _a, _b in (('en_links.tsv', 'name_en', 'name_ja'), ('en_links_manual.tsv', 'name_en', 'name_ja'), ('same_person.tsv', 'name', 'to')):
+        if os.path.exists(os.path.join(DATA, _fn)):
+            for r in read_tsv(os.path.join(DATA, _fn)):
+                if r.get(_a) and r.get(_b):
+                    _t = {i for i in ({_nh(r[_b])} | _nm2f.get(norm(r[_b].strip()), set())) if i in fout}
+                    _ENID[_nh(r[_a])] |= _t
     # 最後に、出典で確かめて手で足した SNS（data/sns/manual.tsv：fighter_id, x, instagram, source_url）。いちばん優先する
+    _nenid = 0
     for r in read_tsv(os.path.join(DATA, 'sns', 'manual.tsv')):
         if r['fighter_id'] not in fout and len(OLDID.get(r['fighter_id']) or ()) == 1:   # 名前をそろえて消えた選手ページの番号は、まとめ先に付ける
             r['fighter_id'] = next(iter(OLDID[r['fighter_id']]))
+        if r['fighter_id'] not in fout and len(_ENID.get(r['fighter_id']) or ()) == 1:
+            # 英字の名前から日本語の名前につないで消えた番号：つないだ先に、まだ無い方だけ付ける（つないだ先の今の SNS は変えない）
+            fid = next(iter(_ENID[r['fighter_id']]))
+            x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
+            for key, col in (('x', 'x'), ('ig', 'instagram')):
+                if r.get(col) and not x['p'].get(key):
+                    x['p'][key] = r[col].lstrip('@')
+                    _nenid += 1
+            continue
         fid = alias_id(r['fighter_id']) if 'alias_id' in globals() else r['fighter_id']
         x = PRO.setdefault(fid, {'p': {}, 'b': [], 'src': []})
         if r.get('x'):
             x['p']['x'] = r['x'].lstrip('@')
         if r.get('instagram'):
             x['p']['ig'] = r['instagram'].lstrip('@')
+    print(f'manual.tsv の SNS で、英字の名前から日本語の名前につないで番号が変わったページに付けた: {_nenid}')
     # data/sns/ng.tsv の name_ja の欄に選手番号（f01234・n0123abcd）を書いた行は、その選手ページだけからそのアカウントを外す
     # （同じ名前の別の選手が2ページあり、名前で外すと本人のページからも消えるとき。作業9 2026-12-26）
     if os.path.exists(os.path.join(DATA, 'sns', 'ng.tsv')):
