@@ -111,6 +111,8 @@ def parse(page, url):
                         win = 'nc'
                     meth = re.sub(r'^SUB', '一本', meth)
                     meth = re.sub(r'^（(.*)）$', r'\1', meth)
+                    # 「3R終了（ノーコンテスト：体重超過）」→「ノーコンテスト（体重超過）」（超RIZIN.6 ケラモフ vs 三井。作業5 2027-01-01）
+                    meth = re.sub(r'^終了（(ノーコンテスト|無効試合)[：:]\s*(.+)）$', r'\1（\2）', meth)
                     t = f'{int(r.group(2))}:{int(r.group(3)):02d}' if r.group(2) else f'0:{int(r.group(4)):02d}' if r.group(4) else ''
                     if not t:
                         t = dec_time(meth, rule, r.group(1))

@@ -3161,3 +3161,7 @@ print('RIZIN の年の無い日付・第N試合の無い見出し ok（作業5�
 _rz2 = _rz.replace('<p>第1試合／A vs. B</p>', '<p>第1試合／RIZINフェザー級タイトルマッチ A vs. B</p><p>フェザー級タイトルマッチ</p>')
 assert rizin.parse(_rz2, 'https://jp.rizinff.com/_ct/1')[1][0]['weight'] == '61.0kg・RIZINフェザー級タイトルマッチ RIZIN MMAルール：5分 3R'   # 歴代王者を前からの RIZIN の王座につなぐ
 print('RIZIN のタイトルマッチの見出し ok（作業5）')
+_rz3 = _rz.replace('<p>3R 判定（0-3）</p>', '<p>3R終了（ノーコンテスト：体重超過）</p>', 1).replace('（LOSE）梅野源治   vs. 井原良太郎  （WIN）', '（-）梅野源治   vs. 井原良太郎  （-）')
+_b3 = rizin.parse(_rz3, 'https://jp.rizinff.com/_ct/1')[1][0]
+assert (_b3['winner'], _b3['method']) == ('nc', 'ノーコンテスト（体重超過）'), _b3
+print('RIZIN の「3R終了（ノーコンテスト：体重超過）」 ok（作業5）')
