@@ -930,7 +930,7 @@ def winner_first_scores(t):
     """判定の票の数（勝った側が先）のあとの、ジャッジごとの採点も勝った側を先に（「延長判定（3-0 9:10/9:10/9:10）」→「（3-0 10:9/10:9/10:9）」、
     「判定3-0（18-20・18-20・18-20）」→「（20-18・…）」。Krush・修斗など 約45試合。作業5 2026-12-26）。
     負けた側が多く取った採点の数が勝ちの票の数と同じときだけ、全部の組を入れ替える（勝った側の票と合わないものは触らない）。"""
-    x = re.match(r'^((?:延長|再延長|負傷|本戦)?判定)\s*([（(]?)\s*(\d)\s*[-－]\s*(\d)', t or '')
+    x = re.match(r'^((?:延長|再延長|負傷|本戦|テクニカル)?判定)\s*([（(]?)\s*(\d)\s*[-－]\s*(\d)', t or '')
     if not x:
         return t
     flip = int(x[3]) < int(x[4])   # 票の数も負けた側が先（「判定0-3（28-29・28-29・28-29）」。勝者は別の出典で確かめてある前提の段なので、両方を入れ替える）
@@ -942,7 +942,10 @@ def winner_first_scores(t):
         return t
     lo = sum(1 for p in pr if float(p[1]) < float(p[3]))
     hi = sum(1 for p in pr if float(p[1]) > float(p[3]))
-    if (lo, hi) != ((int(x[4]), int(x[3])) if flip else (int(x[3]), int(x[4]))):
+    # 引き分けの採点（19-19・マスト）がまざる形（「判定3-0（18-20・19-19・19-19）」DEEP・KROSS×OVER など）は、差のある採点が全部負けた側なら入れ替える。
+    # 本戦・延長の2つの判定が書いてある形（「延長判定3-0（本戦判定0-1(19-20、…)）」）は触らない（作業5 2027-01-01 53回目）
+    allloser = (hi == 0 and lo >= 1 and not flip and int(x[3]) > int(x[4]) and '判定' not in rest and '本戦' not in rest)
+    if (lo, hi) != ((int(x[4]), int(x[3])) if flip else (int(x[3]), int(x[4]))) and not allloser:
         return t
     out, last = [], 0
     for p in pr:
