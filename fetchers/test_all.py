@@ -3173,3 +3173,13 @@ print('read_tsv が見えない制御文字を外す ok（受け箱 729・作業
 import boxing_meikan_gym as _bmg5
 assert (_bmg5.part_gym('東京に移住したワタナベジムに'), _bmg5.part_gym('親和ジムと改称した'), _bmg5.part_gym('協栄')) == ('ワタナベ', '親和', '協栄')
 print('名鑑の移籍の文の所属の切れ端 ok（作業5）')
+
+# ボクシングの自動の取り込みで、前の表に手で足した出典の住所・票・R・KO の時間を残す（fetchers/boxing_japan.py keep_old。作業5 2027-01-01 51回目）
+import boxing_japan as _bj51   # noqa: E402
+_o51 = [{'date': '2000-04-02', 'fighter1': '中野博', 'fighter2': '姜必求', 'winner': '1', 'method': '判定', 'round': '', 'time': '', 'url': 'https://ja.wikipedia.org/wiki/a'},
+        {'date': '2000-04-03', 'fighter1': 'A', 'fighter2': 'B', 'winner': '1', 'method': 'KO', 'round': '3', 'time': '', 'url': 'u'}]
+_q51 = [{'date': '2000-04-02', 'fighter1': '姜必求', 'fighter2': '中野博', 'winner': '2', 'method': '判定3-0', 'round': '12', 'time': '', 'url': 'https://ja.wikipedia.org/wiki/a https://boxinglib.com/x'},
+        {'date': '2000-04-03', 'fighter1': 'A', 'fighter2': 'B', 'winner': '2', 'method': '判定3-0', 'round': '10', 'time': '1:00', 'url': 'v'}]
+assert _bj51.keep_old(_o51, _q51) == 1
+assert _o51[0]['method'] == '判定3-0' and _o51[0]['round'] == '12' and _o51[0]['url'].endswith('boxinglib.com/x')
+assert _o51[1]['method'] == 'KO' and _o51[1]['url'] == 'u' and _o51[1]['time'] == ''   # 勝者が違う前の行は使わない

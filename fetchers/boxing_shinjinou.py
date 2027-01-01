@@ -310,6 +310,7 @@ def parse(src):
                 f = o['fighter' + c[-1]]
                 if not o[c] and q.get(z) and q[z] not in ('同', '西日本協会') and SM.get((o['date'], W.nk(f))) != '-':
                     o[c] = q[z]
+    print('前の表から住所・票・R・時間を残した', J.keep_old(out, old))
     if len(out) < len(old) * 0.97:
         raise SystemExit(f'!!! 読めた試合が前より大きく少ないので書き込まない（{len(old)} → {len(out)}）')
     os.makedirs(D, exist_ok=True)

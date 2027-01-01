@@ -365,6 +365,7 @@ def parse(src):
                 o[c] = ''
     out.sort(key=lambda o: (o['date'], o['fighter1']))
     old = W.read_tsv(os.path.join(D, 'bouts.tsv'))
+    print('前の表から住所・票・R・時間を残した', keep_old(out, old))
     if len(out) < len(old) * 0.97:
         raise SystemExit(f'!!! 読めた試合が前より大きく少ないので書き込まない（{len(old)} → {len(out)}）')
     os.makedirs(D, exist_ok=True)
@@ -373,6 +374,42 @@ def parse(src):
         for o in out:
             fp.write('\t'.join(str(o[c]).replace('\t', ' ').replace('\n', ' ') for c in COLS) + '\n')
     print(CFG['kind'], 'タイトルマッチ', len(out), '勝敗の食い違いで外した', bad, '会場が空', sum(not o['venue'] for o in out), '所属が空', sum(not o[c] for o in out for c in ('gym1', 'gym2')), '/', 2 * len(out))
+
+
+def keep_old(out, old):
+    """前の表の同じ試合（同じ日・同じ2人）に手で足してあった出典の住所・決まり手の票・R・KO の時間を残す。
+    自動の取り込みは記事から作り直すので、作業員が表に書き足した名鑑の住所（新人王 106行）や「判定3-0」の票が
+    毎回消えていた（1月1日 9:20 の boxing_wiki。作業5 2027-01-01 51回目）。新しい値が空か、前の値の頭と同じ短い形のときだけ残す。"""
+    OI = {}
+    for q in old:
+        OI.setdefault((q['date'], frozenset((W.nk(q['fighter1']), W.nk(q['fighter2'])))), q)
+    n = 0
+    for o in out:
+        q = OI.get((o['date'], frozenset((W.nk(o['fighter1']), W.nk(o['fighter2'])))))
+        if not q or q.get('winner') is None:
+            continue
+        same_side = W.nk(q['fighter1']) == W.nk(o['fighter1'])
+        qw = q['winner'] if same_side or q['winner'] not in ('1', '2') else {'1': '2', '2': '1'}[q['winner']]
+        if str(qw) != str(o['winner']):
+            continue
+        ch = False
+        us = (o.get('url') or '').split()
+        extra = [u for u in (q.get('url') or '').split() if u not in us]
+        if extra:
+            o['url'] = ' '.join(us + extra)
+            ch = True
+        qm, om = q.get('method') or '', o.get('method') or ''
+        if qm != om and (not om or (qm.startswith(om) and re.fullmatch(r'[-0-9０-９ 　()（）]+', qm[len(om):]))):
+            o['method'] = qm
+            ch = True
+        if not o.get('round') and q.get('round') and (not om or qm.startswith(om)):
+            o['round'] = q['round']
+            ch = True
+        if not o.get('time') and q.get('time') and str(q.get('round')) == str(o.get('round')) and 'KO' in (o.get('method') or ''):
+            o['time'] = q['time']
+            ch = True
+        n += ch
+    return n
 
 
 if __name__ == '__main__':
