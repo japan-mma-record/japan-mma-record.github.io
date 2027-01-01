@@ -206,13 +206,17 @@ def main(mode):
                 if len(w) >= 2 and len(''.join(w)) >= 8:
                     R[f] = w
         full = {f: {tk(p[6]) for p in v if p[6] and tk(p[6]) not in ('other', 'free', 'フリー')} for f, v in by.items()}
+        if os.environ.get('SPELL_LOOSE'):   # 所属の頭8字が同じなら（「小川柔術」と「小川柔術碧南」など）。韓国・中国の名前（1字違いは別の人が多い）は出さない
+            CJK = set('kim lee park choi jung jeong kang cho yoon jang lim han shin seo kwon song hwang ahn oh yoo jeon hong ko moon yang son bae baek heo nam noh ha '
+                      'zhang wang li liu chen zhao huang zhou wu xu sun zhu hu guo he lin luo gao zheng liang xie tang deng feng cao peng zeng xiao tian dong pan yuan cai jiang yu du ye cheng wei su lu ding ren shen yao xiong jin'.split())
+            full = {f: g for f, g in gym.items() if not any(nz(x) in {nz(c) for c in CJK} for x in re.findall(r'[A-Za-z]+', F[f][0] if f in F else ''))}
         gx = collections.defaultdict(set)
         for f in R:
-            for g in full[f]:
+            for g in full.get(f, ()):
                 gx[g].add(f)
         seen = set()
         for g, fs in gx.items():
-            fs = sorted(fs)
+            fs = sorted(f for f in fs if f in full)
             if len(fs) > 3000:
                 continue
             for i, a in enumerate(fs):
@@ -227,7 +231,11 @@ def main(mode):
                             B.remove(x)
                         else:
                             diff.append(x)
-                    if len(diff) > 1 or (diff and (min(len(diff[0]), len(B[0])) < 4 or ed(diff[0], B[0]) > (1 if len(diff[0]) < 7 else 2))):
+                    # SPELL_NDIFF=2 で、2語とも少し違う組も出す（Jeferson Hoshihara と Jefferson Noshihara など）
+                    if len(diff) > int(os.environ.get('SPELL_NDIFF') or 1):
+                        continue
+                    if diff and any(min(len(x), len(y)) < 4 or ed(x, y) > (1 if len(x) < 7 else 2)
+                                    for x, y in zip(sorted(diff), sorted(B, key=lambda y: min(ed(x, y) for x in diff)))):
                         continue
                     if fits(by[a], by[b]):
                         n += 1
