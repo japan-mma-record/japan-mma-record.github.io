@@ -38,6 +38,7 @@ ev, b = deep.parse(text_lines(read('deep_osaka_impact_2026_6th.html')), 'x')
 assert [x['match_no'] for x in b][-5:] == [3, 2, 1, None, None], [x['match_no'] for x in b]
 ev, b = shooto.parse(read('shooto_272.html'), 'x')
 assert [(x['match_no'], x['fighter1']) for x in b][:3] == [(None, '森 秀翔'), (None, '小山 丈太郎'), (1, '水本 悠我')], [(x['match_no'], x['fighter1']) for x in b]
+assert (ev['name'], ev['venue']) == ('プロ修斗12月6日山口大会『TORAO41』', '山口・KDDI維新ホール'), ev   # 公式の大会名称の欄が「会場 主催：…」だけのとき（作業5 2027-01-01）
 ev, b = rizin.parse(read('rizin_53.html'), 'x')
 assert ev['date'] == '2026-05-10' and ev['name'] == 'RIZIN.53' and len(b) >= 10, (ev, len(b))
 assert rizin.dec_time('判定3-0', 'RIZIN MMAルール：5分 3R（61.0kg）', '3') == '5:00'
@@ -3194,3 +3195,9 @@ _o51b = [{'date': '1973-06-17', 'fighter1': '花形進', 'fighter2': '中田三�
 _q51b = [{'date': '1973-06-17', 'fighter1': '花形進', 'fighter2': '中田三喜雄', 'winner': '1', 'method': '判定3-0', 'round': '10', 'time': '', 'url': 'u', 'venue': '富山・富山市体育館', 'tnote': '花形進が初防衛', 'gym1': '所属ジム不明', 'gym2': '船橋'}]
 assert _bj51.keep_old(_o51b, _q51b) == 1 and _o51b[0]['venue'] == '富山・富山市体育館' and _o51b[0]['tnote'] == '花形進が初防衛' and _o51b[0]['gym1'] == '' and _o51b[0]['gym2'] == ''
 print('ボクシングの自動の取り込みで前の表の住所・票・詳しい会場・備考を残す ok（作業5）')
+# JBJJF の参加3人の区分で決勝が表から読めない形（1試合目の敗者の欄に「3rd Place」）に決勝を足す jbjjf_small.trios_nofinal（作業8 2027-01-01。決め事(bf)で作業5 がテストを足した）
+import jbjjf_small as _js
+_l = [dict(division='D', n=3, f1='A', f2='B', winner='1', match_no='1', champ='A', second='C'), dict(division='D', n=3, f1='B', f2='C', winner='2', match_no='2', champ='A', second='C')]
+assert [(x['match_no'], x['f1'], x['f2'], x['winner'], x['final']) for x in _js.trios_nofinal(_l)] == [('1', 'A', 'B', '1', False), ('2', 'B', 'C', '2', False), ('2F', 'A', 'C', '1', True)]
+assert _js.trios_nofinal([dict(x, champ='') for x in _l]) == [] and _js.trios_nofinal([dict(x, second='B') for x in _l]) == []   # 見出しの優勝・準優勝が無い・2試合の勝者と違うときは足さない
+print('JBJJF の3人の区分の決勝（trios_nofinal） ok（作業8・作業5）')

@@ -47,6 +47,14 @@ def parse(page, url):
             break
     if not date:
         return None, []
+    venue = ''
+    # 公式の「大会名称」の欄に会場と主催だけが書かれていることがある（2026年12月6日「山口・KDDI維新ホール 主催：SECOND OUT」）。
+    # そのときは会場を分け、大会名は記事の見出し「プロ修斗12月6日山口大会『TORAO41』試合結果」から取る（作業5 2027-01-01 52回目）
+    vm = re.match(r'^(.+?)\s*主催[：:].+$', name)
+    if vm and not re.search(r'修斗|SHOOTO|大会|Vol|[『「]', name, re.I):
+        venue = vm.group(1).strip()
+        t = next((re.sub(r'\s*試合結果\s*$', '', l).strip() for l in text_lines(page) if re.search(r'[『「][^』」]+[』」]\s*試合結果\s*$', l)), '')
+        name = t or name
     bouts = []
     for blk in page.split('class="matchmake-box')[1:]:
         title = [strip(p) for p in re.findall(r'<p>(.*?)</p>', blk.split('getitem_matchmake')[0], re.S)]
@@ -98,7 +106,7 @@ def parse(page, url):
                       'fighter2': re.sub(r'\s+', ' ', strip(n2)), 'winner': win, 'method': meth,
                       'round': rnd.group(1) if rnd else '', 'time': t if rnd else '', 'weight': ' '.join(title[1:]),
                       'gym1': strip(gs[0]) if len(gs) == 2 else '', 'gym2': strip(gs[1]) if len(gs) == 2 else ''})
-    return {'promotion': PROMO, 'date': date, 'name': name, 'venue': '', 'sources': url}, bouts
+    return {'promotion': PROMO, 'date': date, 'name': name, 'venue': venue, 'sources': url}, bouts
 
 
 def run(limit=25, dry=False):
