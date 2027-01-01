@@ -6225,6 +6225,34 @@ def main():
         if sc and sc[0][0] >= 0.85 and (len(sc) < 2 or sc[0][0] - sc[1][0] >= 0.1):
             return sc[0][1]
         return ''
+    # 選手番号 → 名前だけの選手ページ（n…）：海外の記録サイトだけの大会の名前（SD_NAME）で結べない番号を、
+    # このサイトの試合と海外の記録サイトの試合の対応（data/sherdog/bout_map.tsv）で結ぶ。2試合以上が同じ番号で、ほかの番号が無く、
+    # その番号のページが1つだけのときだけ（1試合だけの対応は相手の番号のことがある。作業9 2027-01-01）
+    SD_NPAGE = {}
+    _bmp = os.path.join(DATA, 'sherdog', 'bout_map.tsv')
+    if os.path.exists(_bmp):
+        _bm = {}
+        for r in read_tsv(_bmp):
+            u1, u2 = r.get('f1_url') or '', r.get('f2_url') or ''
+            if r.get('flip'):
+                u1, u2 = u2, u1
+            _bm[(r.get('event_id') or '', str(r.get('match_no') or ''))] = (u1, u2)
+        _npc = collections.defaultdict(collections.Counter)
+        for _eid, _rws in bout_out.items():
+            for rw in _rws:
+                _m = _bm.get((_eid, str(rw[0])))
+                if not _m:
+                    continue
+                for _f, _u in ((rw[1], _m[0]), (rw[3], _m[1])):
+                    _s = re.search(r'-(\d+)$', _u)
+                    if _f and _f.startswith('n') and _s:
+                        _npc[_f][_s.group(1)] += 1
+        _sdc = collections.defaultdict(list)
+        for _f, _c in _npc.items():
+            if len(_c) == 1 and sum(_c.values()) >= 2:
+                _sdc[next(iter(_c))].append(_f)
+        SD_NPAGE = {k: v[0] for k, v in _sdc.items() if len(v) == 1}
+    nsdnp = 0
     nokm = 0
     for _okn, _okt in (('OKTAGON', os.path.join(DATA, 'sns', 'oktagon.tsv')), ('PFL', os.path.join(DATA, 'sns', 'pfl.tsv')), ('KSW', os.path.join(DATA, 'sns', 'ksw.tsv')), ('AgentMMA', os.path.join(DATA, 'sns', 'agentmma.tsv')), ('ほかの言語版の Wikipedia', os.path.join(DATA, 'sns', 'wikipedia_other.tsv')), ('Wikidata', os.path.join(DATA, 'sns', 'wikidata_sd_npages.tsv'))):
         if not os.path.exists(_okt):
@@ -6237,6 +6265,9 @@ def main():
                 fid = fid0 or ('n' + hashlib.md5(norm(nm0).encode()).hexdigest()[:9] if (nm0 or '').strip() else '')
             if fid not in fout and len(OLDID.get(fid) or ()) == 1:
                 fid = next(iter(OLDID[fid]))
+            if (not fid or fid not in fout) and SD_NPAGE.get(r.get('sd_id') or '') in fout:
+                fid = SD_NPAGE[r['sd_id']]
+                nsdnp += 1
             if (not fid or fid not in fout) and _okn in _okpk:
                 fid = _okmatch(_okn, r)
                 if fid:
@@ -6250,6 +6281,7 @@ def main():
                     nok += 1
         print(f'{_okn} ' + ('の記事' if 'Wikipedia' in _okn else 'の項目（海外の記録サイトの選手番号を、試合の対応〔data/sherdog/bout_map.tsv〕で名前だけの選手ページに結んだもの）' if _okn == 'Wikidata' else '公式の選手ページ') + f'から付けた SNS: {nok}')
     print(f'OKTAGON・PFL・KSW 公式の選手ページを、その団体の試合の選手の名前で結んだ行: {nokm}')
+    print(f'団体公式・ほかの言語版の Wikipedia の行の選手番号を、試合の対応（bout_map）で名前だけの選手ページに結んだ行: {nsdnp}（番号が2試合以上で同じページ {len(SD_NPAGE)}）')
     # 次に、職業が格闘技の選手の Wikidata の項目の日本語の名前（data/sns/wikidata_occ.tsv、fetchers/sns_wikidata_occ.py。作業9 2026-12-25）。無い方だけ足す。
     # 名前がこのサイトに1人だけで、その職業の試合（ボクサー＝ボクシング、柔術家＝柔術・グラップリング、ほか＝それ以外）があり、
     # 生年月日が両方にあれば同じときだけ。カタカナ・英字だけの名前（外国の同じ名前の別人が多い）は、生年月日が両方にあって同じときだけ
