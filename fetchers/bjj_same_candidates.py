@@ -277,7 +277,7 @@ def main(mode):
                 continue
             for e in set().union(*[gx[g] for g in gym[f]]) if gym[f] else ():
                 sc = [max(ratio(k, x) for x in E[e]) for k in w]
-                if min(sc) < 0.8 or sum(sc) / len(sc) < 0.86 or len({max(range(len(E[e])), key=lambda i: ratio(k, E[e][i])) for k in w}) < 2:
+                if min(sc) < float(os.environ.get('KANA_MIN') or 0.8) or sum(sc) / len(sc) < float(os.environ.get('KANA_AVG') or 0.86) or len({max(range(len(E[e])), key=lambda i: ratio(k, E[e][i])) for k in w}) < 2:
                     continue
                 if fits(v, by[e]):
                     n += 1
