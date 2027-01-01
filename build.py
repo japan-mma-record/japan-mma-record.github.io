@@ -2738,6 +2738,8 @@ def load():
         _k = (_aj_tid.get((r.get('source_url') or '').strip()), r.get('division'), r.get('name_ja') or r.get('name_en'))
         if _k[0] and _k in _aj_pfx:
             r['place'] = _aj_pfx[_k]
+    # podium_fix の順位が「x」の入賞は出さない（記事が準々決勝の敗者を3位にしていて、表の3位〔準決勝の敗者〕と違う区分。表の3位は data/podium.tsv に足す。作業8 2027-01-01）
+    _aj_rows = [r for r in _aj_rows if r.get('place') != 'x']
     for r in read_tsv(os.path.join(DATA, 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkyokushin', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kyokushinkan', 'podium.tsv')) + _aj_rows + read_tsv(os.path.join(DATA, 'auto', 'bullterrier', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'levelg', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'kok', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'btbrasil_local', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'paraestra_news', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'ibjjf_gs', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'amaqui', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'adcc_japan', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'auto', 'shooto_podium', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'shinkarate', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'kudo', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'standup_ama', 'podium.tsv')) + read_tsv(os.path.join(DATA, 'zendokai_rf', 'podium.tsv')):
         if r.get('promotion') == 'jbjjf' and 'ノーギ' not in (r.get('event_name_ja') or '') and '帯' not in (r.get('division') or '') and \
                 _ngk(r.get('date'), r.get('place'), r.get('name_ja') or r.get('name_en'), r.get('division')) in _ngs:
@@ -2795,6 +2797,8 @@ def load():
     for r in read_tsv(os.path.join(DATA, 'matchlog', 'podium.tsv')):
         if (r.get('tid'), r.get('division'), r.get('name')) in _pfx:
             r['place'] = _pfx[(r.get('tid'), r.get('division'), r.get('name'))]
+            if r['place'] == 'x':
+                continue
         _aj = _ajt.get(r.get('tid'))
         if _aj and _ajn(r.get('division')) in _aj and (r.get('place'), _ajn(r.get('name'))) not in _aj[_ajn(r.get('division'))]:
             continue
