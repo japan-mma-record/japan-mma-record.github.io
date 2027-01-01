@@ -3491,6 +3491,29 @@ BIDRENAMED = []
 BIDROMA = set()
 
 
+def space_names(fout):
+    """日本語の選手ページの名前に残った姓と名のあいだの空白（半角・全角）を外す（塩津 奏太 → 塩津奏太。作業4 の受け箱 828。作業5 2027-01-02 58回目）。
+    漢字・ひらがなを含む名前は空白を外し、カタカナだけの名前は「・」でつなぐ（イム ドンジュ → イム・ドンジュ）。字は変えない。
+    英字・数字のまざる名前と、外すとほかのページと同じ名前になるもの（「駒津 純二」と「駒津純二」は別の人かもしれない）は変えない"""
+    key = lambda x: re.sub(r'[\s　・･]', '', x or '')
+    taken = collections.Counter(key(v[0]) for v in fout.values() if v and v[0])
+    done = []
+    for fid, v in fout.items():
+        nm = (v[0] or '') if v else ''
+        if not re.search(r'[ 　]', nm.strip()) or re.search(r'[A-Za-zＡ-Ｚａ-ｚ0-9０-９]', nm):
+            continue
+        parts = re.split(r'[ 　]+', nm.strip())
+        if len(parts) < 2 or not all(re.fullmatch(r'[ぁ-んァ-ヶー\u3400-\u9fff\uf900-\ufaff々〆・･＝=]+', p) for p in parts):
+            continue
+        if taken[key(nm)] > 1:
+            continue
+        new = '・'.join(parts) if all(re.fullmatch(r'[ァ-ヶー・･]+', p) for p in parts) else ''.join(parts)
+        if new != nm:
+            v[0] = new
+            done.append(f'{fid} {nm}→{new}')
+    return done
+
+
 EVDROPPED = {}   # ビルドで消した大会 → 消した理由（bout_ids_unmatched.tsv の「大会が無い」に書く。作業5 2027-01-01 51回目）
 GYM_USED = set()   # 所属を当てた（大会, 名前）。使われなかった data/gyms.tsv の行は _site/data/gyms_unmatched.tsv
 GYM_ROWS = []
@@ -5977,6 +6000,8 @@ def main():
         _names.add(re.sub(r'[・･]', '', j))
         nja3 += 1
     print(f'つなぐ表で日本語名に決まるのに、その名前のページが無く英字のままだった選手ページの名前を日本語にした: {nja3}')
+    nsp = space_names(fout)
+    print(f'日本語の選手ページの名前の姓と名のあいだの空白を外した（カタカナだけの名前は・）: {len(nsp)}', ' / '.join(nsp[:30]))
     # 選手ページの名前だけを「いちばん新しい公式の書き方」にする（data/page_names.tsv：fighter_id, name, source。試合の表記は変えない。
     # names.tsv は試合の表記も変えるので、旧字・異体字だけ違う名前はこちらに書く。リーダーの決まり 2026-12-26 19:50。作業4）
     npn = 0
