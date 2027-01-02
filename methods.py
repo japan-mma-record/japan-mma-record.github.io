@@ -991,6 +991,9 @@ def judge_shape(m):
         it = [(int(x[i]), int(x[i + 1])) for i in (2, 4, 6)]
         if all(a > b for a, b in it) or all(a < b for a, b in it):
             return f'{x[1]}3-0（' + '・'.join(f'{max(a, b)}-{min(a, b)}' for a, b in it) + '）'
+    x = re.fullmatch(r'判定\s*R?延長\s*(\d)-(\d)|判定\s*延長R', t)   # ACCEL「判定R延長3-0」・M-1「判定 延長R」
+    if x:
+        return f'延長判定{x[1]}-{x[2]}' if x[1] else '延長判定'
     x = re.fullmatch(r'延長R\s*判定\s*(\d)\s*[-－]\s*(\d)\s*※\s*三者とも\s*(\d{1,2})\s*[-－]\s*(\d{1,2})', t)
     if x:
         return f'延長判定{x[1]}-{x[2]}（三者とも{x[3]}-{x[4]}）'
