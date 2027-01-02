@@ -83,9 +83,14 @@ def cards_from_lines(L):
     """対戦カードを読み取る。3つの書き方に対応：
        ▼(または◎・■)階級 / 選手A / vs / 選手B、 ◎階級 / 選手A / 選手B、 階級 / 選手A VS 選手B（1行）"""
     out, i, n = [], 0, len(L)
+    entrants = False   # 「【第33回ネオブラッド・トーナメント参戦選手】」の下は出場選手の一覧で、対戦ではない（1: 猿魔 / 2: 今井洋希 を組にしていた。作業5 2027-01-03）
     while i < n:
         s = L[i]
+        if s.startswith(('【', '［', '[')):
+            entrants = bool(re.search(r'参戦選手|出場選手|エントリー選手|参加選手', s))
         m = re.match(r'^[▼◎■◆●]\s*(.+)$', s)
+        if entrants and m and re.match(r'^[\d０-９]+\s*[.．:：]', L[i + 1] if i + 1 < n else ''):
+            i += 1; continue
         if m and is_label(m.group(1)):
             label = m.group(1).strip()
             a = L[i + 1] if i + 1 < n else ''

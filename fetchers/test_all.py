@@ -71,6 +71,10 @@ assert any(r[1] == 'DEEP 135 IMPACT' and r[0] == '2026-12-13' for r in rows), ro
 assert upcoming.promo_of('DEEP 135 IMPACT') == 'DEEP' and upcoming.promo_of('DEEP☆KICK 81') == '' and upcoming.promo_of('PANCRASE 369') == 'パンクラス'
 v, c = upcoming.parse_efight_event(read('efight_event.html'))
 assert len(c) == 9 and c[0][0] == 'イリー・プロハースカ', c[:2]
+# トーナメントの「参戦選手」の番号つきの一覧は対戦にしない（PANCRASE BLOOD.13 で 1: 猿魔 / 2: 今井洋希 を組にしていた。作業5 2027-01-03）
+assert upcoming.cards_from_lines(['対戦カード', '【第33回ネオブラッド・トーナメント参戦選手】', '▼ストロー級', '1: 猿魔 （パラエストラ大阪）', '2: 今井洋希 (禅道会)', '3: 檀原諒平 (禅道会)', '▼フェザー級', '1: 林田大寿 (坂口道場一族)', '2: 山田浩平 (ハイブリッドレスリング八戸)']) == []
+assert upcoming.cards_from_lines(['【対戦カード】', '▼フライ級 5分3R', '1: 山田太郎', '2: 鈴木次郎']) == [['山田太郎', '鈴木次郎', 'フライ級 5分3R']]
+print('今後の予定：参戦選手の一覧を対戦にしない ok（作業5）')
 # RIZIN 公式の大会情報の一覧と大会ページ（2027年の大会が今後の予定に無かった。作業5 2027-01-02 58回目）
 _rl = upcoming.parse_rizin_list(read('rizin_event_list.html'))
 assert _rl[:4] == [['2027-05-29', '超RIZIN.7', ''], ['2027-04-24', 'RIZIN.56', ''], ['2027-03-27', 'RIZIN WORLD SERIES in HAWAII', ''], ['2027-03-06', 'RIZIN LANDMARK 17 in KAGAWA', 'https://jp.rizinff.com/_ct/17879214']], _rl[:4]
