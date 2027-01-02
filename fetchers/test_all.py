@@ -1665,6 +1665,7 @@ print('ama_mma ok')
 import upcoming
 assert upcoming.promo_of('BreakingDown 23') == 'BreakingDown' and upcoming.ev('2027-03-13', 'BreakingDown 23', '', 'BreakingDown', '', [['甲', '乙', 'ライト級 キックルール']])['c']
 assert upcoming.ev('2027-03-13', 'DEEP 135', '', 'DEEP', '', [['甲', '乙', 'ライト級 キックルール']])['c'] == []
+assert len(upcoming.ev('2027-01-16', 'ONE SAMURAI 7', '', 'ONE Championship', '', [['甲', '乙', 'ONEフライ級 MMA 5分3R'], ['丙', '丁', 'ONEフライ級 キックボクシング 3分3R'], ['戊', '己', 'ONEストロー級 ムエタイ 3分3R']])['c']) == 3   # ONE はキック・ムエタイも載せる（作業5 (cr)）
 print('upcoming BreakingDown ok')
 
 # 作業E：二重のかっこ・「パウンドアウト」（methods.tidy）

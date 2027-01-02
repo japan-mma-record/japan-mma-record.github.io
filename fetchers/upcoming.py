@@ -115,8 +115,19 @@ def mma_card(c):
     return not re.search(r'キック|ムエタイ|ボクシング|アマチュア|グラップリング|柔術|エキシビション|エキシビジョン', lab) or bool(re.search(r'MMA|総合', lab))
 
 
+# 大会の結果のページにキック・ムエタイの試合も載る団体は、今後の予定のカードも全部載せる
+# （BreakingDown のキックルール、ONE のキック・ムエタイ・サブミッショングラップリング。ONE SAMURAI 7 が MMA の2試合だけになっていた。作業5 2027-01-02 (cr)）
+ALL_RULES = ('BreakingDown', 'ONE Championship')
+
+
+def keep_card(p, c):
+    if p in ALL_RULES:
+        return not (len(c) >= 3 and re.search(r'キッズ|ジュニア|少年|U-?1\d', c[2] or ''))
+    return len(c) < 3 or mma_card(c)
+
+
 def ev(d, n, v, p, src, cards):
-    cards = [c for c in cards if p == 'BreakingDown' or mma_card(c)]   # BreakingDown はキックルールの試合も載せる（大会の結果のページと同じ）
+    cards = [c for c in cards if keep_card(p, c)]
     e = {'d': d, 'n': n, 'v': v, 'p': p, 'c': cards, 'src': [src] if src else []}
     if cards:
         e['m'] = {'f1': cards[0][0], 'f2': cards[0][1], 'l': cards[0][2]}
@@ -691,7 +702,7 @@ def run(dry=False):
     for e in merged:
         if e.get('g') == 'bjj':
             continue
-        e['c'] = [c for c in (e.get('c') or []) if len(c) < 3 or mma_card(c)]
+        e['c'] = [c for c in (e.get('c') or []) if keep_card(e.get('p'), c)]
         if e.get('m') and e['c'] and not any(c[0] == e['m'].get('f1') for c in e['c']):
             e['m'] = {'f1': e['c'][0][0], 'f2': e['c'][0][1], 'l': e['c'][0][2]}
         if not e.get('m'):
