@@ -3355,3 +3355,8 @@ _d58 = _b57.space_names(_fo58)
 assert [_fo58[k][0] for k in sorted(_fo58)] == ['塩津奏太', '植松直哉', 'イム・ドンジュ', '駒津 純二', '駒津純二', '内田ノボル', 'John Smith', 'TOMO 太郎', '武尊'], _fo58
 assert len(_d58) == 4
 print('日本語の選手ページの名前の空白（space_names） ok（作業5）')
+# 引き分けの判定の書き方（methods.draw_shape。作業5 2027-01-02 61回目）
+import methods as _m61
+assert _m61.draw_shape('負傷判定ドロー') == '引き分け（負傷判定）' and _m61.draw_shape('引き分け（負傷判定0-0 20:20/20:20/19:19）') == '引き分け（負傷判定0-0・20-20・20-20・19-19）'
+assert _m61.draw_shape('引き分け（判定1-1・29-28・28-29・29-29）') == '引き分け（判定1-1・29-28・28-29・29-29）' and _m61.draw_shape('判定3-0') == '判定3-0'
+print('引き分けの判定の書き方（draw_shape） ok（作業5）')
