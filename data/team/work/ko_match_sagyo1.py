@@ -50,15 +50,20 @@ def parse_ko(lines,NL,i,j,n1,n2,r):
     if len(rs)!=1: return None
     R=int(rs.pop())
     if str(R)!=str(r[7]): return None
+    if not ts:   # 「1R42秒」のように分の無い時間
+        ss=set(re.findall(r'(?<![\d分:：\'’′])(\d{1,2})\s*秒', aft if RR.findall(RULE.sub(' ',aft)) else bef))
+        ts={('0',x) for x in ss}
     if len(ts)>1: return None
-    if ts and r[9]:
-        a,b=ts.pop(); st=f'{int(a)}:{int(b):02d}'
-        if st!=r[9]: return None
+    tsrc=''
+    if ts:
+        a,b=ts.pop()
+        if int(b)>=60 or int(a)>5: return None
+        tsrc=f'{int(a)}:{int(b):02d}'
+    if tsrc and r[9] and tsrc!=r[9]: return None
     d=detail_of(L,m.start())
-    if not d: return None
-    for n in (r[4],r[5]):
-        if nz(n) in nz(d) or nz(n)[:2] in nz(d): return None   # 「高芝がミドル級暫定王座に」のような文は入れない
-    if re.search(r'なし|あり|ルール|王座|王者|タイトル|防衛|獲得|優勝|級|トーナメント|決勝|勝ち|デビュー|引退|[がはをにで]$',d): return None
+    if d:
+        if any(nz(n) in nz(d) or nz(n)[:2] in nz(d) for n in (r[4],r[5])): d=None   # 「高芝がミドル級暫定王座に」のような文は入れない
+    if d and re.search(r'なし|あり|ルール|王座|王者|タイトル|防衛|獲得|優勝|級|トーナメント|決勝|勝ち|デビュー|引退|[がはをにで]$',d): d=None
     m1=mark_at(NL[i],n1,n2); m2=mark_at(NL[j],n2,n1)
     mw=re.search(r'勝者[:：]?([^/／|｜]{2,30})',nz(wtext)); ww=None
     if mw:
@@ -73,8 +78,14 @@ def parse_ko(lines,NL,i,j,n1,n2,r):
     if not w: return None
     q=re.sub(r'\s+',' ',lines[kl[0]].strip())[:80]
     if w!=int(r[8]): return ('bad','winner',q)
+    if MODE=='time':
+        if r[9] or not tsrc: return None
+        return ('ok',tsrc,q)
+    if not d: return None
     return ('ok',f'{kind}（{d}）',q)
-def find_ko(text, rows, src, note, tag):
+MODE='method'
+def find_ko(text, rows, src, note, tag, mode='method'):
+    global MODE; MODE=mode
     lines=[l.strip() for l in text.split('\n') if l.strip()]
     NL=[nz(l) for l in lines]
     out=[];bad=[]
@@ -89,7 +100,10 @@ def find_ko(text, rows, src, note, tag):
         oks={x[1] for x in res if x[0]=='ok'}
         if len(oks)==1 and not any(x[0]=='bad' for x in res):
             val=oks.pop(); q=next(x[2] for x in res if x[0]=='ok')
-            out.append((r[2],f'name:{r[4]} {r[5]}','method',val,f'{src}（{note}「{q}」。勝者・KO/TKO・R{"・時間" if r[9] else ""}はサイトと同じ。前は「{r[6]}」。{tag}）'))
+            if mode=='time':
+                out.append((r[2],f'name:{r[4]} {r[5]}','time',val,f'{src}（{note}「{q}」。勝者・{r[6]}・R はサイトと同じ。前は時間が空。{tag}）'))
+            else:
+                out.append((r[2],f'name:{r[4]} {r[5]}','method',val,f'{src}（{note}「{q}」。勝者・KO/TKO・R{"・時間" if r[9] else ""}はサイトと同じ。前は「{r[6]}」。{tag}）'))
         elif res and not oks:
             x=res[0]; bad.append((r,x[1],x[2]))
     return out,bad
