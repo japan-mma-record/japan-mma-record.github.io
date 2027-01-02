@@ -902,7 +902,10 @@ import k1group
 _e, _b = k1group.parse_event(read('k1group_krush193.html'), '16676', 'u')
 assert (_e['date'], _e['name'], _e['venue']) == ('2026-10-31', 'Krush.193', '後楽園ホール') and len(_b) == 12, (_e, len(_b))
 assert (_b[0]['fighter1'], _b[0]['winner'], _b[0]['method'], _b[0]['round'], _b[0]['time'], _b[0]['video']) == ('ケンジ・ザノリニ', '1', 'KO', '2', '0:54', 'https://youtu.be/oE9rCBqccis'), _b[0]
-assert (_b[2]['winner'], _b[2]['method']) == ('2', '判定3-0')
+assert (_b[2]['winner'], _b[2]['method']) == ('2', '判定3-0（29-28・30-29・30-29）'), _b[2]   # 採点の行「28:29/29:30/29:30」を勝者の側から（受け箱 873・作業5）
+assert _b[4]['method'] == '判定2-0（30-29・30-30・29-28）', _b[4]
+assert k1group.judge_scores('2-0 28:30/30:30/29:30', '1', 2, 0) == ''   # 向きが票と合わない採点は入れない
+assert k1group.judge_scores('3-0 10:9/10:9/10:9', 'draw', 3, 0) == ''
 assert (_b[0]['k1_id1'], _b[0]['k1_id2'], _b[1]['k1_id2']) == ('1813', '1814', '1817'), _b[0]   # 名前のリンク先の公式の選手番号（作業3 2026-12-25）
 _k1h = '<title>Krush.90|x</title><h4 class="c-match-card-headline">第1試合</h4><div class="fighter__figure "><p class="fighter__name">A</p></div><div class="fighter__figure --lose"><p class="fighter__name">B</p></div><p class="info__text">判定<span class="info__detail">3\u20100</span></p>'
 assert k1group.parse_event(_k1h, 'kr90', 'u')[1][0]['method'] == '判定3-0'   # 票の U+2010 の「‐」（受け箱 723・作業5）

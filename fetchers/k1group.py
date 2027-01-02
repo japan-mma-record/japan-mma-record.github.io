@@ -46,6 +46,23 @@ def dd(page, label):
     return txt(m.group(1)) if m else ''
 
 
+def judge_scores(detail, winner, hi, lo):
+    """公式の「判定」の行の次の採点（例「30:27/30:27/30:28」。選手1:選手2 の向き）を、勝者の側からの「（30-27・30-27・30-28）」にする。
+    採点が3つ（か5つ）で、勝者がいて、勝者の上の数・下の数が票（hi-lo）と合うときだけ。合わなければ空（票だけ）。
+    （作業3 の受け箱 873。向きの逆なページが 10 ほどあるので、合うときだけ。作業5 2027-01-02）"""
+    if winner not in ('1', '2'):
+        return ''
+    sc = re.findall(r'(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)', detail or '')
+    if len(sc) not in (3, 5):
+        return ''
+    pairs = [(x, y) if winner == '1' else (y, x) for x, y in sc]
+    up = sum(1 for x, y in pairs if float(x) > float(y))
+    down = sum(1 for x, y in pairs if float(x) < float(y))
+    if (up, down) != (hi, lo):
+        return ''
+    return '（' + '・'.join(f'{x}-{y}' for x, y in pairs) + '）'
+
+
 def parse_event(page, eid, url):
     t = re.search(r'<title>([^<|]+)', page)
     name = H.unescape(t.group(1)).strip() if t else ''
@@ -90,11 +107,16 @@ def parse_event(page, eid, url):
         if m:
             rd, tm = m.group(1), f'{int(m.group(2))}:{int(m.group(3)):02d}'
         method = meth_main
-        if meth_main.startswith('判定'):
+        if meth_main.startswith('判定') or meth_main.replace(' ', '') == '延長判定':
+            head_m = '延長判定' if meth_main.startswith('延長') else '判定'
             sm = re.search(r'(\d-\d)', detail) or re.search(r'(\d-\d)', meth_main)
             if sm:
                 a, b = sm.group(1).split('-')
-                method = '判定' + (f'{max(a, b)}-{min(a, b)}')
+                js = judge_scores(detail, winner, int(max(a, b)), int(min(a, b)))
+                if head_m == '判定' or js:
+                    method = head_m + (f'{max(a, b)}-{min(a, b)}') + js
+                else:
+                    method = (meth_main + '（' + detail + '）').strip()   # 延長判定で採点が合わないときは今までどおり公式の字のまま
         elif detail and not m:
             method = (meth_main + '（' + detail + '）').strip()
         if not winner and not method:
