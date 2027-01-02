@@ -4275,6 +4275,7 @@ def main():
     print(f'ボクシングだけの選手ページで aliases.tsv の名前に変えなかった: {len(_bxna)}', ' / '.join(_bxna[:60]))
     bjj_set = set(site.get('bjj_promotions') or []) | set(site.get('grappling_promotions') or [])
     ndup = 0
+    _dup_head = []   # 番号の違う2行をまとめたもの（作業5 62回目。ビルドの記録で確かめる）
     for e in ev:
         if e.get('promotion') in bjj_set:
             continue
@@ -4300,11 +4301,19 @@ def main():
                     # 試合番号が同じか、どちらかに番号がない。決まり手の種類も食い違わない（片方が空でもよい）
                     same_detail = b.get('method') and b.get('method') == ob.get('method') and (b.get('time') or '') == (ob.get('time') or '') and (b.get('round') or '') == (ob.get('round') or '') and (b.get('time') or b.get('round')) \
                         and (b.get('rule') or '') == (ob.get('rule') or '')   # ルールの違う試合（キッズのグラップリングと修斗の同じ2人など）はまとめない（67回目）
-                    if same_detail or ((no == ono or not no or not ono) and (not b.get('method') or not ob.get('method') or core(b.get('method')) == core(ob.get('method')))):
+                    # 番号の違う2行でも、片方の決まり手がもう片方の頭と同じ（「判定3-0」と「判定3-0（30-28・30-28・30-28）」）で、R・時間・ルール・階級の頭が同じなら同じ試合
+                    # （GBR の速報の MA日本 2011-06-18 の 6試合・eFight の J-NETWORK 2013-12-14 の 3試合が、採点のある行と無い行の2つずつ入っていた。作業5 2027-01-02 62回目）
+                    _wh = lambda x: re.split(r'[・]', str(x.get('weight') or ''))[0]
+                    same_head = b.get('method') and ob.get('method') and (str(b['method']).startswith(str(ob['method'])) or str(ob['method']).startswith(str(b['method']))) \
+                        and b.get('round') and (b.get('round') or '') == (ob.get('round') or '') and (b.get('time') or '') == (ob.get('time') or '') \
+                        and (b.get('rule') or '') == (ob.get('rule') or '') and _wh(b) == _wh(ob)
+                    if same_detail or same_head or ((no == ono or not no or not ono) and (not b.get('method') or not ob.get('method') or core(b.get('method')) == core(ob.get('method')))):
                         hit = o
                         break
             if hit is not None:
                 ob = keep[hit]
+                if no and str(ob.get('match_no') or '') not in ('', '0', no) and b.get('method') != ob.get('method'):
+                    _dup_head.append((e['event_id'], no, str(ob.get('match_no')), b.get('fighter1'), b.get('fighter2'), b.get('method'), ob.get('method')))
                 # 試合番号のある方、次に情報の多い方を残す
                 if (bool(no), sum(bool(v) for k_, v in b.items() if not k_.startswith('_'))) > (bool(str(ob.get('match_no') or '') not in ('', '0')), sum(bool(v) for k_, v in ob.items() if not k_.startswith('_'))):
                     keep[hit] = b
@@ -4313,7 +4322,9 @@ def main():
             seen.setdefault(k, []).append(len(keep))
             keep.append(b)
         bouts[e['event_id']] = keep
-    print(f'重複していた試合を1つにまとめた: {ndup}')
+    print(f'重複していた試合を1つにまとめた: {ndup}（うち番号の違う2行で決まり手の書き方が違うもの {len(_dup_head)}）')
+    for x in _dup_head[:40]:
+        print('   ', *x)
     # 所属（data/gyms.tsv：event_id, match_no, name, gym, source）。試合ごとの所属なので、移籍の流れもたどれる
     GYM = {}
     # 所属の書き方をそろえる：点・空白・大文字小文字だけ違うもの（TRIBE TOKYO MMA と TRIBE TOKYO M.M.A など）は同じ所属とし、
