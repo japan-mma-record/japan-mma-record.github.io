@@ -74,6 +74,14 @@ assert len(c) == 9 and c[0][0] == 'イリー・プロハースカ', c[:2]
 # RIZIN 公式の大会情報の一覧と大会ページ（2027年の大会が今後の予定に無かった。作業5 2027-01-02 58回目）
 _rl = upcoming.parse_rizin_list(read('rizin_event_list.html'))
 assert _rl[:4] == [['2027-05-29', '超RIZIN.7', ''], ['2027-04-24', 'RIZIN.56', ''], ['2027-03-27', 'RIZIN WORLD SERIES in HAWAII', ''], ['2027-03-06', 'RIZIN LANDMARK 17 in KAGAWA', 'https://jp.rizinff.com/_ct/17879214']], _rl[:4]
+# ゴング格闘技の予定表から消えた大会（Lemino修斗.11 → THE ACE.1）は外す・THE ACE は MMA の大会（作業5 2027-01-02 58回目）
+assert upcoming.promo_of('THE ACE.1') == 'THE ACE' and upcoming.promo_of('NTTドコモ presents THE ACE.1') == 'THE ACE'
+_gu = 'https://gonkaku.jp/events?event%5Bmonth%5D=1&event%5Byear%5D=2027'
+upcoming.GONKAKU_OK.add(_gu)
+_got = [('ゴング格闘技', [{'d': '2027-01-22', 'n': 'THE ACE.1', 'p': 'THE ACE', 'c': [], 'src': [_gu]}])]
+_mg = upcoming.drop_gone(upcoming.merge([{'d': '2027-01-22', 'n': 'Lemino修斗.11', 'p': '修斗', 'c': [], 'src': [_gu]}, {'d': '2027-01-31', 'n': 'プロ修斗公式戦', 'p': '修斗', 'c': [], 'src': [_gu, 'x']}], _got), _got)
+assert sorted(e['n'] for e in _mg) == ['THE ACE.1', 'プロ修斗公式戦'], _mg
+upcoming.GONKAKU_OK.clear()
 v, c = upcoming.parse_rizin_event(read('rizin_landmark17.html'))
 assert v == 'あなぶきアリーナ香川' and [x[:2] for x in c] == [['トニー・ララミー', '伊藤裕樹'], ['イルホム・ノジモフ', '野村駿太'], ['カルシャガ・ダウトベック', '木村柊也'], ['萩原京平', '千春']] and c[0][2].startswith('フライ級タイトルマッチ'), (v, c)
 # 同じ日の昼・夜の2大会（DEEP OSAKA IMPACT 2026 6th・7th）に、番号の無い eFight の大会のカードを違う方へ入れない（作業8 2026-12-27）

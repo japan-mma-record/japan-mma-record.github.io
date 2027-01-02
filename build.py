@@ -5821,6 +5821,9 @@ def main():
                 if u.get('d') == '2027-01-22':
                     u['v'] = '後楽園ホール（東京）'
                 u.setdefault('src', []).append('https://gonkaku.jp/articles/25712')
+        # 取り込みが THE ACE を団体「THE ACE」として読むようになった（作業5 2027-01-02 58回目）。前の回の Lemino修斗 の行が残っていても、同じ日の THE ACE の行があれば二重にしない
+        _ace = collections.Counter(u.get('d') for u in upcoming if u.get('p') == 'THE ACE')
+        upcoming = [u for u in upcoming if not (u.get('p') == 'THE ACE' and _ace[u.get('d')] > 1 and 'articles/25712' in ' '.join(u.get('src') or []) and not u.get('c'))]
         # data/cancelled_bouts.tsv の中止の試合は、今後の予定（upcoming）のカードにも【中止】を付ける（cancel_upcoming。作業5 2027-01-01 53回目）
         _evd = {e0['event_id']: e0.get('date') or '' for e0 in ev}
         _evd.update({k0: v0[1] for k0, v0 in _apd.items() if k0 not in _evd and v0[1]})

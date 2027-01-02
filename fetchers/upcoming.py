@@ -38,6 +38,7 @@ PROMOS = [
     ('Fighting NEXUS', r'Fighting\s*NEXUS|NEXUS MANIA'),
     ('GLADIATOR', r'GLADIATOR\s*\d'),
     ('格闘技のおもちゃ箱ACF（ATOYS CHALLENGE FIGHT）', r'\bACF\s*\d|ATOYS|A-Toys'),
+    ('THE ACE', r'^(?:NTTドコモ\s*presents\s*)?THE\s*ACE\b'),   # 2027年の MMA の新しい大会（後楽園ホール。Lemino で配信。作業5 2027-01-02）
 ]
 NOT_MMA = r'キック|KICK|ボクシング|BOXING|ムエタイ|柔術|グラップリング|GRAPPLING|アマチュア|AMATEUR|チャレンジ|CHALLENGE|ジュニア|キッズ|空手|Lethwei'
 PREF = ('北海道', '青森', '岩手', '宮城', '秋田', '山形', '福島', '茨城', '栃木', '群馬', '埼玉', '千葉', '東京', '神奈川', '新潟', '富山', '石川', '福井',
@@ -430,12 +431,18 @@ def parse_gonkaku(L):
     return out
 
 
+GONKAKU_OK = set()   # この回に読めたゴング格闘技の月の予定表の住所（そこから消えた大会を今後の予定から外すため）
+
+
 def from_gonkaku(now):
     """eFight と公式にまだ出ていない大会（Lemino修斗 など）を補う。対戦カードは読まない"""
     res, y, m = [], now.year, now.month
     for _ in range(5):
         u = f'https://gonkaku.jp/events?event%5Bmonth%5D={m}&event%5Byear%5D={y}'
-        for d, n, v in parse_gonkaku([l for l in text_lines(fetch(u)) if l]):
+        rows = parse_gonkaku([l for l in text_lines(fetch(u)) if l])
+        if rows:
+            GONKAKU_OK.add(u)
+        for d, n, v in rows:
             p = promo_of(n)
             if p and (p != 'ONE Championship' or 'ONE SAMURAI' in n or (v and in_japan(v))):   # ONE はタイの大会が多い
                 res.append(ev(d, n, jvenue(v), p, u, []))
@@ -649,6 +656,20 @@ def add_cards(lst):
                     cs.append([r[2], r[3], r[4]])
 
 
+def drop_gone(merged, got):
+    """出典がゴング格闘技の月の予定表だけの大会で、この回にその月の表を読めたのに載っていないものは外す。
+    Lemino修斗.11（1/22）・.12（3/8）が表から消え、同じ日・同じ会場に「THE ACE.1」「THE ACE」が載ったのに、前の回の内容が残っていた（作業5 2027-01-02 58回目）"""
+    new = {key(e) for _, lst in got for e in lst}
+    out = []
+    for e in merged:
+        src = e.get('src') or []
+        if e.get('g') != 'bjj' and src and all(u in GONKAKU_OK for u in src) and key(e) not in new:
+            print(f"[予定] ゴング格闘技の予定表から消えたので外した: {e.get('d')} {e.get('n')}")
+            continue
+        out.append(e)
+    return out
+
+
 def run(dry=False):
     now = datetime.datetime.now(JST)
     today = now.strftime('%Y-%m-%d')
@@ -666,6 +687,7 @@ def run(dry=False):
     if not got:
         return 0
     merged = [e for e in merge(old, got) if (e.get('d') or '') >= today]
+    merged = drop_gone(merged, got)
     for e in merged:
         if e.get('g') == 'bjj':
             continue
