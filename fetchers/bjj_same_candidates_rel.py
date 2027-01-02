@@ -38,7 +38,7 @@ def find(x):
 
 
 for (a, b), c in co.items():
-    if c >= 10:
+    if c >= int(os.environ.get("REL_MIN", "10")):
         ra, rb = find(a), find(b)
         if ra != rb:
             P[max(ra, rb)] = min(ra, rb)
