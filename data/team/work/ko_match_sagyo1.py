@@ -19,6 +19,10 @@ def detail_of(L,pos):
         if m: d=m.group(1)
     if not d: return None
     d=d.strip(' 　:：')
+    d=re.sub(r'[【】「」『』\[\]]','',d); d=re.sub(r'[:：]+','：',d).strip('：')
+    if re.search(r'[:：]',d):   # 「レフェリーストップ：梅田」のようにレフェリーの名前が続くものは、名前を落とす
+        h,tl=re.split(r'[:：]',d,1)
+        if not TECH.search(tl): d=h.strip()
     if re.search(r'[\d○●×◯]',d): return None   # 「2R 1分」などは中身でない
     if not TECH.search(d): return None
     if len(d)>20: return None

@@ -153,13 +153,15 @@ def scores1(s):
 def parse_ext(lines,NL,i,j,n1,n2,r):
     s,e=min(i,j),max(i,j)
     win=list(range(s,e+1)); k=e+1
-    ext=[x for x in win if re.search(r'延長\s*(?:R\s*)?判定|延長[^判]{0,8}判定',norm(lines[x]))]
+    EXTR=re.compile(r'延長\s*(?:R\s*)?判定|延長[^判]{0,8}判定|延長\s*R?\s*\d\s*-\s*\d')   # 「本戦 1-0（…） 延長 3-0（10-9,…）」の形も読む（作業1 44回目）
+    ext=[x for x in win if EXTR.search(norm(lines[x]))]
     while not ext and k<len(lines) and k<=e+6 and not NEXT.search(lines[k]) and n1 not in NL[k] and n2 not in NL[k]:
         win.append(k)
-        if re.search(r'延長[^判]{0,8}判定',norm(lines[k])): ext.append(k)
+        if EXTR.search(norm(lines[k])): ext.append(k)
         k+=1
     if len(ext)!=1: return None
     x=ext[0]; L=norm(lines[x]); L=L[L.find('延長'):]
+    if not re.match(r'延長[^判]{0,8}判定',L): L=re.sub(r'^延長\s*R?\s*','延長判定',L)
     # 延長の行のあと1行だけ採点の続きを見る
     wtext='\n'.join(lines[y] for y in win)
     if BADX.search(wtext): return None
