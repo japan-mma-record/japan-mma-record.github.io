@@ -126,6 +126,7 @@ def find2(text, rows, src, note, tag):
     NL=[nz(l) for l in lines]
     out=[];bad=[]
     for r in rows:
+        if r[6].startswith('延長'): continue   # 延長の試合は find_ext だけで読む（作業1 44回目）
         n1,n2=nz(r[4]),nz(r[5])
         if len(n1)<2 or len(n2)<2 or n1 in n2 or n2 in n1: continue
         i1=[i for i,l in enumerate(NL) if n1 in l]; i2=[i for i,l in enumerate(NL) if n2 in l]
