@@ -1,6 +1,6 @@
 """公式の結果の一覧を自動で読んでいない MMA の団体・大会の全試合結果を、BOUTREVIEW（www.boutreview.com）の「試合結果」の記事から自動で取り込む（作業E 10回目）。
 
-KROSS×OVER・PFC・ROMAN・BLOOM FC・HEAT・ACF・POUNDOUT・Breakthrough Combat・TTF CHALLENGE・TOPTIER・DEFEAT・BEAST・STYLE FC。
+THE ACE・KROSS×OVER・PFC・ROMAN・BLOOM FC・HEAT・ACF・POUNDOUT・Breakthrough Combat・TTF CHALLENGE・TOPTIER・DEFEAT・BEAST・STYLE FC。
 （パンクラス・DEEP・修斗・RIZIN・GRACHAN・WARDOG・NEXUS・GLADIATOR は公式から毎日入る。そのうち DEEP・NEXUS・GRACHAN・修斗は、公式の取り込みが読まない
 キック・グラップリングの試合だけをこの記事から足す。キックだけの団体は fetchers/boutreview_kick.py）
 BOUTREVIEW は WordPress なので、「試合結果」のカテゴリ（番号2）の新しい100本を JSON でまとめて取り、題名の頭で団体を決める。
@@ -32,6 +32,7 @@ API = 'https://www.boutreview.com/3/wp-json/wp/v2/posts?categories=2&per_page=50
 START = '2026-12-01'
 # 題名の頭, 団体のキー（フォルダは data/bm_<キー>/。build.py の一覧にも同じキーを書く）
 PROMOS = [
+    (r'(?i)[【\[]?\s*(?:NTT\s*(?:ドコモ|docomo)\s*presents\s*)?THE\s*ACE\b', 'the_ace'),   # THE ACE（Lemino修斗 が 2027年1月22日の THE ACE.1 から独立。修斗公式の結果の一覧に無いので、この記事から大会ごと入れる。build.py の ACE の段。作業5 2027-01-02 61回目）
     (r'KROSS.OVER(?!.*アマチュア大会)', 'krossxover'), (r'PFC\b', 'pound_4_pound_fighting_championship'), (r'ROMAN\b', 'roots_of_martial_arts_network'),
     (r'BLOOM', 'bloom_fighting_championship'), (r'HEAT\b', 'heat'), (r'ACF\b', 'atoys_challenge_fight'), (r'POUND ?OUT\b', 'poundout'),
     (r'Breakthrough Combat|BREAKTHROUGH COMBAT', 'breakthrough_combat'), (r'TTF\b', 'tribe_tokyo_fight'), (r'TOP ?TIER', 'top_tier_fighting_championship'),
@@ -43,7 +44,7 @@ BT = ['sb_id', 'match_no', 'label', 'title', 'fighter1', 'gym1', 'fighter2', 'gy
 HEAD = re.compile(r'^(?:▼\s*)?(?:\S{0,8}(?:メインイベント|セミファイナル)\s*)?第\s*(\d+)\s*試合\s*(.*)$')
 SKIP = re.compile(r'エキシ|ジュニア|JUNIOR|キッズ|KIDS|アマチュア|AMATEUR|プロレス|タッグ|相撲|アームレスリング|チキンコンバット|タイヤ|中学生|高校生|U-?1\d|空手|2対2|3対3', re.I)
 T = r'[’\'′:：分]\s*(\d{1,2})\s*(?:[”"″秒]|[’\'′]{2})?'
-MMA_ONLY = {'poundout', 'tribe_tokyo_fight', 'pound_4_pound_fighting_championship', 'top_tier_fighting_championship', 'bloom_fighting_championship', 'breakthrough_combat', 'deep', 'nexus', 'grachan', 'shooto'}
+MMA_ONLY = {'poundout', 'tribe_tokyo_fight', 'pound_4_pound_fighting_championship', 'top_tier_fighting_championship', 'bloom_fighting_championship', 'breakthrough_combat', 'deep', 'nexus', 'grachan', 'shooto', 'the_ace'}
 RES = re.compile(r'^ポイント\s*\d|^フルタイムドロー|^(?:\d+\s*R\s*)?(?:延長\S{0,3}|負傷|本戦|再延長|テクニカル)?\s*判定|^\d+\s*R(?:\s|\d|T?KO|終了)|^\d{1,2}\s*[’\'′]\s*\d{1,2}|^T?KO|^一本|^反則|^失格|^時間切れ|^ノーコンテスト|^無効|^ドロー|^引き?分け|^\d{1,2}\s*[:分]\s*\d{1,2}')
 
 

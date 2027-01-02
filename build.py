@@ -1340,7 +1340,7 @@ def load():
                                              # 作業E 10回目：公式の結果を自動で読んでいない MMA の団体：BOUTREVIEW の試合結果の記事（fetchers/boutreview_mma.py、毎週2回）。2026年12月からの新しい大会
                                              *(('bm_' + k, k, 'bm', '', True) for k in ('krossxover', 'pound_4_pound_fighting_championship', 'roots_of_martial_arts_network', 'bloom_fighting_championship', 'heat',
                                                                                          'atoys_challenge_fight', 'poundout', 'breakthrough_combat', 'tribe_tokyo_fight', 'top_tier_fighting_championship', 'defeat', 'beast', 'style_fight_challenge',
-                                                                                         'outsider')),   # outsider：THE OUTSIDER 九州大会 熊本の陣（2015-08-30。リングス公式の結果ページを保存サイトで読んで data/bm_outsider に入れた。作業1 2026-12-25）
+                                                                                         'outsider', 'the_ace')),   # the_ace：THE ACE（2027年1月22日の THE ACE.1 から。修斗公式の結果の一覧に無い。下の ACE の段。作業5 2027-01-02 61回目）   # outsider：THE OUTSIDER 九州大会 熊本の陣（2015-08-30。リングス公式の結果ページを保存サイトで読んで data/bm_outsider に入れた。作業1 2026-12-25）
                                              # 同じ記事から、公式から毎日入る団体（DEEP・NEXUS・GRACHAN・修斗）の大会の中のキック・グラップリングの試合（公式の取り込みは MMA の試合だけ読むので）。
                                              # 既にある大会にだけ足す。MMA の試合は空いている欄を埋めるだけで、足さない（リングネームの違いで二重にならないように）
                                              *(('bm_' + k, k, 'bm', '', True) for k in BMX),
@@ -1640,6 +1640,14 @@ def load():
                     continue
             elif eid and len(URLDATES[r['url']]) > 2 and (events[eid].get('date') != r['date'] or events[eid].get('promotion') not in SAMEDAY.get(PKEY, (PKEY,))):
                 eid = max(sb_day[r['date']], key=lambda c: len(bouts[c])) if sb_day.get(r['date']) and r['url'] not in EVFIX_SEP else ''
+            ace_fill = False
+            if SRCDIR == 'bm_the_ace' and not by_src.get(r['url']):
+                # THE ACE の記事の大会：同じ日に修斗公式（など）から同じ大会が先に入っていたら（選手が2人以上同じ）、そこの空欄を埋めるだけにする。
+                # 無ければ新しい大会として入れる（同じ日の別の修斗の大会にまとめない。作業5 2027-01-02 61回目）
+                mine = {sbn(alias(x[k])) for x in sbb.get(r['sb_id'], []) for k in ('fighter1', 'fighter2')}
+                sc = sorted(((len(mine & {sbn(b.get(k)) for b in bouts[c] for k in ('fighter1', 'fighter2')}), c) for c, e0 in events.items()
+                             if e0.get('date') == r['date'] and e0.get('promotion') in ('shooto', 'the_ace')), reverse=True)
+                eid, ace_fill = (sc[0][1], True) if sc and sc[0][0] >= 2 else ('', False)
             if SRCDIR.startswith('bm_') and PKEY in BMX and not by_src.get(r['url']):
                 mine = {sbn(alias(x[k])) for x in sbb.get(r['sb_id'], []) for k in ('fighter1', 'fighter2')}
                 sc = sorted(((len(mine & {sbn(b.get(k)) for b in bouts[c] for k in ('fighter1', 'fighter2')}), c) for c in sb_day.get(r['date'], [])), reverse=True)
@@ -1796,7 +1804,7 @@ def load():
                         SBGYM.append((eid, str(mno or ''), ob.get('fighter1'), g1))
                         SBGYM.append((eid, str(mno or ''), ob.get('fighter2'), g2))
                     continue
-                if SRCDIR.startswith('bm_') and PKEY in BMX and not re.search(r'キック|グラップリング|柔術', x['title'] or ''):
+                if SRCDIR.startswith('bm_') and (PKEY in BMX or ace_fill) and not re.search(r'キック|グラップリング|柔術', x['title'] or ''):
                     continue
                 if SRCDIR.startswith('roku_') and not newev:
                     # 鹿砦社通信の観戦記（104回目）：既にある大会には、両方の選手とも、その大会のどの選手とも名前が似ていない、勝敗のある試合だけ足す

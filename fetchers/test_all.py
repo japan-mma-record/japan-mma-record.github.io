@@ -1699,6 +1699,9 @@ _e, _b, _bad, _n = _p['pound_4_pound_fighting_championship']
 assert _n == 8 and (_b['青木大地']['winner'], _b['青木大地']['method']) == ('2', '延長判定3-0') and _b['池田貴一']['rule'] == 'グラップリング', _b
 _e, _b, _bad, _n = _p['atoys_challenge_fight']
 assert _n == 15 and (_b['アンドレイ・サジキ']['winner'], _b['アンドレイ・サジキ']['time']) == ('2', '0:47'), (_n, _b)
+# THE ACE（2027年1月22日の THE ACE.1 から）の結果の記事は団体 the_ace（大会ごと入れる。作業5 2027-01-02 61回目）
+_pk = lambda t: next((k for p_, k in boutreview_mma.PROMOS if re.match(p_, t)), '')
+assert _pk('NTTドコモ presents THE ACE.1') == 'the_ace' and _pk('THE ACE.2') == 'the_ace' and _pk('Lemino修斗.10') == 'shooto' and _pk('RISE 204') == '' and 'the_ace' in boutreview_mma.MMA_ONLY
 print('boutreview_mma ok')
 # 作業E 12回目：週刊ファイトの記事から小さな大会（fetchers/miruhon.py）。スックワンキントーン（●が上で「判定1-2」）・IMPACT（「○A（判定）B●」の1行）・ACF120（○と点が逆）
 import miruhon
