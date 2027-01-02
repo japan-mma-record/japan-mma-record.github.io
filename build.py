@@ -4559,8 +4559,10 @@ def main():
         nm0 = nm0 if isinstance(nm0, str) else ''
         if nm0 and '＆' not in nm0 and '&' not in nm0:
             NAMEID[norm(nm0).lower()].add(fid0)
+    # 「＆」の入った1人のリングネーム（ユータ＆ロック・タッキー＆ケンタ ほか）はタッグとして分けない（data/amp_single_names.tsv。作業4 の受け箱・作業5 59回目）
+    AMP_SINGLE = {norm(r['name']) for r in read_tsv(os.path.join(DATA, 'amp_single_names.tsv')) if r.get('name')}
     def team_ids(name):
-        if not name or not re.search(r'[＆&]', name) or not re.search(r'[ぁ-んァ-ヶ一-龥]', name):
+        if not name or not re.search(r'[＆&]', name) or not re.search(r'[ぁ-んァ-ヶ一-龥]', name) or norm(name) in AMP_SINGLE:
             return []
         out = []
         for part in re.split(r'[＆&]', name):
