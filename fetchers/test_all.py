@@ -1536,6 +1536,27 @@ assert _kok.solve(_ke, None, ('T', ((0, 1), (2, 3))), [(1, '鈴木一', 'B'), (2
 assert _kok.solve(_ke, None, ('T', ((0, 1), (2, 3))), [(1, '鈴木一', 'B'), (2, '山田太郎', 'A')])[0] == []   # 同じ山の2人が決勝に出ることはない
 assert _kok.solve(_ke[:3], 2, None, [(1, '田中次郎', 'C'), (2, '山田太郎', 'A'), (3, '鈴木一', 'B')]) == ([(0, 1, '1回戦'), (2, 1, '2回戦'), (2, 0, '決勝')], '')
 print('KOK（キッズ）の公式結果とトーナメント表の読み取り（kok_bracket.py）ok（作業G）')
+import kok_public as _kp
+_kph = ('<section class="tournament-content" id="category-gi-2"><span class="category-badge category-badge-gi">柔術部門</span><span class="category-badge category-badge-girls">女子</span>'
+        '<h2 class="category-title">ジュブナイル ｜ ジュブナイル青帯 ｜ ライト級（69.00 kg以下）</h2>'
+        '<div class="classic-entrant" data-key="g-1:side_a" data-row="0"><b>山田 花子</b><span>Aジム</span></div>'
+        '<div class="classic-entrant classic-winning-entrant" data-key="g-1:side_b" data-row="1"><b>鈴木花</b><span>Bジム</span></div>'
+        '<div class="classic-match" id="m1" data-key="g-1" data-first="g-1:side_a" data-second="g-1:side_b" data-number="3" data-winning-side="side_b"><b class="classic-number">3<span class="classic-sr-only"> 初戦</span></b></div>'
+        '<div class="classic-entrant" data-key="g-2:side_a"><b>山田 花子</b><span>Aジム</span><small>3の敗者</small></div>'
+        '<div class="classic-entrant" data-key="g-2:side_b"><b>田中 桜</b><span>Cジム</span></div>'
+        '<div class="classic-match" data-key="g-2" data-first="g-2:side_a" data-second="g-2:side_b" data-number="5" data-winning-side="side_a"><b>5<span class="classic-sr-only"> 敗者復活戦</span></b></div>'
+        '<div class="classic-match" data-key="g-3" data-first="g-1" data-second="g-2" data-number="9" data-winning-side="side_b"><b>9<span class="classic-sr-only"> 決勝</span></b></div>'
+        '<aside class="awards"><ol><li><strong>優勝</strong><span><b>山田 花子</b><small>Aジム</small></span></li><li><strong>準優勝</strong><span><b>鈴木花</b><small>Bジム</small></span></li>'
+        '<li><strong>３位</strong><span><b>田中 桜</b><small>Cジム</small></span></li></ol></aside></section>'
+        '<section class="tournament-content" id="category-nogi-3"><span class="category-badge category-badge-nogi">ノーギ</span><h2 class="category-title">ピーウィー1 ｜ 白帯 ｜ ヘビー級（36.20 kg以下）</h2>'
+        '<div class="classic-entrant" data-key="n-1:side_a"><b>一人 太郎</b><span>Dジム</span></div><aside class="awards"><li><strong>優勝</strong><span><b>一人 太郎</b><small>Dジム</small></span></li></aside></section>')
+_kps = _kp.sections(_kph)
+assert [(s['nogi'], s['division'], s['awards'], s['bouts']) for s in _kps] == [
+    (False, '女子ジュブナイル青帯 ライト級（-69.00kg）', [('1', '山田花子', 'Aジム'), ('2', '鈴木花', 'Bジム'), ('3', '田中桜', 'Cジム')],
+     [('3', '初戦', ('鈴木花', 'Bジム'), ('山田花子', 'Aジム')), ('5', '敗者復活戦', ('山田花子', 'Aジム'), ('田中桜', 'Cジム')), ('9', '決勝', ('山田花子', 'Aジム'), ('鈴木花', 'Bジム'))]),
+    (True, 'ピーウィー1白帯 ヘビー級（-36.20kg）', [], [])], _kps   # 一人優勝は入賞も試合も出さない
+assert _kp.link('<a href="tournament/?view=public">トーナメント結果</a>') and _kok.gk2('BJA NOBUSHI') == _kok.gk2('野武士') == _kok.gk2('BJA野武士')
+print('KOK の「トーナメント結果」の公開ページの読み取り（kok_public.py）ok（作業8）')
 import jbjjf_old_bracket as _job
 assert _job.same('橋本知之 Tomoyuki Hashimoto', '橋本知之', '') and _job.same('Robert Oda DeAndrade', '', 'ROBERT ODA DEANDRADE') and not _job.same('橋本知之介 Tomonosuke Hashimoto', '橋本知之', '')
 assert _job.dkey('アダルト 黒帯 フェザー級（-70kg）') == _job.dkey('アダルト黒帯フェザー級') and _job.dkey('ピーウィー1白/灰/黄帯 ライト級') == _job.dkey('ピーウィー1白/灰/黄帯ライト級')

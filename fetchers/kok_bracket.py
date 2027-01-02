@@ -10,6 +10,8 @@
 自動：GitHub Actions の kok.yml（毎週火曜と、土・日・祝日の夜。入賞者の取り込み fetchers/kok.py のすぐ後）。pdfplumber が要る。
 2026年9月の大会（DEGI KIDS 2026）からは、PDF ではなく大会のページそのものに表（選手の札「ENTRY」を左右の山に並べたもの）が載るので、webcharts() で読む。
   この形では、決勝は左の山と右の山の勝者どうし。3位決定戦は準決勝の敗者どうしなので、3位の選手は準決勝で自分の山から決勝に出た選手に負けている。
+2026年12月の大会（キッズフェスティバル2026）からは「トーナメント結果」の公開ページ（tournament/?view=public）に試合ごとの勝者が書かれているので、
+  public_event() で全部の試合（初戦・敗者復活戦・準決勝・3位決定戦・決勝）を入れる（同じ所属どうしは入れない。fetchers/kok_public.py。作業8 2027-01-02）。
 入賞者（data/podium.tsv か data/auto/kok/podium.tsv）がまだ無い大会は、次の回にまた読む。
 使い方：python3 fetchers/kok_bracket.py [--dry]        一覧の、まだ読んでいない大会だけ
         python3 fetchers/kok_bracket.py --files ページ.txt 表.pdf 住所   手元のファイルで試す（書かない）
@@ -19,6 +21,7 @@ import collections, csv, datetime, hashlib, html, io, os, re, sys, time, unicode
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE)
+import kok_public   # noqa: E402
 OUT = os.path.join(ROOT, 'data', 'auto', 'kok_bracket')
 TOP = 'https://king-of-kids.com/result.html'
 
@@ -404,6 +407,38 @@ def event(h, pdf, url):
     return out, st
 
 
+def gk2(s):
+    """所属の同じか見る鍵。KOK の公開ページは同じジムを「BJA NOBUSHI」「BJA野武士」「野武士」と書き分けるので1つに（作業8 2027-01-02）"""
+    return re.sub('^bja', '', gkey(s).replace('nobushi', '野武士'))
+
+
+def public_event(page, url):
+    """「トーナメント結果」の公開ページ（fetchers/kok_public.py）→ event() と同じ形。勝者が書かれた試合を全部入れる（同じ所属どうしは入れない）。
+    大会名・日付・会場は入賞者（kok.py が同じページの表彰者から入れたもの）から取る。入賞者がまだ無ければ読まない（作業8 2027-01-02）"""
+    done = read(os.path.join(ROOT, 'data', 'podium.tsv')) + read(os.path.join(ROOT, 'data', 'auto', 'kok', 'podium.tsv'))
+    st = collections.Counter()
+    out = {}
+    secs = kok_public.sections(page)
+    for ng in (0, 1):
+        ex = [r for r in done if r['promotion'] == 'kok' and r['source_url'].rstrip('/') == url.rstrip('/') and ('ノーギ' in r['event_name_ja']) == bool(ng)]
+        if not ex:
+            continue
+        nm, dt, vn = ex[0]['event_name_ja'], ex[0]['date'], ex[0]['venue']
+        bouts = []
+        for sec in secs:
+            if sec['nogi'] != bool(ng):
+                continue
+            st['区分'] += 1
+            for no, lab, (a, ta), (b, tb) in sec['bouts']:
+                if ta and tb and gk2(ta) == gk2(tb):
+                    st['同門'] += 1
+                    continue
+                bouts.append(dict(div=sec['division'], lab=lab, a=a, b=b, ta=ta, tb=tb))
+        out[ng] = (nm, dt, vn, bouts)
+        st['試合'] += len(bouts)
+    return out, st
+
+
 def add(f, rows):
     if not rows:
         return
@@ -495,15 +530,25 @@ def main():
                     pu = ''
             jobs.append((u, t, b, pu))
     for u, t, b, pu in jobs:
-        res, st = event(t, b, u)
+        pub = ''
+        if kok_public.link(t):   # 2026年12月の大会からの「トーナメント結果」の公開ページ（勝者が書いてある）
+            try:
+                pub = fetch(u.rstrip('/') + '/tournament/?view=public').decode('utf-8', 'replace')
+            except Exception as e:
+                print('トーナメント結果のページが読めない', u, e)
+        if pub:
+            res, st = public_event(pub, u)
+            pu = u.rstrip('/') + '/tournament/?view=public'
+        else:
+            res, st = event(t, b, u)
         if not res or any(not v[1] for v in res.values()):
             print(u, '入賞者がまだ入っていないか、日付が読めない', {k: v[:3] for k, v in res.items()})
             continue
         date = next(iter(res.values()))[1]
         print(u, {k: (v[0], v[1], v[2], '試合', len(v[3])) for k, v in res.items()}, dict(st))
         # 表の無い大会は、あとから表が出るかもしれないので14日は待つ
-        web = bool(webcharts(t))
-        if web:   # ページの PDF は前の大会の表のことがある（DEGI KIDS 2026）
+        web = bool(webcharts(t)) or bool(pub)
+        if web and not pub:   # ページの PDF は前の大会の表のことがある（DEGI KIDS 2026）
             pu = ''
         if not pu and not web and datetime.date.today() - datetime.date.fromisoformat(date) < datetime.timedelta(14):
             continue

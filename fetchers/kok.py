@@ -9,6 +9,8 @@
         「【優　勝】内住 奏太 ウチズミ ソウタ（ジャンプファイトクラブ）」。（「女 子」「男 子」「ノーギ」の見出しが上にある）
      B（2026年9月から）：<div class="fjtitks">▼ピーウィー１｜灰帯｜ヘビー級（-36.20kg/3分）</div> の次に、
         選手の札（🥇🥈🥉 のしるし、女子/男子、<h1>名前</h1><h2>よみ</h2><span>所属</span>）。
+     C（2026年12月のキッズフェスティバル2026から）：大会のページの公式結果は読まず、「トーナメント結果」の公開ページ
+        （comp/<大会>/tournament/?view=public）の区分ごとの表彰者を fetchers/kok_public.py で読む（作業8 2027-01-02）。
      名前の後ろのカタカナの読みは外す。所属の（ ）が無い行・しるしの無い札は入れない（推測しない）。
   4. 「一人優勝」と書かれた入賞（相手のいない区分）は入れない。
   5. data/auto/kok/podium.tsv（data/podium.tsv と同じ列）に書き、done.tsv に大会のページの住所を書く。
@@ -25,6 +27,7 @@ import unicodedata
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 from common import fetch   # noqa: E402
+import kok_public   # noqa: E402
 
 ROOT = os.path.dirname(here)
 OUT = os.path.join(ROOT, 'data', 'auto', 'kok')
@@ -138,6 +141,16 @@ def parse(page):
     return rows
 
 
+def public_rows(page):
+    """「トーナメント結果」の公開ページの表彰者 → [(区分, 順位, 名前, 所属)]（試合の無い一人優勝の区分は入れない）"""
+    rows = []
+    for sec in kok_public.sections(page):
+        for pl, nm, t in sec['awards']:
+            if nm:
+                rows.append((('ノーギ ' if sec['nogi'] else '') + sec['division'], pl, nm, t))
+    return rows
+
+
 def read(path):
     if not os.path.exists(path):
         return []
@@ -167,7 +180,10 @@ def main():
     for date, name, venue, url in evs:
         if want and url not in want or not want and (url in done or date in manual):
             continue
-        rows = parse(fetch(url))
+        page = fetch(url)
+        rows = parse(page)
+        if not rows and kok_public.link(page):   # 2026年12月からの「トーナメント結果」の公開ページ（fetchers/kok_public.py。作業8 2027-01-02）
+            rows = public_rows(fetch(url.rstrip('/') + '/tournament/?view=public'))
         print(date, name, venue, '入賞', len(rows), url)
         if dry:
             for r in rows:
