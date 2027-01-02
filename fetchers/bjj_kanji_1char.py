@@ -66,10 +66,15 @@ if REL:
                 _P[max(_ra, _rb)] = min(_ra, _rb)
     FAM = {g: _f(g) for g in set(_P) | set(_P.values())}
 bykey = collections.defaultdict(set)
+yo = lambda n: ''.join(x['hepburn'] for x in kk.convert(n))
+YOMI = os.environ.get('K1_YOMI')   # K1_YOMI=1：1字違いでなく、pykakasi の読みが同じ（字は何字違ってもよい）2ページを出す（作業10 2027-01-02）
 for i, n in pages.items():
+    if YOMI:
+        if len(n) >= 3:
+            bykey[yo(n)].add(i)
+        continue
     for p in range(len(n)):
         bykey[n[:p] + '*' + n[p + 1:]].add(i)
-yo = lambda n: ''.join(x['hepburn'] for x in kk.convert(n))
 seen = set()
 for key, ids in bykey.items():
     if len(ids) < 2:
