@@ -985,6 +985,22 @@ def judge_shape(m):
     x = re.fullmatch(r'((?:延長|再延長)判定)\s*(\d)-(\d)\s*※\s*三者とも\s*(\d{1,2})-(\d{1,2})\s*（本戦([\d\-、,・ ]+)）', t)   # LEGEND の延長の採点と本戦の採点（作業5 58回目）
     if x:
         return f'{x[1]}{x[2]}-{x[3]}（三者とも{x[4]}-{x[5]}。本戦' + '・'.join(re.split(r'[、,・ ]+', x[6].strip())) + '）'
+    # 1試合ずつの揺れ（作業5 2027-01-02 58回目）：「テクニカル判定20-17 20-18 20-17」「延長R 判定3－0 ※三者とも10－9」「判定 延長２－１」「レフェリー判定 0-0 adv. 0-0」
+    x = re.fullmatch(r'((?:テクニカル|負傷|延長)?判定)\s*(\d{1,2})-(\d{1,2})\s+(\d{1,2})-(\d{1,2})\s+(\d{1,2})-(\d{1,2})', t)
+    if x:
+        it = [(int(x[i]), int(x[i + 1])) for i in (2, 4, 6)]
+        if all(a > b for a, b in it) or all(a < b for a, b in it):
+            return f'{x[1]}3-0（' + '・'.join(f'{max(a, b)}-{min(a, b)}' for a, b in it) + '）'
+    x = re.fullmatch(r'延長R\s*判定\s*(\d)\s*[-－]\s*(\d)\s*※\s*三者とも\s*(\d{1,2})\s*[-－]\s*(\d{1,2})', t)
+    if x:
+        return f'延長判定{x[1]}-{x[2]}（三者とも{x[3]}-{x[4]}）'
+    x = re.fullmatch(r'判定\s*延長\s*([0-9０-９])\s*[-－]\s*([0-9０-９])', t)
+    if x:
+        z = str.maketrans('０１２３４５６７８９', '0123456789')
+        return f'延長判定{x[1].translate(z)}-{x[2].translate(z)}'
+    x = re.fullmatch(r'レフェリー判定\s*(\d+-\d+)\s*adv\.\s*(\d+-\d+)', t)
+    if x:
+        return f'レフェリー判定（ポイント{x[1]}・アドバンテージ{x[2]}）'
     # 小さな揺れ（作業5 2027-01-02 58回目。約10試合）：SB 昔の「延長2回 判定3-0」の空白、KINGDOM の「判定 エキストラポイント 1－0」、大道塾の「延長判定勝ち」
     x = re.fullmatch(r'(延長\d回)\s+(判定(?:\d-\d)?)', t)
     if x:
