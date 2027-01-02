@@ -137,6 +137,9 @@ def final():
             lab = ' '.join(str(x or '') for x in b[12:16])
             if b[5] not in (1, 2) or '決勝' not in lab or re.search(r'準|[0-9/／]決勝|3位', lab) or not re.search('柔術|グラップ', b[11] or ''):
                 continue
+            # 表の区分名が「(準決勝1)」「(1回戦)」「(Aブロック)」「(決勝ラウンド)」の試合は、オープンクラスを分けた表の途中の試合で区分の決勝ではない（作業8 2027-01-03）
+            if re.search(r'[（(](準決勝|[0-9０-９一二三四]回戦|\S?ブロック|決勝ラウンド)', b[9] or ''):
+                continue
             for n, g, pl in ((1, 16, '1' if b[5] == 1 else '2'), (3, 17, '1' if b[5] == 2 else '2')):
                 T = P.get((dk(b[9]), pl))
                 # 公式が頭文字だけにしたキッズの名前（S. Kim など）は、同じ人でも番号が違うので出さない
